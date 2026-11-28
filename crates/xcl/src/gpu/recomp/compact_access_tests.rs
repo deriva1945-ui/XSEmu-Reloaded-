@@ -235,6 +235,80 @@ fn compact_accessors_load_store_and_combine_what_the_earlier_text_does() {
     }
 }
 
+/// The two guards an atomic accessor opens with (`emit::atomic_null_view_guard`), by whether the
+/// signature has the out parameter the returned old value goes to.
+fn atomic_guards() -> (String, String) {
+    (
+        super::emit::atomic_null_view_guard("InterlockedAdd", "uint a, uint v, out uint o"),
+        super::emit::atomic_null_view_guard("InterlockedOr", "uint a, uint v"),
+    )
+}
+
+/// The accessor text without those guards: the earlier text, which issued the access and took the
+/// returned old value from the device.
+fn without_atomic_guards(text: &str) -> String {
+    let (with_out, without_out) = atomic_guards();
+    let stripped = text.replace(&with_out, "").replace(&without_out, "");
+    assert_eq!(text.lines().count(), stripped.lines().count(), "the guards are inside their accessor's line");
+    assert_eq!(text.matches("Interlocked").count(), stripped.matches("Interlocked").count(), "and no accessor goes with them");
+    stripped
+}
+
+/// An address that resolves to the null view: `xcl_origin` past 16 bits is the write of a null
+/// pointer, or a V# whose high dword is outside the UMA, and no window is ever that. The console
+/// has no memory there, so the access is not performed: the atomic gives back 0 and nothing is
+/// written, and the sentinel the null view holds is still there afterwards. Without the guard the
+/// access is issued and the old value comes from the device (NVIDIA returns the atomic's own
+/// addend), which is what this test fails on.
+const DROPPED_ATOMICS: &str = r#"
+[numthreads(1, 1, 1)]
+void main() {
+    xcl_windows = 2u; xcl_mem_views = 100u; xcl_uma_base = 16u;
+    xcl_page_table = 0u;
+    xcl_w = 0u; xcl_wv = 0u;
+    xcl_ea = 0ull;
+    xcl_origin = 0xffffffffu;
+    uint o0 = 0u, o1 = 0u, o2 = 0u, i0 = 0u, q0l = 0u, q0h = 0u, q1l = 0u, q1h = 0u, w0l = 0u, w0h = 0u;
+    RWByteAddressBuffer nm = ResourceDescriptorHeap[NonUniformResourceIndex(xcl_mem_views + 4u)];
+    nm.Store(0u, 0x5a5a5a5au);
+#ifdef XCL_TEST_ATOMICS
+    int i1 = 0; uint64_t q0 = 0ull, q1 = 0ull; int64_t w0 = 0;
+    xcl_mInterlockedAdd(0x10000u, 7u, o0);
+    xcl_mInterlockedCompareExchange(0x20000u, 1u, 2u, o1);
+    xcl_vInterlockedExchange(0x30000u, 9u, o2);
+    xcl_vInterlockedMax(0x40000u, -5, i1);
+    xcl_mInterlockedAdd64(0x50000u, 0x11ull, q0);
+    xcl_mInterlockedCompareExchange64(0x60000u, 1ull, 2ull, q1);
+    xcl_vInterlockedMin64(0x70000u, (int64_t)-3, w0);
+    xcl_mInterlockedOr(0x80000u, 0x80u);
+    i0 = (uint)i1;
+    q0l = (uint)q0; q0h = (uint)(q0 >> 32); q1l = (uint)q1; q1h = (uint)(q1 >> 32);
+    w0l = (uint)w0; w0h = (uint)((uint64_t)w0 >> 32);
+#endif
+    xout.Store4(0u, uint4(o0, o1, o2, i0));
+    xout.Store4(16u, uint4(q0l, q0h, q1l, q1h));
+    xout.Store4(32u, uint4(w0l, w0h, nm.Load(0u), 0u));
+}
+"#;
+
+#[test]
+fn a_dropped_atomic_returns_zero_and_performs_no_access() {
+    let atomics = format!("#define XCL_TEST_ATOMICS 1\n{DROPPED_ATOMICS}");
+    for compact in [false, true] {
+        let text = block(compact, true, 0);
+        let guarded = program(&text, &atomics);
+        let expected = program(&text, DROPPED_ATOMICS);
+        let run = interp::run(&guarded, 0, &Config::default());
+        assert!(run.stop.is_none(), "compact {compact}: {:?}", run.stop);
+        assert_eq!(run.atomics.count, 0, "compact {compact}: the guarded accessors issue no atomic");
+        assert_eq!(interp::diff(&guarded, &expected, 0..24, &Config::default()).0, Verdict::Equal, "compact {compact}: the returned old values are the console's 0 and nothing is written");
+        // the earlier text issues all eight and returns what it finds: the test would catch a guard that went missing
+        let unguarded = program(&without_atomic_guards(&text), &atomics);
+        assert_eq!(interp::run(&unguarded, 0, &Config::default()).atomics.count, 8, "compact {compact}: the earlier text issues every atomic");
+        assert!(matches!(interp::diff(&unguarded, &expected, 0..24, &Config::default()).0, Verdict::Different(_)), "compact {compact}: the earlier text must not match");
+    }
+}
+
 #[test]
 fn compact_group_loads_read_what_the_earlier_text_does() {
     // the earlier text here is that of `accessor_shrink`, whose four-address group load the compact one follows
@@ -462,14 +536,31 @@ fn a_wrong_fold_page_offset_or_miss_is_caught() {
     assert!(missed.is_empty(), "mutants not caught: {missed:#?}");
 }
 
-/// `XCL_RECOMP_NO_COMPACT_ACCESS` is the earlier text byte for byte: the blocks of the forms the
-/// switch covers, by the hash of the text the tree had before the compact form.
+/// `XCL_RECOMP_NO_COMPACT_ACCESS` is the earlier text byte for byte apart from the guard an
+/// atomic accessor opens with at the null view (`emit::atomic_null_view_guard`): a console access
+/// never needed it and a driver's atomic returns its own addend. Removing exactly one guard from
+/// each atomic accessor, and nothing else, must give the text the tree had before the compact
+/// form, so a change anywhere outside the guard still fails this test.
 #[test]
 fn the_switch_gives_the_earlier_text_byte_for_byte() {
-    let hash = |windows, groups, coherence| crate::gpu::shader::fnv64(super::emit::mem_accessors_in(windows, groups, false, coherence).as_bytes());
-    let got: Vec<u64> = [(4, false, 0), (4, true, 0), (4, true, 1), (4, true, 2), (4, true, 3), (2, true, 1)].iter().map(|&(w, g, c)| hash(w, g, c)).collect();
+    let (with_out, without_out) = atomic_guards();
+    assert!(with_out.starts_with("if (p.x == xcl_mem_views + 4u)") && with_out.ends_with("o = 0; return; } "), "{with_out}");
+    assert!(without_out.starts_with("if (p.x == xcl_mem_views + 4u)") && without_out.ends_with("return; ") && !without_out.contains('{'), "{without_out}");
+    let earlier = |windows, groups, coherence| {
+        let text = super::emit::mem_accessors_in(windows, groups, false, coherence);
+        let stripped = text.replace(&with_out, "").replace(&without_out, "");
+        let lines: Vec<&str> = stripped.lines().filter(|l| l.contains("Interlocked")).collect();
+        let outs = lines.iter().filter(|l| l.contains(" out ")).count();
+        assert_eq!(
+            (text.matches(&with_out).count(), text.matches(&without_out).count()),
+            (outs, lines.len() - outs),
+            "one guard per atomic accessor, windows {windows} groups {groups} coherence {coherence}"
+        );
+        stripped
+    };
+    let got: Vec<u64> = [(4, false, 0), (4, true, 0), (4, true, 1), (4, true, 2), (4, true, 3), (2, true, 1)].iter().map(|&(w, g, c)| crate::gpu::shader::fnv64(earlier(w, g, c).as_bytes())).collect();
     assert_eq!(got, EARLIER_TEXT, "{got:#x?}");
-    // one window has no directory and no compact form
+    // one window has no directory, no null view and no compact form
     for (groups, coherence) in [(false, 0), (true, 1)] {
         assert_eq!(super::emit::mem_accessors_in(1, groups, true, coherence), super::emit::mem_accessors_in(1, groups, false, coherence));
     }

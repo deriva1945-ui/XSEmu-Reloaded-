@@ -7995,6 +7995,7 @@ fn mem_accessors(windows: u32, coherence: MemCoherence, groups: bool, fold: bool
                     if *ret == "void" { s.push_str("return; "); }
                     s.push_str("} ");
                     s.push_str("uint2 p = xcl_resolve_va(va); ");
+                    s.push_str(&atomic_null_view_guard(name, params));
                     if n > 1 {
                         let _ = write!(s, "if ((a & 65535u) > {}u) {{ uint2 q = xcl_resolve_va(xcl_operand_va((a | 65535u) + 2u)); ", 65536 - bytes);
                         for k in 0..n {
@@ -8089,6 +8090,26 @@ fn mem_accessors(windows: u32, coherence: MemCoherence, groups: bool, fold: bool
     s
 }
 
+/// The console has no memory at the null view (`MEM_NULL_VIEW`), so an access whose address
+/// resolves there is not performed. D3D12 drops a write to a null descriptor, but the old value
+/// an *atomic* returns for one is the implementation's, and not always 0: on an RTX 3080 an
+/// `InterlockedAdd` against a null descriptor returns its own addend (that is what
+/// `gpu_page_directory_carry_scatter_alias_and_override_uma` reads before this guard, 1 where the
+/// console has 0). An atomic accessor therefore opens with this guard: the signatures with an out
+/// parameter (`out uint o`, and the `int` / `int64_t` ones) give the console's 0, and the ones
+/// without it (`InterlockedAdd(a, v)`) only drop the access.
+pub(super) fn atomic_null_view_guard(name: &str, params: &str) -> String {
+    if !name.starts_with("Interlocked") {
+        return String::new();
+    }
+    let view = super::MEM_NULL_VIEW;
+    if params.contains("out ") {
+        format!("if (p.x == xcl_mem_views + {view}u) {{ o = 0; return; }} ")
+    } else {
+        format!("if (p.x == xcl_mem_views + {view}u) return; ")
+    }
+}
+
 /// The accessors of several windows, compact (`compact_access`): what the earlier text computes,
 /// written for a backend that inlines every call.
 /// One dword, or an atomic: its view and offset once (`xcl_at`, the window's when the access is
@@ -8155,7 +8176,7 @@ fn compact_accessors(s: &mut String, sigs: &[(&str, String, &str, &str)], famili
                 }
                 let ret_kw = if *ret == "void" { "" } else { "return " };
                 let bytes = if name.ends_with("64") { 8 } else { 4 };
-                let _ = writeln!(s, "{ret} {prefix}{name}({params}) {{ uint2 p = xcl_at(xcl_operand_va(a), {w}, {}); {} {ret_kw}b.{name}(p.y{}); }}", last(bytes), buffer(qual, "p.x"), &args[1..]);
+                let _ = writeln!(s, "{ret} {prefix}{name}({params}) {{ uint2 p = xcl_at(xcl_operand_va(a), {w}, {}); {}{} {ret_kw}b.{name}(p.y{}); }}", last(bytes), atomic_null_view_guard(name, params), buffer(qual, "p.x"), &args[1..]);
             }
         }
         if !groups {
