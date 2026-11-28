@@ -16,6 +16,7 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QScrollArea>
+#include <QStyle>
 #include <QTimer>
 #include <QVBoxLayout>
 
@@ -152,14 +153,15 @@ public:
         setAttribute(Qt::WA_DeleteOnClose);
         setFocusPolicy(Qt::StrongFocus);
         m_card->setParent(this);
-        m_card->setFixedWidth(460);
+        m_card->setObjectName(QStringLiteral("runsWithCard"));
         window->installEventFilter(this);
+        anchor->installEventFilter(this);
     }
     Card* card() const { return m_card; }
 
-    void open(int extraListHeight)
+    void open(QScrollArea* list)
     {
-        m_extraListHeight = extraListHeight;
+        m_list = list;
         place();
         show();
         raise();
@@ -169,7 +171,10 @@ public:
 protected:
     bool eventFilter(QObject* o, QEvent* e) override
     {
-        if (o == parentWidget() && e->type() == QEvent::Resize)
+        if (o == m_anchor && e->type() == QEvent::Hide)
+            close();
+        else if (m_list && ((o == parentWidget() && e->type() == QEvent::Resize)
+                            || (o == m_anchor && (e->type() == QEvent::Move || e->type() == QEvent::Resize))))
             place();
         return QWidget::eventFilter(o, e);
     }
@@ -190,21 +195,37 @@ private:
     void place()
     {
         setGeometry(parentWidget()->rect());
-        const QPoint a = m_anchor->mapTo(parentWidget(), QPoint());
-        const int below = a.y() + m_anchor->height() + 6;
-        const int above = a.y() - 6;
-        const int availableBelow = height() - below - 8;
-        const int wanted = m_card->sizeHint().height() + m_extraListHeight;
-        const bool openAbove = wanted > availableBelow && above - 8 > availableBelow;
-        m_card->resize(m_card->width(), qMin(wanted, openAbove ? above - 8 : availableBelow));
-        const int aligned = a.x() < width() / 2 ? a.x() : a.x() + m_anchor->width() - m_card->width();
-        const int x = qBound(8, aligned, width() - m_card->width() - 8);
-        m_card->move(x, openAbove ? above - m_card->height() : below);
+        const QRect bounds = rect().marginsRemoved(QMargins(8, 8, 8, 8));
+        if (bounds.isEmpty())
+            return;
+        const QRect anchor(m_anchor->mapTo(parentWidget(), QPoint()), m_anchor->size());
+        const QLayout* layout = m_card->layout();
+        const auto insets = layout->contentsMargins();
+        const int gutter = m_list->style()->pixelMetric(QStyle::PM_ScrollBarExtent, nullptr, m_list);
+        const int padding = insets.left() + insets.right() + gutter;
+        const int cardWidth = qMin(bounds.width(), qMax(460, m_list->widget()->minimumSizeHint().width() + padding));
+        const int listHeight = m_list->widget()->heightForWidth(cardWidth - padding);
+        const int chrome = (layout->hasHeightForWidth() ? layout->totalHeightForWidth(cardWidth) : m_card->sizeHint().height())
+                           - m_list->sizeHint().height();
+        const int wanted = chrome + (listHeight >= 0 ? listHeight : m_list->widget()->sizeHint().height());
+        const int below = qBound(bounds.top(), anchor.bottom() + 1 + 6, bounds.bottom() + 1);
+        const int above = qBound(bounds.top(), anchor.top() - 6, bounds.bottom() + 1);
+        const int belowRoom = bounds.bottom() + 1 - below;
+        const int aboveRoom = above - bounds.top();
+        const bool openAbove = wanted > belowRoom && aboveRoom > belowRoom;
+        const int room = openAbove ? aboveRoom : belowRoom;
+        const bool overlap = room < m_card->minimumSizeHint().height();
+        const int cardHeight = qMin(wanted, overlap ? bounds.height() : room);
+        const int aligned = anchor.center().x() < rect().center().x() ? anchor.left() : anchor.right() + 1 - cardWidth;
+        const int x = qBound(bounds.left(), aligned, bounds.right() + 1 - cardWidth);
+        const int y = overlap ? qBound(bounds.top(), below, bounds.bottom() + 1 - cardHeight)
+                              : openAbove ? above - cardHeight : below;
+        m_card->setGeometry(x, y, cardWidth, cardHeight);
     }
 
     QWidget* m_anchor;
     Card* m_card;
-    int m_extraListHeight = 0;
+    QScrollArea* m_list = nullptr;
 };
 
 }
@@ -326,7 +347,10 @@ void RunsWithSelector::openPicker()
     head->addWidget(new Label(QStringLiteral("Runs with"), Label::Style::Caps, Theme::Role::Text3));
     head->addStretch(1);
     head->addWidget(new IconView(QStringLiteral("chip"), Theme::Role::Text3, 12));
-    head->addWidget(new Label(QStringLiteral("Your GPU: %1").arg(m_s.hardware.gpuLabel()), Label::Style::Caption, Theme::Role::Text3));
+    auto* gpu = new Label(QStringLiteral("Your GPU: %1").arg(m_s.hardware.gpuLabel()), Label::Style::Caption, Theme::Role::Text3);
+    gpu->setFixedWidth(qMin(300, gpu->sizeHint().width()));
+    gpu->setWordWrap(true);
+    head->addWidget(gpu);
     v->addLayout(head);
 
     auto* scroll = new QScrollArea;
@@ -368,7 +392,9 @@ void RunsWithSelector::openPicker()
     v->addWidget(rule);
     auto* foot = new QHBoxLayout;
     foot->setContentsMargins(12, 6, 6, 0);
-    foot->addWidget(new Label(QStringLiteral("Applies to %1 only.").arg(m_game.title()), Label::Style::Caption, Theme::Role::Text3), 1);
+    auto* applies = new Label(QStringLiteral("Applies to %1 only.").arg(m_game.title()), Label::Style::Caption, Theme::Role::Text3);
+    applies->setWordWrap(true);
+    foot->addWidget(applies, 1);
     auto* manage = new Button(QStringLiteral("Manage runners"), Button::Variant::Link, Button::Size::Tiny);
     manage->setObjectName(QStringLiteral("manageRunners"));
     connect(manage, &Button::clicked, this, [this, pop] {
@@ -384,5 +410,5 @@ void RunsWithSelector::openPicker()
         pop->close();
         QTimer::singleShot(0, this, &RunsWithSelector::openPicker);
     });
-    pop->open(qMax(0, content->sizeHint().height() - scroll->sizeHint().height()));
+    pop->open(scroll);
 }

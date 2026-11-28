@@ -470,7 +470,7 @@ QStringList DevLever::states()
         QStringLiteral("details-runs-with-picker"), QStringLiteral("details-run-profile"), QStringLiteral("details-artwork"), QStringLiteral("details-artwork-match"),
         QStringLiteral("warmup-runner"), QStringLiteral("warmup-unsupported"), QStringLiteral("details-precache-unsupported"), QStringLiteral("library-runner-own-window"), QStringLiteral("library-runner-floating-bar"),
         QStringLiteral("warmup-runner-picker"),
-        QStringLiteral("share-settings"), QStringLiteral("import-preview"), QStringLiteral("import-error"),
+        QStringLiteral("share-settings"), QStringLiteral("share-defaults"), QStringLiteral("import-preview"), QStringLiteral("import-error"),
     };
 }
 
@@ -834,7 +834,10 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
     if (st == QLatin1String("details-runs-with-picker"))
         QTimer::singleShot(0, &w, [&w] { w.gameDetailsPage()->runsWith()->openPicker(); });
     if (st == QLatin1String("warmup-runner-picker"))
-        QTimer::singleShot(0, &w, [&w] {
+        QTimer::singleShot(0, &w, [&w, &s] {
+            const RunnerManager::Status missing{RunnerManager::State::NotInstalled};
+            for (const char* id : {"victory-7900xtx", "victory-nvidia", "xvalkyrie", "openscarlett", "coolfox"})
+                s.runners.simulateForScreenshot(QString::fromLatin1(id), missing);
             if (auto* picker = w.findChild<RunsWithSelector*>(QStringLiteral("warmupRunner")))
                 picker->openPicker();
         });
@@ -875,6 +878,9 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
                 note->setCursorPosition(0);
             }
         });
+    } else if (st == QLatin1String("share-defaults")) {
+        w.showPage(Page::Settings);
+        QTimer::singleShot(0, &w, [&w, &s] { SettingsShare::openForDefaults(&w, s); });
     } else if (st.startsWith(QLatin1String("import-"))) {
         // a profile made on another PC: three changes, a runner this PC lacks, a feature this build
         // doesn't have, a value out of range and a key this launcher doesn't know

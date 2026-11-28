@@ -10,12 +10,16 @@
 #include "pages/GameDetailsPage.h"
 #include "pages/RunnerUi.h"
 #include "pages/RunsWithPicker.h"
+#include "pages/ShareSettingsDialog.h"
+#include "shell/LaunchErrors.h"
 #include "shell/MainWindow.h"
 #include "theme/Theme.h"
 #include "widgets/Badge.h"
+#include "widgets/Dialog.h"
 
 #include <QAbstractButton>
 #include <QApplication>
+#include <QClipboard>
 #include <QDir>
 #include <QFile>
 #include <QJsonArray>
@@ -23,12 +27,15 @@
 #include <QJsonObject>
 #include <QLabel>
 #include <QProcess>
+#include <QScrollArea>
+#include <QScrollBar>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QUrl>
 
+#include <algorithm>
 #include <utility>
 
 namespace {
@@ -79,6 +86,9 @@ private slots:
     void coolfoxAmbientSwitchIsOffByDefault();
     void the7900xtxPinIsFetchedFromSourcesThatExist();
     void precacheCapabilitiesMatchInCardsAndWarmupPicker();
+    void shareDefaultsKeepsItsActionsWhenTheBodyScrolls();
+    void launchErrorKeepsItsTitleAndActions();
+    void runnerPickerKeepsItsRowsAndActionsInBounds();
 
 private:
     struct Surfaces {
@@ -237,6 +247,125 @@ void TestRunnerState::precacheCapabilitiesMatchInCardsAndWarmupPicker()
             QCOMPARE(rowBadge->text(), QStringLiteral("Precaching unsupported"));
         }
     }
+}
+
+void TestRunnerState::shareDefaultsKeepsItsActionsWhenTheBodyScrolls()
+{
+    Services s;
+    s.settings.setFirstLaunchDone(true);
+    MainWindow w(s);
+    w.resize(1280, 720);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    SettingsShare::openForDefaults(&w, s);
+    auto* dialog = w.findChild<Dialog*>(QStringLiteral("shareSettings"));
+    QVERIFY(dialog);
+    const auto* card = dialog->findChild<QWidget*>(QStringLiteral("dialogCard"));
+    auto* body = dialog->findChild<QScrollArea*>(QStringLiteral("dialogBody"));
+    auto* copy = dialog->findChild<QAbstractButton*>(QStringLiteral("copyShareCode"));
+    const auto* code = dialog->findChild<QLabel*>(QStringLiteral("shareCode"));
+    QVERIFY(card && body && copy && code);
+    for (const QSize size : {QSize(1280, 720), QSize(1305, 848), QSize(1044, 678)}) {
+        w.resize(size);
+        QTRY_VERIFY(w.rect().marginsRemoved(QMargins(12, 12, 12, 12)).contains(card->geometry()));
+        QTRY_VERIFY(body->verticalScrollBar()->maximum() > 0);
+        body->verticalScrollBar()->setValue(0);
+        const QRect action(copy->mapTo(dialog, QPoint()), copy->size());
+        QVERIFY(card->geometry().contains(action));
+        QVERIFY(action.top() > body->mapTo(dialog, QPoint(0, body->height() - 1)).y());
+        body->verticalScrollBar()->setValue(body->verticalScrollBar()->maximum());
+        QVERIFY(body->viewport()->rect().contains(QRect(code->mapTo(body->viewport(), QPoint()), code->size())));
+        QCOMPARE(QRect(copy->mapTo(dialog, QPoint()), copy->size()), action);
+    }
+    QTest::mouseClick(copy, Qt::LeftButton);
+    QCOMPARE(QApplication::clipboard()->text(), code->property("code").toString());
+}
+
+void TestRunnerState::launchErrorKeepsItsTitleAndActions()
+{
+    Services s;
+    s.settings.setFirstLaunchDone(true);
+    MainWindow w(s);
+    w.resize(1280, 720);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    Game missing = game();
+    missing.folder = m_dir.filePath(QStringLiteral("unplugged"));
+    missing.configPath = QDir(missing.folder).filePath(QStringLiteral("MicrosoftGame.config"));
+    EmulatorController::LaunchCheck check;
+    check.problem = EmulatorController::LaunchCheck::Problem::GameFilesMissing;
+    LaunchErrors::showLaunchProblem(&w, s, missing, check, [] {});
+
+    const auto* dialog = w.findChild<Dialog*>();
+    QVERIFY(dialog && dialog->isVisible());
+    const auto* card = dialog->findChild<QWidget*>(QStringLiteral("dialogCard"));
+    const auto* body = dialog->findChild<QScrollArea*>(QStringLiteral("dialogBody"));
+    const auto* icon = dialog->findChild<QWidget*>(QStringLiteral("dialogIcon"));
+    QVERIFY(card && body && icon);
+    const auto labels = card->findChildren<QLabel*>();
+    const auto title = std::find_if(labels.cbegin(), labels.cend(), [&missing](const QLabel* label) {
+        return label->text() == QStringLiteral("%1 can't start").arg(missing.title());
+    });
+    QVERIFY(title != labels.cend());
+    QVERIFY(!body->isAncestorOf(*title));
+    const int titleY = (*title)->mapTo(card, QPoint()).y();
+    QCOMPARE(titleY - icon->mapTo(card, QPoint(0, icon->height())).y(), 16);
+    QCOMPARE(body->mapTo(card, QPoint()).y() - titleY - (*title)->height(), 8);
+    for (QAbstractButton* button : card->findChildren<QAbstractButton*>())
+        QVERIFY(card->rect().contains(QRect(button->mapTo(card, QPoint()), button->size())));
+}
+
+void TestRunnerState::runnerPickerKeepsItsRowsAndActionsInBounds()
+{
+    Services s;
+    s.settings.setFirstLaunchDone(true);
+    s.settings.setGameFolders({m_dir.filePath(QStringLiteral("games"))});
+    s.library.rescanNow();
+    const Game picked = s.library.game(game().titleId());
+    QVERIFY(picked.isValid());
+    RunnerManager::Status missing;
+    missing.state = RunnerManager::State::NotInstalled;
+    s.runners.simulateForScreenshot(QStringLiteral("victory-7900xtx"), missing);
+    s.runners.simulateForScreenshot(QStringLiteral("coolfox"), missing);
+    MainWindow w(s);
+    w.resize(1280, 720);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    w.showPage(Page::Warmup);
+    auto* warmup = w.findChild<RunsWithSelector*>(QStringLiteral("warmupRunner"));
+    QVERIFY(warmup);
+    warmup->openPicker();
+    auto* popup = w.findChild<QWidget*>(QStringLiteral("runsWithPicker"));
+    QVERIFY(popup);
+    const auto* card = popup->findChild<QWidget*>(QStringLiteral("runsWithCard"));
+    auto* list = popup->findChild<QScrollArea*>();
+    const auto* core = popup->findChild<QWidget*>(QStringLiteral("runsWith-xsemu"));
+    auto* install = popup->findChild<QAbstractButton*>(QStringLiteral("runsWithInstall-coolfox"));
+    const auto* manage = popup->findChild<QAbstractButton*>(QStringLiteral("manageRunners"));
+    QVERIFY(card && list && core && install && manage);
+    for (const QSize size : {QSize(1280, 720), QSize(1305, 848), QSize(1044, 678)}) {
+        w.resize(size);
+        QTRY_VERIFY(w.rect().marginsRemoved(QMargins(8, 8, 8, 8)).contains(card->geometry()));
+        QTRY_VERIFY(list->verticalScrollBar()->maximum() > 0);
+        list->verticalScrollBar()->setValue(0);
+        QVERIFY(list->viewport()->rect().contains(QRect(core->mapTo(list->viewport(), QPoint()), core->size())));
+        list->ensureWidgetVisible(install, 0, 0);
+        QVERIFY(list->viewport()->rect().contains(QRect(install->mapTo(list->viewport(), QPoint()), install->size())));
+        QVERIFY(card->geometry().contains(QRect(manage->mapTo(popup, QPoint()), manage->size())));
+    }
+    popup->close();
+    auto* bottomAnchor = new RunsWithSelector(s, &w);
+    bottomAnchor->setGame(picked);
+    bottomAnchor->adjustSize();
+    bottomAnchor->move(w.width() - bottomAnchor->width(), w.height() - bottomAnchor->height());
+    bottomAnchor->show();
+    bottomAnchor->openPicker();
+    const auto pickers = w.findChildren<QWidget*>(QStringLiteral("runsWithPicker"));
+    QVERIFY(!pickers.isEmpty());
+    const auto* flipped = pickers.last()->findChild<QWidget*>(QStringLiteral("runsWithCard"));
+    QVERIFY(flipped);
+    QVERIFY(w.rect().marginsRemoved(QMargins(8, 8, 8, 8)).contains(flipped->geometry()));
+    QVERIFY(flipped->geometry().bottom() < bottomAnchor->y());
 }
 
 void TestRunnerState::dexnomReadsInstalledEverywhere()

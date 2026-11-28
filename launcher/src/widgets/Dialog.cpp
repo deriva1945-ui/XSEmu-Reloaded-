@@ -10,6 +10,7 @@
 #include <QHBoxLayout>
 #include <QKeyEvent>
 #include <QPainter>
+#include <QScrollArea>
 #include <QVBoxLayout>
 
 namespace {
@@ -43,27 +44,40 @@ private:
 
 Dialog::Dialog(QWidget* window, int width)
     : QWidget(window)
-    , m_card(new Card(Card::Kind::Surface, 16))
-    , m_body(new QVBoxLayout)
-    , m_buttons(new QHBoxLayout)
+    , m_width(width)
+    , m_card(new Card(Card::Kind::Surface, 16, this))
+    , m_header(new QVBoxLayout(new QWidget))
+    , m_scroll(new QScrollArea)
+    , m_body(new QVBoxLayout(new QWidget))
+    , m_buttons(new QHBoxLayout(new QWidget))
 {
     setAttribute(Qt::WA_DeleteOnClose);
     setFocusPolicy(Qt::StrongFocus);
-    m_card->setFixedWidth(width);
-    auto* outer = new QVBoxLayout(this);
-    outer->addStretch(1);
-    outer->addWidget(m_card, 0, Qt::AlignHCenter);
-    outer->addStretch(1);
+    m_card->setObjectName(QStringLiteral("dialogCard"));
+    m_scroll->setObjectName(QStringLiteral("dialogBody"));
     auto* v = new QVBoxLayout(m_card);
     v->setContentsMargins(24, 24, 24, 22);
     v->setSpacing(0);
-    v->addLayout(m_body);
+    m_header->setContentsMargins(0, 0, 0, 12);
+    m_header->setSpacing(10);
+    m_header->parentWidget()->hide();
+    v->addWidget(m_header->parentWidget());
+    m_body->setContentsMargins(0, 0, 0, 0);
     m_body->setSpacing(12);
-    v->addSpacing(22);
+    m_scroll->setFrameShape(QFrame::NoFrame);
+    m_scroll->setWidgetResizable(true);
+    m_scroll->setWidget(m_body->parentWidget());
+    m_scroll->viewport()->setAutoFillBackground(false);
+    m_scroll->widget()->setAutoFillBackground(false);
+    v->addWidget(m_scroll, 1);
+    m_buttons->setContentsMargins(0, 22, 0, 0);
     m_buttons->setSpacing(8);
     m_buttons->addStretch(1);
-    v->addLayout(m_buttons);
+    m_buttons->parentWidget()->hide();
+    v->addWidget(m_buttons->parentWidget());
     window->installEventFilter(this);
+    m_card->installEventFilter(this);
+    m_scroll->widget()->installEventFilter(this);
     connect(&Theme::instance(), &Theme::changed, this, qOverload<>(&QWidget::update));
 }
 
@@ -71,18 +85,27 @@ void Dialog::setIcon(const QString& icon, int tone)
 {
     delete m_iconTile;
     m_iconTile = new IconTile(icon, Theme::Tone(tone));
-    m_body->insertWidget(0, m_iconTile);
-    m_body->insertSpacing(1, 6);
+    m_iconTile->setObjectName(QStringLiteral("dialogIcon"));
+    m_header->insertWidget(0, m_iconTile, 0, Qt::AlignLeft);
+    m_header->parentWidget()->show();
 }
 
 void Dialog::setTitle(const QString& title)
 {
     if (!m_titleLabel) {
         m_titleLabel = new Label(title, Label::Style::SectionTitle);
-        m_body->insertWidget(m_iconTile ? 2 : 0, m_titleLabel);
+        static_cast<Label*>(m_titleLabel)->setWordWrap(true);
+        m_header->addWidget(m_titleLabel);
+        m_header->parentWidget()->show();
         return;
     }
     static_cast<Label*>(m_titleLabel)->setText(title);
+}
+
+void Dialog::setHeaderSpacing(int iconToTitle, int titleToBody)
+{
+    m_header->setSpacing(iconToTitle);
+    m_header->setContentsMargins(0, 0, 0, titleToBody);
 }
 
 void Dialog::addButton(Button* button, bool left)
@@ -91,17 +114,33 @@ void Dialog::addButton(Button* button, bool left)
         m_buttons->insertWidget(m_leftButtons++, button);
     else
         m_buttons->addWidget(button);
+    m_buttons->parentWidget()->show();
 }
 
 void Dialog::open()
 {
-    QLayout* card = m_card->layout();
-    card->activate();
-    m_card->setFixedHeight(card->hasHeightForWidth() ? card->totalHeightForWidth(m_card->width()) : card->totalSizeHint().height());
-    setGeometry(parentWidget()->rect());
+    place();
     raise();
     show();
     setFocus();
+}
+
+void Dialog::place()
+{
+    setGeometry(parentWidget()->rect());
+    constexpr int margin = 12;
+    const QSize room(qMax(0, width() - 2 * margin), qMax(0, height() - 2 * margin));
+    const int cardWidth = qMin(m_width, room.width());
+    const auto insets = m_card->layout()->contentsMargins();
+    const int contentWidth = qMax(0, cardWidth - insets.left() - insets.right());
+    const auto preferredHeight = [contentWidth](QLayout* layout) {
+        return layout->hasHeightForWidth() ? layout->totalHeightForWidth(contentWidth) : layout->totalSizeHint().height();
+    };
+    const int wanted = insets.top() + insets.bottom() + preferredHeight(m_body)
+                       + (m_header->parentWidget()->isHidden() ? 0 : preferredHeight(m_header))
+                       + (m_buttons->parentWidget()->isHidden() ? 0 : preferredHeight(m_buttons));
+    const int cardHeight = qMin(wanted, room.height());
+    m_card->setGeometry((width() - cardWidth) / 2, (height() - cardHeight) / 2, cardWidth, cardHeight);
 }
 
 void Dialog::dismiss()
@@ -112,8 +151,9 @@ void Dialog::dismiss()
 
 bool Dialog::eventFilter(QObject* o, QEvent* e)
 {
-    if (o == parentWidget() && e->type() == QEvent::Resize)
-        setGeometry(parentWidget()->rect());
+    if ((o == parentWidget() && e->type() == QEvent::Resize)
+        || ((o == m_card || o == m_scroll->widget()) && e->type() == QEvent::LayoutRequest && isVisible()))
+        place();
     return QWidget::eventFilter(o, e);
 }
 

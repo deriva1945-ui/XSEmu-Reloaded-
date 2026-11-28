@@ -46,19 +46,12 @@ Label* paragraph(const QString& text, Theme::Role role = Theme::Role::Text2, Lab
     return l;
 }
 
-// Icon tile, title and the design's spacing (16 under the icon, 8 under the title); the caller adds
-// the rest with explicit spacing.
 void begin(Dialog* d, const QString& icon, Theme::Tone tone, const QString& title)
 {
     d->setIcon(icon, int(tone));
     d->setTitle(title);
-    QVBoxLayout* b = d->body();
-    b->setSpacing(0);
-    if (QSpacerItem* s = b->itemAt(1)->spacerItem())
-        s->changeSize(0, 16, QSizePolicy::Fixed, QSizePolicy::Fixed);
-    if (auto* t = qobject_cast<QLabel*>(b->itemAt(2)->widget()))
-        t->setWordWrap(true);
-    b->addSpacing(8);
+    d->setHeaderSpacing(16, 8);
+    d->body()->setSpacing(0);
 }
 
 QWidget* pathBox(const QString& path, const QString& note = {})
