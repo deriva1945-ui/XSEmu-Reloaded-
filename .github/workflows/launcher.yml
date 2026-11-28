@@ -107,6 +107,14 @@ jobs:
             '{0}: exit 0x{1:X8}' -f $_.Name, $code
             if ($code -ne 0 -and (Test-Path $log)) { Get-Content $log -Tail 60 }
           }
+      - name: Test redirected update downloads
+        working-directory: build
+        shell: pwsh
+        run: |
+          & ./tests/tst_update.exe -o 'redirected-update.log,txt' downloadsLargeRedirectedAsset | Out-Null
+          $code = $LASTEXITCODE
+          Get-Content redirected-update.log
+          exit $code
 
   ubuntu:
     runs-on: ubuntu-24.04

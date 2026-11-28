@@ -36,12 +36,15 @@ constexpr int kAssetStallTimeoutMs = 60000;
 // One GET into memory or into a file. GitHub's API wants a User-Agent, and its asset downloads
 // redirect to a storage host, so redirects are followed.
 bool httpGet(const QUrl& url, const QByteArray& userAgent, QIODevice* sink, QByteArray* body,
-             const std::function<bool(qint64, qint64)>& progress, int timeoutMs, QString* error)
+             const std::function<bool(qint64, qint64)>& progress, int timeoutMs, QString* error,
+             bool* partial = nullptr, bool reload = false)
 {
     QNetworkAccessManager nam;
     QNetworkRequest req(url);
     req.setHeader(QNetworkRequest::UserAgentHeader, userAgent);
     req.setRawHeader("Accept", "application/vnd.github+json");
+    if (reload)
+        req.setRawHeader("Cache-Control", "no-cache");
     req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     if (timeoutMs > 0)
         req.setTransferTimeout(timeoutMs);
@@ -70,6 +73,7 @@ bool httpGet(const QUrl& url, const QByteArray& userAgent, QIODevice* sink, QByt
         body->append(rest);
     const QNetworkReply::NetworkError code = reply->error();
     const QString message = reply->errorString();
+    const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
     reply->deleteLater();
     if (cancelled) {
         if (error)
@@ -79,6 +83,13 @@ bool httpGet(const QUrl& url, const QByteArray& userAgent, QIODevice* sink, QByt
     if (code != QNetworkReply::NoError) {
         if (error)
             *error = message;
+        return false;
+    }
+    if (sink && status != 200) {
+        if (partial)
+            *partial = status == 206;
+        if (error)
+            *error = QStringLiteral("HTTP %1 returned instead of a complete file").arg(status);
         return false;
     }
     return true;
@@ -95,20 +106,23 @@ QByteArray fetchDefault(const QUrl& url, const QByteArray& userAgent, int timeou
 bool downloadDefault(const QUrl& url, const QByteArray& userAgent, const QString& file,
                      const std::function<bool(qint64, qint64)>& progress, QString* error)
 {
-    QSaveFile out(file);
-    if (!out.open(QIODevice::WriteOnly)) {
+    bool partial = false;
+    const auto attempt = [&](bool reload) {
+        QSaveFile out(file);
+        if (out.open(QIODevice::WriteOnly)) {
+            if (!httpGet(url, userAgent, &out, nullptr, progress, kAssetStallTimeoutMs, error, &partial, reload))
+                return false;
+            if (out.commit()) {
+                if (error)
+                    error->clear();
+                return true;
+            }
+        }
         if (error)
             *error = QStringLiteral("cannot write %1").arg(QDir::toNativeSeparators(file));
         return false;
-    }
-    if (!httpGet(url, userAgent, &out, nullptr, progress, kAssetStallTimeoutMs, error))
-        return false;
-    if (!out.commit()) {
-        if (error)
-            *error = QStringLiteral("cannot write %1").arg(QDir::toNativeSeparators(file));
-        return false;
-    }
-    return true;
+    };
+    return attempt(false) || (partial && attempt(true));
 }
 
 QString join(const QString& a, const QString& b) { return QDir::cleanPath(a + QLatin1Char('/') + b); }
@@ -554,7 +568,22 @@ void UpdateService::runInstall(Part part, const ReleasePart& releasePart)
         fail(QStringLiteral("An XSEmu process is running outside the launcher (%1); nothing was replaced.").arg(other.reason()));
         return;
     }
-    if (fileSha256(asset).compare(releasePart.sha256, Qt::CaseInsensitive) != 0) {
+    const QFileInfo file(asset);
+    if (!file.isFile()) {
+        fail(QStringLiteral("Could not read the downloaded %1.").arg(releasePart.asset));
+        return;
+    }
+    if (releasePart.size >= 0 && file.size() != releasePart.size) {
+        fail(QStringLiteral("Downloaded %1 bytes for %2; expected %3.")
+                 .arg(file.size()).arg(releasePart.asset).arg(releasePart.size));
+        return;
+    }
+    const QString digest = fileSha256(asset);
+    if (digest.isEmpty()) {
+        fail(QStringLiteral("Could not read the downloaded %1.").arg(releasePart.asset));
+        return;
+    }
+    if (digest.compare(releasePart.sha256, Qt::CaseInsensitive) != 0) {
         fail(QStringLiteral("%1 does not have the SHA-256 its release says.").arg(releasePart.asset));
         return;
     }
