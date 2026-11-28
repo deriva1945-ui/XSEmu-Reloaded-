@@ -901,19 +901,29 @@ fn outline_gate(compact: bool, test: &str) {
         }
     }
     if only.is_none() {
+        use std::os::windows::process::CommandExt;
+        use windows_sys::Win32::System::Threading::CREATE_NO_WINDOW;
+
+        static CHILDREN: std::sync::Mutex<()> = std::sync::Mutex::new(());
+        let _children = CHILDREN.lock().unwrap_or_else(|e| e.into_inner());
         let mut lost = Vec::new();
         for form in &forms {
-            let out = std::process::Command::new(std::env::current_exe().unwrap())
+            let mut command = std::process::Command::new(std::env::current_exe().unwrap());
+            command
+                .creation_flags(CREATE_NO_WINDOW)
                 .args([format!("gpu::recomp::tests::{test}").as_str(), "--exact", "--nocapture", "--test-threads=1"])
                 .envs([("XCL_OUTLINE_GATE_FORMS", name(*form)), ("XCL_OUTLINE_GATE_CHILD", "1".to_string())])
-                .env_remove("XCL_OUTLINE_GATE_DUMP")
-                .output()
-                .unwrap();
+                .env_remove("XCL_OUTLINE_GATE_DUMP");
+            let mut out = command.output().unwrap();
+            if out.status.code().is_some_and(|code| code as u32 == 0xc0000142) {
+                std::thread::sleep(std::time::Duration::from_millis(250));
+                out = command.output().unwrap();
+            }
             // the harness and a panic print in front of a line
             let text = format!("{}\n{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
             let lines: Vec<&str> = text.lines().filter_map(|l| l.find("outline gate: ").map(|at| &l[at..])).collect();
-            println!("{}", if lines.is_empty() { format!("outline gate: {}: no line, the process ended with {}", name(*form), out.status) } else { lines.join("\n") });
-            if !out.status.success() {
+            println!("{}", if lines.is_empty() { format!("outline gate: {}: no fixture result, child exited with {}", name(*form), out.status) } else { lines.join("\n") });
+            if !out.status.success() || lines.is_empty() {
                 lost.push(name(*form));
             }
         }
@@ -3729,9 +3739,8 @@ fn gpu_rect_list_flat_outputs() {
 /// v1 (xf86-video-ati's r600 EXA) or v2. Each covers the whole rectangle and its attribute – the
 /// vertex's own position – is the pixel's position everywhere, the implied corner's quarter
 /// included (both drivers' texture coordinates depend on it). Without the GS (as before) part
-/// of the rectangle stays clear; three vertices that are not such corners, or differ in w, draw
-/// the same with and without it. Synthetic: the expected images are the rectangle and the
-/// triangle, not a measurement of the hardware.
+/// of the rectangle stays clear. For off-axis corners or unequal w, the legacy shader leaves
+/// the triangle unchanged; the default shader extrapolates the fourth clip-space corner.
 #[test]
 fn gpu_rect_list_corners() {
     if !gpu_ready() {
@@ -3773,6 +3782,10 @@ fn gpu_rect_list_corners() {
     let ps = super::dxc::compile(&pt.hlsl, "main", "ps_6_6", &[]).unwrap_or_else(|e| panic!("{e}\n{}", pt.hlsl));
     let gs_hlsl = super::emit::rect_list_gs(&outputs);
     let gs = super::dxc::compile(&gs_hlsl, "main", "gs_6_6", &[]).unwrap_or_else(|e| panic!("{e}\n{gs_hlsl}"));
+    let prior_rule = super::emit::NO_RECT_LONGEST.replace(true);
+    let legacy = super::emit::rect_list_gs(&outputs);
+    super::emit::NO_RECT_LONGEST.set(prior_rule);
+    let legacy = super::dxc::compile(&legacy, "main", "gs_6_6", &[]).unwrap_or_else(|e| panic!("{e}\n{legacy}"));
     let layout = [
         runner::VertexElement { semantic: "POSITION", index: 0, format: DXGI_FORMAT_R32G32B32A32_FLOAT, offset: 0 },
         runner::VertexElement { semantic: "COLOR", index: 0, format: DXGI_FORMAT_R32G32B32A32_FLOAT, offset: 16 },
@@ -3781,7 +3794,7 @@ fn gpu_rect_list_corners() {
     let verts = |ps: &[[f32; 3]]| -> Vec<f32> { ps.iter().flat_map(|&[x, y, w]| [x * w, y * w, 0.0, w, x, y, 0.0, 1.0]).collect() };
     let (n, clear) = (16usize, [0.0f32, 0.0, 1.0, 0.5]);
     let ndc = |x: usize, y: usize| ((x as f32 + 0.5) / 8.0 - 1.0, 1.0 - (y as f32 + 0.5) / 8.0);
-    let run = |v: &[f32], with_gs: bool| runner::draw_gs(&vs, with_gs.then_some(gs.as_slice()), &ps, &layout, v, 32, &[], &[], n as u32, clear).unwrap();
+    let run = |v: &[f32], shader: Option<&[u8]>| runner::draw_gs(&vs, shader, &ps, &layout, v, 32, &[], &[], n as u32, clear).unwrap();
     let (x1, x2, y1, y2) = (-0.5f32, 0.5, -0.5, 0.5);
     for (name, corners) in [
         ("corner v0 (radeonsi)", [[x1, y1], [x1, y2], [x2, y1]]),
@@ -3789,7 +3802,7 @@ fn gpu_rect_list_corners() {
         ("corner v2", [[x1, y2], [x2, y1], [x1, y1]]),
     ] {
         let v = verts(&corners.map(|[x, y]| [x, y, 1.0]));
-        let px = run(&v, true);
+        let px = run(&v, Some(&gs));
         for y in 0..n {
             for x in 0..n {
                 let (fx, fy) = ndc(x, y);
@@ -3799,18 +3812,24 @@ fn gpu_rect_list_corners() {
             }
         }
         // the negative control: as a triangle list only part of the rectangle is drawn
-        let tri = run(&v, false);
+        let tri = run(&v, None);
         let missing = (0..n * n).filter(|&i| px[i] != clear && tri[i] == clear).count();
         assert!(missing >= 16, "{name}: without the GS {missing} of the rectangle's pixels stay clear");
     }
-    // left as the triangle they make: not three rectangle corners, and corners with unequal w
-    for (name, v) in [
-        ("not a rectangle", verts(&[[-0.5, -0.5, 1.0], [0.25, 0.5, 1.0], [0.5, -0.25, 1.0]])),
-        ("unequal w", verts(&[[x1, y1, 1.0], [x1, y2, 2.0], [x2, y1, 1.0]])),
+    for (name, v, corner, triangles) in [
+        ("not a rectangle", verts(&[[-0.5, -0.5, 1.0], [0.25, 0.5, 1.0], [0.5, -0.25, 1.0]]), 2, [0, 1, 2, 0, 3, 1]),
+        ("unequal w", verts(&[[x1, y1, 1.0], [x1, y2, 2.0], [x2, y1, 1.0]]), 0, [0, 1, 3, 0, 3, 2]),
     ] {
-        let (with, without) = (run(&v, true), run(&v, false));
+        let (with, without) = (run(&v, Some(&legacy)), run(&v, None));
         assert!(without.iter().any(|p| *p != clear), "{name}: the triangle draws");
-        assert!(with.iter().zip(&without).all(|(a, b)| a.iter().zip(b).all(|(p, q)| (p - q).abs() < 1e-5)), "{name}: the GS changed the image");
+        let same = |a: &[[f32; 4]], b: &[[f32; 4]]| a.iter().zip(b).all(|(a, b)| a.iter().zip(b).all(|(p, q)| (p - q).abs() < 1e-5));
+        assert!(same(&with, &without), "{name}: the legacy GS changed the image");
+        let mut corners = v;
+        for slot in 0..8 {
+            corners.push(corners[((corner + 1) % 3) * 8 + slot] + corners[((corner + 2) % 3) * 8 + slot] - corners[corner * 8 + slot]);
+        }
+        let flat: Vec<f32> = triangles.into_iter().flat_map(|i| corners[i * 8..(i + 1) * 8].iter().copied()).collect();
+        assert!(same(&run(&corners[..24], Some(&gs)), &run(&flat, None)), "{name}: default GS did not draw the extrapolated pair");
     }
 }
 
