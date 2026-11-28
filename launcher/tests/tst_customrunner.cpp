@@ -1,7 +1,12 @@
 #include "app/Services.h"
 #include "core/CustomRunner.h"
+#include "core/DevFixtures.h"
 #include "core/RunnerInstall.h"
+#include "pages/FirstLaunchPage.h"
+#include "pages/GameDetailsPage.h"
 #include "pages/RunnersPage.h"
+#include "pages/RunsWithPicker.h"
+#include "pages/WarmupPage.h"
 #include "theme/Theme.h"
 #include "widgets/Button.h"
 #include "widgets/Dialog.h"
@@ -12,6 +17,7 @@
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QLineEdit>
+#include <QRadioButton>
 #include <QScopeGuard>
 #include <QSignalSpy>
 #include <QStandardPaths>
@@ -46,6 +52,7 @@ private slots:
     void rejectsNonWindowsBuildOutput();
     void buildsPinnedSourceAndPublishesTheExe();
     void opensImportAndChecksInputWithoutStartingBuild();
+    void addingRunnerUpdatesAllSurfacesAndSurvivesRestart();
 };
 
 void TestCustomRunner::onlyAcceptsGitHubRepositoryUrls()
@@ -219,6 +226,96 @@ void TestCustomRunner::buildsPinnedSourceAndPublishesTheExe()
     manager.setSettings(&settings);
     QVERIFY(manager.isRunnable(spec->id));
     QCOMPARE(manager.status(spec->id).installedVersion, spec->commit);
+}
+
+void TestCustomRunner::addingRunnerUpdatesAllSurfacesAndSurvivesRestart()
+{
+#ifndef Q_OS_WIN
+    QSKIP("Adding custom runners requires Windows.");
+#endif
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QByteArray oldPath = qgetenv("PATH");
+    const auto restore = qScopeGuard([&] { qputenv("PATH", oldPath); });
+    QStandardPaths::setTestModeEnabled(true);
+    qputenv("XSEMU_LAUNCHER_DATA", dir.filePath(QStringLiteral("launcher")).toUtf8());
+    qputenv("XSEMU_RUNNERS_DIR", dir.filePath(QStringLiteral("runners")).toUtf8());
+    qputenv("XCL_DATA_ROOT", dir.filePath(QStringLiteral("core")).toUtf8());
+    qputenv("XCL_DXIL_CACHE", dir.filePath(QStringLiteral("cache")).toUtf8());
+    qputenv("PATH", dir.path().toUtf8() + QDir::listSeparator().toLatin1() + oldPath);
+    Theme::instance().install(*qApp);
+    QVERIFY(DevFixtures::materialize(QStringLiteral(XSEMU_FIXTURES_DIR "/games"), dir.filePath(QStringLiteral("games"))));
+    const QString extension = QFileInfo(QStringLiteral(XSEMU_FAKE_CUSTOM_TOOLS)).suffix();
+    for (const QString& tool : {QStringLiteral("git"), QStringLiteral("cargo")}) {
+        const QString path = dir.filePath(extension.isEmpty() ? tool : tool + QLatin1Char('.') + extension);
+        QVERIFY(QFile::copy(QStringLiteral(XSEMU_FAKE_CUSTOM_TOOLS), path));
+        QVERIFY(QFile::setPermissions(path, QFile::permissions(path) | QFile::ExeOwner));
+    }
+    QJsonObject data = source();
+    data.insert(QStringLiteral("needsTables"), false);
+    const auto spec = CustomRunner::victory(QStringLiteral("fixture/victory"), data);
+    QVERIFY(spec);
+    const QString id = spec->id;
+    const auto checkSurfaces = [&](Services& s, RunnersPage& runners, FirstLaunchPage& quickStart) {
+        QVERIFY(runners.findChild<QWidget*>(QStringLiteral("runner-") + id));
+        QVERIFY(!s.library.games().isEmpty());
+        const Game game = s.library.games().first();
+        const auto pick = [&](QWidget& page, RunsWithSelector* selector) {
+            page.resize(1280, 800);
+            page.show();
+            QVERIFY(selector && selector->isVisible() && selector->isEnabled());
+            selector->openPicker();
+            auto* row = page.findChild<QWidget*>(QStringLiteral("runsWith-") + id);
+            QVERIFY(row && row->isVisible());
+            QTest::mouseClick(row, Qt::LeftButton);
+            QCOMPARE(s.settings.runnerFor(game.titleId()), id);
+            s.settings.clearGameOverride(game.titleId(), QStringLiteral("runner"));
+        };
+        GameDetailsPage details(s);
+        details.setGame(game);
+        pick(details, details.runsWith());
+        WarmupPage warmup(s);
+        pick(warmup, warmup.findChild<RunsWithSelector*>(QStringLiteral("warmupRunner")));
+        quickStart.setStep(FirstLaunchPage::RunnerStep);
+        quickStart.show();
+        auto* radio = quickStart.findChild<QRadioButton*>(QStringLiteral("quickStartRunner-") + id);
+        QVERIFY(radio && radio->isVisible() && radio->isEnabled());
+        radio->click();
+        QVERIFY(radio->isChecked());
+    };
+    {
+        Services s;
+        s.settings.setArtLookups(false);
+        s.settings.setGameFolders({dir.filePath(QStringLiteral("games"))});
+        s.library.rescanNow();
+        RunnersPage runners(s);
+        FirstLaunchPage quickStart(s);
+        quickStart.setStep(FirstLaunchPage::RunnerStep);
+        runners.resize(1280, 800);
+        runners.show();
+        auto* add = runners.findChild<Button*>(QStringLiteral("addCustomRunner"));
+        QVERIFY(add && add->isVisible());
+        add->click();
+        auto* dialog = runners.findChild<Dialog*>(QStringLiteral("customRunnerDialog"));
+        QVERIFY(dialog && dialog->isVisible());
+        QSignalSpy finished(&s.runners, &RunnerManager::installFinished);
+        QString error;
+        QVERIFY2(s.runners.buildCustom(spec->repo, data, &error), qPrintable(error));
+        QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 20000);
+        QVERIFY2(finished.first().at(1).toBool(), qPrintable(finished.first().at(2).toString()));
+        QVERIFY(s.runners.isRunnable(id));
+        QFile saved(s.settings.fileName());
+        QVERIFY(saved.open(QIODevice::ReadOnly));
+        QVERIFY(saved.readAll().contains(spec->commit.toUtf8()));
+        dialog->dismiss();
+        checkSurfaces(s, runners, quickStart);
+    }
+    Services s;
+    s.library.rescanNow();
+    QVERIFY(s.runners.isRunnable(id));
+    RunnersPage runners(s);
+    FirstLaunchPage quickStart(s);
+    checkSurfaces(s, runners, quickStart);
 }
 
 QTEST_MAIN(TestCustomRunner)

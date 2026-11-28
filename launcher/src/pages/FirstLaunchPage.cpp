@@ -270,6 +270,7 @@ FirstLaunchPage::FirstLaunchPage(Services& services, QWidget* parent)
     connect(&m_s.library, &Library::gamesChanged, this, &FirstLaunchPage::refreshRunnerGames);
     connect(&m_s.covers, &CoverArtService::artChanged, this, &FirstLaunchPage::refreshFolders);
     connect(&m_s.hardware, &HardwareMonitor::changed, this, &FirstLaunchPage::refreshRunners);
+    connect(&m_s.runners, &RunnerManager::catalogChanged, this, &FirstLaunchPage::refreshRunners);
     connect(&m_s.runners, &RunnerManager::stateChanged, this, &FirstLaunchPage::refreshRunners);
     connect(&m_s.runners, &RunnerManager::changed, this, [this](const QString& id) {
         if (id == m_installRunner) {
@@ -590,49 +591,49 @@ QWidget* FirstLaunchPage::buildRunners()
     m_runnerRows->setSpacing(6);
     scroll->setWidget(content);
     c->addWidget(scroll, 1);
-    auto* picks = new QButtonGroup(page);
-    for (const RunnerSpec* runner : m_s.runners.specs()) {
-        const RunnerSpec& spec = *runner;
-        auto* card = new Card(Card::Kind::Surface, Metrics::RadiusLg);
-        card->setShadow(false);
-        auto* v = new QVBoxLayout(card);
-        v->setContentsMargins(12, 7, 12, 7);
-        v->setSpacing(4);
-        auto* top = new QHBoxLayout;
-        top->setSpacing(8);
-        auto* pick = new QRadioButton(spec.name);
-        pick->setObjectName(QStringLiteral("quickStartRunner-") + spec.id);
-        pick->setFont(Theme::font(Metrics::TextSm, 600));
-        picks->addButton(pick);
-        top->addWidget(pick);
-        Badge* vendor = RunnerUi::vendorBadge(spec);
-        top->addWidget(vendor ? vendor : new Badge(QStringLiteral("No GPU preference"), Theme::Tone::Neutral, Badge::Kind::Outline));
-        auto* recommended = new Badge(QStringLiteral("Recommended for your GPU"), Theme::Tone::Accent);
-        recommended->setIcon(QStringLiteral("check"));
-        top->addWidget(recommended);
-        top->addStretch(1);
-        v->addLayout(top);
-        auto* bottom = new QHBoxLayout;
-        auto* precache = new Badge;
-        auto* status = new Badge;
-        bottom->addWidget(precache);
-        bottom->addStretch(1);
-        bottom->addWidget(status);
-        v->addLayout(bottom);
-        m_runnerCards.insert(spec.id, {card, pick, recommended, status, precache});
-        m_runnerRows->addWidget(card);
-        connect(pick, &QRadioButton::clicked, this, [this, id = spec.id] {
-            m_runnerChoice = id;
-            m_runnerPicked = true;
-            m_runnerMessage.clear();
-            refreshRunners();
-        });
-    }
+    m_runnerPicks = new QButtonGroup(page);
     m_runnerNotice = new Label({}, Label::Style::Caption, Theme::Role::Text2);
     m_runnerNotice->setWordWrap(true);
     c->addWidget(m_runnerNotice);
     connect(m_runnerGame, &QComboBox::currentIndexChanged, this, &FirstLaunchPage::refreshRunnerAction);
     return page;
+}
+
+FirstLaunchPage::RunnerRow FirstLaunchPage::buildRunnerRow(const RunnerSpec& spec)
+{
+    auto* card = new Card(Card::Kind::Surface, Metrics::RadiusLg);
+    card->setShadow(false);
+    auto* v = new QVBoxLayout(card);
+    v->setContentsMargins(12, 7, 12, 7);
+    v->setSpacing(4);
+    auto* top = new QHBoxLayout;
+    top->setSpacing(8);
+    auto* pick = new QRadioButton(spec.name);
+    pick->setObjectName(QStringLiteral("quickStartRunner-") + spec.id);
+    pick->setFont(Theme::font(Metrics::TextSm, 600));
+    m_runnerPicks->addButton(pick);
+    top->addWidget(pick);
+    Badge* vendor = RunnerUi::vendorBadge(spec);
+    top->addWidget(vendor ? vendor : new Badge(QStringLiteral("No GPU preference"), Theme::Tone::Neutral, Badge::Kind::Outline));
+    auto* recommended = new Badge(QStringLiteral("Recommended for your GPU"), Theme::Tone::Accent);
+    recommended->setIcon(QStringLiteral("check"));
+    top->addWidget(recommended);
+    top->addStretch(1);
+    v->addLayout(top);
+    auto* bottom = new QHBoxLayout;
+    auto* precache = new Badge;
+    auto* status = new Badge;
+    bottom->addWidget(precache);
+    bottom->addStretch(1);
+    bottom->addWidget(status);
+    v->addLayout(bottom);
+    connect(pick, &QRadioButton::clicked, this, [this, id = spec.id] {
+        m_runnerChoice = id;
+        m_runnerPicked = true;
+        m_runnerMessage.clear();
+        refreshRunners();
+    });
+    return {card, pick, recommended, status, precache};
 }
 
 void FirstLaunchPage::refreshRunnerGames()
@@ -676,12 +677,14 @@ void FirstLaunchPage::refreshRunners()
 
     int i = 0;
     for (const RunnerSpec* spec : RunnerUi::displayOrder(m_s, rec.runnerId)) {
-        const auto built = m_runnerCards.constFind(spec->id);
+        auto built = m_runnerCards.constFind(spec->id);
         if (built == m_runnerCards.cend())
-            continue;
+            built = m_runnerCards.insert(spec->id, buildRunnerRow(*spec));
         const RunnerRow& row = *built;
-        if (m_runnerRows->indexOf(row.card) != i) {
-            m_runnerRows->removeWidget(row.card);
+        const int previous = m_runnerRows->indexOf(row.card);
+        if (previous != i) {
+            if (previous >= 0)
+                m_runnerRows->removeWidget(row.card);
             m_runnerRows->insertWidget(i, row.card);
         }
         ++i;

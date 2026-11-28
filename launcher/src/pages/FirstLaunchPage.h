@@ -9,10 +9,12 @@ class Card;
 class ChoiceCard;
 class InfoNote;
 class Label;
+class QButtonGroup;
 class QComboBox;
 class QRadioButton;
 class QStackedWidget;
 class QVBoxLayout;
+struct RunnerSpec;
 class Services;
 class StepIndicator;
 class Toggle;
@@ -57,6 +59,7 @@ private:
         Badge* status;
         Badge* precache;
     };
+    RunnerRow buildRunnerRow(const RunnerSpec& spec);
 
     Services& m_s;
     int m_step = 0;
@@ -80,6 +83,7 @@ private:
     QComboBox* m_runnerGame = nullptr;
     InfoNote* m_runnerContext = nullptr;
     QVBoxLayout* m_runnerRows = nullptr;
+    QButtonGroup* m_runnerPicks = nullptr;
     Label* m_runnerNotice = nullptr;
     QHash<QString, RunnerRow> m_runnerCards;
     QString m_runnerChoice;

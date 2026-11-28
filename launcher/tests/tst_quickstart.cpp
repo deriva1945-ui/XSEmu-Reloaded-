@@ -1,4 +1,5 @@
 #include "app/Services.h"
+#include "core/CustomRunner.h"
 #include "core/DevFixtures.h"
 #include "pages/FirstLaunchPage.h"
 #include "widgets/Badge.h"
@@ -189,14 +190,22 @@ void TestQuickStart::keepsSetupRowsWhenCustomRunnerIsAddedAfterSetup()
     page.hide();
 
     const qsizetype initialSpecs = s.runners.specs().size();
-    const qsizetype initialRows = page.findChildren<QRadioButton*>().size();
-    s.settings.setCustomRunner(QStringLiteral("fixture/victory"),
-                               {{QStringLiteral("commit"), QString(40, QLatin1Char('a'))},
-                                {QStringLiteral("tree"), QString(40, QLatin1Char('b'))},
-                                {QStringLiteral("needsTables"), false}});
+    const auto initialRows = page.findChildren<QRadioButton*>();
+    const QString repo = QStringLiteral("fixture/victory");
+    const QJsonObject source{{QStringLiteral("commit"), QString(40, QLatin1Char('a'))},
+                             {QStringLiteral("tree"), QString(40, QLatin1Char('b'))},
+                             {QStringLiteral("needsTables"), false}};
+    const auto custom = CustomRunner::victory(repo, source);
+    QVERIFY(custom);
+    s.settings.setCustomRunner(repo, source.toVariantMap());
     s.runners.setSettings(&s.settings);
     QCOMPARE(s.runners.specs().size(), initialSpecs + 1);
-    QCOMPARE(page.findChildren<QRadioButton*>().size(), initialRows);
+    const auto updatedRows = page.findChildren<QRadioButton*>();
+    QCOMPARE(updatedRows.size(), initialRows.size() + 1);
+    QVERIFY(std::all_of(initialRows.begin(), initialRows.end(), [&](QRadioButton* pick) { return updatedRows.contains(pick); }));
+    auto* pick = runner(page, custom->id);
+    QVERIFY(pick);
+    QCOMPARE(pick->text(), custom->name);
     QVERIFY(s.settings.firstLaunchDone());
 }
 
