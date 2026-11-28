@@ -69,17 +69,33 @@ fn launcher_uses_configured_exe_in_an_ambiguous_folder() {
     .unwrap();
     std::fs::write(title.join("xcl.toml"), "exe = 'game.exe'\n").unwrap();
 
-    let output = Command::new(env!("CARGO_BIN_EXE_xcl"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_xcl"))
         .arg("run")
         .arg(&game)
         .env("XCL_DATA_ROOT", &data)
-        .output();
-    let boot = std::fs::read_to_string(title.join("cache").join("boot.json"));
-    std::fs::remove_dir_all(&root).unwrap();
+        .spawn()
+        .unwrap();
+    let record = title.join("cache").join("boot.json");
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(120);
+    let boot = loop {
+        let status = child.try_wait();
+        if let Ok(text) = std::fs::read_to_string(&record) {
+            if let Ok(boot) = serde_json::from_str::<serde_json::Value>(&text) {
+                break Ok(boot);
+            }
+        }
+        match status {
+            Ok(Some(status)) => break Err(format!("the run exited ({status}) without writing {}", record.display())),
+            Err(e) => break Err(format!("could not check the run before {} was written: {e}", record.display())),
+            Ok(None) if std::time::Instant::now() >= deadline => break Err(format!("no complete {} after 120 s", record.display())),
+            Ok(None) => std::thread::sleep(std::time::Duration::from_millis(100)),
+        }
+    };
+    let _ = child.kill();
+    child.wait().expect("reap title selection process");
+    let _ = std::fs::remove_dir_all(&root);
 
-    let output = output.unwrap();
-    let boot = boot.unwrap_or_else(|error| panic!("boot record missing: {error}; {output:?}"));
-    let boot: serde_json::Value = serde_json::from_str(&boot).unwrap();
+    let boot = boot.unwrap_or_else(|error| panic!("boot record missing: {error}"));
     let exe = Path::new(boot["exe_path"].as_str().unwrap());
     assert_eq!(exe.file_name().unwrap(), "game.exe");
 }

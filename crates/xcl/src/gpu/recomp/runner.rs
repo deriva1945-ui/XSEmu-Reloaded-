@@ -60,6 +60,7 @@ struct Gpu {
     fence: ID3D12Fence,
     value: u64,
     adapter: String,
+    warp: bool,
     wave64: bool,
     /// 32-lane waves (`[WaveSize(32)]`: the split wave64 form; WARP has neither 32 nor 64)
     wave32: bool,
@@ -88,7 +89,8 @@ fn init() -> Result<Gpu, String> {
         let factory: IDXGIFactory6 = CreateDXGIFactory2(DXGI_CREATE_FACTORY_FLAGS(0)).map_err(e)?;
         // `XCL_ADAPTER` picks the adapter (default: the first in high-performance order)
         let sel = crate::gpu::adapter::Selector::from_env_or("auto");
-        let (adapter, name): (IDXGIAdapter1, String) = if sel == crate::gpu::adapter::Selector::Warp {
+        let warp = sel == crate::gpu::adapter::Selector::Warp;
+        let (adapter, name): (IDXGIAdapter1, String) = if warp {
             (crate::gpu::adapter::software_adapter(&factory)?, "WARP (software renderer)".into())
         } else {
             let (a, desc) = crate::gpu::adapter::candidates(&factory, &sel)
@@ -119,7 +121,7 @@ fn init() -> Result<Gpu, String> {
             dev.CreateCommandQueue(&D3D12_COMMAND_QUEUE_DESC { Type: D3D12_COMMAND_LIST_TYPE_DIRECT, ..Default::default() }).map_err(e)?;
         let rs = root_signature(&dev, false)?;
         let fence: ID3D12Fence = dev.CreateFence(0, D3D12_FENCE_FLAG_NONE).map_err(e)?;
-        Ok(Gpu { dev, queue, rs, fence, value: 0, adapter: name, wave64, wave32, mesh })
+        Ok(Gpu { dev, queue, rs, fence, value: 0, adapter: name, warp, wave64, wave32, mesh })
     }
 }
 
@@ -1500,8 +1502,8 @@ pub fn try_create_texture(desc: &D3D12_RESOURCE_DESC) -> Result<(), String> {
 
 /// Run `dxil` (one thread group) with u0 = 64 dwords, returned afterwards, and at descriptor
 /// heap index 0 a raw UAV over all of a reserved buffer of `window_bytes` (a memory window's
-/// size) whose first and last 64 KB tiles are mapped.
-pub fn run_with_window_view(dxil: &[u8], window_bytes: u64) -> Result<Vec<u32>, String> {
+/// size) whose first and last 64 KB tiles are mapped. None if WARP can't reserve the full 4 GiB.
+pub fn run_with_window_view(dxil: &[u8], window_bytes: u64) -> Result<Option<Vec<u32>>, String> {
     let mut g = GPU.lock().unwrap();
     let gpu = g.get_or_insert_with(init).as_mut().map_err(|x| x.clone())?;
     unsafe {
@@ -1518,8 +1520,12 @@ pub fn run_with_window_view(dxil: &[u8], window_bytes: u64) -> Result<Vec<u32>, 
             ..Default::default()
         };
         let mut window: Option<ID3D12Resource> = None;
-        dev.CreateReservedResource(&desc, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, None, &mut window)
-            .map_err(|x| format!("CreateReservedResource: {x}"))?;
+        if let Err(error) = dev.CreateReservedResource(&desc, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, None, &mut window) {
+            if gpu.warp && window_bytes == 1 << 32 && error.code() == windows::Win32::Foundation::E_OUTOFMEMORY {
+                return Ok(None);
+            }
+            return Err(format!("CreateReservedResource: {error}"));
+        }
         let window = window.ok_or("reserved buffer")?;
         let mut tiles: Option<ID3D12Heap> = None;
         dev.CreateHeap(
@@ -1579,7 +1585,7 @@ pub fn run_with_window_view(dxil: &[u8], window_bytes: u64) -> Result<Vec<u32>, 
         readback.Map(0, None, Some(&mut q)).map_err(e)?;
         let r = std::slice::from_raw_parts(q as *const u32, 64).to_vec();
         readback.Unmap(0, None);
-        Ok(r)
+        Ok(Some(r))
     }
 }
 

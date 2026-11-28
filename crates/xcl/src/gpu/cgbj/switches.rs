@@ -28,7 +28,7 @@ pub struct Switches {
     pub unavailable: Vec<&'static str>,
     /// `XCL_SHADER_EMITTER_ONLY`: CGBJ only for these blob hashes.
     pub only: Option<Vec<u64>>,
-    /// `XCL_SHADER_EMITTER_ONLY_PS`: the same for pixel programs alone; unset, `only` applies
+    /// `XCL_SHADER_EMITTER_ONLY_PS`: the pixel override. Unset inherits `only`; empty allows all.
     pub only_pixel: Option<Vec<u64>>,
     /// `XCL_SHADER_EMITTER_SKIP`: never CGBJ for these blob hashes. Wins over `only`.
     pub skip: Vec<u64>,
@@ -54,18 +54,18 @@ impl Switches {
 
     /// Whether the program with this blob hash goes to CGBJ, its stage asking for `emitter`.
     pub fn wants(&self, emitter: Emitter, hash: u64) -> bool {
-        self.wants_with(emitter, self.only.as_ref(), hash)
+        self.wants_with(emitter, self.only.as_deref(), hash)
     }
 
     /// Whether the pixel program with this blob hash goes to CGBJ: the pixel stage asking
     /// for it, under `XCL_SHADER_EMITTER_ONLY_PS` when that is set and `XCL_SHADER_EMITTER_ONLY`
     /// otherwise.
     pub fn wants_pixel(&self, hash: u64) -> bool {
-        self.wants_with(self.pixel, self.only_pixel.as_ref().or(self.only.as_ref()), hash)
+        self.wants_with(self.pixel, self.only_pixel.as_deref().or(self.only.as_deref()), hash)
     }
 
-    fn wants_with(&self, emitter: Emitter, only: Option<&Vec<u64>>, hash: u64) -> bool {
-        emitter == Emitter::Cgbj && !self.skip.contains(&hash) && only.is_none_or(|only| only.contains(&hash))
+    fn wants_with(&self, emitter: Emitter, only: Option<&[u64]>, hash: u64) -> bool {
+        emitter == Emitter::Cgbj && !self.skip.contains(&hash) && only.is_none_or(|only| only.is_empty() || only.contains(&hash))
     }
 }
 
@@ -93,7 +93,7 @@ pub fn parse(get: impl Fn(&str) -> Option<String>) -> Result<Switches, String> {
         pixel: stages[1],
         unavailable: STAGES.iter().zip(stages).skip(2).filter(|(_, e)| *e == Emitter::Cgbj).map(|(s, _)| *s).collect(),
         only: hashes("XCL_SHADER_EMITTER_ONLY")?.filter(|h| !h.is_empty()),
-        only_pixel: hashes("XCL_SHADER_EMITTER_ONLY_PS")?.filter(|h| !h.is_empty()),
+        only_pixel: hashes("XCL_SHADER_EMITTER_ONLY_PS")?,
         skip: hashes("XCL_SHADER_EMITTER_SKIP")?.unwrap_or_default(),
         refused: if choice("XCL_CGBJ_REFUSED", ["xcl", "skip"])? { Refused::Xcl } else { Refused::Skip },
         wave_exact: choice("XCL_CGBJ_WAVE", ["exact", "approx"])?,

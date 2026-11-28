@@ -649,28 +649,6 @@ pub(crate) fn diag_sent() -> (usize, usize) {
     (n, n * std::mem::size_of::<[u64; CHUNKS]>())
 }
 
-#[cfg(test)]
-pub(super) struct SnapshotForTest {
-    state: bool,
-    unavailable: bool,
-    early: BTreeMap<usize, usize>,
-}
-
-#[cfg(test)]
-pub(super) fn snapshot_for_test() -> SnapshotForTest {
-    SnapshotForTest { state: STATE.lock().unwrap().is_some(), unavailable: UNAVAILABLE.load(Ordering::Acquire), early: EARLY.lock().unwrap().clone() }
-}
-
-/// Gives sparse memory back the state `snapshot_for_test` saw, dropping a state made since.
-#[cfg(test)]
-pub(super) fn restore_for_test(snapshot: SnapshotForTest) {
-    if !snapshot.state {
-        drop(STATE.lock().unwrap().take());
-    }
-    UNAVAILABLE.store(snapshot.unavailable, Ordering::Release);
-    *EARLY.lock().unwrap() = snapshot.early;
-}
-
 type PoolTile = (u32, u32);
 type ReleasedPins = Arc<Mutex<Vec<PoolTile>>>;
 
@@ -1557,12 +1535,10 @@ pub unsafe fn alloc(size: usize, align: usize) -> Option<(usize, usize)> {
 }
 
 /// Allocate a zeroed, write-watched block strictly inside sparse window `window` (e.g.
-/// window 0 for 32-bit-addressed descriptor heaps). Returns `(address, rounded_size)`.
+/// window 0 for 32-bit-addressed descriptor heaps). The CPU slots still work with native
+/// PC descriptors when GPU backing is unavailable. Returns `(address, rounded_size)`.
 pub unsafe fn alloc_in(window: usize, size: usize, align: usize) -> Option<(usize, usize)> {
     reclaim_released_blocks();
-    if !accepts_allocations() {
-        return None;
-    }
     let u = crate::gpu::uma::get()?;
     let (addr, rounded) = u.sparse_alloc_in(window, size, align)?;
     if VirtualAlloc(addr as *const c_void, rounded, MEM_COMMIT, PAGE_READWRITE).is_null() {

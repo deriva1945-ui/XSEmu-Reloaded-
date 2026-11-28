@@ -13355,21 +13355,45 @@ mod device_abi_tests {
         }
     }
 
+    const SLOT_133_HOST_RESERVATION: usize = crate::gpu::uma::MAX_WINDOWS * crate::gpu::uma::WINDOW + crate::gpu::uma::GRAIN;
+
+    fn slot_133_sparse_device() -> Option<*mut c_void> {
+        assert_eq!(super::super::backend(), super::super::Backend::Real);
+        let usable = crate::gpu::uma::get().is_some_and(|u| {
+            uma_window_vas().into_iter().enumerate().any(|(k, va)| va != 0 && u.is_sparse_window(k))
+        });
+        if !usable {
+            crate::gpu::recomp::runner::skip_test("no GPU-backed sparse memory window");
+            return None;
+        }
+        Some(device_raw())
+    }
+
+    unsafe fn slot_133_write_combined_host_pool(bytes: usize) -> *mut c_void {
+        use crate::hle::kernelx;
+        use windows_sys::Win32::System::Memory::{MEM_COMMIT, MEM_LARGE_PAGES, MEM_RESERVE, PAGE_READWRITE, PAGE_WRITECOMBINE};
+
+        let allocation = kernelx::XMemVirtualAlloc(std::ptr::null(), SLOT_133_HOST_RESERVATION,
+            MEM_RESERVE | MEM_LARGE_PAGES, 0x283, 0x2404);
+        assert!(!allocation.is_null());
+        assert!(!crate::gpu::uma::get().unwrap().contains(allocation as usize));
+        assert!(kernelx::in_graphics_reservation(allocation as usize));
+        assert_eq!(kernelx::VirtualAlloc(allocation, bytes, MEM_COMMIT, PAGE_READWRITE | PAGE_WRITECOMBINE), allocation);
+        allocation
+    }
+
     #[test]
     fn slot_133_mirrors_a_write_combined_title_pool_buffer() {
-        use windows_sys::Win32::System::Memory::{MEM_COMMIT, MEM_LARGE_PAGES, MEM_RELEASE, MEM_RESERVE};
+        use windows_sys::Win32::System::Memory::MEM_RELEASE;
 
-        assert_eq!(super::super::backend(), super::super::Backend::Real);
-        let raw = device_raw();
+        let Some(raw) = slot_133_sparse_device() else { return };
         let mut desc = [0u8; 0x38];
         let bytes = 0x70800;
         for (offset, value) in [(0, 1u32), (0x10, bytes), (0x18, 1), (0x1c, 0x10001), (0x24, 1), (0x30, 0x20004)] {
             desc[offset..offset + 4].copy_from_slice(&value.to_le_bytes());
         }
         unsafe {
-            let allocation = crate::hle::kernelx::XMemVirtualAlloc(std::ptr::null(), 0x100000,
-                MEM_RESERVE | MEM_COMMIT | MEM_LARGE_PAGES, 0x283, 0x2404);
-            assert!(!allocation.is_null());
+            let allocation = slot_133_write_combined_host_pool(0x100000);
             let title = allocation.byte_add(0x20000);
             title.cast::<u8>().write(0x82);
             let iid = GUID::from_u128(ID3D12Resource::IID.to_u128());
@@ -13382,6 +13406,7 @@ mod device_abi_tests {
             assert_eq!(hr, S_OK, "write-combined title pool placement: {hr:#x}");
             let resource = ID3D12Resource::from_raw(resource);
             let (mirror, size) = console_buffer(resource.as_raw() as usize).expect("UMA-backed buffer");
+            assert_ne!(mirror, title as usize, "the host title pool needs a separate GPU mirror");
             assert_eq!(size, bytes as usize);
             assert_eq!(resource.GetDesc().Flags, D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS);
             assert_eq!((mirror as *const u8).read(), 0x82);
@@ -13424,25 +13449,24 @@ mod device_abi_tests {
 
             drop(second);
             assert_eq!(crate::hle::kernelx::VirtualFree(allocation, 0, MEM_RELEASE), 1);
-            crate::hle::kernelx::in_released_memory(allocation as usize, 0x100000, || assert!(!crate::hle::kernelx::in_graphics_reservation(title as usize)));
+            crate::hle::kernelx::in_released_memory(allocation as usize, SLOT_133_HOST_RESERVATION, || assert!(!crate::hle::kernelx::in_graphics_reservation(title as usize)));
         }
     }
 
     #[test]
     fn slot_133_mirrors_a_remapped_buffer_in_a_host_reservation() {
         use crate::{gpu::uma, hle::kernelx};
-        use super::super::{device_x, sparse, title_textures};
+        use super::super::{device_x, external_buffers, sparse, title_textures};
         use windows_sys::Win32::System::Memory::{MEM_COMMIT, MEM_RELEASE, MEM_RESERVE, PAGE_READWRITE, PAGE_WRITECOMBINE};
 
-        assert_eq!(super::super::backend(), super::super::Backend::Real);
-        let raw = device_raw();
+        let Some(raw) = slot_133_sparse_device() else { return };
         let bytes = 50 << 20;
         let mut desc = [0u8; 0x38];
         for (offset, value) in [(0, 1u32), (0x10, bytes), (0x18, 1), (0x1c, 0x10001), (0x24, 1), (0x30, 0x20004)] {
             desc[offset..offset + 4].copy_from_slice(&value.to_le_bytes());
         }
         unsafe {
-            let allocation = kernelx::XMemVirtualAlloc(std::ptr::null(), uma::MAX_WINDOWS * uma::WINDOW + uma::GRAIN,
+            let allocation = kernelx::XMemVirtualAlloc(std::ptr::null(), SLOT_133_HOST_RESERVATION,
                 MEM_RESERVE | 0x2040_0000, 0x23, 0x2404);
             assert!(!allocation.is_null());
             assert!(!uma::get().unwrap().contains(allocation as usize));
@@ -13461,6 +13485,7 @@ mod device_abi_tests {
             assert_eq!(hr, S_OK, "placement in the host fallback reservation: {hr:#x}");
             let resource = ID3D12Resource::from_raw(resource);
             let (mirror, size) = console_buffer(resource.as_raw() as usize).unwrap();
+            assert_ne!(mirror, title as usize, "the remapped host reservation needs a separate GPU mirror");
             assert_eq!(size, bytes as usize);
             assert_eq!((mirror as *const u8).read(), 0x82);
             assert_eq!(res_gpu_va_x(resource.as_raw()), mirror as u64);
@@ -13469,29 +13494,32 @@ mod device_abi_tests {
             let queue: ID3D12CommandQueue = dev.CreateCommandQueue(&D3D12_COMMAND_QUEUE_DESC::default()).unwrap();
             let last = bytes as usize - 1;
             title.cast::<u8>().add(last).write(0x5a);
-            title_textures::refresh(queue.as_raw());
             let end = (mirror + last) as *mut u8;
+            for _ in 0..size.div_ceil(external_buffers::LOOK_BYTES) {
+                title_textures::refresh(queue.as_raw());
+                if end.read() == 0x5a {
+                    break;
+                }
+            }
+            assert_eq!(end.read(), 0x5a, "a full scan must see the last page even without write-watch");
             end.write(0);
             sparse::readback_after_execute(&queue, &[(mirror + last, 1)]);
             assert_eq!(end.read(), 0x5a);
 
             drop(resource);
             assert_eq!(kernelx::VirtualFree(allocation, 0, MEM_RELEASE), 1);
-            kernelx::in_released_memory(allocation as usize, uma::MAX_WINDOWS * uma::WINDOW + uma::GRAIN, || assert!(!kernelx::in_graphics_reservation(title as usize)));
+            kernelx::in_released_memory(allocation as usize, SLOT_133_HOST_RESERVATION, || assert!(!kernelx::in_graphics_reservation(title as usize)));
             assert_eq!(kernelx::XMemFreePhysicalPages(count, pages.as_mut_ptr()), 1);
         }
     }
 
     #[test]
     fn slot_133_mirrors_subpage_buffers_without_copying_neighbors() {
-        use windows_sys::Win32::System::Memory::{MEM_COMMIT, MEM_LARGE_PAGES, MEM_RELEASE, MEM_RESERVE};
+        use windows_sys::Win32::System::Memory::MEM_RELEASE;
 
-        assert_eq!(super::super::backend(), super::super::Backend::Real);
-        let raw = device_raw();
+        let Some(raw) = slot_133_sparse_device() else { return };
         unsafe {
-            let allocation = crate::hle::kernelx::XMemVirtualAlloc(std::ptr::null(), 0x4000,
-                MEM_RESERVE | MEM_COMMIT | MEM_LARGE_PAGES, 0x283, 0x2404);
-            assert!(!allocation.is_null());
+            let allocation = slot_133_write_combined_host_pool(0x4000);
             let small_at = allocation.byte_add(0xc20);
             let large_at = small_at.byte_add(0x10);
             let resource = |at: *mut c_void, bytes: u32| {
@@ -13512,6 +13540,8 @@ mod device_abi_tests {
             let large = resource(large_at, 0x2000);
             let small_mirror = console_buffer(small.as_raw() as usize).unwrap().0 as *mut u8;
             let large_mirror = console_buffer(large.as_raw() as usize).unwrap().0 as *mut u8;
+            assert_ne!(small_mirror, small_at.cast());
+            assert_ne!(large_mirror, large_at.cast());
             let queue: ID3D12CommandQueue = ID3D12Device::from_raw_borrowed(&raw).unwrap()
                 .CreateCommandQueue(&D3D12_COMMAND_QUEUE_DESC::default()).unwrap();
             super::super::title_textures::refresh(queue.as_raw());
@@ -13574,9 +13604,11 @@ mod device_abi_tests {
                 let resource = ID3D12Resource::from_raw(out);
                 assert_eq!(vram::is_placed_texture(out as usize), offset == 0);
                 assert_eq!(resource.GetGPUVirtualAddress(), 0, "PC textures have no buffer GPU VA");
-                assert_eq!(title_textures::address(out as usize), None);
+                assert_eq!(title_textures::address(out as usize), (offset != 0).then_some(guest as usize),
+                    "a standalone texture is tracked at creation; a VRAM target is tracked on address exposure");
                 let address = res_gpu_va_x(out);
                 assert_eq!(address, guest as u64, "the guest gets the storage it placed the texture in");
+                assert_eq!(title_textures::address(out as usize), Some(guest as usize));
                 let tiled = std::slice::from_raw_parts_mut(address as *mut u8, span);
                 for phase in [21, 43] {
                     let linear: Vec<u8> = (0usize..256 * 256 * bpe)
@@ -13941,9 +13973,9 @@ mod device_abi_tests {
 
         let method = console_slots(Kind::Device).into_iter().find_map(|(slot, f)| (slot == 108).then_some(f))
             .expect("console allocation information adapter at slot 108");
-        type Console = unsafe extern "system" fn(*mut c_void, *mut c_void, u32, u32, *const [u8; 0x38], *mut D3D12_RESOURCE_ALLOCATION_INFO1) -> *mut [u64; 2];
+        type Console = unsafe extern "system" fn(*mut c_void, *mut c_void, u32, u32, *const [u8; 0x48], *mut D3D12_RESOURCE_ALLOCATION_INFO1) -> *mut [u64; 2];
         assert_eq!(super::super::backend(), super::super::Backend::Real);
-        let mut desc = [0u8; 0x38];
+        let mut desc = [0u8; 0x48];
         for (offset, value) in [(0, 3u32), (0x10, 1), (0x18, 1), (0x1c, 0x10001), (0x20, 28), (0x24, 4), (0x30, 1)] {
             desc[offset..offset + 4].copy_from_slice(&value.to_le_bytes());
         }
@@ -13988,6 +14020,12 @@ mod device_abi_tests {
                 D3D12_RESOURCE_ALLOCATION_INFO1 { Offset: msaa_offset, ..native_detail },
                 D3D12_RESOURCE_ALLOCATION_INFO1 { Offset: last_offset, Alignment: 0x1000, SizeInBytes: 0x1000 },
             ]);
+            let legacy = descs.map(|d| <[u8; 0x38]>::try_from(&d[..0x38]).unwrap());
+            let mut legacy_result = [u64::MAX; 2];
+            super::super::device_x::get_resource_allocation_info_x(
+                (&mut legacy_result as *mut [u64; 2]).cast(), raw, 1, 3, legacy.as_ptr(),
+            );
+            assert_eq!(legacy_result, ret);
             assert_eq!(console(out.cast(), raw, 1, 1, &volume, std::ptr::null_mut()), out);
             assert_eq!(ret, [0x1000, 0x1000]);
         }
@@ -14094,12 +14132,35 @@ mod device_abi_tests {
         }
     }
 
+    fn wave32_mesh_available() -> bool {
+        let raw = device_raw();
+        let dev = unsafe { ID3D12Device::from_raw_borrowed(&raw) }.expect("D3D12 device");
+        let mut mesh = D3D12_FEATURE_DATA_D3D12_OPTIONS7::default();
+        if unsafe { dev.CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS7, (&mut mesh as *mut D3D12_FEATURE_DATA_D3D12_OPTIONS7).cast(), size_of_val(&mesh) as u32) }.is_err()
+            || mesh.MeshShaderTier == D3D12_MESH_SHADER_TIER_NOT_SUPPORTED
+        {
+            crate::gpu::recomp::runner::skip_test("no mesh shaders");
+            return false;
+        }
+        let mut waves = D3D12_FEATURE_DATA_D3D12_OPTIONS1::default();
+        unsafe { dev.CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS1, (&mut waves as *mut D3D12_FEATURE_DATA_D3D12_OPTIONS1).cast(), size_of_val(&waves) as u32) }
+            .expect("D3D12 wave capabilities");
+        if !waves.WaveOps.as_bool() || !(waves.WaveLaneCountMin..=waves.WaveLaneCountMax).contains(&32) {
+            crate::gpu::recomp::runner::skip_test("no wave32 for the mesh compute pass");
+            return false;
+        }
+        true
+    }
+
     #[test]
     fn mesh_stream_accepts_xbox_mesh_in_subobject_24() {
         use crate::gpu::xbox::tests::{container, dxil_part, fssm};
         use windows::Win32::Graphics::Dxgi::Common::{DXGI_FORMAT_R8G8B8A8_UNORM, DXGI_SAMPLE_DESC};
 
         assert_eq!(super::super::backend(), super::super::Backend::Real);
+        if !wave32_mesh_available() {
+            return;
+        }
         let mut psv = [0u8; 56];
         psv[..4].copy_from_slice(&48u32.to_le_bytes());
         psv[16..18].copy_from_slice(&3u16.to_le_bytes());
@@ -14144,6 +14205,9 @@ mod device_abi_tests {
         use windows::Win32::Graphics::Dxgi::Common::{DXGI_FORMAT_R8G8B8A8_UNORM, DXGI_SAMPLE_DESC};
 
         assert_eq!(super::super::backend(), super::super::Backend::Real);
+        if !wave32_mesh_available() {
+            return;
+        }
         let mut psv = [0u8; 56];
         psv[..4].copy_from_slice(&48u32.to_le_bytes());
         psv[16..18].copy_from_slice(&3u16.to_le_bytes());
@@ -15220,36 +15284,6 @@ fn unified_memory_opened_before_the_title_is_coherent_on_either_path() {
         assert!(check.starts_with("ok"), "{check}");
     }
 }
-
-/// Unified memory opened on `device` for one test. Dropping it gives the process back the state
-/// it had before (later tests see no opened windows; the windows' buffers and heaps are leaked).
-#[cfg(test)]
-#[must_use]
-pub(super) struct UmaForTest(Option<(super::sparse::SnapshotForTest, String, String)>);
-
-#[cfg(test)]
-pub(super) unsafe fn open_uma_for_test(device: &ID3D12Device) -> UmaForTest {
-    if !UMA_BUFFER.lock().unwrap().is_empty() {
-        return UmaForTest(None);
-    }
-    let before = (super::sparse::snapshot_for_test(), UMA_ERROR.lock().unwrap().clone(), UMA_IMPORT_CHECK.lock().unwrap().clone());
-    open_uma(device, false);
-    UmaForTest(Some(before))
-}
-
-#[cfg(test)]
-impl Drop for UmaForTest {
-    fn drop(&mut self) {
-        let Some((sparse, error, check)) = self.0.take() else { return };
-        UMA_BUFFER.lock().unwrap().clear();
-        UMA_HEAPS.lock().unwrap().clear();
-        *MEM_VIEWS.lock().unwrap() = None;
-        *UMA_ERROR.lock().unwrap() = error;
-        *UMA_IMPORT_CHECK.lock().unwrap() = check;
-        super::sparse::restore_for_test(sparse);
-    }
-}
-
 
 /// Whether DRED keeps breadcrumbs on XCL's device with this machine's driver. It removes the
 /// device, so it runs alone, on a real GPU, while no game runs:

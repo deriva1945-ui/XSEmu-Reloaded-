@@ -283,6 +283,20 @@ pub(super) unsafe fn init(device: &ID3D12Device) -> bool {
         .is_some_and(|b| b.dev.as_raw() == device.as_raw())
 }
 
+#[cfg(test)]
+pub(super) fn test_device() -> Option<(std::sync::MutexGuard<'static, ()>, ID3D12Device)> {
+    static SERIAL: Mutex<()> = Mutex::new(());
+    let serial = SERIAL.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    if let Err(e) = super::real::init() {
+        crate::gpu::recomp::runner::skip_test(&format!("no GPU ({e})"));
+        return None;
+    }
+    let device = unsafe { ID3D12Device::from_raw_borrowed(&super::real::device_raw()) }
+        .expect("real::init initialized the runtime device")
+        .clone();
+    Some((serial, device))
+}
+
 pub(super) fn current_topology() -> Option<Arc<Topology>> {
     Some(Arc::clone(&BACKEND.get()?.head.lock().unwrap()))
 }

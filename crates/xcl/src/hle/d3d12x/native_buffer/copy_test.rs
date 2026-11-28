@@ -2,7 +2,6 @@ use super::*;
 use crate::hle::d3d12x::page_mappings::queue;
 use crate::hle::d3d12x::physical_directory::{self, prepare_version, Change, Mapping, Plane};
 use crate::hle::d3d12x::{console_heap, indirect};
-use windows::Win32::Graphics::Direct3D::D3D_FEATURE_LEVEL_11_0;
 use windows::Win32::Graphics::Dxgi::Common::*;
 
 unsafe fn buffer(dev: &ID3D12Device, ty: D3D12_HEAP_TYPE, flags: D3D12_RESOURCE_FLAGS, state: D3D12_RESOURCE_STATES, n: u64) -> ID3D12Resource {
@@ -28,12 +27,7 @@ unsafe fn buffer(dev: &ID3D12Device, ty: D3D12_HEAP_TYPE, flags: D3D12_RESOURCE_
 #[test]
 fn a_directory_copy_splits_both_sides_and_drops_writes_to_an_unmapped_page() {
     unsafe {
-        let mut dev = None;
-        if D3D12CreateDevice(None, D3D_FEATURE_LEVEL_11_0, &mut dev).is_err() {
-            crate::gpu::recomp::runner::skip_test("no GPU");
-            return;
-        }
-        let dev: ID3D12Device = dev.unwrap();
+        let Some((_serial, dev)) = physical_directory::test_device() else { return };
         assert!(physical_directory::init(&dev));
         let base = 0x0618_0000_0000u64;
         prepare_version(vec![Change { guest: base + 5 * 65536, plane: Plane::Gpu, target: Mapping::Unmapped }]).unwrap().publish_at_ready();
@@ -99,7 +93,7 @@ fn a_directory_copy_splits_both_sides_and_drops_writes_to_an_unmapped_page() {
     }
 }
 
-/// One page-transfer run on its own device and directory: title pages at base..base + 6 pages
+/// One page-transfer run on the runtime device and directory: title pages at base..base + 6 pages
 /// back a UAV buffer the test fills and reads back; page 5 is explicitly unmapped on the GPU.
 struct Rig {
     dev: ID3D12Device,
@@ -116,13 +110,7 @@ struct Rig {
 const RIG_SIZE: u64 = 6 * 65536;
 
 impl Rig {
-    unsafe fn new(base: u64) -> Option<Rig> {
-        let mut dev = None;
-        if D3D12CreateDevice(None, D3D_FEATURE_LEVEL_11_0, &mut dev).is_err() {
-            crate::gpu::recomp::runner::skip_test("no GPU");
-            return None;
-        }
-        let dev: ID3D12Device = dev.unwrap();
+    unsafe fn new(dev: ID3D12Device, base: u64) -> Rig {
         assert!(physical_directory::init(&dev));
         prepare_version(vec![Change { guest: base + 5 * 65536, plane: Plane::Gpu, target: Mapping::Unmapped }]).unwrap().publish_at_ready();
         let q: ID3D12CommandQueue = dev.CreateCommandQueue(&D3D12_COMMAND_QUEUE_DESC { Type: D3D12_COMMAND_LIST_TYPE_DIRECT, ..Default::default() }).unwrap();
@@ -151,7 +139,7 @@ impl Rig {
         );
         let locator = physical_directory::recordings::packet_index(l.as_raw() as usize);
         assert_ne!(locator, 0);
-        Some(Rig { dev, q, l, data, _keep: (a, upload), view, locator, bytes, base })
+        Rig { dev, q, l, data, _keep: (a, upload), view, locator, bytes, base }
     }
 
     fn fallback(&self) -> impl FnMut(u32) -> Option<FallbackPage> + '_ {
@@ -182,7 +170,8 @@ impl Rig {
 #[test]
 fn a_query_resolve_reaches_the_destination_owner_and_drops_an_unmapped_page() {
     unsafe {
-        let Some(rig) = Rig::new(0x0619_0000_0000) else { return };
+        let Some((_serial, dev)) = physical_directory::test_device() else { return };
+        let rig = Rig::new(dev, 0x0619_0000_0000);
         let to = rig.base + 5 * 65536 - 16;
         let copy = Copy::write(to, 32, rig.locator, rig.fallback()).unwrap();
         let pipeline = shared_pipeline(&rig.dev).unwrap();
@@ -221,7 +210,8 @@ fn a_query_resolve_reaches_the_destination_owner_and_drops_an_unmapped_page() {
 #[test]
 fn a_predicate_gather_reads_the_owner_and_zero_from_an_unmapped_page() {
     unsafe {
-        let Some(rig) = Rig::new(0x061A_0000_0000) else { return };
+        let Some((_serial, dev)) = physical_directory::test_device() else { return };
+        let rig = Rig::new(dev, 0x061A_0000_0000);
         let pipeline = shared_pipeline(&rig.dev).unwrap();
         let (mapped, unmapped) = (rig.base + 2 * 65536 + 40, rig.base + 5 * 65536 + 8);
         let out = buffer(&rig.dev, D3D12_HEAP_TYPE_DEFAULT, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_COMMON, 16);
@@ -245,4 +235,3 @@ fn a_predicate_gather_reads_the_owner_and_zero_from_an_unmapped_page() {
         assert_eq!(got, expected, "the mapped predicate's 8 bytes, then zero from the unmapped page");
     }
 }
-

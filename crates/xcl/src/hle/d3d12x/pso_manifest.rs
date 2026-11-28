@@ -1152,6 +1152,7 @@ mod tests {
         let dir = temp_dir("keys-in");
         let path = dir.join("pipelines.bin");
         assert!(keys_in(&path).is_empty(), "no file");
+        std::fs::create_dir_all(&dir).unwrap();
         let mut file = Vec::new();
         for (shader, name) in [(&b"one"[..], &b"A"[..]), (b"two", b"B"), (b"one", b"A")] {
             let e = sample(Kind::Graphics, shader, name).encode();

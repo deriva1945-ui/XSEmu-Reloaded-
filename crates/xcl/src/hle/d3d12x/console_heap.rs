@@ -987,7 +987,8 @@ pub fn register(obj: usize, n: u32, pc_cpu: u64, pc_gpu: u64, inc: u32, sampler:
                 "console descriptor heap {obj:#x}: {n} {} slots at {} {:#x}, {}",
                 if sampler { "sampler" } else { "view" },
                 match memory {
-                    Memory::Sparse => "sparse VRAM",
+                    Memory::Sparse if super::sparse::accepts_allocations() => "sparse VRAM",
+                    Memory::Sparse => "CPU-only sparse window",
                     Memory::Uma => "UMA",
                     Memory::Title => "the title's memory",
                 },
@@ -1707,6 +1708,7 @@ mod tests {
             readback.Map(0, None, Some(&mut p)).unwrap();
             let got = p.cast::<[u32; 4]>().read();
             readback.Unmap(0, None);
+            unregister(obj);
             assert_eq!(got, [TEXEL, 2, 2, 2]);
         }
     }
@@ -2046,21 +2048,15 @@ mod tests {
     /// uses; before, the seventh and eighth got none and their views were lost (flicker).
     #[test]
     fn large_heaps_get_shared_pages_as_used() {
-        use windows::Win32::Graphics::Direct3D::D3D_FEATURE_LEVEL_11_0;
-        use windows::Win32::Graphics::Dxgi::*;
+        use super::super::real;
+        use windows::core::Interface;
         if crate::gpu::uma::get().is_none() {
             return;
         }
-        let dev = unsafe {
-            let mut dev: Option<ID3D12Device> = None;
-            if D3D12CreateDevice(None, D3D_FEATURE_LEVEL_11_0, &mut dev).is_err() {
-                let factory: IDXGIFactory4 = CreateDXGIFactory1().expect("DXGI factory");
-                let warp: IDXGIAdapter = factory.EnumWarpAdapter().expect("WARP");
-                D3D12CreateDevice(&warp, D3D_FEATURE_LEVEL_11_0, &mut dev).expect("WARP D3D12 device");
-            }
-            dev.expect("D3D12 device")
-        };
-        assert!(unsafe { shared_heap(&dev) });
+        real::init().expect("runtime D3D12 device");
+        let raw = real::device_raw();
+        let dev = unsafe { ID3D12Device::from_raw_borrowed(&raw) }.expect("runtime D3D12 device");
+        assert!(unsafe { shared_heap(dev) });
         const N: u32 = 73_727;
         let objs: Vec<usize> = (0..8).map(|i| 0xB000 + i).collect();
         for &o in &objs {

@@ -5,7 +5,7 @@ use crate::hle::d3d12x::page_mappings::queue;
 use crate::hle::d3d12x::{console_heap, physical_directory, real};
 use std::sync::Arc;
 use windows::core::Interface;
-use windows::Win32::Graphics::Direct3D::{D3D_FEATURE_LEVEL_11_0, D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST};
+use windows::Win32::Graphics::Direct3D::D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST;
 use windows::Win32::Graphics::Dxgi::Common::*;
 
 const SHADER: &str = r#"
@@ -41,14 +41,13 @@ unsafe fn buffer(dev: &ID3D12Device, ty: D3D12_HEAP_TYPE, flags: D3D12_RESOURCE_
 #[test]
 fn translated_draw_rows_take_gathered_guest_records_and_bound_their_draws() {
     unsafe {
-        let mut dev = None;
-        if D3D12CreateDevice(None, D3D_FEATURE_LEVEL_11_0, &mut dev).is_err() {
-            crate::gpu::recomp::runner::skip_test("no GPU");
-            return;
-        }
-        let dev: ID3D12Device = dev.unwrap();
-        let _uma = real::open_uma_for_test(&dev);
-        assert!(!real::uma_window_vas().is_empty(), "unified memory must be open on the device");
+        let Some((_serial, dev)) = physical_directory::test_device() else { return };
+        let u = crate::gpu::uma::get().expect("unified memory");
+        let window = u.committed_window().expect("a committed UMA window for generated rows");
+        assert!(
+            real::uma_window_vas().get(window).is_some_and(|&va| va != 0),
+            "the committed UMA window must be open on the device"
+        );
         assert!(physical_directory::init(&dev));
         let q: ID3D12CommandQueue = dev.CreateCommandQueue(&D3D12_COMMAND_QUEUE_DESC { Type: D3D12_COMMAND_LIST_TYPE_DIRECT, ..Default::default() }).unwrap();
         queue::register(q.as_raw(), &dev).unwrap();
@@ -146,8 +145,6 @@ fn translated_draw_rows_take_gathered_guest_records_and_bound_their_draws() {
         l.RSSetScissorRects(&[windows::Win32::Foundation::RECT { left: 0, top: 0, right: 1, bottom: 1 }]);
         l.IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
-        let u = crate::gpu::uma::get().unwrap();
-        let window = u.committed_window().unwrap();
         let mut taken = Vec::new();
         let take = |n: usize| {
             let p = u.alloc_in(window, n.max(16), 256)? as usize;

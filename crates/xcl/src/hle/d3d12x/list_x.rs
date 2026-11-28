@@ -5408,13 +5408,17 @@ pub(super) unsafe extern "system" fn end_query_x(this: *mut c_void, heap: usize,
 /// ResolveQueryData wants the destination). Buffers placed below their console address add
 /// `buffer_delta(dest)` to the destination offset.
 pub(super) unsafe extern "system" fn resolve_query_data_x(this: *mut c_void, heap: usize, ty: D3D12_QUERY_TYPE, first: u32, count: u32, dest: usize, offset: u64) {
+    resolve_query_data(this, heap, ty, first, count, dest, offset, is_occlusion(ty) && occlusion_visible());
+}
+
+unsafe fn resolve_query_data(this: *mut c_void, heap: usize, ty: D3D12_QUERY_TYPE, first: u32, count: u32, dest: usize, offset: u64, force_visible: bool) {
     super::residency::note_list_resources(this as usize, [dest]);
     let stride = match ty {
         D3D12_QUERY_TYPE_OCCLUSION | D3D12_QUERY_TYPE_BINARY_OCCLUSION | D3D12_QUERY_TYPE_TIMESTAMP => 8,
         _ => std::mem::size_of::<D3D12_QUERY_DATA_PIPELINE_STATISTICS1>() as u64,
     };
     note_buffer_write(this as usize, dest, offset, stride * count as u64, false);
-    let visible: Vec<(u32, u64)> = if is_occlusion(ty) && occlusion_visible() {
+    let visible: Vec<(u32, u64)> = if force_visible {
         let v = if ty == D3D12_QUERY_TYPE_BINARY_OCCLUSION { 1 } else { ALWAYS_VISIBLE_SAMPLES };
         (first..first.saturating_add(count)).map(|i| (i, v)).collect()
     } else {
@@ -6367,40 +6371,39 @@ mod tests {
 
         real::set_test_buffer_delta(dest, Some(delta));
         VISIBLE.lock().unwrap().get_or_insert_with(HashMap::new).insert((heap, 2), VISIBLE_SAMPLES);
-        RESOLVED.with(|r| r.borrow_mut().clear());
-        WRITES.with(|w| w.borrow_mut().clear());
-
-        unsafe {
-            resolve_query_data_x(
-                &mut fake_list as *mut FakeCom as *mut c_void,
-                heap,
-                D3D12_QUERY_TYPE_OCCLUSION,
-                1,
-                3,
-                dest,
-                title_offset,
-            );
-        }
+        let expected_off = title_offset + delta;
+        let results = [false, true].map(|force_visible| {
+            unsafe {
+                resolve_query_data(
+                    &mut fake_list as *mut FakeCom as *mut c_void,
+                    heap,
+                    D3D12_QUERY_TYPE_OCCLUSION,
+                    1,
+                    3,
+                    dest,
+                    title_offset,
+                    force_visible,
+                );
+            }
+            (RESOLVED.with(|r| r.take()), WRITES.with(|w| w.take()))
+        });
 
         real::set_test_buffer_delta(dest, None);
         if let Some(m) = VISIBLE.lock().unwrap().as_mut() {
             m.remove(&(heap, 2));
         }
 
-        let expected_off = title_offset + delta;
-        RESOLVED.with(|r| {
-            assert_eq!(*r.borrow(), vec![(heap, 1, 3, dest, expected_off)]);
-        });
-        WRITES.with(|w| {
-            let expected_va = BASE_GPU_VA + expected_off + 8; // query index 2 = slot (2 - 1) = +8 bytes
-            assert_eq!(
-                *w.borrow(),
-                vec![
-                    (expected_va, VISIBLE_SAMPLES as u32),
-                    (expected_va + 4, (VISIBLE_SAMPLES >> 32) as u32),
-                ]
-            );
-        });
+        for ((resolved, writes), expected) in results.into_iter().zip([
+            &[(1, VISIBLE_SAMPLES)][..],
+            &[(0, ALWAYS_VISIBLE_SAMPLES), (1, ALWAYS_VISIBLE_SAMPLES), (2, ALWAYS_VISIBLE_SAMPLES)],
+        ]) {
+            assert_eq!(resolved, vec![(heap, 1, 3, dest, expected_off)]);
+            let expected_writes: Vec<_> = expected.iter().flat_map(|&(slot, samples)| {
+                let va = BASE_GPU_VA + expected_off + slot * 8;
+                [(va, samples as u32), (va + 4, (samples >> 32) as u32)]
+            }).collect();
+            assert_eq!(writes, expected_writes);
+        }
     }
 
     #[test]

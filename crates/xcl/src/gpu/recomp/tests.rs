@@ -3257,7 +3257,7 @@ void main(uint gi : SV_GroupIndex)
         item("uint fmt_pick(")
     );
     let dxil = super::dxc::compile(&hlsl, "main", "cs_6_6", &[]).unwrap_or_else(|e| panic!("{e}\n{hlsl}"));
-    let out = runner::run_with_window_view(&dxil, 1 << 16).unwrap();
+    let out = runner::run_with_window_view(&dxil, 1 << 16).unwrap().expect("64 KiB reserved buffer");
     assert_eq!(out[0], 0, "decodes that differ; the last: format {}, case {}, data {}", out[1] >> 16, (out[1] >> 8) & 255, out[1] & 255);
 }
 
@@ -3567,23 +3567,29 @@ fn gpu_graphics_vs_ps_draw() {
     }
 }
 
-/// One raw UAV in the descriptor heap spans a whole 4 GB memory window: the shader's stores to
-/// its first and last dwords come back, and a dword in an unmapped tile between reads 0.
+/// One raw UAV spans a three-tile window and then a full 4 GiB window. The shader's stores to
+/// the first and last dwords come back, and a dword in an unmapped tile between reads 0.
 #[test]
 fn gpu_raw_view_spans_a_memory_window() {
     if let Err(e) = runner::adapter() {
         return runner::skip_test(&e);
     }
-    let src = "RWByteAddressBuffer io : register(u0);\n\
-        [numthreads(1, 1, 1)] void main() {\n\
-            globallycoherent RWByteAddressBuffer w = ResourceDescriptorHeap[0];\n\
-            w.Store(0u, 0x11111111u); w.Store(0xFFFFFFFCu, 0x22222222u);\n\
-            DeviceMemoryBarrier();\n\
-            io.Store(0u, w.Load(0u)); io.Store(4u, w.Load(0xFFFFFFFCu)); io.Store(8u, w.Load(0x80000000u));\n\
-        }\n";
-    let dxil = super::dxc::compile(src, "main", "cs_6_6", &[]).unwrap();
-    let r = runner::run_with_window_view(&dxil, 1 << 32).unwrap();
-    assert_eq!(&r[..3], &[0x1111_1111, 0x2222_2222, 0]);
+    for window_bytes in [3 << 16, 1 << 32] {
+        let last = window_bytes - 4;
+        let hole = window_bytes / 2;
+        let src = format!("RWByteAddressBuffer io : register(u0);\n\
+            [numthreads(1, 1, 1)] void main() {{\n\
+                globallycoherent RWByteAddressBuffer w = ResourceDescriptorHeap[0];\n\
+                w.Store(0u, 0x11111111u); w.Store({last}u, 0x22222222u);\n\
+                DeviceMemoryBarrier();\n\
+                io.Store(0u, w.Load(0u)); io.Store(4u, w.Load({last}u)); io.Store(8u, w.Load({hole}u));\n\
+            }}\n");
+        let dxil = super::dxc::compile(&src, "main", "cs_6_6", &[]).unwrap();
+        let Some(r) = runner::run_with_window_view(&dxil, window_bytes).unwrap() else {
+            return runner::skip_test("no 4 GiB memory window on WARP (CreateReservedResource: E_OUTOFMEMORY)");
+        };
+        assert_eq!(&r[..3], &[0x1111_1111, 0x2222_2222, 0], "{window_bytes:#x}-byte window");
+    }
 }
 
 /// `emit::track_exec` follows every EXEC assignment with the `xcl_on` recompute, inside a

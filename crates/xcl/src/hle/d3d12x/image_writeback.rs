@@ -131,7 +131,16 @@ fn refused(e: classes::Unsupported) -> Count {
 /// 0 unknown, 1 off, 2 on
 static ENABLED: AtomicU8 = AtomicU8::new(0);
 
+#[cfg(test)]
+thread_local! {
+    static FORCE_ON: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
 fn enabled() -> bool {
+    #[cfg(test)]
+    if FORCE_ON.get() {
+        return true;
+    }
     match ENABLED.load(Ordering::Relaxed) {
         0 => {
             let on = std::env::var("XCL_IMAGE_WRITEBACK").is_ok_and(|v| v.trim() == "1");
@@ -617,6 +626,10 @@ fn uav_state(img: &Image, state: u32) -> bool {
 /// The PC lists went to queue, in this order: the images they wrote are captured and guarded,
 /// and every image they wrote or transitioned is ordered after them.
 pub(super) unsafe fn submitted(queue: *mut c_void, lists: &[*mut c_void]) {
+    #[cfg(test)]
+    if !enabled() {
+        return;
+    }
     if !ACTIVE.load(Ordering::Relaxed) || lists.is_empty() || super::title_textures::is_own_work() {
         return;
     }
@@ -1176,7 +1189,7 @@ fn counted(name: &str) -> u64 {
 
 #[cfg(test)]
 fn force_on() {
-    ENABLED.store(2, Ordering::Relaxed);
+    FORCE_ON.set(true);
 }
 
 #[cfg(test)]

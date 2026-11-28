@@ -42,6 +42,7 @@ unsafe fn texture(dev: &ID3D12Device, w: u64, h: u32, array: u16, mips: u16) -> 
 /// those texels in the console layout, and so does a view of the pages themselves.
 #[test]
 fn gpu_written_texels_reach_the_physical_pages_for_cpu_and_alias_reads() {
+    let _test = TESTS.lock().unwrap_or_else(|e| e.into_inner());
     unsafe {
         let mut dev: Option<ID3D12Device> = None;
         if D3D12CreateDevice(None, D3D_FEATURE_LEVEL_11_0, &mut dev).is_err() {
@@ -124,8 +125,7 @@ fn gpu_written_texels_reach_the_physical_pages_for_cpu_and_alias_reads() {
         list.Close().unwrap();
         let raw = list.as_raw();
         super::super::title_textures::note_transitions(raw as usize, &[(native.as_raw() as usize, ALL, D3D12_RESOURCE_STATE_COPY_DEST), (native.as_raw() as usize, ALL, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE)]);
-        queue.ExecuteCommandLists(&[Some(list.cast().unwrap())]);
-        super::submitted(queue.as_raw(), &[raw]);
+        submit(&queue, &list);
         super::super::title_textures::list_reset(raw as usize);
         let flushed = counted("images written back");
 
@@ -148,8 +148,7 @@ fn gpu_written_texels_reach_the_physical_pages_for_cpu_and_alias_reads() {
         let alloc2: ID3D12CommandAllocator = dev.CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT).unwrap();
         let idle: ID3D12GraphicsCommandList = dev.CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, &alloc2, None).unwrap();
         idle.Close().unwrap();
-        queue.ExecuteCommandLists(&[Some(idle.cast().unwrap())]);
-        super::submitted(queue.as_raw(), &[idle.as_raw()]);
+        submit(&queue, &idle);
         std::ptr::copy_nonoverlapping(at as *const u8, seen.as_mut_ptr(), size);
         assert_eq!(counted("images written back"), flushed + 1);
 
@@ -163,6 +162,7 @@ fn gpu_written_texels_reach_the_physical_pages_for_cpu_and_alias_reads() {
 /// Multisampled images and converted formats are refused and counted, never registered.
 #[test]
 fn refused_classes_are_counted_and_left_alone() {
+    let _test = TESTS.lock().unwrap_or_else(|e| e.into_inner());
     unsafe {
         let mut dev: Option<ID3D12Device> = None;
         if D3D12CreateDevice(None, D3D_FEATURE_LEVEL_11_0, &mut dev).is_err() {
@@ -243,8 +243,7 @@ unsafe fn gpu_write(dev: &ID3D12Device, queue: &ID3D12CommandQueue, native: &ID3
     list.Close().unwrap();
     let raw = list.as_raw();
     super::super::title_textures::note_transitions(raw as usize, &[(native.as_raw() as usize, ALL, D3D12_RESOURCE_STATE_COPY_DEST), (native.as_raw() as usize, ALL, D3D12_RESOURCE_STATE_COMMON)]);
-    queue.ExecuteCommandLists(&[Some(list.cast().unwrap())]);
-    super::submitted(queue.as_raw(), &[raw]);
+    submit(queue, &list);
     super::super::title_textures::list_reset(raw as usize);
     // the upload buffer, allocator and list stay alive until the write-back has waited on them
     std::mem::forget((up, alloc, list));
@@ -257,6 +256,7 @@ unsafe fn gpu_write(dev: &ID3D12Device, queue: &ID3D12CommandQueue, native: &ID3
 /// write must still reach the CPU.
 #[test]
 fn cpu_writes_survive_submissions_that_leave_a_written_back_image_alone() {
+    let _test = TESTS.lock().unwrap_or_else(|e| e.into_inner());
     unsafe {
         let mut dev: Option<ID3D12Device> = None;
         if D3D12CreateDevice(None, D3D_FEATURE_LEVEL_11_0, &mut dev).is_err() {
@@ -293,8 +293,7 @@ fn cpu_writes_survive_submissions_that_leave_a_written_back_image_alone() {
             let alloc: ID3D12CommandAllocator = dev.CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT).unwrap();
             let idle: ID3D12GraphicsCommandList = dev.CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, &alloc, None).unwrap();
             idle.Close().unwrap();
-            queue.ExecuteCommandLists(&[Some(idle.cast().unwrap())]);
-            super::submitted(queue.as_raw(), &[idle.as_raw()]);
+            submit(&queue, &idle);
             let seen = read();
             assert!(seen.iter().all(|&b| b == 0x11), "the CPU's bytes after a submission that left the texture alone: {} of {size} bytes reverted", seen.iter().filter(|&&b| b != 0x11).count());
             std::mem::forget((alloc, idle));
@@ -350,13 +349,23 @@ unsafe fn tracked_image(dev: &ID3D12Device, flags: D3D12_RESOURCE_FLAGS, state: 
     (native, at, size, alias, ids)
 }
 
+static TESTS: Mutex<()> = Mutex::new(());
+
+unsafe fn submit(queue: &ID3D12CommandQueue, list: &ID3D12GraphicsCommandList) {
+    const SLOT: usize = std::mem::offset_of!(ID3D12CommandQueue_Vtbl, ExecuteCommandLists) / std::mem::size_of::<usize>();
+    let pc = list.cast::<ID3D12CommandList>().unwrap();
+    let (execute, _) = super::super::real::original_or_native(queue.as_raw(), SLOT);
+    let execute: unsafe extern "system" fn(*mut c_void, u32, *const *mut c_void) = std::mem::transmute(execute);
+    execute(queue.as_raw(), 1, &pc.as_raw());
+    super::submitted(queue.as_raw(), &[list.as_raw()]);
+}
+
 unsafe fn submit_empty(dev: &ID3D12Device, queue: &ID3D12CommandQueue, note: impl FnOnce(*mut c_void)) {
     let alloc: ID3D12CommandAllocator = dev.CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT).unwrap();
     let list: ID3D12GraphicsCommandList = dev.CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, &alloc, None).unwrap();
     list.Close().unwrap();
     note(list.as_raw());
-    queue.ExecuteCommandLists(&[Some(list.cast().unwrap())]);
-    super::submitted(queue.as_raw(), &[list.as_raw()]);
+    submit(queue, &list);
     super::super::title_textures::list_reset(list.as_raw() as usize);
     std::mem::forget((alloc, list));
 }
@@ -369,6 +378,7 @@ unsafe fn submit_empty(dev: &ID3D12Device, queue: &ID3D12CommandQueue, note: imp
 #[test]
 fn only_lists_that_write_an_image_guard_it() {
     use super::super::real::image_views::{Event, Slice, View};
+    let _test = TESTS.lock().unwrap_or_else(|e| e.into_inner());
     unsafe {
         let mut dev: Option<ID3D12Device> = None;
         if D3D12CreateDevice(None, D3D_FEATURE_LEVEL_11_0, &mut dev).is_err() {
@@ -378,6 +388,7 @@ fn only_lists_that_write_an_image_guard_it() {
         let dev = dev.unwrap();
         force_on();
         let queue: ID3D12CommandQueue = dev.CreateCommandQueue(&D3D12_COMMAND_QUEUE_DESC { Type: D3D12_COMMAND_LIST_TYPE_DIRECT, ..Default::default() }).unwrap();
+        super::super::real::adopt(queue.as_raw(), super::super::real::Kind::CommandQueue);
         let guarded = || counted("writes guarded");
 
         // a render target, left in RENDER_TARGET

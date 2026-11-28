@@ -61,7 +61,7 @@ impl Table {
 
 /// What each look compares of a buffer outside write-watched memory (XCL's own writes there are
 /// reported at once: `physical::note_written`; the title's are found within a few looks)
-const LOOK_BYTES: usize = 1 << 20;
+pub(super) const LOOK_BYTES: usize = 1 << 20;
 
 static BUFFERS: Mutex<Option<Table>> = Mutex::new(None);
 static GENERATION: AtomicU64 = AtomicU64::new(0);

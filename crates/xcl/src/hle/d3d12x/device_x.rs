@@ -978,19 +978,22 @@ pub(super) unsafe fn pc_clear(
 /// what XG does not model the PC's.
 pub(super) unsafe extern "system" fn get_resource_allocation_info_x(a: *mut c_void, b: *mut c_void, mask: u32, n: u32, descs: *const [u8; 0x38]) -> *mut [u64; 2] {
     let (this, ret) = if real::this_first(a, b) { (a, b as *mut [u64; 2]) } else { (b, a as *mut [u64; 2]) };
-    let info = resource_allocation_info(this, mask, n, descs);
+    let info = resource_allocation_info(this, mask, n, descs, std::ptr::null_mut());
     if !ret.is_null() {
         *ret = info;
     }
     ret
 }
 
-unsafe fn resource_allocation_info(this: *mut c_void, mask: u32, n: u32, descs: *const [u8; 0x38]) -> [u64; 2] {
+unsafe fn resource_allocation_info<const STRIDE: usize>(
+    this: *mut c_void, mask: u32, n: u32, descs: *const [u8; STRIDE], infos: *mut [u64; 3],
+) -> [u64; 2] {
+    const { assert!(STRIDE >= 0x38) };
     type F = unsafe extern "system" fn(*mut c_void, *mut [u64; 2], u32, u32, *const [u8; 0x38]) -> *mut [u64; 2];
     let pc: F = std::mem::transmute(real::orig_fn(this, 25));
     let (mut size, mut align) = (0u64, 0u64);
     for k in 0..n as usize {
-        let x = if descs.is_null() { [0u8; 0x38] } else { descs.add(k).read_unaligned() };
+        let x = if descs.is_null() { [0u8; 0x38] } else { descs.add(k).cast::<[u8; 0x38]>().read_unaligned() };
         let (s, a) = match crate::hle::xg::Texture::new(&x).ok().filter(|_| u32::from_le_bytes(x[0..4].try_into().unwrap()) != D3D12_RESOURCE_DIMENSION_BUFFER.0 as u32) {
             Some(t) => (t.size(), t.alignment()),
             None => {
@@ -1001,11 +1004,18 @@ unsafe fn resource_allocation_info(this: *mut c_void, mask: u32, n: u32, descs: 
             }
         };
         if s == u64::MAX || a == 0 {
-            size = u64::MAX;
-            break;
+            return [u64::MAX, align];
         }
-        size = size.div_ceil(a) * a + s;
+        let Some(offset) = size.checked_next_multiple_of(a) else { return [u64::MAX, align] };
+        let Some(end) = offset.checked_add(s) else { return [u64::MAX, align] };
+        if !infos.is_null() {
+            *infos.add(k) = [offset, a, s];
+        }
+        size = end;
         align = align.max(a);
+    }
+    if n > 1 {
+        size = size.checked_next_multiple_of(align).unwrap_or(u64::MAX);
     }
     [size, align]
 }
@@ -1016,23 +1026,9 @@ unsafe fn resource_allocation_info(this: *mut c_void, mask: u32, n: u32, descs: 
 pub(super) unsafe extern "system" fn get_resource_allocation_info2_x(a: *mut c_void, b: *mut c_void, mask: u32, n: u32, descs: *const [u8; 0x48], infos: *mut [u64; 3]) -> *mut [u64; 2] {
     real::note_newer_device_method(108);
     let (this, ret) = if real::this_first(a, b) { (a, b as *mut [u64; 2]) } else { (b, a as *mut [u64; 2]) };
-    let (mut size, mut align) = (0u64, 0u64);
-    for k in 0..n as usize {
-        let d = if descs.is_null() { std::ptr::null() } else { descs.add(k) as *const [u8; 0x38] };
-        let r = resource_allocation_info(this, mask, 1, d);
-        if r[0] == u64::MAX || r[1] == 0 {
-            size = u64::MAX;
-            break;
-        }
-        let offset = size.next_multiple_of(r[1]);
-        if !infos.is_null() {
-            *infos.add(k) = [offset, r[1], r[0]];
-        }
-        size = offset + r[0];
-        align = align.max(r[1]);
-    }
+    let info = resource_allocation_info(this, mask, n, descs, infos);
     if !ret.is_null() {
-        *ret = [size, align];
+        *ret = info;
     }
     ret
 }
