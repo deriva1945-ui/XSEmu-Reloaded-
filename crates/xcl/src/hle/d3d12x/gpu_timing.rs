@@ -2002,8 +2002,12 @@ mod tests {
             let list: ID3D12GraphicsCommandList =
                 dev.CreateCommandList(0, ty, &first_alloc, None).unwrap();
             let gate: ID3D12Fence = dev.CreateFence(0, D3D12_FENCE_FLAG_NONE).unwrap();
-            let executable = [Some(list.cast::<ID3D12CommandList>().unwrap())];
             let raw = list.as_raw();
+            let submit_once = |queue: &ID3D12CommandQueue| {
+                let queue = queue.as_raw();
+                type Execute = unsafe extern "system" fn(*mut c_void, u32, *const *mut c_void);
+                submit(queue, &[raw], || native::<Execute>(queue, 10)(queue, 1, &raw));
+            };
             opened(raw, 0x1234);
             let old_token = list_token(raw);
             assert!(old_token.is_some());
@@ -2028,18 +2032,14 @@ mod tests {
             assert!(called.get());
             before_close(raw);
             list.Close().unwrap();
-            submit(first.as_raw(), &[raw], || {
-                first.ExecuteCommandLists(&executable)
-            });
+            submit_once(&first);
             let first_id = queue_token(first.as_raw()).unwrap();
             let (fence, value) = fence_of(first_id, index);
             crate::gpu::fence::wait(&fence, value, &dev, None, 5_000).unwrap();
 
             let unblock = Unblock(gate.clone());
             replay.Wait(&gate, 1).unwrap();
-            submit(replay.as_raw(), &[raw], || {
-                replay.ExecuteCommandLists(&executable)
-            });
+            submit_once(&replay);
             let replay_id = queue_token(replay.as_raw()).unwrap();
             let (fence, value) = fence_of(replay_id, index);
             assert_ne!(first_id, replay_id);
@@ -2089,7 +2089,6 @@ mod tests {
             }
             before_close(raw);
             list.Close().unwrap();
-            drop(executable);
             drop(list);
             list_released(new_token);
             assert!(STATE.lock().unwrap().slots[new_index].recording.is_none());

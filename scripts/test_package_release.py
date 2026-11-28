@@ -23,7 +23,7 @@ class PackageReleaseTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
         self.dist = make_dist(self.root)
-        self.core = self.root / "XSEmu.exe"
+        self.core = self.root / "xcl.exe"
         self.core.write_bytes(b"the emulator")
         self.out = self.root / "out"
 

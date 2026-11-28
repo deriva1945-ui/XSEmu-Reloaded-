@@ -186,7 +186,7 @@ state wrong.
 ## Build and test
 
 ```powershell
-cargo build --release --locked --workspace      # target\release\XSEmu.exe
+cargo build --release --locked --workspace      # target\release\xcl.exe (packaged as XSEmu.exe)
 .\scripts\test.ps1                               # cargo build + cargo test --workspace
 ```
 
@@ -206,8 +206,8 @@ cargo test --manifest-path crates/xcl-dxil/Cargo.toml
 
 ## Usage
 
-The executable is `XSEmu.exe` (it was `xcl.exe` before). Run `XSEmu --help` for the full help
-text. If you open `XSEmu.exe` from Explorer, a small menu asks for the game's
+Releases ship `XSEmu.exe`; a Cargo build produces `xcl.exe`. Run the executable with `--help`
+for the full command list. If you open it from Explorer, a small menu asks for the game's
 exe or `MicrosoftGame.config`.
 
 ```powershell
@@ -276,7 +276,7 @@ source for those.
 
 | Path | Contents |
 |---|---|
-| `crates/xcl` | The translation layer and `XSEmu.exe`: PE loader, VFS, launcher and CLI. |
+| `crates/xcl` | The translation layer and executable: PE loader, VFS, launcher and CLI. |
 | `crates/xcl/src/hle` | Console library replacements: `kernelx`, `xgameruntime`, `d3d12x` (D3D12.X), `dstorage`, `xaudio2`, `xma2`, `gameinput`, `bink` and others. |
 | `crates/xcl/src/gpu` | RDNA2 decoder, console shader containers, texture tiling and adapter selection. |
 | `crates/xcl/src/gpu/recomp` | RDNA2 to HLSL recompiler, DXC driver and pipeline building. |

@@ -107,7 +107,7 @@ KB5029331+), inbox `D3D12Core.dll` stops at SM 6.5; place the Microsoft D3D12 Ag
   can still differ there. Test results on other GPUs: [#42](https://github.com/ivall/xcl/issues/42).
 
 ```powershell
-cargo build --release --workspace          # target\release\XSEmu.exe
+cargo build --release --workspace          # target\release\xcl.exe (packaged as XSEmu.exe)
 
 XSEmu inspect D:\Game\game.exe               # the game's imports and what XCL has for them
 XSEmu run D:\Game [-- game arguments]        # run

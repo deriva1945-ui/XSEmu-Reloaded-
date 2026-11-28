@@ -92,7 +92,7 @@ jobs:
       - name: Check XSEmu Core answers --version
         shell: pwsh
         run: |
-          $core = 'target\release\XSEmu.exe'
+          $core = 'target\release\xcl.exe'
           $line = & $core --version
           if ($LASTEXITCODE -ne 0 -or $line -notmatch '^XSEmu \d') { throw "the Core does not answer --version: '$line'" }
           Write-Host "Core: $line"
@@ -100,7 +100,7 @@ jobs:
         shell: pwsh
         run: |
           $redist = "$env:RUNNER_TEMP\vc_redist.x64.exe"
-          $args = @('--dist', 'dist\bin', '--core', 'target\release\XSEmu.exe', '--out', 'out',
+          $args = @('--dist', 'dist\bin', '--core', 'target\release\xcl.exe', '--out', 'out',
                     '--version', '${{ steps.version.outputs.version }}', '--tag', '${{ steps.version.outputs.tag }}',
                     '--notes', 'out\notes.md')
           if (Test-Path $redist) { $args += @('--vc-redist', $redist) }
