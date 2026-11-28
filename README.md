@@ -2,23 +2,40 @@
 
 # XSEmu
 
-**Run Xbox Series X|S (GDK) titles on Windows, built on the XCL translation layer.**
+**A Windows launcher for Xbox Series X|S (GDK) games, with XSEmu Core included.**
+
+**[Download XSEmu Launcher](https://github.com/zortos293/XSEmu/releases)**
 
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
-[![Language: Rust](https://img.shields.io/badge/language-Rust-orange?logo=rust)](Cargo.toml)
+[![Launcher: Qt 6](https://img.shields.io/badge/launcher-Qt%206-41CD52?logo=qt)](launcher/README.md)
+[![Core: Rust](https://img.shields.io/badge/core-Rust-orange?logo=rust)](Cargo.toml)
 [![Platform: Windows x64](https://img.shields.io/badge/platform-Windows%20x64-0078D6)](#requirements)
 [![Status: experimental](https://img.shields.io/badge/status-experimental-red)](#status)
 
 </div>
 
-XSEmu runs Xbox Series X|S (GDK) titles on Windows x64. It is built on
-[XCL](https://github.com/ivall/xcl), a compatibility layer by ivall and its
-contributors, and it works the way Wine does: the title's x64 code runs natively
-on the host CPU, and XCL stands in for the console libraries that Windows does
-not have. XSEmu does not emulate the console's CPU or hardware.
+XSEmu Launcher is the desktop app and the usual way to use XSEmu. Add your game
+folders, browse your library, and pick which runner to use for each game. The
+launcher installs supported community runners on request, shows which ones offer
+shader warm-up, and manages updates for the launcher and Core separately.
+
+**XSEmu Core** is the bundled runner. It uses [XCL](https://github.com/ivall/xcl)
+to run a game's x64 code on your PC and supply the console libraries that Windows
+doesn't have. It runs as a separate process from the launcher and can also be
+used from the command line. It does not emulate the console's CPU or hardware.
+
+## Get started
+
+1. Download and extract `XSEmuLauncher-windows.zip` from
+   [Releases](https://github.com/zortos293/XSEmu/releases).
+2. Open `XSEmuLauncher/bin/XSEmuLauncher.exe`. The bundle already contains
+   `bin/core/XSEmu.exe`, so you don't need to download Core separately.
+3. Add a folder with an unpacked game you own, then launch it from **Library**.
+   Use **Runners** to see other available builds.
 
 ## Contents
 
+- [Get started](#get-started)
 - [Status](#status)
 - [How it works](#how-it-works)
 - [Shader pipeline](#shader-pipeline)
@@ -38,7 +55,7 @@ are XCL's results, not XSEmu's.
 
 ## How it works
 
-`XSEmu run` maps the title's executable and DLLs into its own process and runs
+XSEmu Core's `run` command maps the title's executable and DLLs into its own process and runs
 them on the host CPU. Each import goes to an XCL replacement, the title's own
 DLL, the Windows DLL of the same name, or a logged stub. Graphics calls go
 through a D3D12.X layer that creates real PC D3D12 objects.
@@ -169,7 +186,8 @@ state wrong.
 
 ## Requirements
 
-- Windows 10 or 11, x64.
+XSEmu Launcher runs on Windows 10 or 11, x64. The bundled XSEmu Core needs:
+
 - A D3D12 GPU with Shader Model 6.6 and mesh shaders. Without mesh shaders, the
   title's geometry and NGG programs are not drawn. On Windows 10, the inbox
   `D3D12Core.dll` stops at SM 6.5: put the D3D12 Agility SDK in `D3D12\` next
@@ -184,6 +202,9 @@ state wrong.
 - An unpacked copy of a title that you own. See [Legal](#legal).
 
 ## Build and test
+
+See the [launcher build and test guide](launcher/README.md#build) for the Qt
+desktop app. To build and test XSEmu Core:
 
 ```powershell
 cargo build --release --locked --workspace      # target\release\xcl.exe (packaged as XSEmu.exe)
@@ -206,9 +227,9 @@ cargo test --manifest-path crates/xcl-dxil/Cargo.toml
 
 ## Usage
 
-Releases ship `XSEmu.exe`; a Cargo build produces `xcl.exe`. Run the executable with `--help`
-for the full command list. If you open it from Explorer, a small menu asks for the game's
-exe or `MicrosoftGame.config`.
+For the desktop app, see [Get started](#get-started). The commands below use
+XSEmu Core directly. Releases include it as `XSEmu.exe`; a Cargo build produces
+`xcl.exe`. Run it with `--help` for the full command list.
 
 ```powershell
 XSEmu run <game folder | game.exe> [-- game arguments]   # run a title
@@ -276,7 +297,8 @@ source for those.
 
 | Path | Contents |
 |---|---|
-| `crates/xcl` | The translation layer and executable: PE loader, VFS, launcher and CLI. |
+| [`launcher/`](launcher/) | XSEmu Launcher, the Qt desktop app: game library, runner management, settings and updates. |
+| `crates/xcl` | XSEmu Core: translation layer, PE loader, VFS and runtime CLI. |
 | `crates/xcl/src/hle` | Console library replacements: `kernelx`, `xgameruntime`, `d3d12x` (D3D12.X), `dstorage`, `xaudio2`, `xma2`, `gameinput`, `bink` and others. |
 | `crates/xcl/src/gpu` | RDNA2 decoder, console shader containers, texture tiling and adapter selection. |
 | `crates/xcl/src/gpu/recomp` | RDNA2 to HLSL recompiler, DXC driver and pipeline building. |
