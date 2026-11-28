@@ -122,9 +122,30 @@ mod tests {
     /// driver that answered "no caches".
     #[test]
     fn no_answer_and_an_empty_answer_differ() {
-        assert!(support().is_none());
-        let none = ShaderCacheSupport::default();
-        assert_eq!(none.flags, 0);
-        assert!(none.names.is_empty());
+        use std::os::windows::process::CommandExt;
+        use std::process::Command;
+        use windows_sys::Win32::System::Threading::CREATE_NO_WINDOW;
+
+        const CHILD: &str = "XCL_TEST_SHADER_CACHE_UNPROBED";
+        const CHECKED: &str = "checked the unprobed shader-cache state";
+        if std::env::var_os(CHILD).is_some() {
+            assert!(support().is_none());
+            let none = ShaderCacheSupport::default();
+            assert_eq!(none.flags, 0);
+            assert!(none.names.is_empty());
+            println!("{CHECKED}");
+            return;
+        }
+
+        let test = std::thread::current();
+        let result = Command::new(std::env::current_exe().unwrap())
+            .creation_flags(CREATE_NO_WINDOW)
+            .args([test.name().expect("libtest name"), "--exact", "--nocapture", "--test-threads=1"])
+            .env(CHILD, "1")
+            .output()
+            .expect("start isolated shader-cache fixture");
+        let stdout = String::from_utf8_lossy(&result.stdout);
+        let stderr = String::from_utf8_lossy(&result.stderr);
+        assert!(result.status.success() && stdout.contains(CHECKED), "{}\n{stdout}\n{stderr}", result.status);
     }
 }
