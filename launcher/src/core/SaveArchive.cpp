@@ -346,6 +346,17 @@ std::optional<Saves::Package> SaveArchive::read(const QString& zipPath, const Sa
     if (total <= 0 || total > kMaxArchive)
         return reject(QStringLiteral("The save archive is empty or exceeds the archive size limit."));
 
+    const auto first = file.peek(kLocalSize + kManifestName.size());
+    if (first.size() >= kLocalSize && qFromLittleEndian<quint32>(first.constData()) == 0x04034b50) {
+        const auto nameSize = qFromLittleEndian<quint16>(first.constData() + 26);
+        const auto extraSize = qFromLittleEndian<quint16>(first.constData() + 28);
+        if (nameSize > 0 && kLocalSize + nameSize + extraSize <= total
+            && (qFromLittleEndian<quint16>(first.constData() + 8) != 0
+                || nameSize != kManifestName.size() || first.sliced(kLocalSize) != kManifestName))
+            return reject(QStringLiteral("This ZIP is not in the XSEmu Share ZIP format. Import a ZIP made with Share ZIP, "
+                                         "or use Transfer to copy a save from a runner installed here."));
+    }
+
     ArchiveIo io(file, total, progress);
     QList<Entry> entries;
     QByteArray payload;

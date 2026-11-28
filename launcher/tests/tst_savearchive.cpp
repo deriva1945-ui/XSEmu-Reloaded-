@@ -59,7 +59,8 @@ private slots:
     void unknownMetadata();
     void invalidArchive_data();
     void invalidArchive();
-    void rejectsExternalDeflatedZip();
+    void explainsNonShareZip_data();
+    void explainsNonShareZip();
     void verifiesBlobHashAfterZipChecks();
     void rejectsArchivesOverLimits();
     void rejectsUnsafeOutputPaths();
@@ -208,30 +209,39 @@ void TestSaveArchive::invalidArchive()
         bytes += "extra";
     QVERIFY(putBytes(path, bytes));
     QVERIFY(!SaveArchive::read(path, {}, &error));
-    QVERIFY(!error.isEmpty());
+    QVERIFY2(error.contains(QStringLiteral("damaged")), qPrintable(error));
     QCOMPARE(fileBytes(path), bytes);
 }
 
-void TestSaveArchive::rejectsExternalDeflatedZip()
+void TestSaveArchive::explainsNonShareZip_data()
 {
-    const auto zip = QStandardPaths::findExecutable(QStringLiteral("zip"));
-    if (zip.isEmpty())
-        QSKIP("Info-ZIP zip is not installed");
+    QTest::addColumn<QByteArray>("archive");
+    QTest::newRow("deflated manifest") << QByteArray::fromBase64(
+        "UEsDBBQAAAAIAAAAIVw3iuCsBgAAAIAAAAANAAAAbWFuaWZlc3QuanNvbquoGFgAAFBLAQIUAxQAAAAIAAAAIVw3iuCs"
+        "BgAAAIAAAAANAAAAAAAAAAAAAACAAQAAAABtYW5pZmVzdC5qc29uUEsFBgAAAAABAAEAOwAAADEAAAAAAA==");
+    QTest::newRow("deflated runner export") << QByteArray::fromBase64(
+        "UEsDBBQAAAAIAAAAIVzMKOSsHAAAAB0AAAAgAAAAc2F2ZXMvZml4dHVyZS9QbGF5ZXIvdjEvbWFuaWZlc3RjY2BgCMhJrEwt"
+        "Ygey3DIrSkqLUlmATJfEkkQAUEsDBBQAAAAIAAAAIVwUrileFAAAABIAAAAZAAAAc2F2ZXMvZml4dHVyZS9QbGF5ZXIvdjEv"
+        "MMvLL1EoSk3MUShOLEtVSEksSQQAUEsBAhQDFAAAAAgAAAAhXMwo5KwcAAAAHQAAACAAAAAAAAAAAAAAAIABAAAAAHNhdmVz"
+        "L2ZpeHR1cmUvUGxheWVyL3YxL21hbmlmZXN0UEsBAhQDFAAAAAgAAAAhXBSuKV4UAAAAEgAAABkAAAAAAAAAAAAAAIABWgAA"
+        "AHNhdmVzL2ZpeHR1cmUvUGxheWVyL3YxLzBQSwUGAAAAAAIAAgCVAAAApQAAAAAA");
+    QTest::newRow("stored runner export") << QByteArray::fromBase64(
+        "UEsDBBQAAAAAAAAAIVwsdRN5FQAAABUAAAAgAAAAc2F2ZXMvZml4dHVyZS9QbGF5ZXIvdjEvbWFuaWZlc3QGAAAAUGxheWVy"
+        "BwAAAEZpeHR1cmVQSwECFAMUAAAAAAAAACFcLHUTeRUAAAAVAAAAIAAAAAAAAAAAAAAAgAEAAAAAc2F2ZXMvZml4dHVyZS9Q"
+        "bGF5ZXIvdjEvbWFuaWZlc3RQSwUGAAAAAAEAAQBOAAAAUwAAAAAA");
+}
+
+void TestSaveArchive::explainsNonShareZip()
+{
+    QFETCH(QByteArray, archive);
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
-    const auto manifest = dir.filePath(QStringLiteral("manifest.json"));
-    const auto path = dir.filePath(QStringLiteral("deflated.zip"));
-    QVERIFY(putBytes(manifest, QByteArray(8192, 'x')));
-    QProcess compress;
-    compress.start(zip, {QStringLiteral("-9j"), path, manifest});
-    QVERIFY(compress.waitForFinished());
-    QCOMPARE(compress.exitCode(), 0);
-    const auto archive = fileBytes(path);
-    QVERIFY(archive.size() > 30);
-    QCOMPARE(qFromLittleEndian<quint16>(archive.constData() + 8), 8);
+    const auto path = dir.filePath(QStringLiteral("external.zip"));
+    QVERIFY(putBytes(path, archive));
     QString error;
     QVERIFY(!SaveArchive::read(path, {}, &error));
-    QVERIFY2(error.contains(QStringLiteral("unsupported ZIP")), qPrintable(error));
+    QVERIFY2(error.contains(QStringLiteral("Share ZIP")), qPrintable(error));
+    QVERIFY2(!error.contains(QStringLiteral("damaged")), qPrintable(error));
     QCOMPARE(fileBytes(path), archive);
 }
 
