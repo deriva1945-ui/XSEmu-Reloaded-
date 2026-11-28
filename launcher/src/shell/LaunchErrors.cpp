@@ -214,6 +214,13 @@ void showStopFirst(QWidget* window, Services& s, const Game& game, std::function
 {
     auto* d = new Dialog(window, 460);
     const QString owner = s.gate.ownerTitle();
+    if (s.gate.owner() == ProcessGate::Owner::Saves) {
+        begin(d, QStringLiteral("folder"), Theme::Tone::Warning, QStringLiteral("A save operation is running"));
+        d->body()->addWidget(paragraph(QStringLiteral("Wait for the save operation to finish before starting %1.").arg(game.title())));
+        d->addButton(closeButton(d, QStringLiteral("Close")));
+        d->open();
+        return;
+    }
     if (s.gate.owner() == ProcessGate::Owner::Warmup) {
         begin(d, QStringLiteral("bolt"), Theme::Tone::Warning, QStringLiteral("Cancel the warm-up first?"));
         d->body()->addWidget(paragraph(QStringLiteral("%1 can't start while the shader warm-up for %2 runs, because XSEmu Core runs one process at a time. Compiles in flight finish before it stops.").arg(game.title(), owner)));

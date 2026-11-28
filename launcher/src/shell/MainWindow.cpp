@@ -13,6 +13,7 @@
 #include "pages/LibraryPage.h"
 #include "pages/SettingsPage.h"
 #include "pages/RunnersPage.h"
+#include "pages/SavesPage.h"
 #include "pages/WarmupPage.h"
 #include "theme/Theme.h"
 #include "widgets/Icon.h"
@@ -47,6 +48,7 @@ MainWindow::MainWindow(Services& services, QWidget* parent)
     , m_library(new LibraryPage(services))
     , m_warmup(new WarmupPage(services))
     , m_runners(new RunnersPage(services))
+    , m_saves(new SavesPage(services))
     , m_floating(new FloatingBar(services))
     , m_settings(new SettingsPage(services))
     , m_details(new GameDetailsPage(services))
@@ -71,6 +73,7 @@ MainWindow::MainWindow(Services& services, QWidget* parent)
     m_pages->addWidget(m_library);
     m_pages->addWidget(m_warmup);
     m_pages->addWidget(m_runners);
+    m_pages->addWidget(m_saves);
     m_pages->addWidget(m_settings);
     m_pages->addWidget(m_details);
 
@@ -159,6 +162,7 @@ void MainWindow::showPage(Page page)
     case Page::Library: m_pages->setCurrentWidget(m_library); break;
     case Page::Warmup: m_pages->setCurrentWidget(m_warmup); break;
     case Page::Runners: m_pages->setCurrentWidget(m_runners); break;
+    case Page::Saves: m_pages->setCurrentWidget(m_saves); break;
     case Page::Settings: m_pages->setCurrentWidget(m_settings); break;
     case Page::GameDetails: m_pages->setCurrentWidget(m_details); break;
     }

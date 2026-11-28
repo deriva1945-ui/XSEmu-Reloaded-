@@ -66,6 +66,9 @@ add_library(xsemu_core STATIC
     src/core/Runner.cpp src/core/Runner.h
     src/core/RunnerInstall.cpp src/core/RunnerInstall.h
     src/core/RunnerManager.cpp src/core/RunnerManager.h
+    src/core/SaveArchive.cpp src/core/SaveArchive.h src/core/SaveData.h
+    src/core/SaveStore.cpp src/core/SaveStore.h
+    src/core/SaveTransfer.cpp src/core/SaveTransfer.h
     src/core/Protocol.cpp src/core/Protocol.h
     src/core/ShaderCacheInfo.cpp src/core/ShaderCacheInfo.h
     src/core/SettingsProfile.cpp src/core/SettingsProfile.h

@@ -86,6 +86,7 @@ Sidebar::Sidebar(Services& services, QWidget* parent)
     , m_library(new NavItem(QStringLiteral("Library"), QStringLiteral("library")))
     , m_warmup(new NavItem(QStringLiteral("Warm-up"), QStringLiteral("bolt")))
     , m_runners(new NavItem(QStringLiteral("Runners"), QStringLiteral("runner")))
+    , m_saves(new NavItem(QStringLiteral("Saves"), QStringLiteral("file")))
     , m_settings(new NavItem(QStringLiteral("Settings"), QStringLiteral("gear")))
     , m_nowLabel(new Label(QStringLiteral("Now playing"), Label::Style::CapsMedium, Theme::Role::Text3))
     , m_now(new NowPlayingCard(this))
@@ -110,13 +111,14 @@ Sidebar::Sidebar(Services& services, QWidget* parent)
 
     auto* group = new QButtonGroup(this);
     group->setExclusive(true);
-    for (NavItem* item : {m_library, m_warmup, m_runners, m_settings}) {
+    for (NavItem* item : {m_library, m_warmup, m_runners, m_saves, m_settings}) {
         group->addButton(item);
         v->addWidget(item);
     }
     connect(m_library, &NavItem::clicked, this, [this] { emit navigate(Page::Library); });
     connect(m_warmup, &NavItem::clicked, this, [this] { emit navigate(Page::Warmup); });
     connect(m_runners, &NavItem::clicked, this, [this] { emit navigate(Page::Runners); });
+    connect(m_saves, &NavItem::clicked, this, [this] { emit navigate(Page::Saves); });
     connect(m_settings, &NavItem::clicked, this, [this] { emit navigate(Page::Settings); });
     connect(&m_s.runners, &RunnerManager::changed, this, &Sidebar::refresh);
 
@@ -163,6 +165,9 @@ void Sidebar::setCurrent(Page page)
         break;
     case Page::Warmup:
         m_warmup->setChecked(true);
+        break;
+    case Page::Saves:
+        m_saves->setChecked(true);
         break;
     case Page::Settings:
         m_settings->setChecked(true);

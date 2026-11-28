@@ -80,7 +80,8 @@ QString RunnerSpec::resolvedCacheDir() const
     return QDir::isAbsolutePath(d) ? d : QDir(Paths::localAppDataDir()).filePath(d);
 }
 
-QProcessEnvironment RunnerSpec::processEnvironment(const QList<QPair<QString, QString>>& values, const QHash<QString, bool>& choices) const
+QProcessEnvironment RunnerSpec::processEnvironment(const QList<QPair<QString, QString>>& values, const QHash<QString, bool>& choices,
+                                                   bool prepareDirectories) const
 {
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
     for (const QString& name : clearEnvironment)
@@ -93,7 +94,7 @@ QProcessEnvironment RunnerSpec::processEnvironment(const QList<QPair<QString, QS
     for (const auto& [name, value] : all) {
         const QString v = expand(value, values);
         env.insert(name, v);
-        if (name.endsWith(QLatin1String("_DIR")))
+        if (prepareDirectories && !v.isEmpty() && name.endsWith(QLatin1String("_DIR")))
             QDir().mkpath(v);
     }
     return env;

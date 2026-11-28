@@ -21,7 +21,7 @@ class ProcessGate : public QObject {
 public:
     // Update: the launcher is replacing its own files or the Core's, which needs the same idle slot a
     // game or a warm-up would take (UpdateService holds it for the whole update).
-    enum class Owner { None, Game, Warmup, Update };
+    enum class Owner { None, Game, Warmup, Update, Saves };
     enum class Action { LaunchGame, StartWarmup };
 
     explicit ProcessGate(QObject* parent = nullptr);
@@ -48,7 +48,7 @@ public:
         QString reason() const; // "Emulator busy: ..." or empty
     };
     External external() const;
-    static External externalFor(const QString& marker); // safe from any thread
+    static External externalFor(const QString& marker, bool includeRunners = false); // safe from any thread
     const External& lastExternal() const { return m_external; }
     // The file whose existence means "busy" (AppSettings::busyMarker()); empty: none.
     void setBusyMarker(const QString& path);

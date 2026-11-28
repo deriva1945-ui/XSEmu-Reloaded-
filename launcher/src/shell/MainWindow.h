@@ -17,6 +17,7 @@ class Sidebar;
 class TitleBar;
 class WarmupPage;
 class RunnersPage;
+class SavesPage;
 
 // The frameless main window. Three modes share it: setup (first launch, no sidebar), the shell
 // (title bar, sidebar and the page router) and in-game (the game bar and the host the game window
@@ -63,6 +64,7 @@ private:
     LibraryPage* m_library;
     WarmupPage* m_warmup;
     RunnersPage* m_runners;
+    SavesPage* m_saves;
     FloatingBar* m_floating;
     SettingsPage* m_settings;
     GameDetailsPage* m_details;

@@ -11,6 +11,7 @@
 #include "core/Paths.h"
 #include "core/Runner.h"
 #include "core/RunnerManager.h"
+#include "core/SaveTransfer.h"
 #include "pages/RunnerUi.h"
 #include "core/TitleConfig.h"
 #include "pages/ArtworkCard.h"
@@ -21,6 +22,7 @@
 #include "core/SettingsProfile.h"
 #include "pages/RunsWithPicker.h"
 #include "pages/SettingsPage.h"
+#include "pages/SavesPage.h"
 #include "widgets/Badge.h"
 #include "shell/FloatingBar.h"
 #include "shell/LaunchErrors.h"
@@ -445,6 +447,7 @@ QStringList DevLever::states()
     return {
         QStringLiteral("library"), QStringLiteral("library-empty"), QStringLiteral("library-search"),
         QStringLiteral("library-search-none"), QStringLiteral("library-paused"), QStringLiteral("library-stop-first"),
+        QStringLiteral("saves"), QStringLiteral("saves-exporting"),
         QStringLiteral("cold-cache"), QStringLiteral("details"), QStringLiteral("details-no-art"),
         QStringLiteral("warmup-idle"), QStringLiteral("warmup-running"), QStringLiteral("warmup-paused-ram"),
         QStringLiteral("warmup-failed"), QStringLiteral("warmup-finished"), QStringLiteral("warmup-blocked"),
@@ -759,6 +762,29 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
             shown.message = QStringLiteral("XSEmu Launcher 0.1.0-pre.2 and XSEmu Core 0.1.0-pre.2 are available.");
             s.updates.simulateForScreenshot(shown);
             w.settingsPage()->showSection(SettingsPage::Section::Updates);
+        }
+    } else if (st.startsWith(QLatin1String("saves"))) {
+        const auto seed = [](const QString& name, const QString& display, int bytes) {
+            return Saves::Snapshot{name, display, QDateTime::currentDateTimeUtc(),
+                                   {{QStringLiteral("Save Game Data"), QByteArray(bytes, 'f')},
+                                    {QStringLiteral("Save Game Header"), QByteArray(296, 'h')}}};
+        };
+        for (const auto& target : SaveTransfer::targets(s.settings)) {
+            QString error;
+            if (target.runner == QLatin1String("xsemu")) {
+                SaveStore::write(target.root, *target.format, seed(QStringLiteral("SARC0000"), QStringLiteral("Autosave"), 640 * 1024), &error);
+                SaveStore::write(target.root, *target.format, seed(QStringLiteral("SARC0015"), QStringLiteral("Manual save"), 448 * 1024), &error);
+                SaveTransfer::install(target, seed(QStringLiteral("SARC0015"), QStringLiteral("Manual save"), 512 * 1024), Paths::launcherDataDir(), {}, &error);
+            } else if (target.runner == QLatin1String("victory-nvidia")) {
+                SaveStore::write(target.root, *target.format, seed(QStringLiteral("SARC0000"), QStringLiteral("Autosave"), 384 * 1024), &error);
+            } else if (target.runner == QLatin1String("kelvaroq")) {
+                SaveStore::write(target.root, *target.format, seed(QStringLiteral("SARC0001"), QStringLiteral("Manual save"), 256 * 1024), &error);
+            }
+        }
+        w.showPage(Page::Saves);
+        if (st == QLatin1String("saves-exporting")) {
+            if (auto* saves = w.findChild<SavesPage*>())
+                saves->showArchiveProgressForScreenshot();
         }
     } else if (st.startsWith(QLatin1String("runners"))) {
         w.showPage(Page::Runners);

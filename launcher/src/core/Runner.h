@@ -128,7 +128,8 @@ struct RunnerSpec {
     QString resolvedCacheDir() const;
     // The system environment less clearEnvironment, plus the spec's and that of each option on (choices
     // from AppSettings::runnerOptions, else its default), tokens filled in; creates the *_DIR folders it names.
-    QProcessEnvironment processEnvironment(const QList<QPair<QString, QString>>& tokens, const QHash<QString, bool>& choices) const;
+    QProcessEnvironment processEnvironment(const QList<QPair<QString, QString>>& tokens, const QHash<QString, bool>& choices,
+                                           bool prepareDirectories = true) const;
     static bool optionOn(const Option& option, const QHash<QString, bool>& choices) { return choices.value(option.key, option.on); }
     // Writes configFile atomically and makes the folders it names; returns why it could not (empty: written or none).
     QString writeConfig(const QList<QPair<QString, QString>>& tokens) const;

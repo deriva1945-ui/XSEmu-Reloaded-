@@ -188,12 +188,15 @@ void forgetHelper(qint64 pid)
     helpers().remove(pid);
 }
 
-QStringList runningEmulatorProcesses(qint64 excludePid)
+QStringList runningEmulatorProcesses(qint64 excludePid, bool includeRunners)
 {
     // A helper seen alive during the scan was recorded before the scan began or, since startHelper
     // records under the lock it starts under, by the time the scan ends.
     const QSet<qint64> ownBefore = helperPids();
     QList<QPair<QString, qint64>> found;
+    QStringList known{QStringLiteral("XSEmu.exe"), QStringLiteral("xcl.exe"), QStringLiteral("game_scarlett_master.exe")};
+    if (includeRunners)
+        known << QStringLiteral("victory.exe") << QStringLiteral("kelvaroq-engine.exe") << QStringLiteral("xvboot.exe") << QStringLiteral("openscarlett.exe");
 #ifdef Q_OS_WIN
     HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
     if (snap == INVALID_HANDLE_VALUE)
@@ -204,9 +207,7 @@ QStringList runningEmulatorProcesses(qint64 excludePid)
         const QString name = QString::fromWCharArray(pe.szExeFile);
         if (static_cast<qint64>(pe.th32ProcessID) == excludePid)
             continue;
-        if (name.compare(QLatin1String("XSEmu.exe"), Qt::CaseInsensitive) == 0
-            || name.compare(QLatin1String("xcl.exe"), Qt::CaseInsensitive) == 0
-            || name.compare(QLatin1String("game_scarlett_master.exe"), Qt::CaseInsensitive) == 0)
+        if (known.contains(name, Qt::CaseInsensitive))
             found.append({name, static_cast<qint64>(pe.th32ProcessID)});
     }
     CloseHandle(snap);
@@ -221,9 +222,8 @@ QStringList runningEmulatorProcesses(qint64 excludePid)
         if (!cmdline.open(QIODevice::ReadOnly))
             continue;
         const QString name = QFileInfo(QString::fromLocal8Bit(cmdline.readAll().split('\0').value(0))).fileName();
-        for (const char* known : {"XSEmu.exe", "xcl.exe", "game_scarlett_master.exe"})
-            if (name.compare(QLatin1String(known), Qt::CaseInsensitive) == 0)
-                found.append({name, pid});
+        if (known.contains(name, Qt::CaseInsensitive))
+            found.append({name, pid});
     }
 #endif
     const QSet<qint64> own = ownBefore | helperPids();

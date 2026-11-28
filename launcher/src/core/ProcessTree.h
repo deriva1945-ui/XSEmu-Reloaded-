@@ -34,7 +34,7 @@ private:
 
 // Other XSEmu trees on this machine (XSEmu.exe, xcl.exe, game_scarlett_master.exe; Windows ToolHelp,
 // elsewhere argv[0] in /proc), as "name pid" strings. The launcher's own helpers never count.
-QStringList runningEmulatorProcesses(qint64 excludePid = 0);
+QStringList runningEmulatorProcesses(qint64 excludePid = 0, bool includeRunners = false);
 
 // A short-lived helper the launcher starts itself, such as the emulator asked --version. startHelper
 // starts it and records its pid in one step, so runningEmulatorProcesses() on another thread never

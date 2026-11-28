@@ -8,10 +8,10 @@
 #include <QPointer>
 #include <QThreadPool>
 
-ProcessGate::External ProcessGate::externalFor(const QString& marker)
+ProcessGate::External ProcessGate::externalFor(const QString& marker, bool includeRunners)
 {
     External e;
-    e.processes = runningEmulatorProcesses(QCoreApplication::applicationPid());
+    e.processes = runningEmulatorProcesses(QCoreApplication::applicationPid(), includeRunners);
     if (!marker.isEmpty() && QFileInfo::exists(marker))
         e.marker = marker;
     return e;
@@ -122,6 +122,8 @@ QString ProcessGate::blockedReason(Action action) const
         return QStringLiteral("A shader warm-up is running. Cancel it or wait for it to finish, because only one XSEmu Core process runs at a time.");
     case Owner::Update:
         return QStringLiteral("%1 is running. Wait for it to finish or stop it, because it replaces the files a game would start from.").arg(what);
+    case Owner::Saves:
+        return QStringLiteral("The launcher is working with saves. Wait for it to finish.");
     }
     return {};
 }
@@ -132,6 +134,7 @@ QString ProcessGate::stopActionLabel() const
     case Owner::Game: return QStringLiteral("Stop game");
     case Owner::Warmup: return QStringLiteral("Cancel warm-up");
     case Owner::Update: return QStringLiteral("Stop update");
+    case Owner::Saves:
     case Owner::None: break;
     }
     return {};
