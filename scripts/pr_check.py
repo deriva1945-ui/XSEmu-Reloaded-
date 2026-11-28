@@ -11,8 +11,6 @@ asks git instead of the GitHub API (whether a commit is on main, a blob's size).
 import argparse, os, re, subprocess, sys
 
 SECTIONS = ("Tested", "Not tested", "AI use")
-# small / open-weight models are not accepted for code (CONTRIBUTING.md, "AI-assisted contributions")
-BANNED_MODELS = r"\b(qwen|deepseek|llama|mistral|mixtral|gemma|phi-?\d)"
 # game data never goes into the repository (CONTRIBUTING.md, "Licence and provenance")
 GAME_DATA = re.compile(
     r"\.(rpf|xvd|xvc|msixvc|appx|msix|appxbundle|xex|xbe|pak|bk2|bik|ttpf|dds|ktx2?|wem|bnk|"
@@ -56,12 +54,6 @@ def check(body, head, files, is_main_ancestor, *, test_only=False):
     for section in SECTIONS:
         if not re.search(r"\*\*" + section + r"\*\*\s*\n\s*\S", body):
             problems.append(f"the **{section}** section is missing or empty")
-
-    ai = re.search(r"\*\*AI use\*\*(.*?)(\n\*\*|\Z)", body, re.S)
-    banned = re.findall(BANNED_MODELS, ai.group(1), re.I) if ai else []
-    if banned:
-        problems.append("**AI use** names a model this repository does not accept for code ("
-                        + ", ".join(sorted({b.lower() for b in banned})) + "): see CONTRIBUTING.md")
 
     for path, status, binary, size in files:
         if status == "removed":

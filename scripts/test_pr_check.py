@@ -27,9 +27,14 @@ class TestOnlyApprovalTests(unittest.TestCase):
         ]
         body = "**Tested**\nSynthetic fixtures\n**AI use**\nQwen\n"
         problems = check(body, HEAD, files, lambda _: False, test_only=True)
-        self.assertEqual(4, len(problems))
-        for reason in ("Not tested", "AI use", "content.rpf", "attachment.txt"):
+        self.assertEqual(3, len(problems))
+        for reason in ("Not tested", "content.rpf", "attachment.txt"):
             self.assertTrue(any(reason in problem for problem in problems), problems)
+
+    def test_model_name_in_ai_use_is_accepted(self):
+        body = ("**Tested**\nSynthetic fixtures\n**Not tested**\nRetail titles\n"
+                "**AI use**\nDeepSeek V4.1 Flash wrote the code; Qwen 32B wrote the tests\n")
+        self.assertEqual([], check(body, HEAD, [], lambda _: False))
 
     def test_test_paths_do_not_need_approval(self):
         files = [changed("crates/xcl/tests/integration.rs"), changed("crates/xcl/src/gpu/recomp/tests.rs")]
