@@ -1,5 +1,7 @@
 #include "DevLever.h"
 
+#include <QComboBox>
+
 #ifdef XSEMU_DEV_TOOLS
 
 #include "Services.h"
@@ -19,6 +21,7 @@
 #include "core/SettingsProfile.h"
 #include "pages/RunsWithPicker.h"
 #include "pages/SettingsPage.h"
+#include "widgets/Badge.h"
 #include "shell/FloatingBar.h"
 #include "shell/LaunchErrors.h"
 #include "shell/MainWindow.h"
@@ -127,6 +130,7 @@ void seedRunners()
 {
     seedRunner(QStringLiteral("kelvaroq"), Runners::find(QStringLiteral("kelvaroq"))->pinnedVersion(), 26 * 3600);
     seedRunner(QStringLiteral("victory-dexnom"), QStringLiteral("2e01ab4"), 9 * 24 * 3600);
+    seedRunner(QStringLiteral("percyscarlett"), Runners::find(QStringLiteral("percyscarlett"))->pinnedVersion(), 2 * 3600);
 }
 
 void seedShaderCache()
@@ -170,6 +174,25 @@ EmulatorController::Stats pausedStats()
 
 // On X11 the window is grabbed from the screen, so the game's child window (another process) is in
 // the picture; QWidget::grab() only sees the launcher's own widgets.
+// The capability states are proved by what they rendered, not only by the PNG: the action's text, its
+// enabled state and its tooltip, or the details badge's text, go to stderr beside "saved".
+void logCapabilityState(MainWindow& w, const QString& st)
+{
+    for (QWidget* child : w.findChildren<QWidget*>()) {
+        if (QByteArray(child->metaObject()->className()) != "WarmupPage")
+            continue;
+        for (const QAbstractButton* b : child->findChildren<QAbstractButton*>()) {
+            if (b->text().contains(QLatin1String("Precaching")) || b->text().contains(QLatin1String("pre-cache"))
+                || b->text().contains(QLatin1String("Warm-up")))
+                QTextStream(stderr) << "capability " << st << ": action \"" << b->text() << "\" enabled=" << b->isEnabled()
+                                    << " tooltip=\"" << b->toolTip() << "\"" << Qt::endl;
+        }
+        break;
+    }
+    if (Badge* badge = w.findChild<Badge*>(QStringLiteral("stateBadge")))
+        QTextStream(stderr) << "capability " << st << ": badge \"" << badge->text() << "\" tooltip=\"" << badge->toolTip() << "\"" << Qt::endl;
+}
+
 void grabAndQuit(QWidget& w, const QString& path)
 {
     QPixmap shot;
@@ -442,7 +465,7 @@ QStringList DevLever::states()
         QStringLiteral("runners"), QStringLiteral("runners-install-confirm"), QStringLiteral("runners-building"),
         QStringLiteral("runners-install-error"), QStringLiteral("runners-change-location"), QStringLiteral("details-runs-with-kelvaroq"),
         QStringLiteral("details-runs-with-picker"), QStringLiteral("details-run-profile"), QStringLiteral("details-artwork"), QStringLiteral("details-artwork-match"),
-        QStringLiteral("warmup-runner"), QStringLiteral("library-runner-own-window"), QStringLiteral("library-runner-floating-bar"),
+        QStringLiteral("warmup-runner"), QStringLiteral("warmup-unsupported"), QStringLiteral("details-precache-unsupported"), QStringLiteral("library-runner-own-window"), QStringLiteral("library-runner-floating-bar"),
         QStringLiteral("share-settings"), QStringLiteral("import-preview"), QStringLiteral("import-error"),
     };
 }
@@ -514,7 +537,8 @@ bool DevLever::prepare(QString* error)
         qputenv("XSEMU_GPU", "10de:NVIDIA GPU (sample)");
     QFile feed(root(QStringLiteral("runner-feed.json")));
     if (feed.open(QIODevice::WriteOnly))
-        feed.write(R"({"victory-7900xtx": {"keep": true}, "victory-dexnom": {"keep": true}, "kelvaroq": {"keep": true}, "coolfox": {"keep": true}})");
+        feed.write(R"({"victory-7900xtx": {"keep": true}, "victory-dexnom": {"keep": true}, "kelvaroq": {"keep": true}, "coolfox": {"keep": true}, )"
+                   R"("percyscarlett": {"keep": true}})");
     feed.close();
     qputenv("XSEMU_RUNNER_FEED", feed.fileName().toUtf8());
     seedRunners();
@@ -572,7 +596,10 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
         w.showGameDetails(coast);
     else if (st == QLatin1String("details-no-art"))
         w.showGameDetails(signal);
-    else if (st == QLatin1String("details-runs-with-kelvaroq")) {
+    else if (st == QLatin1String("details-precache-unsupported")) {
+        s.settings.setGameOverride(coast.titleId(), QStringLiteral("runner"), QStringLiteral("percyscarlett"));
+        w.showGameDetails(coast);
+    } else if (st == QLatin1String("details-runs-with-kelvaroq")) {
         s.settings.setGameOverride(coast.titleId(), QStringLiteral("runner"), QStringLiteral("kelvaroq"));
         w.showGameDetails(coast);
     } else if (st == QLatin1String("details-runs-with-picker"))
@@ -605,6 +632,24 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
         w.showPage(Page::Warmup);
         if (st == QLatin1String("warmup-runner"))
             s.settings.setGameOverride(signal.titleId(), QStringLiteral("runner"), QStringLiteral("kelvaroq"));
+        if (st == QLatin1String("warmup-unsupported")) {
+            s.settings.setGameOverride(signal.titleId(), QStringLiteral("runner"), QStringLiteral("percyscarlett"));
+            // the page renders the game its own list is on: select the same one, and move off it first
+            // because selecting the row it is already on emits nothing
+            for (QWidget* child : w.findChildren<QWidget*>()) {
+                if (QByteArray(child->metaObject()->className()) != "WarmupPage")
+                    continue;
+                if (auto* gamePicker = child->findChild<QComboBox*>()) {
+                    const int row = gamePicker->findData(signal.titleId());
+                    if (row >= 0) {
+                        if (gamePicker->currentIndex() == row && gamePicker->count() > 1)
+                            gamePicker->setCurrentIndex(row == 0 ? 1 : 0);
+                        gamePicker->setCurrentIndex(row);
+                    }
+                }
+                break;
+            }
+        }
         if (st == QLatin1String("warmup-running"))
             s.warmup.simulateForScreenshot(WarmupController::State::Running, signal, runningProgress());
         else if (st == QLatin1String("warmup-paused-ram")) {
@@ -879,8 +924,10 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
             QTimer::singleShot(3000, &w, [&w, path = o.grab] { grabAndQuit(w, path); });
         return;
     }
+    if (st == QLatin1String("warmup-unsupported") || st == QLatin1String("details-precache-unsupported"))
+        QTimer::singleShot(450, &w, [&w, st] { logCapabilityState(w, st); });
     if (!o.grab.isEmpty())
-        QTimer::singleShot(500, &w, [&w, path = o.grab] { grabAndQuit(w, path); });
+        QTimer::singleShot(600, &w, [&w, path = o.grab] { grabAndQuit(w, path); });
 }
 
 #endif

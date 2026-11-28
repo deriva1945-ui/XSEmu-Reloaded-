@@ -104,6 +104,18 @@ struct RunnerSpec {
     bool canOverlay = false;
 
     bool isBuiltIn() const { return install == Install::BuiltIn; }
+
+    // True when this runner declares a shader pre-cache (its precache steps above are not empty).
+    // Everything that offers, labels or refuses a third-party pre-cache reads this and the reason
+    // below, never the runner's name or id, so a runner added to the list gets the right treatment
+    // from its own declaration: a port that has no offline shader step simply leaves precache empty.
+    // The built-in runner is the one exception: XSEmu Core's warm-up is WarmupController's own path
+    // (progress protocol, resume, full pass), so its list stays empty and callers ask
+    // isBuiltIn() first, as the Warm-up page and Game details do.
+    bool supportsPrecache() const { return !precache.isEmpty(); }
+    // One sentence for the disabled control and the tooltip that say a pre-cache cannot be offered:
+    // why this runner has none and what it does instead.
+    QString precacheUnsupportedReason() const;
     // The curated version string: the release tag, or the first 7 characters of the commit.
     QString pinnedVersion() const;
     // True when the list pins something installable on this OS (a tag with asset and hash, or a commit).

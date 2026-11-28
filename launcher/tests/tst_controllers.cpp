@@ -57,6 +57,7 @@ private slots:
     void gameFilesMissing();
     void oneProcessAtATime();
     void emulatorTooOldIsNeverStarted();
+    void aRunnerWithoutPrecacheSaysSo();
     void busyMarkerBlocksPlayAndWarmup();
     void runningEmulatorProcessBlocks();
     void probeChildIsNotAnotherEmulator();
@@ -81,7 +82,7 @@ void TestControllers::initTestCase()
     qputenv("XSEMU_RUNNERS_DIR", m_fixtures.filePath(QStringLiteral("runners")).toUtf8());
     QFile feed(m_fixtures.filePath(QStringLiteral("feed.json")));
     QVERIFY(feed.open(QIODevice::WriteOnly));
-    feed.write(R"({"kelvaroq": {"keep": true}, "victory-dexnom": {"keep": true}, "victory-7900xtx": {"keep": true}, "coolfox": {"keep": true}})");
+    feed.write(R"({"kelvaroq": {"keep": true}, "victory-dexnom": {"keep": true}, "victory-7900xtx": {"keep": true}, "coolfox": {"keep": true}, "percyscarlett": {"keep": true}})");
     feed.close();
     qputenv("XSEMU_RUNNER_FEED", feed.fileName().toUtf8());
     QVERIFY(DevFixtures::materialize(QStringLiteral(XSEMU_FIXTURES_DIR "/games"), m_fixtures.filePath(QStringLiteral("games"))));
@@ -828,6 +829,28 @@ void TestControllers::emulatorTooOldIsNeverStarted()
     QVERIFY(m_gate->isFree());
     qputenv("XSEMU_EMULATOR", saved);
 #endif
+}
+
+// A runner that declares no shader pre-cache refuses a warm-up with that capability's own sentence,
+// which is also what the disabled "Precaching unsupported" control shows; the words live in one place.
+void TestControllers::aRunnerWithoutPrecacheSaysSo()
+{
+    const QString id = QStringLiteral("percyscarlett");
+    const RunnerSpec* spec = Runners::find(id);
+    QVERIFY(spec);
+    QVERIFY2(!spec->supportsPrecache(), qPrintable(spec->id));
+    installFakeRunner(id);
+    const Game game = fixtureGame(QStringLiteral("Signal Garden"));
+    m_settings->setGameOverride(game.titleId(), QStringLiteral("runner"), id);
+    RunnerManager runners;
+    WarmupController w(*m_settings, *m_gate);
+    w.setRunners(&runners);
+    QCOMPARE(w.runnerFor(game).id, id);
+    QCOMPARE(w.checkStart(game), spec->precacheUnsupportedReason());
+    QString error;
+    QVERIFY(!w.start(false, game, &error));
+    QCOMPARE(error, spec->precacheUnsupportedReason());
+    QVERIFY(m_gate->isFree());
 }
 
 void TestControllers::busyMarkerBlocksPlayAndWarmup()

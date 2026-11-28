@@ -411,6 +411,7 @@ GameDetailsPage::GameDetailsPage(Services& services, QWidget* parent)
     bh->addWidget(m_primary);
     bh->addWidget(m_secondary);
     bh->addSpacing(12);
+    m_state->setObjectName(QStringLiteral("stateBadge"));
     bh->addWidget(m_state);
     bh->addStretch(1);
     bh->addWidget(m_runsWith);
@@ -714,6 +715,14 @@ void GameDetailsPage::refresh()
         } else if (!m_s.runners.isRunnable(runner.id)) {
             stateText = QStringLiteral("%1 not installed").arg(runner.name);
             tone = Theme::Tone::Warning;
+        } else if (!runner.supportsPrecache()) {
+            // the runner declares no shader pre-cache: say so in the summary badge and in the cache
+            // card's State row rather than leaving unexplained gaps where XSEmu Core shows its own
+            // warm-up state
+            stateText = QStringLiteral("Precaching unsupported");
+            cacheState = QStringLiteral("Precaching unsupported");
+            tone = Theme::Tone::Neutral;
+            cacheRole = Theme::Role::Text3;
         } else if (pre && pre->result == WarmupRun::Result::Finished && pre->total > 0) {
             stateText = QStringLiteral("%1 cache ready").arg(runner.name);
             tone = Theme::Tone::Success;
@@ -751,7 +760,7 @@ void GameDetailsPage::refresh()
     }
     m_state->setText(stateText);
     m_state->setVisible(!stateText.isEmpty());
-    m_state->setToolTip(heldReason);
+    m_state->setToolTip(!held && !runner.isBuiltIn() && !runner.supportsPrecache() ? runner.precacheUnsupportedReason() : heldReason);
     m_state->setTone(tone);
 
     // GAME

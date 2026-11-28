@@ -49,6 +49,8 @@ class TestRunners : public QObject {
 private slots:
     void initTestCase();
     void curatedList();
+    void precacheCapability();
+    void percyScarlett();
     void recommendation();
     void parsers_data();
     void parsers();
@@ -157,6 +159,7 @@ void TestRunners::initTestCase()
                                                                 {QStringLiteral("sha256"), QString(64, QLatin1Char('a'))},
                                                                 {QStringLiteral("url"), QUrl::fromLocalFile(m_zip).toString()},
                                                                 {QStringLiteral("executable"), QStringLiteral("native/engine")}});
+    feed.insert(QStringLiteral("percyscarlett"), QJsonObject{{QStringLiteral("keep"), true}});
     feed.insert(QStringLiteral("victory-dexnom"), QJsonObject{{QStringLiteral("commit"), m_commit.isEmpty() ? QString(40, QLatin1Char('0')) : m_commit},
                                                                {QStringLiteral("repo"), QUrl::fromLocalFile(repo).toString()},
                                                                {QStringLiteral("buildSteps"), buildSteps},
@@ -181,7 +184,7 @@ void TestRunners::initTestCase()
 void TestRunners::curatedList()
 {
     const QList<RunnerSpec>& list = Runners::curated();
-    QCOMPARE(list.size(), 5);
+    QCOMPARE(list.size(), 6);
     QCOMPARE(list.first().id, QStringLiteral("xsemu"));
     QVERIFY(Runners::xsemu().isBuiltIn());
     for (const RunnerSpec& r : list) {
@@ -216,6 +219,53 @@ void TestRunners::curatedList()
     QCOMPARE(RunnerSpec::expand(f->precache.first().args, tokens).mid(0, 2), (QStringList{QStringLiteral("shaders"), QStringLiteral("--jobs")}));
     QCOMPARE(RunnerSpec::expand(f->precache.last().args, tokens).mid(0, 2), (QStringList{QStringLiteral("warm"), QStringLiteral("--used")}));
     QCOMPARE(f->precache.last().needs, QStringList{QStringLiteral("{cacheDir}/pipelines/known-pipelines.bin")});
+}
+
+// The pre-cache is a declared capability, not a name: a spec with no steps has none, and everything
+// that offers or refuses a pre-cache reads these two answers rather than the runner's id.
+void TestRunners::precacheCapability()
+{
+    const RunnerSpec* k = Runners::find(QStringLiteral("kelvaroq"));
+    QVERIFY(k);
+    QVERIFY(k->supportsPrecache());
+    QVERIFY(k->precacheUnsupportedReason().contains(QStringLiteral("no shader pre-cache")));
+
+    RunnerSpec port; // a port that builds its shaders while the game runs, as the list would declare it
+    port.id = QStringLiteral("example-port");
+    port.name = QStringLiteral("Example Port");
+    QVERIFY(port.precache.isEmpty());
+    QVERIFY(!port.supportsPrecache());
+    QCOMPARE(port.precacheUnsupportedReason(),
+             QStringLiteral("Example Port has no shader pre-cache; it builds what it needs while the game runs."));
+}
+
+// PercyScarlett: the zip wraps one folder, the exe sits in it, the launch line is its play.bat's,
+// and it declares no pre-cache, so the launcher must treat it as "precaching unsupported".
+void TestRunners::percyScarlett()
+{
+    const RunnerSpec* p = Runners::find(QStringLiteral("percyscarlett"));
+    QVERIFY(p);
+    QCOMPARE(p->repo, QStringLiteral("rpatty-dev/PercyScarlett"));
+    QCOMPARE(p->licence, QStringLiteral("GPL-3.0"));
+    QCOMPARE(p->releaseTag, QStringLiteral("v1.0.0"));
+    QCOMPARE(p->assetName, QStringLiteral("PercyScarlett_v1.0.0_runtime_Win64.zip"));
+    QCOMPARE(p->assetSha256, QStringLiteral("776770c03bed58b58141b59f97dc6062b6e252804eca91454871996a97531fad"));
+    QCOMPARE(p->executable, QStringLiteral("victory.exe"));
+    QVERIFY(p->isPinned()); // the feed stands it in on any OS, as it does for the other Windows-only runners
+    QVERIFY(!p->supportsPrecache());
+    const auto tokens = p->tokens(QStringLiteral("/g"), QStringLiteral("/g/Game.exe"), QStringLiteral("T"), QStringLiteral("anaconda"), 0);
+    QCOMPARE(RunnerSpec::expand(p->launchArgs, tokens),
+             (QStringList{QStringLiteral("run"), QDir::toNativeSeparators(QStringLiteral("/g/Game.exe")), QStringLiteral("--execute"), QStringLiteral("--console"),
+                          QStringLiteral("series-s")}));
+    // every data folder it writes goes into the runner's own directory, so moving the runner moves them
+    QStringList env;
+    for (const auto& [key, value] : p->environment)
+        env << key + QLatin1Char('=') + QDir::fromNativeSeparators(RunnerSpec::expand(value, tokens));
+    QVERIFY2(env.contains(QStringLiteral("VICTORY_LEVELS_ON_DEMAND=1")), qPrintable(env.join(QLatin1Char(' '))));
+    QVERIFY2(env.contains(QStringLiteral("VICTORY_GAME_DIR=/g")), qPrintable(env.join(QLatin1Char(' '))));
+    const QString runnerDir = QDir::fromNativeSeparators(Paths::runnerDir(p->id));
+    QVERIFY2(env.contains(QStringLiteral("VICTORY_CACHE_DIR=") + runnerDir + QStringLiteral("/cache")), qPrintable(env.join(QLatin1Char(' '))));
+    QVERIFY2(env.contains(QStringLiteral("VICTORY_DATA_DIR=") + runnerDir + QStringLiteral("/data")), qPrintable(env.join(QLatin1Char(' '))));
 }
 
 void TestRunners::recommendation()

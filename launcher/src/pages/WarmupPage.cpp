@@ -333,9 +333,11 @@ void WarmupPage::refresh()
         return;
     }
     m_start->show();
-    m_start->setEnabled(cannot.isEmpty() && !active);
-    m_start->setText(active ? (pr.runnerId.isEmpty() ? QStringLiteral("Warming up...") : QStringLiteral("Pre-caching..."))
-                            : (runner ? QStringLiteral("Start pre-cache") : QStringLiteral("Start warm-up")));
+    const bool unsupported = runner && !runner->supportsPrecache() && !active;
+    m_start->setEnabled(cannot.isEmpty() && !active && !unsupported);
+    m_start->setText(active    ? (pr.runnerId.isEmpty() ? QStringLiteral("Warming up...") : QStringLiteral("Pre-caching..."))
+                     : unsupported ? QStringLiteral("Precaching unsupported")
+                                   : (runner ? QStringLiteral("Start pre-cache") : QStringLiteral("Start warm-up")));
     m_start->setIconName(gameHolds ? QStringLiteral("lock") : QStringLiteral("bolt"));
     m_start->setToolTip(cannot);
 
@@ -353,7 +355,7 @@ void WarmupPage::refresh()
                                        : QStringLiteral("XSEmu Core runs one process at a time.");
         m_bannerText->setText(holds + (pickedName.isEmpty() ? QStringLiteral(" Stop the game to warm up.") : QStringLiteral(" Stop the game to warm up %1.").arg(pickedName)));
     } else if (bannerShown) {
-        m_bannerTitle->setText(QStringLiteral("Warm-up can't start"));
+        m_bannerTitle->setText(unsupported ? QStringLiteral("Precaching unsupported") : QStringLiteral("Warm-up can't start"));
         m_bannerText->setText(blocker);
     }
 
@@ -759,14 +761,14 @@ void WarmupPage::refreshRunner(const RunnerSpec& spec, const Game& picked, bool 
     else
         m_block->setTitle(QStringLiteral("%1 runs with %2").arg(name, spec.name));
     m_block->setSubtitle(last ? QStringLiteral("last run %1").arg(Format::ago(last->finishedAt).toLower()) : version);
-    m_block->setNote(spec.precache.isEmpty()                                                    ? QStringLiteral("%1 has no shader pre-cache; it builds what it needs while the game runs.").arg(spec.name)
+    m_block->setNote(!spec.supportsPrecache()                                                 ? spec.precacheUnsupportedReason()
                      : last && last->result == WarmupRun::Result::NothingToBuild && !last->message.isEmpty() ? last->message
                                                                                                              : spec.precacheNote);
     m_warm->setText(QStringLiteral("Pre-cache with %1").arg(spec.name));
     m_fullPass = false;
     m_warm->setEnabled(cannot.isEmpty());
     m_warm->setToolTip(cannot);
-    m_warm->show();
+    m_warm->setVisible(spec.supportsPrecache());
 }
 
 void WarmupPage::refreshRuns()

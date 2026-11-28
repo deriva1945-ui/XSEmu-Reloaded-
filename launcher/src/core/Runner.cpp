@@ -20,6 +20,11 @@ QString RunnerSpec::pinnedVersion() const
     return {};
 }
 
+QString RunnerSpec::precacheUnsupportedReason() const
+{
+    return QStringLiteral("%1 has no shader pre-cache; it builds what it needs while the game runs.").arg(name);
+}
+
 bool RunnerSpec::isPinned() const
 {
 #ifndef Q_OS_WIN
@@ -291,6 +296,47 @@ QList<RunnerSpec> build()
     k.embed = RunnerSpec::Embed::Docked;
     list << k;
 
+    // rpatty-dev/PercyScarlett v1.0.0: a VIctory-lineage runtime (credits fxceless's victory-fork,
+    // ScarlettPort and XCL) for an 8 GB NVIDIA card, measured on an RTX 2060 SUPER. The release is a zip
+    // with one top-level folder and Windows-style separators; its play.bat is the documented entry and
+    // the command line below is that bat's, verbatim. It declares no pre-cache: its first visit to a
+    // scene compiles that scene's pipelines, and the cache is reused after that (its `victory.exe warm`
+    // needs a hash list from a prior run, so wiring it needs a run first).
+    RunnerSpec pc;
+    pc.id = QStringLiteral("percyscarlett");
+    pc.name = QStringLiteral("PercyScarlett");
+    pc.repo = QStringLiteral("rpatty-dev/PercyScarlett");
+    pc.badge = QStringLiteral("NVIDIA \u00B7 8 GB card");
+    pc.recommendFor = RunnerSpec::Vendor::Nvidia;
+    pc.recommendWhy = QStringLiteral("PercyScarlett was tuned on an 8 GB RTX 2060 SUPER");
+    pc.recommendMinRamBytes = 16ull * 1024 * 1024 * 1024;
+    pc.summary = QStringLiteral("VIctory lineage for 8 GB NVIDIA cards: reaches the opening prison scene, a few frames a second.");
+    pc.licence = QStringLiteral("GPL-3.0");
+    pc.note = QStringLiteral("PercyScarlett always runs the game as a Series S, whatever the game's console setting (its play.bat passes --console series-s). "
+                             "Its first visit to a scene compiles that scene's pipelines, so the picture can be dark or incomplete for the first minutes; the cache is kept for later runs. "
+                             "It reports the game's licence as active.");
+    pc.windowsOnly = true;
+    pc.install = RunnerSpec::Install::ReleaseAsset;
+    pc.releaseTag = QStringLiteral("v1.0.0");
+    pc.assetName = QStringLiteral("PercyScarlett_v1.0.0_runtime_Win64.zip");
+    pc.assetSha256 = QStringLiteral("776770c03bed58b58141b59f97dc6062b6e252804eca91454871996a97531fad");
+    pc.executable = QStringLiteral("victory.exe");
+    pc.fileSha256 = {{QStringLiteral("victory.exe"), QStringLiteral("45a8140d3bde7ce45c436d300406b1b8b4ea54f28ed115f340e007eea8702531")}};
+    pc.launchArgs = {QStringLiteral("run"), QStringLiteral("{gameExe}"), QStringLiteral("--execute"), QStringLiteral("--console"), QStringLiteral("series-s")};
+    // its runtime defaults its cache and its persistent title storage to %LOCALAPPDATA%\victory, which
+    // would leave them behind when the runner is moved: these two put them in the runner's own folder,
+    // the way every other runner here does, and its own build errors out asking for them by name if it
+    // cannot find a user directory
+    pc.environment = {{QStringLiteral("VICTORY_LEVELS_ON_DEMAND"), QStringLiteral("1")},
+                      {QStringLiteral("VICTORY_GAME_DIR"), QStringLiteral("{gameExeDir}")},
+                      {QStringLiteral("VICTORY_CACHE_DIR"), QStringLiteral("{runnerDir}/cache")},
+                      {QStringLiteral("VICTORY_DATA_DIR"), QStringLiteral("{runnerDir}/data")}};
+    pc.cacheDir = QStringLiteral("{runnerDir}/cache");
+    pc.stop = RunnerSpec::Stop::CloseWindow;
+    pc.stopGraceMs = 10000;
+    pc.embed = RunnerSpec::Embed::Docked;
+    list << pc;
+
     // codec_d's cool_fox at f4b48ad (tree 832b1ea), audited 2026-11-26: avatarmanz's VIctory 7900 XTX
     // plus six commits for a 32 GB RTX 5090 box. The GitHub original is gone, so three copies of the
     // same commit are tried in turn and the commit and tree ids are checked. Built from source only:
@@ -377,6 +423,17 @@ static void applyFeed(QList<RunnerSpec>& list)
         if (o.isEmpty() || r.isBuiltIn())
             continue;
         r.windowsOnly = false;
+        // The pre-cache is a capability, not part of the pin: a feed may correct it on a platform
+        // where it differs ("precache": [] says the runner has none) even while it keeps the pin.
+        if (o.contains(QLatin1String("precache"))) {
+            r.precache.clear();
+            for (const QJsonValue& step : o.value(QLatin1String("precache")).toArray()) {
+                const QJsonObject st = step.toObject();
+                r.precache << RunnerSpec::PrecacheStep{strings(st.value(QLatin1String("args"))), st.value(QLatin1String("parser")).toString(r.id),
+                                                       st.value(QLatin1String("check")).toBool(),
+                                                       st.value(QLatin1String("closeStdin")).toBool() ? RunnerSpec::PrecacheCancel::CloseStdin : RunnerSpec::PrecacheCancel::Kill};
+            }
+        }
         if (o.value(QLatin1String("keep")).toBool())
             continue; // the curated pin as it is, on any OS: a stand-in program plays the runner
         if (o.contains(QLatin1String("commit"))) {
@@ -395,15 +452,6 @@ static void applyFeed(QList<RunnerSpec>& list)
         r.executable = o.value(QLatin1String("executable")).toString(r.executable);
         if (o.contains(QLatin1String("launchArgs")))
             r.launchArgs = strings(o.value(QLatin1String("launchArgs")));
-        if (o.contains(QLatin1String("precache"))) {
-            r.precache.clear();
-            for (const QJsonValue& step : o.value(QLatin1String("precache")).toArray()) {
-                const QJsonObject st = step.toObject();
-                r.precache << RunnerSpec::PrecacheStep{strings(st.value(QLatin1String("args"))), st.value(QLatin1String("parser")).toString(r.id),
-                                                       st.value(QLatin1String("check")).toBool(),
-                                                       st.value(QLatin1String("closeStdin")).toBool() ? RunnerSpec::PrecacheCancel::CloseStdin : RunnerSpec::PrecacheCancel::Kill};
-            }
-        }
         r.cacheDir = o.value(QLatin1String("cacheDir")).toString(r.cacheDir);
         r.fileSha256.clear();
         r.copyFiles.clear();
