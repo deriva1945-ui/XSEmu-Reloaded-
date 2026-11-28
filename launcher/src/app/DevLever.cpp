@@ -458,7 +458,7 @@ QStringList DevLever::states()
         QStringLiteral("settings-runners-folder"),
         QStringLiteral("settings-about"), QStringLiteral("settings-updates"),
         QStringLiteral("first-launch"), QStringLiteral("first-launch-network"), QStringLiteral("first-launch-folders"),
-        QStringLiteral("first-launch-folders-found"),
+        QStringLiteral("first-launch-folders-found"), QStringLiteral("first-launch-runner"),
         QStringLiteral("error-files-missing"), QStringLiteral("error-not-enough-ram"), QStringLiteral("error-crash"),
         QStringLiteral("error-device-removed"), QStringLiteral("error-emulator-missing"),
         QStringLiteral("in-game-booting"), QStringLiteral("in-game-playing"), QStringLiteral("in-game-overlay"),
@@ -813,6 +813,8 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
         w.firstLaunchPage()->setStep(1);
     else if (st == QLatin1String("first-launch-folders") || st == QLatin1String("first-launch-folders-found"))
         w.firstLaunchPage()->setStep(2);
+    else if (st == QLatin1String("first-launch-runner"))
+        w.firstLaunchPage()->setStep(FirstLaunchPage::RunnerStep);
 
     w.resize(st == QLatin1String("in-game-fitted") && o.size == QSize(1280, 800) ? QSize(1280, 760) : o.size);
     w.show();

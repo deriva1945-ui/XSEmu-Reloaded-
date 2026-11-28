@@ -1,10 +1,13 @@
 #include "FirstLaunchPage.h"
 
+#include "RunnerUi.h"
 #include "app/Services.h"
 #include "core/Format.h"
 #include "core/HardwareInfo.h"
+#include "settings/SettingsKit.h"
 #include "shell/LaunchErrors.h"
 #include "theme/Theme.h"
+#include "widgets/Badge.h"
 #include "widgets/Button.h"
 #include "widgets/Card.h"
 #include "widgets/ChoiceCard.h"
@@ -21,6 +24,9 @@
 #include <QHBoxLayout>
 #include <QMimeData>
 #include <QPainter>
+#include <QRadioButton>
+#include <QScrollArea>
+#include <QSignalBlocker>
 #include <QStackedWidget>
 #include <QVBoxLayout>
 
@@ -43,7 +49,7 @@ protected:
         const Palette& c = Theme::instance().palette();
         QPainter p(this);
         p.setRenderHint(QPainter::Antialiasing);
-        const QStringList names = {QStringLiteral("Console"), QStringLiteral("Network"), QStringLiteral("Game folders")};
+        const QStringList names = {QStringLiteral("Console"), QStringLiteral("Network"), QStringLiteral("Game folders"), QStringLiteral("Runner")};
         qreal x = 0;
         for (int i = 0; i < names.size(); ++i) {
             const bool current = i == m_step;
@@ -88,18 +94,20 @@ QWidget* stepPage(int index, const QString& question, const QString& body, QVBox
     auto* v = new QVBoxLayout(page);
     v->setContentsMargins(0, 0, 0, 0);
     v->setSpacing(0);
-    v->addWidget(new Label(QStringLiteral("Step %1 of 3").arg(index + 1), Label::Style::CapsMedium, Theme::Role::Text3));
+    v->addWidget(new Label(QStringLiteral("Step %1 of %2").arg(index + 1).arg(FirstLaunchPage::RunnerStep + 1), Label::Style::CapsMedium, Theme::Role::Text3));
     v->addSpacing(8);
     v->addWidget(new Label(question, Label::Style::Display));
     v->addSpacing(10);
     auto* b = new Label(body, Label::Style::Body, Theme::Role::Text2);
     b->setWordWrap(true);
     v->addWidget(b);
-    v->addSpacing(28);
+    const bool runner = index == FirstLaunchPage::RunnerStep;
+    v->addSpacing(runner ? 14 : 28);
     auto* c = new QVBoxLayout;
     c->setSpacing(12);
-    v->addLayout(c);
-    v->addStretch(1);
+    v->addLayout(c, runner ? 1 : 0);
+    if (!runner)
+        v->addStretch(1);
     *content = c;
     return page;
 }
@@ -197,7 +205,7 @@ FirstLaunchPage::FirstLaunchPage(Services& services, QWidget* parent)
 
     auto* column = new QWidget;
     column->setFixedWidth(640);
-    auto* cv = new QVBoxLayout(column);
+    auto* cv = m_column = new QVBoxLayout(column);
     cv->setContentsMargins(0, 56, 0, 24);
     cv->setSpacing(0);
     auto* brand = new QHBoxLayout;
@@ -240,12 +248,17 @@ FirstLaunchPage::FirstLaunchPage(Services& services, QWidget* parent)
     v->addWidget(footer);
 
     connect(m_back, &Button::clicked, this, [this] { setStep(m_step - 1); });
-    connect(m_skip, &Button::clicked, this, &FirstLaunchPage::finish);
+    connect(m_skip, &Button::clicked, this, [this] {
+        if (m_installRunner.isEmpty())
+            finish();
+        else
+            m_s.runners.cancel();
+    });
     connect(m_next, &Button::clicked, this, [this] {
-        if (m_step < 2)
+        if (m_step < RunnerStep)
             setStep(m_step + 1);
         else
-            finish();
+            applyRunner();
     });
     connect(&m_s.settings, &AppSettings::changed, this, [this](const QString& key) {
         if (key == QLatin1String(AppSettings::Key::GameFolders))
@@ -253,20 +266,54 @@ FirstLaunchPage::FirstLaunchPage(Services& services, QWidget* parent)
     });
     connect(&m_s.library, &Library::scanStarted, this, &FirstLaunchPage::refreshFolders);
     connect(&m_s.library, &Library::gamesChanged, this, &FirstLaunchPage::refreshFolders);
+    connect(&m_s.library, &Library::scanStarted, this, &FirstLaunchPage::refreshRunners);
+    connect(&m_s.library, &Library::gamesChanged, this, &FirstLaunchPage::refreshRunnerGames);
     connect(&m_s.covers, &CoverArtService::artChanged, this, &FirstLaunchPage::refreshFolders);
+    connect(&m_s.hardware, &HardwareMonitor::changed, this, &FirstLaunchPage::refreshRunners);
+    connect(&m_s.runners, &RunnerManager::stateChanged, this, &FirstLaunchPage::refreshRunners);
+    connect(&m_s.runners, &RunnerManager::changed, this, [this](const QString& id) {
+        if (id == m_installRunner) {
+            RunnerUi::updateStatusBadge(m_runnerCards.value(id).status, m_s.runners.status(id));
+            refreshRunnerAction();
+        }
+    });
+    connect(&m_s.runners, &RunnerManager::installFinished, this, [this](const QString& id, bool ok, const QString& error) {
+        if (id != m_installRunner)
+            return;
+        const QString titleId = m_installGame;
+        m_installRunner.clear();
+        m_installGame.clear();
+        if (ok && m_s.runners.isRunnable(id) && m_s.library.game(titleId).isValid()) {
+            m_s.settings.setGameOverride(titleId, QStringLiteral("runner"), id);
+            finish();
+            return;
+        }
+        m_runnerMessage = ok ? QStringLiteral("The runner could not be set for this game. Choose a game and try again.") : error;
+        refreshRunners();
+    });
     connect(&Theme::instance(), &Theme::changed, this, qOverload<>(&QWidget::update));
-    setStep(0);
+    setStep(ConsoleStep);
 }
 
 void FirstLaunchPage::setStep(int step)
 {
-    m_step = qBound(0, step, 2);
+    if (!m_installRunner.isEmpty())
+        return;
+    m_step = qBound(int(ConsoleStep), step, int(RunnerStep));
+    if (m_step == RunnerStep && !m_runnerGame)
+        m_stack->addWidget(buildRunners());
+    m_column->setContentsMargins(0, m_step == RunnerStep ? 28 : 56, 0, 24);
     m_steps->setStep(m_step);
     m_stack->setCurrentIndex(m_step);
-    m_version->setVisible(m_step == 0);
-    m_back->setVisible(m_step > 0);
-    m_next->setText(m_step == 2 ? QStringLiteral("Open library") : QStringLiteral("Continue"));
+    m_version->setVisible(m_step == ConsoleStep);
+    m_back->setVisible(m_step > ConsoleStep);
+    m_back->setEnabled(true);
+    m_skip->setText(QStringLiteral("Skip for now"));
+    m_next->setText(QStringLiteral("Continue"));
+    m_next->setEnabled(true);
     refreshFolders();
+    if (m_step == RunnerStep)
+        refreshRunnerGames();
 }
 
 void FirstLaunchPage::finish()
@@ -280,7 +327,7 @@ void FirstLaunchPage::finish()
 QWidget* FirstLaunchPage::buildConsole()
 {
     QVBoxLayout* c = nullptr;
-    QWidget* page = stepPage(0, QStringLiteral("Which console should XSEmu Core be?"),
+    QWidget* page = stepPage(ConsoleStep, QStringLiteral("Which console should XSEmu Core be?"),
                              QStringLiteral("Games pick their memory budget and resolution from the console model. You can change this later in Settings \u2192 Console."), &c);
     m_seriesS = new ChoiceCard(QStringLiteral("Series S"), QStringLiteral("8 GB title memory · lower resolution targets"),
                                QStringLiteral("Runs on most gaming PCs. XSEmu Core only keeps 1 GB of RAM free while a game runs."), QStringLiteral("Recommended"));
@@ -324,7 +371,7 @@ QWidget* FirstLaunchPage::buildConsole()
 QWidget* FirstLaunchPage::buildNetwork()
 {
     QVBoxLayout* c = nullptr;
-    QWidget* page = stepPage(1, QStringLiteral("Keep games offline?"),
+    QWidget* page = stepPage(NetworkStep, QStringLiteral("Keep games offline?"),
                              QStringLiteral("Offline is how XSEmu Core is tested. Games behave as they would on a console with no internet."), &c);
     m_offlineCard = new Card(Card::Kind::Surface, 12);
     auto* oh = new QHBoxLayout(m_offlineCard);
@@ -377,7 +424,7 @@ void FirstLaunchPage::refreshNetwork()
 QWidget* FirstLaunchPage::buildFolders()
 {
     QVBoxLayout* c = nullptr;
-    QWidget* page = stepPage(2, QStringLiteral("Where are your games?"),
+    QWidget* page = stepPage(FoldersStep, QStringLiteral("Where are your games?"),
                              QStringLiteral("Pick a folder of extracted titles. XSEmu Launcher looks for games with a MicrosoftGame.config up to three folders deep."), &c);
 
     // empty: the drop zone
@@ -427,8 +474,8 @@ void FirstLaunchPage::refreshFolders()
     m_dropZone->setVisible(folders.isEmpty());
     m_dropHint->setVisible(folders.isEmpty());
     m_found->setVisible(!folders.isEmpty());
-    m_skip->setVisible(m_step == 2 && games.isEmpty());
-    m_next->setEnabled(m_step < 2 || !games.isEmpty());
+    if (m_step != RunnerStep)
+        m_skip->setVisible(m_step == FoldersStep && games.isEmpty());
 
     while (QLayoutItem* item = m_folderRows->takeAt(0)) {
         delete item->widget();
@@ -515,9 +562,208 @@ void FirstLaunchPage::refreshFolders()
     m_warmNote->setVisible(!cold.isEmpty());
 }
 
+QWidget* FirstLaunchPage::buildRunners()
+{
+    QVBoxLayout* c = nullptr;
+    QWidget* page = stepPage(RunnerStep, QStringLiteral("Choose a runner"),
+                             QStringLiteral("A runner is the emulator that opens the game. This choice applies only to the game below."), &c);
+    auto* gameRow = new QHBoxLayout;
+    auto* gameLabel = new Label(QStringLiteral("Game"), Label::Style::SmallStrong);
+    m_runnerGame = new SettingsKit::Dropdown;
+    m_runnerGame->setObjectName(QStringLiteral("quickStartGame"));
+    m_runnerGame->setAccessibleName(gameLabel->text());
+    m_runnerGame->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    gameLabel->setBuddy(m_runnerGame);
+    gameRow->addWidget(gameLabel);
+    gameRow->addWidget(m_runnerGame, 1);
+    c->addLayout(gameRow);
+    m_runnerContext = new InfoNote;
+    c->addWidget(m_runnerContext);
+
+    auto* scroll = new QScrollArea;
+    scroll->setWidgetResizable(true);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    auto* content = new QWidget;
+    content->setObjectName(QStringLiteral("scrollContents"));
+    m_runnerRows = new QVBoxLayout(content);
+    m_runnerRows->setContentsMargins(0, 0, 8, 0);
+    m_runnerRows->setSpacing(6);
+    scroll->setWidget(content);
+    c->addWidget(scroll, 1);
+    auto* picks = new QButtonGroup(page);
+    for (const RunnerSpec& spec : Runners::curated()) {
+        auto* card = new Card(Card::Kind::Surface, Metrics::RadiusLg);
+        card->setShadow(false);
+        auto* v = new QVBoxLayout(card);
+        v->setContentsMargins(12, 7, 12, 7);
+        v->setSpacing(4);
+        auto* top = new QHBoxLayout;
+        top->setSpacing(8);
+        auto* pick = new QRadioButton(spec.name);
+        pick->setObjectName(QStringLiteral("quickStartRunner-") + spec.id);
+        pick->setFont(Theme::font(Metrics::TextSm, 600));
+        picks->addButton(pick);
+        top->addWidget(pick);
+        Badge* vendor = RunnerUi::vendorBadge(spec);
+        top->addWidget(vendor ? vendor : new Badge(QStringLiteral("No GPU preference"), Theme::Tone::Neutral, Badge::Kind::Outline));
+        auto* recommended = new Badge(QStringLiteral("Recommended for your GPU"), Theme::Tone::Accent);
+        recommended->setIcon(QStringLiteral("check"));
+        top->addWidget(recommended);
+        top->addStretch(1);
+        v->addLayout(top);
+        auto* bottom = new QHBoxLayout;
+        auto* precache = new Badge;
+        auto* status = new Badge;
+        bottom->addWidget(precache);
+        bottom->addStretch(1);
+        bottom->addWidget(status);
+        v->addLayout(bottom);
+        m_runnerCards.insert(spec.id, {card, pick, recommended, status, precache});
+        m_runnerRows->addWidget(card);
+        connect(pick, &QRadioButton::clicked, this, [this, id = spec.id] {
+            m_runnerChoice = id;
+            m_runnerPicked = true;
+            m_runnerMessage.clear();
+            refreshRunners();
+        });
+    }
+    m_runnerNotice = new Label({}, Label::Style::Caption, Theme::Role::Text2);
+    m_runnerNotice->setWordWrap(true);
+    c->addWidget(m_runnerNotice);
+    connect(m_runnerGame, &QComboBox::currentIndexChanged, this, &FirstLaunchPage::refreshRunnerAction);
+    return page;
+}
+
+void FirstLaunchPage::refreshRunnerGames()
+{
+    if (m_step != RunnerStep)
+        return;
+    const QString titleId = m_runnerGame->currentData().toString();
+    const QSignalBlocker block(m_runnerGame);
+    m_runnerGame->clear();
+    for (const Game& game : m_s.library.games()) {
+        if (m_runnerGame->findData(game.titleId()) < 0)
+            m_runnerGame->addItem(game.title(), game.titleId());
+    }
+    if (!m_runnerGame->count())
+        m_runnerGame->addItem(QStringLiteral("No game detected"));
+    const int current = m_runnerGame->findData(titleId);
+    m_runnerGame->setCurrentIndex(qMax(0, current));
+    refreshRunners();
+}
+
+void FirstLaunchPage::refreshRunners()
+{
+    if (m_step != RunnerStep)
+        return;
+    using State = RunnerManager::State;
+    const auto rec = RunnerUi::recommendation(m_s);
+    if (!m_runnerPicked)
+        m_runnerChoice = rec.runnerId;
+    const bool pending = !m_installRunner.isEmpty();
+    const bool hasGame = m_runnerGame->currentData().isValid();
+    const bool scanning = m_s.library.isScanning();
+    if (scanning)
+        m_runnerContext->setText(QStringLiteral("Looking for games in your folders… You can open the library without choosing a runner."));
+    else if (!hasGame)
+        m_runnerContext->setText(QStringLiteral("No game detected. Go back to add a folder, or choose a runner later from Game details."));
+    else if (!m_s.hardware.ready())
+        m_runnerContext->setText(QStringLiteral("Detecting your GPU… XSEmu Core is selected for now unless you choose another runner."));
+    else
+        m_runnerContext->setText(rec.reason);
+    m_runnerGame->setEnabled(hasGame && !pending && !scanning);
+
+    int i = 0;
+    for (const RunnerSpec* spec : RunnerUi::displayOrder(m_s, rec.runnerId)) {
+        const RunnerRow row = m_runnerCards.value(spec->id);
+        if (m_runnerRows->indexOf(row.card) != i) {
+            m_runnerRows->removeWidget(row.card);
+            m_runnerRows->insertWidget(i, row.card);
+        }
+        ++i;
+        const auto status = m_s.runners.status(spec->id);
+        const bool active = spec->id == m_runnerChoice;
+        row.pick->setChecked(active);
+        row.pick->setEnabled(hasGame && !pending && status.state != State::Unavailable && status.state != State::Uninstalling && status.state != State::Moving);
+        row.card->setSelected(active);
+        row.recommended->setVisible(m_s.hardware.ready() && spec->id == rec.runnerId);
+        RunnerUi::updateStatusBadge(row.status, status);
+        if (status.state == State::UpdateAvailable)
+            row.status->setText(QStringLiteral("Installed · update available"));
+        RunnerUi::updatePrecacheBadge(row.precache, *spec, m_s.settings.xsemuWarmup());
+        if (status.state == State::Unavailable && spec->windowsOnly)
+            row.status->setToolTip(QStringLiteral("Runs on Windows only."));
+    }
+    refreshRunnerAction();
+}
+
+void FirstLaunchPage::refreshRunnerAction()
+{
+    using State = RunnerManager::State;
+    const QString& id = m_runnerChoice;
+    const RunnerSpec* spec = Runners::find(id);
+    const auto status = m_s.runners.status(id);
+    const bool hasGame = m_runnerGame->currentData().isValid();
+    const bool pending = !m_installRunner.isEmpty();
+    const bool runnable = m_s.runners.isRunnable(id);
+    const bool canInstall = (status.state == State::NotInstalled || status.state == State::Failed)
+        && m_s.runners.isInstallable(id) && m_s.runners.busyId().isEmpty();
+    m_back->setEnabled(!pending);
+    m_skip->setText(pending ? QStringLiteral("Cancel install") : QStringLiteral("Skip for now"));
+    m_skip->setVisible(pending || hasGame);
+    m_next->setEnabled(!pending && (!hasGame || (!m_s.library.isScanning() && (runnable || canInstall))));
+    m_next->setText(pending || status.state == State::Installing ? QStringLiteral("Installing…")
+                    : !hasGame ? QStringLiteral("Open library")
+                    : runnable ? QStringLiteral("Use this runner")
+                    : status.state == State::Failed ? QStringLiteral("Try install again…")
+                    : spec->install == RunnerSpec::Install::BuildFromSource ? QStringLiteral("Build runner…")
+                    : QStringLiteral("Install runner…"));
+    QString notice = m_runnerMessage;
+    if (pending)
+        notice = status.progress.step.isEmpty() ? QStringLiteral("Starting the install…")
+                                               : QStringLiteral("%1 %2…").arg(status.progress.step, spec->name);
+    else if (notice.isEmpty() && hasGame) {
+        if (!runnable && !m_s.runners.busyId().isEmpty())
+            notice = QStringLiteral("Wait for the current install, or choose an installed runner.");
+        else
+            notice = spec->precacheNote;
+    }
+    m_runnerNotice->setText(notice);
+    m_runnerNotice->setVisible(!notice.isEmpty());
+}
+
+void FirstLaunchPage::applyRunner()
+{
+    const QString titleId = m_runnerGame->currentData().toString();
+    if (titleId.isEmpty()) {
+        finish();
+        return;
+    }
+    const QString id = m_runnerChoice;
+    if (m_s.runners.isRunnable(id)) {
+        m_s.settings.setGameOverride(titleId, QStringLiteral("runner"), id);
+        finish();
+        return;
+    }
+    RunnerUi::confirmInstall(window(), m_s, id, [this, id, titleId] {
+        if (m_step != RunnerStep || m_s.settings.firstLaunchDone() || !m_installRunner.isEmpty() || !m_s.library.game(titleId).isValid())
+            return;
+        m_runnerChoice = id;
+        m_runnerPicked = true;
+        m_installRunner = id;
+        m_installGame = titleId;
+        m_runnerMessage.clear();
+        if (!m_s.runners.install(id, &m_runnerMessage)) {
+            m_installRunner.clear();
+            m_installGame.clear();
+        }
+        refreshRunners();
+    });
+}
+
 void FirstLaunchPage::dragEnterEvent(QDragEnterEvent* e)
 {
-    if (m_step == 2 && !droppedFolders(e->mimeData()).isEmpty())
+    if (m_step == FoldersStep && !droppedFolders(e->mimeData()).isEmpty())
         e->acceptProposedAction();
 }
 

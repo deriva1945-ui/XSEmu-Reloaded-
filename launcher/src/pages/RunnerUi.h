@@ -29,7 +29,7 @@ QList<const RunnerSpec*> displayOrder(Services& s, const QString& first = {});
 
 // "Install Kelvaroq?": what will be downloaded or built, its pin, licence and size, a warning when
 // it is tuned for another GPU vendor than this PC's, then Install.
-void confirmInstall(QWidget* window, Services& s, const QString& runnerId);
+void confirmInstall(QWidget* window, Services& s, const QString& runnerId, std::function<void()> confirmed = {});
 
 // "Change where VIctory is kept": where it is now, the folder it moves to (a folder picker) and the
 // free space there with a warning when it is low, Move or Rebuild there for an installed runner, and

@@ -1,24 +1,30 @@
 #pragma once
 
+#include <QHash>
 #include <QWidget>
 
+class Badge;
 class Button;
 class Card;
 class ChoiceCard;
 class InfoNote;
 class Label;
+class QComboBox;
+class QRadioButton;
 class QStackedWidget;
 class QVBoxLayout;
 class Services;
 class StepIndicator;
 class Toggle;
 
-// First launch (First launch pages): three steps (Console, Network, Game folders) in a 640 px column
+// First launch: Console, Network, Game folders and Runner in a 640 px column
 // with a footer bar. Game folders are written as they are picked, so the library scans them live;
 // finishing writes the console default and the network choice and marks the first launch done.
 class FirstLaunchPage : public QWidget {
     Q_OBJECT
 public:
+    enum Step { ConsoleStep, NetworkStep, FoldersStep, RunnerStep };
+
     explicit FirstLaunchPage(Services& services, QWidget* parent = nullptr);
     void setStep(int step);
 
@@ -35,14 +41,28 @@ private:
     QWidget* buildConsole();
     QWidget* buildNetwork();
     QWidget* buildFolders();
+    QWidget* buildRunners();
     void refreshNetwork();
     void refreshFolders();
+    void refreshRunnerGames();
+    void refreshRunners();
+    void refreshRunnerAction();
+    void applyRunner();
     void finish();
+
+    struct RunnerRow {
+        Card* card;
+        QRadioButton* pick;
+        Badge* recommended;
+        Badge* status;
+        Badge* precache;
+    };
 
     Services& m_s;
     int m_step = 0;
     StepIndicator* m_steps;
     QStackedWidget* m_stack;
+    QVBoxLayout* m_column;
     Label* m_version;
     Button* m_back;
     Button* m_skip;
@@ -57,4 +77,14 @@ private:
     QVBoxLayout* m_folderRows = nullptr;
     Card* m_gamesCard = nullptr;
     InfoNote* m_warmNote = nullptr;
+    QComboBox* m_runnerGame = nullptr;
+    InfoNote* m_runnerContext = nullptr;
+    QVBoxLayout* m_runnerRows = nullptr;
+    Label* m_runnerNotice = nullptr;
+    QHash<QString, RunnerRow> m_runnerCards;
+    QString m_runnerChoice;
+    bool m_runnerPicked = false;
+    QString m_installRunner;
+    QString m_installGame;
+    QString m_runnerMessage;
 };

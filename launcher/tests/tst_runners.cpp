@@ -308,9 +308,12 @@ void TestRunners::recommendation()
     QCOMPARE(Runners::recommend(Runners::kVendorAmd, QStringLiteral("Radeon RX 7900 XTX"), 64 * kGb, all).runnerId, QStringLiteral("victory-7900xtx"));
     QCOMPARE(Runners::recommend(Runners::kVendorAmd, QStringLiteral("Radeon RX 7800 XT"), 32 * kGb, all).runnerId, QStringLiteral("victory-dexnom"));
     const auto nv = Runners::recommend(Runners::kVendorNvidia, QStringLiteral("NVIDIA GPU (sample)"), 32 * kGb, all);
-    QCOMPARE(nv.runnerId, QStringLiteral("kelvaroq"));
-    QVERIFY(nv.reason.contains(QStringLiteral("RTX 5080")));
+    QCOMPARE(nv.runnerId, QStringLiteral("victory-nvidia"));
+    QVERIFY(nv.reason.contains(QStringLiteral("VIctory-NVIDIA is tuned for NVIDIA RTX")));
     QVERIFY(nv.reason.contains(QStringLiteral("NVIDIA GPU (sample)")));
+    auto withoutVictoryNvidia = [](const QString& id) { return id != QLatin1String("victory-nvidia"); };
+    QCOMPARE(Runners::recommend(Runners::kVendorNvidia, {}, 32 * kGb, withoutVictoryNvidia).runnerId, QStringLiteral("kelvaroq"));
+    QCOMPARE(Runners::recommend(Runners::kVendorNvidia, {}, 32 * kGb, none).runnerId, QStringLiteral("xsemu"));
     QCOMPARE(Runners::recommend(Runners::kVendorIntel, QStringLiteral("Arc A770"), 32 * kGb, all).runnerId, QStringLiteral("xsemu"));
     QCOMPARE(Runners::recommend(0, {}, 32 * kGb, all).runnerId, QStringLiteral("xsemu"));
     const auto blocked = Runners::recommend(Runners::kVendorAmd, QStringLiteral("Radeon"), 64 * kGb, none);

@@ -161,7 +161,7 @@ QList<const RunnerSpec*> displayOrder(Services& s, const QString& first)
     return order;
 }
 
-void confirmInstall(QWidget* window, Services& s, const QString& runnerId)
+void confirmInstall(QWidget* window, Services& s, const QString& runnerId, std::function<void()> confirmed)
 {
     const RunnerSpec* spec = Runners::find(runnerId);
     if (!spec)
@@ -226,9 +226,12 @@ void confirmInstall(QWidget* window, Services& s, const QString& runnerId)
     d->addButton(cancel);
     auto* go = new Button(build ? QStringLiteral("Build and install") : QStringLiteral("Download and install"), Button::Variant::Primary, Button::Size::Small, QStringLiteral("download"));
     go->setObjectName(QStringLiteral("confirmInstall"));
-    QObject::connect(go, &Button::clicked, d, [d, &s, runnerId] {
-        s.runners.install(runnerId);
+    QObject::connect(go, &Button::clicked, d, [d, &s, runnerId, confirmed = std::move(confirmed)] {
         d->dismiss();
+        if (confirmed)
+            confirmed();
+        else
+            s.runners.install(runnerId);
     });
     d->addButton(go);
     d->open();

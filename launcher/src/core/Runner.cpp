@@ -299,7 +299,6 @@ QList<RunnerSpec> build()
     k.stop = RunnerSpec::Stop::SysCommandClose;
     k.stopGraceMs = 10000;
     k.embed = RunnerSpec::Embed::Docked;
-    list << k;
 
     // rpatty-dev/PercyScarlett v1.0.0: a VIctory-lineage runtime (credits fxceless's victory-fork,
     // ScarlettPort and XCL) for an 8 GB NVIDIA card, measured on an RTX 2060 SUPER. The release is a zip
@@ -340,13 +339,14 @@ QList<RunnerSpec> build()
     pc.stop = RunnerSpec::Stop::CloseWindow;
     pc.stopGraceMs = 10000;
     pc.embed = RunnerSpec::Embed::Docked;
-    list << pc;
 
     RunnerSpec nv;
     nv.id = QStringLiteral("victory-nvidia");
     nv.name = QStringLiteral("VIctory-NVIDIA");
     nv.repo = QStringLiteral("trustno1-coder/VIctory-NVIDIA");
     nv.badge = QStringLiteral("NVIDIA RTX");
+    nv.recommendFor = RunnerSpec::Vendor::Nvidia;
+    nv.recommendWhy = QStringLiteral("VIctory-NVIDIA is tuned for NVIDIA RTX GPUs");
     nv.summary = QStringLiteral("VIctory fork for NVIDIA RTX, with DLSS and optional frame generation.");
     nv.licence = QStringLiteral("GPL-3.0");
     nv.note = QStringLiteral("Starts in Series S mode. DLSS needs NVIDIA's files, which this release does not include. "
@@ -372,7 +372,7 @@ QList<RunnerSpec> build()
                     QStringLiteral("Play once with VIctory-NVIDIA to record pipelines, then warm up.")}};
     nv.precacheNote = QStringLiteral("Builds pipelines recorded while playing with VIctory-NVIDIA. Play once before starting a pre-cache.");
     nv.precacheMethod = QStringLiteral("victory.exe warm");
-    list << nv;
+    list << nv << k << pc;
 
     RunnerSpec xv;
     xv.id = QStringLiteral("xvalkyrie");
