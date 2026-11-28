@@ -55,6 +55,17 @@ jobs:
         run: cmake -S launcher -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DXSEMU_LAUNCHER_TESTS=ON -DXSEMU_FAKE_EMULATOR=ON
       - name: Build
         run: cmake --build build
+      - name: Test runner state
+        working-directory: build
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
+          XSEMU_SGDB_PROXY: http://127.0.0.1:9/api/v2
+        run: |
+          & ./tests/tst_runnerstate.exe -o 'runnerstate.log,txt' | Out-Null
+          $code = $LASTEXITCODE
+          Get-Content runnerstate.log
+          exit $code
       - name: Install and deploy Qt
         run: cmake --install build --prefix dist
       - name: Upload XSEmuLauncher

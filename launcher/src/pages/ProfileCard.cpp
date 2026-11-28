@@ -79,7 +79,7 @@ void ProfileCard::addRow(const QString& label, const QString& value, const QStri
     auto* h = new QHBoxLayout(row);
     h->setContentsMargins(0, 9, 0, 9);
     h->setSpacing(12);
-    auto* name = new Label(label, Label::Style::Small, Theme::Role::Text2);
+    auto* name = wrapped(label, Label::Style::Small, Theme::Role::Text2);
     name->setFixedWidth(140);
     h->addWidget(name, 0, Qt::AlignTop);
 
@@ -89,11 +89,10 @@ void ProfileCard::addRow(const QString& label, const QString& value, const QStri
     line->setSpacing(6);
     const bool muted = !notApplied.isEmpty();
     if (!from.isEmpty()) {
-        line->addWidget(new Label(from, Label::Style::Small, Theme::Role::Text3));
+        line->addWidget(wrapped(from, Label::Style::Small, Theme::Role::Text3));
         line->addWidget(new IconView(QStringLiteral("chevron-right"), Theme::Role::Text3, 12));
     }
-    line->addWidget(new Label(value, muted ? Label::Style::Small : Label::Style::SmallMedium, muted ? Theme::Role::Text3 : Theme::Role::Text));
-    line->addStretch(1);
+    line->addWidget(wrapped(value, muted ? Label::Style::Small : Label::Style::SmallMedium, muted ? Theme::Role::Text3 : Theme::Role::Text), 1);
     if (muted)
         line->addWidget(new Badge(QStringLiteral("Not applied"), Theme::Tone::Warning));
     right->addLayout(line);
