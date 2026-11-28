@@ -59,7 +59,10 @@ jobs:
         with:
           arch: x64
       - name: Configure the launcher
-        run: cmake -S launcher -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DXSEMU_LAUNCHER_VERSION=${{ steps.version.outputs.version }}
+        shell: pwsh
+        env:
+          LAUNCHER_VERSION: ${{ steps.version.outputs.version }}
+        run: ./scripts/configure-launcher-release.ps1 -Version $env:LAUNCHER_VERSION
       - name: Build the launcher
         run: cmake --build build
       - name: Install the launcher and deploy Qt

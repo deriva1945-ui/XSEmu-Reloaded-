@@ -44,6 +44,7 @@ cd build && ctest --output-on-failure
 | `XSEMU_LAUNCHER_TESTS` | on (off on Windows) | Builds the unit and controller tests. |
 | `XSEMU_FAKE_EMULATOR` | on (off on Windows) | Builds `fake-xsemu`, a stand-in for `XSEmu.exe`. |
 | `XSEMU_DEV_TOOLS` | on (off on Windows) | Builds the screenshot lever (`--state`, `--grab`). |
+| `XSEMU_DEV_BUSY_MARKER` | off | Opts internal builds into the `XSEMU_BUSY_MARKER` file lock. Release builds ignore the variable and any saved marker path. |
 | `XSEMU_DEPLOY_QT` | on | Runs `windeployqt` after the build and at install (Windows). |
 
 ## Run

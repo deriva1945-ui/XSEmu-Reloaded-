@@ -5,10 +5,10 @@ cmake_minimum_required(VERSION 3.21)
 # may carry a pre-release suffix; project(VERSION) takes numbers only, so it keeps the release family
 # and XSEMU_VERSION carries the whole string.
 set(XSEMU_LAUNCHER_VERSION "0.1.0" CACHE STRING "Version reported by the launcher and compared with releases")
-string(REGEX MATCH "^[0-9]+(\\.[0-9]+)*" XSEMU_LAUNCHER_FAMILY "${XSEMU_LAUNCHER_VERSION}")
-if(XSEMU_LAUNCHER_FAMILY STREQUAL "")
-    message(FATAL_ERROR "XSEMU_LAUNCHER_VERSION '${XSEMU_LAUNCHER_VERSION}' does not start with a number")
+if(NOT XSEMU_LAUNCHER_VERSION MATCHES "^([0-9]+\\.[0-9]+\\.[0-9]+)(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$")
+    message(FATAL_ERROR "XSEMU_LAUNCHER_VERSION '${XSEMU_LAUNCHER_VERSION}' must be major.minor.patch with an optional pre-release suffix")
 endif()
+set(XSEMU_LAUNCHER_FAMILY "${CMAKE_MATCH_1}")
 
 project(XSEmuLauncher VERSION ${XSEMU_LAUNCHER_FAMILY} DESCRIPTION "XSEmu launcher" LANGUAGES CXX)
 
@@ -28,6 +28,7 @@ endif()
 option(XSEMU_LAUNCHER_TESTS "Build the launcher unit tests" ${_xsemu_fake_default})
 option(XSEMU_FAKE_EMULATOR "Build fake-xsemu, a stand-in for XSEmu.exe that speaks the launcher protocol" ${_xsemu_fake_default})
 option(XSEMU_DEV_TOOLS "Build the screenshot lever (--state/--grab) and the widget gallery" ${_xsemu_dev_default})
+option(XSEMU_DEV_BUSY_MARKER "Allow the external busy-file lock in internal launcher builds" OFF)
 option(XSEMU_DEPLOY_QT "Run windeployqt after building and installing (Windows)" ON)
 
 find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Widgets Network Svg)
@@ -78,6 +79,9 @@ add_library(xsemu_core STATIC
 )
 target_include_directories(xsemu_core PUBLIC src src/core)
 target_compile_definitions(xsemu_core PUBLIC XSEMU_VERSION="${XSEMU_LAUNCHER_VERSION}")
+if(XSEMU_DEV_BUSY_MARKER)
+    target_compile_definitions(xsemu_core PUBLIC XSEMU_DEV_BUSY_MARKER)
+endif()
 target_link_libraries(xsemu_core PUBLIC Qt6::Core Qt6::Network)
 if(WIN32)
     target_link_libraries(xsemu_core PUBLIC dxgi psapi user32)

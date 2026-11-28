@@ -12,8 +12,12 @@ ProcessGate::External ProcessGate::externalFor(const QString& marker, bool inclu
 {
     External e;
     e.processes = runningEmulatorProcesses(QCoreApplication::applicationPid(), includeRunners);
+#ifdef XSEMU_DEV_BUSY_MARKER
     if (!marker.isEmpty() && QFileInfo::exists(marker))
         e.marker = marker;
+#else
+    Q_UNUSED(marker)
+#endif
     return e;
 }
 
@@ -54,8 +58,10 @@ QString ProcessGate::External::reason() const
 {
     if (!processes.isEmpty())
         return QStringLiteral("Emulator busy: %1 is running. Only one emulator runs at a time.").arg(processes.join(QStringLiteral(", ")));
+#ifdef XSEMU_DEV_BUSY_MARKER
     if (!marker.isEmpty())
         return QStringLiteral("Emulator busy: %1 exists, so another job holds the emulator.").arg(QDir::toNativeSeparators(marker));
+#endif
     return {};
 }
 
@@ -66,11 +72,15 @@ ProcessGate::External ProcessGate::external() const
 
 void ProcessGate::setBusyMarker(const QString& path)
 {
+#ifdef XSEMU_DEV_BUSY_MARKER
     if (path == m_marker)
         return;
     m_marker = path;
     poll();
     emit changed();
+#else
+    Q_UNUSED(path)
+#endif
 }
 
 bool ProcessGate::acquire(Owner owner, const QString& title, std::function<void()> stop)

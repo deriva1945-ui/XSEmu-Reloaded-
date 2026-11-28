@@ -895,9 +895,15 @@ void TestControllers::busyMarkerBlocksPlayAndWarmup()
 {
     const QString marker = m_dir->filePath(QStringLiteral("game-pending"));
     m_settings->setBusyMarker(marker);
+#ifdef XSEMU_DEV_BUSY_MARKER
     QCOMPARE(m_settings->busyMarker(), marker);
     qputenv("XSEMU_BUSY_MARKER", "/elsewhere/marker");
     QCOMPARE(m_settings->busyMarker(), QStringLiteral("/elsewhere/marker"));
+#else
+    QVERIFY(m_settings->busyMarker().isEmpty());
+    qputenv("XSEMU_BUSY_MARKER", marker.toUtf8());
+    QVERIFY(m_settings->busyMarker().isEmpty());
+#endif
     qunsetenv("XSEMU_BUSY_MARKER");
     m_gate->setBusyMarker(m_settings->busyMarker());
 
@@ -905,10 +911,13 @@ void TestControllers::busyMarkerBlocksPlayAndWarmup()
     WarmupController w(*m_settings, *m_gate);
     const Game game = fixtureGame(QStringLiteral("Signal Garden"));
     QVERIFY(emu.checkLaunch(game).ok());
+#ifdef XSEMU_DEV_BUSY_MARKER
     QSignalSpy changed(m_gate.get(), &ProcessGate::changed);
+#endif
     QFile f(marker);
     QVERIFY(f.open(QIODevice::WriteOnly));
     f.close();
+#ifdef XSEMU_DEV_BUSY_MARKER
     QVERIFY(changed.wait(3000));
     const auto check = emu.checkLaunch(game);
     QCOMPARE(check.problem, EmulatorController::LaunchCheck::Problem::OtherEmulatorRunning);
@@ -921,6 +930,11 @@ void TestControllers::busyMarkerBlocksPlayAndWarmup()
     QVERIFY(m_gate->isFree());
     QVERIFY(QFile::remove(marker));
     QVERIFY(changed.wait(3000));
+#else
+    m_gate->setBusyMarker(marker);
+    QVERIFY(m_gate->busyMarker().isEmpty());
+    QVERIFY(ProcessGate::externalFor(marker).marker.isEmpty());
+#endif
     QVERIFY(emu.checkLaunch(game).ok());
     QVERIFY(w.checkStart(game).isEmpty());
 }

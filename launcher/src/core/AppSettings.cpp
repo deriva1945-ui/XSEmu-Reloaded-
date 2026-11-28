@@ -282,8 +282,12 @@ bool AppSettings::emulatorPathFromEnvironment()
 
 QString AppSettings::busyMarker() const
 {
+#ifdef XSEMU_DEV_BUSY_MARKER
     const QString env = qEnvironmentVariable("XSEMU_BUSY_MARKER").trimmed();
     return env.isEmpty() ? read(Key::BusyMarker).toString().trimmed() : env;
+#else
+    return {};
+#endif
 }
 
 void AppSettings::setBusyMarker(const QString& path) { write(Key::BusyMarker, path); }

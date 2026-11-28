@@ -6,6 +6,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonValue>
+#include <QRegularExpression>
 
 namespace {
 
@@ -95,27 +96,20 @@ bool ReleasePart::valid() const
 
 ReleaseVersion ReleaseVersion::parse(const QString& text)
 {
+    static const QRegularExpression pattern(QStringLiteral(R"(\A[vV]?([0-9]+\.[0-9]+\.[0-9]+)(?:-([0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*))?\z)"));
+    static const QRegularExpression separator(QStringLiteral("[.-]"));
+    const auto match = pattern.match(text.trimmed());
+    if (!match.hasMatch())
+        return {};
     ReleaseVersion v;
-    QString s = text.trimmed();
-    if (s.startsWith(QLatin1Char('v')) || s.startsWith(QLatin1Char('V')))
-        s = s.mid(1);
-    if (s.isEmpty())
-        return v;
-    const QStringList halves = s.split(QLatin1Char('-'), Qt::KeepEmptyParts);
-    const QStringList dotted = halves.value(0).split(QLatin1Char('.'), Qt::KeepEmptyParts);
-    for (const QString& part : dotted) {
+    for (const QString& part : match.captured(1).split(QLatin1Char('.'))) {
         bool ok = false;
         const int n = part.toInt(&ok);
-        if (!ok || n < 0) {
-            v.numbers.clear();
-            return v;
-        }
+        if (!ok)
+            return {};
         v.numbers.append(n);
     }
-    for (int i = 1; i < halves.size(); ++i) {
-        for (const QString& part : halves[i].split(QLatin1Char('.'), Qt::SkipEmptyParts))
-            v.prerelease.append(part);
-    }
+    v.prerelease = match.captured(2).split(separator, Qt::SkipEmptyParts);
     return v;
 }
 

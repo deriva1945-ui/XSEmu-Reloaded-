@@ -8,6 +8,7 @@ on:
       - docs/launcher-protocol.md
       - scripts/package_release.py
       - scripts/test_package_release.py
+      - scripts/configure-launcher-release.ps1
       - .github/workflows/launcher.yml
   push:
     branches: [main]
@@ -17,6 +18,7 @@ on:
       - docs/launcher-protocol.md
       - scripts/package_release.py
       - scripts/test_package_release.py
+      - scripts/configure-launcher-release.ps1
       - .github/workflows/launcher.yml
   workflow_dispatch:
 
@@ -43,6 +45,12 @@ jobs:
         uses: ilammy/msvc-dev-cmd@7defe9254715b088f12dddd9942945a3d75cdad5 # v1.9.0
         with:
           arch: x64
+      - name: Check stable and pre-release launcher configuration
+        shell: pwsh
+        run: |
+          foreach ($version in @('0.2.0', '0.2.1-pre.1')) {
+            ./scripts/configure-launcher-release.ps1 -Version $version -BuildDirectory "build-release-config/$version"
+          }
       - name: Configure
         run: cmake -S launcher -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DXSEMU_LAUNCHER_TESTS=ON -DXSEMU_FAKE_EMULATOR=ON
       - name: Build
@@ -55,6 +63,20 @@ jobs:
           name: XSEmuLauncher-windows
           path: dist/
           if-no-files-found: error
+      - name: Test release updater and marker policy
+        working-directory: build
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          & ./tests/tst_update.exe -o 'release-update.log,txt' versions sameReleaseDoesNotOfferLauncherOrBundledCoreUpdate | Out-Null
+          $code = $LASTEXITCODE
+          Get-Content release-update.log
+          if ($code -ne 0) { exit $code }
+          & ./tests/tst_controllers.exe -o 'release-marker.log,txt' busyMarkerBlocksPlayAndWarmup | Out-Null
+          $code = $LASTEXITCODE
+          Get-Content release-marker.log
+          exit $code
       - name: Test
         id: test
         continue-on-error: true

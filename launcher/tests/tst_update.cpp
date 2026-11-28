@@ -241,6 +241,11 @@ private slots:
         QTest::newRow("same") << "0.1.0" << "0.1.0" << false;
         QTest::newRow("older") << "0.0.9" << "0.1.0" << false;
         QTest::newRow("tag prefix") << "v0.2.0" << "0.1.0" << true;
+        QTest::newRow("same stable release") << "v0.2.0" << "0.2.0" << false;
+        QTest::newRow("stable after matching pre-release") << "v0.2.0" << "0.2.0-pre.1" << true;
+        QTest::newRow("truncated installed build") << "0.2.0" << "0" << false;
+        QTest::newRow("truncated candidate") << "0" << "0.2.0" << false;
+        QTest::newRow("incomplete installed build") << "0.2.1" << "0.2" << false;
         QTest::newRow("pre after pre") << "0.1.0-pre.2" << "0.1.0-pre.1" << true;
         QTest::newRow("same pre") << "0.1.0-pre.1" << "0.1.0-pre.1" << false;
         QTest::newRow("release beats its pre") << "0.1.1" << "0.1.1-pre.1" << true;
@@ -333,6 +338,42 @@ private slots:
         QVERIFY(waitFor([&] { return !updates.status().busy(); }));
         QCOMPARE(updates.status().state, UpdateService::State::UpToDate);
         QVERIFY(!updates.status().updateAvailable());
+    }
+
+    void sameReleaseDoesNotOfferLauncherOrBundledCoreUpdate()
+    {
+        Fixture f;
+        AppSettings settings(f.appSettingsIni);
+        settings.setEmulatorPathOverride(f.coreProgram());
+        settings.setPrereleaseUpdates(true);
+        ProcessGate gate;
+        UpdateService updates(settings, gate);
+        const QString version = updates.launcherVersion();
+        f.installCore(version);
+        updates.setDirectories(f.appDir, f.coreDir);
+        QCOMPARE(EmulatorBuild::probe(f.coreProgram()).version, QStringLiteral("XSEmu 0.0.0-fake"));
+        QCOMPARE(updates.installedCoreVersion(), version);
+
+        const QString tag = QStringLiteral("v") + version;
+        const QJsonObject release = releaseJson(tag, version.contains(QLatin1Char('-')),
+                                                {QStringLiteral("xsemu-manifest.json"), QStringLiteral("XSEmuLauncher-windows.zip"),
+                                                 QStringLiteral("XSEmuCore-windows.zip")});
+        const QByteArray releases = QJsonDocument(QJsonArray{release}).toJson();
+        updates.setTransport([releases](const QUrl& url, QString* error, int) {
+            if (url.toString() == QLatin1String(UpdateService::kApiReleases))
+                return releases;
+            *error = QStringLiteral("the installed release should not need a manifest fetch");
+            return QByteArray();
+        }, {});
+        updates.check(true);
+        QVERIFY(waitFor([&] { return !updates.status().busy(); }));
+        const auto st = updates.status();
+        QCOMPARE(st.state, UpdateService::State::UpToDate);
+        QCOMPARE(st.launcherVersion, version);
+        QCOMPARE(st.installedCore, version);
+        QVERIFY(st.coreBundled);
+        QVERIFY(!st.launcherUpdate);
+        QVERIFY(!st.coreUpdate);
     }
 
     void coreInstallsAndKeepsTheOldCopy()
