@@ -7069,7 +7069,9 @@ fn gpu_triangle_pair_and_box16_nodes() {
     let mut code = encode("IMAGE_BVH_INTERSECT_RAY", "ENC_MIMG", &[("VDATA", 100), ("VADDR", 0), ("SRSRC", 2), ("DMASK", 15)], None).unwrap();
     code.extend(encode("S_ENDPGM", "ENC_SOPP", &[], None).unwrap());
     let mut st = KernelState::default();
-    st.sgpr[8..12].copy_from_slice(&[(base >> 8) as u32, 1 << 31, u32::MAX, 0]);
+    // triangle return mode 1 (descriptor word 3 bit 24): the barycentrics this test reads back
+    // are the mode-1 tuple (GDK 261000, rt-hardware-design.md, "Intersection return data")
+    st.sgpr[8..12].copy_from_slice(&[(base >> 8) as u32, 1 << 31, u32::MAX, 0x0100_0000]);
     let mut r = bvh::tests::rng(5);
     let nodes = [root, t0, t1];
     let mut rays = vec![];
@@ -7089,7 +7091,7 @@ fn gpu_triangle_pair_and_box16_nodes() {
     let mut checked = 0;
     for (l, &(node, o, d, inv)) in rays.iter().enumerate() {
         let gpu: [u32; 4] = res.vgpr[l][100..104].try_into().unwrap();
-        let cpu = bvh::intersect_node(&data, node, 100.0, o, d, inv, bvh::NodeOptions { sort: true, ..Default::default() });
+        let cpu = bvh::intersect_node(&data, node, 100.0, o, d, inv, bvh::NodeOptions { sort: true, mode1: true, ..Default::default() });
         if node == root {
             assert_eq!(gpu, cpu, "lane {l}: box16");
             continue;
@@ -8518,6 +8520,154 @@ fn ds_swizzle_modes_follow_the_isa() {
     assert_eq!(lanes(0x401F), (0..32).map(|i| i ^ 16).collect::<Vec<u32>>());
     assert_eq!(lanes(0x481F), (0..32).map(|i| i ^ 18).collect::<Vec<u32>>());
     assert_eq!(lanes(0x041F), (0..32).map(|i| i ^ 1).collect::<Vec<u32>>());
+}
+
+/// `ds_swizzle_b32`'s lane map for every one of its 16-bit offsets and every lane of a wave64,
+/// against a reference written from the published formula (GDK 261000, "DXC Xbox Intrinsics",
+/// LaneSwizzle): with bit 15 clear, lane i reads ((i & offset[4:0]) | offset[9:5]) ^
+/// offset[14:10]; with it set, quad lane k reads the lane its own 2-bit field names. The doc
+/// leaves rotate and FFT to the ISA, so those two are checked against their descriptions.
+/// Lanes 32..63 repeat the map in their own 32-lane half.
+#[test]
+fn ds_swizzle_lane_map_matches_the_published_formula() {
+    use super::emit::swizzle_lane;
+    // the doc's two modes, straight from the formula
+    fn doc(offset: u32, i: u32) -> u32 {
+        if offset & 0x8000 == 0 {
+            ((i & (offset & 0x1F)) | ((offset >> 5) & 0x1F)) ^ ((offset >> 10) & 0x1F)
+        } else {
+            (i & !3) | ((offset >> (2 * (i & 3))) & 3)
+        }
+    }
+    // the ISA's rotate (by offset[9:5], right when bit 10) and FFT (the five lane bits
+    // reversed, shifted right by the mask's population); both hold the mask's own bits
+    fn isa(offset: u32, i: u32) -> u32 {
+        let and = offset & 0x1F;
+        if offset >= 0xE000 {
+            let mut rev = 0;
+            for b in 0..5 {
+                rev |= ((i >> b) & 1) << (4 - b);
+            }
+            (rev >> and.count_ones()) | (i & and)
+        } else {
+            let r = ((offset >> 5) & 0x1F) as u32;
+            let back = if offset & 0x400 != 0 { 32 - r } else { r };
+            (i & and) | (((i + back) % 32) & !and & 0x1F)
+        }
+    }
+    for offset in 0..=0xFFFFu32 {
+        for lane in 0..64u32 {
+            // the map is defined over 32 lanes; lanes 32..63 repeat it in their own half
+            let want = if offset < 0xC000 { doc(offset, lane & 0x1F) } else { isa(offset, lane & 0x1F) };
+            assert_eq!(swizzle_lane(offset as u64, lane), want, "offset {offset:#06x} lane {lane}");
+        }
+    }
+}
+
+/// The quad permute for every one of its 256 patterns: in every quad of the wave, quad lane k
+/// reads the lane its own 2-bit field names, and every pattern is a quad read.
+#[test]
+fn ds_swizzle_quad_permute_reads_each_lanes_field() {
+    use super::emit::{quad_pattern, swizzle_lane};
+    for perm in 0..=0xFFu64 {
+        let offset = 0x8000 | perm;
+        let f: [u32; 4] = std::array::from_fn(|k| (perm >> (2 * k)) as u32 & 3);
+        for lane in 0..64u32 {
+            let want = ((lane & 0x1F) & !3) | f[(lane & 3) as usize];
+            assert_eq!(swizzle_lane(offset, lane), want, "pattern {perm:#04x} lane {lane}");
+        }
+        assert_eq!(quad_pattern(32, |i| Some(swizzle_lane(offset, i))), Some(f), "pattern {perm:#04x}");
+    }
+}
+
+/// The ISA's rotate and FFT: rotate moves the lanes the AND mask leaves by offset[9:5] places
+/// (left, or right when bit 10) and holds the lanes it selects; FFT holds the mask's lanes and
+/// reverses the rest, shifted right by the mask's population.
+#[test]
+fn ds_swizzle_rotate_and_fft_hold_the_masked_lanes() {
+    use super::emit::swizzle_lane;
+    let lanes = |off: u64| (0..32).map(|i| swizzle_lane(off, i)).collect::<Vec<u32>>();
+    // rotate left by 3 and right by 5 over the whole half (mask 0)
+    assert_eq!(lanes(0xC000 | 3 << 5), (0..32).map(|i| (i + 3) % 32).collect::<Vec<u32>>());
+    assert_eq!(lanes(0xC400 | 5 << 5), (0..32).map(|i| (i + 27) % 32).collect::<Vec<u32>>());
+    // mask 0x1F selects every lane, so a rotate or an FFT of it holds all of them
+    assert_eq!(lanes(0xC000 | 7 << 5 | 0x1F), (0..32).collect::<Vec<u32>>());
+    assert_eq!(lanes(0xE000 | 0x1F), (0..32).collect::<Vec<u32>>());
+    // FFT with mask 0 is the five lane bits reversed; mask 3 holds the low two of them
+    let rev = |i: u32| (0..5).fold(0, |r, b| r | ((i >> b) & 1) << (4 - b));
+    assert_eq!(lanes(0xE000), (0..32).map(rev).collect::<Vec<u32>>());
+    assert_eq!(lanes(0xE003), (0..32).map(|i| (rev(i) >> 2) | (i & 3)).collect::<Vec<u32>>());
+    // a rotate holds the lanes the mask selects at their own index
+    for offset in [0xC000 | 7 << 5 | 0x15, 0xC400 | 3 << 5 | 0x0A] {
+        let and = offset as u32 & 0x1F;
+        for i in 0..32 {
+            assert_eq!(swizzle_lane(offset, i) & and, i & and, "offset {offset:#06x} lane {i}");
+        }
+    }
+}
+
+/// Every DPP16 control: the quad fast path (`QuadReadLaneAt` of a quad lane) is exactly the
+/// per-lane read when every source of both halves lies in the reader's own quad, and absent
+/// otherwise. The accepted set is the console's DPP16 controls: the ISA's wavefront shifts
+/// (0x130..) and the gfx8/gfx9 row broadcasts (0x142, 0x143) are not among them, so a program
+/// that encodes one is refused.
+#[test]
+fn dpp16_quad_reads_equal_the_per_lane_map() {
+    use super::emit::{dpp16_lane, dpp16_quad};
+    let mut quads = 0;
+    for ctrl in 0..=0x1FFu64 {
+        let listed = matches!(ctrl, 0..=0x0FF | 0x101..=0x10F | 0x111..=0x11F | 0x121..=0x12F | 0x140 | 0x141 | 0x150..=0x15F | 0x160..=0x16F);
+        assert_eq!(dpp16_lane(ctrl, 0).is_some(), listed, "control {ctrl:#05x}");
+        if !listed {
+            assert_eq!(dpp16_quad(ctrl), None, "control {ctrl:#05x}");
+            continue;
+        }
+        let first: Option<Vec<u32>> = (0..4).map(|lane| dpp16_lane(ctrl, lane).flatten()).collect();
+        let want = first
+            .filter(|p| p.iter().all(|&k| k < 4))
+            .filter(|p| (0..64u32).all(|lane| dpp16_lane(ctrl, lane).flatten() == Some((lane & !3) | p[(lane & 3) as usize])))
+            .map(|p| [p[0], p[1], p[2], p[3]]);
+        quads += want.is_some() as u32;
+        assert_eq!(dpp16_quad(ctrl), want, "control {ctrl:#05x}");
+    }
+    assert_eq!(quads, 260, "quad_perm's 256 patterns and row_xmask 0..3");
+}
+
+/// DPP8's fast path is the same test: a select word is a quad read exactly when each of its
+/// eight fields names a lane of that lane's own quad.
+#[test]
+fn dpp8_quad_reads_equal_the_per_lane_map() {
+    use super::emit::quad_pattern;
+    let sel = |f: [u64; 8]| f.iter().enumerate().fold(0u64, |s, (i, &x)| s | x << (3 * i));
+    let lane = |s: u64, lane: u32| (lane & !7) | ((s >> (3 * (lane & 7))) as u32 & 7);
+    for f in [[0, 1, 2, 3, 4, 5, 6, 7], [1, 0, 3, 2, 5, 4, 7, 6], [2, 3, 0, 1, 6, 7, 4, 5], [3, 2, 1, 0, 7, 6, 5, 4], [0, 0, 0, 0, 4, 4, 4, 4]] {
+        let s = sel(f);
+        assert!((0..8u32).all(|i| lane(s, i) >> 2 == i >> 2), "selects {f:?}");
+        assert_eq!(quad_pattern(8, |i| Some(lane(s, i))), Some(std::array::from_fn(|k| f[k] as u32 & 3)), "selects {f:?}");
+    }
+    for f in [[4, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 0, 5, 6, 7], [1, 1, 1, 1, 1, 1, 1, 1]] {
+        let s = sel(f);
+        assert_eq!(quad_pattern(8, |i| Some(lane(s, i))), None, "selects {f:?}");
+    }
+}
+
+/// A program that reads no other lane keeps the exact HLSL the base revision emitted for it:
+/// the lane maps are shared code now, and no program that does not use them may be rekeyed.
+/// A change to this digest is a change to unrelated shaders to review, not a test to update.
+#[test]
+fn a_program_without_cross_lane_reads_keeps_its_hlsl() {
+    let code = prog(&[
+        ("V_MOV_B32", "ENC_VOP1", &[("VDST", 1), ("SRC0", 128)], None),
+        ("V_ADD_NC_U32", "ENC_VOP2", &[("VDST", 2), ("SRC0", V + 1), ("VSRC1", 129)], None),
+        ("V_CMP_GT_U32", "ENC_VOPC", &[("SRC0", V + 2), ("VSRC1", 140)], None),
+        ("DS_WRITE_B32", "ENC_DS", &[("ADDR", 0), ("DATA0", V + 2), ("OFFSET0", 4)], None),
+        ("DS_READ_B32", "ENC_DS", &[("VDST", 3), ("ADDR", 0), ("OFFSET0", 4)], None),
+        ("V_MOV_B32", "ENC_VOP1", &[("VDST", 4), ("SRC0", V + 3)], None),
+    ]);
+    let t = translate(&code, &Options::default()).unwrap();
+    assert!(t.complete(), "{:?}", t.unsupported_why);
+    let digest = crate::gpu::shader::fnv64(t.hlsl.as_bytes());
+    assert_eq!(digest, 0xdaa2_7914_d0ec_ff25, "digest {digest:#018x}\n{}", t.hlsl);
 }
 
 #[test]

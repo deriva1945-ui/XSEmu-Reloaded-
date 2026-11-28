@@ -770,3 +770,199 @@ fn resource_tiling_matches_the_console_library() {
     }
     assert!(bad.is_empty());
 }
+
+// ---------------------------------------------------------------------------------------
+// Probes for what the model derives without a console to ask (`XCL_SAMPLE_XG`, print-only):
+// the buffer layout, the video formats, the tile shapes, the swizzle-mode queries, the three
+// vtable slots this patch added and the packed volume mip-tail element offsets. Run them on a
+// machine with the console's `xg_xs.dll` and compare the two columns.
+// ---------------------------------------------------------------------------------------
+
+type LayoutFn = unsafe extern "system" fn(*const u8, *mut u8) -> i32;
+
+fn own(name: &str) -> usize {
+    match name {
+        "XGComputeBufferLayout" => xcl::hle::xg::XGComputeBufferLayout as *const () as usize,
+        other => panic!("no own function for {other}"),
+    }
+}
+
+#[test]
+#[ignore]
+fn print_buffer_layouts() {
+    let Some(m) = console() else { return };
+    let theirs: LayoutFn = unsafe { std::mem::transmute(proc(m, "XGComputeBufferLayout")) };
+    let ours: LayoutFn = unsafe { std::mem::transmute(own("XGComputeBufferLayout")) };
+    for bytes in [0u32, 1, 4, 256, 1000, 0x10000, 0x10001] {
+        let mut d = [0u8; 0x18];
+        d[0..4].copy_from_slice(&bytes.to_le_bytes());
+        let (mut a, mut b) = ([0u8; 0x1B40], [0u8; 0x1B40]);
+        let (ha, hb) = unsafe { (theirs(d.as_ptr(), a.as_mut_ptr()), ours(d.as_ptr(), b.as_mut_ptr())) };
+        let q = |l: &[u8], o: usize| u64::from_le_bytes(l[o..o + 8].try_into().unwrap());
+        let w = |l: &[u8], o: usize| u32::from_le_bytes(l[o..o + 4].try_into().unwrap());
+        println!("buffer {bytes}: console {ha:#x} size {:#x} align {:#x} mips {} planes {} dim {:#x} | ours {hb:#x} size {:#x} align {:#x} mips {} planes {} dim {:#x}",
+            q(&a, 0), q(&a, 8), w(&a, 0x10), w(&a, 0x14), w(&a, 0x1B38),
+            q(&b, 0), q(&b, 8), w(&b, 0x10), w(&b, 0x14), w(&b, 0x1B38));
+        for p in 0..w(&a, 0x14).min(2) as usize {
+            let pb = 0x18 + p * 0x6C8;
+            let head: Vec<String> = (0..0x38).step_by(4).map(|k| format!("{:x}", w(&a, pb + k))).collect();
+            let mip: Vec<String> = (0..0x70).step_by(4).map(|k| format!("{:x}", w(&a, pb + 0x38 + k))).collect();
+            println!("  console plane {p}: {}", head.join(" "));
+            println!("    mip0: {}", mip.join(" "));
+            let ob = 0x18 + p * 0x6C8;
+            let mip: Vec<String> = (0..0x70).step_by(4).map(|k| format!("{:x}", w(&b, ob + 0x38 + k))).collect();
+            println!("    ours mip0: {}", mip.join(" "));
+        }
+    }
+}
+
+/// `XGComputeTexture2DLayout` of every video format against the console's (GDK 261000,
+/// `xg_xs.h` `XG_FORMAT`): the plane count, usages, sizes and offsets the two agree on.
+#[test]
+#[ignore]
+fn print_video_format_layouts() {
+    let Some(m) = console() else { return };
+    let theirs: LayoutFn = unsafe { std::mem::transmute(proc(m, "XGComputeTexture2DLayout")) };
+    let ours: LayoutFn = unsafe { std::mem::transmute(xcl::hle::xg::XGComputeTexture2DLayout as *const () as usize) };
+    let names = [
+        (66u32, "R1_UNORM"), (68, "R8G8_B8G8"), (69, "G8R8_G8B8"), (100, "AYUV"), (101, "Y410"),
+        (102, "Y416"), (103, "NV12"), (104, "P010"), (105, "P016"), (106, "420_OPAQUE"), (107, "YUY2"),
+        (108, "Y210"), (109, "Y216"), (110, "NV11"), (111, "AI44"), (112, "IA44"), (113, "P8"),
+        (114, "A8P8"), (189, "R10G10B10_SNORM_A2"), (190, "R4G4"), (191, "R24G8"),
+    ];
+    for mode in [0u32, 9] {
+        for (f, name) in names {
+            let mut d = [0u8; 0x34];
+            for (o, v) in [(0, 1920u32), (4, 1080), (8, 1), (0xC, 1), (0x10, f), (0x14, 1), (0x2C, mode)] {
+                d[o..o + 4].copy_from_slice(&v.to_le_bytes());
+            }
+            let (mut a, mut b) = ([0u8; 0x1B40], [0u8; 0x1B40]);
+            let (ha, hb) = unsafe { (theirs(d.as_ptr(), a.as_mut_ptr()), ours(d.as_ptr(), b.as_mut_ptr())) };
+            let q = |l: &[u8], o: usize| u64::from_le_bytes(l[o..o + 8].try_into().unwrap());
+            let w = |l: &[u8], o: usize| u32::from_le_bytes(l[o..o + 4].try_into().unwrap());
+            let planes = |l: &[u8]| -> Vec<String> {
+                (0..w(l, 0x14).min(4) as usize)
+                    .map(|p| {
+                        let pb = 0x18 + p * 0x6C8;
+                        format!("u{} {:#x}@{:#x} {}B {}x{}", w(l, pb), q(l, pb + 8), q(l, pb + 0x18), w(l, pb + 0x28), w(l, pb + 0x38 + 0x24), w(l, pb + 0x38 + 0x28))
+                    })
+                    .collect()
+            };
+            println!("mode {mode:#x} {name}: console {ha:#x} [{}] | ours {hb:#x} [{}]", planes(&a).join(", "), planes(&b).join(", "));
+        }
+    }
+}
+
+/// `XGComputeTileShape`, `XGComputeOptimalSwizzleMode` and `XGValidateDepthStencilSwizzleMode`
+/// against the console's.
+#[test]
+#[ignore]
+fn print_swizzle_and_tile_queries() {
+    let Some(m) = console() else { return };
+    type Tile = unsafe extern "system" fn(u32, u32, u32, u32, *mut [u32; 3], *mut [u32; 3]) -> i32;
+    let theirs: Tile = unsafe { std::mem::transmute(proc(m, "XGComputeTileShape")) };
+    let ours: Tile = unsafe { std::mem::transmute(xcl::hle::xg::XGComputeTileShape as *const () as usize) };
+    for (dim, f, bpe, samples) in [(3u32, 28u32, 0u32, 1u32), (3, 98, 0, 1), (3, 61, 0, 1), (3, 2, 0, 1), (3, 28, 0, 4), (3, 107, 0, 1), (3, 0, 4, 1), (3, 0, 3, 1), (4, 28, 0, 1), (4, 61, 0, 1), (2, 28, 0, 1), (1, 28, 0, 1)] {
+        let (mut ct, mut ce, mut ot, mut oe) = ([0u32; 3], [0u32; 3], [0u32; 3], [0u32; 3]);
+        let (a, b) = unsafe { (theirs(dim, f, bpe, samples, &mut ct, &mut ce), ours(dim, f, bpe, samples, &mut ot, &mut oe)) };
+        println!("tile dim {dim} fmt {f} bpe {bpe} samples {samples}: console {a:#x} {ce:?} {ct:?} | ours {b:#x} {oe:?} {ot:?}");
+    }
+
+    type Opt = unsafe extern "system" fn(u32, u32, u32, u32, u32, u32, u32, u32) -> u32;
+    let theirs: Opt = unsafe { std::mem::transmute(proc(m, "XGComputeOptimalSwizzleMode")) };
+    let ours: Opt = unsafe { std::mem::transmute(xcl::hle::xg::XGComputeOptimalSwizzleMode as *const () as usize) };
+    for (dim, f, w, h, d, samples, bind, misc) in [
+        (3u32, 28u32, 256u32, 256u32, 1u32, 1u32, 0u32, 0u32),
+        (3, 28, 256, 256, 1, 1, 0x20, 0),
+        (3, 40, 256, 256, 1, 1, 0x40, 0),
+        (3, 28, 256, 256, 1, 1, 0, 0x0800_0000),
+        (3, 28, 64, 64, 1, 1, 0x80, 0),
+        (3, 28, 2048, 2048, 1, 1, 0x80, 0),
+        (4, 28, 64, 64, 16, 1, 0, 0),
+        (4, 28, 64, 64, 16, 1, 0x80, 0),
+        (2, 28, 256, 1, 1, 1, 0, 0),
+        (3, 71, 256, 256, 1, 1, 0x20, 0),
+        (3, 10, 256, 256, 1, 4, 0x20, 0),
+    ] {
+        let (a, b) = unsafe { (theirs(dim, f, w, h, d, samples, bind, misc), ours(dim, f, w, h, d, samples, bind, misc)) };
+        println!("optimal dim {dim} fmt {f} {w}x{h}x{d} samples {samples} bind {bind:#x} misc {misc:#x}: console {a} | ours {b}");
+    }
+
+    type Ds = unsafe extern "system" fn(u32, u32, u32, u32, u32, i32, i32, i32, *mut u32);
+    let theirs: Ds = unsafe { std::mem::transmute(proc(m, "XGComputeOptimalDepthStencilSwizzleMode")) };
+    let ours: Ds = unsafe { std::mem::transmute(xcl::hle::xg::XGComputeOptimalDepthStencilSwizzleMode as *const () as usize) };
+    for (f, samples, tiled, compat) in [(40u32, 1u32, 0, 0), (40, 4, 0, 0), (45, 1, 0, 0), (55, 1, 0, 0), (118, 1, 0, 0), (40, 1, 1, 0), (40, 1, 0, 1), (28, 1, 0, 0)] {
+        let (mut a, mut b) = (0xCDu32, 0xCDu32);
+        unsafe { theirs(f, 1920, 1080, 1, samples, 1, tiled, compat, &mut a) };
+        unsafe { ours(f, 1920, 1080, 1, samples, 1, tiled, compat, &mut b) };
+        println!("depth mode fmt {f} samples {samples} tiled {tiled} compat {compat}: console {a} | ours {b}");
+    }
+
+    type Val = unsafe extern "system" fn(u32, u32, u32) -> i32;
+    let theirs: Val = unsafe { std::mem::transmute(proc(m, "XGValidateDepthStencilSwizzleMode")) };
+    let ours: Val = unsafe { std::mem::transmute(xcl::hle::xg::XGValidateDepthStencilSwizzleMode as *const () as usize) };
+    for (f, samples) in [(40u32, 1u32), (45, 4), (118, 1), (55, 8)] {
+        for mode in [0u32, 4, 8, 20, 24, 25, 27] {
+            let (a, b) = unsafe { (theirs(f, samples, mode), ours(f, samples, mode)) };
+            println!("validate fmt {f} samples {samples} mode {mode}: console {a:#x} | ours {b:#x}");
+        }
+    }
+}
+
+/// The three vtable slots this patch added, against the console's computer.
+#[test]
+#[ignore]
+fn print_vtable_slots_11_to_13() {
+    let Some(m) = console() else { return };
+    let create = proc(m, "XGCreateTextureComputer");
+    for (name, d) in [
+        ("rgba8 256x256 64KB_S", desc(3, 256, 256, 1, 0, 28, 0x109, 0)),
+        ("rgba8 256x256 tiled (layout 2)", desc(3, 256, 256, 1, 0, 28, 2, 0)),
+        ("d32 1920x1080 64KB_Z_X depth", desc(3, 1920, 1080, 1, 1, 40, 0x118, 2)),
+    ] {
+        let mut c = std::ptr::null_mut();
+        if unsafe { std::mem::transmute::<usize, CreateFn>(create)(d.as_ptr(), &mut c) } < 0 {
+            println!("{name}: the console refused it");
+            continue;
+        }
+        unsafe {
+            let vt = *(c as *const *const usize);
+            type View = unsafe extern "system" fn(*mut std::ffi::c_void, u32, *mut [u32; 8]) -> i32;
+            type Tiled = unsafe extern "system" fn(*mut std::ffi::c_void) -> bool;
+            type Info = unsafe extern "system" fn(*mut std::ffi::c_void, u32, *mut [u32; 4]) -> i32;
+            let view: View = std::mem::transmute(*vt.add(11));
+            let tiled: Tiled = std::mem::transmute(*vt.add(12));
+            let info: Info = std::mem::transmute(*vt.add(13));
+            let mut words = [0xCDu32; 8];
+            let hv = view(c, 0, &mut words);
+            let mut i = [0xCDu32; 4];
+            let hi = info(c, 0, &mut i);
+            let mut bad = [0xCDu32; 4];
+            let hb = info(c, 1, &mut bad);
+            println!("{name}: IsTiledResource {t} | view hr {hv:#x} {words:x?} | info hr {hi:#x} {i:x?} | plane 1 hr {hb:#x}", t = tiled(c));
+            let release: unsafe extern "system" fn(*mut std::ffi::c_void) -> u32 = std::mem::transmute(*vt.add(1));
+            release(c);
+        }
+    }
+}
+
+/// The packed volume mip-tail element offsets the console writes (0x68 of each mip level).
+#[test]
+#[ignore]
+fn print_volume_mip_tail_fields() {
+    let Some(m) = console() else { return };
+    let create = proc(m, "XGCreateTextureComputer");
+    let ours = xcl::hle::xg::XGCreateTextureComputer as *const () as usize;
+    for (name, d) in [
+        ("3D rgba8 64x64x16 4 mips 0x109", desc(4, 64, 64, 16, 4, 28, 0x109, 0)),
+        ("3D rgba8 64x64x16 4 mips optimal", desc(4, 64, 64, 16, 4, 28, 0, 0)),
+        ("3D r8 32x32x32 5 mips 0x109", desc(4, 32, 32, 32, 5, 61, 0x109, 0)),
+    ] {
+        let (hc, lc) = unsafe { layout(create, &d) };
+        let (ho, lo) = unsafe { layout(ours, &d) };
+        let w = |l: &[u8], o: usize| u32::from_le_bytes(l[o..o + 4].try_into().unwrap());
+        let mips = w(&lc, 0x10).min(15) as usize;
+        let tail: Vec<String> = (0..mips).map(|i| format!("mip{i} off {:#x} tail {} @0x68 {:#x} (ours {:#x})", w(&lc, 0x18 + 0x38 + i * 0x70 + 8), w(&lc, 0x18 + 0x38 + i * 0x70 + 0x64), w(&lc, 0x18 + 0x38 + i * 0x70 + 0x68), w(&lo, 0x18 + 0x38 + i * 0x70 + 0x68))).collect();
+        println!("{name}: console {hc:#x} ours {ho:#x}\n  {}", tail.join("\n  "));
+    }
+}

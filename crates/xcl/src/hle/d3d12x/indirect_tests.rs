@@ -2,6 +2,144 @@ use super::*;
 use std::mem::ManuallyDrop;
 use windows::Win32::Graphics::Dxgi::Common::DXGI_SAMPLE_DESC;
 
+#[test]
+fn batched_indirect_draws_read_each_gpu_writer_and_keep_per_call_limits() {
+    use crate::gpu::recomp::runner::skip_test;
+    use std::sync::Arc;
+    if super::super::backend() != super::super::Backend::Real {
+        return skip_test("no GPU");
+    }
+    unsafe {
+        let raw = super::super::real::device_raw();
+        let dev = ID3D12Device::from_raw_borrowed(&raw).unwrap();
+        let writer = r#"
+cbuffer Writer : register(b0) { uint generation; };
+RWByteAddressBuffer args : register(u0);
+[RootSignature("RootConstants(num32BitConstants=1, b0), UAV(u0)")]
+[numthreads(1, 1, 1)]
+void main() {
+    args.Store4( 0, generation == 0 ? uint4(0x10000000, 1, 5, 6) : uint4(0xffffffff, 2, 25, 26));
+    args.Store4(32, generation == 0 ? uint4(0x08000000, 2, 7, 0xfffffffe) : uint4(0, 0xffffffff, 27, 0xfffffffd));
+    args.Store(48, generation == 0 ? 8 : 28);
+    args.Store4(64, generation == 0 ? uint4(0xffffffff, 2, 9, 10) : uint4(3, 4, 29, 30));
+}
+"#;
+        let (rs, pso) = make_pipeline(writer, "fixture writer").expect("GPU writer");
+        let (rs, pso) = (rs as *mut c_void, pso as *mut c_void);
+        let rs = ID3D12RootSignature::from_raw(rs);
+        let pso = ID3D12PipelineState::from_raw(pso);
+        let inputs = [
+            BatchRecord { source: 0, stride: 16 },
+            BatchRecord { source: 32, stride: 20 },
+            BatchRecord { source: 64, stride: 16 },
+        ];
+        let arg = D3D12_INDIRECT_ARGUMENT_DESC { Type: D3D12_INDIRECT_ARGUMENT_TYPE_DRAW, ..Default::default() };
+        let mut signature: Option<ID3D12CommandSignature> = None;
+        dev.CreateCommandSignature(
+            &D3D12_COMMAND_SIGNATURE_DESC { ByteStride: 16, NumArgumentDescs: 1, pArgumentDescs: &arg, NodeMask: 0 },
+            None, &mut signature,
+        ).unwrap();
+        let signature = signature.unwrap();
+        let run = |batched: bool| {
+            let ty = D3D12_COMMAND_LIST_TYPE_DIRECT;
+            let queue: ID3D12CommandQueue = dev.CreateCommandQueue(&D3D12_COMMAND_QUEUE_DESC { Type: ty, ..Default::default() }).unwrap();
+            let alloc: ID3D12CommandAllocator = dev.CreateCommandAllocator(ty).unwrap();
+            let list: ID3D12GraphicsCommandList = dev.CreateCommandList(0, ty, &alloc, None).unwrap();
+            let raw = list.into_raw();
+            let wrapper = batched.then(|| super::super::title_list::wrap(raw));
+            assert_ne!(wrapper, Some(raw));
+            let list = ID3D12GraphicsCommandList::from_raw_borrowed(&raw).unwrap();
+            let source = committed(dev, 256, D3D12_HEAP_TYPE_DEFAULT, D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
+            let readback = committed(dev, 256, D3D12_HEAP_TYPE_READBACK, D3D12_RESOURCE_FLAG_NONE, D3D12_RESOURCE_STATE_COPY_DEST);
+            let va = source.GetGPUVirtualAddress();
+            let key = list.as_raw() as usize;
+            let output = Arc::new(Mutex::new(Vec::new()));
+            for generation in 0..2 {
+                if let Some(wrapper) = wrapper {
+                    super::super::title_list::batch_test_boundary(wrapper, rs.as_raw());
+                } else {
+                    list.SetComputeRootSignature(&rs);
+                }
+                assert_eq!(output.lock().unwrap().len(), generation as usize * inputs.len());
+                if generation != 0 {
+                    list.ResourceBarrier(&[D3D12_RESOURCE_BARRIER { Type: D3D12_RESOURCE_BARRIER_TYPE_UAV, ..Default::default() }]);
+                }
+                list.SetPipelineState(&pso);
+                list.SetComputeRoot32BitConstant(0, generation, 0);
+                list.SetComputeRootUnorderedAccessView(1, va);
+                list.Dispatch(1, 1, 1);
+                for d in inputs {
+                    let kind = if d.stride == 16 { DRAW } else { DRAW_INDEXED };
+                    if let Some(wrapper) = wrapper {
+                        let out = output.clone();
+                        let input = BatchInput { window: va, record: d, kind, guest: 0, sig: signature.clone() };
+                        queue_draw(key, wrapper as usize, input, move |safe| out.lock().unwrap().push(safe.expect("queued draw did not batch")));
+                    } else {
+                        let (scratch, scratch_va, off, reused) = reserve_scratch(key, 256).unwrap();
+                        before_sanitiser(list, scratch, reused);
+                        assert!(record(list, kind, d.stride, 1, va + u64::from(d.source), None, scratch_va + off, 0, None));
+                        list.ResourceBarrier(&[transition(scratch, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT)]);
+                        output.lock().unwrap().push((scratch, off, off + u64::from(d.stride)));
+                    }
+                }
+            }
+            if let Some(wrapper) = wrapper {
+                super::super::title_list::batch_test_boundary(wrapper, rs.as_raw());
+            }
+            let records = Arc::try_unwrap(output).unwrap().into_inner().unwrap();
+            assert_eq!(records.len(), inputs.len() * 2);
+            let scratch = records[0].0;
+            assert!(records.iter().all(|r| r.0 == scratch));
+            let scratch_raw = scratch as *mut c_void;
+            let scratch = ID3D12Resource::from_raw_borrowed(&scratch_raw).unwrap();
+            barrier(list, scratch, D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT, D3D12_RESOURCE_STATE_COPY_SOURCE);
+            let mut write_at = 0u64;
+            for (_, start, count) in records {
+                let bytes = count - start + 4;
+                list.CopyBufferRegion(&readback, write_at, scratch, start, bytes);
+                write_at += bytes;
+            }
+            list.Close().unwrap();
+            queue.ExecuteCommandLists(&[Some(list.cast().unwrap())]);
+            let fence: ID3D12Fence = dev.CreateFence(0, D3D12_FENCE_FLAG_NONE).unwrap();
+            queue.Signal(&fence, 1).unwrap();
+            let start = std::time::Instant::now();
+            while fence.GetCompletedValue() < 1 {
+                assert!(start.elapsed() < std::time::Duration::from_secs(10), "GPU fixture timed out");
+                std::thread::sleep(std::time::Duration::from_millis(1));
+            }
+            dev.GetDeviceRemovedReason().unwrap();
+            let mut ptr = std::ptr::null_mut();
+            readback.Map(0, None, Some(&mut ptr)).unwrap();
+            let out = std::slice::from_raw_parts(ptr as *const u32, write_at as usize / 4).to_vec();
+            readback.Unmap(0, None);
+            recording_done(key, alloc.as_raw() as usize);
+            alloc.Reset().unwrap();
+            allocator_reset(alloc.as_raw() as usize);
+            if let Some(wrapper) = wrapper {
+                discard_draws(key);
+                let release: unsafe extern "system" fn(*mut c_void) -> u32 = std::mem::transmute(*(*(wrapper as *const *const usize)).add(2));
+                release(wrapper);
+            } else {
+                drop(ID3D12GraphicsCommandList::from_raw(raw));
+            }
+            out
+        };
+        let serial = run(false);
+        use std::sync::atomic::Ordering::Relaxed;
+        let groups = BATCH_GROUPS.load(Relaxed);
+        let saved = BATCH_SAVED.load(Relaxed);
+        let batched = run(true);
+        assert_eq!(BATCH_GROUPS.load(Relaxed) - groups, 2);
+        assert_eq!(BATCH_SAVED.load(Relaxed) - saved, 4);
+        assert_eq!(batched, serial);
+        assert_eq!(batched, [
+            DRAW_BUDGET, 1, 5, 6, 1, DRAW_BUDGET / 2, 2, 7, 0xffff_fffe, 8, 1, 0, 0, 9, 10, 1,
+            0, 0, 25, 26, 1, 0, u32::MAX, 27, 0xffff_fffd, 28, 1, 3, 4, 29, 30, 1,
+        ]);
+    }
+}
+
 /// A skipped producer's ranges are unwritten until it runs again; each skip replaces its ranges.
 #[test]
 fn unwritten_ranges_follow_their_producer() {
@@ -274,4 +412,3 @@ fn refusals_are_counted_by_range_and_producer() {
     produced(pa);
     produced(pb);
 }
-

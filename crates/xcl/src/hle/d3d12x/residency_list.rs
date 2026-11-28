@@ -27,7 +27,7 @@ macro_rules! direct_uses {
     ($($method:ident $vtbl:ident ($this:ident $(, $arg:ident: $ty:ty)*) $class:ident => $record:expr $(, $track:expr)? $(=> $writes:expr)?;)*) => {
         pub(super) fn overrides(v: &mut Vec<(&'static str, usize)>) {
             let timing = cfg!(test) || super::gpu_timing::enabled();
-            let residency = super::residency::eviction_enabled();
+            let residency = super::residency::eviction_enabled() || super::title_textures::list_refresh_enabled();
             let state = super::depth_state::enabled();
             let writeback = super::image_writeback::on();
             v.extend([$((stringify!($method), $method as usize)),*].into_iter().filter(|&(name, _)| {
@@ -45,7 +45,7 @@ macro_rules! direct_uses {
             if !adopted {
                 return f($this $(, $arg)*);
             }
-            if super::residency::eviction_enabled() {
+            if super::residency::eviction_enabled() || super::title_textures::list_refresh_enabled() {
                 $record;
             }
             $($writes;)?

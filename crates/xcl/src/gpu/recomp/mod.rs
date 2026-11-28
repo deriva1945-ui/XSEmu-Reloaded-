@@ -95,6 +95,7 @@ pub mod upper_lanes;
 mod upper_reduce;
 mod loop_profile;
 mod lds_start;
+mod psvs_lds;
 mod structure;
 mod lane_guards;
 mod lane_independent;
@@ -104,6 +105,8 @@ mod lane_independent_form_tests;
 mod d16_tests;
 #[cfg(test)]
 mod lds_start_tests;
+#[cfg(test)]
+mod psvs_lds_tests;
 #[cfg(test)]
 mod upper_reduce_tests;
 #[cfg(test)]
@@ -617,10 +620,21 @@ pub struct Options {
     pub lane_independent: bool,
     pub compute_per_access_coherence: bool,
     pub bvh_node_fix: bool,
+    /// the ray/triangle and ray/box intersection as the hardware does them (`bvh_spec`): the
+    /// triangle return tuple follows the descriptor's triangle return mode bit, a missed
+    /// triangle reports hit status 0 rather than 0xFFFFFFFF, and the box grows by the
+    /// descriptor's ULPs instead of scaling the ray's interval
+    pub bvh_spec: bool,
     /// ray tracing off as "every ray misses" (`rt_all_miss`): an `image_bvh(64)_intersect_ray` reads no
     /// node and gives what a scene without an acceleration structure gives, 0xFFFFFFFF in all
-    /// four result registers
+    /// four result registers - but for GPR3 of a triangle node, which is its hit status and is
+    /// 0 there (`bvh_spec`)
     pub rt_all_miss: bool,
+    /// what a miss writes (`XCL_RT_MISS_SHAPE`): the console's values for a triangle node (t =
+    /// +inf, its denominator 1, zero in the other two) where the four 0xFFFFFFFF stand today; a
+    /// node that returns its children keeps 0xFFFFFFFF. Read in both forms, every ray a miss and
+    /// the traversal (`rt_miss_shape`)
+    pub rt_miss_shape: bool,
     /// compute: the launch EXEC leaves out the lanes past a `DispatchX` with thread dimensions'
     /// per-axis thread counts (io[`IO_THREAD_LIMIT`]; `dispatch_thread_dimensions`)
     pub thread_limits: bool,
@@ -691,7 +705,7 @@ pub fn code_data(f: &super::xbox::Fssm, p: &super::xbox::Program) -> Option<Code
 
 impl Default for Options {
     fn default() -> Self {
-        Options { mode: Mode::Kernel, wave64: true, hw_wave: 0, split_wave64: false, legacy_compute_wave64: legacy_compute_wave64(), lane_independent: false, compute_per_access_coherence: compute_per_access_coherence(), bvh_node_fix: bvh_node_fix(), rt_all_miss: rt_all_miss(), thread_limits: dispatch_thread_dimensions(), group_spread: dispatch_spread(), loop_profile: false, guard_trip_counters: true, static_sampler_base: 0, mem_windows: 1, no_outline: false, structured: true, exec_proof: true, nan_guards: true, mesh_native: None, mesh_multi_wave: false, code_data: None }
+        Options { mode: Mode::Kernel, wave64: true, hw_wave: 0, split_wave64: false, legacy_compute_wave64: legacy_compute_wave64(), lane_independent: false, compute_per_access_coherence: compute_per_access_coherence(), bvh_node_fix: bvh_node_fix(), bvh_spec: bvh_spec(), rt_all_miss: rt_all_miss(), rt_miss_shape: rt_miss_shape(), thread_limits: dispatch_thread_dimensions(), group_spread: dispatch_spread(), loop_profile: false, guard_trip_counters: true, static_sampler_base: 0, mem_windows: 1, no_outline: false, structured: true, exec_proof: true, nan_guards: true, mesh_native: None, mesh_multi_wave: false, code_data: None }
     }
 }
 
@@ -734,6 +748,52 @@ pub(super) fn compute_per_access_coherence() -> bool {
 pub(super) fn bvh_node_fix() -> bool {
     static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ENABLED.get_or_init(|| std::env::var("XCL_BVH_NODE_FIX").is_ok_and(|v| v.trim() == "1"))
+}
+
+#[cfg(test)]
+thread_local! {
+    /// tests: the ray/triangle and ray/box intersection on this thread takes the form
+    /// `bvh_spec` picks or the one it replaced (`Some(false)`).
+    pub(super) static BVH_SPEC: std::cell::Cell<Option<bool>> = const { std::cell::Cell::new(None) };
+}
+
+/// `XCL_BVH_SPEC=0`, off by default for nothing but a bisect: the ray/triangle and ray/box
+/// intersection as `PRELUDE_BVH_NODE_FIX` emitted it before the hardware's own contract was
+/// modelled - the triangle tuple always mode 1 whatever the descriptor says, a missed
+/// triangle reporting 0xFFFFFFFF in GPR3 (its hit status), and the box growing as a tolerance
+/// on the ray's interval (`a <= b * (1 + n * 2^-24)`) instead of by ULPs of its bounds.
+/// On: the tuple follows the descriptor's triangle return mode bit, a missed triangle reports
+/// hit status 0, and each bound moves outward by the descriptor's ULPs (GDK 261000,
+/// rt-hardware-design.md, "BVH descriptor" and "Intersection return data"). A translation-time
+/// setting, in the translated cache's identity (`pso::translated::identity_for_layout`).
+pub(super) fn bvh_spec() -> bool {
+    #[cfg(test)]
+    if let Some(on) = BVH_SPEC.get() {
+        return on;
+    }
+    static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ENABLED.get_or_init(|| std::env::var("XCL_BVH_SPEC").map_or(true, |v| v.trim() != "0"))
+}
+
+/// `XCL_RT_MISS_SHAPE=1` (off by default): a miss writes the console's four result words instead
+/// of the four 0xFFFFFFFF a scene without an acceleration structure leaves today.
+///
+/// A triangle node's result is `(t, t's denominator, ...)`; on a miss the console writes t =
+/// +infinity, its denominator 1, and zero in the two registers that hold the triangle id and the
+/// hit status (triangle return mode 0) or the i / j numerators (mode 1). A node that answers with
+/// its children (box16, box32), and the node types the instruction leaves to the shader (instance,
+/// AABB), keep 0xFFFFFFFF in all four, which is their miss. The traversal's plane-side miss (the
+/// tested triangle's determinant sign, with the determinant as the denominator) becomes the same
+/// four words: that sign beside a denominator of 1 would read as a distance of -infinity.
+///
+/// xsemu: the behaviour of dmtr-emulator (github.com/DMTR-1337/dmtr-emulator, commit 47c9318,
+/// `src/shader/…/bvh.rs`: a triangle miss is t = +infinity, denominator 1, and zero), described
+/// rather than taken as code; the register layout is GDK 261000, rt-hardware-design.md,
+/// "Intersection return data". Written for this translator's HLSL.
+/// SPDX-License-Identifier: GPL-3.0-or-later
+pub(super) fn rt_miss_shape() -> bool {
+    static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ENABLED.get_or_init(|| std::env::var("XCL_RT_MISS_SHAPE").is_ok_and(|v| v.trim() == "1"))
 }
 
 /// `XCL_RT_GATE`, for a run with ray tracing off (`hle::d3d12x::raytracing`): "hold" leaves the
@@ -2228,6 +2288,12 @@ fn emit_program_with(program: &DecodedProgram<'_>, opt: &Options, kept: kept_pag
         && insts.iter().any(|d| d.inst.name == "S_GETPC_B64");
     // the program's blocks and, when the graph is reducible, its structured form
     let leaders: Vec<u64> = leaders.iter().copied().filter(|l| starts.contains(l)).collect();
+    // `XCL_PS_VS_LDS`: a pixel / vertex program's LDS, lowered where every access is
+    // lane-private; the census of them (`XCL_PS_VS_LDS_CENSUS`) runs here too, before the
+    // program's own refusal can end the translation
+    if matches!(opt.mode, Mode::Vertex(_) | Mode::Pixel(_)) {
+        em.psvs = psvs_lds::configure(insts, &leaders, &opt.mode, opt.wave64, code);
+    }
     let terms: Vec<Term> = leaders
         .iter()
         .enumerate()

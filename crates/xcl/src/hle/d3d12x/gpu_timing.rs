@@ -12,6 +12,7 @@ pub(super) use super::gpu_timing_stats::Kind;
 use super::depth_lineage_queue as lineage;
 use super::gpu_timing_stats::{self as stats, Batch, Span};
 use super::gpu_timing_waits as waits;
+use super::light_chain_probe;
 
 const SLOTS: usize = 512;
 const MAX_QUEUES: usize = 64;
@@ -115,6 +116,9 @@ struct Op {
 struct Recording {
     id: usize,
     depth_capture: Option<Arc<super::depth_capture::Capture>>,
+    light_captures: Vec<Arc<light_chain_probe::Capture>>,
+    light_flight: LightFlight,
+    light_title_query: bool,
     pipeline: usize,
     owned: bool,
     started: bool,
@@ -128,6 +132,37 @@ struct Recording {
     spills: Arc<Vec<Arc<SlotGpu>>>,
     capture_full: bool,
     dropped: u64,
+}
+
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+enum LightFlight {
+    #[default]
+    Unsubmitted,
+    First(usize),
+    Replayed,
+}
+
+impl LightFlight {
+    fn submit(&mut self, flight: usize, duplicate: bool) {
+        *self = if *self == Self::Unsubmitted && !duplicate {
+            Self::First(flight)
+        } else {
+            Self::Replayed
+        };
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn light_flight_rejects_duplicate_and_replayed_recordings() {
+    let mut first = LightFlight::default();
+    first.submit(7, false);
+    assert!(first == LightFlight::First(7));
+    first.submit(9, false);
+    assert!(first == LightFlight::Replayed);
+    let mut duplicate = LightFlight::default();
+    duplicate.submit(7, true);
+    assert!(duplicate == LightFlight::Replayed);
 }
 
 struct SlotGpu {
@@ -346,6 +381,14 @@ impl SlotGpu {
 }
 
 impl Slot {
+    fn light_generation(&self, coverage: bool) -> Option<usize> {
+        let r = self.recording.as_ref()?;
+        (r.owned && !r.sealed && !r.quarantined && r.in_flight == 0
+            && r.pass.is_none() && !r.suspended && r.light_flight == LightFlight::Unsubmitted
+            && (!coverage || !r.light_title_query)
+            && r.light_captures.len() < light_chain_probe::PER_RECORDING_CAP).then_some(r.id)
+    }
+
     fn count(&self) -> u64 {
         self.recording
             .as_ref()
@@ -633,9 +676,9 @@ unsafe fn poll(queue: Option<usize>) {
                 lineage::retired(covered.lineage_id, id, fence, marker.value);
             }
         }
-        finish(flight.submission, Some(id), valid);
+        finish(flight.submission, Some(id), valid, valid.then_some(marker.value));
         for covered in flight.covered {
-            finish(covered, None, valid);
+            finish(covered, None, valid, None);
         }
         {
             let mut state = STATE.lock().unwrap();
@@ -651,14 +694,14 @@ unsafe fn poll(queue: Option<usize>) {
     }
 }
 
-unsafe fn finish(submission: Submission, readable: Option<usize>, valid: bool) {
+unsafe fn finish(submission: Submission, readable: Option<usize>, valid: bool, marker_value: Option<u64>) {
     let mut batch = submission.queue.batch(submission.frame);
     batch.dropped = submission.folded_drops;
     for (index, generation) in submission.recordings {
         let gate = (valid && readable.is_some())
             .then(|| STATE.lock().unwrap().slots[index].read_gate.clone());
         let _read = gate.as_ref().map(|gate| gate.lock().unwrap());
-        let (snapshot, depth, count, timestamps) = {
+        let (snapshot, depth, light, light_marker, count, timestamps) = {
             let state = STATE.lock().unwrap();
             let slot = &state.slots[index];
             let Some(recording) = slot.recording.as_ref().filter(|r| r.id == generation) else {
@@ -674,9 +717,14 @@ unsafe fn finish(submission: Submission, readable: Option<usize>, valid: bool) {
             } else {
                 None
             };
+            let light_marker = readable.zip(marker_value).filter(|(id, _)| {
+                submission.queue.id != 0 && snapshot.is_some() && recording.light_flight == LightFlight::First(*id)
+            });
             (
                 snapshot,
                 recording.depth_capture.as_ref().filter(|c| c.first_flight() == readable && readable.is_some()).cloned(),
+                recording.light_captures.clone(),
+                light_marker,
                 slot.count(),
                 if valid { slot.timestamps() } else { 0 },
             )
@@ -688,6 +736,9 @@ unsafe fn finish(submission: Submission, readable: Option<usize>, valid: bool) {
             } else {
                 crate::xlog_warn!("depth capture: skipped unreadable or replayed recording {generation}, q{} seq {}", submission.queue.id, submission.seq);
             }
+        }
+        for capture in light {
+            capture.retired(generation, submission.queue.id, submission.seq, light_marker);
         }
         if let Some(snapshot) = snapshot {
             snapshot.collect(&mut batch);
@@ -1001,6 +1052,57 @@ pub(super) unsafe fn attach_depth(raw: *mut c_void, capture: Arc<super::depth_ca
     Ok(id)
 }
 
+pub(super) fn note_light_title_query(raw: usize) {
+    let mut state = STATE.lock().unwrap();
+    if let Some(&index) = state.lists.get(&raw) {
+        state.slots[index].recording.as_mut().unwrap().light_title_query = true;
+    }
+}
+
+pub(super) fn mark_light_replay(raw: usize) {
+    if !light_chain_probe::enabled() {
+        return;
+    }
+    let mut state = STATE.lock().unwrap();
+    if let Some(&index) = state.lists.get(&raw) {
+        state.slots[index].recording.as_mut().unwrap().light_flight = LightFlight::Replayed;
+    }
+}
+
+pub(super) unsafe fn light_capture_generation(raw: *mut c_void, coverage: bool) -> Option<usize> {
+    let token = get_token(raw, &LIST_TOKEN)?;
+    let state = STATE.lock().unwrap();
+    let slot = &state.slots[*state.lists.get(&(raw as usize))?];
+    if state.faulted_devices.contains(&(slot.gpu.device.as_raw() as usize)) {
+        return None;
+    }
+    slot.light_generation(coverage).filter(|&id| id == token)
+}
+
+pub(super) unsafe fn attach_light(raw: *mut c_void, generation: usize, coverage: bool, capture: Arc<light_chain_probe::Capture>) -> Result<(), String> {
+    if get_token(raw, &LIST_TOKEN) != Some(generation) {
+        return Err("light chain command list token changed".into());
+    }
+    let start = {
+        let mut state = STATE.lock().unwrap();
+        let index = *state.lists.get(&(raw as usize)).ok_or("light chain recording ended")?;
+        let device = state.slots[index].gpu.device.as_raw() as usize;
+        if state.faulted_devices.contains(&device) {
+            return Err("light chain recording device faulted".into());
+        }
+        let slot = &mut state.slots[index];
+        if slot.light_generation(coverage) != Some(generation) {
+            return Err("light chain recording changed, closed, or reached its cap".into());
+        }
+        slot.recording.as_mut().unwrap().light_captures.push(capture);
+        slot.start()
+    };
+    if let Some(gpu) = start {
+        native::<EndQuery>(raw, 53)(raw, gpu.heap.as_raw(), D3D12_QUERY_TYPE_TIMESTAMP, 0);
+    }
+    Ok(())
+}
+
 pub(super) fn query_scope_open(list: usize, generation: u64) -> bool {
     let state = STATE.lock().unwrap();
     state.lists.get(&list).and_then(|i| state.slots.get(*i)).is_some_and(|s|
@@ -1269,7 +1371,7 @@ fn observed_submit(
     let lineage_id = lineage::enter(raw as usize, queue, seq, lists);
     {
         let _native = NativeQueue::enter(raw, queue);
-        f();
+        super::list_x::trace_write64_native(raw, lists, f);
     }
     waits::returned(queue, seq);
     lineage::returned(lineage_id);
@@ -1393,9 +1495,9 @@ unsafe fn arm(
             state.marker_count -= 1;
             state.quarantined_markers.push(marker);
         }
-        finish(submission, Some(id), false);
+        finish(submission, Some(id), false, None);
         for covered in covered {
-            finish(covered, None, false);
+            finish(covered, None, false, None);
         }
     }
 }
@@ -1437,7 +1539,7 @@ unsafe fn retry_parked() {
             .faulted_devices
             .insert(base.device.as_raw() as usize);
         for submission in submissions {
-            finish(submission, None, false);
+            finish(submission, None, false, None);
         }
     } else {
         for submission in submissions {
@@ -1452,7 +1554,7 @@ pub(super) unsafe fn submit(raw: *mut c_void, lists: &[*mut c_void], f: impl FnO
     }
     if !enabled() {
         let lineage_id = lineage::enter(raw as usize, 0, 0, lists);
-        f();
+        super::list_x::trace_write64_native(raw, lists, f);
         lineage::returned(lineage_id);
         return;
     }
@@ -1502,6 +1604,8 @@ pub(super) unsafe fn submit(raw: *mut c_void, lists: &[*mut c_void], f: impl FnO
             .checked_add(1)
             .expect("GPU timing submission ID exhausted");
         for index in started {
+            let has_probe = !state.slots[index].recording.as_ref().unwrap().light_captures.is_empty();
+            let duplicate = has_probe && lists.iter().filter(|&&list| state.lists.get(&(list as usize)) == Some(&index)).nth(1).is_some();
             let r = state.slots[index].recording.as_mut().unwrap();
             if r.quarantined {
                 r.readable_flight = None;
@@ -1510,6 +1614,9 @@ pub(super) unsafe fn submit(raw: *mut c_void, lists: &[*mut c_void], f: impl FnO
             r.readable_flight = (r.in_flight == 0).then_some(id);
             if let Some(capture) = &r.depth_capture {
                 capture.submitted(id);
+            }
+            if has_probe {
+                r.light_flight.submit(id, duplicate);
             }
             r.in_flight += 1;
             recordings.push((index, r.id));
@@ -1561,10 +1668,10 @@ pub(super) unsafe fn submit(raw: *mut c_void, lists: &[*mut c_void], f: impl FnO
             state.faulted_devices.insert(base.device.as_raw() as usize);
             let parked = state.parked.remove(&(raw as usize));
             drop(state);
-            finish(submission, Some(flight_id), false);
+            finish(submission, Some(flight_id), false, None);
             if let Some(parked) = parked {
                 for submission in parked.submissions {
-                    finish(submission, None, false);
+                    finish(submission, None, false, None);
                 }
             }
         } else if !submission.recordings.is_empty() {

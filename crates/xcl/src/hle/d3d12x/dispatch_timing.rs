@@ -44,18 +44,23 @@ fn loop_profile_matches(hash: u64) -> bool {
 pub(super) fn note(pso: usize, shader: &[u8]) {
     let selected = selection();
     let capture = capture_selection().map(|(hash, _)| hash);
+    let fog = super::light_chain_downstream::fog_shader();
+    let discovery = super::light_chain_downstream::discover_fog_shader(shader);
     let profile = super::gpu_timing::enabled() || super::bind::draw_gate_hashes();
-    if selected.is_empty() && capture.is_none() && !profile && !crate::gpu::recomp::loop_profile_enabled() {
+    if selected.is_empty() && capture.is_none() && fog.is_none() && !discovery && !profile && !crate::gpu::recomp::loop_profile_enabled() {
         return;
     }
     let hash = crate::gpu::shader::fnv64(shader);
-    if profile || selected.contains(&hash) || capture == Some(hash) || loop_profile_matches(hash) {
+    if discovery {
+        super::light_chain_downstream::note_fog_discovery(hash);
+    }
+    if profile || selected.contains(&hash) || capture == Some(hash) || fog == Some(hash) || discovery || loop_profile_matches(hash) {
         SHADERS.lock().unwrap().get_or_insert_with(HashMap::new).insert(pso, hash);
     }
 }
 
 pub(super) fn forget(pso: usize) {
-    if !selection().is_empty() || capture_selection().is_some() || super::gpu_timing::enabled() || super::bind::draw_gate_hashes() || crate::gpu::recomp::loop_profile_enabled() {
+    if !selection().is_empty() || capture_selection().is_some() || super::light_chain_downstream::fog_metadata_enabled() || super::gpu_timing::enabled() || super::bind::draw_gate_hashes() || crate::gpu::recomp::loop_profile_enabled() {
         if let Some(h) = SHADERS.lock().unwrap().as_mut() {
             h.remove(&pso);
         }

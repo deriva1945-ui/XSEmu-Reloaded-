@@ -20,7 +20,7 @@
 //! (`note_transitions`) and applied, in submission order, when the list is submitted
 //! (`submitted`) – per subresource once a transition names one.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::c_void;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
@@ -31,6 +31,19 @@ use windows::Win32::Graphics::Direct3D12::*;
 
 use crate::gpu::texture::{self, Subresource};
 use crate::hle::xg;
+
+mod refresh_index;
+use refresh_index::RefreshIndex;
+
+pub(super) fn list_refresh_enabled() -> bool {
+    static ON: OnceLock<bool> = OnceLock::new();
+    *ON.get_or_init(|| {
+        let on = std::env::var("XCL_TEXTURE_REFRESH").is_ok_and(|v| v.trim() == "list")
+            || std::env::var("XCL_TEXTURE_PATH").is_ok_and(|v| v.trim() == "dmtr");
+        if on { crate::xlog_info!("title textures: list-driven refresh with indexed dirty and dense legacy fallback"); }
+        on
+    })
+}
 
 /// GetWriteWatch with atomic reset of the reported writes.
 const WRITE_WATCH_FLAG_RESET: u32 = 1;
@@ -109,6 +122,7 @@ unsafe impl Send for Entry {}
 struct Table {
     /// Active PC textures (newest at each range) → its place in the title's memory
     by_res: BTreeMap<usize, Entry>,
+    refresh_index: RefreshIndex,
     /// Active `(va, PC texture)` → end address (`va + size`); entries with different `(va, end)` are disjoint
     by_va: BTreeMap<(usize, usize), usize>,
     /// Older overlapped textures kept dormant until released or uncovered when a newer one is released
@@ -124,11 +138,45 @@ impl Table {
     const fn new() -> Self {
         Table {
             by_res: BTreeMap::new(),
+            refresh_index: RefreshIndex::new(),
             by_va: BTreeMap::new(),
             shadowed: BTreeMap::new(),
             shadowed_by_va: BTreeMap::new(),
             max_shadowed_size: 0,
             next_seq: 0,
+        }
+    }
+
+    fn remove_active(&mut self, res: usize) -> Option<Entry> {
+        let entry = self.by_res.remove(&res)?;
+        if list_refresh_enabled() {
+            self.refresh_index.remove(res, entry.src, entry.tex.size() as usize);
+        }
+        Some(entry)
+    }
+
+    fn insert_active(&mut self, res: usize, entry: Entry) {
+        if list_refresh_enabled() {
+            self.refresh_index.insert(res, entry.src, entry.tex.size() as usize);
+            self.refresh_index.pending(res, entry.pending);
+        }
+        self.by_res.insert(res, entry);
+    }
+
+    fn mark_pending(&mut self, res: usize) {
+        if let Some(e) = self.by_res.get_mut(&res) {
+            if !e.pending {
+                e.pending = true;
+                PENDING.fetch_add(1, Ordering::Relaxed);
+                if list_refresh_enabled() {
+                    self.refresh_index.pending(res, true);
+                }
+            }
+        } else if let Some(e) = self.shadowed.get_mut(&res) {
+            if !e.pending {
+                e.pending = true;
+                PENDING.fetch_add(1, Ordering::Relaxed);
+            }
         }
     }
 
@@ -176,7 +224,7 @@ impl Table {
         let (mut pending_delta, mut retired, mut to_unmap) = (0isize, 0usize, Vec::new());
         for (ova, ores, _) in self.active_overlaps(va, end) {
             self.by_va.remove(&(ova, ores));
-            if let Some(old) = self.by_res.remove(&ores) {
+            if let Some(old) = self.remove_active(ores) {
                 if old.pending {
                     pending_delta -= 1;
                 }
@@ -211,7 +259,7 @@ impl Table {
         let end = va.saturating_add(entry.tex.size() as usize);
         let mut pending_delta = 0isize;
         let mut to_unmap = Vec::new();
-        if let Some(old) = self.by_res.remove(&res) {
+        if let Some(old) = self.remove_active(res) {
             self.by_va.remove(&(old.va, res));
             if old.pending {
                 pending_delta -= 1;
@@ -225,7 +273,7 @@ impl Table {
                 continue;
             }
             self.by_va.remove(&(ova, ores));
-            if let Some(mut old) = self.by_res.remove(&ores) {
+            if let Some(mut old) = self.remove_active(ores) {
                 if old.pending {
                     pending_delta -= 1;
                 }
@@ -256,7 +304,7 @@ impl Table {
             pending_delta += 1;
         }
         self.by_va.insert((va, res), end);
-        self.by_res.insert(res, entry);
+        self.insert_active(res, entry);
         (pending_delta, to_unmap)
     }
 
@@ -270,7 +318,7 @@ impl Table {
             }
             return (true, 0, Vec::new());
         }
-        let Some(old) = self.by_res.remove(&res) else { return (false, 0, Vec::new()) };
+        let Some(old) = self.remove_active(res) else { return (false, 0, Vec::new()) };
         self.by_va.remove(&(old.va, res));
         let mut pending_delta = if old.pending { -1 } else { 0 };
         let va = old.va;
@@ -299,7 +347,7 @@ impl Table {
                     pending_delta += 1;
                 }
                 self.by_va.insert((sva, sres), send);
-                self.by_res.insert(sres, e);
+                self.insert_active(sres, e);
             }
         }
         if self.shadowed.is_empty() {
@@ -345,6 +393,7 @@ pub(super) static REFRESH: Mutex<()> = Mutex::new(());
 static TEXTURES_GEN: AtomicU64 = AtomicU64::new(0);
 static TEXTURES_LEN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 static WATCH_CACHE: Mutex<Option<((u64, u64, u64, u64, u64), Arc<Vec<(usize, usize)>>)>> = Mutex::new(None);
+static BATCH_WATCH_BUF: Mutex<Vec<usize>> = Mutex::new(Vec::new());
 /// the queue uploads go to, per device
 static QUEUES: Mutex<BTreeMap<usize, ID3D12CommandQueue>> = Mutex::new(BTreeMap::new());
 static UPLOADS: AtomicU64 = AtomicU64::new(0);
@@ -563,7 +612,19 @@ fn recheck_gpu_view_sources() {
     // (the shadowed textures too: one comes back when the texture over it goes)
     let mut g = TEXTURES.lock().unwrap();
     let t = &mut *g;
-    for e in t.by_res.values_mut().chain(t.shadowed.values_mut()) {
+    for (&res, e) in &mut t.by_res {
+        let old = e.src;
+        if recheck_source(e) {
+            changed = true;
+            if list_refresh_enabled() {
+                let size = e.tex.size() as usize;
+                t.refresh_index.remove(res, old, size);
+                t.refresh_index.insert(res, e.src, size);
+                t.refresh_index.pending(res, e.pending);
+            }
+        }
+    }
+    for e in t.shadowed.values_mut() {
         changed |= recheck_source(e);
     }
     drop(g);
@@ -725,8 +786,7 @@ pub fn note_transitions(list: usize, transitions: &[Transition]) {
             if let Some(e) = g.by_res.get_mut(&res) {
                 e.used_now();
                 if e.evicted && !e.pending {
-                    e.pending = true;
-                    PENDING.fetch_add(1, Ordering::Relaxed);
+                    g.mark_pending(res);
                 }
             }
         }
@@ -777,8 +837,7 @@ pub fn submitted(lists: &[*mut c_void]) {
             // and one of a texture whose tiles were let go decodes it at the next refresh
             e.used_now();
             if e.evicted && !e.pending {
-                e.pending = true;
-                PENDING.fetch_add(1, Ordering::Relaxed);
+                t.mark_pending(res);
             }
         }
     }
@@ -839,11 +898,19 @@ fn cached_watch_ranges(u: &crate::gpu::uma::Uma) -> Arc<Vec<(usize, usize)>> {
     // write-watched regions) only when the set of textures, tiles, or reservations changed.
     let mut regions = u.watch_regions();
     regions.extend(crate::hle::kernelx::graphics_reservations());
-    let mut wanted: Vec<(usize, usize)> = TEXTURES.lock().unwrap().by_res.values().map(|e| (e.src & !0xFFF, (e.src + e.tex.size() as usize + 0xFFF) & !0xFFF)).collect();
+    let mut wanted: Vec<(usize, usize)> = {
+        let t = TEXTURES.lock().unwrap();
+        if list_refresh_enabled() {
+            t.refresh_index.watched_ranges().collect()
+        } else {
+            t.by_res.values().map(|e| (e.src & !0xFFF, (e.src + e.tex.size() as usize + 0xFFF) & !0xFFF)).collect()
+        }
+    };
     wanted.extend(super::sparse::mapped_ranges());
     wanted.extend(super::external_buffers::ranges());
     wanted.extend(super::page_mappings::pool_ranges());
-    let computed = Arc::new(watch_ranges(&regions, wanted));
+    let gap = if list_refresh_enabled() { 8 << 20 } else { WATCH_GAP };
+    let computed = Arc::new(watch_ranges_with_gap(&regions, wanted, gap));
     *WATCH_CACHE.lock().unwrap() = Some((key, Arc::clone(&computed)));
     computed
 }
@@ -874,12 +941,16 @@ pub(super) fn is_own_work() -> bool {
 /// Before the title's GPU work: textures whose memory the CPU wrote since the last look are
 /// uploaded again.
 pub(super) unsafe fn refresh(queue: *mut c_void) {
+    refresh_measured(queue, &[], None);
+}
+
+pub(super) unsafe fn refresh_measured(queue: *mut c_void, lists: &[*mut c_void], mut parts: Option<&mut super::submit_probe::RefreshParts>) {
     // the uploads' own ExecuteCommandLists come back here
     if BUSY.with(|b| b.get()) {
         return;
     }
-    let _refresh = REFRESH.lock().unwrap();
-    own_work(|| refresh_once(queue));
+    let _refresh = super::submit_probe::measure(parts.as_deref_mut().map(|p| &mut p.lock), || REFRESH.lock().unwrap());
+    own_work(|| refresh_once(queue, lists, parts));
 }
 
 /// The pages of `[base, base + size)` written since the last look, added to `dirty` and reset
@@ -902,7 +973,33 @@ unsafe fn take_written(base: usize, size: usize, buf: &mut [*mut c_void], dirty:
     }
 }
 
-unsafe fn refresh_once(queue: *mut c_void) {
+// Batched kernel watch reads from DMTR-1337/dmtr-emulator 47c9318
+// src/render/src/watch.rs (kernel_written, AHEAD_GAP, AHEAD_MAX), GPL-3.0-or-later.
+unsafe fn take_written_batched(ranges: &[(usize, usize)], dirty: &mut Vec<usize>, page: &mut u32) {
+    const MAX: usize = 1 << 30;
+    const PAGE: usize = 0x1000;
+    let mut buf = BATCH_WATCH_BUF.lock().unwrap();
+    for &(base, size) in ranges {
+        let mut first = base;
+        for len in (0..size).step_by(MAX).map(|off| (size - off).min(MAX)) {
+            let pages = len.div_ceil(PAGE);
+            if buf.len() < pages {
+                buf.resize(pages, 0);
+            }
+            let mut n = pages;
+            if GetWriteWatch(WRITE_WATCH_FLAG_RESET, first as *const c_void, len, buf.as_mut_ptr().cast(), &mut n, page) == 0 {
+                dirty.extend_from_slice(&buf[..n]);
+            } else {
+                let count = buf.len().min(16384);
+                let scratch = std::slice::from_raw_parts_mut(buf.as_mut_ptr().cast::<*mut c_void>(), count);
+                take_written(first, len, scratch, dirty, page);
+            }
+            first += len;
+        }
+    }
+}
+
+unsafe fn refresh_once(queue: *mut c_void, lists: &[*mut c_void], mut parts: Option<&mut super::submit_probe::RefreshParts>) {
     let Some(u) = crate::gpu::uma::get() else { return };
     let sparse = u.has_sparse();
     if !sparse && TEXTURES_LEN.load(Ordering::Relaxed) == 0 {
@@ -912,35 +1009,58 @@ unsafe fn refresh_once(queue: *mut c_void) {
     recheck_gpu_view_sources();
     let watch_t0 = std::time::Instant::now();
     let mut page = 0x1000u32;
-    let ranges = cached_watch_ranges(u);
+    let ranges = super::submit_probe::measure(parts.as_deref_mut().map(|p| &mut p.dirty_ranges), || cached_watch_ranges(u));
+    if let Some(p) = parts.as_deref_mut() {
+        p.range_count = ranges.len();
+    }
     let dirty_len = DIRTY_BUF.with(|dcell| {
         let mut dirty = dcell.borrow_mut();
         dirty.clear();
-        WATCH_BUF.with(|wcell| {
-            let mut buf = wcell.borrow_mut();
-            if buf.len() < 16384 {
-                buf.resize(16384, std::ptr::null_mut());
-            }
-            for &(base, size) in ranges.iter() {
-                take_written(base, size, &mut buf, &mut dirty, &mut page);
+        let indexed = list_refresh_enabled();
+        super::submit_probe::measure(parts.as_deref_mut().map(|p| &mut p.dirty_watch), || {
+            if indexed {
+                take_written_batched(&ranges, &mut dirty, &mut page);
+            } else {
+                WATCH_BUF.with(|wcell| {
+                    let mut buf = wcell.borrow_mut();
+                    if buf.len() < 16384 {
+                        buf.resize(16384, std::ptr::null_mut());
+                    }
+                    for &(base, size) in ranges.iter() {
+                        take_written(base, size, &mut buf, &mut dirty, &mut page);
+                    }
+                });
             }
         });
+        if let Some(p) = parts.as_deref_mut() {
+            p.watched_pages = dirty.len();
+        }
         // (with every other address showing the physical pages written: views of a page are not
         // write-watched)
         let marked = std::mem::take(&mut *CPU_WRITTEN.lock().unwrap());
-        let aliases = crate::hle::kernelx::alias_ranges(&marked);
-        for (at, len) in marked.into_iter().chain(aliases) {
-            dirty.extend((at & !0xFFF..at + len).step_by(0x1000));
+        if !marked.is_empty() {
+            let aliases = crate::hle::kernelx::alias_ranges(&marked);
+            for (at, len) in marked.into_iter().chain(aliases) {
+                dirty.extend((at & !0xFFF..at + len).step_by(0x1000));
+            }
         }
         super::external_buffers::unwatched_dirty(&mut dirty);
         dirty.sort_unstable();
+        let sorted_len = dirty.len();
         super::page_mappings::after_look(&mut dirty, &ranges);
-        dirty.sort_unstable();
+        if dirty.len() != sorted_len {
+            dirty.sort_unstable();
+        }
         super::external_buffers::sync_dirty(&mut dirty, page as usize);
         dirty.dedup();
         dirty.len()
     });
-    super::sparse::note_watch(watch_t0.elapsed(), dirty_len, ranges.iter().map(|r| r.1).sum());
+    let watch_elapsed = watch_t0.elapsed();
+    if let Some(p) = parts.as_deref_mut() {
+        p.dirty = watch_elapsed.as_nanos() as u64;
+        p.dirty_pages = dirty_len;
+    }
+    super::sparse::note_watch(watch_elapsed, dirty_len, ranges.iter().map(|r| r.1).sum());
     if super::present::trace_frame() {
         // every 600th look: what the CPU's view of a few textures holds now (does the title's
         // data reach the address at all, and is the texture still kept in step?)
@@ -976,7 +1096,7 @@ unsafe fn refresh_once(queue: *mut c_void) {
         }
     }
     // the title's own memory: what the CPU wrote goes to its video memory first
-    DIRTY_BUF.with(|dcell| {
+    super::submit_probe::measure(parts.as_deref_mut().map(|p| &mut p.sparse), || DIRTY_BUF.with(|dcell| {
         let dirty = dcell.borrow();
         // the tiles of textures nothing has used for the free bounds go back before this submit's
         // uploads (one that is used again in this submit is decoded by them) and before the
@@ -986,53 +1106,81 @@ unsafe fn refresh_once(queue: *mut c_void) {
             super::sparse::before_execute(q, &dirty, page as usize);
             super::vram::before_execute(q);
         }
-    });
+    }));
     if dirty_len == 0 && PENDING.load(Ordering::Relaxed) == 0 {
         return;
     }
     // textures made since the last submit and those with a written page; a reference each
     // while they are uploaded
+    let select_t0 = parts.is_some().then(std::time::Instant::now);
+    let indexed = list_refresh_enabled();
+    let named = if indexed { super::residency::recorded_list_resources(lists) } else { BTreeSet::new() };
     let todo: Vec<(ID3D12Resource, Upload)> = DIRTY_BUF.with(|dcell| {
         let dirty = dcell.borrow();
         let mut t = TEXTURES.lock().unwrap();
-        t.by_res
-            .iter_mut()
-            .filter(|(_, e)| {
-                if e.pending {
-                    return true;
+        let Table { by_res, refresh_index, .. } = &mut *t;
+        if let Some(p) = parts.as_deref_mut() {
+            p.entries = by_res.len();
+            p.pending = PENDING.load(Ordering::Relaxed);
+        }
+        let need = |e: &Entry| e.pending || (!e.gpu_written && written(&dirty, page as usize, e.src, e.tex.size() as usize));
+        let keys = indexed.then(|| {
+            let named = named.into_iter().filter(|r| by_res.get(r).is_some_and(&need)).collect();
+            refresh_index.candidates(&dirty, page as usize, by_res.len(), named)
+        }).flatten();
+        if let Some(p) = parts.as_deref_mut() {
+            if let Some(keys) = &keys {
+                p.indexed = 1;
+                p.examined = keys.len();
+            } else {
+                p.dense = indexed as usize;
+                p.examined = by_res.len();
+            }
+        }
+        let mut todo = Vec::new();
+        let mut take = |res: usize, e: &mut Entry| {
+            if !need(e) {
+                return;
+            }
+            let Some(r) = super::real::reference(res) else {
+                // being released on another thread: for good, or it is uploaded next time
+                if !e.pending {
+                    e.pending = true;
+                    PENDING.fetch_add(1, Ordering::Relaxed);
+                    if indexed { refresh_index.pending(res, true); }
                 }
-                if e.gpu_written {
-                    return false;
-                }
-                written(&dirty, page as usize, e.src, e.tex.size() as usize)
-            })
-            .filter_map(|(&res, e)| {
-                let Some(r) = super::real::reference(res) else {
-                    // being released on another thread: for good, or it is uploaded next time
-                    if !e.pending {
-                        e.pending = true;
-                        PENDING.fetch_add(1, Ordering::Relaxed);
-                    }
-                    return None;
-                };
-                if e.pending {
-                    e.pending = false;
-                    PENDING.fetch_sub(1, Ordering::Relaxed);
-                }
-                // it is published to the GPU again from here on
-                e.used_now();
-                if e.evicted {
-                    // the tiles `evict_cold` gave back are decoded again by this upload
-                    e.evicted = false;
-                    let bytes = std::mem::take(&mut e.evicted_bytes);
-                    EVICT.lock().unwrap().redecoded(bytes);
-                }
-                super::physical_directory::note_native_texture_access(e.va as u64, e.tex.size(), false);
-                Some((r, (e.device, e.src, Arc::clone(&e.tex), e.states.clone())))
-            })
-            .collect()
+                return;
+            };
+            if e.pending {
+                e.pending = false;
+                PENDING.fetch_sub(1, Ordering::Relaxed);
+                if indexed { refresh_index.pending(res, false); }
+            }
+            // it is published to the GPU again from here on
+            e.used_now();
+            if e.evicted {
+                // the tiles `evict_cold` gave back are decoded again by this upload
+                e.evicted = false;
+                let bytes = std::mem::take(&mut e.evicted_bytes);
+                EVICT.lock().unwrap().redecoded(bytes);
+            }
+            super::physical_directory::note_native_texture_access(e.va as u64, e.tex.size(), false);
+            todo.push((r, (e.device, e.src, Arc::clone(&e.tex), e.states.clone())));
+        };
+        if let Some(keys) = keys {
+            for res in keys {
+                if let Some(e) = by_res.get_mut(&res) { take(res, e); }
+            }
+        } else {
+            for (&res, e) in by_res.iter_mut() { take(res, e); }
+        }
+        todo
     });
-    upload_all(todo);
+    if let (Some(p), Some(select_t0)) = (parts.as_deref_mut(), select_t0) {
+        p.select = select_t0.elapsed().as_nanos() as u64;
+        p.uploads = todo.len();
+    }
+    super::submit_probe::measure(parts.map(|p| &mut p.upload), || upload_all(todo));
 }
 
 /// `XCL_TEX_EVICT=1`: the decoded tiles of a texture nothing has used may go back to video memory
@@ -1520,8 +1668,7 @@ fn rearm_gated() {
             continue;
         };
         if !e.pending && !e.gpu_written {
-            e.pending = true;
-            PENDING.fetch_add(1, Ordering::Relaxed);
+            t.mark_pending(res);
         }
     }
 }
@@ -1542,6 +1689,14 @@ fn same_as_last_upload(res: usize, h: u64) -> bool {
     LAST_CONTENT.lock().unwrap().insert(res, h) == Some(h)
 }
 
+fn invalidate_upload_failure(res: usize, retry: bool) {
+    if retry {
+        upload_again(res);
+    } else {
+        LAST_CONTENT.lock().unwrap().remove(&res);
+    }
+}
+
 /// (`XCL_MIPS_FULL`) The mips of texture `res` that waited for video memory have it now
 /// (`vram::complete_wanted`): its upload is made again at this submit, and the "the same bytes
 /// as at its last upload" note is dropped so that it is.
@@ -1549,9 +1704,8 @@ pub(super) fn upload_again(res: usize) {
     LAST_CONTENT.lock().unwrap().remove(&res);
     let mut t = TEXTURES.lock().unwrap();
     // (an active entry: a shadowed one is uploaded when the texture over it goes)
-    if let Some(e) = t.by_res.get_mut(&res).filter(|e| !e.pending && !e.gpu_written) {
-        e.pending = true;
-        PENDING.fetch_add(1, Ordering::Relaxed);
+    if t.by_res.get(&res).is_some_and(|e| !e.pending && !e.gpu_written) {
+        t.mark_pending(res);
     }
 }
 
@@ -1589,6 +1743,8 @@ fn batch_full(picked: usize, bytes: usize, next: usize) -> bool {
 /// The uploads `todo`, in batches of up to `BATCH_BYTES` (one list and one wait each).
 unsafe fn upload_all(todo: Vec<(ID3D12Resource, Upload)>) {
     static N: AtomicU64 = AtomicU64::new(0);
+    static RETRY: OnceLock<bool> = OnceLock::new();
+    let retry_failed = *RETRY.get_or_init(|| std::env::var("XCL_TEXTURE_UPLOAD_RETRY").is_ok_and(|v| v.trim() == "1"));
     let warn = |e: &str| {
         if N.fetch_add(1, Ordering::Relaxed) < 4 {
             crate::xlog_warn!("title texture: upload failed: {e}");
@@ -1643,10 +1799,21 @@ unsafe fn upload_all(todo: Vec<(ID3D12Resource, Upload)>) {
             batch.push((r, subs, states));
         }
         let d = device as *mut c_void;
-        let Some(dev) = ID3D12Device::from_raw_borrowed(&d) else { continue };
+        let discard_failed = |retry| {
+            if retry_failed {
+                for (r, ..) in &batch {
+                    invalidate_upload_failure(r.as_raw() as usize, retry);
+                }
+            }
+        };
+        let Some(dev) = ID3D12Device::from_raw_borrowed(&d) else {
+            discard_failed(false);
+            continue;
+        };
         let queue = match upload_queue(dev, device) {
             Ok(q) => q,
             Err(e) => {
+                discard_failed(dev.GetDeviceRemovedReason().is_ok());
                 warn(&e);
                 continue;
             }
@@ -1663,12 +1830,18 @@ unsafe fn upload_all(todo: Vec<(ID3D12Resource, Upload)>) {
         drop(hold);
         match uploaded {
             Ok(failed) => {
-                for (_, e) in failed {
+                for (i, e) in failed {
+                    if retry_failed {
+                        invalidate_upload_failure(batch[i].0.as_raw() as usize, false);
+                    }
                     warn(&e);
                 }
                 UPLOADS.fetch_add(batch.len() as u64, Ordering::Relaxed);
             }
-            Err(e) => warn(&e),
+            Err(e) => {
+                discard_failed(dev.GetDeviceRemovedReason().is_ok());
+                warn(&e);
+            }
         }
     }
 }
@@ -1807,12 +1980,17 @@ const WATCH_GAP: usize = 64 << 20;
 /// The parts of `wanted` (start, end) inside `regions` (base, size), merged (gaps under
 /// `WATCH_GAP` too) and sorted, as (base, size) – each within one region (a write-watch call
 /// covers one allocation).
-fn watch_ranges(regions: &[(usize, usize)], mut wanted: Vec<(usize, usize)>) -> Vec<(usize, usize)> {
+#[cfg(test)]
+fn watch_ranges(regions: &[(usize, usize)], wanted: Vec<(usize, usize)>) -> Vec<(usize, usize)> {
+    watch_ranges_with_gap(regions, wanted, WATCH_GAP)
+}
+
+fn watch_ranges_with_gap(regions: &[(usize, usize)], mut wanted: Vec<(usize, usize)>, gap: usize) -> Vec<(usize, usize)> {
     wanted.sort_unstable();
     let mut merged: Vec<(usize, usize)> = Vec::new();
     for (a, b) in wanted {
         match merged.last_mut() {
-            Some(last) if a <= last.1.saturating_add(WATCH_GAP) => last.1 = last.1.max(b),
+            Some(last) if a <= last.1.saturating_add(gap) => last.1 = last.1.max(b),
             _ => merged.push((a, b)),
         }
     }
@@ -1986,6 +2164,46 @@ mod tests {
     use super::*;
 
     #[test]
+    fn list_refresh_finds_real_cpu_writes_after_resetting_the_watch() {
+        use windows_sys::Win32::System::Memory::{VirtualAlloc, VirtualFree, MEM_COMMIT, MEM_RELEASE, MEM_RESERVE, PAGE_READWRITE};
+        const MEM_WRITE_WATCH: u32 = 0x20_0000;
+        const PAGE: usize = 4096;
+        unsafe {
+            let addr = VirtualAlloc(std::ptr::null(), 4 * PAGE, MEM_RESERVE | MEM_COMMIT | MEM_WRITE_WATCH, PAGE_READWRITE);
+            assert!(!addr.is_null());
+            struct Allocation(*mut c_void);
+            impl Drop for Allocation {
+                fn drop(&mut self) { unsafe { VirtualFree(self.0, 0, MEM_RELEASE); } }
+            }
+            let _allocation = Allocation(addr);
+            let base = addr as usize;
+            let mut index = RefreshIndex::new();
+            index.insert(1, base, PAGE);
+            index.insert(2, base + PAGE, PAGE);
+            index.pending(1, true);
+            index.pending(2, true);
+            let mut dirty = Vec::new();
+            let mut page = PAGE as u32;
+            let ranges = [(base, 4 * PAGE)];
+            take_written_batched(&ranges, &mut dirty, &mut page);
+            assert!(dirty.is_empty());
+            assert_eq!(index.candidates(&dirty, page as usize, 2, BTreeSet::new()), Some(BTreeSet::from([1, 2])));
+            index.pending(1, false);
+            index.pending(2, false);
+
+            std::ptr::write_volatile(addr.cast::<u8>().add(39), 0xA5);
+            std::ptr::write_volatile(addr.cast::<u8>().add(PAGE + 17), 0x5A);
+            take_written_batched(&ranges, &mut dirty, &mut page);
+            dirty.sort_unstable();
+            assert_eq!(dirty, [base, base + PAGE]);
+            assert_eq!(index.candidates(&dirty, page as usize, 2, BTreeSet::from([1])), Some(BTreeSet::from([1, 2])));
+            dirty.clear();
+            take_written_batched(&ranges, &mut dirty, &mut page);
+            assert_eq!(index.candidates(&dirty, page as usize, 2, BTreeSet::new()), Some(BTreeSet::new()));
+        }
+    }
+
+    #[test]
     fn native_images_keep_original_slot44_and_slot133_layouts_after_shadowing() {
         use crate::gpu::texture::image_bridge::{GuestImage, ImageUse};
         use windows::Win32::Graphics::Direct3D::D3D_FEATURE_LEVEL_11_0;
@@ -2064,6 +2282,21 @@ mod tests {
         assert!(!same_as_last_upload(a, h2), "forgotten: its next upload is a first one");
         forget(a);
         forget(b);
+    }
+
+    #[test]
+    fn failed_uploads_do_not_count_as_content() {
+        let successful = 0x7E57_1000_1000usize;
+        let failed = 0x7E57_1000_2000usize;
+        let h = content_hash(b"unchanged source");
+        for retry in [false, true] {
+            assert!(!same_as_last_upload(failed, h));
+            assert!(same_as_last_upload(failed, h));
+            same_as_last_upload(successful, h);
+            invalidate_upload_failure(failed, retry);
+            assert!(same_as_last_upload(successful, h));
+        }
+        forget(successful);
     }
 
     /// Real uploads, dirty-page detection and a source changing after registration:

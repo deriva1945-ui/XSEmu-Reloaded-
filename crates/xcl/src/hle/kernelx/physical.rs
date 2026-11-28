@@ -123,6 +123,13 @@ impl PhysicalPageRef {
 
 pub(crate) const PHYSICAL_SEGMENT_BYTES: usize = 8 << 20;
 
+/// The pages the title has allocated through `XMemAllocatePhysicalPages` and not freed (64 KiB
+/// each): `XMEM_WORKING_SET_STATISTICS::GameAllocatedPhysicalPageCount` (`kernelx::memstats`).
+pub(crate) fn physical_page_count() -> usize {
+    let g = PHYS.lock().unwrap();
+    g.blocks.values().map(|b| b.live).sum()
+}
+
 /// The title's physical pages for `memdiag`: allocations, pages allocated and not freed, pages
 /// committed (used) and, of those, pages freed while their allocation lives on (a section page
 /// cannot be decommitted alone, so its memory stays until the whole allocation is freed).

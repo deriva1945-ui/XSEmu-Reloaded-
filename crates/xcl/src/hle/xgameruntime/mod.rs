@@ -8,6 +8,7 @@ pub mod api;
 pub mod gamesave;
 pub mod gdk_table;
 pub mod networking;
+pub mod runtime_extra;
 pub mod store;
 pub mod taskqueue;
 pub mod xasync;
@@ -17,16 +18,16 @@ use std::ffi::c_void;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 
-use crate::util::{write_cstr_out, E_INVALIDARG, E_NOT_FOUND, E_NOT_SUFFICIENT_BUFFER, E_NOT_SUPPORTED, HRESULT, S_OK};
+use crate::util::{write_cstr_out, E_INVALIDARG, E_NOT_FOUND, E_NOT_SUFFICIENT_BUFFER, HRESULT, S_OK};
 use accessibility::*;
 use gamesave::*;
 use networking::*;
 use taskqueue::*;
-use api::{InitializeApiImpl, InitializeApiImplEx, InitializeApiImplEx2, QueryApiImpl, UninitializeApiImpl, XErrorReport};
+use api::{InitializeApiImpl, InitializeApiImplEx, InitializeApiImplEx2, QueryApiImpl, UninitializeApiImpl, XErrorReport, XSystemGetAppSpecificDeviceId, XUserCheckPrivilege};
 use xasync::*;
 
 pub fn exports() -> Vec<(&'static str, usize)> {
-    crate::hle_exports![
+    let mut v = crate::hle_exports![
         // the GDK thunk protocol (api.rs) – what titles actually call
         InitializeApiImpl,
         InitializeApiImplEx,
@@ -86,11 +87,15 @@ pub fn exports() -> Vec<(&'static str, usize)> {
         XNetworkingGetConnectivityHint,
         XNetworkingRegisterConnectivityHintChanged,
         XNetworkingUnregisterConnectivityHintChanged,
+        XNetworkingQueryConfigurationSetting,
+        XNetworkingSetConfigurationSetting,
+        XNetworkingQueryStatistics,
         // system
         XSystemGetDeviceType,
         XSystemGetConsoleId,
         XSystemGetAnalyticsInfo,
         XSystemGetXboxLiveSandboxId,
+        XSystemGetAppSpecificDeviceId,
         // package
         XPackageIsPackagedProcess,
         XPackageGetCurrentProcessPackageIdentifier,
@@ -158,6 +163,7 @@ pub fn exports() -> Vec<(&'static str, usize)> {
         XUserGetTokenAndSignatureUtf16ResultSize,
         XUserGetTokenAndSignatureUtf16Result,
         XUserFindForDevice,
+        XUserCheckPrivilege,
         XUserFindControllerForUserWithUiAsync,
         XUserFindControllerForUserWithUiResult,
         // accessibility
@@ -167,7 +173,13 @@ pub fn exports() -> Vec<(&'static str, usize)> {
         // store (offline)
         XStoreCreateContext,
         XStoreCloseContextHandle,
-    ]
+    ];
+    // The rest of the GDK's declared surface: XUser's remaining family, XSystem's diagnostics,
+    // speech to text, the networking settings, XGameActivation, the front panel, and every
+    // XStore function (runtime_extra.rs), so no import of a declared function reaches the
+    // automatic E_NOTIMPL stub.
+    v.extend(runtime_extra::exports());
+    v
 }
 
 // ---------------------------------------------------------------------------------------
@@ -260,6 +272,13 @@ pub struct XVersion {
     pub revision: u16,
 }
 
+/// `XSystemRuntimeInfo`: the runtime's own version and the version available (GDK 261000, XSystem.h)
+#[repr(C)]
+pub struct XSystemRuntimeInfo {
+    pub runtime_version: XVersion,
+    pub available_version: XVersion,
+}
+
 #[repr(C)]
 pub struct XSystemAnalyticsInfo {
     pub os_version: XVersion,
@@ -331,6 +350,13 @@ struct Mount {
     path: String,
 }
 
+/// Open package mounts, for XSystemIsHandleValid.
+static MOUNTS: std::sync::Mutex<Option<std::collections::HashSet<usize>>> = std::sync::Mutex::new(None);
+
+pub(crate) fn is_mount(h: *mut c_void) -> bool {
+    MOUNTS.lock().unwrap().as_ref().is_some_and(|s| s.contains(&(h as usize)))
+}
+
 pub unsafe extern "system" fn XPackageMount(id: *const u8, out: *mut *mut c_void) -> HRESULT {
     if out.is_null() {
         return E_INVALIDARG;
@@ -341,6 +367,7 @@ pub unsafe extern "system" fn XPackageMount(id: *const u8, out: *mut *mut c_void
         return E_NOT_FOUND;
     }
     *out = Box::into_raw(Box::new(Mount { path: game_root() })) as *mut c_void;
+    MOUNTS.lock().unwrap().get_or_insert_with(std::collections::HashSet::new).insert(*out as usize);
     S_OK
 }
 
@@ -362,6 +389,9 @@ pub unsafe extern "system" fn XPackageGetMountPath(m: *mut c_void, size: usize, 
 
 pub unsafe extern "system" fn XPackageCloseMountHandle(m: *mut c_void) {
     if !m.is_null() {
+        if let Some(set) = MOUNTS.lock().unwrap().as_mut() {
+            set.remove(&(m as usize));
+        }
         drop(Box::from_raw(m as *mut Mount));
     }
 }
@@ -535,6 +565,10 @@ unsafe fn valid_user(h: *mut c_void) -> bool {
 }
 
 pub unsafe extern "system" fn XUserAddAsync(options: u32, b: *mut XAsyncBlock) -> HRESULT {
+    // XUserAddOptions: None 0, AddDefaultUserSilently 1, AllowGuests 2, AddDefaultUserAllowingUI 4
+    if options & !runtime_extra::XUSER_ADD_OPTIONS_ALL != 0 {
+        return E_INVALIDARG;
+    }
     crate::xlog_info!("XUserAddAsync(options={options:#x}) → local offline user '{}'", crate::state::config().gamertag);
     begin_with(b, &USER_ADD_IDENTITY as *const u8 as usize, || {
         USER.refs.fetch_add(1, Ordering::AcqRel);
@@ -601,7 +635,7 @@ pub unsafe extern "system" fn XUserFindUserByLocalId(id: u64, out: *mut *mut c_v
         return E_INVALIDARG;
     }
     if id != LOCAL_ID {
-        return E_NOT_FOUND;
+        return runtime_extra::E_GAMEUSER_USER_NOT_FOUND;
     }
     USER.refs.fetch_add(1, Ordering::AcqRel);
     *out = user_ptr();
@@ -613,7 +647,7 @@ pub unsafe extern "system" fn XUserFindUserById(id: u64, out: *mut *mut c_void) 
         return E_INVALIDARG;
     }
     if id != crate::state::config().user_id {
-        return E_NOT_FOUND;
+        return runtime_extra::E_GAMEUSER_USER_NOT_FOUND;
     }
     USER.refs.fetch_add(1, Ordering::AcqRel);
     *out = user_ptr();
@@ -683,16 +717,18 @@ pub unsafe extern "system" fn XUserGetAgeGroup(h: *mut c_void, out: *mut u32) ->
     S_OK
 }
 
-pub unsafe extern "system" fn XUserRegisterForChangeEvent(_q: *mut c_void, _ctx: *mut c_void, _cb: usize, token: *mut RegistrationToken) -> HRESULT {
-    if token.is_null() {
+pub unsafe extern "system" fn XUserRegisterForChangeEvent(_q: *mut c_void, _ctx: *mut c_void, cb: usize, token: *mut RegistrationToken) -> HRESULT {
+    if token.is_null() || cb == 0 {
         return E_INVALIDARG;
     }
-    (*token).token = 1; // offline: the user never changes
+    // offline the user never changes: the registration is accepted and never fires, and the
+    // token is unique so XUserUnregisterForChangeEvent can answer for this registration alone
+    (*token).token = runtime_extra::register_token();
     S_OK
 }
 
-pub unsafe extern "system" fn XUserUnregisterForChangeEvent(_token: RegistrationToken, _wait: bool) -> bool {
-    true
+pub unsafe extern "system" fn XUserUnregisterForChangeEvent(token: RegistrationToken, _wait: bool) -> bool {
+    runtime_extra::unregister_token(token.token)
 }
 
 #[repr(C)]
@@ -798,7 +834,7 @@ pub unsafe extern "system" fn XUserGetTokenAndSignatureAsync(
     body: *const c_void,
     b: *mut XAsyncBlock,
 ) -> HRESULT {
-    if !valid_user(user) || url.is_null() {
+    if !valid_user(user) || method.is_null() || url.is_null() {
         return E_INVALIDARG;
     }
     let method = crate::util::from_cstr_ptr(method).filter(|s| !s.is_empty()).unwrap_or_else(|| "GET".into());
@@ -822,8 +858,12 @@ pub unsafe extern "system" fn XUserGetTokenAndSignatureResult(
     ptr_to_buffer: *mut *mut XUserGetTokenAndSignatureData,
     buffer_used: *mut usize,
 ) -> HRESULT {
+    if ptr_to_buffer.is_null() {
+        return E_INVALIDARG;
+    }
+    *ptr_to_buffer = std::ptr::null_mut();
     let hr = XAsyncGetResult(b, &TOKEN_UTF8_ID as *const u8 as *const c_void, buffer_size, buffer, buffer_used);
-    if hr >= 0 && !ptr_to_buffer.is_null() {
+    if hr >= 0 {
         *ptr_to_buffer = buffer as *mut XUserGetTokenAndSignatureData;
     }
     hr
@@ -840,7 +880,7 @@ pub unsafe extern "system" fn XUserGetTokenAndSignatureUtf16Async(
     body: *const c_void,
     b: *mut XAsyncBlock,
 ) -> HRESULT {
-    if !valid_user(user) || url.is_null() {
+    if !valid_user(user) || method.is_null() || url.is_null() {
         return E_INVALIDARG;
     }
     let method = crate::util::from_wide_ptr(method).filter(|s| !s.is_empty()).unwrap_or_else(|| "GET".into());
@@ -864,8 +904,12 @@ pub unsafe extern "system" fn XUserGetTokenAndSignatureUtf16Result(
     ptr_to_buffer: *mut *mut XUserGetTokenAndSignatureUtf16Data,
     buffer_used: *mut usize,
 ) -> HRESULT {
+    if ptr_to_buffer.is_null() {
+        return E_INVALIDARG;
+    }
+    *ptr_to_buffer = std::ptr::null_mut();
     let hr = XAsyncGetResult(b, &TOKEN_UTF16_ID as *const u8 as *const c_void, buffer_size, buffer, buffer_used);
-    if hr >= 0 && !ptr_to_buffer.is_null() {
+    if hr >= 0 {
         *ptr_to_buffer = buffer as *mut XUserGetTokenAndSignatureUtf16Data;
     }
     hr
@@ -957,8 +1001,8 @@ fn user_signed_in() {
 }
 
 /// Associate every input device with the local signed-in user.
-pub unsafe extern "system" fn XUserFindForDevice(_device: *const c_void, out: *mut *mut c_void) -> HRESULT {
-    if out.is_null() {
+pub unsafe extern "system" fn XUserFindForDevice(device: *const c_void, out: *mut *mut c_void) -> HRESULT {
+    if device.is_null() || out.is_null() {
         return E_INVALIDARG;
     }
     USER.refs.fetch_add(1, Ordering::AcqRel);
@@ -984,15 +1028,15 @@ pub unsafe extern "system" fn XUserFindControllerForUserWithUiResult(b: *mut XAs
 // XStore – deliberately unavailable (no fake licences)
 // ---------------------------------------------------------------------------------------
 
-pub unsafe extern "system" fn XStoreCreateContext(_user: *mut c_void, out: *mut *mut c_void) -> HRESULT {
-    crate::xlog_warn!("XStoreCreateContext → unavailable (offline mode, XCL does not fake licenses)");
-    if !out.is_null() {
-        *out = std::ptr::null_mut();
-    }
-    E_NOT_SUPPORTED
+/// The named export and the XStore class slot are the same implementation (store.rs): a
+/// context opens only in `XCL_STORE=offline-error`, and nothing ever grants a licence.
+pub unsafe extern "system" fn XStoreCreateContext(user: *mut c_void, out: *mut *mut c_void) -> HRESULT {
+    store::XStoreCreateContext(user, out)
 }
 
-pub unsafe extern "system" fn XStoreCloseContextHandle(_h: *mut c_void) {}
+pub unsafe extern "system" fn XStoreCloseContextHandle(h: *mut c_void) {
+    store::XStoreCloseContextHandle(h)
+}
 
 #[cfg(test)]
 mod tests {
@@ -1082,6 +1126,30 @@ mod tests {
             XUserCloseHandle(u);
             assert_eq!(XUserGetId(std::ptr::null_mut(), &mut id), E_INVALIDARG);
         }
+    }
+
+    /// The XUser family's GDK facts: the error code for an id that is not on the device, the
+    /// option flag set, and the layout of the token/signature result structs.
+    #[test]
+    fn xuser_gdk_contract_constants() {
+        unsafe {
+            let mut h = std::ptr::null_mut();
+            assert_eq!(XUserFindUserById(0xDEAD_BEEF, &mut h), runtime_extra::E_GAMEUSER_USER_NOT_FOUND);
+            assert_eq!(runtime_extra::E_GAMEUSER_USER_NOT_FOUND as u32, 0x8924_5104);
+            assert_eq!(XUserFindUserByLocalId(99, &mut h), runtime_extra::E_GAMEUSER_USER_NOT_FOUND);
+            let mut b: XAsyncBlock = std::mem::zeroed();
+            assert_eq!(XUserAddAsync(0x08, &mut b), E_INVALIDARG, "an option bit outside None|1|2|4 is invalid");
+            assert_eq!(XUserFindForDevice(std::ptr::null(), &mut h), E_INVALIDARG);
+        }
+        // XUserGetTokenAndSignatureData / Utf16Data: two sizes then two pointers
+        assert_eq!(std::mem::size_of::<XUserGetTokenAndSignatureData>(), 32);
+        assert_eq!(std::mem::size_of::<XUserGetTokenAndSignatureUtf16Data>(), 32);
+        assert_eq!(std::mem::offset_of!(XUserGetTokenAndSignatureData, token_size), 0);
+        assert_eq!(std::mem::offset_of!(XUserGetTokenAndSignatureData, signature_size), 8);
+        assert_eq!(std::mem::offset_of!(XUserGetTokenAndSignatureData, token), 16);
+        assert_eq!(std::mem::offset_of!(XUserGetTokenAndSignatureData, signature), 24);
+        // XUserLocalId is one u64
+        assert_eq!(std::mem::size_of::<u64>(), 8);
     }
 
     #[test]

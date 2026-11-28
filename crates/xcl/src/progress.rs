@@ -173,6 +173,14 @@ pub fn current() -> Option<Status> {
 }
 
 impl Status {
+    pub fn startup_title(&self) -> String {
+        if self.label != "building shaders" {
+            return self.title();
+        }
+        let filled = (self.done.saturating_mul(10) / self.total.max(1)).min(10);
+        format!("Shader jobs [{}{}] {}/{}", "#".repeat(filled), "-".repeat(10 - filled), self.done, self.total)
+    }
+
     pub fn fraction(&self) -> f32 {
         if self.total == 0 { 0.0 } else { self.done as f32 / self.total as f32 }
     }
@@ -238,6 +246,16 @@ mod tests {
         let s = Status { label: "building shaders", done: 10, total: 20, dxc: 12, large: 2 };
         assert_eq!(s.title(), "xcl: building shaders 10/20 (50%), 12 DXC running, 2 large in flight");
         assert_eq!(s.fraction(), 0.5);
+    }
+
+    #[test]
+    fn startup_caption_counts_jobs_not_unique_pipelines() {
+        let mut s = Status { label: "building shaders", done: 0, total: 42, dxc: 0, large: 0 };
+        assert_eq!(s.startup_title(), "Shader jobs [----------] 0/42");
+        s.done = 21;
+        assert_eq!(s.startup_title(), "Shader jobs [#####-----] 21/42");
+        s.label = "translating shaders";
+        assert_eq!(s.startup_title(), s.title());
     }
 
     #[test]

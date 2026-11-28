@@ -32,3 +32,70 @@ When adding dependencies: compatible with GPL-3.0-or-later are MIT, BSD, Zlib, I
 Apache-2.0, LGPL-2.1(+), LGPL-3.0(+), GPL-2.0-or-later, GPL-3.0(+), MPL-2.0. Incompatible: GPL-2.0-only,
 proprietary licences. AGPL-3.0 can be combined
 (§13) but its terms would cover the combination: ask first.
+
+## VIctory-NVIDIA — GPL-3.0
+
+`trustno1-coder/VIctory-NVIDIA`, a port of TaynanGT/Vice-Tay, GPL-3.0; this tree is
+GPL-3.0-or-later, so the two are compatible.
+
+- **LDS wave ticket for multi-wave mesh groups** — commit `854f57ff7a856aba3fc55540968289c2da7c4c86`,
+  "Shaders: console lanes in groups of several host waves take their threads from a group
+  counter", a port of Vice-Tay `c125c0c05f62f8eefb9049048a936d7edacf505f` (fxceless issue #1243).
+  Used in `crates/xcl/src/gpu/recomp/emit.rs`, the native multi-wave mesh entry: a host wave
+  takes its console wave from an LDS counter each wave increments at entry, not from its flat
+  thread ids. Reimplemented for this tree's HLSL emitter; no source text copied.
+- **NaN and infinity scrub at colour writes** — commit
+  `77e13a974aed142f5d9f8b80d54ed6de41bfa140`: a float colour a shader exports or stores as NaN
+  or ±Infinity becomes 0. Port: the scrub helper in `crates/xcl/src/gpu/recomp/emit.rs`, behind
+  `XCL_NAN_SCRUB`. The port tests the exponent bits rather than comparing against infinity, and
+  keeps the reference's infinity half as well as its NaN half.
+
+## fxceless/victory-fork — GPL-3.0
+
+A fork of `trustno1-coder/VIctory-NVIDIA` (`959dcaf`), itself GPL-3.0; this tree is
+GPL-3.0-or-later, so the two are compatible.
+
+- **`crates/victory-shader/src/emit/lower.rs`, `lds_start` and `Lower::lds_start`**
+  (commit `f299fba`, "Water light on 32-lane cards, cheaper ray walkers, no dropped draws;
+  README updated"; the idea's first form is `a918163`, `crates/victory-shader/src/emit/lds_regions.rs`,
+  `lds_init_hoists` and `Lower::hoist_lds_inits`): the group's LDS is set to what the program's
+  own first store of constants leaves in it, from every thread and behind a group barrier,
+  before the program runs. Port: `crates/xcl/src/gpu/recomp/lds_start.rs` (`lds_start`,
+  `constant`, `dominates`) and `crates/xcl/src/gpu/recomp/emit.rs` (`Em::lds_start_body`,
+  `Em::lds_top`, `Em::x64_lds_top`), behind `XCL_LDS_START`.
+- **`crates/victory-shader/src/ir.rs`, `without_skips`, and
+  `crates/victory-shader/src/emit/mod.rs`, `widen` and the "without skips, loops kept" form**
+  (commit `f299fba`): a skip around a loop that goes round on a scalar test is taken by the
+  whole wave. Read and compared, not ported: this tree's translator keeps every console branch
+  uniform (one `pc` per console wave, masks through `WaveActiveBallot`), so the skip is already
+  the wave's. Pinned by `crates/xcl/src/gpu/recomp/loop_skip_tests.rs`.
+
+## Additional XCL provenance
+
+Provenance for the pre-existing ports ("xsemu: from xcl-dev/xcl …" comments in
+`crates/xcl/src/gpu/recomp`) is dated upstream commits of `ivall/xcl`, which this tree is
+based on; see those comments.
+
+## dmtr-emulator — GPL-3.0-or-later
+
+[DMTR-1337/dmtr-emulator](https://github.com/DMTR-1337/dmtr-emulator), commit
+`47c9318`, [upstream GPL notice](https://github.com/DMTR-1337/dmtr-emulator/blob/47c9318/LICENSE).
+Adapted on 2026-11-28:
+
+- `src/render/src/host.rs` (`long_ago`, `ram_idle_for`, `sweep`): the idle ladder and
+  timed sweep in `crates/xcl/src/hle/d3d12x/mem_sweep.rs`.
+- `src/render/src/host.rs` (working-set trim): periodic process trim in
+  `crates/xcl/src/hle/d3d12x/real.rs`.
+- `src/render/src/shadow.rs` (cache caps): policy reference for `vram.rs`'s opt-in
+  automatic placed-pool cap; no source copied.
+- `src/render/src/tiles.rs` and the launcher's `fast_opts`: references for the texture-path
+  review. XSEmu implements contiguous CPU copies in `gpu/texture.rs` and `gpu/tiling.rs`;
+  it does not port deferred mip uploads or copy upstream source.
+- `src/render/src/resource.rs` (`SRGB`) and `src/render/src/descriptor/host.rs` (`fits`):
+  sRGB UAV format pairs and linear-view policy adapted into
+  `crates/xcl/src/hle/d3d12x/real.rs` for compatible host textures.
+- `src/render/src/watch.rs` (`kernel_written`, `AHEAD_GAP`, `AHEAD_MAX`):
+  bounded batched write-watch policy adapted into
+  `crates/xcl/src/hle/d3d12x/title_textures.rs`. Per-list texture selection
+  follows the model in dmtr's `src/render/src/host.rs` (`Batch::texture_due`),
+  with XSEmu's own dirty-address fallback.

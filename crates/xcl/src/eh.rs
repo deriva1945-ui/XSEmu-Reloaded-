@@ -845,9 +845,23 @@ unsafe extern "system" fn watch_handler(info: *mut EXCEPTION_POINTERS) -> i32 {
     -1 // EXCEPTION_CONTINUE_EXECUTION
 }
 
+/// How often the arm loop looks for threads to arm once its watch has been unchanged for a
+/// minute (`XCL_WATCH_ARM_SETTLED_MS`, default 500): a thread made later is armed within that.
+fn watch_settled_ms() -> u64 {
+    std::env::var("XCL_WATCH_ARM_SETTLED_MS").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(500)
+}
+
+/// How often it looks when nothing is watched and every thread was disarmed (`XCL_WATCH_ARM_IDLE_MS`,
+/// default 250): there is nothing to arm, and the look costs a snapshot of every thread of the
+/// system.
+fn watch_idle_ms() -> u64 {
+    std::env::var("XCL_WATCH_ARM_IDLE_MS").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(250)
+}
+
 /// The watchpoint's handler, and a thread that keeps every thread of the process armed for the
 /// address watched now, for as long as the process runs (every 10 ms for a minute after the
-/// address changed, then every 50 ms: a thread made later is armed when the look finds it).
+/// address changed, then every `watch_settled_ms`, and every `watch_idle_ms` once nothing is
+/// watched: a thread made later is armed when the look finds it).
 fn watch_install() {
     use windows_sys::Win32::System::Diagnostics::Debug::{AddVectoredExceptionHandler, GetThreadContext, SetThreadContext, CONTEXT, CONTEXT_DEBUG_REGISTERS_AMD64};
     use windows_sys::Win32::System::Diagnostics::ToolHelp::{CreateToolhelp32Snapshot, Thread32First, Thread32Next, TH32CS_SNAPTHREAD, THREADENTRY32};
@@ -863,14 +877,28 @@ fn watch_install() {
         let mut armed = std::collections::HashSet::new();
         let mut gen = usize::MAX;
         let mut changed = std::time::Instant::now();
+        let mut disarmed = false;
         loop {
             let now = WATCH_GEN.load(Ordering::Acquire);
             if now != gen {
                 gen = now;
                 armed.clear();
                 changed = std::time::Instant::now();
+                disarmed = false;
             }
             let addr = WATCHED.load(Ordering::Acquire);
+            // nothing watched and every thread was disarmed once since it stopped: the arm loop's
+            // snapshot walks every thread of the system, and it did that every 50 ms for the rest
+            // of the run (a 170-thread title: ~400 ms of a core a second, and a suspend and resume
+            // of every thread whenever a watch is set)
+            if addr == 0 && disarmed && changed.elapsed().as_secs() >= 5 {
+                std::thread::sleep(std::time::Duration::from_millis(watch_idle_ms()));
+                continue;
+            }
+            if addr == 0 {
+                // one full pass disarms every thread (`set_watch` with 0)
+                armed.clear();
+            }
             unsafe {
                 let snap = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
                 if snap == windows_sys::Win32::Foundation::INVALID_HANDLE_VALUE {
@@ -913,7 +941,8 @@ fn watch_install() {
                 // (a thread id is used again once its thread has ended)
                 armed.retain(|t| seen.contains(t));
             }
-            std::thread::sleep(std::time::Duration::from_millis(if changed.elapsed().as_secs() < 60 { 10 } else { 50 }));
+            disarmed = addr == 0;
+            std::thread::sleep(std::time::Duration::from_millis(if changed.elapsed().as_secs() < 60 { 10 } else { watch_settled_ms() }));
         }
     });
 }

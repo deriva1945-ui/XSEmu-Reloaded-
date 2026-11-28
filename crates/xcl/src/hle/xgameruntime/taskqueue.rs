@@ -51,6 +51,11 @@ struct QueuedItem {
     port: u32,
 }
 
+thread_local! {
+    /// > 0 while a monitor callback runs on this thread.
+    static MONITOR_DEPTH: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
+}
+
 #[derive(Clone, Copy)]
 struct Monitor {
     token: u64,
@@ -82,13 +87,22 @@ struct QueueState {
     inflight: [usize; 2],
 }
 
+/// The queue's monitor callbacks and how many of each are running: XTaskQueueUnregisterMonitor
+/// blocks until the unregistered one has no callback left (GDK 261000, XTaskQueue.h).
+#[derive(Default)]
+struct MonitorTable {
+    list: Vec<Monitor>,
+    inflight: HashMap<u64, usize>,
+}
+
 pub struct Queue {
     ports: [Arc<Port>; 2],
     #[allow(dead_code)]
     owns_ports: bool,
     state: Mutex<QueueState>,
     idle_cv: Condvar,
-    monitors: Mutex<Vec<Monitor>>,
+    monitors: Mutex<MonitorTable>,
+    monitor_cv: Condvar,
 }
 
 /// What an `XTaskQueueHandle` points to.
@@ -252,7 +266,8 @@ impl Queue {
             owns_ports: true,
             state: Mutex::new(QueueState { terminated: false, inflight: [0, 0] }),
             idle_cv: Condvar::new(),
-            monitors: Mutex::new(Vec::new()),
+            monitors: Mutex::new(MonitorTable::default()),
+            monitor_cv: Condvar::new(),
         })
     }
 
@@ -262,7 +277,8 @@ impl Queue {
             owns_ports: false,
             state: Mutex::new(QueueState { terminated: false, inflight: [0, 0] }),
             idle_cv: Condvar::new(),
-            monitors: Mutex::new(Vec::new()),
+            monitors: Mutex::new(MonitorTable::default()),
+            monitor_cv: Condvar::new(),
         })
     }
 
@@ -285,13 +301,34 @@ impl Queue {
     }
 
     fn notify_monitors(&self, port: u32) {
-        let snapshot: Vec<Monitor> = self.monitors.lock().unwrap().clone();
-        for m in snapshot {
+        let snapshot: Vec<Monitor> = {
+            let mut t = self.monitors.lock().unwrap();
+            let tokens: Vec<u64> = t.list.iter().map(|m| m.token).collect();
+            for token in tokens {
+                *t.inflight.entry(token).or_insert(0) += 1;
+            }
+            t.list.clone()
+        };
+        MONITOR_DEPTH.with(|d| d.set(d.get() + 1));
+        for m in &snapshot {
             unsafe {
                 let f: XTaskQueueMonitorCallback = std::mem::transmute(m.cb);
                 f(m.ctx as *mut c_void, m.queue_handle as *mut c_void, port);
             }
         }
+        MONITOR_DEPTH.with(|d| d.set(d.get() - 1));
+        {
+            let mut t = self.monitors.lock().unwrap();
+            for m in &snapshot {
+                if let Some(n) = t.inflight.get_mut(&m.token) {
+                    *n -= 1;
+                    if *n == 0 {
+                        t.inflight.remove(&m.token);
+                    }
+                }
+            }
+        }
+        self.monitor_cv.notify_all();
     }
 }
 
@@ -749,7 +786,7 @@ pub unsafe extern "system" fn XTaskQueueRegisterMonitor(
         return E_INVALIDARG;
     }
     let id = NEXT_MONITOR_TOKEN.fetch_add(1, Ordering::Relaxed);
-    q.monitors.lock().unwrap().push(Monitor {
+    q.monitors.lock().unwrap().list.push(Monitor {
         token: id,
         queue_handle: h as usize,
         ctx: ctx as usize,
@@ -761,7 +798,14 @@ pub unsafe extern "system" fn XTaskQueueRegisterMonitor(
 
 pub unsafe extern "system" fn XTaskQueueUnregisterMonitor(h: *mut c_void, token: RegistrationToken) {
     let Some(q) = queue_from(h) else { return };
-    q.monitors.lock().unwrap().retain(|m| m.token != token.token);
+    let mut t = q.monitors.lock().unwrap();
+    t.list.retain(|m| m.token != token.token);
+    // a monitor callback cannot wait for callbacks of the submission it is running in
+    if MONITOR_DEPTH.with(|d| d.get()) == 0 {
+        while t.inflight.get(&token.token).is_some_and(|&n| n > 0) {
+            t = q.monitor_cv.wait(t).unwrap();
+        }
+    }
 }
 
 #[cfg(test)]
@@ -988,6 +1032,43 @@ mod tests {
             assert_eq!(XTaskQueueSubmitCallback(q, PORT_WORK, std::ptr::null_mut(), noop as usize), S_OK);
             assert_eq!(seen.load(Ordering::SeqCst), 0);
 
+            XTaskQueueTerminate(q, true, std::ptr::null_mut(), 0);
+            XTaskQueueCloseHandle(q);
+        }
+    }
+
+    /// XTaskQueue.h: XTaskQueueUnregisterMonitor "blocks if there are outstanding monitor
+    /// callbacks" – the caller may unload the callback's code once it returns.
+    #[test]
+    fn unregister_monitor_waits_for_the_callback_in_flight() {
+        unsafe extern "system" fn slow_monitor(ctx: *mut c_void, _q: *mut c_void, _port: u32) {
+            let tx = &*(ctx as *const mpsc::Sender<u8>);
+            let _ = tx.send(0);
+            std::thread::sleep(Duration::from_millis(200));
+        }
+        unsafe extern "system" fn noop(_ctx: *mut c_void, _canceled: bool) {}
+        unsafe {
+            let mut q = std::ptr::null_mut();
+            assert_eq!(XTaskQueueCreate(MODE_MANUAL, MODE_MANUAL, &mut q), S_OK);
+            let (tx, rx) = mpsc::channel::<u8>();
+            let mut token = RegistrationToken { token: 0 };
+            assert_eq!(
+                XTaskQueueRegisterMonitor(q, &tx as *const mpsc::Sender<u8> as *mut c_void, slow_monitor as usize, &mut token),
+                S_OK
+            );
+            let handle = q as usize;
+            let submitter = std::thread::spawn(move || {
+                assert_eq!(XTaskQueueSubmitCallback(handle as *mut c_void, PORT_WORK, std::ptr::null_mut(), noop as usize), S_OK);
+            });
+            rx.recv_timeout(Duration::from_secs(5)).expect("the monitor callback never ran");
+            let start = Instant::now();
+            XTaskQueueUnregisterMonitor(q, token);
+            assert!(
+                start.elapsed() >= Duration::from_millis(100),
+                "XTaskQueueUnregisterMonitor returned after {:?}, while its callback was still running",
+                start.elapsed()
+            );
+            submitter.join().unwrap();
             XTaskQueueTerminate(q, true, std::ptr::null_mut(), 0);
             XTaskQueueCloseHandle(q);
         }

@@ -9,6 +9,13 @@
 //! KickoffX #93, RSSetDepthBiasX #94. A title call of any other extension (GDS, hints…)
 //! is logged and does nothing (`real::class_for`).
 //!
+//! The two Xbox markers (#57 InsertGpuMarker, #58 InsertTimingMarker) are named no-ops: the PC
+//! has no marker opcode, and the PC's slot at the console's #59 is ExecuteIndirect, which a
+//! driver removes the device on for a marker's arguments. The ID3D12GraphicsCommandList1 methods
+//! sit at the end of the console's list (#104–#109: AtomicCopyBufferUINT, AtomicCopyBufferUINT64,
+//! OMSetDepthBounds, SetSamplePositions, ResolveSubresourceRegion, SetViewInstanceMask; two slots
+//! later on the GDK 261000 numbering).
+//!
 //! Occlusion queries may nest on the console; the PC allows one active per list. When one
 //! begins while another is active, the outer one ends there on the PC and resolves as visible;
 //! the inner one is a real query (Fortnite nests its per-object queries in a dummy outer one).
@@ -30,6 +37,8 @@ use windows::Win32::Graphics::Dxgi::Common::*;
 
 use super::device_x::{self, DepthBias};
 use super::real;
+
+mod write64_trace;
 
 #[path = "native_buffer/mod.rs"]
 pub(crate) mod native_buffer;
@@ -704,7 +713,7 @@ pub(super) unsafe fn note_render_targets(this: *mut c_void, n: u32, rtvs: *const
 }
 
 pub(super) fn note_lineage_render_pass(list: *mut c_void, beginning: bool, dsv: Option<usize>, depth_access: bool) {
-    if !super::depth_lineage::enabled() {
+    if !super::depth_lineage::enabled() && !super::light_chain_probe::enabled() {
         return;
     }
     let binding = dsv.and_then(|handle| {
@@ -749,6 +758,18 @@ pub(super) fn capture_depth_binding(list: *mut c_void) -> Option<(usize, u64)> {
     let s = lists.as_ref()?.get(&(list as usize))?;
     if s.bindings.predication.is_some() || s.predication.is_some() { return None }
     Some((s.bindings.render_targets.as_ref()?.dsv?, s.bindings.depth_capture_dsv_generation?))
+}
+
+pub(super) fn light_chain_depth_binding(list: *mut c_void) -> Option<(usize, u64)> {
+    let lists = LISTS.lock().unwrap();
+    let s = lists.as_ref()?.get(&(list as usize))?;
+    let b = &s.bindings;
+    if !b.lineage_om_valid || b.lineage_pass_dsv.is_some() || s.using_fallback_pso
+        || s.draw_predicate.is_some() || s.predication.is_some() || b.predication.is_some()
+    {
+        return None;
+    }
+    Some((b.render_targets.as_ref()?.dsv?, b.depth_capture_dsv_generation?))
 }
 
 pub(super) fn prepass_dsv(list: usize, pso: usize, planned:bool) -> Option<(usize, u64, Option<(f32, f32)>)> {
@@ -882,6 +903,7 @@ struct ListState {
     /// so `ExecuteCommandLists` / `KickoffX` can signal per-address GPU fences for cross-queue
     /// `Wait64BitValueX` without blocking the submitter thread on the CPU.
     write64_signals: Vec<(u64, u64)>,
+    write64_trace_generation: u64,
     /// External memory waits recorded on this list
     pending_waits: Vec<PendingWait>,
     /// bottom-of-pipe writes into memory the GPU does not see (`cpu_writes`)
@@ -958,7 +980,7 @@ pub(super) fn draw_gate_pso(list: *mut c_void) -> usize {
 }
 
 pub(super) fn note_draw_predicate(list: *mut c_void, title: Option<u64>, resource: usize, offset: u64, op: i32) {
-    if super::bind::draw_gate_trace() || super::depth_capture::enabled() {
+    if super::bind::draw_gate_trace() || super::depth_capture::enabled() || super::light_chain_probe::enabled() {
         let mut lists = LISTS.lock().unwrap();
         let s = lists.get_or_insert_with(HashMap::new).entry(list as usize).or_default();
         s.draw_predicate = (resource != 0).then_some(DrawPredicate { title, resource, offset, op });
@@ -1003,7 +1025,20 @@ impl ListState {
         self.write64_signals.push((va, value));
     }
 
+    fn trace_write64(&self, list: usize) -> impl Iterator<Item = write64_trace::Write> + '_ {
+        self.write64_signals.iter().map(move |&(va, value)| write64_trace::Write {
+            list, generation: self.write64_trace_generation, va, value,
+        })
+    }
+
+    fn trace_write64_end(&self, stage: &'static str, list: usize) {
+        if self.write64_trace_generation != 0 {
+            write64_trace::note(stage, 0, 0, self.trace_write64(list));
+        }
+    }
+
     fn clear_write64_signals(&mut self) -> Vec<(u64, u64)> {
+        self.write64_trace_generation = 0;
         if self.write64_signals.is_empty() {
             return Vec::new();
         }
@@ -1117,6 +1152,7 @@ pub unsafe fn on_create(list: *mut c_void, alloc: usize, pso: usize, ty: D3D12_C
         let m = g.get_or_insert_with(HashMap::new);
         let old = m.remove(&key);
         if let Some(ref old) = old {
+            old.trace_write64_end("recreated", key);
             if !old.pending_waits.is_empty() {
                 PENDING_WAIT_LISTS.fetch_sub(1, Ordering::AcqRel);
             }
@@ -1152,6 +1188,7 @@ pub(super) fn on_release(list: usize) {
     super::depth_state::reset(list);
     let old = LISTS.lock().unwrap().as_mut().and_then(|m| m.remove(&list));
     if let Some(old) = old {
+        old.trace_write64_end("released", list);
         if !old.pending_waits.is_empty() {
             PENDING_WAIT_LISTS.fetch_sub(1, Ordering::AcqRel);
         }
@@ -1174,6 +1211,7 @@ pub(super) fn clear_segment_state(list: usize) {
         s.occlusion = Occlusion::default();
         s.written_ranges.clear();
         s.clear_sparse_writes();
+        s.trace_write64_end("segment-cleared", list);
         s.clear_write64_signals();
         s.clear_waits();
         s.cpu_writes.clear();
@@ -1913,6 +1951,11 @@ fn wake_sync_watchdog() {
             if let Some(most) = gpu_wait_watch() {
                 watch_gpu_waits(oldest, most);
             }
+            if !expired.is_empty() && write64_trace::enabled() {
+                for &(va, val, ..) in &expired {
+                    write64_trace::dump(va, val, queue_id);
+                }
+            }
             if !expired.is_empty() && !wait_release() {
                 let lines: Vec<String> = expired
                     .iter()
@@ -1979,7 +2022,7 @@ fn producer_state(graph: &SyncGraph, prod: Option<usize>, signal_seq: Option<u64
     waits.sort_by_key(|w| w.0);
     let at = signal_seq.map_or_else(|| format!("its Signal not among its pending GPU signals ({issued} submissions)"), |s| format!("its Signal is submission seq {s} of {issued}"));
     if waits.is_empty() {
-        return format!("q{}: {at}; no GPU wait of its own armed – the work before the Signal did not finish on the GPU", queue_id(q));
+        return format!("q{}: {at}; no tracked GPU wait of its own armed", queue_id(q));
     }
     let n = waits.len();
     format!("q{}: {at}; its armed GPU waits ({n}): [{}]", queue_id(q), waits.into_iter().take(12).map(|w| w.1).collect::<Vec<_>>().join("; "))
@@ -2028,12 +2071,21 @@ fn note_write64_recorded(list: *mut c_void, va: u64, value: u64) {
     if value == 0 || !va.is_multiple_of(8) {
         return;
     }
-    let (lty, last_q) = {
+    let trace = write64_trace::enabled();
+    let (lty, last_q, generation) = {
         let mut g = LISTS.lock().unwrap();
         let s = g.get_or_insert_with(HashMap::new).entry(list as usize).or_default();
+        if trace && s.write64_trace_generation == 0 {
+            static NEXT: AtomicU64 = AtomicU64::new(1);
+            s.write64_trace_generation = NEXT.fetch_add(1, Ordering::Relaxed);
+        }
         s.push_write64_signal(va, value);
-        (s.list_type, s.last_queue)
+        (s.list_type, s.last_queue, s.write64_trace_generation)
     };
+    if trace {
+        let wrapper = super::title_list::wrapper_of(list).map_or(0, |p| p as usize);
+        write64_trace::note("record", 0, wrapper, [write64_trace::Write { list: list as usize, generation, va, value }]);
+    }
     let rescue: Option<(ID3D12Fence, u64, u64)> = {
         let mut g = SYNC_GRAPH.lock().unwrap();
         let cell = g.get_or_insert_with(SyncGraph::default).cells.entry(va).or_default();
@@ -2108,9 +2160,13 @@ unsafe fn signal_write64_pairs(queue: *mut c_void, pairs: &[(u64, u64)]) {
                 .is_some_and(|c| c.non_monotonic || c.submitted_max >= val)
         };
         if skip {
+            write64_trace::disposition(sig_q, va, val, "signal-skip-covered-or-nonmonotonic");
             continue;
         }
-        let Some(fence) = ensure_cell_fence(va, &dev, dev_raw) else { continue };
+        let Some(fence) = ensure_cell_fence(va, &dev, dev_raw) else {
+            write64_trace::disposition(sig_q, va, val, "signal-skip-no-fence");
+            continue;
+        };
         enum SignalAction {
             Skip,
             GpuSignal(u64),
@@ -2170,8 +2226,9 @@ unsafe fn signal_write64_pairs(queue: *mut c_void, pairs: &[(u64, u64)]) {
             }
         };
         match action {
-            SignalAction::Skip => {}
+            SignalAction::Skip => write64_trace::disposition(sig_q, va, val, "signal-skip-ineligible-or-complete"),
             SignalAction::GpuSignal(seq) => {
+                write64_trace::disposition(sig_q, va, val, "gpu-signal-enter");
                 if traced_queue(sig_q) {
                     trace_queue(|| format!("q{} seq {seq}: GPU Signal {va:#x} = {val:#x}", queue_id(sig_q)));
                 }
@@ -2180,11 +2237,15 @@ unsafe fn signal_write64_pairs(queue: *mut c_void, pairs: &[(u64, u64)]) {
                     if let Some(n) = cpu_release(&FAILED) {
                         crate::xlog_warn!("D3D12.X: Write64 fence Signal({va:#x}, {val:#x}) failed ({e}) – signalling on CPU (#{n} here)");
                     }
+                    write64_trace::disposition(sig_q, va, val, "gpu-signal-failed");
                     let _ = fence.Signal(val);
+                } else {
+                    write64_trace::disposition(sig_q, va, val, "gpu-signal-ok");
                 }
             }
             SignalAction::CpuCycleBreak(waiters) => {
                 let _ = fence.Signal(val);
+                write64_trace::disposition(sig_q, va, val, "signal-cpu-cycle-break");
                 static BREAK_WARN: AtomicU64 = AtomicU64::new(0);
                 if let Some(n) = cpu_release(&BREAK_WARN) {
                     let sq = queue_id(sig_q);
@@ -2205,12 +2266,48 @@ unsafe fn signal_write64_pairs(queue: *mut c_void, pairs: &[(u64, u64)]) {
     }
 }
 
+fn trace_write64_snapshot(lists: &[*mut c_void]) -> Vec<write64_trace::Write> {
+    if WRITE64_SIGNAL_LISTS.load(Ordering::Acquire) == 0 {
+        return Vec::new();
+    }
+    let guard = LISTS.lock().unwrap();
+    let Some(states) = guard.as_ref() else { return Vec::new() };
+    lists.iter().filter_map(|&list| Some(states.get(&(list as usize))?.trace_write64(list as usize))).flatten().collect()
+}
+
+pub(super) fn trace_write64_expand_start(queue: *mut c_void, wrapper: *mut c_void) {
+    if !write64_trace::enabled() {
+        return;
+    }
+    let mut segments = Vec::new();
+    if super::title_list::push_segments(wrapper, &mut segments) {
+        write64_trace::note("wrapper-before-deferred", queue as usize, wrapper as usize, trace_write64_snapshot(&segments));
+    }
+}
+
+pub(super) fn trace_write64_expanded(queue: *mut c_void, wrapper: *mut c_void, lists: &[*mut c_void]) {
+    if write64_trace::enabled() {
+        write64_trace::note("expanded", queue as usize, wrapper as usize, trace_write64_snapshot(lists));
+    }
+}
+
+pub(super) fn trace_write64_native(queue: *mut c_void, lists: &[*mut c_void], f: impl FnOnce()) {
+    if !write64_trace::enabled() {
+        return f();
+    }
+    let writes = trace_write64_snapshot(lists);
+    write64_trace::note("native-enter", queue as usize, 0, writes.iter().copied());
+    f();
+    write64_trace::note("native-return", queue as usize, 0, writes);
+}
+
 /// After `queue.ExecuteCommandLists(lists)`: signal per-address GPU fences for any
 /// `Write64BitValue{Bottom,Top}OfPipeX` commands recorded on `lists`.
 pub(super) unsafe fn signal_write64_fences(queue: *mut c_void, lists: &[*mut c_void]) {
     if WRITE64_SIGNAL_LISTS.load(Ordering::Acquire) == 0 || queue.is_null() || lists.is_empty() {
         return;
     }
+    let mut traced = write64_trace::enabled().then(Vec::new);
     let pairs: Vec<(u64, u64)> = {
         let g = LISTS.lock().unwrap();
         let Some(m) = g.as_ref() else { return };
@@ -2218,10 +2315,16 @@ pub(super) unsafe fn signal_write64_fences(queue: *mut c_void, lists: &[*mut c_v
         for &l in lists {
             if let Some(s) = m.get(&(l as usize)) {
                 out.extend_from_slice(&s.write64_signals);
+                if let Some(writes) = &mut traced {
+                    writes.extend(s.trace_write64(l as usize));
+                }
             }
         }
         out
     };
+    if let Some(writes) = traced {
+        write64_trace::note("signal-hook", queue as usize, 0, writes);
+    }
     signal_write64_pairs(queue, &pairs);
 }
 
@@ -2953,6 +3056,9 @@ unsafe fn try_split_for_wait(list: *mut c_void) -> Option<*mut c_void> {
 /// state; with `put_off` (a call put off to the submit and the closed segment it is recorded in
 /// there, `defer`), that segment comes between the two.
 unsafe fn split(list: *mut c_void, wrapper: *mut c_void, put_off: Option<(Deferred, *mut c_void)>) -> Option<*mut c_void> {
+    if super::indirect::batch_enabled() {
+        super::indirect::flush_draws(list as usize);
+    }
     let ty = list_type(list);
     if ty == D3D12_COMMAND_LIST_TYPE_BUNDLE {
         return None;
@@ -3043,6 +3149,7 @@ unsafe fn split(list: *mut c_void, wrapper: *mut c_void, put_off: Option<(Deferr
         let m = g.get_or_insert_with(HashMap::new);
         let old = m.remove(&(next_pc as usize));
         if let Some(ref o) = old {
+            o.trace_write64_end("split-spare-reused", next_pc as usize);
             uncount(o);
         }
         m.insert(
@@ -3102,6 +3209,7 @@ unsafe fn split(list: *mut c_void, wrapper: *mut c_void, put_off: Option<(Deferr
             let m = g.get_or_insert_with(HashMap::new);
             let old = m.remove(&(seg as usize));
             if let Some(ref o) = old {
+                o.trace_write64_end("deferred-spare-reused", seg as usize);
                 uncount(o);
             }
             m.insert(
@@ -3507,6 +3615,7 @@ unsafe fn record_put_off(seg: *mut c_void) -> bool {
     *RECORDING.lock().unwrap_or_else(|e| e.into_inner()) = Some(said.clone());
     super::physical_directory::recordings::ended(seg as usize);
     super::gpu_timing::opened(seg, init_pso);
+    super::gpu_timing::mark_light_replay(seg as usize);
     super::material_gate_views::prepass::native_reset(seg as usize);
     restore_bindings(seg, &bindings, ty);
     if ty == D3D12_COMMAND_LIST_TYPE_DIRECT {
@@ -3514,7 +3623,7 @@ unsafe fn record_put_off(seg: *mut c_void) -> bool {
     }
     match what {
         Deferred::Dispatch(x, y, z, flags) => super::bind::dispatch_flags(seg, x, y, z, flags),
-        Deferred::Indirect(sig, max, args, args_off, count_buf, count_off) => super::bind::execute_indirect(seg, sig, max, args, args_off, count_buf, count_off),
+        Deferred::Indirect(sig, max, args, args_off, count_buf, count_off) => super::bind::execute_deferred_indirect(seg, sig, max, args, args_off, count_buf, count_off),
         Deferred::Draw(vertices, instances, first_vertex, first_instance) => super::bind::draw_instanced(seg, vertices, instances, first_vertex, first_instance),
         Deferred::DrawIndexed(indices, instances, first_index, base_vertex, first_instance) => super::bind::draw_indexed_instanced(seg, indices, instances, first_index, base_vertex, first_instance),
         Deferred::DrawIndexedX(va, format, count) => draw_indexed_x(seg, va, format, count, 0),
@@ -3957,7 +4066,7 @@ pub unsafe extern "system" fn kickoff_x(this: *mut c_void) {
         return;
     }
     let dev_raw = device_of(this).map_or(0, |d| d.as_raw() as usize);
-    let (alloc, queue, bound_pso, depth_bias, index_buffer, depth_bounds, predication, draw_predicate, pred_buf, pred_in_state, active_query, waits, sparse_writes) = {
+    let (alloc, queue, bound_pso, depth_bias, index_buffer, depth_bounds, predication, draw_predicate, pred_buf, pred_in_state, active_query, waits, sparse_writes, generation) = {
         let mut g = LISTS.lock().unwrap();
         let Some(s) = g.as_mut().and_then(|m| m.get_mut(&(this as usize))) else {
             if once(&NO_QUEUE, 4) {
@@ -3985,14 +4094,25 @@ pub unsafe extern "system" fn kickoff_x(this: *mut c_void) {
             std::mem::take(&mut s.pending_waits)
         };
         let sparse_writes = s.clear_sparse_writes();
+        let generation = s.write64_trace_generation;
+        if generation != 0 {
+            write64_trace::note("kickoff-taken", q, 0, s.trace_write64(this as usize));
+        }
         let write64_signals = s.clear_write64_signals();
         s.written_ranges.clear();
         let cpu_writes = std::mem::take(&mut s.cpu_writes);
         let pred_in_state = std::mem::replace(&mut s.pred_in_state, false);
         let pred_buf = s.pred_buf.as_ref().map(|r| r.as_raw() as usize);
-        (s.allocator, q, s.bound_pso, s.depth_bias, s.index_buffer, s.depth_bounds, s.predication, s.draw_predicate, pred_buf, pred_in_state, active_query, waits, (sparse_writes, write64_signals, cpu_writes))
+        (s.allocator, q, s.bound_pso, s.depth_bias, s.index_buffer, s.depth_bounds, s.predication, s.draw_predicate, pred_buf, pred_in_state, active_query, waits, (sparse_writes, write64_signals, cpu_writes), generation)
     };
     let (sparse_writes, write64_signals, cpu_writes) = sparse_writes;
+    let trace_kickoff = |stage, queue| {
+        if generation != 0 {
+            write64_trace::note(stage, queue, 0, write64_signals.iter().map(|&(va, value)| write64_trace::Write {
+                list: this as usize, generation, va, value,
+            }));
+        }
+    };
 
     // End any active occlusion query before Close (PC forbids closing with an open query).
     if let Some(((h, i), qty)) = active_query {
@@ -4010,6 +4130,7 @@ pub unsafe extern "system" fn kickoff_x(this: *mut c_void) {
     let close_hr = pc::<unsafe extern "system" fn(*mut c_void) -> i32>(this, PC_CLOSE)(this);
     real::preserve_vtable(this, ext);
     if close_hr < 0 {
+        trace_kickoff("kickoff-close-failed", queue);
         return warn(&ERR, "KickoffX", format_args!("Close failed ({close_hr:#x})"));
     }
     if let Some(wrapper) = super::title_list::wrapper_of(this) {
@@ -4061,10 +4182,15 @@ pub unsafe extern "system" fn kickoff_x(this: *mut c_void) {
         trace_queue(|| format!("q{}: KickoffX of one list ({} waits, {} Write64 signals)", queue_id(q_raw as usize), waits.len(), write64_signals.len()));
     }
     super::bind::indirect_world_submit(q_raw as usize, &one);
-    super::page_mappings::queue::submit(q_raw, &one, || super::gpu_timing::submit(q_raw, &one, || exec(q_raw, 1, one.as_ptr())));
+    super::page_mappings::queue::submit(q_raw, &one, || super::gpu_timing::submit(q_raw, &one, || {
+        trace_kickoff("kickoff-native-enter", q_raw as usize);
+        exec(q_raw, 1, one.as_ptr());
+        trace_kickoff("kickoff-native-return", q_raw as usize);
+    }));
     super::present::submit_plane_writes(q_raw, &one);
     super::residency::after_submit(q_raw, submission);
     super::vram::submitted(q_raw);
+    trace_kickoff("kickoff-signal-hook", q_raw as usize);
     signal_write64_pairs(q_raw, &write64_signals);
     super::image_writeback::submitted(q_raw, &one);
     // what ran is in the textures' states; the list records anew after its Reset below
@@ -4104,6 +4230,7 @@ pub unsafe extern "system" fn kickoff_x(this: *mut c_void) {
             s.occlusion = Occlusion { active: None, ended_early };
             s.written_ranges.clear();
             s.clear_sparse_writes();
+            s.trace_write64_end("kickoff-primary-cleared", primary as usize);
             s.clear_write64_signals();
             s.clear_waits();
             s.cpu_writes.clear();
@@ -4204,6 +4331,30 @@ macro_rules! console_slot_noop {
 console_slot_noop!(slot_75_x, 75, "pixel-shader depth order, console-only (the newer layout's #75 = base #73)");
 console_slot_noop!(slot_101_x, 101, "DriverHintX(feature, value), console-only (#101 = base #99)");
 console_slot_noop!(slot_142_x, 142, "a newer-layout state method with one u64, console-only");
+
+/// command list #57 InsertGpuMarker(opcode, data, size) (the 261000 numbering's #59): a console
+/// GPU marker. The PC's lists have no marker opcode, and the PC slot of the console's #59 is
+/// ExecuteIndirect, which a driver removes the device on for these arguments: a named no-op that
+/// counts its calls, never forwarded.
+#[allow(dead_code)]
+pub(super) unsafe extern "system" fn insert_gpu_marker_x(_this: *mut c_void, _opcode: u8, _data: *const c_void, _size: u32) {
+    static N: AtomicU64 = AtomicU64::new(0);
+    let n = N.fetch_add(1, Ordering::Relaxed) + 1;
+    if (n <= 3 || n.is_power_of_two()) && super::real::list_slot_log() {
+        crate::xlog_info!("D3D12.X: command list #57 InsertGpuMarker called (console GPU marker; no-op, #{n} calls)");
+    }
+}
+
+/// command list #58 InsertTimingMarker(opcode) (the 261000 numbering's #60): a console timing
+/// marker, a named no-op as `insert_gpu_marker_x` is – a marker runs nothing else.
+#[allow(dead_code)]
+pub(super) unsafe extern "system" fn insert_timing_marker_x(_this: *mut c_void, _opcode: u8) {
+    static N: AtomicU64 = AtomicU64::new(0);
+    let n = N.fetch_add(1, Ordering::Relaxed) + 1;
+    if (n <= 3 || n.is_power_of_two()) && super::real::list_slot_log() {
+        crate::xlog_info!("D3D12.X: command list #58 InsertTimingMarker called (console timing marker; no-op, #{n} calls)");
+    }
+}
 
 /// command list #124 RSSetShadingRate(base rate, combiners[2]), the console's own slot (PC #77);
 /// a retail title on the newer layout calls it at #126 (`NEWER_LIST_SLOTS`). The two combiner
@@ -4817,6 +4968,7 @@ pub unsafe extern "system" fn reset_x(this: *mut c_void, alloc: usize, pso: usiz
         s.occlusion = Occlusion::default();
         s.written_ranges.clear();
         s.clear_sparse_writes();
+        s.trace_write64_end("reset", this as usize);
         s.clear_write64_signals();
         s.clear_waits();
         s.cpu_writes.clear();
@@ -4824,6 +4976,9 @@ pub unsafe extern "system" fn reset_x(this: *mut c_void, alloc: usize, pso: usiz
         s.draw_predicate = None;
         s.pred_in_state = false;
         s.bindings = Bindings::default();
+        if super::light_chain_probe::enabled() {
+            s.bindings.depth_capture_native_pso = resolved;
+        }
         s.list_type == Some(D3D12_COMMAND_LIST_TYPE_BUNDLE)
     };
     super::title_textures::list_reset(this as usize);
@@ -4846,11 +5001,21 @@ pub unsafe extern "system" fn reset_x(this: *mut c_void, alloc: usize, pso: usiz
 /// the D3D12_RESOURCE_STATES bits the PC knows
 const PC_STATES: u32 = 0x1 | 0x2 | 0x4 | 0x8 | 0x10 | 0x20 | 0x40 | 0x80 | 0x100 | 0x200 | 0x400 | 0x800 | 0x1000 | 0x2000 | 0xF_0000 | 0x20_0000 | 0x40_0000 | 0x80_0000 | 0x100_0000;
 
+/// D3D12XBOX_RESOURCE_BARRIER_FLAG_PREVENT_PIPELINE_FLUSH (GDK 261000, d3d12_xs.h:15659): the
+/// console's split barrier that is not to flush the pipeline (0x10001 / 0x10002 with the PC's
+/// BEGIN_ONLY / END_ONLY). The PC has no such flag.
+const PREVENT_PIPELINE_FLUSH: u32 = 0x0001_0000;
+
+/// The PC's barrier flags: D3D12_RESOURCE_BARRIER_FLAG_NONE / _BEGIN_ONLY / _END_ONLY
+const PC_BARRIER_FLAGS: u32 = 0x3;
+
 /// #26 ResourceBarrier(count, barriers): console barriers (D3D12_RESOURCE_BARRIER, 32 bytes) as
 /// PC ones – state bits the PC does not know are dropped (logged: the console's own), a
-/// transition left with nothing to do goes, aliasing barriers name placed textures
+/// transition left with nothing to do goes, aliasing barriers name placed textures, and the
+/// console's PREVENT_PIPELINE_FLUSH is dropped with the barrier itself kept
 pub(super) unsafe extern "system" fn resource_barrier_x(this: *mut c_void, n: u32, barriers: *const [u32; 8]) {
     static N: AtomicU64 = AtomicU64::new(0);
+    static PREVENT_FLUSH: AtomicU64 = AtomicU64::new(0);
     if barriers.is_null() || n == 0 {
         if n != 0 {
             super::depth_state::invalidate(this as usize);
@@ -4865,8 +5030,18 @@ pub(super) unsafe extern "system" fn resource_barrier_x(this: *mut c_void, n: u3
     let mut depth_copies = Vec::new();
     for k in 0..n as usize {
         let mut b = barriers.add(k).read_unaligned();
+        let (ty, mut flags) = (b[0], b[1]);
+        if flags & PREVENT_PIPELINE_FLUSH != 0 {
+            // the console's hint that the split barrier need not flush the pipeline: the barrier
+            // itself (and its BEGIN_ONLY / END_ONLY) is kept, only the console's bit goes
+            flags &= PC_BARRIER_FLAGS;
+            b[1] = flags;
+            let m = PREVENT_FLUSH.fetch_add(1, Ordering::Relaxed) + 1;
+            if m <= 3 || m.is_power_of_two() {
+                crate::xlog_info!("D3D12.X: ResourceBarrier: console flag 0x10000 (PREVENT_PIPELINE_FLUSH) dropped, the barrier kept with flags {flags:#x} (#{m} so far)");
+            }
+        }
         super::depth_state::guest_legacy_raw(this as usize, &b);
-        let (ty, flags) = (b[0], b[1]);
         if super::present::trace_frame() && ty == 0 {
             let r = (b[2] as u64 | (b[3] as u64) << 32) as usize;
             if super::present::is_watched(r) {
@@ -4951,7 +5126,7 @@ pub(super) unsafe extern "system" fn resource_barrier_x(this: *mut c_void, n: u3
     });
     let uavs = (0..n as usize).filter_map(|k| {
         let b = barriers.add(k).read_unaligned();
-        (b[0] == 2 && b[1] <= 3).then(|| (b[2] as u64 | (b[3] as u64) << 32) as usize)
+        (b[0] == 2 && b[1] & !PREVENT_PIPELINE_FLUSH <= 3).then(|| (b[2] as u64 | (b[3] as u64) << 32) as usize)
     });
     super::residency::note_list_resources(this as usize, named.chain(uavs));
     if super::residency::eviction_enabled() && out.iter().any(|b| b[0] == 1 && ((b[2] | b[3]) == 0 || (b[4] | b[5]) == 0)) {
@@ -5303,10 +5478,15 @@ pub(super) unsafe extern "system" fn resolve_subresource_x(this: *mut c_void, ds
     })
 }
 
-/// command list #108 ResolveSubresourceRegion(dst, dst sub, x, y, src, src sub, rect, format,
-/// mode) (PC #64)
+/// command list #104 ResolveSubresourceRegion(dst, dst sub, x, y, src, src sub, rect, format,
+/// mode) (PC #64) – the console's ID3D12GraphicsCommandList1 order, as the GDK declares it
+/// (GDK 261000, d3d12_xs.h:21201-21221, #111 there). A null resource is counted and skipped.
 #[allow(clippy::too_many_arguments)]
 pub(super) unsafe extern "system" fn resolve_subresource_region_x(this: *mut c_void, dst: usize, dst_sub: u32, x: u32, y: u32, src: usize, src_sub: u32, rect: *const windows::Win32::Foundation::RECT, format: i32, mode: i32) {
+    static NULL: AtomicU64 = AtomicU64::new(0);
+    if dst == 0 || src == 0 {
+        return warn(&NULL, "ResolveSubresourceRegion", format_args!("null resource (destination {dst:#x}, source {src:#x})"));
+    }
     super::dsv_trace::transfer("ResolveSubresourceRegion", dst, src);
     if texture_ops::intercept(this, texture_ops::RecordingPoint::Adopted, || texture_ops::Operation::resolve(dst, dst_sub, src, src_sub, format,
         Some((x,y,rect.as_ref().copied(),D3D12_RESOLVE_MODE(mode)))))
@@ -5323,6 +5503,77 @@ pub(super) unsafe extern "system" fn resolve_subresource_region_x(this: *mut c_v
     super::gpu_timing::class(this, super::gpu_timing::Kind::Transfer, || {
         pc::<unsafe extern "system" fn(*mut c_void, usize, u32, u32, u32, usize, u32, *const windows::Win32::Foundation::RECT, i32, i32)>(this, PC_RESOLVE_SUBRESOURCE_REGION)(this, dst, dst_sub, x, y, src, src_sub, rect, format, mode)
     })
+}
+
+// ---------------------------------------------------------------------------------------
+// ID3D12GraphicsCommandList1: the console list's #104–#109 (the GDK 261000 numbering's
+// #107–#112), the PC's #60–#65
+// ---------------------------------------------------------------------------------------
+
+/// the PC's #63 SetSamplePositions
+#[allow(dead_code)]
+const PC_SET_SAMPLE_POSITIONS: usize = 63;
+
+/// the PC's #65 SetViewInstanceMask
+#[allow(dead_code)]
+const PC_SET_VIEW_INSTANCE_MASK: usize = 65;
+
+/// The console's atomic 4- / 8-byte copy as the PC's CopyBufferRegion of those bytes: in unified
+/// memory the copy has to run on the GPU, and a CPU read and write would race it. The dependency
+/// ranges are the hazards the copy's own ordering covers; their resources are kept resident so a
+/// copy waits on the memory the title named, not on one that was evicted.
+#[allow(dead_code)]
+unsafe fn atomic_copy_buffer(this: *mut c_void, what: &'static str, bytes: u64, dst: usize, dst_off: u64, src: usize, src_off: u64, dependencies: u32, dependent_resources: *const usize) {
+    static N: AtomicU64 = AtomicU64::new(0);
+    if dst == 0 || src == 0 {
+        return warn(&N, what, format_args!("null resource (destination {dst:#x} at {dst_off:#x}, source {src:#x} at {src_off:#x})"));
+    }
+    if dst == src && dst_off == src_off {
+        return;
+    }
+    if dependencies != 0 && !dependent_resources.is_null() && crate::gpu::shader::readable(dependent_resources as usize, dependencies as usize * std::mem::size_of::<usize>()) {
+        let deps: Vec<usize> = (0..dependencies as usize).map(|k| dependent_resources.add(k).read_unaligned()).filter(|&r| r != 0).collect();
+        super::residency::note_list_resources(this as usize, deps);
+    }
+    copy_buffer_region_x(this, dst, dst_off, src, src_off, bytes);
+}
+
+/// command list #104 AtomicCopyBufferUINT(destination, destination offset, source, source offset,
+/// dependency count, dependent resources, their ranges) (PC #60): an atomic 4-byte copy
+#[allow(dead_code)]
+pub(super) unsafe extern "system" fn atomic_copy_buffer_uint_x(this: *mut c_void, dst: usize, dst_off: u64, src: usize, src_off: u64, dependencies: u32, dependent_resources: *const usize, _dependent_ranges: *const D3D12_SUBRESOURCE_RANGE_UINT64) {
+    atomic_copy_buffer(this, "AtomicCopyBufferUINT", 4, dst, dst_off, src, src_off, dependencies, dependent_resources);
+}
+
+/// command list #105 AtomicCopyBufferUINT64(…) (PC #61): an atomic 8-byte copy
+#[allow(dead_code)]
+pub(super) unsafe extern "system" fn atomic_copy_buffer_uint64_x(this: *mut c_void, dst: usize, dst_off: u64, src: usize, src_off: u64, dependencies: u32, dependent_resources: *const usize, _dependent_ranges: *const D3D12_SUBRESOURCE_RANGE_UINT64) {
+    atomic_copy_buffer(this, "AtomicCopyBufferUINT64", 8, dst, dst_off, src, src_off, dependencies, dependent_resources);
+}
+
+/// command list #106 OMSetDepthBounds(min, max) (PC #62): the console's own #68 OMSetDepthBoundsX
+/// at the GraphicsCommandList1 slot, with the same state kept for KickoffX
+#[allow(dead_code)]
+pub(super) unsafe extern "system" fn om_set_depth_bounds_x(this: *mut c_void, min: f32, max: f32) {
+    set_depth_bounds_x(this, min, max);
+}
+
+/// command list #107 SetSamplePositions(samples per pixel, pixels, positions) (PC #63): the
+/// console's per-pixel sample positions. Positions the PC could not read are counted and skipped.
+#[allow(dead_code)]
+pub(super) unsafe extern "system" fn set_sample_positions_x(this: *mut c_void, samples: u32, pixels: u32, positions: *const D3D12_SAMPLE_POSITION) {
+    static N: AtomicU64 = AtomicU64::new(0);
+    let bytes = samples as usize * pixels as usize * std::mem::size_of::<D3D12_SAMPLE_POSITION>();
+    if positions.is_null() || !crate::gpu::shader::readable(positions as usize, bytes) {
+        return warn(&N, "SetSamplePositions", format_args!("{samples} samples over {pixels} pixels at an unreadable {positions:p}"));
+    }
+    pc::<unsafe extern "system" fn(*mut c_void, u32, u32, *const D3D12_SAMPLE_POSITION)>(this, PC_SET_SAMPLE_POSITIONS)(this, samples, pixels, positions);
+}
+
+/// command list #109 SetViewInstanceMask(mask) (PC #65)
+#[allow(dead_code)]
+pub(super) unsafe extern "system" fn set_view_instance_mask_x(this: *mut c_void, mask: u32) {
+    pc::<unsafe extern "system" fn(*mut c_void, u32)>(this, PC_SET_VIEW_INSTANCE_MASK)(this, mask);
 }
 
 /// CopyResource(dst, src) (PC #17; DMA list #13): buffers placed below their console address
@@ -5350,8 +5601,40 @@ pub(super) unsafe extern "system" fn copy_resource_x(this: *mut c_void, dst: usi
     copy_buffer_region_x(this, dst, 0, src, 0, n);
 }
 
+/// D3D12XBOX_QUERY_TYPE_PREDICATION_STATUS (GDK 261000, d3d12_xs.h:17019): the console's
+/// predication-status query. The PC's `D3D12_QUERY_TYPE` ends at 7, where this one is
+/// E_INVALIDARG and a list that begins one fails to close.
+const QUERY_PREDICATION_STATUS: D3D12_QUERY_TYPE = D3D12_QUERY_TYPE(12);
+
+/// Whether the PC has the query type: its own 0..=7 (occlusion … stream-3 statistics).
+fn pc_query(ty: D3D12_QUERY_TYPE) -> bool {
+    (0..=7).contains(&ty.0)
+}
+
+/// A query type the PC does not have. The console's predication-status query is answered from the
+/// list's own predication state (true); any other console-only type is counted and skipped
+/// instead of forwarded, where the PC's E_INVALIDARG would fail the list's Close.
+fn console_query(counter: &AtomicU64, what: &'static str, ty: D3D12_QUERY_TYPE) -> bool {
+    let n = counter.fetch_add(1, Ordering::Relaxed) + 1;
+    if ty == QUERY_PREDICATION_STATUS {
+        if n == 1 {
+            crate::xlog_info!("D3D12.X: {what}: the console's predication-status query (#{}) is answered from the list's predication state, not by the PC", ty.0);
+        }
+        return true;
+    }
+    if n <= 3 || n.is_power_of_two() {
+        crate::xlog_warn!("D3D12.X: {what}: console-only query type {} skipped, the PC has no such type (#{n})", ty.0);
+    }
+    false
+}
+
 /// command list #28 BeginQuery(heap, type, index) (PC #52)
 pub(super) unsafe extern "system" fn begin_query_x(this: *mut c_void, heap: usize, ty: D3D12_QUERY_TYPE, index: u32) {
+    if !pc_query(ty) {
+        static CONSOLE: AtomicU64 = AtomicU64::new(0);
+        console_query(&CONSOLE, "BeginQuery", ty);
+        return;
+    }
     ia_live::query_begin(this, heap, ty, index);
     super::material_gate_views::prepass::query_seen(this as usize);
     static N: AtomicU64 = AtomicU64::new(0);
@@ -5384,6 +5667,11 @@ pub(super) unsafe extern "system" fn observe_native_begin_query(this: *mut c_voi
 
 /// command list #29 EndQuery(heap, type, index) (PC #53)
 pub(super) unsafe extern "system" fn end_query_x(this: *mut c_void, heap: usize, ty: D3D12_QUERY_TYPE, index: u32) {
+    if !pc_query(ty) {
+        static CONSOLE: AtomicU64 = AtomicU64::new(0);
+        console_query(&CONSOLE, "EndQuery", ty);
+        return;
+    }
     ia_live::query_end(this, heap, ty, index);
     if is_occlusion(ty) {
         let forward = LISTS
@@ -5403,11 +5691,51 @@ pub(super) unsafe extern "system" fn end_query_x(this: *mut c_void, heap: usize,
     pc::<QueryFn>(this, PC_END_QUERY)(this, heap, ty, index);
 }
 
+/// `D3D12XBOX_QUERY_TYPE_PREDICATION_STATUS` resolved: one 16-byte
+/// `D3D12XBOX_QUERY_PREDICATION_STATUS` (GDK 261000, d3d12_xs.h:12966-12971: `BufferLocation`
+/// u64, `Offset` u32, `State` u32) per query, whose `State` at +12 is 1 while predication is
+/// bound on the list (`set_predication_x` / `set_predication_buffer_x`) and 0 when it is not. The
+/// state goes ahead of the queue with `WriteBufferImmediate`, as the occlusion writeback does:
+/// the resolve itself never reaches the PC, which has no such type.
+#[allow(dead_code)]
+unsafe fn resolve_predication_status(this: *mut c_void, count: u32, dest: usize, offset: u64) {
+    // D3D12XBOX_QUERY_PREDICATION_STATUS and its State field
+    const ELEMENT: u64 = 16;
+    const STATE: u64 = 12;
+    if count == 0 {
+        return;
+    }
+    super::residency::note_list_resources(this as usize, [dest]);
+    note_buffer_write(this as usize, dest, offset, ELEMENT * count as u64, false);
+    let active = LISTS
+        .lock()
+        .unwrap()
+        .as_ref()
+        .and_then(|m| m.get(&(this as usize)))
+        .is_some_and(|s| s.bindings.predication.is_some() || (s.predication.is_some() && s.pred_in_state));
+    let dest_raw = dest as *mut c_void;
+    let Some(res) = ID3D12Resource::from_raw_borrowed(&dest_raw) else { return };
+    let at = res.GetGPUVirtualAddress().saturating_add(offset).saturating_add(real::buffer_delta(dest));
+    let params: Vec<D3D12_WRITEBUFFERIMMEDIATE_PARAMETER> = (0..count as u64)
+        .map(|k| D3D12_WRITEBUFFERIMMEDIATE_PARAMETER { Dest: at + k * ELEMENT + STATE, Value: u32::from(active) })
+        .collect();
+    let modes = vec![D3D12_WRITEBUFFERIMMEDIATE_MODE_MARKER_OUT; params.len()];
+    type W = unsafe extern "system" fn(*mut c_void, u32, *const D3D12_WRITEBUFFERIMMEDIATE_PARAMETER, *const D3D12_WRITEBUFFERIMMEDIATE_MODE);
+    pc::<W>(this, PC_WRITE_BUFFER_IMMEDIATE)(this, params.len() as u32, params.as_ptr(), modes.as_ptr());
+}
+
 /// command list #30 ResolveQueryData(heap, type, first, count, destination, offset) (PC #54):
 /// outer occlusion queries ended early are written over the resolved data (after it, in COPY_DEST as
 /// ResolveQueryData wants the destination). Buffers placed below their console address add
 /// `buffer_delta(dest)` to the destination offset.
 pub(super) unsafe extern "system" fn resolve_query_data_x(this: *mut c_void, heap: usize, ty: D3D12_QUERY_TYPE, first: u32, count: u32, dest: usize, offset: u64) {
+    if !pc_query(ty) {
+        static CONSOLE: AtomicU64 = AtomicU64::new(0);
+        if console_query(&CONSOLE, "ResolveQueryData", ty) {
+            resolve_predication_status(this, count, dest, offset);
+        }
+        return;
+    }
     resolve_query_data(this, heap, ty, first, count, dest, offset, is_occlusion(ty) && occlusion_visible());
 }
 
@@ -7975,5 +8303,205 @@ mod tests {
                 gr.cells.remove(&va_c);
             }
         }
+    }
+
+    /// The console's `D3D12XBOX_RESOURCE_BARRIER_FLAG_PREVENT_PIPELINE_FLUSH` (0x10000) is a hint
+    /// the PC has no flag for: the barrier keeps its transition with the PC's flags (0x10001 → 1,
+    /// 0x10002 → 2, 0x10000 → 0), and a flags value that is not the console's bit is still dropped.
+    #[test]
+    fn console_barrier_flags_keep_the_barrier_with_the_pc_flags() {
+        #[repr(C)]
+        struct FakeBarrierList {
+            vt: *const usize,
+            barriers: Mutex<Vec<[u32; 8]>>,
+        }
+
+        unsafe extern "system" fn barrier(this: *mut c_void, n: u32, b: *const [u32; 8]) {
+            let mut out = (*(this as *const FakeBarrierList)).barriers.lock().unwrap();
+            for k in 0..n as usize {
+                out.push(b.add(k).read_unaligned());
+            }
+        }
+
+        let mut orig_vt = [0usize; 64];
+        orig_vt[PC_RESOURCE_BARRIER] = barrier as usize;
+        let ext_vt = [orig_vt.as_ptr() as usize, 0usize];
+        let mut fake = FakeBarrierList { vt: unsafe { ext_vt.as_ptr().add(1) }, barriers: Mutex::new(Vec::new()) };
+        let list = &mut fake as *mut FakeBarrierList as *mut c_void;
+        let transition = |flags: u32| {
+            let mut b = [0u32; 8];
+            b[1] = flags;
+            b[5] = D3D12_RESOURCE_STATE_COMMON.0 as u32;
+            b[6] = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE.0 as u32;
+            b
+        };
+        unsafe {
+            for (flags, kept) in [(0x1_0001u32, 1u32), (0x1_0002, 2), (0x1_0000, 0)] {
+                fake.barriers.lock().unwrap().clear();
+                resource_barrier_x(list, 1, &transition(flags));
+                let got = fake.barriers.lock().unwrap().clone();
+                assert_eq!(got.len(), 1, "flags {flags:#x}: the transition is kept");
+                assert_eq!(got[0][0], 0, "flags {flags:#x}: still a transition");
+                assert_eq!(got[0][1], kept, "flags {flags:#x}: masked to the PC's flags");
+                assert_eq!(got[0][6], D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE.0 as u32, "flags {flags:#x}: the state it goes to is kept");
+            }
+            // a bit that is not the console's own: the barrier stays dropped
+            fake.barriers.lock().unwrap().clear();
+            resource_barrier_x(list, 1, &transition(0x2_0000));
+            assert!(fake.barriers.lock().unwrap().is_empty());
+        }
+    }
+
+    #[repr(C)]
+    struct FakeCom {
+        vt: *const usize,
+    }
+
+    /// The six console `ID3D12GraphicsCommandList1` methods, whose console slots are #104–#109
+    /// (the GDK 261000 numbering's #107–#112): each one's argument count and order on the PC, and
+    /// the safe path a null resource takes.
+    #[test]
+    fn graphics_command_list1_methods_forward_and_degrade_on_null() {
+        #[derive(Debug, PartialEq)]
+        enum Call {
+            Copy(usize, u64, usize, u64, u64),
+            DepthBounds(f32, f32),
+            SamplePositions(u32, u32, usize),
+            ViewInstanceMask(u32),
+        }
+
+        #[repr(C)]
+        struct FakeList1 {
+            vt: *const usize,
+            calls: Mutex<Vec<Call>>,
+        }
+
+        unsafe extern "system" fn copy(this: *mut c_void, dst: usize, dst_off: u64, src: usize, src_off: u64, n: u64) {
+            (*(this as *const FakeList1)).calls.lock().unwrap().push(Call::Copy(dst, dst_off, src, src_off, n));
+        }
+        unsafe extern "system" fn depth_bounds(this: *mut c_void, min: f32, max: f32) {
+            (*(this as *const FakeList1)).calls.lock().unwrap().push(Call::DepthBounds(min, max));
+        }
+        unsafe extern "system" fn sample_positions(this: *mut c_void, samples: u32, pixels: u32, p: *const D3D12_SAMPLE_POSITION) {
+            (*(this as *const FakeList1)).calls.lock().unwrap().push(Call::SamplePositions(samples, pixels, p as usize));
+        }
+        unsafe extern "system" fn view_instance_mask(this: *mut c_void, mask: u32) {
+            (*(this as *const FakeList1)).calls.lock().unwrap().push(Call::ViewInstanceMask(mask));
+        }
+        unsafe extern "system" fn resolve_region(this: *mut c_void, dst: usize, _dst_sub: u32, _x: u32, _y: u32, src: usize, _src_sub: u32, _rect: *const windows::Win32::Foundation::RECT, _format: i32, _mode: i32) {
+            (*(this as *const FakeList1)).calls.lock().unwrap().push(Call::Copy(dst, 0, src, 0, 0));
+        }
+
+        let mut orig_vt = [0usize; 70];
+        orig_vt[PC_COPY_BUFFER_REGION] = copy as usize;
+        orig_vt[PC_OM_SET_DEPTH_BOUNDS] = depth_bounds as usize;
+        orig_vt[PC_SET_SAMPLE_POSITIONS] = sample_positions as usize;
+        orig_vt[PC_SET_VIEW_INSTANCE_MASK] = view_instance_mask as usize;
+        orig_vt[PC_RESOLVE_SUBRESOURCE_REGION] = resolve_region as usize;
+        let ext_vt = [orig_vt.as_ptr() as usize, 0usize];
+        let mut fake = FakeList1 { vt: unsafe { ext_vt.as_ptr().add(1) }, calls: Mutex::new(Vec::new()) };
+        let list = &mut fake as *mut FakeList1 as *mut c_void;
+        let (dst, src) = (0x1000usize, 0x2000usize);
+        let positions = Box::new([D3D12_SAMPLE_POSITION { X: 1, Y: -1 }; 8]);
+        let deps = [src, 0usize];
+        unsafe {
+            // null resources: nothing reaches the PC
+            atomic_copy_buffer_uint_x(list, 0, 0, src, 0, 0, std::ptr::null(), std::ptr::null());
+            atomic_copy_buffer_uint64_x(list, dst, 0, 0, 0, 0, std::ptr::null(), std::ptr::null());
+            resolve_subresource_region_x(list, 0, 0, 0, 0, 0, 0, std::ptr::null(), 0, 0);
+            resolve_subresource_region_x(list, dst, 0, 0, 0, 0, 0, std::ptr::null(), 0, 0);
+            set_sample_positions_x(list, 4, 2, std::ptr::null());
+            assert!(fake.calls.lock().unwrap().is_empty());
+
+            // destination, destination offset, source, source offset, then the byte count
+            atomic_copy_buffer_uint_x(list, dst, 0x11, src, 0x22, 1, deps.as_ptr(), std::ptr::null());
+            atomic_copy_buffer_uint64_x(list, dst, 0x33, src, 0x44, 0, std::ptr::null(), std::ptr::null());
+            // a copy onto itself is nothing
+            atomic_copy_buffer_uint_x(list, dst, 0x55, dst, 0x55, 0, std::ptr::null(), std::ptr::null());
+            // min, max
+            om_set_depth_bounds_x(list, 0.25, 0.75);
+            // samples per pixel, pixels, positions
+            set_sample_positions_x(list, 4, 2, positions.as_ptr());
+            // mask
+            set_view_instance_mask_x(list, 0xF0F0);
+            assert_eq!(
+                *fake.calls.lock().unwrap(),
+                vec![
+                    Call::Copy(dst, 0x11, src, 0x22, 4),
+                    Call::Copy(dst, 0x33, src, 0x44, 8),
+                    Call::DepthBounds(0.25, 0.75),
+                    Call::SamplePositions(4, 2, positions.as_ptr() as usize),
+                    Call::ViewInstanceMask(0xF0F0),
+                ]
+            );
+        }
+        on_release(list as usize);
+    }
+
+    /// The console's predication-status query (`D3D12XBOX_QUERY_TYPE_PREDICATION_STATUS`, 12) is
+    /// answered from the list's predication state: Begin and End never reach the PC, and Resolve
+    /// writes the state (0 or 1) into the `State` field of every query's
+    /// `D3D12XBOX_QUERY_PREDICATION_STATUS` element without forwarding the resolve either.
+    #[test]
+    fn predication_status_queries_are_answered_from_the_list_state() {
+        #[repr(C)]
+        struct FakeQueryList {
+            vt: *const usize,
+            forwarded: Mutex<Vec<&'static str>>,
+            writes: Mutex<Vec<(u64, u32)>>,
+        }
+
+        unsafe extern "system" fn begin(this: *mut c_void, _heap: usize, _ty: D3D12_QUERY_TYPE, _index: u32) {
+            (*(this as *const FakeQueryList)).forwarded.lock().unwrap().push("BeginQuery");
+        }
+        unsafe extern "system" fn end(this: *mut c_void, _heap: usize, _ty: D3D12_QUERY_TYPE, _index: u32) {
+            (*(this as *const FakeQueryList)).forwarded.lock().unwrap().push("EndQuery");
+        }
+        unsafe extern "system" fn resolve(this: *mut c_void, _heap: usize, _ty: D3D12_QUERY_TYPE, _first: u32, _count: u32, _dest: usize, _offset: u64) {
+            (*(this as *const FakeQueryList)).forwarded.lock().unwrap().push("ResolveQueryData");
+        }
+        unsafe extern "system" fn set_predication(_this: *mut c_void, _res: usize, _offset: u64, _op: D3D12_PREDICATION_OP) {}
+        unsafe extern "system" fn write_immediate(this: *mut c_void, count: u32, params: *const D3D12_WRITEBUFFERIMMEDIATE_PARAMETER, _modes: *const D3D12_WRITEBUFFERIMMEDIATE_MODE) {
+            let params = std::slice::from_raw_parts(params, count as usize);
+            (*(this as *const FakeQueryList)).writes.lock().unwrap().extend(params.iter().map(|p| (p.Dest, p.Value)));
+        }
+
+        const DEST_VA: u64 = 0x2_0000_0000;
+        unsafe extern "system" fn gpu_va(_this: *mut c_void) -> u64 {
+            DEST_VA
+        }
+
+        let mut orig_vt = [0usize; 70];
+        orig_vt[PC_BEGIN_QUERY] = begin as usize;
+        orig_vt[PC_END_QUERY] = end as usize;
+        orig_vt[PC_RESOLVE_QUERY_DATA] = resolve as usize;
+        orig_vt[PC_SET_PREDICATION] = set_predication as usize;
+        orig_vt[PC_WRITE_BUFFER_IMMEDIATE] = write_immediate as usize;
+        let ext_vt = [orig_vt.as_ptr() as usize, 0usize];
+        let mut fake = FakeQueryList { vt: unsafe { ext_vt.as_ptr().add(1) }, forwarded: Mutex::new(Vec::new()), writes: Mutex::new(Vec::new()) };
+        let list = &mut fake as *mut FakeQueryList as *mut c_void;
+        let mut res_vt = [0usize; 16];
+        res_vt[11] = gpu_va as usize;
+        let mut dest = FakeCom { vt: res_vt.as_ptr() };
+        let dest_raw = &mut dest as *mut FakeCom as usize;
+        let heap = 0x5555_1000usize;
+        let at = |k: u64| DEST_VA + k * 16 + 12;
+        unsafe {
+            begin_query_x(list, heap, QUERY_PREDICATION_STATUS, 0);
+            end_query_x(list, heap, QUERY_PREDICATION_STATUS, 0);
+            assert!(fake.forwarded.lock().unwrap().is_empty(), "begin/end of #12 never reach the PC");
+            resolve_query_data_x(list, heap, QUERY_PREDICATION_STATUS, 0, 2, dest_raw, 0);
+            assert_eq!(*fake.writes.lock().unwrap(), vec![(at(0), 0), (at(1), 0)], "no predication: State is 0");
+            set_predication_x(list, 0x4000, 0, D3D12_PREDICATION_OP_NOT_EQUAL_ZERO);
+            fake.writes.lock().unwrap().clear();
+            resolve_query_data_x(list, heap, QUERY_PREDICATION_STATUS, 0, 2, dest_raw, 0);
+            assert_eq!(*fake.writes.lock().unwrap(), vec![(at(0), 1), (at(1), 1)], "predication bound: State is 1");
+            set_predication_x(list, 0, 0, D3D12_PREDICATION_OP_EQUAL_ZERO);
+            fake.writes.lock().unwrap().clear();
+            resolve_query_data_x(list, heap, QUERY_PREDICATION_STATUS, 0, 2, dest_raw, 0);
+            assert_eq!(*fake.writes.lock().unwrap(), vec![(at(0), 0), (at(1), 0)], "predication cleared: State is 0 again");
+            assert!(fake.forwarded.lock().unwrap().is_empty(), "a resolve of #12 never reaches the PC");
+        }
+        on_release(list as usize);
     }
 }

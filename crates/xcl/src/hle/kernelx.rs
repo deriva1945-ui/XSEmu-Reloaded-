@@ -58,6 +58,22 @@ pub fn exports() -> Vec<(&'static str, usize)> {
         XMemFreePhysicalPages,
         XMemTransferMemory,
         XMemGetWorkingSetStatistics,
+        XMemGetTitleHeap,
+        XMemCreateWin32Heap,
+        XMemGetWin32HeapStatistics,
+        XMemSetWin32HeapName,
+        XMemGetWin32HeapName,
+        XMemSetWin32HeapTrackingHooks,
+        XMemSetOption,
+        XMemMakeTag,
+        XMemGetPhysicalMemoryLayout,
+        XMemSetAllocationHysteresis,
+        XMemPreallocateFreeSpace,
+        XMemGetAllocationHysteresis,
+        XMemGetAllocationStatistics,
+        XMemGetWriteWatch,
+        XMemResetWriteWatch,
+        XMemResumeWriteWatch,
         TitleMemoryStatus,
         JobTitleMemoryStatus,
         ToolingMemoryStatus,
@@ -108,8 +124,11 @@ pub fn exports() -> Vec<(&'static str, usize)> {
 // ---------------------------------------------------------------------------------------
 
 pub const MEM_GRAPHICS: u32 = 0x1000_0000;
+mod low4g;
 mod placeholders;
 pub mod lazy;
+pub mod memstats;
+pub mod xalloc;
 pub const MEM_TITLE: u32 = 0x4000_0000;
 const STD_ALLOC_MASK: u32 = 0x1000 | 0x2000 | 0x8_0000 | 0x10_0000 | 0x20_0000 | 0x100_0000;
 const STD_PROTECT_MASK: u32 = 0xFF | 0x100 | 0x200 | 0x400;
@@ -303,7 +322,7 @@ unsafe fn virtual_alloc(addr: *const c_void, size: usize, t: u32, p: u32, gdk: O
     }
     if addr.is_null() && t & MEM_GRAPHICS != 0 && t & 0x1000 != 0 {
         let align = if t & 0x8000_0000 != 0 {
-            4 << 20
+            2 << 20
         } else if t & 0x2000_0000 != 0 && t & 0x0040_0000 == 0 {
             2 << 20
         } else {
@@ -315,6 +334,7 @@ unsafe fn virtual_alloc(addr: *const c_void, size: usize, t: u32, p: u32, gdk: O
             return q as *mut c_void;
         }
         if let Some(q) = uma.and_then(|u| u.alloc(rounded, align)) {
+            memstats::graphics_alloc(q as usize, rounded as u64);
             trace_mem("VirtualAlloc (graphics, UMA)", 0, rounded, t as u64, p, q as usize);
             return q as *mut c_void;
         }
@@ -326,8 +346,8 @@ unsafe fn virtual_alloc(addr: *const c_void, size: usize, t: u32, p: u32, gdk: O
         let reserved = if !crate::hle::d3d12x::sparse::accepts_allocations() {
             None
         } else if t & 0x8000_0000 != 0 {
-            let rounded = size.max(1).div_ceil(4 << 20) * (4 << 20);
-            uma.and_then(|u| u.sparse_alloc(rounded, 4 << 20)).map(|(q, _)| q)
+            let rounded = size.max(1).div_ceil(2 << 20) * (2 << 20);
+            uma.and_then(|u| u.sparse_alloc(rounded, 2 << 20)).map(|(q, _)| q)
         } else {
             uma.and_then(|u| u.sparse_reserve(size))
         };
@@ -373,6 +393,7 @@ unsafe fn virtual_alloc(addr: *const c_void, size: usize, t: u32, p: u32, gdk: O
             // room for it (the sum of all that was asked for counted what the title freed again)
             crate::gpu::uma::note_coherent_need(u.peak().max(if got.is_some() { 0 } else { u.used().saturating_add(size) }));
             if let Some(q) = got {
+                memstats::graphics_alloc(q as usize, size as u64);
                 trace_mem("VirtualAlloc (graphics, coherent window)", 0, size, t as u64, p, q as usize);
                 return q as *mut c_void;
             }
@@ -589,6 +610,13 @@ fn keep_last_error<R>(f: impl FnOnce() -> R) -> R {
 /// Blocks of the unified memory region go back to it (MEM_RELEASE) or stay (MEM_DECOMMIT
 /// zeroes them); others to Windows.
 pub unsafe extern "system" fn VirtualFree(addr: *mut c_void, size: usize, t: u32) -> BOOL {
+    // (a graphics block the working set charged: its charge goes with the block, whatever path
+    // frees it; a decommit of part of one keeps the charge until the block is released)
+    if t & mem::MEM_RELEASE != 0 {
+        memstats::graphics_free(addr as usize);
+        let len = if size != 0 { size } else { crate::memmap::reservation(addr as usize).map_or(0x1000, |(s, e)| e - s) };
+        region_forget(addr as usize, len);
+    }
     // (`XCL_DS_TRIPWIRE`; size 0: to the end of the reservation, as far as XCL knows it)
     if crate::alias::tripwire_on() {
         let len = if size != 0 { size } else { crate::memmap::reservation(addr as usize).map_or(crate::alias::PAGE, |(_, end)| end - addr as usize) };
@@ -737,26 +765,34 @@ pub unsafe extern "system" fn VirtualProtectEx(proc_: HANDLE, addr: *const c_voi
     ok
 }
 
-/// XALLOC_ATTRIBUTES bit fields.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct XAllocAttrs {
-    pub object_type: u32,
-    pub page_size: u32,
-    pub allocator_id: u32,
-    pub alignment: u32,
-    pub memory_type: u32,
+/// `XALLOC_ATTRIBUTES` and every `XALLOC_MEMTYPE`/`XALLOC_PAGESIZE`/`XMemFlags` value: the table
+/// lives in `xalloc`, at the bit positions of GDK 261000's `xmem.h`.
+pub use xalloc::XAllocAttrs;
+use xalloc::{alignment_bytes, MemType, PageSize};
+
+/// `XCL_MEMTYPES=legacy`: every non-zero memory type as video memory, page size code 2 as 4 MiB,
+/// the address bit ignored — what this file did before the GDK's table was read. Default: the
+/// table. The switch exists because routing a title's allocations differently changes what it
+/// sees (a PHYSICAL memtype stops being video memory); the A/B is a run with and without.
+fn memtypes_legacy() -> bool {
+    static LEGACY: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *LEGACY.get_or_init(|| {
+        let legacy = std::env::var("XCL_MEMTYPES").is_ok_and(|v| v.trim().eq_ignore_ascii_case("legacy"));
+        if legacy {
+            crate::xlog_info!("kernelx: memtypes as before the GDK's table: every non-zero type is video memory, page size 2 is 4 MiB (XCL_MEMTYPES=legacy)");
+        }
+        legacy
+    })
 }
 
-impl XAllocAttrs {
-    pub fn decode(a: u64) -> Self {
-        XAllocAttrs {
-            object_type: (a & 0x3FFF) as u32,
-            page_size: ((a >> 14) & 0x3) as u32,
-            allocator_id: ((a >> 16) & 0xFF) as u32,
-            alignment: ((a >> 24) & 0x1F) as u32,
-            memory_type: ((a >> 29) & 0xF) as u32,
-        }
-    }
+/// One line, the first time an allocation that asked to be below 4 GiB cannot be placed there.
+fn note_32bit_refused(what: &str, attrs: u64) {
+    static SAID: std::sync::Once = std::sync::Once::new();
+    SAID.call_once(|| {
+        crate::xlog_warn!(
+            "kernelx: {what}: an allocation with Address32BitMapping (attributes {attrs:#x}) has no room below 4 GiB or must stay GPU-visible; it keeps its usual address (the console would put it in 2-4 GiB)"
+        );
+    });
 }
 
 /// Bytes the title holds of the process heap through XMemAlloc (its CPU memory types)
@@ -787,39 +823,106 @@ unsafe fn aligned_heap_free(p: *mut c_void) {
         return;
     }
     let raw = *((p as usize - 8) as *const usize);
-    XMEM_HEAP_BYTES.fetch_sub(mem::HeapSize(mem::GetProcessHeap(), 0, raw as *const c_void), Ordering::Relaxed);
+    // (a Windows heap block can be larger than what was asked for, so this must never wrap: a
+    // wrapped figure would report a title using exabytes of memory)
+    let freed = mem::HeapSize(mem::GetProcessHeap(), 0, raw as *const c_void);
+    let _ = XMEM_HEAP_BYTES.try_update(Ordering::Relaxed, Ordering::Relaxed, |v| Some(v.saturating_sub(freed)));
     mem::HeapFree(mem::GetProcessHeap(), 0, raw as *const c_void);
 }
 
-/// Rounded byte size and alignment for an XMem graphics allocation honoring `page_size`
-/// (`2` = `XALLOC_PAGESIZE_4MB`, otherwise 64 KiB sparse tile grain) and `alignment`.
+/// Rounded byte size and alignment for an XMem graphics allocation: the page size it asked for
+/// (code 2 is 2 MiB; 4 MiB pages do not exist in this GDK) with a 64 KiB floor, the GPU's page,
+/// and its alignment.
 fn xmem_graphics_layout(size: usize, a: XAllocAttrs) -> Option<(usize, usize)> {
-    let page_grain = match a.page_size {
-        2 => 4 << 20, // XALLOC_PAGESIZE_4MB
-        _ => crate::gpu::uma::GRAIN,
-    };
-    let align = (1usize << a.alignment.min(usize::BITS - 2)).max(page_grain);
-    let rounded = size.max(1).checked_next_multiple_of(page_grain)?;
+    if memtypes_legacy() {
+        let page_grain = match a.page_size {
+            2 => 4 << 20,
+            _ => crate::gpu::uma::GRAIN,
+        };
+        let align = (1usize << a.alignment.min(usize::BITS - 2)).max(page_grain);
+        let rounded = size.max(1).checked_next_multiple_of(page_grain)?;
+        return Some((rounded, align));
+    }
+    let mem = MemType::from_bits(a.memory_type)?;
+    let grain = PageSize::from_bits(a.page_size).unwrap_or(PageSize::FourKiB).grain(mem);
+    let align = alignment_bytes(a.alignment).max(grain);
+    let rounded = size.max(1).checked_next_multiple_of(grain)?;
     Some((rounded, align))
+}
+
+/// A CPU memtype: `PHYSICAL_*` (page-locked CPU memory on the console, which the default
+/// allocator routes to `XMemVirtualAlloc`) or a type this GDK does not document. It is committed
+/// CPU memory at the requested grain, never video memory, and it is not charged to the GPU
+/// pools. Page locking is not emulated (a `VirtualLock` over hundreds of MB fails on the PC).
+unsafe fn xmem_cpu_memtype(size: usize, a: XAllocAttrs) -> *mut c_void {
+    let mem = MemType::from_bits(a.memory_type).unwrap_or(MemType::HeapCacheable);
+    let grain = PageSize::from_bits(a.page_size).unwrap_or(PageSize::FourKiB).grain(mem).max(alignment_bytes(a.alignment)).max(0x1000);
+    let Some(rounded) = size.max(1).checked_next_multiple_of(grain) else {
+        fnd::SetLastError(fnd::ERROR_NOT_ENOUGH_MEMORY);
+        return std::ptr::null_mut();
+    };
+    let q = if a.address_32bit { low4g::alloc(rounded, grain) } else { None }.unwrap_or_else(|| mem::VirtualAlloc(std::ptr::null(), rounded, mem::MEM_COMMIT | mem::MEM_RESERVE, mem::PAGE_READWRITE));
+    if q.is_null() {
+        if a.address_32bit {
+            note_32bit_refused("XMemAlloc", a.encode());
+        }
+        fnd::SetLastError(fnd::ERROR_NOT_ENOUGH_MEMORY);
+        return std::ptr::null_mut();
+    }
+    crate::memmap::reserved(q as usize, rounded);
+    crate::memmap::committed(q as usize, rounded, mem::PAGE_READWRITE);
+    q
 }
 
 pub unsafe extern "system" fn XMemAllocDefault(size: usize, attrs: u64) -> *mut c_void {
     let a = XAllocAttrs::decode(attrs);
     if a.memory_type == 0 {
+        if a.address_32bit && !memtypes_legacy() {
+            if let Some(q) = low4g::alloc(size.max(1), alignment_bytes(a.alignment)) {
+                trace_mem("XMemAlloc (below 4 GiB)", 0, size, attrs, 0, q as usize);
+                return q;
+            }
+            note_32bit_refused("XMemAlloc", attrs);
+        }
         let q = aligned_heap_alloc(size, 1usize << a.alignment.clamp(4, usize::BITS - 2));
         trace_mem("XMemAlloc", 0, size, attrs, 0, q as usize);
         return q;
+    }
+    if !memtypes_legacy() {
+        match MemType::from_bits(a.memory_type) {
+            Some(m) if m.is_graphics() => {
+                if a.address_32bit {
+                    // (GPU-visible memory lives in the unified memory windows, far above 4 GiB)
+                    note_32bit_refused("XMemAlloc", attrs);
+                }
+            }
+            Some(_) => {
+                let q = xmem_cpu_memtype(size, a);
+                trace_mem("XMemAlloc (CPU physical memtype)", 0, size, attrs, 0, q as usize);
+                return q;
+            }
+            None => {
+                static SAID: std::sync::Once = std::sync::Once::new();
+                SAID.call_once(|| crate::xlog_warn!("kernelx: XMemAlloc with memory type {} (undocumented in this GDK): CPU memory, not video memory", a.memory_type));
+                let q = xmem_cpu_memtype(size, a);
+                trace_mem("XMemAlloc (undocumented memtype, CPU)", 0, size, attrs, 0, q as usize);
+                return q;
+            }
+        }
     }
     let Some((rounded, align)) = xmem_graphics_layout(size, a) else {
         fnd::SetLastError(fnd::ERROR_NOT_ENOUGH_MEMORY);
         return std::ptr::null_mut();
     };
     // Graphics memory types live in the sparse VRAM pool (fallback to coherent UMA, then Windows).
+    // The sparse window records its commits in `memmap` itself (`sparse::committed`), so only the
+    // unified-memory block is charged to the working set here; the fallback is in that record too.
     if let Some((q, _)) = crate::hle::d3d12x::sparse::alloc(rounded, align) {
         trace_mem("XMemAlloc (graphics, sparse VRAM)", 0, rounded, attrs, 0, q);
         return q as *mut c_void;
     }
     if let Some(q) = crate::gpu::uma::get().and_then(|u| u.alloc(rounded, align)) {
+        memstats::graphics_alloc(q as usize, rounded as u64);
         trace_mem("XMemAlloc (graphics, UMA)", 0, rounded, attrs, 0, q as usize);
         return q as *mut c_void;
     }
@@ -836,7 +939,15 @@ pub unsafe extern "system" fn XMemFreeDefault(p: *mut c_void, attrs: u64) {
     if p.is_null() {
         return;
     }
-    if XAllocAttrs::decode(attrs).memory_type == 0 {
+    // (a graphics block the working set charged; nothing if it came from the `memmap` record)
+    memstats::graphics_free(p as usize);
+    let a = XAllocAttrs::decode(attrs);
+    // (an allocation that had to be below 4 GiB is not a process-heap block, whatever its type;
+    // the caller hands back the attributes it allocated with, so the bit says whether to look)
+    if a.address_32bit && low4g::free(p) {
+        return;
+    }
+    if a.memory_type == 0 {
         aligned_heap_free(p);
         return;
     }
@@ -899,8 +1010,8 @@ pub unsafe fn adopt_title_hooks(main: &crate::modules::MappedModule) {
 /// asserts that they start there.
 pub const D3D_DESCRIPTOR_HEAP: u64 = 4 | 1 << 14 | 0x80 << 16 | 16 << 24 | 1 << 29;
 
-/// XALLOC_ATTRIBUTES of a display target's memory: 4 MiB pages (the retail game's hook for its back buffers
-/// takes every request with them), allocator 0x80, graphics memory.
+/// XALLOC_ATTRIBUTES of a display target's memory: 2 MiB pages (page size code 2 — the retail game's hook for its
+/// back buffers takes every request with them), allocator 0x80, graphics memory.
 pub const D3D_DISPLAY_TARGET: u64 = 2 << 14 | 0x80 << 16 | 16 << 24 | 1 << 29;
 
 /// What the title's allocation hook gives a console runtime library (None: no hook, or null).
@@ -920,36 +1031,102 @@ pub unsafe fn runtime_free(p: usize, attrs: u64) {
     }
 }
 
-/// `void* XMemVirtualAlloc(void* address, SIZE_T size, DWORD type, XALLOC_ATTRIBUTES attributes,
-/// DWORD protect)`: VirtualAlloc with an allocator's attributes – a graphics memory type is
-/// GPU-visible memory (as MEM_GRAPHICS: sparse VRAM pool).
+/// `void* XMemVirtualAlloc(void* address, SIZE_T size, DWORD type, ULONGLONG XMemFlags,
+/// DWORD protect)`: VirtualAlloc with the console's flags (GDK 261000, xmem.h:100-106 and the
+/// function's reference page). `type` carries the page size (MEM_64K_PAGES / MEM_2MB_PAGES) and
+/// `XMemFlags` the kind (XMEM_CPU / XMEM_GRAPHICS / XMEM_GRAPHICS_32BIT_ADDRESS), the tool and
+/// mappable bits, a bandwidth hint, an address width and a tag — never the `XALLOC_ATTRIBUTES`
+/// layout, whose bit 29 would land inside the address-width field.
 pub unsafe extern "system" fn XMemVirtualAlloc(addr: *const c_void, size: usize, t: u32, attrs: u64, p: u32) -> *mut c_void {
     if let Some(q) = physical::gdk_reserve(addr, size, t, attrs, p) {
         if !q.is_null() {
             mirrors::reserved(q as usize, size, t, p);
+            region_record(q as usize, size, attrs, p, t);
         }
         return q;
     }
-    let a = XAllocAttrs::decode(attrs);
     let gdk = (t & MEM_64K_PAGES == MEM_64K_PAGES).then_some(physical::RawGdk64 {
         requested: addr as usize, requested_size: size, allocation: t, flags: attrs, protection: p,
     });
-    let mut t = if a.memory_type != 0 { t | MEM_GRAPHICS } else { t };
-    if a.memory_type != 0 && a.page_size == 2 {
-        t |= 0x8000_0000;
+    let flags = xalloc::XMemFlags(attrs);
+    if flags.kind() == Some(xalloc::MemKind::Graphics32bit) {
+        // (a graphics allocation must stay GPU-visible, and the unified memory windows sit far
+        // above 4 GiB; only `XMemAlloc`'s CPU blocks can be placed below it)
+        note_32bit_refused("XMemVirtualAlloc", attrs);
     }
-    virtual_alloc(addr, size, t, p, gdk)
+    // (the flags word is not the attribute layout: decoding it as one read the address-width
+    // bits 12-14 as a page size and could force 2 MiB pages on a 40-bit address request)
+    let q = virtual_alloc(addr, size, t, p, gdk);
+    if !q.is_null() {
+        region_record(q as usize, size, attrs, p, t);
+    }
+    q
 }
 
-/// `BOOL XMemVirtualQuery(HANDLE process, const void* address, XMEM_BASIC_INFORMATION* info)`
-/// (signature from XboxBvhBuilder.dll's call sites): MEMORY_BASIC_INFORMATION plus a field
-/// at +48 whose bits 0-1 the caller requires for "CPU-readable memory" – set to 1 (CPU
-/// cached) for committed readable memory. The caller zeroes the rest.
+/// The `XMemFlags` word and the console's protections an `XMemVirtualAlloc` was made with, by
+/// address: `XMemVirtualQuery` reports them (GDK 261000, xmem.h:150-170; the function's reference
+/// page: "the full set of CPU and GPU protection flags"). A later allocation of the same address
+/// replaces the entry, and a release drops it, so nothing stale is answered.
+#[derive(Clone, Copy)]
+struct XMemRegion {
+    end: usize,
+    flags: u64,
+    protect: u32,
+    page_state: u32,
+}
+
+static XMEM_REGIONS: std::sync::Mutex<std::collections::BTreeMap<usize, XMemRegion>> = std::sync::Mutex::new(std::collections::BTreeMap::new());
+
+fn region_record(base: usize, size: usize, flags: u64, protect: u32, alloc_type: u32) {
+    let page_state = if alloc_type & xalloc::MEM_64K_PAGES == xalloc::MEM_64K_PAGES {
+        xalloc::MEM_64K_PAGES
+    } else if alloc_type & xalloc::MEM_2MB_PAGES != 0 {
+        xalloc::MEM_2MB_PAGES
+    } else {
+        0
+    };
+    XMEM_REGIONS.lock().unwrap().insert(base, XMemRegion { end: base.saturating_add(size.max(1)), flags, protect, page_state });
+}
+
+fn region_forget(base: usize, size: usize) {
+    let end = base.saturating_add(size.max(1));
+    let mut g = XMEM_REGIONS.lock().unwrap();
+    let gone: Vec<usize> = g.range(base..end).map(|(&a, _)| a).collect();
+    for a in gone {
+        g.remove(&a);
+    }
+    if g.get(&base).is_some_and(|r| r.end <= end) {
+        g.remove(&base);
+    }
+}
+
+fn region_at(addr: usize) -> Option<XMemRegion> {
+    let g = XMEM_REGIONS.lock().unwrap();
+    g.range(..=addr).next_back().filter(|(_, r)| addr < r.end).map(|(_, r)| *r)
+}
+
+/// `BOOL XMemVirtualQuery(HANDLE process, const void* address, XMEM_BASIC_INFORMATION* info)`:
+/// the Windows range plus what the console adds (GDK 261000, xmem.h:150-170 and the function's
+/// reference page) — `XMemFlags` at +48, `TagCode` +56 and `TagFourCC` +60, the page size in
+/// `State`, and the `PAGE_GRAPHICS_*` bits of a graphics allocation in the protections.
+///
+/// `XMemFlags` is the word the memory was allocated with. A title's own memory has one at least
+/// `XMEM_CPU`; memory of the system's — host DLLs, XCL's own buffers — has 0 and is not charged
+/// to the title, which is the header's rule for the field. Before this, +48 held a bare 1 for
+/// every committed readable page, this process's own included.
 pub unsafe extern "system" fn XMemVirtualQuery(process: HANDLE, address: *const c_void, info: *mut c_void) -> BOOL {
     if info.is_null() {
         fnd::SetLastError(fnd::ERROR_INVALID_PARAMETER);
         return 0;
     }
+    static LEGACY: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    let legacy = *LEGACY.get_or_init(|| {
+        let legacy = std::env::var("XCL_VQUERY").is_ok_and(|v| v.trim().eq_ignore_ascii_case("legacy"));
+        if legacy {
+            crate::xlog_info!("kernelx: XMemVirtualQuery answers the one field it always did (XCL_VQUERY=legacy)");
+        }
+        legacy
+    });
     let mbi = info as *mut mem::MEMORY_BASIC_INFORMATION;
     if mem::VirtualQueryEx(process, address, mbi, std::mem::size_of::<mem::MEMORY_BASIC_INFORMATION>()) == 0 {
         return 0;
@@ -962,28 +1139,91 @@ pub unsafe extern "system" fn XMemVirtualQuery(process: HANDLE, address: *const 
         | mem::PAGE_EXECUTE_WRITECOPY;
     let protect = (*mbi).Protect;
     let cpu = (*mbi).State == mem::MEM_COMMIT && (protect & mem::PAGE_GUARD) == 0 && (protect & READABLE) != 0;
-    *(info as *mut u8).add(48).cast::<u32>() = cpu as u32;
+    if legacy {
+        *(info as *mut u8).add(48).cast::<u32>() = cpu as u32;
+        return 1;
+    }
+    let at = address as usize;
+    let region = region_at(at);
+    let graphics = region.is_some_and(|r| xalloc::XMemFlags(r.flags).is_graphics())
+        || GRAPHICS_RESERVATIONS.lock().unwrap().iter().any(|(&b, &n)| at >= b && at - b < n)
+        || crate::gpu::uma::get().is_some_and(|u| u.contains(at) || u.is_sparse(at));
+    let flags = match region {
+        Some(r) if r.flags != 0 => r.flags,
+        // (a title allocation XCL did not record a word for: the kind it is, at least. The
+        // title's own image and heap pages cannot be told from XCL's in one process, so committed
+        // CPU-readable memory answers XMEM_CPU as it always did rather than claiming to be the
+        // system's; reserved memory is nobody's title memory and answers 0.)
+        _ if graphics => xalloc::XMEM_GRAPHICS,
+        _ if cpu => xalloc::XMEM_CPU,
+        _ => 0,
+    };
+    let out = info as *mut u8;
+    out.add(48).cast::<u64>().write_unaligned(flags);
+    // The tag is 24 bits in the flags word (bits 40-63): `TagCode` is that encoding, `TagFourCC`
+    // its four characters. The header gives the alphabet a tag may use but not the 6-bit code of
+    // each character, so the characters are decoded with `XMemMakeTag`'s own packing (the one a
+    // title that built its tag through our export used); a tag made elsewhere still reads back
+    // exactly in `TagCode`.
+    out.add(56).cast::<u32>().write_unaligned((flags >> 40) as u32);
+    let chars = xmem_extra::tag_chars(flags);
+    for (i, c) in chars.iter().enumerate() {
+        *out.add(60 + i) = *c;
+    }
+    if let Some(r) = region {
+        if r.page_state != 0 {
+            (*mbi).State |= r.page_state;
+        }
+        // the console's own protection bits are part of the answer (`State` and `Protect` above
+        // are Windows' for the same pages)
+        (*mbi).Protect |= r.protect;
+        (*mbi).AllocationProtect |= r.protect;
+    }
     1
 }
 
-/// `BOOL XMemGetWorkingSetStatistics(UINT32 allocator, void* stats)` (as FSR's upscaler calls
-/// it: allocator 0x20000001, 128-byte buffer, reads +8 only on success). No statistics:
-/// FALSE, which the caller reports as 0 bytes.
-/// `BOOL XMemGetWorkingSetStatistics(DWORD flags, XMEM_WORKING_SET_STATISTICS* stats)`: +0 the
-/// title's memory limit, +8 what it uses – engines size their pools and texture streaming from
-/// these (Fortnite: flags 0x10000001). Only those two are written: the structure's size
-/// differs between GDK versions (Fortnite's exe passes 0x78 bytes, its EOSSDK – older – has
-/// at most 0x50 bytes before its stack cookie, which zeroing 0x78 bytes destroyed: the DLL's
-/// static initializer failed its cookie check, 0xC0000409).
-pub unsafe extern "system" fn XMemGetWorkingSetStatistics(_flags: u32, stats: *mut u8) -> BOOL {
+/// `BOOL XMemGetWorkingSetStatistics(DWORD flags, XMEM_WORKING_SET_STATISTICS* stats)`: the
+/// title's memory by partition, flags a mask of `XMEM_WORKING_SET_*` (GDK 261000, xmem.h:172-209
+/// and the function's reference page). Engines size their pools and texture streaming from it
+/// (Fortnite: flags 0x10000001; FSR's upscaler: 0x20000001, a 128-byte buffer, reads +8).
+///
+/// The whole 0x78-byte structure is written, from the title's own charges
+/// (`memstats`), not from this process's commit: XCL's compiles, caches and diagnostic buffers
+/// share the process with the title on a PC and are not the title's memory on a console.
+/// `XCL_WS_STATS=legacy` writes the two fields this function always wrote (+0 the limit, +8 the
+/// process commit capped by it) for a title built against an older GDK, whose structure can be
+/// smaller than 0x78 bytes (Fortnite's EOSSDK has at most 0x50 before its stack cookie, and
+/// zeroing past it failed the DLL's cookie check with 0xC0000409).
+pub unsafe extern "system" fn XMemGetWorkingSetStatistics(flags: u32, stats: *mut u8) -> BOOL {
     if stats.is_null() {
         fnd::SetLastError(fnd::ERROR_INVALID_PARAMETER);
         return 0;
     }
+    static LEGACY: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    let legacy = *LEGACY.get_or_init(|| {
+        let legacy = std::env::var("XCL_WS_STATS").is_ok_and(|v| v.trim().eq_ignore_ascii_case("legacy"));
+        if legacy {
+            crate::xlog_info!("kernelx: XMemGetWorkingSetStatistics writes its two old fields only (XCL_WS_STATS=legacy)");
+        }
+        legacy
+    });
     let limit = crate::state::config().title_memory_budget_mb() * 1024 * 1024;
-    (stats as *mut u64).write_unaligned(limit);
-    (stats.add(8) as *mut u64).write_unaligned(crate::util::process_commit_bytes().min(limit));
+    if legacy {
+        (stats as *mut u64).write_unaligned(limit);
+        (stats.add(8) as *mut u64).write_unaligned(crate::util::process_commit_bytes().min(limit));
+        return 1;
+    }
+    memstats::set_physical_pages(physical::physical_page_count() as u64);
+    memstats::snapshot(flags, budget_now()).write_unaligned(stats);
     1
+}
+
+/// The memory the console gives this title, as bytes: the documented budget when
+/// `XCL_MEM_BUDGET=doc`, today's figure otherwise (`Config::memory_budget`).
+fn budget_now() -> memstats::Budget {
+    let c = crate::state::config();
+    let b = c.memory_budget();
+    memstats::Budget::new(b.total_mib << 20, b.gpu_optimal_mib << 20, c.is_series_s())
 }
 
 /// `BOOL XMemTransferMemory(direction, size)`: moving budget between the title and the tools
@@ -1035,8 +1275,11 @@ pub unsafe extern "system" fn TitleMemoryStatus(buf: *mut TitleMemoryStatusT) ->
         fnd::SetLastError(fnd::ERROR_INVALID_PARAMETER);
         return 0;
     }
-    let total = crate::state::config().title_memory_budget_mb() * 1024 * 1024;
-    let used = crate::util::process_commit_bytes().min(total);
+    // the title's own figures, the same ones `XMemGetWorkingSetStatistics` answers (a title that
+    // reads both must not see two different numbers)
+    let budget = budget_now();
+    let total = budget.total;
+    let used = memstats::snapshot(0, budget).game_used as u64;
     let b = &mut *buf;
     b.total = total;
     b.avail = total - used;
@@ -1069,6 +1312,8 @@ pub extern "system" fn XMemIsToolsMemAvailable() -> BOOL {
 
 mod physical;
 pub use physical::*;
+mod xmem_extra;
+pub use xmem_extra::*;
 
 // ---------------------------------------------------------------------------------------
 // App state (minappmodelx.dll, appnotify.h)
@@ -2044,8 +2289,14 @@ mod tests {
         assert_eq!(unsafe { TitleMemoryStatus(&mut s) }, 1);
         assert_eq!(s.total, 13_824 * 1024 * 1024);
         assert!(s.avail <= s.total);
-        // the process's own memory counts as used (Wine leaves PrivateUsage 0)
-        assert!(crate::util::process_commit_bytes() > 0 && s.avail < s.total);
+        // the title's own allocation counts, and the process's memory does not: the heap block
+        // below is the only memory this test has asked XCL for
+        let p = unsafe { XMemAllocDefault(0x1_0000, 0) };
+        assert!(!p.is_null());
+        assert_eq!(unsafe { TitleMemoryStatus(&mut s) }, 1);
+        assert!(s.title_used >= 0x1_0000, "the title's own block is counted: {}", s.title_used);
+        assert_eq!(s.avail, s.total - s.title_used);
+        unsafe { XMemFreeDefault(p, 0) };
         s.dw_length = 8;
         assert_eq!(unsafe { TitleMemoryStatus(&mut s) }, 0);
     }
@@ -2409,5 +2660,89 @@ mod tests {
         let stub_h = modules::hle_handle("unit_stub_probe.dll");
         assert_ne!(stub_h, 0);
         assert_eq!(module_handle_in(&reg, "unit_stub_probe.dll"), stub_h);
+    }
+
+    /// Page size code 2 is 2 MiB in this GDK, not the 4 MiB the tree used to round to
+    /// (GDK 261000, xmem.h: XALLOC_PAGESIZE_2MB, and MEM_4MB_PAGES is #undef'd).
+    #[test]
+    fn a_two_mib_page_request_is_two_mib() {
+        let graphics = |page_size: u32| XAllocAttrs::decode((1u64 << 29) | (u64::from(page_size) << 14));
+        assert_eq!(xmem_graphics_layout(0x1000, graphics(2)), Some((2 << 20, 2 << 20)));
+        assert_eq!(xmem_graphics_layout(2 << 20, graphics(2)), Some((2 << 20, 2 << 20)));
+        assert_eq!(xmem_graphics_layout((2 << 20) + 1, graphics(2)), Some((4 << 20, 2 << 20)));
+        // 64 KiB pages stay 64 KiB, and a 4 KiB request on a graphics type is promoted to 64 KiB
+        assert_eq!(xmem_graphics_layout(0x1000, graphics(1)), Some((0x1_0000, 0x1_0000)));
+        assert_eq!(xmem_graphics_layout(0x1000, graphics(0)), Some((0x1_0000, 0x1_0000)));
+        // page size code 3 names no size in this GDK: the 64 KiB floor is the safe reading
+        assert_eq!(xmem_graphics_layout(0x1000, graphics(3)), Some((0x1_0000, 0x1_0000)));
+    }
+
+    /// The PHYSICAL memtypes are CPU memory (GDK 261000, xmem.h:427-439: "physical"); they are
+    /// not video memory, so they are never charged to the GPU pools and their grain is the page
+    /// size they asked for.
+    #[test]
+    fn a_physical_memtype_is_cpu_memory_at_its_own_grain() {
+        for code in [7u32, 8, 9] {
+            let a = XAllocAttrs::decode(u64::from(code) << 29);
+            let m = MemType::from_bits(code).expect("documented type");
+            assert!(m.is_physical() && !m.is_graphics(), "memtype {code}");
+            assert_eq!(PageSize::from_bits(a.page_size).unwrap().grain(m), 4096);
+            let q = unsafe { xmem_cpu_memtype(5000, a) };
+            assert!(!q.is_null(), "memtype {code}");
+            assert_eq!(q as usize % 4096, 0, "memtype {code} is page aligned");
+            crate::memmap::released(q as usize);
+            assert_ne!(unsafe { mem::VirtualFree(q, 0, mem::MEM_RELEASE) }, 0, "memtype {code}");
+        }
+        // the same type asking for 64 KiB pages is rounded to 64 KiB
+        let a = XAllocAttrs::decode((7u64 << 29) | (1u64 << 14));
+        assert_eq!(PageSize::from_bits(a.page_size).unwrap().grain(MemType::from_bits(7).unwrap()), 0x1_0000);
+    }
+
+    /// Attribute bit 33 (`Address32BitMapping`) reaches the decoder: GDK 261000, xmem.h:464-475.
+    #[test]
+    fn the_address_bit_is_bit_33() {
+        let a = XAllocAttrs::decode(1u64 << 33);
+        assert!(a.address_32bit);
+        assert_eq!(a.memory_type, 0);
+        assert_eq!(a.encode(), 1u64 << 33);
+        assert!(!XAllocAttrs::decode(1u64 << 32).address_32bit);
+    }
+
+    /// `XMemVirtualQuery` answers the `XMemFlags` word, its tag and the page size the allocation
+    /// was made with, and 0 for the system's own memory (GDK 261000, xmem.h:150-170).
+    #[test]
+    fn a_virtual_query_answers_the_flags_tag_and_page_size() {
+        // (a C structure the title passes is 8-aligned; a Rust byte array is not)
+        let mut info = [0u64; 8];
+        let buf = info.as_mut_ptr() as *mut u8;
+        let text = |i: &[u64; 8]| -> Vec<u8> { i.iter().flat_map(|w| w.to_le_bytes()).collect() };
+        unsafe {
+            let base = mem::VirtualAlloc(std::ptr::null(), 0x1_0000, mem::MEM_RESERVE | mem::MEM_COMMIT, mem::PAGE_READWRITE) as usize;
+            assert_ne!(base, 0, "VirtualAlloc");
+            crate::memmap::reserved(base, 0x1_0000);
+            crate::memmap::committed(base, 0x1_0000, mem::PAGE_READWRITE);
+            // a title's graphics allocation with a tag made the documented way, on 64 KiB pages
+            let tag = xmem_extra::XMemMakeTag(u32::from_le_bytes(*b"Test"));
+            let flags = xalloc::XMEM_GRAPHICS | tag;
+            region_record(base, 0x1_0000, flags, xalloc::PAGE_GRAPHICS_READWRITE | mem::PAGE_READWRITE, xalloc::MEM_64K_PAGES);
+            assert_eq!(XMemVirtualQuery(thr::GetCurrentProcess(), base as *const c_void, buf.cast()), 1);
+            let bytes = text(&info);
+            assert_eq!(u64::from_le_bytes(bytes[48..56].try_into().unwrap()), flags);
+            assert_eq!(u32::from_le_bytes(bytes[56..60].try_into().unwrap()), (tag >> 40) as u32);
+            assert_eq!(&bytes[60..64], b"Test");
+            let state = u32::from_le_bytes(bytes[32..36].try_into().unwrap());
+            assert_eq!(state & xalloc::MEM_64K_PAGES, xalloc::MEM_64K_PAGES, "State names the 64 KiB pages");
+            let protect = u32::from_le_bytes(bytes[36..40].try_into().unwrap());
+            assert_ne!(protect & xalloc::PAGE_GRAPHICS_READWRITE, 0, "the GPU's own protection is in the answer");
+            region_forget(base, 0x1_0000);
+            crate::memmap::released(base);
+            assert_ne!(mem::VirtualFree(base as *mut c_void, 0, mem::MEM_RELEASE), 0);
+
+            // reserved, not committed: nobody's title memory, so no XMemFlags at all
+            let r = mem::VirtualAlloc(std::ptr::null(), 0x1_0000, mem::MEM_RESERVE, mem::PAGE_NOACCESS);
+            assert_eq!(XMemVirtualQuery(thr::GetCurrentProcess(), r, buf.cast()), 1);
+            assert_eq!(u64::from_le_bytes(text(&info)[48..56].try_into().unwrap()), 0);
+            assert_ne!(mem::VirtualFree(r, 0, mem::MEM_RELEASE), 0);
+        }
     }
 }

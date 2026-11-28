@@ -27,6 +27,19 @@
 //!
 //! Top-down build: median split of the leaf box centroids on the longest axis, twice per box
 //! node (4 children), one triangle / instance per leaf.
+//!
+//! `build_tris` carries one geometry index and one primitive index per triangle (a bottom level
+//! of many geometries is one structure whose nodes name which geometry each triangle came from);
+//! `build` is the single-geometry form.
+//!
+//! `record` keeps what the emulator built at an address — root, bytes, bounds, level — so a copy
+//! can find the structure it copies, a top-level instance can find the bottom level it names, and
+//! a BVH descriptor written for the address can carry the node count (`nodes_at`, the descriptor's
+//! size field: GDK 261000, rt-hardware-design.md, "BVH descriptor"). The registry is a bounded
+//! process-wide map: the newest `BUILT_KEPT` structures, oldest out.
+
+use std::collections::{HashMap, VecDeque};
+use std::sync::Mutex;
 
 pub const BOX32: u32 = 5;
 pub const INSTANCE: u32 = 6;
@@ -81,17 +94,104 @@ pub fn is_compressed_header(data: &[u8]) -> bool {
     data.len() >= 4 && ((word(data, 0) >> 24) & 1) != 0
 }
 
-/// Bottom level over `tris`; `geometry` goes to every triangle node.
-pub fn build(tris: &[Triangle], geometry: u32) -> Bvh {
-    let bounds: Vec<Aabb> = tris.iter().map(|t| bounds(t.iter().copied())).collect();
+/// One triangle of a bottom level, with the two indices its node is written with: the geometry it
+/// belongs to (the node's @48, bits 31:8) and its primitive index within that geometry
+/// (@52: what a hit returns to the shader).
+#[derive(Clone, Copy, Debug)]
+pub struct Tri {
+    pub v: Triangle,
+    pub geometry: u32,
+    pub primitive: u32,
+}
+
+/// Bytes of the address unit a structure's node count is in: node ids are (offset / 8) | type and
+/// every node is 64-byte aligned, so the header (256 bytes, four units) plus nodes of 64 or 128
+/// bytes make a structure's length a whole number of these.
+pub const NODE_BYTES: u64 = 64;
+
+/// A structure this emulator built, as a copy, a top-level instance and a descriptor need it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Built {
+    /// the header's root node id (`INVALID`: nothing under it)
+    pub root: u32,
+    /// the structure's length at its address, a multiple of 64
+    pub bytes: u64,
+    /// the bounds of everything below the root, in the structure's own space
+    pub bounds: Aabb,
+    /// a top level over instances, rather than a bottom level over geometry
+    pub top_level: bool,
+}
+
+/// Structures kept past their build (the newest; the oldest are forgotten).
+const BUILT_KEPT: usize = 4096;
+
+#[derive(Default)]
+struct Registry {
+    by_address: HashMap<u64, Built>,
+    order: VecDeque<u64>,
+}
+
+static BUILT: Mutex<Option<Registry>> = Mutex::new(None);
+
+impl Registry {
+    /// `structure` at `address`: a rebuild at the same address replaces it; the oldest address is
+    /// forgotten past `BUILT_KEPT`.
+    fn insert(&mut self, address: u64, structure: Built) {
+        if self.by_address.insert(address, structure).is_none() {
+            self.order.push_back(address);
+            if self.order.len() > BUILT_KEPT {
+                if let Some(old) = self.order.pop_front() {
+                    self.by_address.remove(&old);
+                }
+            }
+        }
+    }
+}
+
+/// `structure` was built at `address`: remember it, so a copy finds its bytes, an instance finds
+/// its root and bounds, and a descriptor finds its node count.
+pub fn record(address: u64, structure: Built) {
+    if address == 0 || structure.bytes == 0 {
+        return;
+    }
+    let mut g = BUILT.lock().unwrap_or_else(|e| e.into_inner());
+    g.get_or_insert_with(Registry::default).insert(address, structure);
+    // the BVH descriptor a ray-tracing SRV written for this address carries names the size field
+    // `nodes_at` answers: the structure's 64-byte units less one (GDK 261000, Raytracing hardware
+    // design, "BVH descriptor"), so the descriptor says exactly what this build placed
+    crate::gpu::desc::note_bvh_bytes(address, structure.bytes);
+}
+
+/// The structure this emulator built at `address`, if it built one there.
+pub fn recorded(address: u64) -> Option<Built> {
+    BUILT.lock().unwrap_or_else(|e| e.into_inner()).as_ref()?.by_address.get(&address).copied()
+}
+
+/// The nodes of the structure at `address` — its bytes / 64 — which is what a BVH descriptor's
+/// size field holds minus one (GDK 261000, rt-hardware-design.md, "BVH descriptor"). `None` when
+/// this emulator built no structure there: the descriptor then has nothing to point at.
+pub fn nodes_at(address: u64) -> Option<u64> {
+    recorded(address).map(|b| b.bytes / NODE_BYTES)
+}
+
+/// Bottom level over `tris`, one triangle node each, naming its own geometry and primitive.
+pub fn build_tris(tris: &[Tri]) -> Bvh {
+    let bounds: Vec<Aabb> = tris.iter().map(|t| bounds(t.v.iter().copied())).collect();
     let leaf = |i: usize, out: &mut [u8]| {
-        let v: Vec<u32> = tris[i].iter().flatten().map(|x| x.to_bits()).collect();
+        let t = &tris[i];
+        let v: Vec<u32> = t.v.iter().flatten().map(|x| x.to_bits()).collect();
         put(out, 0, &v);
         // single triangle (bit 7 clear), opaque
-        put(out, 48, &[geometry << 8 | 1, i as u32, INVALID, TRI_ID_PLAIN | 1 << 7]);
+        put(out, 48, &[t.geometry << 8 | 1, t.primitive, INVALID, TRI_ID_PLAIN | 1 << 7]);
         0
     };
     Builder { data: Vec::new(), bounds, leaf_bytes: TRI_BYTES, leaf: &leaf }.finish()
+}
+
+/// Bottom level over `tris`, every node naming `geometry` and the triangle's own index.
+pub fn build(tris: &[Triangle], geometry: u32) -> Bvh {
+    let tris: Vec<Tri> = tris.iter().enumerate().map(|(i, &v)| Tri { v, geometry, primitive: i as u32 }).collect();
+    build_tris(&tris)
 }
 
 /// Top level over `instances`.
@@ -205,7 +305,9 @@ fn split<'s>(boxes: &[Aabb], idx: &'s mut [u32]) -> (&'s mut [u32], &'s mut [u32
     idx.split_at_mut(mid)
 }
 
-fn apply(m: &[[f32; 4]; 3], p: [f32; 3]) -> [f32; 3] {
+/// `p` through the 3×4 `m` (row-major, as `D3D12_RAYTRACING_GEOMETRY_TRIANGLES_DESC::Transform3x4`
+/// gives it): the console builder applies a geometry's transform to its vertices.
+pub(crate) fn apply(m: &[[f32; 4]; 3], p: [f32; 3]) -> [f32; 3] {
     [0, 1, 2].map(|r| m[r][0] * p[0] + m[r][1] * p[1] + m[r][2] * p[2] + m[r][3])
 }
 
@@ -285,15 +387,30 @@ fn half(h: u32) -> f32 {
     if s == 1 { -v } else { v }
 }
 
+/// the float `n` representable values above (`up`) or below `x`: the ordered-integer key of a
+/// float is its bits with the sign flipped for a non-negative value and every bit flipped for
+/// a negative one, so neighbouring floats are neighbouring keys, zeros and denormals included
+/// (GDK 261000, rt-hardware-design.md, "BVH descriptor": bits 62:55 are the ULPs a box grows by)
+fn ulps_away(x: f32, n: u32, up: bool) -> f32 {
+    let b = x.to_bits();
+    let key = if b & 0x8000_0000 != 0 { !b } else { b ^ 0x8000_0000 };
+    let key = if up { key.wrapping_add(n) } else { key.wrapping_sub(n) };
+    if key & 0x8000_0000 != 0 { f32::from_bits(key ^ 0x8000_0000) } else { f32::from_bits(!key) }
+}
+
 /// One `image_bvh_intersect_ray` on the CPU, same results as the HLSL emulation: box32 /
 /// box16 → child ids hit within the grown interval, triangle → (t·det, det, I·det, J·det)
-/// bits with remapped barycentrics; other types → 0xFFFFFFFF ×4.
+/// bits with remapped barycentrics in triangle return mode 1 (`NodeOptions::mode1`), or
+/// (t·det, det, triangle id + triangle tested, hit status) in mode 0; other types →
+/// 0xFFFFFFFF ×4.
 pub(crate) fn intersect_node(data: &[u8], node: u32, tmax: f32, o: [f32; 3], d: [f32; 3], inv: [f32; 3], opts: NodeOptions) -> [u32; 4] {
     let at = node_at(node);
     match node & 7 {
         4 | BOX32 => {
             let mut hits = [(f32::INFINITY, INVALID); 4];
-            let grow = 1.0 + f32::from(opts.box_grow) * 5.960464477539063e-8_f32;
+            // box growing: the descriptor's ULPs are added to each bound's own magnitude, the
+            // lower one toward -inf and the upper one toward +inf
+            let ulps = u32::from(opts.box_grow);
             for (k, h) in hits.iter_mut().enumerate() {
                 let child = word(data, at + 4 * k);
                 let (mn, mx) = if node & 7 == BOX32 {
@@ -302,6 +419,8 @@ pub(crate) fn intersect_node(data: &[u8], node: u32, tmax: f32, o: [f32; 3], d: 
                     let w = [0, 1, 2].map(|j| word(data, at + 16 + 12 * k + 4 * j));
                     ([half(w[0]), half(w[0] >> 16), half(w[1])], [half(w[1] >> 16), half(w[2]), half(w[2] >> 16)])
                 };
+                let mn = mn.map(|x| ulps_away(x, ulps, false));
+                let mx = mx.map(|x| ulps_away(x, ulps, true));
                 let (mut a, mut b) = (f32::NAN, f32::NAN);
                 for axis in 0..3 {
                     let t1 = (mn[axis] - o[axis]) * inv[axis];
@@ -315,7 +434,7 @@ pub(crate) fn intersect_node(data: &[u8], node: u32, tmax: f32, o: [f32; 3], d: 
                     b = b.min(hi);
                 }
                 let entry = a.max(0.0);
-                if child != INVALID && !a.is_nan() && !b.is_nan() && !tmax.is_nan() && entry <= b.min(tmax) * grow {
+                if child != INVALID && !a.is_nan() && !b.is_nan() && !tmax.is_nan() && entry <= b.min(tmax) {
                     *h = (entry, child);
                 }
             }
@@ -333,17 +452,23 @@ pub(crate) fn intersect_node(data: &[u8], node: u32, tmax: f32, o: [f32; 3], d: 
             let offsets = [[0, 12, 24], [12, 36, 24], [24, 36, 48], [24, 48, 0]];
             let v = offsets[ty as usize].map(|off| vec3(data, at + off));
             let miss = [f32::INFINITY.to_bits(), 1.0f32.to_bits(), 0, 0];
-            if opts.bary_mode && (tmax.is_nan() || !o.into_iter().all(f32::is_finite) || d.into_iter().chain(inv).any(f32::is_nan)) {
+            if opts.mode1 && (tmax.is_nan() || !o.into_iter().all(f32::is_finite) || d.into_iter().chain(inv).any(f32::is_nan)) {
                 return miss;
             }
             let ([t, det, i, j], hit) = triangle_intersection(&v, o, d);
-            let t = if hit { t } else if opts.bary_mode && det != 0.0 && [t, det, i, j].into_iter().all(f32::is_finite) {
+            let id = word(data, at + 60) >> (8 * ty);
+            if !opts.mode1 {
+                // triangle return mode 0 (GDK 261000, rt-hardware-design.md, "Intersection return
+                // data"): the id at bytes 63:60 of the node plus the triangle tested, and the hit
+                // status; a miss keeps the mode-1 miss's t and denominator
+                return if hit { [t.to_bits(), det.to_bits(), (id & 0xF) + ty, 1] } else { miss };
+            }
+            let t = if hit { t } else if det != 0.0 && [t, det, i, j].into_iter().all(f32::is_finite) {
                 f32::INFINITY.copysign(det)
             } else {
                 return miss;
             };
             let bc = [det - i - j, i, j, det - i - j];
-            let id = word(data, at + 60) >> (8 * ty);
             [t, det, bc[(id & 3) as usize], bc[((id >> 2) & 3) as usize]].map(f32::to_bits)
         }
         _ => [INVALID; 4],
@@ -354,7 +479,9 @@ pub(crate) fn intersect_node(data: &[u8], node: u32, tmax: f32, o: [f32; 3], d: 
 pub(crate) struct NodeOptions {
     pub sort: bool,
     pub box_grow: u8,
-    pub bary_mode: bool,
+    /// the descriptor's triangle return mode bit (word 3 bit 24): mode 1 returns the
+    /// barycentrics, mode 0 the triangle id and the hit status
+    pub mode1: bool,
 }
 
 /// closest hit (t, primitive, instance id) below `root`; instance nodes go to `instance`
@@ -455,11 +582,12 @@ pub(crate) mod tests {
             for ray in 0..5 {
                 let (o, d, t, [i, j]) = triangle_ray(ty, ray);
                 let inv = d.map(|x| 1.0 / x);
-                let r = intersect_node(&node, ty as u32, 1.0, o, d, inv, NodeOptions { bary_mode: true, ..Default::default() }).map(f32::from_bits);
+                let r = intersect_node(&node, ty as u32, 1.0, o, d, inv, NodeOptions { mode1: true, ..Default::default() }).map(f32::from_bits);
                 assert_eq!(r[1].is_sign_negative(), d[2] > 0.0);
                 assert_eq!([r[2] / r[1], r[3] / r[1]], [i, j]);
                 if t < 0.0 {
                     assert_eq!(r[0], f32::INFINITY.copysign(r[1]), "type {ty}, ray {ray}");
+                    // mode 0 (the default) misses with the same t and denominator
                     assert_eq!(intersect_node(&node, ty as u32, 1.0, o, d, inv, NodeOptions::default()), [f32::INFINITY.to_bits(), 1.0f32.to_bits(), 0, 0]);
                 } else {
                     assert_eq!(r[0] / r[1], t, "type {ty}, ray {ray}");
@@ -485,15 +613,44 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn box_growth_applies_after_clipping_ray_extent() {
+    fn box_growth_moves_the_bounds_before_clipping_the_extent() {
         let mut node = [0u8; 128];
         put(&mut node, 0, &[8, INVALID, INVALID, INVALID]);
         put(&mut node, 16, &[-1.0f32, -1.0, 2.0, 1.0, 1.0, 4.0].map(f32::to_bits));
         let query = |tmax, box_grow| intersect_node(&node, BOX32, tmax, [0.0; 3], [0.0, 0.0, 1.0], [f32::INFINITY, f32::INFINITY, 1.0], NodeOptions { box_grow, ..Default::default() });
         let near = 2.0f32.to_bits();
+        assert_eq!(query(f32::from_bits(near), 0), [8, INVALID, INVALID, INVALID]);
         assert_eq!(query(f32::from_bits(near - 1), 0), [INVALID; 4]);
+        // 6 ULPs take the near plane 6 floats below 2.0, so a t max one float below it hits; a
+        // tolerance on the ray's interval (`a <= b * (1 + 6 * 2^-24)`) left this one empty
         assert_eq!(query(f32::from_bits(near - 1), 6), [8, INVALID, INVALID, INVALID]);
+        assert_eq!(query(f32::from_bits(near - 1), 1), [8, INVALID, INVALID, INVALID]);
         assert_eq!(query(f32::from_bits(near - 16), 6), [INVALID; 4]);
+    }
+
+    /// GDK 261000, rt-hardware-design.md ("BVH descriptor", bits 62:55): the box grows by the
+    /// "number of ULPs to be added during a ray-box test", each bound by ULPs of its own
+    /// magnitude - not by a relative tolerance on the ray's interval
+    #[test]
+    fn box_growth_is_ulps_of_each_bound() {
+        assert_eq!(ulps_away(1.0, 4, true).to_bits(), 0x3F80_0004);
+        assert_eq!(ulps_away(1.0, 4, false).to_bits(), 0x3F7F_FFFC, "the mirror below 1.0, whose ULP is half the one above");
+        assert_eq!(ulps_away(3.0, 4, true).to_bits(), 0x4040_0004, "4 ULPs of 3.0, whose ULP is 2^-22");
+        assert_eq!(ulps_away(-1.0, 4, false).to_bits(), 0xBF80_0004, "a negative lower bound moves away from zero");
+        assert_eq!(ulps_away(-1.0, 4, true).to_bits(), 0xBF7F_FFFC);
+        assert_eq!(ulps_away(0.0, 1, true).to_bits(), 0x0000_0001);
+        assert_eq!(ulps_away(0.0, 1, false).to_bits(), 0x8000_0000, "one step below +0 is -0");
+        assert_eq!(ulps_away(0.0, 2, false).to_bits(), 0x8000_0001, "and the next the smallest denormal");
+        // the node test's own edge: a box stored at 1.0 in every axis, grown by 4, is entered
+        // from exactly 4 ULPs below the stored bound and missed one float below that
+        let mut node = [0u8; 128];
+        put(&mut node, 0, &[8, INVALID, INVALID, INVALID]);
+        put(&mut node, 16, &[1.0f32; 6].map(f32::to_bits));
+        let query = |tmax, box_grow| intersect_node(&node, BOX32, tmax, [0.0; 3], [1.0; 3], [1.0; 3], NodeOptions { box_grow, ..Default::default() });
+        assert_eq!(query(f32::from_bits(0x3F80_0000), 0), [8, INVALID, INVALID, INVALID]);
+        assert_eq!(query(f32::from_bits(0x3F7F_FFFF), 0), [INVALID; 4]);
+        assert_eq!(query(f32::from_bits(0x3F7F_FFFC), 4), [8, INVALID, INVALID, INVALID]);
+        assert_eq!(query(f32::from_bits(0x3F7F_FFFB), 4), [INVALID; 4]);
     }
 
     pub fn rng(seed: u64) -> impl FnMut(f32, f32) -> f32 {
@@ -652,6 +809,44 @@ pub(crate) mod tests {
             }
         }
         assert!(hits > 100, "{hits} hits");
+    }
+
+    /// Each triangle node names the geometry it came from and its own primitive index, which is
+    /// what a hit returns to the shader.
+    #[test]
+    fn build_tris_carries_each_triangle_s_geometry_and_primitive() {
+        let v = [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]];
+        let tris = [Tri { v, geometry: 3, primitive: 7 }, Tri { v, geometry: 5, primitive: 0 }];
+        let b = build_tris(&tris);
+        let node = |k: usize| node_at(word(&b.data, HEADER_BYTES + 4 * k));
+        assert_eq!((word(&b.data, node(0) + 48), word(&b.data, node(0) + 52)), (3 << 8 | 1, 7));
+        assert_eq!((word(&b.data, node(1) + 48), word(&b.data, node(1) + 52)), (5 << 8 | 1, 0));
+    }
+
+    /// The record a copy, an instance and a descriptor read: the root, the length (and so the node
+    /// count), the bounds and the level; a rebuild replaces, and the oldest address is forgotten.
+    #[test]
+    fn the_registry_records_a_structure_by_address() {
+        let built = Built { root: (HEADER_BYTES as u32 / 8) | BOX32, bytes: 512, bounds: ([0.0; 3], [1.0; 3]), top_level: false };
+        let mut r = Registry::default();
+        r.insert(0x4_0000, built);
+        assert_eq!(r.by_address.get(&0x4_0000), Some(&built));
+        r.insert(0x4_0000, Built { bytes: 1024, ..built });
+        assert_eq!(r.by_address[&0x4_0000].bytes, 1024, "a rebuild at the same address replaces it");
+        assert_eq!(r.order.len(), 1, "without taking a second place in the queue");
+        for k in 0..BUILT_KEPT as u64 - 1 {
+            r.insert(0x10_0000 + 64 * k, built);
+        }
+        assert!(r.by_address.contains_key(&0x4_0000), "still inside the newest {BUILT_KEPT}");
+        r.insert(0x10_0000 + 64 * BUILT_KEPT as u64, built);
+        assert!(!r.by_address.contains_key(&0x4_0000), "the oldest went out");
+        assert_eq!(r.by_address.len(), BUILT_KEPT);
+
+        // and through the process-wide map
+        record(0x5_0000, built);
+        assert_eq!(recorded(0x5_0000), Some(built));
+        assert_eq!(nodes_at(0x5_0000), Some(8), "512 bytes / 64");
+        assert_eq!(nodes_at(0x5_0040), None);
     }
 
     #[test]

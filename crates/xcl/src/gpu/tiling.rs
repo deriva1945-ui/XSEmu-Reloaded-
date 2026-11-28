@@ -416,6 +416,14 @@ impl Chain {
             // linear: a row's elements are contiguous, so it is copied whole (the elements that
             // are all in `src`, as below) – a video plane of 3840×2160 is 2160 copies, not 8 M
             let row = l.width * e;
+            // (`XCL_LAZY_LEVELS`) rows with nothing between them: one copy for the whole level
+            if super::texture::fast_texture_copies() && l.pitch.div_ceil(t.block_w) * t.block_bytes == row {
+                let n = src.len().saturating_sub(l.offset).min(l.height * row) / e * e;
+                if n > 0 {
+                    out[..n].copy_from_slice(&src[l.offset..l.offset + n]);
+                }
+                return out;
+            }
             for y in 0..l.height {
                 let o = self.element_at(&l, 0, y, slice);
                 let n = src.len().saturating_sub(o).min(row) / e * e;
@@ -557,6 +565,22 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn a_contiguous_linear_level_ignores_a_trailing_partial_element() {
+        let c = Chain::new(Layout::new(0, 2, configs().into_iter().next().unwrap()).unwrap(), 64, 5, 1, 2);
+        let top = c.level_span(0);
+        let len = 2 * 256 + 6;
+        let mut mem = vec![0; top.end];
+        for (i, byte) in mem[top.start..].iter_mut().enumerate() {
+            *byte = (i % 251 + 1) as u8;
+        }
+        let mut want = mem[top.clone()].to_vec();
+        assert_eq!(c.detile_level(&mem, 0, 0), want);
+        want[len / 4 * 4..].fill(0);
+        assert_eq!(c.detile_level(&mem[..top.start + len], 0, 0), want);
+        assert_eq!(c.detile_level(&mem[..top.start], 0, 0), vec![0; top.len()]);
     }
 
     #[test]
@@ -855,4 +879,3 @@ mod tests {
         }
     }
 }
-

@@ -104,7 +104,8 @@ pub(super) fn enabled() -> bool {
 pub(super) fn selected_ps() -> Option<u64> {
     static HASH: OnceLock<Option<u64>> = OnceLock::new();
     *HASH.get_or_init(|| {
-        if std::env::var("XCL_DEPTH_CAPTURE").as_deref() != Ok("1") || !super::gpu_timing::enabled() { return None }
+        if (std::env::var("XCL_DEPTH_CAPTURE").as_deref() != Ok("1") && !super::light_chain_probe::enabled())
+            || !super::gpu_timing::enabled() { return None }
         let value = std::env::var("XCL_DEPTH_CAPTURE_PS").ok()?;
         u64::from_str_radix(value.trim().trim_start_matches("0x"), 16).ok().filter(|&v| v != 0)
     })

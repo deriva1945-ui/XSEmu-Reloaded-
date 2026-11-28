@@ -16,6 +16,7 @@
 
 use std::collections::HashMap;
 use std::ffi::c_void;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Mutex, OnceLock};
 
 use windows::Win32::Graphics::Direct3D12::D3D12_COMMAND_LIST_TYPE_BUNDLE;
@@ -35,6 +36,9 @@ const OBJECT_BYTES: usize = 0x3000;
 const ROOM: usize = 0x1000;
 const F_PRIMARY: usize = 0x2FF0;
 const F_BACKING: usize = 0x2FF8;
+const F_BATCH_LIST: usize = 0x2FE0;
+const F_BATCH_ESCAPED: usize = 0x2FE8;
+const NEWER_EXECUTE_INDIRECT_SLOT: usize = 61;
 const F_WRITE: usize = 0x18;
 const F_DISPATCH_END: usize = 0x28;
 const F_END: usize = 0x30;
@@ -93,8 +97,10 @@ fn vtable() -> usize {
     V.get_or_init(|| {
         let mut v = vec![0usize; LIST_SLOTS];
         let trace = std::env::var_os("XCL_LIST_TRACE").is_some();
+        let batch = super::indirect::batch_enabled();
         for (slot, e) in v.iter_mut().enumerate() {
-            *e = if trace { forward_traced(slot) } else { forward(slot) };
+            *e = if batch { forward_batched(slot) }
+                else if trace { forward_traced(slot) } else { forward(slot) };
         }
         v[0] = qi as usize;
         v[1] = add_ref as usize;
@@ -161,6 +167,68 @@ fn forward(slot: usize) -> usize {
     p as usize
 }
 
+fn forward_batched(slot: usize) -> usize {
+    let tail = forward_code(slot);
+    let slow = if slot == NEWER_EXECUTE_INDIRECT_SLOT {
+        super::guard::call_preserving_arguments(
+            &[0x48, 0x8B, 0x94, 0x24, 0x88, 0, 0, 0],
+            flush_unless_indirect as usize,
+            &tail,
+        )
+    } else {
+        super::guard::call_preserving_arguments(&[], flush_indirect as usize, &tail)
+    };
+    let mut c = vec![0x48, 0x83, 0xB9];
+    c.extend_from_slice(&(F_BATCH_LIST as u32).to_le_bytes());
+    c.extend_from_slice(&[0, 0x74, 12, 0x48, 0xB8]);
+    c.extend_from_slice(&(slow as u64).to_le_bytes());
+    c.extend_from_slice(&[0xFF, 0xE0]);
+    c.extend_from_slice(&tail);
+    let p = crate::stubs::alloc_code(c.len());
+    unsafe { std::ptr::copy_nonoverlapping(c.as_ptr(), p, c.len()); }
+    p as usize
+}
+
+pub(super) unsafe fn batch_pending(wrapper: usize, list: usize) {
+    (&*((wrapper + F_BATCH_LIST) as *const AtomicUsize)).store(list, Ordering::SeqCst);
+}
+
+pub(super) unsafe fn batch_escaped(wrapper: usize) -> bool {
+    (&*((wrapper + F_BATCH_ESCAPED) as *const AtomicBool)).load(Ordering::SeqCst)
+}
+
+pub(super) unsafe fn batch_wrapper(pc: *mut c_void) -> Option<usize> {
+    if !super::real::QUEUE_SHIFTED.load(Ordering::Acquire) {
+        return None;
+    }
+    let wrapper = wrapper_of(pc)? as usize;
+    (*(wrapper as *const usize) == vtable()
+        && *((wrapper + F_BACKING) as *const *mut c_void) == pc
+        && !batch_escaped(wrapper)).then_some(wrapper)
+}
+
+unsafe extern "system" fn flush_indirect(wrapper: *mut c_void) {
+    let list = (&*((wrapper as usize + F_BATCH_LIST) as *const AtomicUsize)).load(Ordering::SeqCst);
+    if list != 0 {
+        super::indirect::flush_draws(list);
+    }
+}
+
+unsafe extern "system" fn flush_unless_indirect(wrapper: *mut c_void, caller: usize) {
+    if !super::real::QUEUE_SHIFTED.load(Ordering::Acquire) || crate::modules::image_base_for_addr(caller).is_none() {
+        flush_indirect(wrapper);
+    }
+}
+
+#[cfg(test)]
+pub(super) unsafe fn batch_test_boundary(list: *mut c_void, rs: *mut c_void) {
+    use windows::Win32::Graphics::Direct3D12::ID3D12GraphicsCommandList_Vtbl;
+    static SET_COMPUTE_ROOT: OnceLock<usize> = OnceLock::new();
+    let f: unsafe extern "system" fn(*mut c_void, *mut c_void) = std::mem::transmute(*SET_COMPUTE_ROOT.get_or_init(||
+        forward_batched(std::mem::offset_of!(ID3D12GraphicsCommandList_Vtbl, SetComputeRootSignature) / size_of::<usize>())));
+    f(list, rs);
+}
+
 /// `forward` after `record(this, slot)` (argument registers, xmm0–3 kept)
 fn forward_traced(slot: usize) -> usize {
     let mut args = vec![0xBA];
@@ -178,6 +246,7 @@ unsafe extern "system" fn record(this: *mut c_void, slot: u32) {
 /// #9 Close: closes the active recording segment (`F_BACKING`); a failure is logged with
 /// the last methods called (`XCL_LIST_TRACE`). Prior split segments were closed on split.
 unsafe extern "system" fn close(this: *mut c_void) -> HRESULT {
+    flush_indirect(this);
     let pc = *((this as usize + F_BACKING) as *const *mut c_void);
     super::gpu_timing::before_close(pc);
     let f: unsafe extern "system" fn(*mut c_void) -> HRESULT = std::mem::transmute(pc_slot(pc, 9));
@@ -201,6 +270,7 @@ unsafe extern "system" fn close(this: *mut c_void) -> HRESULT {
 /// resets even though this wrapper sits in `xcl.exe`), restores `F_BACKING = F_PRIMARY`, and moves
 /// any extra split segments into the per-list spare pool.
 unsafe extern "system" fn reset(this: *mut c_void, alloc: usize, pso: usize) -> HRESULT {
+    flush_indirect(this);
     let primary = *((this as usize + F_PRIMARY) as *const *mut c_void);
     if super::single::enabled() {
         let mut segments = vec![primary];
@@ -283,7 +353,12 @@ pub fn backing(list: *mut c_void) -> Option<*mut c_void> {
     if list.is_null() || !crate::gpu::shader::readable(list as usize, 8) {
         return None;
     }
-    unsafe { (*(list as *const usize) == vtable() || is_bundle(list)).then(|| *((list as usize + F_PRIMARY) as *const *mut c_void)) }
+    unsafe {
+        (*(list as *const usize) == vtable() || is_bundle(list)).then(|| {
+            flush_indirect(list);
+            *((list as usize + F_PRIMARY) as *const *mut c_void)
+        })
+    }
 }
 
 /// Expand a console list object into all of its recorded PC command list segments (in exact
@@ -435,8 +510,14 @@ unsafe extern "system" fn qi(this: *mut c_void, riid: *const GUID, ppv: *mut *mu
     if hr >= 0 && !ppv.is_null() && *ppv == pc {
         *ppv = this;
     }
-    if hr >= 0 && !ppv.is_null() && !(*ppv).is_null() && *ppv != this && is_bundle(this) {
-        bundle::taint(pc as usize);
+    if hr >= 0 && !ppv.is_null() && !(*ppv).is_null() && *ppv != this {
+        if super::indirect::batch_enabled() {
+            (&*((this as usize + F_BATCH_ESCAPED) as *const AtomicBool)).store(true, Ordering::SeqCst);
+            flush_indirect(this);
+        }
+        if is_bundle(this) {
+            bundle::taint(pc as usize);
+        }
     }
     hr
 }
@@ -456,6 +537,9 @@ unsafe extern "system" fn release(this: *mut c_void) -> u32 {
     let f: unsafe extern "system" fn(*mut c_void) -> u32 = std::mem::transmute(pc_slot(pc, 2));
     let n = super::physical_directory::recordings::release(pc as usize, || f(pc));
     if n == 0 {
+        if super::indirect::batch_enabled() {
+            super::indirect::discard_draws(pc as usize);
+        }
         super::gpu_timing::list_released(timing);
         let book = SEGMENTS.lock().unwrap().as_mut().and_then(|m| m.remove(&(this as usize)));
         {
@@ -471,6 +555,9 @@ unsafe extern "system" fn release(this: *mut c_void) -> u32 {
         }
         if let Some(b) = book {
             for seg in b.extra_active.into_iter().chain(b.spares).chain(b.put_off_spares) {
+                if super::indirect::batch_enabled() {
+                    super::indirect::discard_draws(seg);
+                }
                 let raw = seg as *mut c_void;
                 super::bind::forget(raw);
                 let timing = super::gpu_timing::list_token(raw);

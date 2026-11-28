@@ -15,7 +15,7 @@
 
 use std::collections::HashMap;
 use std::ffi::{c_char, c_void, CStr, CString};
-use std::sync::atomic::{AtomicI8, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicI8, AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
 use windows::core::Interface;
@@ -27,17 +27,42 @@ use crate::util::{HRESULT, S_OK};
 
 const E_INVALIDARG: HRESULT = 0x8007_0057u32 as i32;
 const E_NOTIMPL: HRESULT = 0x8000_4001u32 as i32;
+const E_NOINTERFACE: HRESULT = 0x8000_4002u32 as i32;
 const E_ACCESSDENIED: HRESULT = 0x8007_0005u32 as i32;
 const E_FAIL: HRESULT = 0x8000_4005u32 as i32;
 
 /// D3D12_COMMAND_LIST_TYPE of the console's DMA (copy) engine
 pub const XBOX_TYPE_DMA: u32 = 0x10;
+
+/// D3D12XBOX_HARDWARE_VERSION of the two retail consoles (GDK 261000, d3d12_xs.h:17734-17743)
+const XBOX_HARDWARE_VERSION_LOCKHART: u32 = 4;
+const XBOX_HARDWARE_VERSION_ANACONDA: u32 = 5;
+
+/// The retail consoles' GPU clocks in Hz (Series S 1.565 GHz, Series X 1.825 GHz: the published
+/// clocks; the GDK does not give them)
+const LOCKHART_GPU_CLOCK: u64 = 1_565_000_000;
+const ANACONDA_GPU_CLOCK: u64 = 1_825_000_000;
+
 /// IID of the console's DMA command list (created as a PC graphics command list)
 const IID_XBOX_DMA_COMMAND_LIST: GUID = GUID::from_u128(0x30bc77b9_8379_4b25_95de_b8588c42275d);
 const IID_GRAPHICS_COMMAND_LIST: GUID = GUID::from_u128(0x5b160d0f_ac1b_4185_8ba8_b3ae42a5a455);
 const IID_PIPELINE_STATE: GUID = GUID::from_u128(0x765a30f3_f624_4c6f_a828_ace948622445);
-/// D3D12_INDIRECT_ARGUMENT_TYPE of the console's DispatchX
-const XBOX_ARG_DISPATCH_X: u32 = 105;
+/// D3D12_INDIRECT_ARGUMENT_TYPE of the console's command signatures from 100 (GDK 261000,
+/// d3d12_xs.h:17220-17230): the PC's 0–10 mean the same on the console, and its own follow. What
+/// each becomes in a PC signature is `pc_argument`'s.
+const XBOX_ARG_PADDING: u32 = 100;
+const XBOX_ARG_PRIMITIVE_TOPOLOGY: u32 = 101;
+const XBOX_ARG_DESCRIPTOR_TABLE: u32 = 102;
+const XBOX_ARG_PIPELINE_STATE: u32 = 103;
+/// DispatchX: a PC Dispatch of the same three group counts
+const XBOX_ARG_DISPATCH_X: u32 = 104;
+/// DispatchL2, the same value as DispatchSingle: three group counts, its flags in the desc
+const XBOX_ARG_DISPATCH_L2: u32 = 105;
+const XBOX_ARG_DPBB_BREAK_BATCH: u32 = 106;
+/// DispatchMeshX: a PC mesh dispatch of the group counts that begin its record
+const XBOX_ARG_DISPATCH_MESH_X: u32 = 107;
+const XBOX_ARG_FLUSH_PIPELINE_X: u32 = 108;
+const XBOX_ARG_CS_LAUNCH_PARAMETERS_X: u32 = 109;
 
 fn guid_bytes(g: &GUID) -> (u32, u16, u16, [u8; 8]) {
     (g.data1, g.data2, g.data3, g.data4)
@@ -73,8 +98,27 @@ pub fn pc_queue_desc(d: [u32; 4]) -> [u32; 4] {
     [pc_list_type(d[0]), priority, d[2] & 1, if d[3] == 0 { 0 } else { 1 }]
 }
 
-/// device #8 CreateCommandQueue / #48 CreateCommandQueueX(desc, riid, queue)
-pub(super) unsafe extern "system" fn create_command_queue_x(this: *mut c_void, desc: *const [u32; 4], riid: *const GUID, ppv: *mut *mut c_void) -> HRESULT {
+/// D3D12XBOX_COMMAND_QUEUE_DESC { type, flags, engine or pipe index, queue index } of the console
+/// → the PC { type, priority, flags, node mask } (GDK 261000, d3d12_xs.h:12367-12373): the
+/// console has no priority (NORMAL), its flags keep the one bit the PC has
+/// (DISABLE_GPU_TIMEOUT), and the indices name one of the console's queues – this device has one.
+pub fn console_queue_desc(d: [u32; 4]) -> [u32; 4] {
+    static SEEN: AtomicU64 = AtomicU64::new(0);
+    if (d[2] != 0 || d[3] != 0) && once(&SEEN, 4) {
+        crate::xlog_info!("D3D12.X: CreateCommandQueueX: console engine/pipe index {}, queue index {} – this device has one queue", d[2], d[3]);
+    }
+    if d[1] & !1 != 0 {
+        static UNMAPPED: AtomicU64 = AtomicU64::new(0);
+        let unmapped = (d[1] & !1) as u64;
+        if UNMAPPED.fetch_or(unmapped, Ordering::Relaxed) & unmapped != unmapped {
+            crate::xlog_warn!("D3D12.X: console command queue flags {unmapped:#x} have no Windows mapping");
+        }
+    }
+    [pc_list_type(d[0]), D3D12_COMMAND_QUEUE_PRIORITY_NORMAL.0 as u32, d[1] & 1, 0]
+}
+
+/// device #8 CreateCommandQueue(desc, riid, queue): the PC desc { type, priority, flags, node mask }
+pub(super) unsafe extern "system" fn create_command_queue_pc(this: *mut c_void, desc: *const [u32; 4], riid: *const GUID, ppv: *mut *mut c_void) -> HRESULT {
     let original = if desc.is_null() { [0; 4] } else { desc.read_unaligned() };
     let d = pc_queue_desc(original);
     let unmapped = original[2] & !d[2];
@@ -82,6 +126,17 @@ pub(super) unsafe extern "system" fn create_command_queue_x(this: *mut c_void, d
     if unmapped != 0 && UNMAPPED.fetch_or(unmapped as u64, Ordering::Relaxed) & unmapped as u64 != unmapped as u64 {
         crate::xlog_warn!("D3D12.X: command queue flags {unmapped:#x} have no Windows mapping");
     }
+    create_queue(this, d, riid, ppv)
+}
+
+/// device #48 CreateCommandQueueX(console desc, riid, queue): the console's desc, not the PC's
+pub(super) unsafe extern "system" fn create_command_queue_x(this: *mut c_void, desc: *const [u32; 4], riid: *const GUID, ppv: *mut *mut c_void) -> HRESULT {
+    let original = if desc.is_null() { [0; 4] } else { desc.read_unaligned() };
+    create_queue(this, console_queue_desc(original), riid, ppv)
+}
+
+/// A queue of either desc, made on the PC device.
+unsafe fn create_queue(this: *mut c_void, d: [u32; 4], riid: *const GUID, ppv: *mut *mut c_void) -> HRESULT {
     // (`single`) every queue is made a direct one: the first runs the others' work too
     let made = [super::single::list_type(d[0] as usize) as u32, d[1], d[2], d[3]];
     let hr = real::dev_create_command_queue(this, made.as_ptr() as usize, riid, ppv);
@@ -640,15 +695,31 @@ pub(super) unsafe extern "system" fn deserialize_pso_x(_this: *mut c_void, _stat
     E_NOTIMPL
 }
 
-/// device #52 SetDebugFlagsX(flags)
-pub(super) unsafe extern "system" fn set_debug_flags_x(_this: *mut c_void, _flags: u32) -> HRESULT {
+/// D3D12XBOX_DEBUG_FLAGS last set by #52 (0: none, the console's default)
+static DEBUG_FLAGS: AtomicU32 = AtomicU32::new(0);
+
+/// device #52 SetDebugFlagsX(flags): the console's debug validation is not modelled; the flags
+/// are remembered, and #53 gives them back
+pub(super) unsafe extern "system" fn set_debug_flags_x(_this: *mut c_void, flags: u32) -> HRESULT {
+    static N: AtomicU64 = AtomicU64::new(0);
+    DEBUG_FLAGS.store(flags, Ordering::Relaxed);
+    if flags != 0 && once(&N, 4) {
+        crate::xlog_info!("D3D12.X: SetDebugFlagsX({flags:#x}) – the console's debug validation is not modelled");
+    }
     S_OK
 }
 
+/// device #53 GetDebugFlagsX: the flags #52 set, by value (GDK 261000, d3d12_xs.h:22338-22341)
+pub(super) unsafe extern "system" fn get_debug_flags_x(_this: *mut c_void) -> u32 {
+    DEBUG_FLAGS.load(Ordering::Relaxed)
+}
+
+/// Open page pools, by handle - 1 (a console HANDLE of 0 is none)
 static PAGE_POOLS: Mutex<Vec<(u64, u32)>> = Mutex::new(Vec::new());
 
-/// device #74 RegisterPagePoolX(address, pages, index out)
-pub(super) unsafe extern "system" fn register_page_pool_x(_this: *mut c_void, va: u64, pages: u32, out: *mut u32) -> HRESULT {
+/// device #74 RegisterPagePoolX(address, pages, handle out): the console's page pool handle is a
+/// HANDLE (GDK 261000, d3d12_xs.h:22460-22466), which #75 hands back
+pub(super) unsafe extern "system" fn register_page_pool_x(_this: *mut c_void, va: u64, pages: u32, out: *mut usize) -> HRESULT {
     if va == 0 || pages == 0 {
         return E_INVALIDARG;
     }
@@ -658,20 +729,414 @@ pub(super) unsafe extern "system" fn register_page_pool_x(_this: *mut c_void, va
         p.len() - 1
     });
     if !out.is_null() {
-        *out = i as u32;
+        *out = i + 1;
     }
     S_OK
 }
 
-/// device #75 UnregisterPagePoolX(index)
-pub(super) unsafe extern "system" fn unregister_page_pool_x(_this: *mut c_void, index: u64) -> HRESULT {
-    match PAGE_POOLS.lock().unwrap().get_mut(index as usize) {
-        Some(e) if e.1 != 0 => {
+/// device #75 UnregisterPagePoolX(handle)
+pub(super) unsafe extern "system" fn unregister_page_pool_x(_this: *mut c_void, handle: usize) -> HRESULT {
+    match PAGE_POOLS.lock().unwrap().get_mut(handle.wrapping_sub(1)) {
+        Some(e) if handle != 0 && e.1 != 0 => {
             *e = (0, 0);
             S_OK
         }
         _ => E_FAIL,
     }
+}
+
+/// device #45 / #77 CreateComponentPlacedResourceX / …X1(component addresses, resource desc,
+/// initial state, clear value, riid, resource): the console places a resource's components
+/// (colour samples, CMask, DCC, HTile, stencil) at addresses of their own, and the block's first
+/// address is the resource's own (its colour, or depth, samples) – GDK 261000,
+/// d3d12_xs.h:15058-15090, 22297-22306, 22483-22492. The PC has one address for a resource: it is
+/// placed at that first one, and the further components are logged (first 4) and not modelled.
+pub(super) unsafe extern "system" fn create_component_placed_resource_x(this: *mut c_void, locations: *const u64, desc: *const u8, state: u32, clear: *const c_void, riid: *const GUID, ppv: *mut *mut c_void) -> HRESULT {
+    static N: AtomicU64 = AtomicU64::new(0);
+    if locations.is_null() || !crate::gpu::shader::readable(locations as usize, 8) {
+        if !ppv.is_null() {
+            *ppv = std::ptr::null_mut();
+        }
+        return E_INVALIDARG;
+    }
+    let base = locations.read_unaligned();
+    if base == 0 {
+        if !ppv.is_null() {
+            *ppv = std::ptr::null_mut();
+        }
+        return E_INVALIDARG;
+    }
+    if crate::gpu::shader::readable(locations as usize, 0x20) {
+        let c: [u64; 4] = (locations as *const [u64; 4]).read_unaligned();
+        if c[1..].iter().any(|&a| a != 0) && once(&N, 4) {
+            crate::xlog_info!(
+                "D3D12.X: component-placed resource at {base:#x}: its further components ({:#x}, {:#x}, {:#x}) have no PC equivalent – the resource is placed at its first address",
+                c[1], c[2], c[3]
+            );
+        }
+    }
+    create_placed_resource_x(this, base, desc, state, clear, riid, ppv)
+}
+
+/// device #77 CreateComponentPlacedResourceX1: as #45, with the console resource desc (its PC
+/// fields first, its DCC options after: GDK 261000, d3d12_xs.h:15121-15135)
+pub(super) unsafe extern "system" fn create_component_placed_resource_x1(this: *mut c_void, locations: *const u64, desc: *const u8, state: u32, clear: *const c_void, riid: *const GUID, ppv: *mut *mut c_void) -> HRESULT {
+    create_component_placed_resource_x(this, locations, desc, state, clear, riid, ppv)
+}
+
+/// How far into its resource a console view's own address (`ResourceLocation`) lies: 0 when the
+/// view names the resource's start, or its address is not known. A view of a placed
+/// sub-allocation names its own address, not the resource's base.
+unsafe fn view_offset(res: *mut c_void, va: u64, what: &'static str) -> u64 {
+    static N: AtomicU64 = AtomicU64::new(0);
+    if res.is_null() || va == 0 {
+        return 0;
+    }
+    let Some(own) = real::title_address(res as usize) else { return 0 };
+    let Some(delta) = va.checked_sub(own as u64).filter(|&d| d != 0) else { return 0 };
+    if once(&N, 8) {
+        crate::xlog_info!("D3D12.X: {what} names {va:#x}, {delta:#x} bytes into the resource at {own:#x}");
+    }
+    delta
+}
+
+/// A buffer view's element size in bytes, for `FirstElement` arithmetic: the structure stride,
+/// or the element's own size for a raw (4) or a typed (its format's) view.
+fn buffer_element(format: windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT, stride: u32, raw: bool) -> u64 {
+    match (raw, stride) {
+        (true, _) => 4,
+        (false, 0) => crate::gpu::desc::format_bytes(crate::gpu::desc::gfx10_format(format).unwrap_or(22)) as u64,
+        (false, s) => s as u64,
+    }
+}
+
+/// A buffer view's first element for a view `delta` bytes into its resource.
+fn first_element(first: u64, delta: u64, element: u64, what: &'static str) -> u64 {
+    static N: AtomicU64 = AtomicU64::new(0);
+    if delta == 0 {
+        return first;
+    }
+    if element == 0 || delta % element != 0 {
+        if once(&N, 4) {
+            crate::xlog_warn!("D3D12.X: {what}: {delta:#x} bytes into the resource is not a whole number of {element}-byte elements – the resource's own first element is used");
+        }
+        return first;
+    }
+    first + delta / element
+}
+
+/// A console SRV desc's PC part and the address the view names, from its 0x40 bytes: the PC desc
+/// first (0x28 bytes), then ResourceLocation, the console's image format, memory type and LOD
+/// hints (GDK 261000, d3d12_xs.h:16037-16058)
+fn console_srv_desc(x: &[u8; 0x40]) -> (D3D12_SHADER_RESOURCE_VIEW_DESC, u64) {
+    let v = unsafe { (x.as_ptr() as *const D3D12_SHADER_RESOURCE_VIEW_DESC).read_unaligned() };
+    (v, u64::from_le_bytes(x[0x28..0x30].try_into().unwrap()))
+}
+
+/// A console UAV desc's PC part, the address the view names and its counter's, from its 0x40
+/// bytes: the PC desc first (0x28 bytes), then ResourceLocation, CounterResourceLocation and the
+/// console's memory type (GDK 261000, d3d12_xs.h:16391-16412)
+fn console_uav_desc(x: &[u8; 0x40]) -> (D3D12_UNORDERED_ACCESS_VIEW_DESC, u64, u64) {
+    let v = unsafe { (x.as_ptr() as *const D3D12_UNORDERED_ACCESS_VIEW_DESC).read_unaligned() };
+    (v, u64::from_le_bytes(x[0x28..0x30].try_into().unwrap()), u64::from_le_bytes(x[0x30..0x38].try_into().unwrap()))
+}
+
+/// device #46 CreatePlacedShaderResourceViewX(resource (may be null), console view desc,
+/// destination): the console desc's PC part goes to #18, which keeps the console descriptor heap
+/// in step
+pub(super) unsafe extern "system" fn create_placed_srv_view_x(this: *mut c_void, res: *mut c_void, desc: *const u8, cpu: u64) {
+    if desc.is_null() {
+        return real::dev_create_srv_x(this, res, std::ptr::null(), cpu);
+    }
+    if !crate::gpu::shader::readable(desc as usize, 0x40) {
+        return;
+    }
+    let (mut v, va) = console_srv_desc(&(desc as *const [u8; 0x40]).read_unaligned());
+    if res.is_null() {
+        static NONE: AtomicU64 = AtomicU64::new(0);
+        if once(&NONE, 4) {
+            crate::xlog_info!("D3D12.X: a placed SRV names {va:#x} with no resource: a PC view of no resource reads zeros");
+        }
+    }
+    let delta = view_offset(res, va, "an SRV");
+    if v.ViewDimension == D3D12_SRV_DIMENSION_BUFFER {
+        let format = v.Format;
+        let b = &mut v.Anonymous.Buffer;
+        let raw = b.Flags.0 & D3D12_BUFFER_SRV_FLAG_RAW.0 != 0;
+        b.FirstElement = first_element(b.FirstElement, delta, buffer_element(format, b.StructureByteStride, raw), "an SRV's buffer");
+    }
+    real::dev_create_srv_x(this, res, &v, cpu)
+}
+
+/// device #47 CreatePlacedUnorderedAccessViewX(resource (may be null), console view desc,
+/// destination): as #46 with the UAV desc, whose counter's address is at +0x30 – a PC UAV counts
+/// in a counter resource, not at an address, so no counter is bound (logged).
+pub(super) unsafe extern "system" fn create_placed_uav_view_x(this: *mut c_void, res: *mut c_void, desc: *const u8, cpu: u64) {
+    static COUNTER: AtomicU64 = AtomicU64::new(0);
+    if desc.is_null() {
+        return real::dev_create_uav_x(this, res, std::ptr::null_mut(), std::ptr::null(), cpu);
+    }
+    if !crate::gpu::shader::readable(desc as usize, 0x40) {
+        return;
+    }
+    let (mut v, va, counter) = console_uav_desc(&(desc as *const [u8; 0x40]).read_unaligned());
+    if res.is_null() {
+        static NONE: AtomicU64 = AtomicU64::new(0);
+        if once(&NONE, 4) {
+            crate::xlog_info!("D3D12.X: a placed UAV names {va:#x} with no resource: a PC view of no resource reads and writes nothing");
+        }
+    }
+    let delta = view_offset(res, va, "a UAV");
+    if v.ViewDimension == D3D12_UAV_DIMENSION_BUFFER {
+        let format = v.Format;
+        let b = &mut v.Anonymous.Buffer;
+        let raw = b.Flags.0 & D3D12_BUFFER_UAV_FLAG_RAW.0 != 0;
+        b.FirstElement = first_element(b.FirstElement, delta, buffer_element(format, b.StructureByteStride, raw), "a UAV's buffer");
+    }
+    if counter != 0 && once(&COUNTER, 4) {
+        crate::xlog_warn!("D3D12.X: CreatePlacedUnorderedAccessViewX: the view counts at {counter:#x} – a PC UAV counts in a counter resource, not at an address: no counter bound");
+    }
+    real::dev_create_uav_x(this, res, std::ptr::null_mut(), &v, cpu)
+}
+
+/// device #49 SetDriverHintX(feature, value): hints for the console's driver (VRAM spill,
+/// statistics, context rolls …; GDK 261000, d3d12_xs.h:13211-13236). The PC's driver takes none
+/// of them: each distinct hint is logged (first 8), and 0 is returned as before – the 261000
+/// header's UINT64 return has no documented meaning.
+pub(super) unsafe extern "system" fn set_driver_hint_x(_this: *mut c_void, feature: u64, value: u64) -> u64 {
+    static N: AtomicU64 = AtomicU64::new(0);
+    static SEEN: Mutex<Option<Vec<(u64, u64)>>> = Mutex::new(None);
+    let mut g = SEEN.lock().unwrap();
+    let v = g.get_or_insert_with(Vec::new);
+    if !v.contains(&(feature, value)) {
+        v.push((feature, value));
+        if once(&N, 8) {
+            crate::xlog_info!("D3D12.X: SetDriverHintX(feature {feature}, value {value}) – driver hints are the console driver's, not passed on");
+        }
+    }
+    0
+}
+
+/// device #50 SetHangCallbacksX(begin, print, dump): the console calls them when the GPU hangs;
+/// XCL's own hang detection does not call into the title (`hang`)
+pub(super) unsafe extern "system" fn set_hang_callbacks_x(_this: *mut c_void, begin: usize, print: usize, dump: usize) {
+    static N: AtomicU64 = AtomicU64::new(0);
+    if once(&N, 1) {
+        crate::xlog_info!("D3D12.X: SetHangCallbacksX(begin {begin:#x}, print {print:#x}, dump {dump:#x}) – the console's hang callbacks are not called");
+    }
+}
+
+/// device #51 ReportGpuHangX(flags): the title reports a GPU hang of its own (first 4 logged)
+pub(super) unsafe extern "system" fn report_gpu_hang_x(_this: *mut c_void, flags: u32) {
+    static N: AtomicU64 = AtomicU64::new(0);
+    if once(&N, 4) {
+        crate::xlog_warn!("D3D12.X: ReportGpuHangX(flags {flags:#x}): the title reports a GPU hang");
+    }
+}
+
+/// device #54 SetDebugCallbackX(callback, context): the console's debug layer calls it; the PC's
+/// validation is not modelled
+pub(super) unsafe extern "system" fn set_debug_callback_x(_this: *mut c_void, callback: usize, context: usize) {
+    static N: AtomicU64 = AtomicU64::new(0);
+    if once(&N, 4) {
+        crate::xlog_info!("D3D12.X: SetDebugCallbackX(callback {callback:#x}, context {context:#x}) – the console's debug layer is not modelled");
+    }
+}
+
+/// device #58 EnableManualGraphicsTLBInvalidationX(enabled): the console invalidates the graphics
+/// TLB by hand after overwriting evicted tiled memory; the PC's driver does its own
+pub(super) unsafe extern "system" fn enable_manual_tlb_invalidation_x(_this: *mut c_void, enabled: i32) {
+    static N: AtomicU64 = AtomicU64::new(0);
+    if enabled != 0 && once(&N, 4) {
+        crate::xlog_info!("D3D12.X: EnableManualGraphicsTLBInvalidationX(true) – the PC driver invalidates its own TLB");
+    }
+}
+
+/// The console's default MSAA parameters for a sample count: every requested sample is exposed to
+/// the pixel shader (as on the PC), nothing is converted from detail to exposed samples, the mask
+/// is applied before centroid determination, and the anchor, iteration, mask-export and
+/// alpha-to-mask sample counts are the surface's – GDK 261000, d3d12_xs.h:12929-12963.
+fn msaa_parameters(samples: u32) -> [u32; 2] {
+    let log2 = samples.max(1).next_power_of_two().trailing_zeros().min(4);
+    let dword0 = log2 | (log2 << 7);
+    let dword1 = log2 | (log2 << 3) | (log2 << 6) | (log2 << 9);
+    [dword0, dword1]
+}
+
+/// device #59 GetDefaultMSAAParametersX(sample desc, sample locations, centroid priorities, MSAA
+/// parameters): the parameters come from the sample count; the console's per-quad sample pattern
+/// is not modelled – the PC rasterizer's own standard pattern applies – so those are zeroed, which
+/// is logged once (GDK 261000, d3d12_xs.h:22370-22376)
+pub(super) unsafe extern "system" fn get_default_msaa_parameters_x(_this: *mut c_void, sample: *const [u32; 2], locations: *mut u8, centroids: *mut u8, params: *mut [u32; 2]) -> HRESULT {
+    static PATTERN: AtomicU64 = AtomicU64::new(0);
+    if sample.is_null() {
+        return E_INVALIDARG;
+    }
+    let count = (sample as *const [u32; 2]).read_unaligned()[0];
+    if !matches!(count, 1 | 2 | 4 | 8 | 16) {
+        return E_INVALIDARG;
+    }
+    if !locations.is_null() {
+        if once(&PATTERN, 1) {
+            crate::xlog_info!("D3D12.X: GetDefaultMSAAParametersX: the console's per-quad sample pattern is not modelled – zeroed, the PC rasterizer's standard pattern applies");
+        }
+        std::ptr::write_bytes(locations, 0, 0x80);
+    }
+    if !centroids.is_null() {
+        std::ptr::write_bytes(centroids, 0, 0x10);
+    }
+    if !params.is_null() {
+        params.write_unaligned(msaa_parameters(count));
+    }
+    S_OK
+}
+
+/// Size of one D3D12XBOX_DERIVED_COMPUTE_STATE_DESC: the type and its shader-limits union, all
+/// 4-byte fields (GDK 261000, d3d12_xs.h:14071-14078, 13984-14001)
+const DERIVED_COMPUTE_STATE_DESC: usize = 28;
+
+/// device #63 CreateDerivedComputePipelineStateX(base pipeline, count, descs, riid, pipeline): the
+/// only derived compute state is the shader limits – wave, threadgroup and walk limits of the
+/// console's scheduler, which the PC does not have (GDK 261000, d3d12_xs.h:14064-14078). The
+/// derived pipeline is therefore the base one, handed back as a new reference; the limits are
+/// logged (first 4).
+pub(super) unsafe extern "system" fn create_derived_compute_pso_x(_this: *mut c_void, base: *mut c_void, count: u32, descs: *const u8, riid: *const GUID, ppv: *mut *mut c_void) -> HRESULT {
+    static N: AtomicU64 = AtomicU64::new(0);
+    if ppv.is_null() {
+        return E_INVALIDARG;
+    }
+    *ppv = std::ptr::null_mut();
+    let n = count as usize;
+    if n > 64 || (n != 0 && (descs.is_null() || !crate::gpu::shader::readable(descs as usize, n * DERIVED_COMPUTE_STATE_DESC))) {
+        return E_INVALIDARG;
+    }
+    for i in 0..n {
+        let ty = (descs.add(i * DERIVED_COMPUTE_STATE_DESC) as *const u32).read_unaligned();
+        if ty != 0 {
+            if once(&N, 4) {
+                crate::xlog_warn!("D3D12.X: CreateDerivedComputePipelineStateX: derived state type {ty} is not the shader limits");
+            }
+            return E_INVALIDARG;
+        }
+    }
+    if base.is_null() {
+        return E_INVALIDARG;
+    }
+    if !riid.is_null() && guid_bytes(&riid.read_unaligned()) != guid_bytes(&IID_PIPELINE_STATE) {
+        if once(&N, 4) {
+            crate::xlog_warn!("D3D12.X: CreateDerivedComputePipelineStateX: IID other than ID3D12PipelineState's");
+        }
+        return E_NOINTERFACE;
+    }
+    if once(&N, 4) {
+        crate::xlog_info!("D3D12.X: CreateDerivedComputePipelineStateX ({n} shader-limit set(s)): the PC has no console shader limits – the base pipeline is returned");
+    }
+    let (addref, _) = real::original_or_native(base, 1);
+    let addref: unsafe extern "system" fn(*mut c_void) -> u32 = std::mem::transmute(addref);
+    addref(base);
+    *ppv = base;
+    S_OK
+}
+
+/// Handles given out by `RegisterCustomFenceLocationX` (a console HANDLE of 0 is none)
+static FENCE_LOCATION_HANDLES: AtomicU32 = AtomicU32::new(0);
+
+/// device #64 RegisterCustomFenceLocationX(fence address, name): a fence the console's hang dump
+/// reports on; the handle (from 1) is remembered so #65 can be answered
+pub(super) unsafe extern "system" fn register_custom_fence_location_x(_this: *mut c_void, va: u64, _name: *const u16) -> u32 {
+    static N: AtomicU64 = AtomicU64::new(0);
+    let handle = FENCE_LOCATION_HANDLES.fetch_add(1, Ordering::Relaxed) + 1;
+    if once(&N, 4) {
+        crate::xlog_info!("D3D12.X: RegisterCustomFenceLocationX({va:#x}): handle {handle} – the console reports these only in its hang dump");
+    }
+    handle
+}
+
+/// device #65 UnregisterCustomFenceLocationX(handle)
+pub(super) unsafe extern "system" fn unregister_custom_fence_location_x(_this: *mut c_void, handle: u32) {
+    static N: AtomicU64 = AtomicU64::new(0);
+    if (handle == 0 || handle > FENCE_LOCATION_HANDLES.load(Ordering::Relaxed)) && once(&N, 4) {
+        crate::xlog_warn!("D3D12.X: UnregisterCustomFenceLocationX({handle}): not a handle this device gave out");
+    }
+}
+
+/// D3D12XBOX_GPU_HARDWARE_CONFIGURATION: the GPU's clock in Hz and the hardware version, 16 bytes
+/// with the GDK struct's padding named so a title reads no stack bytes (GDK 261000,
+/// d3d12_xs.h:17750-17754)
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct GpuHardwareConfiguration {
+    pub frequency: u64,
+    pub version: u32,
+    pub reserved: u32,
+}
+
+/// device #68 GetGpuHardwareConfigurationX(configuration out): the console's GPU clock and
+/// hardware version, from the device type this run is
+pub(super) unsafe extern "system" fn get_gpu_hardware_configuration_x(_this: *mut c_void, out: *mut GpuHardwareConfiguration) {
+    static N: AtomicU64 = AtomicU64::new(0);
+    if out.is_null() {
+        return;
+    }
+    let (frequency, version) = if crate::state::config().is_series_s() {
+        (LOCKHART_GPU_CLOCK, XBOX_HARDWARE_VERSION_LOCKHART)
+    } else {
+        (ANACONDA_GPU_CLOCK, XBOX_HARDWARE_VERSION_ANACONDA)
+    };
+    out.write_unaligned(GpuHardwareConfiguration { frequency, version, reserved: 0 });
+    if once(&N, 1) {
+        crate::xlog_info!("D3D12.X: GetGpuHardwareConfigurationX: {frequency} Hz, hardware version {version}");
+    }
+}
+
+/// device #69 SetDebugErrorFilterX(error identifier, filter flags): the console's debug layer's
+/// per-error filtering; not modelled (first 4 logged)
+pub(super) unsafe extern "system" fn set_debug_error_filter_x(_this: *mut c_void, id: u32, flags: u32) {
+    static N: AtomicU64 = AtomicU64::new(0);
+    if once(&N, 4) {
+        crate::xlog_info!("D3D12.X: SetDebugErrorFilterX(error {id}, flags {flags:#x}) – the console's debug layer is not modelled");
+    }
+}
+
+/// `SetGpuMemoryPriorityX` last set (0: not set – the console's default is 5)
+static GPU_MEMORY_PRIORITY: AtomicU32 = AtomicU32::new(0);
+
+/// device #72 SetGpuMemoryPriorityX(priority): the console raises GPU memory traffic's priority
+/// against CPU, audio and IO traffic (5, its default, to 10; GDK 261000, d3d12_xs.h:22448-22452).
+/// The PC has no such knob: the value is kept for the log and for XCL's own reports.
+pub(super) unsafe extern "system" fn set_gpu_memory_priority_x(_this: *mut c_void, priority: u32) -> HRESULT {
+    static N: AtomicU64 = AtomicU64::new(0);
+    if !(5..=10).contains(&priority) {
+        if once(&N, 4) {
+            crate::xlog_warn!("D3D12.X: SetGpuMemoryPriorityX({priority}): the console takes 5 (its default) to 10");
+        }
+        return E_INVALIDARG;
+    }
+    GPU_MEMORY_PRIORITY.store(priority, Ordering::Relaxed);
+    if once(&N, 4) {
+        crate::xlog_info!("D3D12.X: SetGpuMemoryPriorityX({priority}): GPU memory traffic priority is the console's memory controller's; XCL keeps none");
+    }
+    S_OK
+}
+
+#[cfg(test)]
+pub(super) fn gpu_memory_priority() -> u32 {
+    GPU_MEMORY_PRIORITY.load(Ordering::Relaxed)
+}
+
+/// device #82 CreateCounterSetX(counter set desc, riid, counter set): the console samples its GPU
+/// hardware counters through the set (GDK 261000, d3d12_xs.h:11259-11300, 22518-22522); the PC
+/// exposes none of those counters, and the command list's counting calls are not modelled either:
+/// no object is made, and the title sees the failure (logged once)
+pub(super) unsafe extern "system" fn create_counter_set_x(_this: *mut c_void, _desc: *const u8, _riid: *const GUID, ppv: *mut *mut c_void) -> HRESULT {
+    static N: AtomicU64 = AtomicU64::new(0);
+    if !ppv.is_null() {
+        *ppv = std::ptr::null_mut();
+    }
+    if once(&N, 1) {
+        crate::xlog_warn!("D3D12.X: CreateCounterSetX: the console's GPU hardware counters are not modelled – no counter set is made");
+    }
+    E_NOTIMPL
 }
 
 /// `XCL_ANISO_PASS=1`: the console desc's own filters and its maximum anisotropy reach the PC
@@ -729,6 +1194,42 @@ pub(super) unsafe extern "system" fn create_sampler_x(this: *mut c_void, x: *con
     real::dev_create_sampler_x(this, &d, dest);
 }
 
+/// `XCL_DESC_CENSUS=0`: no census of the console resource descriptions the title creates.
+fn desc_census() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var("XCL_DESC_CENSUS").map_or(true, |v| v.trim() != "0"))
+}
+
+/// (format, console flags, console layout) of the console resource descs seen so far, with how many
+static DESC_CENSUS: Mutex<Option<Vec<((u32, u32, u32), u64)>>> = Mutex::new(None);
+
+/// What the title's console resource descs say that a PC driver is not told: their layout is the
+/// console's swizzle mode and bank rotation (GDK 261000, d3d12_xs.h:14785-14830) and their flags
+/// carry its DCC intent – `pc_resource_desc_for` drops both. Each distinct (format, flags, layout)
+/// triple is logged as it arrives, with the counts so far, so a run says what the title asks for
+/// (first 8; nothing is recorded with `XCL_DESC_CENSUS=0`).
+fn note_console_desc(x: &[u8; 0x38]) {
+    if !desc_census() {
+        return;
+    }
+    let u = |o: usize| u32::from_le_bytes(x[o..o + 4].try_into().unwrap());
+    let key = (u(0x20), u(0x30), u(0x2C));
+    let seen = {
+        let mut g = DESC_CENSUS.lock().unwrap();
+        let v = g.get_or_insert_with(Vec::new);
+        match v.iter().position(|e| e.0 == key) {
+            Some(i) => {
+                v[i].1 += 1;
+                return;
+            }
+            None if v.len() >= 8 => return,
+            None => v.push((key, 1)),
+        }
+        v.iter().map(|((f, flags, layout), n)| format!("({f}, {flags:#x}, {layout:#x}) x{n}")).collect::<Vec<_>>().join(", ")
+    };
+    crate::xlog_info!("D3D12.X: console resource descs (format, flags, layout): {seen}");
+}
+
 /// the console resource desc (0x38 bytes, D3D12_RESOURCE_DESC) as a PC one: its tile layouts
 /// and console flag bits mean nothing to a PC driver
 pub fn pc_resource_desc(x: &[u8; 0x38]) -> [u8; 0x38] {
@@ -738,6 +1239,7 @@ pub fn pc_resource_desc(x: &[u8; 0x38]) -> [u8; 0x38] {
 /// `pc_resource_desc` with console R9G9B9E5 render targets and UAV textures made castable
 /// R11G11B10_FLOAT (`castable`, `super::castable`) or R16G16B16A16_FLOAT.
 pub fn pc_resource_desc_for(x: &[u8; 0x38], castable: bool) -> [u8; 0x38] {
+    note_console_desc(x);
     let mut d = *x;
     let dim = u32::from_le_bytes(d[0..4].try_into().unwrap());
     let mut flags = u32::from_le_bytes(d[0x30..0x34].try_into().unwrap());
@@ -1323,24 +1825,233 @@ pub(super) unsafe extern "system" fn get_copyable_footprints_x(
     }
 }
 
+/// The console's name for one of its indirect argument types from 100 (GDK 261000,
+/// d3d12_xs.h:17220-17230).
+fn argument_name(kind: u32) -> Option<&'static str> {
+    Some(match kind {
+        XBOX_ARG_PADDING => "PADDING",
+        XBOX_ARG_PRIMITIVE_TOPOLOGY => "PRIMITIVE_TOPOLOGY",
+        XBOX_ARG_DESCRIPTOR_TABLE => "DESCRIPTOR_TABLE",
+        XBOX_ARG_PIPELINE_STATE => "PIPELINE_STATE",
+        XBOX_ARG_DISPATCH_X => "DISPATCHX",
+        XBOX_ARG_DISPATCH_L2 => "DISPATCH_L2",
+        XBOX_ARG_DPBB_BREAK_BATCH => "DPBB_BREAK_BATCH",
+        XBOX_ARG_DISPATCH_MESH_X => "DISPATCH_MESH_X",
+        XBOX_ARG_FLUSH_PIPELINE_X => "FLUSH_PIPELINEX",
+        XBOX_ARG_CS_LAUNCH_PARAMETERS_X => "COMPUTE_SHADER_LAUNCH_PARAMETERSX",
+        _ => return None,
+    })
+}
+
+/// The record bytes one console argument occupies: the PC's own field width, or a console-only
+/// type's argument struct (GDK 261000, d3d12_xs.h: DispatchX 16 with its flags, 17179-17185;
+/// mesh X 16, 17192-17198; break batch 4, 17187-17190; pipeline flush 4, 17200-17203; launch
+/// parameters 8, 12994-13015), or padding's `SizeInBytes` (17271-17275). L2 / single group
+/// dispatch is 12: its flags are in the argument desc (17276-17285), not the record. None: a
+/// console type whose record the header states no size for (101, 102, 103), which no signature
+/// that reaches this needs.
+fn argument_bytes(d: [u32; 4]) -> Option<u32> {
+    match d[0] {
+        0 => Some(16),
+        1 => Some(20),
+        2 | 10 => Some(12),
+        3 | 4 => Some(16),
+        5 => d[3].checked_mul(4).filter(|&bytes| bytes > 0),
+        6 | 7 | 8 => Some(8),
+        XBOX_ARG_PADDING => (d[1] % 4 == 0).then_some(d[1]),
+        XBOX_ARG_DISPATCH_X | XBOX_ARG_DISPATCH_MESH_X => Some(16),
+        XBOX_ARG_DISPATCH_L2 => Some(12),
+        XBOX_ARG_DPBB_BREAK_BATCH | XBOX_ARG_FLUSH_PIPELINE_X => Some(4),
+        XBOX_ARG_CS_LAUNCH_PARAMETERS_X => Some(8),
+        _ => None,
+    }
+}
+
+/// What the PC command signature gets for one console argument.
+enum PcArgument {
+    /// the PC type that carries the same record field
+    Pc(u32),
+    /// console-only bytes: no PC argument reads them, and the record's stride covers them
+    Skipped,
+    /// no PC argument can hold the field
+    Refused,
+}
+
+/// What the PC command signature gets for a console argument type (`argument_refusal` names the
+/// reason for a refused one).
+fn pc_argument(kind: u32) -> PcArgument {
+    match kind {
+        0..=8 | 10 => PcArgument::Pc(kind),
+        XBOX_ARG_DISPATCH_X | XBOX_ARG_DISPATCH_L2 => PcArgument::Pc(D3D12_INDIRECT_ARGUMENT_TYPE_DISPATCH.0 as u32),
+        XBOX_ARG_PADDING | XBOX_ARG_DPBB_BREAK_BATCH | XBOX_ARG_FLUSH_PIPELINE_X => PcArgument::Skipped,
+        _ => PcArgument::Refused,
+    }
+}
+
+/// Why a console argument type cannot be in a PC command signature.
+fn argument_refusal(kind: u32) -> &'static str {
+    match kind {
+        XBOX_ARG_PRIMITIVE_TOPOLOGY => "it sets a primitive topology for the record it is in, which a PC signature has no argument for and one ExecuteIndirect cannot set between records",
+        XBOX_ARG_DESCRIPTOR_TABLE => "it sets a descriptor table for the record it is in, which a PC signature has no argument for and one ExecuteIndirect cannot set between records",
+        XBOX_ARG_PIPELINE_STATE => "it sets a pipeline state for the record it is in, which a PC signature has no argument for and one ExecuteIndirect cannot set between records",
+        XBOX_ARG_CS_LAUNCH_PARAMETERS_X => "it carries compute shader launch parameters – thread counts, group memory, flags (d3d12_xs.h:12994-13015) – and a PC dispatch argument is its three group counts, its thread counts its shader's",
+        XBOX_ARG_DISPATCH_MESH_X => "it is one group count and a payload address in the record (d3d12_xs.h:17191-17197, ThreadGroupCountX / Reserved0 / Reserved1_And_PayloadAddr_39_36 / PayloadAddr_35_4), not the three grid counts a PC mesh dispatch argument reads",
+        _ => "it has no PC argument type",
+    }
+}
+
+/// `XCL_INDIRECT_CONSOLE_RECORDS=1` (off: 0): a console argument that sets state for the record it
+/// is in (101–103) would become a state call before that record's own. Wired to refuse: the
+/// expansion needs ExecuteIndirect to read each record and make its call before it, and
+/// `d3d12x::bind` runs one PC call for all of them. On, a signature with one is still refused, by
+/// name and with that reason logged.
+fn console_records() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var("XCL_INDIRECT_CONSOLE_RECORDS").is_ok_and(|v| v.trim() == "1"))
+}
+
+/// The log line for a console argument the PC cannot hold.
+fn console_refusal(i: usize, kind: u32) -> String {
+    let Some(name) = argument_name(kind) else {
+        return format!("its argument {i} is indirect argument type {kind}, which XCL does not put in a PC signature");
+    };
+    let mut why = format!("its argument {i} is D3D12XBOX_INDIRECT_ARGUMENT_TYPE_{name} ({kind}): {}", argument_refusal(kind));
+    if matches!(kind, XBOX_ARG_PRIMITIVE_TOPOLOGY | XBOX_ARG_DESCRIPTOR_TABLE | XBOX_ARG_PIPELINE_STATE) {
+        if console_records() {
+            why.push_str("; XCL_INDIRECT_CONSOLE_RECORDS=1 needs ExecuteIndirect to go record by record, which it does not");
+        } else {
+            why.push_str("; XCL_INDIRECT_CONSOLE_RECORDS=1 would set it per record, which needs ExecuteIndirect to go record by record");
+        }
+    }
+    why
+}
+
+/// The byte offset of each of `arguments` inside a record. A console-only field's bytes count, so
+/// an argument after one is read where the console put it. None: the offsets do not fit 32 bits.
+fn record_offsets(arguments: &[[u32; 4]]) -> Option<Vec<u32>> {
+    let mut at = 0u32;
+    let mut offsets = Vec::with_capacity(arguments.len());
+    for &a in arguments {
+        offsets.push(at);
+        at = at.checked_add(argument_bytes(a)?)?;
+    }
+    Some(offsets)
+}
+
+/// The PC command signature for a console one: its argument descs, or why the PC cannot run it
+/// (the console type by name). `stride` is the console record's byte stride.
+///
+/// The PC packs a record's arguments from its first byte, in the order of the descs, so an
+/// argument it keeps may not follow bytes a dropped field occupies: such a signature is refused
+/// rather than read misaligned. A dropped field after every kept argument is covered by the
+/// stride, and the kept arguments keep the offsets the console gave them – 104's flags word and
+/// 107's payload words follow them, at 12 and 12 bytes into their records.
+fn pc_signature(arguments: &[[u32; 4]], stride: u32) -> Result<Vec<[u32; 4]>, String> {
+    let mut pc: Vec<[u32; 4]> = Vec::with_capacity(arguments.len());
+    let mut kept: Vec<usize> = Vec::with_capacity(arguments.len());
+    for (i, &a) in arguments.iter().enumerate() {
+        match pc_argument(a[0]) {
+            PcArgument::Pc(kind) => {
+                pc.push([kind, a[1], a[2], a[3]]);
+                kept.push(i);
+            }
+            PcArgument::Skipped => {}
+            PcArgument::Refused => return Err(console_refusal(i, a[0])),
+        }
+    }
+    let offsets = record_offsets(arguments).ok_or("its arguments do not fit one record's 32-bit byte size")?;
+    let mut packed = 0u32;
+    for (n, &i) in kept.iter().enumerate() {
+        if offsets[i] != packed {
+            return Err(format!(
+                "its argument {i} sits {} bytes into the record, after bytes no PC argument reads – a PC signature reads its arguments from the record's first byte",
+                offsets[i]
+            ));
+        }
+        packed += argument_bytes(pc[n]).ok_or("its arguments do not fit one record's 32-bit byte size")?;
+    }
+    if packed > stride {
+        return Err(format!("its arguments fill {packed} bytes of a {stride}-byte record"));
+    }
+    match pc.last() {
+        Some(last) if matches!(last[0], 0 | 1 | 2 | 10) => Ok(pc),
+        Some(last) => Err(format!("its last argument is PC argument type {}, and a PC signature's last argument is a draw, a dispatch or a mesh dispatch", last[0])),
+        None => Err("it holds no argument a PC signature can end with (a draw, a dispatch or a mesh dispatch)".to_string()),
+    }
+}
+
 /// device #41 CreateCommandSignature(desc, root signature, riid, signature): the console's
-/// DispatchX argument (105) is a PC Dispatch; the root signature only goes with arguments
-/// that need one (constants, CBV / SRV / UAV)
+/// arguments from 100 (GDK 261000, d3d12_xs.h:17220-17230) become the PC's where the PC has one,
+/// and a signature the PC cannot hold is refused here by name instead of at the driver's
+/// E_INVALIDARG. The root signature only goes with arguments that need one (constants, CBV /
+/// SRV / UAV).
+///
+/// - 100 PADDING is `Padding.SizeInBytes` bytes of nothing (d3d12_xs.h:17271-17275): the PC has
+///   no such argument type, so it is dropped and the record's stride covers it.
+/// - 101 PRIMITIVE_TOPOLOGY, 102 DESCRIPTOR_TABLE and 103 PIPELINE_STATE set state for the
+///   record they are in; only 102 carries a desc field (the table's root parameter index,
+///   d3d12_xs.h:17266-17270). A PC signature has no argument for them and one ExecuteIndirect
+///   runs every record with one state, so they are refused by name – see `console_records`.
+/// - 104 DISPATCHX is a PC Dispatch of the same three group counts; its 16-byte record adds the
+///   console dispatch flags after them (d3d12_xs.h:17179-17185), which the PC does not read and
+///   the stride covers. 105 DISPATCH_L2 / DISPATCH_SINGLE is the same PC Dispatch: its flags are
+///   in the desc (d3d12_xs.h:17276-17285). Those flags are the console scheduler's
+///   (d3d12_xs.h:12889-12902: thread dimensions instead of group counts, ordered append, wave32);
+///   a PC Dispatch has no field for them, so a record or a desc that sets one runs as the plain
+///   dispatch its three counts name.
+/// - 107 DISPATCH_MESH_X is a PC mesh dispatch of the three group counts its record begins with
+///   (d3d12_xs.h:17192-17198); the payload words after them are not part of a PC mesh argument.
+/// - 106 DPBB_BREAK_BATCH and 108 FLUSH_PIPELINEX carry one console-only word each
+///   (d3d12_xs.h:17187-17190, 17200-17203): the PC has neither deferred primitive batch binning
+///   nor a console pipeline flush, so the word is dropped like padding.
+/// - 109 COMPUTE_SHADER_LAUNCH_PARAMETERSX carries the dispatch's thread counts, group memory and
+///   flags (d3d12_xs.h:12994-13015), which no PC argument holds: refused by name.
+///
+/// The record layout indirect.rs keeps for the signature is the PC one, with the console's stride
+/// and its arguments at the console's offsets: a dropped field only comes after every argument
+/// the PC keeps, so no kept argument is read at a shifted offset.
 pub(super) unsafe extern "system" fn create_command_signature_x(this: *mut c_void, desc: *const u8, root: usize, riid: *const GUID, ppv: *mut *mut c_void) -> HRESULT {
     if desc.is_null() || ppv.is_null() {
         return E_INVALIDARG;
     }
     let mut pc = [0u8; 24];
     std::ptr::copy_nonoverlapping(desc, pc.as_mut_ptr(), 24);
-    let n = u32::from_le_bytes(pc[4..8].try_into().unwrap()) as usize;
+    let n = u32::from_le_bytes(pc[4..8].try_into().unwrap());
+    let stride = u32::from_le_bytes(pc[0..4].try_into().unwrap());
     let args = u64::from_le_bytes(pc[8..16].try_into().unwrap()) as *const [u32; 4];
-    let mut list: Vec<[u32; 4]> = if args.is_null() || n > 64 { Vec::new() } else { (0..n).map(|i| args.add(i).read_unaligned()).collect() };
-    for a in list.iter_mut() {
-        if a[0] == XBOX_ARG_DISPATCH_X {
-            a[0] = D3D12_INDIRECT_ARGUMENT_TYPE_DISPATCH.0 as u32;
+    static REFUSED: AtomicU64 = AtomicU64::new(0);
+    let console: Vec<[u32; 4]> = if n == 0 {
+        Vec::new()
+    } else if args.is_null() || n > 64 {
+        if once(&REFUSED, 8) {
+            crate::xlog_warn!("D3D12.X: CreateCommandSignature refused: its {n} argument descs are not readable");
+        }
+        return E_INVALIDARG;
+    } else {
+        (0..n).map(|i| args.add(i as usize).read_unaligned()).collect()
+    };
+    let list = match pc_signature(&console, stride) {
+        Ok(list) => list,
+        Err(why) => {
+            if once(&REFUSED, 8) {
+                crate::xlog_warn!("D3D12.X: CreateCommandSignature refused ({stride}-byte records): {why}");
+            }
+            return E_INVALIDARG;
+        }
+    };
+    static SEEN: AtomicU64 = AtomicU64::new(0);
+    for kind in console.iter().map(|a| a[0]).filter(|&kind| kind >= XBOX_ARG_PADDING) {
+        if once(&SEEN, 16) {
+            let name = argument_name(kind).map_or_else(|| format!("argument type {kind}"), |name| format!("D3D12XBOX_INDIRECT_ARGUMENT_TYPE_{name} ({kind})"));
+            crate::xlog_info!("D3D12.X: CreateCommandSignature: {name} is {}", match pc_argument(kind) {
+                PcArgument::Pc(pc) => format!("PC argument type {pc}"),
+                PcArgument::Skipped => "dropped – the record's stride covers its bytes".to_string(),
+                PcArgument::Refused => "refused".to_string(),
+            });
         }
     }
     let needs_root = list.iter().any(|a| matches!(a[0], 5..=8 | 11));
+    pc[4..8].copy_from_slice(&(list.len() as u32).to_le_bytes());
     pc[8..16].copy_from_slice(&(if list.is_empty() { 0 } else { list.as_ptr() as u64 }).to_le_bytes());
     let hr = real::dev_create_command_signature(this, pc.as_ptr() as usize, if needs_root { root } else { 0 }, riid, ppv);
     if hr >= 0 && !ppv.is_null() && needs_root {
@@ -1348,12 +2059,121 @@ pub(super) unsafe extern "system" fn create_command_signature_x(this: *mut c_voi
     }
     if hr >= 0 && !ppv.is_null() {
         if let Some(last) = list.last() {
-            let stride = u32::from_le_bytes(pc[0..4].try_into().unwrap());
             super::indirect::store_record_layout(*ppv, if needs_root {root} else {0}, stride, &list);
             super::indirect::note_signature(*ppv as usize, last[0], stride, list.len() == 1);
         }
     }
     hr
+}
+
+/// The PC's `D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS`, which the console's
+/// `GetRaytracingAccelerationStructurePrebuildInfoX` takes unchanged (GDK 261000,
+/// d3d12_xs.h:25337-25341): the structure's type, the build flags, how many descriptions follow,
+/// their layout and where they are.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub(super) struct BuildInputs {
+    pub ty: u32,
+    pub flags: u32,
+    pub descs: u32,
+    pub layout: u32,
+    pub address: u64,
+}
+
+/// A `D3D12_RAYTRACING_GEOMETRY_DESC` as the console's builder reads it: the type and flags, then
+/// the triangles description – transform, the two formats, the two counts, the two buffer
+/// addresses and the vertex stride. That is the 56-byte layout the console's own
+/// `XboxBvhBuilder::GetRaytracingAccelerationStructurePrebuildInfo` takes, which
+/// `tests/console_dlls_e2e.rs` calls with this shape.
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+pub(super) struct GeometryDesc {
+    pub ty: u32,
+    pub flags: u32,
+    pub transform: u64,
+    pub index_format: u32,
+    pub vertex_format: u32,
+    pub index_count: u32,
+    pub vertex_count: u32,
+    pub index_buffer: u64,
+    pub vertex_buffer: u64,
+    pub vertex_stride: u64,
+}
+
+/// The leaves a build's inputs name: one per triangle, one per AABB, one per instance on the top
+/// level. `None` when the inputs cannot be read as the console's builder reads them, which is
+/// answered with zeros rather than a size that would be wrong.
+pub(super) unsafe fn acceleration_structure_leaves(inputs: *const BuildInputs) -> Option<(u64, bool)> {
+    if inputs.is_null() || !crate::gpu::shader::readable(inputs as usize, std::mem::size_of::<BuildInputs>()) {
+        return None;
+    }
+    let i = inputs.read_unaligned();
+    // D3D12_ELEMENTS_LAYOUT_ARRAY; ARRAY_OF_POINTERS would have to be followed once per desc
+    if i.layout != 0 {
+        return None;
+    }
+    let top = match i.ty {
+        0 => true,
+        1 => false,
+        _ => return None,
+    };
+    if top {
+        return Some((i.descs as u64, true));
+    }
+    let stride = std::mem::size_of::<GeometryDesc>();
+    if i.descs == 0 || i.address == 0 || !crate::gpu::shader::readable(i.address as usize, i.descs as usize * stride) {
+        return None;
+    }
+    let mut leaves = 0u64;
+    for k in 0..i.descs as usize {
+        let g: GeometryDesc = std::ptr::read_unaligned((i.address as *const GeometryDesc).add(k));
+        // D3D12_RAYTRACING_GEOMETRY_TYPE_TRIANGLES 0 / AABBS 1, and the AABB count sits where the
+        // triangles description starts: the union's first four bytes
+        leaves += match g.ty {
+            0 => (if g.index_count != 0 { g.index_count } else { g.vertex_count }) as u64 / 3,
+            1 => g.transform as u32 as u64,
+            _ => return None,
+        };
+    }
+    Some((leaves, false))
+}
+
+/// device #116 GetRaytracingAccelerationStructurePrebuildInfoX(inputs, stream options, info): the
+/// console's second prebuild query, the one that takes the XDXR stream description (nullable, GDK
+/// 261000, d3d12_xs.h:25337-25341). It answers the size of the structure this layer's builder makes
+/// – `gpu::bvh::prebuild_size`, the console builder's own worst-case size – from the leaf count the
+/// inputs name, and says so once in the log: the scratch and update-scratch sizes are 0 because the
+/// build here is the CPU one, which needs no GPU scratch.
+///
+/// #102 `GetRaytracingAccelerationStructurePrebuildInfo` stays the PC-shaped query it was.
+pub(super) unsafe extern "system" fn get_acceleration_structure_prebuild_info_x(
+    _this: *mut c_void,
+    inputs: *const BuildInputs,
+    _stream: *const c_void,
+    info: *mut [u64; 3],
+) {
+    static N: AtomicU64 = AtomicU64::new(0);
+    if info.is_null() || !crate::gpu::shader::readable(info as usize, std::mem::size_of::<[u64; 3]>()) {
+        return;
+    }
+    match acceleration_structure_leaves(inputs) {
+        Some((leaves, top)) => {
+            let size = crate::gpu::bvh::prebuild_size(leaves, top);
+            info.write_unaligned([size, 0, 0]);
+            if once(&N, 4) {
+                crate::xlog_info!(
+                    "D3D12.X: GetRaytracingAccelerationStructurePrebuildInfoX (#116): {} level, {leaves} leaves -> {size} B (scratch 0: the build here is the CPU one)",
+                    if top { "top" } else { "bottom" }
+                );
+            }
+        }
+        None => {
+            info.write_unaligned([0, 0, 0]);
+            if once(&N, 4) {
+                crate::xlog_warn!("D3D12.X: GetRaytracingAccelerationStructurePrebuildInfoX (#116): inputs this layer cannot read as a build – answered 0 bytes");
+            }
+        }
+    }
 }
 
 #[cfg(test)]
@@ -1607,14 +2427,288 @@ mod tests {
     #[test]
     fn page_pools_register_once_and_unregister() {
         unsafe {
-            let mut i = u32::MAX;
-            assert_eq!(register_page_pool_x(std::ptr::null_mut(), 0x1_0000_0000, 16, &mut i), S_OK);
-            let mut j = u32::MAX;
-            assert_eq!(register_page_pool_x(std::ptr::null_mut(), 0x1_0000_0000, 16, &mut j), S_OK);
-            assert_eq!(i, j);
-            assert_eq!(register_page_pool_x(std::ptr::null_mut(), 0, 16, &mut j), E_INVALIDARG);
-            assert_eq!(unregister_page_pool_x(std::ptr::null_mut(), i as u64), S_OK);
-            assert_eq!(unregister_page_pool_x(std::ptr::null_mut(), i as u64), E_FAIL);
+            let handle = |va: u64, pages: u32| {
+                let mut h = usize::MAX;
+                assert_eq!(register_page_pool_x(std::ptr::null_mut(), va, pages, &mut h), S_OK);
+                h
+            };
+            let i = handle(0x1_0000_0000, 16);
+            assert_ne!(i, 0);
+            assert_ne!(i, usize::MAX);
+            assert_eq!(handle(0x1_0000_0000, 16), i, "the same pool is the same handle");
+            assert_ne!(handle(0x1_0000_0000, 32), i);
+            let mut held = usize::MAX;
+            assert_eq!(register_page_pool_x(std::ptr::null_mut(), 0, 16, &mut held), E_INVALIDARG);
+            assert_eq!(held, usize::MAX);
+            // a HANDLE, all 8 bytes of it: the console's #75 hands it back
+            assert_eq!(unregister_page_pool_x(std::ptr::null_mut(), i), S_OK);
+            assert_eq!(unregister_page_pool_x(std::ptr::null_mut(), i), E_FAIL);
+            assert_eq!(unregister_page_pool_x(std::ptr::null_mut(), 0), E_FAIL);
         }
+    }
+
+    /// The console's view descs put their address fields right after the PC desc: ResourceLocation
+    /// at +0x28, the counter's at +0x30 (GDK 261000, d3d12_xs.h:16037-16058, 16391-16412).
+    #[test]
+    fn console_view_descs_are_the_pc_desc_then_their_addresses() {
+        use std::mem::size_of;
+        assert_eq!(size_of::<D3D12_SHADER_RESOURCE_VIEW_DESC>(), 0x28);
+        assert_eq!(size_of::<D3D12_UNORDERED_ACCESS_VIEW_DESC>(), 0x28);
+        assert_eq!(0x28 + 8 + 8 + 8, 0x40, "an SRV desc is 0x40 bytes, a UAV desc too");
+
+        let mut x = [0u8; 0x40];
+        x[0..4].copy_from_slice(&10u32.to_le_bytes());
+        x[4..8].copy_from_slice(&D3D12_SRV_DIMENSION_BUFFER.0.to_le_bytes());
+        x[8..12].copy_from_slice(&0x1688u32.to_le_bytes());
+        x[0x10..0x18].copy_from_slice(&7u64.to_le_bytes());
+        x[0x18..0x1C].copy_from_slice(&9u32.to_le_bytes());
+        x[0x1C..0x20].copy_from_slice(&12u32.to_le_bytes());
+        x[0x28..0x30].copy_from_slice(&0x1_0000_5000u64.to_le_bytes());
+        let (v, va) = console_srv_desc(&x);
+        assert_eq!((v.Format.0, v.ViewDimension.0, v.Shader4ComponentMapping), (10, 1, 0x1688));
+        assert_eq!(unsafe { (v.Anonymous.Buffer.FirstElement, v.Anonymous.Buffer.NumElements, v.Anonymous.Buffer.StructureByteStride) }, (7, 9, 12));
+        assert_eq!(va, 0x1_0000_5000);
+
+        let mut y = [0u8; 0x40];
+        y[0..4].copy_from_slice(&28u32.to_le_bytes());
+        y[4..8].copy_from_slice(&D3D12_UAV_DIMENSION_BUFFER.0.to_le_bytes());
+        y[8..0x10].copy_from_slice(&3u64.to_le_bytes());
+        y[0x28..0x30].copy_from_slice(&0x2_0000_0000u64.to_le_bytes());
+        y[0x30..0x38].copy_from_slice(&0x2_0000_0100u64.to_le_bytes());
+        let (v, va, counter) = console_uav_desc(&y);
+        assert_eq!((v.Format.0, v.ViewDimension.0), (28, 1));
+        assert_eq!((unsafe { v.Anonymous.Buffer.FirstElement }, va, counter), (3, 0x2_0000_0000, 0x2_0000_0100));
+    }
+
+    /// A view of a placed sub-allocation names its own address: a buffer view expresses the
+    /// distance in `FirstElement`, and a distance that is not a whole number of elements leaves
+    /// the resource's own first element.
+    #[test]
+    fn sub_allocation_views_shift_the_first_element() {
+        let f = |bytes: u64, first: u64, element: u64| first_element(first, bytes, element, "a test view");
+        assert_eq!((f(0, 4, 8), f(16, 4, 8), f(12, 4, 8), f(16, 4, 0)), (4, 6, 4, 4));
+        let e = |format: u32, stride: u32, raw: bool| buffer_element(windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT(format as i32), stride, raw);
+        assert_eq!((e(41, 0, false), e(41, 0, true), e(41, 12, false)), (4, 4, 12));
+        assert_eq!((e(28, 0, false), e(10, 0, false), e(0, 0, false)), (4, 8, 4));
+    }
+
+    /// The console's MSAA parameters are the documented bitfields, from the sample count
+    /// (GDK 261000, d3d12_xs.h:12929-12963): the samples, exposed and not converted, for the
+    /// surface and for the anchor, iteration, mask export and alpha-to-mask counts.
+    #[test]
+    fn msaa_parameters_come_from_the_sample_count() {
+        let dword = |log2: u32| [log2 | (log2 << 7), log2 | (log2 << 3) | (log2 << 6) | (log2 << 9)];
+        assert_eq!(msaa_parameters(1), dword(0));
+        assert_eq!(msaa_parameters(4), dword(2));
+        assert_eq!(msaa_parameters(16), dword(4));
+        assert_eq!(msaa_parameters(4), [0x102, 0x492]);
+
+        unsafe {
+            let mut locations = [0xAAu8; 0x40];
+            let mut centroids = [0xAAu8; 0x10];
+            let mut params = [0xAAAA_AAAAu32; 2];
+            assert_eq!(get_default_msaa_parameters_x(std::ptr::null_mut(), &[4, 0], locations.as_mut_ptr(), centroids.as_mut_ptr(), &mut params), S_OK);
+            assert_eq!(params, dword(2));
+            assert!(locations.iter().all(|&b| b == 0) && centroids.iter().all(|&b| b == 0));
+
+            let mut params = [0xAAAA_AAAAu32; 2];
+            for count in [0u32, 3, 32, 64] {
+                assert_eq!(get_default_msaa_parameters_x(std::ptr::null_mut(), &[count, 0], locations.as_mut_ptr(), centroids.as_mut_ptr(), &mut params), E_INVALIDARG);
+                assert_eq!(params, [0xAAAA_AAAAu32; 2]);
+            }
+            assert_eq!(get_default_msaa_parameters_x(std::ptr::null_mut(), std::ptr::null(), std::ptr::null_mut(), std::ptr::null_mut(), &mut params), E_INVALIDARG);
+        }
+    }
+
+    /// GetGpuHardwareConfigurationX fills the console's whole 16 bytes: the clock in Hz and the
+    /// hardware version at +8 (GDK 261000, d3d12_xs.h:17734-17754).
+    #[test]
+    fn gpu_hardware_configuration_is_the_consoles_16_bytes() {
+        use std::mem::{offset_of, size_of};
+        assert_eq!(size_of::<GpuHardwareConfiguration>(), 16);
+        assert_eq!(offset_of!(GpuHardwareConfiguration, version), 8);
+        assert_eq!((LOCKHART_GPU_CLOCK, XBOX_HARDWARE_VERSION_LOCKHART), (1_565_000_000, 4));
+        assert_eq!((ANACONDA_GPU_CLOCK, XBOX_HARDWARE_VERSION_ANACONDA), (1_825_000_000, 5));
+        let (frequency, version) = if crate::state::config().is_series_s() { (1_565_000_000, 4) } else { (1_825_000_000, 5) };
+        let mut x = GpuHardwareConfiguration { frequency: u64::MAX, version: u32::MAX, reserved: u32::MAX };
+        unsafe { std::ptr::write_bytes(&mut x as *mut GpuHardwareConfiguration as *mut u8, 0xAA, 16) };
+        unsafe { get_gpu_hardware_configuration_x(std::ptr::null_mut(), &mut x) };
+        assert_eq!((x.frequency, x.version), (frequency, version));
+        let bytes = unsafe { std::slice::from_raw_parts(&x as *const GpuHardwareConfiguration as *const u8, 16) };
+        assert_eq!(&bytes[..8], &frequency.to_le_bytes());
+        assert_eq!(&bytes[8..12], &version.to_le_bytes());
+        assert_eq!(&bytes[12..], &[0, 0, 0, 0], "the struct's padding is zeroed too");
+        unsafe { get_gpu_hardware_configuration_x(std::ptr::null_mut(), std::ptr::null_mut()) };
+    }
+
+    /// #52 and #53 are one pair: the flags a title sets are the flags it reads back.
+    #[test]
+    fn debug_flags_round_trip() {
+        unsafe {
+            assert_eq!(get_debug_flags_x(std::ptr::null_mut()), 0);
+            assert_eq!(set_debug_flags_x(std::ptr::null_mut(), 0x9800), S_OK);
+            assert_eq!(get_debug_flags_x(std::ptr::null_mut()), 0x9800);
+            assert_eq!(set_debug_flags_x(std::ptr::null_mut(), 0), S_OK);
+            assert_eq!(get_debug_flags_x(std::ptr::null_mut()), 0);
+        }
+    }
+
+    /// The console's queue desc is not the PC's: its second word is flags (no priority), its third
+    /// and fourth the console queue's indices (GDK 261000, d3d12_xs.h:12358-12373).
+    #[test]
+    fn console_queue_descs_split_console_and_pc_fields() {
+        let compute = D3D12_COMMAND_LIST_TYPE_COMPUTE.0 as u32;
+        assert_eq!(pc_queue_desc([compute, 100, 1, 0]), [compute, 100, 1, 0], "the PC desc keeps its priority");
+        assert_eq!(console_queue_desc([compute, 0, 2, 0]), [compute, 0, 0, 0]);
+        assert_eq!(console_queue_desc([compute, 3, 0, 0]), [compute, 0, 1, 0]);
+        assert_eq!(console_queue_desc([XBOX_TYPE_DMA, 1, 1, 2]), [3, 0, 1, 0]);
+        assert_eq!(console_queue_desc([compute, 100, 0, 0]), [compute, 0, 0, 0], "no priority in the console desc");
+    }
+
+    /// A derived compute pipeline's state is a type and its shader limits, and #63 makes the base
+    /// pipeline the derived one (GDK 261000, d3d12_xs.h:14071-14078).
+    #[test]
+    fn derived_compute_states_are_shader_limits_only() {
+        #[repr(C)]
+        struct DerivedComputeState {
+            ty: u32,
+            limits: [u32; 6],
+        }
+        assert_eq!(std::mem::size_of::<DerivedComputeState>(), DERIVED_COMPUTE_STATE_DESC);
+        let mut states = [0u8; DERIVED_COMPUTE_STATE_DESC];
+        unsafe {
+            let mut pso = 0x1234_usize as *mut c_void;
+            assert_eq!(create_derived_compute_pso_x(std::ptr::null_mut(), std::ptr::null_mut(), 1, states.as_ptr(), std::ptr::null(), &mut pso), E_INVALIDARG);
+            assert!(pso.is_null(), "a null base gets no pipeline");
+            // an unknown derived state is refused before the base is touched
+            states[0..4].copy_from_slice(&1u32.to_le_bytes());
+            let mut pso = 0x1234_usize as *mut c_void;
+            assert_eq!(create_derived_compute_pso_x(std::ptr::null_mut(), 0x1000_usize as *mut c_void, 1, states.as_ptr(), std::ptr::null(), &mut pso), E_INVALIDARG);
+            assert!(pso.is_null());
+            assert_eq!(create_derived_compute_pso_x(std::ptr::null_mut(), 0x1000_usize as *mut c_void, 65, states.as_ptr(), std::ptr::null(), &mut pso), E_INVALIDARG);
+            assert_eq!(create_derived_compute_pso_x(std::ptr::null_mut(), 0x1000_usize as *mut c_void, 0, std::ptr::null(), std::ptr::null(), std::ptr::null_mut()), E_INVALIDARG);
+        }
+    }
+
+    /// #72 takes the console's 5 (its default) to 10 and keeps the value; anything else is
+    /// refused (GDK 261000, d3d12_xs.h:22448-22452).
+    #[test]
+    fn gpu_memory_priority_is_five_to_ten() {
+        unsafe {
+            assert_eq!(set_gpu_memory_priority_x(std::ptr::null_mut(), 0), E_INVALIDARG);
+            assert_eq!(set_gpu_memory_priority_x(std::ptr::null_mut(), 11), E_INVALIDARG);
+            assert_eq!(gpu_memory_priority(), 0);
+            assert_eq!(set_gpu_memory_priority_x(std::ptr::null_mut(), 8), S_OK);
+            assert_eq!(gpu_memory_priority(), 8);
+            assert_eq!(set_gpu_memory_priority_x(std::ptr::null_mut(), 5), S_OK);
+            assert_eq!(gpu_memory_priority(), 5);
+        }
+    }
+
+    /// The counter sets and the console-only registration calls answer without writing garbage:
+    /// the out pointer is nulled, the handles come from one counter, and #46/#47's null descs are
+    /// the PC's.
+    #[test]
+    fn console_registrations_write_their_out_parameters() {
+        unsafe {
+            let mut set = 0x1234_usize as *mut c_void;
+            assert_eq!(create_counter_set_x(std::ptr::null_mut(), std::ptr::null(), std::ptr::null(), &mut set), E_NOTIMPL);
+            assert!(set.is_null());
+            let a = register_custom_fence_location_x(std::ptr::null_mut(), 0x1_0000_2000, std::ptr::null());
+            let b = register_custom_fence_location_x(std::ptr::null_mut(), 0x1_0000_3000, std::ptr::null());
+            assert_ne!(a, 0);
+            assert_ne!(a, b);
+            unregister_custom_fence_location_x(std::ptr::null_mut(), a);
+            unregister_custom_fence_location_x(std::ptr::null_mut(), 0);
+            assert_eq!(set_driver_hint_x(std::ptr::null_mut(), 1, 1), 0);
+        }
+    }
+
+
+    /// device #116 is the console's second prebuild query: the size this layer's builder makes, from
+    /// the leaf count the inputs name, with scratch 0 (the build here is the CPU one). Inputs this
+    /// layer cannot read as a build are answered with zeros, never with a size that would be wrong.
+    #[test]
+    fn prebuild_x_answers_the_console_builders_size() {
+        let tris = GeometryDesc { ty: 0, vertex_count: 36, ..Default::default() };
+        let aabbs = GeometryDesc { ty: 1, transform: 4, ..Default::default() };
+        let geoms = [tris, aabbs];
+        let blas = BuildInputs { ty: 1, flags: 0, descs: 2, layout: 0, address: geoms.as_ptr() as u64 };
+        let mut info = [7u64; 3];
+        unsafe { get_acceleration_structure_prebuild_info_x(std::ptr::null_mut(), &blas, std::ptr::null(), &mut info) };
+        // 36 vertices = 12 triangles, plus 4 AABBs
+        assert_eq!(info, [crate::gpu::bvh::prebuild_size(16, false), 0, 0]);
+
+        let tlas = BuildInputs { ty: 0, flags: 0, descs: 10, layout: 0, address: 0 };
+        unsafe { get_acceleration_structure_prebuild_info_x(std::ptr::null_mut(), &tlas, std::ptr::null(), &mut info) };
+        assert_eq!(info, [crate::gpu::bvh::prebuild_size(10, true), 0, 0]);
+
+        // ARRAY_OF_POINTERS, an unknown type, no descs and no inputs: zeros, and nothing written
+        // through a null info pointer
+        for bad in [
+            BuildInputs { ty: 1, flags: 0, descs: 2, layout: 1, address: geoms.as_ptr() as u64 },
+            BuildInputs { ty: 7, flags: 0, descs: 1, layout: 0, address: geoms.as_ptr() as u64 },
+            BuildInputs { ty: 1, flags: 0, descs: 0, layout: 0, address: 0 },
+            BuildInputs { ty: 1, flags: 0, descs: 2, layout: 0, address: 0 },
+        ] {
+            let mut bad_info = [7u64; 3];
+            unsafe { get_acceleration_structure_prebuild_info_x(std::ptr::null_mut(), &bad, std::ptr::null(), &mut bad_info) };
+            assert_eq!(bad_info, [0, 0, 0]);
+        }
+        let mut untouched = [7u64; 3];
+        unsafe { get_acceleration_structure_prebuild_info_x(std::ptr::null_mut(), std::ptr::null(), std::ptr::null(), &mut untouched) };
+        assert_eq!(untouched, [0, 0, 0]);
+        unsafe { get_acceleration_structure_prebuild_info_x(std::ptr::null_mut(), &blas, std::ptr::null(), std::ptr::null_mut()) };
+    }
+
+    /// The console's indirect argument types become the PC's by type (GDK 261000,
+    /// d3d12_xs.h:17220-17230): 104 DispatchX is a PC dispatch of its three group counts with its
+    /// flags after them, 105 the L2 / single group dispatch is the same three counts in 12 bytes,
+    /// and 100 padding, 106 break batch and 108 the pipeline flush are dropped with the stride
+    /// covering their bytes. 107 has no PC argument (a single count and a payload) and 101-103, 109
+    /// set state a PC record cannot.
+    #[test]
+    fn console_indirect_arguments_become_the_pcs() {
+        let arg = |kind: u32| [kind, 0, 0, 0];
+        let view = [3, 2, 0, 0];
+        assert_eq!((D3D12_INDIRECT_ARGUMENT_TYPE_DISPATCH.0, D3D12_INDIRECT_ARGUMENT_TYPE_DISPATCH_MESH.0), (2, 10));
+        assert_eq!(pc_signature(&[view, arg(104)], 36).unwrap(), [view, [2, 0, 0, 0]]);
+        assert_eq!(pc_signature(&[arg(0), [100, 8, 0, 0]], 24).unwrap(), [[0, 0, 0, 0]]);
+        assert_eq!(pc_signature(&[arg(2), arg(106)], 16).unwrap(), [[2, 0, 0, 0]]);
+        assert_eq!(pc_signature(&[arg(2), arg(108)], 16).unwrap(), [[2, 0, 0, 0]]);
+        // 105 is the L2 / single group dispatch: a 12-byte record of exactly the three group
+        // counts a PC dispatch argument reads (a title has been seen building one), so it maps
+        assert_eq!(pc_signature(&[view, arg(105)], 32).unwrap(), [view, [2, 0, 0, 0]]);
+        // 101-103 and 109 have no PC argument: refused by name here, not by the driver
+        for kind in [101u32, 102, 103, 109, 107] {
+            let why = pc_signature(&[view, arg(kind), arg(2)], 48).unwrap_err();
+            assert!(why.contains(argument_name(kind).unwrap()) && why.contains(&kind.to_string()), "{why}");
+        }
+        // bytes the PC does not read may not come before an argument it does
+        let why = pc_signature(&[[100, 8, 0, 0], view, arg(0)], 40).unwrap_err();
+        assert!(why.contains("its argument 1 sits 8 bytes into the record"), "{why}");
+        let why = pc_signature(&[arg(106), arg(2)], 16).unwrap_err();
+        assert!(why.contains("its argument 1 sits 4 bytes into the record"), "{why}");
+        // the PC's own rules: the arguments fit the stride, and the record ends with its action
+        assert!(pc_signature(&[arg(0)], 8).is_err());
+        assert!(pc_signature(&[view], 16).is_err());
+        assert!(pc_signature(&[[100, 4, 0, 0]], 4).is_err());
+        assert!(pc_signature(&[], 0).is_err());
+    }
+
+    /// A dropped console field still advances the record offset of every argument after it, so a
+    /// buffer view behind 8 bytes of padding is at 8 and not at 0: the offsets the PC's own record
+    /// would otherwise be read misaligned at. A PC signature packs its arguments from the record's
+    /// first byte, so only a signature whose dropped bytes come after every kept argument keeps
+    /// the console's offsets.
+    #[test]
+    fn console_record_offsets_count_dropped_fields() {
+        let (padding, view, draw) = ([100u32, 8, 0, 0], [3u32, 2, 0, 0], [0u32, 0, 0, 0]);
+        assert_eq!(record_offsets(&[padding, view, draw]), Some(vec![0, 8, 24]));
+        assert_eq!(record_offsets(&[view, draw, padding]), Some(vec![0, 16, 32]));
+        assert_eq!(record_offsets(&[[104, 0, 0, 0]]), Some(vec![0]));
+        assert_eq!(pc_signature(&[view, draw, padding], 40).unwrap(), [view, draw]);
+        assert!(pc_signature(&[padding, view, draw], 40).is_err());
+        assert!(pc_signature(&[padding, [104, 0, 0, 0]], 32).is_err());
     }
 }

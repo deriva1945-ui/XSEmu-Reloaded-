@@ -744,6 +744,24 @@ pub unsafe extern "system" fn D3D10CreateBlob(size: usize, out: *mut *mut c_void
 pub unsafe extern "system" fn D3D12XboxSetProcessDebugFlags(_flags: u32) -> HRESULT {
     S_OK
 }
+pub unsafe extern "system" fn D3D12ConfigureVirtualMemoryX(config: *mut c_void) -> HRESULT {
+    if config.is_null() {
+        return E_INVALIDARG;
+    }
+    let config = &mut *(config as *mut super::VirtualMemoryConfig);
+    match super::configured_virtual_memory(config) {
+        Ok(bytes) => {
+            crate::xlog_info!(
+                "D3D12.X: null-device graphics virtual memory {:#x}-{:#x}: {} x 4 MiB page-table pages ({bytes} bytes, none reserved)",
+                config.minimum_valid_graphics_address,
+                config.maximum_valid_graphics_address,
+                config.page_table_memory_4mb_page_count
+            );
+            S_OK
+        }
+        Err(hr) => hr,
+    }
+}
 
 #[cfg(test)]
 mod tests {
@@ -838,6 +856,24 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn configure_virtual_memory_answers_the_console_bounds() {
+        let mut c = super::super::VirtualMemoryConfig {
+            flags: 0,
+            page_table_memory_4mb_page_count: 2,
+            frame_buffer_preserve_memory_size_bytes: 0,
+            minimum_valid_graphics_address: 0,
+            maximum_valid_graphics_address: 0,
+        };
+        let p = &mut c as *mut super::super::VirtualMemoryConfig as *mut c_void;
+        unsafe {
+            assert_eq!(D3D12ConfigureVirtualMemoryX(std::ptr::null_mut()), E_INVALIDARG);
+            assert_eq!(D3D12ConfigureVirtualMemoryX(p), S_OK);
+        }
+        assert_eq!((c.minimum_valid_graphics_address, c.maximum_valid_graphics_address), (0x8000_0000, 0xFFFF_FFFF));
+        assert_eq!(c.page_table_memory_4mb_page_count, 2);
     }
 
     /// Calls `f(this)` (Win64) the way console code does, with a writable pointer left in rdx.

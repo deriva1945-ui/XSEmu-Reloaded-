@@ -50,7 +50,23 @@ struct State {
     tables: super::console_heap::Tables,
 }
 
-static STATES: Mutex<Option<HashMap<usize, State>>> = Mutex::new(None);
+/// The recording state of every list, in `shards()` maps picked by the list's address: the title
+/// records from several threads at once, and one map behind one lock made every command of every
+/// thread wait for the others (play-134: 42-54 % of the samples of five recording threads were
+/// that wait, all of it inside `execute_indirect`).
+const STATE_SHARDS: usize = 64;
+static STATES: [Mutex<Option<HashMap<usize, State>>>; STATE_SHARDS] = [const { Mutex::new(None) }; STATE_SHARDS];
+
+/// How many of `STATES`' maps are in use (`XCL_STATE_SHARDS`, default 1: one map, as before).
+fn shards() -> usize {
+    static N: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+    *N.get_or_init(|| std::env::var("XCL_STATE_SHARDS").ok().and_then(|v| v.trim().parse::<usize>().ok()).map_or(1, |n| n.clamp(1, STATE_SHARDS)))
+}
+
+/// The map `list`'s state is in.
+fn shard_of(list: usize) -> &'static Mutex<Option<HashMap<usize, State>>> {
+    &STATES[((list >> 4).wrapping_mul(0x9e37_79b9_7f4a_7c15) >> 58) as usize % shards()]
+}
 
 /// draws / dispatches of console code: with a translated pipeline, skipped, with a PC one
 static COUNTS: [AtomicU64; 5] = [const { AtomicU64::new(0) }; 5];
@@ -172,7 +188,7 @@ fn count(k: usize) {
 }
 
 fn with<R>(list: *mut c_void, f: impl FnOnce(&mut State) -> R) -> R {
-    f(STATES.lock().unwrap().get_or_insert_with(HashMap::new).entry(list as usize).or_default())
+    f(shard_of(list as usize).lock().unwrap().get_or_insert_with(HashMap::new).entry(list as usize).or_default())
 }
 
 /// The list was created or reset onto `allocator` with `initial_pso`: the previous
@@ -266,7 +282,7 @@ pub(super) fn deferred_skipped(draws: bool) {
 /// The list is gone.
 pub(super) fn forget(list: *mut c_void) {
     super::present::reset_plane_writes(list as usize);
-    if let Some(s) = STATES.lock().unwrap().as_mut().and_then(|m| m.remove(&(list as usize))) {
+    if let Some(s) = shard_of(list as usize).lock().unwrap().as_mut().and_then(|m| m.remove(&(list as usize))) {
         super::indirect::recording_done(list as usize, s.allocator);
         console_list::hold_until_reset(s.allocator, s.uma);
     }
@@ -293,7 +309,7 @@ pub(crate) fn reset_state_for_test(list: *mut c_void) -> (usize, usize, Vec<u8>,
 
 #[cfg(test)]
 pub(crate) fn remove_state_for_test(list: *mut c_void) {
-    STATES.lock().unwrap().as_mut().and_then(|m| m.remove(&(list as usize)));
+    shard_of(list as usize).lock().unwrap().as_mut().and_then(|m| m.remove(&(list as usize)));
 }
 
 pub(super) unsafe fn execute_indirect_packet(this:*mut c_void,allocator:usize,title_pso:usize,root:usize,layout:Option<Arc<Layout>>,arguments:&mut Vec<u8>,
@@ -325,6 +341,7 @@ pub(super) unsafe fn translated_indirect(this: *mut c_void, pso: usize, root: us
     if !super::real::is_translated_compute(pso) || super::real::is_translated_graphics(pso) {
         return Err("not a translated compute pipeline".into());
     }
+    super::light_chain_downstream::unsupported_indirect(this as usize, pso, true);
     if !console_list::layout_of(root).is_some_and(|l| std::ptr::eq(&*l, layout)) {
         return Err("the root arguments are not of the guest root signature".into());
     }
@@ -361,7 +378,15 @@ pub(super) unsafe fn translated_indirect(this: *mut c_void, pso: usize, root: us
     let res_at = take(256).ok_or("unified memory is full")?;
     std::ptr::write_bytes(res_at as *mut u8, 0, 256);
     let res = super::real::uma_va_of(res_at).ok_or("res is not open on the GPU")?;
-    translated::execute(list, &rows, recipe.max, reads, owners, take, &abi, pipeline, res, scope, false, || {})?;
+    let track_native = super::light_chain_probe::enabled();
+    if track_native {
+        super::list_x::capture_native_bind(this, 0);
+    }
+    translated::execute(list, &rows, recipe.max, reads, owners, take, &abi, pipeline, res, scope, false, || {
+        if track_native {
+            super::list_x::capture_native_bind(this, pso);
+        }
+    })?;
     rows.reset_arguments(arguments);
     Ok(())
 }
@@ -385,16 +410,17 @@ unsafe fn lower_indirect(this: *mut c_void, pso: usize, sig: usize, max: u32, ar
 /// A title's ExecuteIndirect of draws with the translated graphics pipeline `pso` on `this`
 /// (offsets as the title gave them): its arguments and count gathered through the recording's
 /// page directory, one row of io and argument table per record from the list's graphics root
-/// arguments, the draws capped as the sanitiser caps them, then the call on XCL's ABI after
-/// `before_call`. The bound vertex and index views are gathered as for a draw (`ia_live`); views
+/// arguments, the draws capped as the sanitiser caps them, then the call on XCL's ABI.
+/// The bound vertex and index views are gathered as for a draw (`ia_live`); views
 /// it refuses stay as they are. Ok: recorded, and the graphics root words the signature sets are
 /// 0 (D3D12's state after it). Err: nothing of the title's ran.
 #[allow(clippy::too_many_arguments)]
-unsafe fn lower_draw_indirect(this: *mut c_void, pso: usize, sig: usize, max: u32, args: usize, args_off: u64, count_buf: usize, count_off: u64, before_call: impl FnOnce()) -> Result<(), String> {
+unsafe fn lower_draw_indirect(this: *mut c_void, pso: usize, sig: usize, max: u32, args: usize, args_off: u64, count_buf: usize, count_off: u64, light: &LightChainIndirect, event: Option<(u64, u64, usize)>) -> Result<(), String> {
     use super::list_x::native_buffer::{fixed::Lease, live, translated};
     if !super::real::is_translated_graphics(pso) || super::real::two_pass_of(pso).is_some() || super::real::is_native_mesh(pso) {
         return Err("not a translated graphics pipeline".into());
     }
+    super::light_chain_downstream::unsupported_indirect(this as usize, pso, false);
     super::list_x::ensure_view_heap(this);
     let scope = super::list_x::tracked_scope(this).ok_or("the list's queries, predication or heaps are not known to be restorable")?;
     let recipe = super::indirect::IndirectRecipe::retain(sig, max, args, args_off, count_buf, count_off).ok_or("no retained layout or buffers for the call")?;
@@ -403,9 +429,9 @@ unsafe fn lower_draw_indirect(this: *mut c_void, pso: usize, sig: usize, max: u3
     let root_raw = root as *mut c_void;
     let guest_root = ID3D12RootSignature::from_raw_borrowed(&root_raw).ok_or("no graphics root signature")?;
     let (real, views, layout, mut arguments, io) = abi_views(this, pso, RootStage::Graphics)?;
-    if !layout.zip(console_list::layout_of(root)).is_some_and(|(kept, guest)| Arc::ptr_eq(&kept, &guest)) {
+    let Some(layout) = layout.filter(|kept| console_list::layout_of(root).is_some_and(|guest| Arc::ptr_eq(kept, &guest))) else {
         return Err("the graphics root arguments are not of the guest root signature".into());
-    }
+    };
     let base: &[u32; crate::gpu::recomp::KERNEL_SGPRS] = io.as_slice().try_into().map_err(|_| "graphics io is not one kernel block")?;
     if base[crate::gpu::recomp::IO_PHYSICAL_TABLE] == 0 {
         return Err("no recording locator (unified-memory path)".into());
@@ -427,8 +453,24 @@ unsafe fn lower_draw_indirect(this: *mut c_void, pso: usize, sig: usize, max: u3
         let pipeline = ID3D12PipelineState::from_raw_borrowed(&real_raw).ok_or("no pipeline")?;
         let u = crate::gpu::uma::get().ok_or("no unified memory")?;
         let take = |n: usize| with(this, |s| s.arena.take(u, n.max(16), 256, &mut s.uma)).map(|p| p as usize);
+        if super::indirect::batch_enabled() {
+            super::indirect::flush_draws(this as usize);
+        }
         let ia = super::list_x::ia_live::prepare(this, rows.action == D3D12_INDIRECT_ARGUMENT_TYPE_DRAW_INDEXED, None);
-        translated::execute(list, &rows, recipe.max, reads, owners, take, &abi, pipeline, views[1], &scope, true, before_call)?;
+        let track_native = super::light_chain_probe::enabled();
+        if track_native {
+            super::list_x::capture_native_bind(this, 0);
+        }
+        let mut coverage = None;
+        translated::execute(list, &rows, recipe.max, reads, owners, take, &abi, pipeline, views[1], &scope, true, || {
+            if track_native {
+                super::list_x::capture_native_bind(this, real);
+            }
+            capture_selected_depth(this, list, pso, pso, event, false);
+            coverage = capture_light_chain_consumer(light, list, real, LIGHT_CHAIN_LOWERED_DRAW, event, Some(rows.action), Some((&layout, &arguments, &io)))
+                .and_then(|context| begin_light_chain_coverage(list, context));
+        })?;
+        if let Some(ticket) = coverage { ticket.finish(list) }
         drop(ia);
     }
     rows.reset_arguments(&mut arguments);
@@ -488,10 +530,12 @@ pub(super) fn recordings_live() {
         return;
     }
     let (mut all, mut recordings) = console_list::tables_live();
-    if let Some(m) = STATES.lock().unwrap().as_ref() {
-        for s in m.values().filter(|s| !s.tables.is_empty()) {
-            all.join(&s.tables);
-            recordings += 1;
+    for shard in STATES.iter().take(shards()) {
+        if let Some(m) = shard.lock().unwrap().as_ref() {
+            for s in m.values().filter(|s| !s.tables.is_empty()) {
+                all.join(&s.tables);
+                recordings += 1;
+            }
         }
     }
     super::console_heap::recordings_live(&all, recordings);
@@ -786,10 +830,316 @@ fn draw_gate_shader_list_accepts_only_nonzero_hex() {
     assert_eq!(parse_shader_skips(" 0x123, ABC, nope, , 0, 0Xf"), vec![0x123, 0xabc, 0xf]);
 }
 
+fn depth_capture_arm_path() -> Option<&'static std::path::PathBuf> {
+    static ARM: OnceLock<Option<std::path::PathBuf>> = OnceLock::new();
+    ARM.get_or_init(|| std::env::var_os("XCL_DEPTH_CAPTURE_ARM_FILE").map(Into::into)).as_ref()
+}
+
+fn note_light_chain_refusal(stage: &str, why: &str, context: &str) {
+    static MESSAGES: AtomicU64 = AtomicU64::new(0);
+    let n = MESSAGES.fetch_add(1, Ordering::Relaxed);
+    if n < 32 || n.is_power_of_two() {
+        crate::xlog_info!("light chain {stage}: unavailable: {why}; {context}");
+    }
+}
+
+pub(super) struct LightChainIndirect {
+    this: *mut c_void,
+    title_pso: usize,
+    resolved_pso: usize,
+    signature: usize,
+    max: u32,
+    count_buffer: bool,
+    replay: bool,
+    ps: Option<u64>,
+}
+
+const LIGHT_CHAIN_LOWERED_DRAW: &str = "console lowered draw ExecuteIndirect";
+
+impl LightChainIndirect {
+    pub(super) fn new(this: *mut c_void, title_pso: usize, signature: usize, max: u32, count_buffer: bool, replay: bool) -> Self {
+        let ps = super::light_chain_probe::enabled().then(super::depth_capture_views::selected_ps).flatten();
+        Self { this, title_pso, resolved_pso: 0, signature, max, count_buffer, replay, ps }
+    }
+
+    fn selected(&self, pso: usize) -> Option<u64> {
+        self.ps.filter(|&ps| [self.title_pso, self.resolved_pso, pso].into_iter().any(|pso| pso != 0
+            && (super::real::capture_title_pso(pso) || super::real::pso_shaders(pso).is_some_and(|(_, hash)| hash == ps))))
+            .filter(|_| super::light_chain_probe::armed())
+    }
+
+    pub(super) fn note(&self, route: &'static str, pso: usize, result: &'static str, guard: &'static str, detail: std::fmt::Arguments<'_>) {
+        let Some(ps) = self.selected(pso) else { return };
+        static COUNTS: std::sync::LazyLock<Mutex<HashMap<(&'static str, &'static str, &'static str), u64>>> =
+            std::sync::LazyLock::new(Default::default);
+        let n = {
+            let mut counts = COUNTS.lock().unwrap();
+            let count = counts.entry((route, result, guard)).or_default();
+            *count += 1;
+            *count
+        };
+        if n <= 4 || n.is_power_of_two() {
+            let (frame, epoch) = super::present::counters();
+            crate::xlog_info!("light chain consumer: {result} route={route} guard={guard} frame={frame} epoch={epoch} list={:p} PS={ps:016x} title_pso={:#x} resolved_pso={:#x} route_pso={pso:#x} signature={:#x} max_records={} guest_count_buffer={} (#{n}) {detail}",
+                self.this, self.title_pso, self.resolved_pso, self.signature, self.max, self.count_buffer);
+        }
+    }
+
+    pub(super) fn native_pso(&self) -> usize {
+        self.ps.map_or(0, |_| super::list_x::capture_native_pso(self.this))
+    }
+}
+
+pub(super) unsafe fn capture_light_chain_consumer(
+    light: &LightChainIndirect, list: &ID3D12GraphicsCommandList, pso: usize, path: &'static str,
+    event: Option<(u64, u64, usize)>, lowered_action: Option<D3D12_INDIRECT_ARGUMENT_TYPE>,
+    graphics_args: Option<(&Layout, &[u8], &[u32])>,
+) -> Option<String> {
+    use super::depth_lineage_queue as lineage;
+    let ps = light.selected(pso)?;
+    light.note(path, pso, "reached", "native call", format_args!(""));
+    let reject = |why| {
+        light.note(path, pso, "unavailable", why, format_args!(""));
+        None
+    };
+    if light.replay {
+        return reject("deferred replay has no eligible capture recording");
+    }
+    if crate::gpu::recomp::pso::material_gate::writer_mode() {
+        return reject("material gate writer mode");
+    }
+    if !super::real::capture_depth_equal_pso(pso) || super::real::pso_shaders(pso).map(|(_, h)| h) != Some(ps) {
+        return reject("selected native EQUAL PSO not proven");
+    }
+    if light.max == 0 {
+        return reject("no draw record can execute");
+    }
+    let sig = light.signature as *mut c_void;
+    let plain_action = ID3D12CommandSignature::from_raw_borrowed(&sig).and_then(|sig|
+        super::indirect::plain_action(sig).map(|(kind, _)| kind).or_else(|| super::real::light_chain_pc_draw(sig)));
+    let Some(stable_arguments) = light_chain_draw_signature(lowered_action.map(|op| op.0 as u32), plain_action) else {
+        return reject("native draw action not proven for signature");
+    };
+    let this = list.as_raw();
+    let raw = this as usize;
+    if super::list_x::tracked_list_type(this) != Some(D3D12_COMMAND_LIST_TYPE_DIRECT) {
+        return reject("recording is not a tracked DIRECT list");
+    }
+    if !super::list_x::depth_copy_unpredicated(raw) {
+        return reject("predication active or untracked");
+    }
+    if !super::list_x::tracked_scope(this).is_some_and(|scope| !scope.predicated()) {
+        return reject("helper scope not proven free of render passes, queries, or other hazards");
+    }
+    let Some(generation) = gpu_timing::light_capture_generation(this, false) else {
+        return reject("no eligible open GPU timing recording for light capture");
+    };
+    let (frame, epoch) = super::present::counters();
+    let context = format!("{path} frame={frame} epoch={epoch} list={raw:#x}/{generation} gate_event={event:?} PS={ps:016x} native_pso={pso:#x} max_records={} guest_count_buffer={}", light.max, light.count_buffer);
+    let Some((handle, view_generation)) = super::list_x::light_chain_depth_binding(this) else {
+        return reject("current OM DSV binding not proven");
+    };
+    let Some(view) = super::depth_capture_views::lookup(handle, view_generation).filter(|v| v.array_size == 1) else {
+        return reject("DSV unavailable, changed, or spans multiple slices");
+    };
+    let (mip, slice) = (view.mip, view.first_array_slice);
+    let resource = view.resource.as_raw() as usize;
+    let d = view.resource.GetDesc();
+    let Some(depth_sub) = light_chain_subresource(&d, mip, slice, 0) else {
+        return reject("DSV is not a supported single-sampled texture subresource");
+    };
+    use windows::Win32::Graphics::Dxgi::Common::{DXGI_FORMAT_D24_UNORM_S8_UINT, DXGI_FORMAT_D32_FLOAT_S8X24_UINT};
+    let stencil_sub = matches!(view.format, DXGI_FORMAT_D24_UNORM_S8_UINT | DXGI_FORMAT_D32_FLOAT_S8X24_UINT)
+        .then(|| light_chain_subresource(&d, mip, slice, 1)).flatten();
+    let viewport = super::list_x::viewport_scissor(raw);
+    static NEXT_DRAW: AtomicU64 = AtomicU64::new(1);
+    let draw = NEXT_DRAW.fetch_add(1, Ordering::Relaxed);
+    let context = format!("consumer_draw={draw} {context} DSV={handle:#x}/{view_generation} material={resource:#x} mip={mip} slice={slice} format={} recorded_clear={:?} viewport_scissor={viewport:?}", view.format.0, view.last_clear);
+    lineage::watch_selected(raw, lineage::recording(raw));
+    super::depth_lineage::report(resource, depth_sub, stencil_sub, raw);
+    record_light_chain_plane(list, &view.resource, [mip, slice, 0], depth_sub, "material-depth", &context);
+    if let Some(sub) = stencil_sub {
+        record_light_chain_plane(list, &view.resource, [mip, slice, 1], sub, "material-stencil", &context);
+    } else {
+        note_light_chain_refusal("material-stencil", "no tracked stencil plane on the DSV", &context);
+    }
+    if !stable_arguments {
+        note_light_chain_refusal("diffuse-consumer", "indirect records may change graphics arguments", &context);
+    } else if let Some((layout, args, io)) = graphics_args {
+        capture_light_chain_textures(list, io, &context);
+        capture_light_chain_diffuse(list, layout, args, epoch, &context);
+    } else {
+        note_light_chain_refusal("diffuse-consumer", "no proven translated graphics argument snapshot at native call", &context);
+    }
+    if light.max != 1 {
+        note_light_chain_refusal("coverage", "indirect call may execute multiple draws", &context);
+        return None;
+    }
+    Some(context)
+}
+
+fn light_chain_draw_signature(lowered: Option<u32>, plain: Option<u32>) -> Option<bool> {
+    let action = lowered.or(plain)?;
+    (matches!(action, super::indirect::DRAW | super::indirect::DRAW_INDEXED)
+        && plain.is_none_or(|kind| kind == action)).then_some(plain.is_some())
+}
+
+#[test]
+fn light_chain_indirect_requires_a_draw_and_proves_unchanged_arguments_separately() {
+    use super::indirect::{DISPATCH, DRAW, DRAW_INDEXED};
+    assert_eq!(light_chain_draw_signature(None, None), None);
+    assert_eq!(light_chain_draw_signature(None, Some(DISPATCH)), None);
+    assert_eq!(light_chain_draw_signature(None, Some(DRAW)), Some(true));
+    assert_eq!(light_chain_draw_signature(Some(DRAW_INDEXED), None), Some(false));
+    assert_eq!(light_chain_draw_signature(Some(DRAW_INDEXED), Some(DRAW_INDEXED)), Some(true));
+    assert_eq!(light_chain_draw_signature(Some(DRAW_INDEXED), Some(DRAW)), None);
+}
+
+pub(super) unsafe fn begin_light_chain_coverage(
+    list: &ID3D12GraphicsCommandList, context: String,
+) -> Option<super::light_chain_probe::Ticket<'_>> {
+    let ticket = super::light_chain_probe::begin_coverage(list, context.clone());
+    if ticket.is_none() {
+        note_light_chain_refusal("coverage", "GPU timing backend refused an occlusion scope", &context);
+    }
+    ticket
+}
+
+fn light_chain_subresource(d: &D3D12_RESOURCE_DESC, mip: u32, slice: u32, plane: u32) -> Option<u32> {
+    let (mips, slices) = (u32::from(d.MipLevels), u32::from(d.DepthOrArraySize));
+    if d.Dimension != D3D12_RESOURCE_DIMENSION_TEXTURE2D || d.SampleDesc.Count != 1
+        || mip >= mips || slice >= slices { return None }
+    plane.checked_mul(slices)?.checked_add(slice)?.checked_mul(mips)?.checked_add(mip)
+}
+
+unsafe fn record_light_chain_plane(
+    list: &ID3D12GraphicsCommandList, resource: &ID3D12Resource, [mip, slice, plane]: [u32; 3],
+    sub: u32, stage: &'static str, context: &str,
+) {
+    let Some(before) = super::depth_state::proven(list.as_raw() as usize, resource.as_raw() as usize, sub) else {
+        return note_light_chain_refusal(stage, "no proven native state for this exact subresource", context);
+    };
+    let before = match before {
+        super::depth_state::State::Legacy(v) => super::depth_capture::Before::Legacy(v.0 as u32),
+        super::depth_state::State::Enhanced { layout, access, sync } => super::depth_capture::Before::Enhanced {
+            layout: layout.0, access: access.0 as u32, sync: sync.0 as u32,
+        },
+    };
+    if let Err(why) = super::light_chain_probe::record(list, resource, mip, slice, plane, before, stage, context.to_owned()) {
+        note_light_chain_refusal(stage, &why, context);
+    }
+}
+
+unsafe fn capture_light_chain_diffuse(list: &ID3D12GraphicsCommandList, layout: &Layout, args: &[u8], epoch: u64, context: &str) {
+    use super::{console_heap as heap, light_chain_probe as probe, material_gate_views as views};
+    let mut found: Option<(views::ExactView, usize, u32, u32)> = None;
+    let stage = "diffuse-consumer";
+    for (param, (&p, &count)) in layout.params.iter().zip(&layout.tables).enumerate() {
+        let Param::Table { at } = p else { continue };
+        let at = at as usize;
+        let Some(bytes) = args.get(at..at + 4) else { continue };
+        let table = u32::from_le_bytes(bytes.try_into().unwrap());
+        if table == 0 { continue }
+        for slot in 0..count.min(256) {
+            let Some((at, words, key)) = heap::material_input(table, slot * heap::SLOT) else { break };
+            let Some(view) = key.and_then(|key| views::exact_view(key, &words, |raw, mip, slice| probe::is_diffuse(raw, mip, slice, epoch))) else { continue };
+            if view.plane != 0 || !matches!(view.requested, views::GuestView::Srv(_)) { continue }
+            if let Some((prior, _, _, _)) = &found {
+                if (prior.resource.as_raw(), prior.mip, prior.slice) != (view.resource.as_raw(), view.mip, view.slice) {
+                    return note_light_chain_refusal(stage, "multiple producer subresources are bound", context);
+                }
+            } else {
+                found = Some((view, param, at, words[0]));
+            }
+        }
+    }
+    let Some((view, param, at, index)) = found else {
+        return note_light_chain_refusal(stage, "no exact SRV for a same-epoch diffuse producer in the bounded graphics tables", context);
+    };
+    let Some(sub) = light_chain_subresource(&view.resource.GetDesc(), view.mip, view.slice, view.plane) else {
+        return note_light_chain_refusal(stage, "matched SRV has no supported texture subresource", context);
+    };
+    let context = format!("{context} bound_srv=root[{param}] descriptor={at:#x}/{index} resource={:#x} mip={} slice={} plane={} view_format={} (shader access not measured)",
+        view.resource.as_raw() as usize, view.mip, view.slice, view.plane, view.view_format);
+    record_light_chain_plane(list, &view.resource, [view.mip, view.slice, view.plane], sub, stage, &context);
+}
+
+const LIGHT_CHAIN_TEXTURE_STAGES: [&str; 8] = [
+    "texture-0", "texture-1", "texture-2", "texture-3",
+    "texture-4", "texture-5", "texture-6", "texture-7",
+];
+
+fn light_chain_texture_selectors(value: &str) -> Option<Vec<(usize, u32)>> {
+    let mut selectors = Vec::new();
+    for field in value.split(',') {
+        let (reg, offset) = field.trim().strip_prefix('s')?.split_once("+0x")?;
+        let reg = reg.parse::<usize>().ok()?;
+        let offset = u32::from_str_radix(offset, 16).ok()?;
+        if !(8..32).contains(&reg) || offset % super::console_heap::SLOT != 0
+            || selectors.contains(&(reg, offset)) || selectors.len() == LIGHT_CHAIN_TEXTURE_STAGES.len()
+        {
+            return None;
+        }
+        selectors.push((reg, offset));
+    }
+    Some(selectors)
+}
+
+unsafe fn capture_light_chain_textures(list: &ID3D12GraphicsCommandList, io: &[u32], context: &str) {
+    use super::{console_heap as heap, material_gate_views as views};
+    static SELECTORS: OnceLock<Vec<(usize, u32)>> = OnceLock::new();
+    let selectors = SELECTORS.get_or_init(|| {
+        let Ok(value) = std::env::var("XCL_LIGHT_CHAIN_TEXTURES") else { return Vec::new() };
+        match light_chain_texture_selectors(&value) {
+            Some(selectors) => {
+                crate::xlog_info!("light chain texture selectors in stage order: {value}");
+                selectors
+            }
+            None => {
+                crate::xlog_warn!("XCL_LIGHT_CHAIN_TEXTURES needs 1–8 distinct aligned selectors (sN+0xOFFSET)");
+                Vec::new()
+            }
+        }
+    });
+    for (&(reg, offset), stage) in selectors.iter().zip(LIGHT_CHAIN_TEXTURE_STAGES) {
+        let context = format!("{context} shader_operand=s{reg}+{offset:#x}");
+        let Some((at, words, key)) = io.get(reg).copied().filter(|&v| v != 0).and_then(|base| heap::material_input(base, offset)) else {
+            note_light_chain_refusal(stage, "operand is not in a live aligned descriptor table", &context);
+            continue;
+        };
+        let Some(view) = key.and_then(|k| views::exact_view(k, &words, |_, _, _| true))
+            .filter(|v| matches!(v.requested, views::GuestView::Srv(_))) else {
+            note_light_chain_refusal(stage, "no exact live single-subresource SRV for the operand", &context);
+            continue;
+        };
+        let desc = view.resource.GetDesc();
+        let Some(sub) = light_chain_subresource(&desc, view.mip, view.slice, view.plane) else {
+            note_light_chain_refusal(stage, "unsupported texture subresource", &context);
+            continue;
+        };
+        let context = format!("{context} descriptor={at:#x}/{} shape={}x{} view_format={} (shader access not measured)",
+            words[0], desc.Width, desc.Height, view.view_format);
+        record_light_chain_plane(list, &view.resource, [view.mip, view.slice, view.plane], sub, stage, &context);
+    }
+}
+
+#[test]
+fn light_chain_texture_selectors_require_distinct_graphics_table_offsets() {
+    assert_eq!(light_chain_texture_selectors("s8+0x1240,s31+0x20"), Some(vec![(8, 0x1240), (31, 32)]));
+    for bad in ["", "s7+0x20", "s32+0x20", "s8+0x3", "s8+0x20,s8+0x20", "s8+0x20,"] {
+        assert_eq!(light_chain_texture_selectors(bad), None, "{bad}");
+    }
+    let too_many = (0..9).map(|i| format!("s8+0x{:x}", i * 32)).collect::<Vec<_>>().join(",");
+    assert_eq!(light_chain_texture_selectors(&too_many), None);
+}
+
 pub(super) unsafe fn capture_selected_depth(this: *mut c_void, list: &ID3D12GraphicsCommandList, pso: usize, visible: usize, event: Option<(u64, u64, usize)>, pc: bool) {
     if crate::gpu::recomp::pso::material_gate::writer_mode() { return; }
     let Some(ps) = super::depth_capture_views::selected_ps() else { return };
     if super::real::pso_shaders(visible).map(|(_, h)| h) != Some(ps) { return }
+    if super::light_chain_probe::enabled() {
+        return;
+    }
     static SEEN: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
     let log = |index: u32, why: &str| {
         let bit = 1u32 << (index + if pc { 8 } else { 0 });
@@ -800,9 +1150,7 @@ pub(super) unsafe fn capture_selected_depth(this: *mut c_void, list: &ID3D12Grap
     log(0, "reached draw");
     if !super::depth_capture::due() { return log(1, "capture already claimed or disabled") }
     if pso != visible || !super::real::capture_depth_equal_pso(pso) { return log(2, "native EQUAL PSO not proven") }
-    static ARM: std::sync::OnceLock<Option<std::path::PathBuf>> = std::sync::OnceLock::new();
-    let path = ARM.get_or_init(|| std::env::var_os("XCL_DEPTH_CAPTURE_ARM_FILE").map(Into::into));
-    let Some(path) = path.as_ref() else { return log(3, "arm path unset") };
+    let Some(path) = depth_capture_arm_path() else { return log(3, "arm path unset") };
     if !path.is_file() { return log(4, "waiting for arm file") }
     log(5, "armed; checking DSV");
     let (frame, epoch) = super::present::counters();
@@ -853,41 +1201,83 @@ fn note_depth_skip(reason: &str, context: &str) {
 /// translated pipeline, on XCL's ABI with the kept root arguments (signatures that change root
 /// arguments themselves cannot be – skipped, logged)
 pub(super) unsafe extern "system" fn execute_indirect(this: *mut c_void, sig: usize, max: u32, args: usize, args_off: u64, count_buf: usize, count_off: u64) {
-    if super::indirect::dispatches(sig) && chain_held(this, with(this, |s| s.pso)) {
+    execute_indirect_impl(this, sig, max, args, args_off, count_buf, count_off, true)
+}
+
+pub(super) unsafe fn execute_deferred_indirect(this: *mut c_void, sig: usize, max: u32, args: usize, args_off: u64, count_buf: usize, count_off: u64) {
+    execute_indirect_impl(this, sig, max, args, args_off, count_buf, count_off, false)
+}
+
+unsafe fn execute_indirect_impl(this: *mut c_void, sig: usize, max: u32, args: usize, args_off: u64, count_buf: usize, count_off: u64, allow_batch: bool) {
+    let batch_wrapper = if super::indirect::batch_enabled() {
+        let wrapper = if allow_batch && max == 1 && count_buf == 0 && super::indirect::signature(sig)
+            .is_some_and(|(kind, stride, single)| single && matches!((kind, stride), (0, 16) | (1, 20)))
+            && !super::markers::enabled() && !draw_gate_calls()
+            && !super::depth_capture::enabled() && !super::depth_lineage::enabled()
+            && !super::light_chain_probe::enabled()
+            && !super::present::writer_trace_configured() && !super::target_dump::recording()
+            && !super::submit_watch::on()
+        {
+            super::title_list::batch_wrapper(this)
+        } else {
+            None
+        };
+        if wrapper.is_none() {
+            super::indirect::flush_draws(this as usize);
+        }
+        wrapper
+    } else {
+        None
+    };
+    let title_pso = with(this, |s| s.pso);
+    let requested = max;
+    let max = indirect_max(requested);
+    let dispatches = super::indirect::dispatches(sig);
+    let mut light = LightChainIndirect::new(this, title_pso, sig, max, count_buf != 0, !allow_batch);
+    let entry = if allow_batch { "console ExecuteIndirect" } else { "console replayed ExecuteIndirect" };
+    let native = light.native_pso();
+    light.note(entry, native, "reached", "entry", format_args!("requested_records={requested}"));
+    if !allow_batch {
+        light.note(entry, native, "unavailable", "deferred replay has no eligible capture recording", format_args!(""));
+    }
+    if dispatches && chain_held(this, title_pso) {
+        light.note(entry, native, "unavailable", "compute chain held", format_args!(""));
         return;
     }
     // (only a signature of the one call: root arguments or buffer views it set would be missing
     // from the list after it)
     let one_call = super::indirect::signature(sig).is_some_and(|(last, _, single)| single && [super::indirect::DRAW, super::indirect::DRAW_INDEXED, super::indirect::DISPATCH].contains(&last));
-    if one_call && put_off(this, super::list_x::Deferred::Indirect(sig, max, args, args_off, count_buf, count_off)) {
+    if one_call && put_off(this, super::list_x::Deferred::Indirect(sig, requested, args, args_off, count_buf, count_off)) {
+        light.note(entry, native, "unavailable", "deferred to submit", format_args!("XCL_DEFER_DRAWS=0 disables draw replay for a diagnostic run"));
         return;
     }
     type F = unsafe extern "system" fn(*mut c_void, usize, u32, usize, u64, usize, u64);
     let pc: F = std::mem::transmute(super::real::orig_fn(this, 59));
-    let title_pso = with(this, |s| s.pso);
     let mesh_sig = super::indirect::dispatches_mesh(sig);
     let kind = super::indirect::note_call(sig);
-    let requested = max;
-    let max = indirect_max(requested);
     let skipped = shader_skip(title_pso);
     let event = draw_gate_indirect(this, title_pso, sig, requested, max, args, args_off, count_buf, count_off, skipped);
-    let dispatches = super::indirect::dispatches(sig);
     let bundle = in_bundle(this);
     let pso = if dispatches {
         match super::pso_async::waiting_if(bundle, || super::pso_async::resolve_for_compute_use(title_pso)) {
             Ok(pso) => pso,
-            Err(skip) => return note_pending_compute_skip(this, title_pso, "ExecuteIndirect(Dispatch)", skip),
+            Err(skip) => {
+                light.note(entry, native, "unavailable", "compute pipeline unresolved", format_args!(""));
+                return note_pending_compute_skip(this, title_pso, "ExecuteIndirect(Dispatch)", skip);
+            }
         }
     } else {
         super::light_wait::mark(this, title_pso);
         super::pso_async::waiting_if(bundle, || super::pso_async::resolve_wait_light(title_pso, "ExecuteIndirect"))
     };
+    light.resolved_pso = pso;
     let failed = super::real::is_standin_pso(pso) && if dispatches { skip_failed_dispatches() } else { skip_failed_draws() };
     if failed {
         note_failed_skip(title_pso, pso, if dispatches { "ExecuteIndirect(Dispatch)" } else { "ExecuteIndirect" });
     }
     let gated = skipped || shader_skip(pso);
     if gated || failed {
+        light.note(entry, pso, "unavailable", if failed { "failed or pending stand-in pipeline" } else { "shader skip gate" }, format_args!(""));
         if dispatches {
             note_skipped_writer(this, pso, title_pso);
         }
@@ -907,6 +1297,7 @@ pub(super) unsafe extern "system" fn execute_indirect(this: *mut c_void, sig: us
     // with any other pair is invalid (a PC pipeline or a stand-in is the title's own pair)
     let two_pass = super::real::two_pass_of(pso);
     if two_pass.as_ref().is_some_and(|tp| tp.kind != "MS") {
+        light.note(entry, pso, "unavailable", "geometry two-pass indirect is unsupported", format_args!(""));
         mesh_skipped(this, pso, "an ExecuteIndirect", GS_TWO_PASS);
         if mesh_sig {
             super::mesh_attrib::note(super::mesh_attrib::Outcome::Dropped, title_pso, super::mesh_attrib::MESHLETS_ANY, "geometry-shader");
@@ -915,6 +1306,7 @@ pub(super) unsafe extern "system" fn execute_indirect(this: *mut c_void, sig: us
     }
     let mesh_pso = two_pass.is_some() || super::real::is_native_mesh(pso);
     if mesh_sig != mesh_pso && (mesh_pso || super::real::is_translated_graphics(pso) || super::real::is_translated_compute(pso)) {
+        light.note(entry, pso, "unavailable", "mesh pipeline/signature mismatch", format_args!(""));
         mesh_skipped(this, pso, "an ExecuteIndirect", if mesh_sig { "its pipeline has no mesh shader" } else { "its signature does not dispatch mesh work and its pipeline is a mesh pipeline" });
         if mesh_sig || mesh_pso {
             super::mesh_attrib::note(super::mesh_attrib::Outcome::Dropped, title_pso, super::mesh_attrib::MESHLETS_ANY, "signature-mismatch");
@@ -926,6 +1318,7 @@ pub(super) unsafe extern "system" fn execute_indirect(this: *mut c_void, sig: us
     // dispatch should have written is skipped too
     let (args_title, count_title) = (resource_title(args, args_off), resource_title(count_buf, count_off));
     if let Err(why) = super::indirect::check(sig, max, args_title, count_title) {
+        light.note(entry, pso, "unavailable", "indirect producer guard", format_args!("{why}"));
         INDIRECT_REFUSED.fetch_add(1, Ordering::Relaxed);
         count(if dispatches { DISPATCHES_SKIPPED } else { DRAWS_SKIPPED });
         static N: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
@@ -938,10 +1331,26 @@ pub(super) unsafe extern "system" fn execute_indirect(this: *mut c_void, sig: us
         return;
     }
     let (gfx, compute) = (super::real::is_translated_graphics(pso) || two_pass.is_some(), super::real::is_translated_compute(pso));
+    let batch = batch_wrapper.and_then(|wrapper| {
+        if !gfx || compute || mesh_sig || two_pass.is_some() || !super::indirect::read_only_draw(pso)
+            || super::list_x::tracked_list_type(this) != Some(D3D12_COMMAND_LIST_TYPE_DIRECT)
+            || !super::list_x::depth_copy_unpredicated(this as usize)
+            || super::list_x::tracked_scope(this).is_none()
+            || super::list_x::bound_dsv(this).is_some()
+            || !with(this, |s| s.layout_gfx.as_ref().is_some_and(|l| l.uavs.is_empty()))
+        {
+            return None;
+        }
+        let input = super::indirect::BatchInput::new(sig, args, args_off)?;
+        Some((wrapper, input))
+    });
+    if batch_wrapper.is_some() && batch.is_none() {
+        super::indirect::flush_draws(this as usize);
+    }
     let (title_args_off, title_count_off) = (args_off, count_off);
     let (args_off, count_off) = (args_off + super::real::buffer_delta(args), count_off + super::real::buffer_delta(count_buf));
     reach(this);
-    let execute = |safe: Option<(usize, u64, u64)>| {
+    let execute = |safe: Option<(usize, u64, u64)>, route, graphics_args: Option<(usize, &Layout, &[u8], &[u32])>| {
         if super::depth_lineage::enabled() && max != 0
             && super::indirect::signature(sig).is_some_and(|(kind, _, _)| matches!(kind, 0 | 1))
         {
@@ -949,9 +1358,20 @@ pub(super) unsafe extern "system" fn execute_indirect(this: *mut c_void, sig: us
         }
         super::residency::note_list_resources(this as usize, [args, count_buf]);
         super::residency::note_list_untracked(this as usize);
+        let draw = |args, args_off, count_buf, count_off| {
+            let native = light.native_pso();
+            let Some(list) = ID3D12GraphicsCommandList::from_raw_borrowed(&this).filter(|_| light.selected(native).is_some()) else {
+                return pc(this, sig, max, args, args_off, count_buf, count_off);
+            };
+            let args_at_call = graphics_args.filter(|&(prepared, ..)| prepared == native).map(|(_, layout, args, io)| (layout, args, io));
+            let ticket = capture_light_chain_consumer(&light, list, native, route, event, None, args_at_call)
+                .and_then(|context| begin_light_chain_coverage(list, context));
+            pc(this, sig, max, args, args_off, count_buf, count_off);
+            if let Some(ticket) = ticket { ticket.finish(list) }
+        };
         gpu_timing::op(this, Timed::Indirect, || title_pso, || match safe {
-            Some((scratch, records, n)) => pc(this, sig, max, scratch, records, scratch, n),
-            None => fresh_indirect_arguments(this, || pc(this, sig, max, args, args_off, count_buf, count_off)),
+            Some((scratch, records, n)) => draw(scratch, records, scratch, n),
+            None => fresh_indirect_arguments(this, || draw(args, args_off, count_buf, count_off)),
         })
     };
     if !gfx && !compute {
@@ -960,6 +1380,7 @@ pub(super) unsafe extern "system" fn execute_indirect(this: *mut c_void, sig: us
         // (debug layer 953, "the currently set Root Signature doesn't match the currently set
         // Pipeline State Object"; a retail title's world then hung the GPU, 0x887a0006).
         if let Some(skip) = indirect_skip(dispatches, title_pso) {
+            light.note("console PC ExecuteIndirect", pso, "unavailable", "untranslated or pending pipeline guard", format_args!(""));
             static N: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
             let log = N.fetch_add(1, Ordering::Relaxed) < 8;
             match skip {
@@ -988,7 +1409,7 @@ pub(super) unsafe extern "system" fn execute_indirect(this: *mut c_void, sig: us
         if let (Some(list), Some(r)) = (ID3D12GraphicsCommandList::from_raw_borrowed(&this), ID3D12RootSignature::from_raw_borrowed(&rs)) {
             list.SetGraphicsRootSignature(r);
         }
-        execute(None);
+        execute(None, "console PC ExecuteIndirect", None);
         mark(this, kind);
         if mesh_sig {
             super::mesh_attrib::indirect(title_pso, args_title, count_title, sig, max, "pc-pipeline");
@@ -998,6 +1419,7 @@ pub(super) unsafe extern "system" fn execute_indirect(this: *mut c_void, sig: us
     // compute records on XCL's ABI, root arguments of their own included: rows of io built on the
     // GPU from arguments gathered through the recording's page directory
     if compute && args_title.is_some() {
+        light.note("console lowered compute ExecuteIndirect", pso, "unavailable", "compute path has no native draw", format_args!(""));
         match lower_indirect(this, pso, sig, max, args, title_args_off, count_buf, title_count_off) {
             Ok(()) => {
                 super::residency::note_list_untracked(this as usize);
@@ -1016,13 +1438,11 @@ pub(super) unsafe extern "system" fn execute_indirect(this: *mut c_void, sig: us
         }
     }
     if gfx && !mesh_sig && two_pass.is_none() && args_title.is_some() {
-        let depth = || {
-            if let Some(list) = ID3D12GraphicsCommandList::from_raw_borrowed(&this) {
-                capture_selected_depth(this, list, pso, pso, event, false);
-            }
-        };
-        match lower_draw_indirect(this, pso, sig, max, args, title_args_off, count_buf, title_count_off, depth) {
+        match lower_draw_indirect(this, pso, sig, max, args, title_args_off, count_buf, title_count_off, &light, event) {
             Ok(()) => {
+                if max == 0 {
+                    light.note(LIGHT_CHAIN_LOWERED_DRAW, pso, "unavailable", "no draw record can execute", format_args!(""));
+                }
                 super::residency::note_list_resources(this as usize, [args, count_buf]);
                 super::residency::note_list_untracked(this as usize);
                 count(DRAWS);
@@ -1030,6 +1450,7 @@ pub(super) unsafe extern "system" fn execute_indirect(this: *mut c_void, sig: us
                 return;
             }
             Err(why) => {
+                light.note(LIGHT_CHAIN_LOWERED_DRAW, pso, "fallback", "lowering refused; trying existing fallback", format_args!("{why}"));
                 static N: AtomicU64 = AtomicU64::new(0);
                 let n = N.fetch_add(1, Ordering::Relaxed) + 1;
                 if n.is_power_of_two() {
@@ -1037,8 +1458,11 @@ pub(super) unsafe extern "system" fn execute_indirect(this: *mut c_void, sig: us
                 }
             }
         }
+    } else if gfx && !mesh_sig && two_pass.is_none() {
+        light.note(LIGHT_CHAIN_LOWERED_DRAW, pso, "fallback", "argument buffer not in title memory; trying existing fallback", format_args!(""));
     }
     if ROOT_SIGNATURES.lock().unwrap().as_ref().is_some_and(|s| s.contains(&sig)) {
+        light.note(entry, pso, "unavailable", "fallback cannot execute a root-changing signature", format_args!(""));
         if compute {
             note_skipped_writer(this, pso, title_pso);
         }
@@ -1048,7 +1472,10 @@ pub(super) unsafe extern "system" fn execute_indirect(this: *mut c_void, sig: us
         }
         return;
     }
-    let Some(list) = ID3D12GraphicsCommandList::from_raw_borrowed(&this) else { return };
+    let Some(list) = ID3D12GraphicsCommandList::from_raw_borrowed(&this) else {
+        light.note(entry, pso, "unavailable", "no native list", format_args!(""));
+        return;
+    };
     // the arguments sanitised on the GPU first: XCL's pass binds its own compute pipeline, so it
     // goes before the call's own bindings
     // `XCL_GPU_MARKERS`: the first compute calls after any skip keep their words for the log
@@ -1059,6 +1486,7 @@ pub(super) unsafe extern "system" fn execute_indirect(this: *mut c_void, sig: us
             && super::list_x::draw_gate_predicate(this).is_none()
     });
     if let Some(tp) = two_pass {
+        light.note("console two-pass mesh ExecuteIndirect", pso, "unavailable", "mesh path has no supported native draw", format_args!(""));
         // in two passes: each command's prepass and mesh call read the sanitised copy
         let plan = two_pass_indirect_plan(&tp, requested);
         let safe = args_title.and_then(|a| super::indirect::sanitise(this as usize, list, sig, max, a, count_title, false, Some(plan)));
@@ -1084,10 +1512,51 @@ pub(super) unsafe extern "system" fn execute_indirect(this: *mut c_void, sig: us
     }
     let raw = timed_capture.is_some() && indirect_world_trace() && dispatches && max == 1
         && super::indirect::signature(sig).is_some_and(|(_, stride, single)| stride == 12 && single);
+    if let Some((wrapper, input)) = batch {
+        let args_ptr = args as *mut c_void;
+        let pso_ptr = pso as *mut c_void;
+        if let (Some(args_owner), Some(pipeline)) = (
+            ID3D12Resource::from_raw_borrowed(&args_ptr).cloned(),
+            ID3D12PipelineState::from_raw_borrowed(&pso_ptr).cloned(),
+        ) {
+            let prepared = abi_views(this, pso, RootStage::Graphics);
+            if prepared.as_ref().map_or(true, |(real, ..)| *real == pso) {
+                let this = this as usize;
+                super::indirect::queue_draw(this, wrapper, input, move |safe| {
+                    let this = this as *mut c_void;
+                    let list = ID3D12GraphicsCommandList::from_raw_borrowed(&this).unwrap();
+                    if let Err(e) = prepared.and_then(|abi| bind_prepared_abi(this, list, pipeline.as_raw() as usize, RootStage::Graphics, "indirect_draw", abi)) {
+                        count(DRAWS_SKIPPED);
+                        note_indirect_bind_failure(e);
+                        return;
+                    }
+                    count(DRAWS);
+                    let args = args_owner.as_raw() as usize;
+                    super::residency::note_list_resources(this as usize, [args, 0]);
+                    super::residency::note_list_untracked(this as usize);
+                    gpu_timing::op(this, Timed::Indirect, || title_pso, || match safe {
+                        Some((scratch, records, n)) => pc(this, sig, 1, scratch, records, scratch, n),
+                        None => fresh_indirect_arguments(this, || pc(this, sig, 1, args, args_off, 0, count_off)),
+                    });
+                    mark(this, kind);
+                });
+                return;
+            }
+        }
+        super::indirect::flush_draws(this as usize);
+    }
     let safe = args_title.and_then(|a| super::indirect::sanitise(this as usize, list, sig, max, a, count_title, capture || raw, None));
     let call = if mesh_sig { "indirect_mesh" } else if gfx { "indirect_draw" } else { "indirect_dispatch" };
     let stage = if mesh_sig { RootStage::Mesh } else if gfx { RootStage::Graphics } else { RootStage::Compute };
-    match bind_abi(this, list, pso, stage, call) {
+    let route = if safe.is_some() { "console sanitized ExecuteIndirect" } else { "console unsanitized ABI ExecuteIndirect" };
+    let mut graphics_args = None;
+    let binding = abi_views(this, pso, stage).and_then(|abi| {
+        if gfx && !mesh_sig && !light.replay && light.selected(abi.0).is_some() {
+            graphics_args = abi.2.as_ref().map(|layout| (abi.0, layout.clone(), abi.3.clone(), abi.4.clone()));
+        }
+        bind_prepared_abi(this, list, pso, stage, call, abi)
+    });
+    match binding {
         Ok(_) => {
             if mesh_sig {
                 mesh_ran(MESH_NATIVE);
@@ -1098,7 +1567,7 @@ pub(super) unsafe extern "system" fn execute_indirect(this: *mut c_void, sig: us
             if gfx && !mesh_sig {
                 capture_selected_depth(this, list, pso, pso, event, false);
             }
-            execute(safe);
+            execute(safe, route, graphics_args.as_ref().map(|(pso, layout, args, io)| (*pso, layout.as_ref(), args.as_slice(), io.as_slice())));
             mark(this, kind);
             capture_draw_gate_indirect(this, list, timed_capture.filter(|_| !capture), safe, args_title, count_title, pso, raw);
             if compute {
@@ -1118,6 +1587,7 @@ pub(super) unsafe extern "system" fn execute_indirect(this: *mut c_void, sig: us
             }
         }
         Err(e) => {
+            light.note(route, pso, "unavailable", "ABI bind failed", format_args!("{e}"));
             count(if gfx { DRAWS_SKIPPED } else { DISPATCHES_SKIPPED });
             if compute {
                 note_skipped_writer(this, pso, title_pso);
@@ -1125,11 +1595,15 @@ pub(super) unsafe extern "system" fn execute_indirect(this: *mut c_void, sig: us
             if mesh_sig {
                 super::mesh_attrib::note(super::mesh_attrib::bind_failure(pso, &e), title_pso, super::mesh_attrib::MESHLETS_ANY, "bind");
             }
-            static N: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
-            if N.fetch_add(1, Ordering::Relaxed) < 4 {
-                crate::xlog_warn!("D3D12.X: ExecuteIndirect with a translated pipeline skipped: {e}");
-            }
+            note_indirect_bind_failure(e);
         }
+    }
+}
+
+fn note_indirect_bind_failure(e: String) {
+    static N: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    if N.fetch_add(1, Ordering::Relaxed) < 4 {
+        crate::xlog_warn!("D3D12.X: ExecuteIndirect with a translated pipeline skipped: {e}");
     }
 }
 
@@ -3641,13 +4115,17 @@ unsafe fn translated_dispatch(this: *mut c_void, list: &ID3D12GraphicsCommandLis
         trace_fullscreen(this, pso, [x, y, z]);
     }
     super::depth_twin_probe::begin();
-    let (restore, writer) = bind_abi(this, list, pso, RootStage::Compute, "dispatch")?;
+    let (restore, writer, fog) = bind_abi(this, list, pso, RootStage::Compute, "dispatch")?;
     if let Some((hash, index)) = super::dispatch_timing::take_capture(pso) {
         capture_dispatch(this, pso, hash, index, [x, y, z]);
     }
     super::residency::note_list_untracked(this as usize);
     gpu_timing::op_grid(this, Timed::Dispatch, || with(this, |s| s.pso), [x, y, z], || {
+        let fog = fog.and_then(|s| super::light_chain_downstream::before_fog(list, s, [x, y, z]));
         super::dispatch_timing::dispatch(list, pso, [x, y, z]);
+        if let Some(s) = fog {
+            super::light_chain_downstream::after_fog(list, s);
+        }
         if let Some(writer) = writer { writer.recorded([x, y, z]); }
     });
     if let Some((original, res)) = restore {
@@ -3710,9 +4188,15 @@ enum RootStage { Compute, Graphics, Mesh }
 /// arguments the console's way – compute or graphics) and the argument table in unified
 /// memory, u1 res, the shared descriptor heap (the memory windows' views, `real::mem_views`);
 /// then the pipeline.
-unsafe fn bind_abi(this: *mut c_void, list: &ID3D12GraphicsCommandList, pso: usize, stage: RootStage, call: &'static str) -> Result<(Option<(usize, u64)>, Option<super::material_gate_views::writer::Snapshot>), String> {
+type AbiViews = (usize, [u64; 2], Option<Arc<Layout>>, Vec<u8>, Vec<u32>);
+type AbiBinding = (Option<(usize, u64)>, Option<super::material_gate_views::writer::Snapshot>, Option<super::light_chain_downstream::Snapshot>);
+
+unsafe fn bind_abi(this: *mut c_void, list: &ID3D12GraphicsCommandList, pso: usize, stage: RootStage, call: &'static str) -> Result<AbiBinding, String> {
+    bind_prepared_abi(this, list, pso, stage, call, abi_views(this, pso, stage)?)
+}
+
+unsafe fn bind_prepared_abi(this: *mut c_void, list: &ID3D12GraphicsCommandList, pso: usize, stage: RootStage, call: &'static str, (real, views, layout, args, io): AbiViews) -> Result<AbiBinding, String> {
     let gfx = !matches!(stage, RootStage::Compute);
-    let (real, views, layout, args, io) = abi_views(this, pso, stage)?;
     super::depth_uav::before_op(this, gfx, layout.as_deref(), &args);
     // (a graphics pipeline may be taken away for the code budget between the caller's look at it
     // and this one: its stand-in has the title's root signature, not the ABI's bound below)
@@ -3728,7 +4212,7 @@ unsafe fn bind_abi(this: *mut c_void, list: &ID3D12GraphicsCommandList, pso: usi
         if let Some(variant) = super::real::material_gate_variant(real) {
             if let Some(result_va) = snapshot.prepare(&io) {
                 set_gate_state(this, variant, result_va);
-                return Ok((Some((real, views[1])), writer));
+                return Ok((Some((real, views[1])), writer, None));
             }
         }
     }
@@ -3739,11 +4223,18 @@ unsafe fn bind_abi(this: *mut c_void, list: &ID3D12GraphicsCommandList, pso: usi
                     super::depth_lineage_queue::watch_selected(this as usize, super::depth_lineage_queue::recording(this as usize));
                 }
                 set_gate_state(this, variant, result_va);
-                return Ok((Some((real, views[1])), writer));
+                return Ok((Some((real, views[1])), writer, None));
             }
         }
     }
-    Ok((None, writer))
+    if matches!(call, "draw" | "draw_indexed") && DRAW_ARGS.with(|d| {
+        let (_, count, instances, _, _) = d.get();
+        count != 0 && instances != 0
+    }) {
+        super::light_chain_downstream::composite_input(list, real, &io);
+    }
+    let fog = (call == "dispatch").then(|| super::light_chain_downstream::prepare_fog(list, real, &io)).flatten();
+    Ok((None, writer, fog))
 }
 
 fn note_lineage_uavs(list: *mut c_void, (pso, shader_pso): (usize, usize), call: &'static str, layout: Option<&Layout>, args: &[u8]) {
@@ -3814,7 +4305,7 @@ unsafe fn bind_views(this: *mut c_void, list: &ID3D12GraphicsCommandList, rs: us
 /// What `bind_abi` binds for the pipeline `pso`: the pipeline (a build in the background waited
 /// for) and the GPU addresses of its io (the user SGPRs, the argument table written to unified
 /// memory) and of a small res.
-unsafe fn abi_views(this: *mut c_void, pso: usize, stage: RootStage) -> Result<(usize, [u64; 2], Option<Arc<Layout>>, Vec<u8>, Vec<u32>), String> {
+unsafe fn abi_views(this: *mut c_void, pso: usize, stage: RootStage) -> Result<AbiViews, String> {
     let gfx = !matches!(stage, RootStage::Compute);
     let u = crate::gpu::uma::get().ok_or("no unified memory")?;
     let windows = super::real::uma_window_vas();
@@ -3883,7 +4374,7 @@ pub(super) fn counts_snapshot() -> [u64; 5] {
 
 /// The pipeline `list` has bound (as the title made it; 0: none).
 pub(super) fn tracked_pso(list: *mut c_void) -> usize {
-    STATES
+    shard_of(list as usize)
         .lock()
         .unwrap()
         .as_ref()

@@ -7,9 +7,10 @@
 
 #![allow(non_snake_case)]
 
+use std::collections::BTreeMap;
 use std::ffi::c_void;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::OnceLock;
+use std::sync::{Mutex, OnceLock};
 
 use super::xasync::{begin_with, XAsyncBlock, XAsyncGetResult, XAsyncGetResultSize};
 use crate::util::{hresult_from_win32, wide, E_INVALIDARG, HRESULT, S_OK};
@@ -60,6 +61,32 @@ static SEC_INFO_ID: u8 = 0;
 static SEC_INFO_UTF16_ID: u8 = 0;
 static NEXT_TOKEN: AtomicU64 = AtomicU64::new(1);
 
+/// Change registrations by token: which family issued each `XTaskQueueRegistrationToken`.
+/// The GDK returns true from an unregister call only when that token was registered.
+static REGISTRATIONS: Mutex<BTreeMap<u64, u8>> = Mutex::new(BTreeMap::new());
+const PORT_CHANGED: u8 = 0;
+const CONNECTIVITY_CHANGED: u8 = 1;
+
+unsafe fn register(kind: u8, token: *mut u64) -> HRESULT {
+    if token.is_null() {
+        return E_INVALIDARG;
+    }
+    let t = NEXT_TOKEN.fetch_add(1, Ordering::Relaxed);
+    REGISTRATIONS.lock().unwrap().insert(t, kind);
+    unsafe { *token = t };
+    S_OK
+}
+
+fn unregister(kind: u8, token: u64) -> bool {
+    let mut registrations = REGISTRATIONS.lock().unwrap();
+    if registrations.get(&token) == Some(&kind) {
+        registrations.remove(&token);
+        true
+    } else {
+        false
+    }
+}
+
 // ---------------------------------------------------------------------------------------
 // UDP multiplayer port
 // ---------------------------------------------------------------------------------------
@@ -92,15 +119,11 @@ pub unsafe extern "system" fn XNetworkingRegisterPreferredLocalUdpMultiplayerPor
     _cb: usize,
     token: *mut u64,
 ) -> HRESULT {
-    if token.is_null() {
-        return E_INVALIDARG;
-    }
-    *token = NEXT_TOKEN.fetch_add(1, Ordering::Relaxed);
-    S_OK
+    register(PORT_CHANGED, token)
 }
 
-pub unsafe extern "system" fn XNetworkingUnregisterPreferredLocalUdpMultiplayerPortChanged(_token: u64, _wait: bool) -> bool {
-    true
+pub unsafe extern "system" fn XNetworkingUnregisterPreferredLocalUdpMultiplayerPortChanged(token: u64, _wait: bool) -> bool {
+    unregister(PORT_CHANGED, token)
 }
 
 // ---------------------------------------------------------------------------------------
@@ -641,15 +664,67 @@ pub unsafe extern "system" fn XNetworkingRegisterConnectivityHintChanged(
     _cb: usize,
     token: *mut u64,
 ) -> HRESULT {
-    if token.is_null() {
-        return E_INVALIDARG;
-    }
-    *token = NEXT_TOKEN.fetch_add(1, Ordering::Relaxed);
-    S_OK
+    register(CONNECTIVITY_CHANGED, token)
 }
 
-pub unsafe extern "system" fn XNetworkingUnregisterConnectivityHintChanged(_token: u64, _wait: bool) -> bool {
-    true
+pub unsafe extern "system" fn XNetworkingUnregisterConnectivityHintChanged(token: u64, _wait: bool) -> bool {
+    unregister(CONNECTIVITY_CHANGED, token)
+}
+
+/// `XNetworkingConfigurationSetting`: MaxTitleTcpQueuedReceiveBufferSize = 0,
+/// MaxSystemTcpQueuedReceiveBufferSize = 1, MaxToolsTcpQueuedReceiveBufferSize = 2
+/// (`XNetworking.h`). XCL does not run the console's TCP receive-queue limits on the host's
+/// socket stack, so a recognised setting answers the documented "not supported on this
+/// platform" code; an unlisted value is the documented E_INVALIDARG.
+pub unsafe extern "system" fn XNetworkingQueryConfigurationSetting(setting: u32, value: *mut u64) -> HRESULT {
+    if value.is_null() {
+        return E_INVALIDARG;
+    }
+    match setting {
+        0..=2 => {
+            *value = 0;
+            crate::util::E_NOTIMPL
+        }
+        _ => E_INVALIDARG,
+    }
+}
+
+pub unsafe extern "system" fn XNetworkingSetConfigurationSetting(setting: u32, _value: u64) -> HRESULT {
+    match setting {
+        0..=2 => crate::util::E_NOTIMPL,
+        _ => E_INVALIDARG,
+    }
+}
+
+/// `XNetworkingStatisticsBuffer`: one `XNetworkingTcpQueuedReceivedBufferUsageStatistics`,
+/// five uint64_t counters (`XNetworking.h`). XCL keeps no console TCP queue accounting, so a
+/// recognised statistics type answers the documented E_NOTIMPL; the buffer is cleared on the
+/// failure path.
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+pub struct XNetworkingTcpQueuedReceivedBufferUsageStatistics {
+    pub num_bytes_currently_queued: u64,
+    pub peak_num_bytes_ever_queued: u64,
+    pub total_num_bytes_queued: u64,
+    pub num_bytes_dropped_for_exceeding_configured_max: u64,
+    pub num_bytes_dropped_due_to_any_failure: u64,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub union XNetworkingStatisticsBuffer {
+    pub tcp_queued_receive_buffer_usage: XNetworkingTcpQueuedReceivedBufferUsageStatistics,
+}
+
+pub unsafe extern "system" fn XNetworkingQueryStatistics(kind: u32, buffer: *mut XNetworkingStatisticsBuffer) -> HRESULT {
+    if buffer.is_null() {
+        return E_INVALIDARG;
+    }
+    std::ptr::write_bytes(buffer as *mut u8, 0, std::mem::size_of::<XNetworkingStatisticsBuffer>());
+    if kind > 2 {
+        return E_INVALIDARG;
+    }
+    crate::util::E_NOTIMPL
 }
 
 #[cfg(test)]
@@ -662,6 +737,70 @@ mod tests {
         assert_eq!(std::mem::size_of::<XNetworkingThumbprint>(), 24);
         assert_eq!(std::mem::size_of::<XNetworkingSecurityInformation>(), 24);
         assert_eq!(std::mem::size_of::<XNetworkingConnectivityHint>(), 16);
+        // XNetworkingTcpQueuedReceivedBufferUsageStatistics: five uint64_t, and the union
+        // XNetworkingStatisticsBuffer around it (XNetworking.h).
+        assert_eq!(std::mem::size_of::<XNetworkingTcpQueuedReceivedBufferUsageStatistics>(), 40);
+        assert_eq!(std::mem::size_of::<XNetworkingStatisticsBuffer>(), 40);
+        assert_eq!(std::mem::align_of::<XNetworkingStatisticsBuffer>(), 8);
+    }
+
+    /// XNetworking.h enum values as the implementation uses them: a recognised
+    /// XNetworkingConfigurationSetting/XNetworkingStatisticsType value is 0..=2, and a value
+    /// outside the enum is the documented E_INVALIDARG; a recognised but unsupported one is the
+    /// documented E_NOTIMPL. The statistics union is five uint64_t counters.
+    #[test]
+    fn configuration_and_statistics_follow_xnetworking_h() {
+        assert_eq!((DEFAULT_UDP_PORT, DEFAULT_TLS_FLAGS), (3074, 0x2800));
+        for setting in 0..=2u32 {
+            unsafe {
+                let mut v = u64::MAX;
+                assert_eq!(XNetworkingQueryConfigurationSetting(setting, &mut v), crate::util::E_NOTIMPL);
+                assert_eq!(v, 0, "setting {setting}");
+                assert_eq!(XNetworkingSetConfigurationSetting(setting, 1 << 20), crate::util::E_NOTIMPL);
+            }
+        }
+        unsafe {
+            assert_eq!(XNetworkingQueryConfigurationSetting(3, &mut 0u64), E_INVALIDARG);
+            assert_eq!(XNetworkingSetConfigurationSetting(3, 0), E_INVALIDARG);
+            assert_eq!(XNetworkingQueryConfigurationSetting(0, std::ptr::null_mut()), E_INVALIDARG);
+            for kind in 0..=2u32 {
+                let mut stats = XNetworkingStatisticsBuffer { tcp_queued_receive_buffer_usage: XNetworkingTcpQueuedReceivedBufferUsageStatistics::default() };
+                assert_eq!(XNetworkingQueryStatistics(kind, &mut stats), crate::util::E_NOTIMPL);
+                let counters = stats.tcp_queued_receive_buffer_usage;
+                assert_eq!(
+                    (
+                        counters.num_bytes_currently_queued,
+                        counters.peak_num_bytes_ever_queued,
+                        counters.total_num_bytes_queued,
+                        counters.num_bytes_dropped_for_exceeding_configured_max,
+                        counters.num_bytes_dropped_due_to_any_failure
+                    ),
+                    (0, 0, 0, 0, 0)
+                );
+            }
+            let mut stats = XNetworkingStatisticsBuffer { tcp_queued_receive_buffer_usage: XNetworkingTcpQueuedReceivedBufferUsageStatistics { num_bytes_currently_queued: 7, ..Default::default() } };
+            assert_eq!(XNetworkingQueryStatistics(3, &mut stats), E_INVALIDARG);
+            assert_eq!(stats.tcp_queued_receive_buffer_usage.num_bytes_currently_queued, 0, "cleared on the failure path");
+            assert_eq!(XNetworkingQueryStatistics(0, std::ptr::null_mut()), E_INVALIDARG);
+        }
+    }
+
+    /// A registration token comes back and only that token unregisters in its own family.
+    #[test]
+    fn register_tokens_are_issued_and_unregistered_once() {
+        unsafe {
+            let mut t1 = 0u64;
+            let mut t2 = 0u64;
+            assert_eq!(XNetworkingRegisterPreferredLocalUdpMultiplayerPortChanged(std::ptr::null_mut(), std::ptr::null_mut(), 0, &mut t1), S_OK);
+            assert_eq!(XNetworkingRegisterConnectivityHintChanged(std::ptr::null_mut(), std::ptr::null_mut(), 0, &mut t2), S_OK);
+            assert!(t1 != 0 && t2 != 0 && t1 != t2);
+            assert_eq!(XNetworkingRegisterPreferredLocalUdpMultiplayerPortChanged(std::ptr::null_mut(), std::ptr::null_mut(), 0, std::ptr::null_mut()), E_INVALIDARG);
+            assert!(!XNetworkingUnregisterConnectivityHintChanged(t1, false), "another family's token");
+            assert!(!XNetworkingUnregisterPreferredLocalUdpMultiplayerPortChanged(0, false), "never issued");
+            assert!(XNetworkingUnregisterPreferredLocalUdpMultiplayerPortChanged(t1, true));
+            assert!(!XNetworkingUnregisterPreferredLocalUdpMultiplayerPortChanged(t1, true), "removed once");
+            assert!(XNetworkingUnregisterConnectivityHintChanged(t2, true));
+        }
     }
 
     /// A chain laid out byte by byte as `wincrypt.h` places it on x64, independent of the

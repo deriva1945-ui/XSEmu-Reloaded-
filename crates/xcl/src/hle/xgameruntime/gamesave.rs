@@ -95,11 +95,39 @@ fn settle<'a>(files: &'a RwLock<()>, queued: &AtomicUsize, wait: Duration) -> Op
     }
 }
 
+/// The whole `E_GS_*` set of the game-save facility, `0x8083_00xx` (GDK 261000, XGameSave.h).
+/// There is no "container not found" code: probing a container that does not exist is S_OK with
+/// no callback, so a first run reads as "no save yet" and not as a failure.
 pub const E_GS_INVALID_CONTAINER_NAME: HRESULT = 0x8083_0001u32 as i32;
+/// The title has no access to the container storage spaces (SCID / title id not configured).
+pub const E_GS_NO_ACCESS: HRESULT = 0x8083_0002u32 as i32;
+/// The device has no room left (GDK 261000, XGameSave.h).
 pub const E_GS_OUT_OF_LOCAL_STORAGE: HRESULT = 0x8083_0003u32 as i32;
+pub const E_GS_USER_CANCELED: HRESULT = 0x8083_0004u32 as i32;
+/// One update is larger than `GS_MAX_BLOB_SIZE` (16 MiB).
+pub const E_GS_UPDATE_TOO_BIG: HRESULT = 0x8083_0005u32 as i32;
+pub const E_GS_QUOTA_EXCEEDED: HRESULT = 0x8083_0006u32 as i32;
 pub const E_GS_PROVIDED_BUFFER_TOO_SMALL: HRESULT = 0x8083_0007u32 as i32;
 pub const E_GS_BLOB_NOT_FOUND: HRESULT = 0x8083_0008u32 as i32;
-pub const E_GS_CONTAINER_NOT_FOUND: HRESULT = 0x8083_0010u32 as i32;
+/// The title is not configured for connected storage: no SCID was passed.
+pub const E_GS_NO_SERVICE_CONFIGURATION: HRESULT = 0x8083_0009u32 as i32;
+pub const E_GS_CONTAINER_NOT_IN_SYNC: HRESULT = 0x8083_000Au32 as i32;
+pub const E_GS_CONTAINER_SYNC_FAILED: HRESULT = 0x8083_000Bu32 as i32;
+pub const E_GS_USER_NOT_REGISTERED_IN_SERVICE: HRESULT = 0x8083_000Cu32 as i32;
+pub const E_GS_HANDLE_EXPIRED: HRESULT = 0x8083_000Du32 as i32;
+pub const E_GS_ASYNC_FUNCTION_REQUIRED: HRESULT = 0x8083_000Eu32 as i32;
+pub const E_GS_PROVIDER_MISMATCH: HRESULT = 0x8083_000Fu32 as i32;
+pub const E_GS_USER_QUIT: HRESULT = 0x8083_0010u32 as i32;
+pub const E_GS_USER_SIGNED_OUT: HRESULT = 0x8083_0011u32 as i32;
+pub const E_GS_TITLE_NOT_RUNNING: HRESULT = 0x8083_0012u32 as i32;
+
+/// `GS_MAX_CONTAINER_NAME_SIZE`, `GS_MAX_CONTAINER_DISPLAY_NAME_SIZE` and `GS_MAX_BLOB_NAME_SIZE`
+/// (GDK 261000, XGameSave.h): the longest accepted name in bytes, terminator excluded.
+const MAX_CONTAINER_NAME: usize = 256;
+const MAX_DISPLAY_NAME: usize = 128;
+const MAX_BLOB_NAME: usize = 65;
+/// `GS_MAX_BLOB_SIZE`: the largest single blob, and the largest whole update.
+const MAX_BLOB_SIZE: u64 = 16 << 20;
 /// quota reported to the title (the GDK default)
 pub const QUOTA: i64 = 256 << 20;
 
@@ -114,12 +142,13 @@ pub struct Provider {
 
 pub struct Container {
     magic: u32,
-    name: String,
+    root: PathBuf,
     dir: PathBuf,
 }
 
 pub struct Update {
     magic: u32,
+    root: PathBuf,
     dir: PathBuf,
     display: Option<String>,
     /// blob name → new contents (None: delete)
@@ -294,26 +323,43 @@ unsafe fn container<'a>(c: *mut Container) -> Option<&'a Container> {
     c.as_ref().filter(|c| c.magic == MAGIC_CONTAINER)
 }
 
-fn open_provider(config: Option<String>) -> *mut Provider {
-    let id: String = enc(&config.unwrap_or_else(|| "default".into()));
+fn open_provider(config: &str) -> *mut Provider {
+    let id: String = enc(config);
     let root = crate::state::data_dir().join("gamesave").join(if id.is_empty() { "default".into() } else { id });
     let _ = std::fs::create_dir_all(&root);
     Box::into_raw(Box::new(Provider { magic: MAGIC_PROVIDER, root }))
+}
+
+/// The SCID is `_In_z_` and the provider cannot do anything without one: E_INVALIDARG for a
+/// null pointer, `E_GS_NO_SERVICE_CONFIGURATION` for a configuration id that is not set.
+unsafe fn open_provider_argument(config: *const u8) -> Result<String, HRESULT> {
+    let config = from_cstr_ptr(config).ok_or(E_INVALIDARG)?;
+    if config.is_empty() {
+        return Err(E_GS_NO_SERVICE_CONFIGURATION);
+    }
+    Ok(config)
 }
 
 pub unsafe extern "system" fn XGameSaveInitializeProvider(_user: *mut c_void, config: *const u8, _sync_on_demand: bool, out: *mut *mut Provider) -> HRESULT {
     if out.is_null() {
         return E_INVALIDARG;
     }
-    *out = open_provider(from_cstr_ptr(config));
+    let config = match open_provider_argument(config) {
+        Ok(config) => config,
+        Err(hr) => return hr,
+    };
+    *out = open_provider(&config);
     S_OK
 }
 
 static INIT_ID: u8 = 0;
 
 pub unsafe extern "system" fn XGameSaveInitializeProviderAsync(_user: *mut c_void, config: *const u8, _sync: bool, b: *mut XAsyncBlock) -> HRESULT {
-    let config = from_cstr_ptr(config);
-    begin_with(b, &INIT_ID as *const u8 as usize, move || Ok((open_provider(config) as usize).to_le_bytes().to_vec()))
+    let config = match open_provider_argument(config) {
+        Ok(config) => config,
+        Err(hr) => return hr,
+    };
+    begin_with(b, &INIT_ID as *const u8 as usize, move || Ok((open_provider(&config) as usize).to_le_bytes().to_vec()))
 }
 
 pub unsafe extern "system" fn XGameSaveInitializeProviderResult(b: *mut XAsyncBlock, out: *mut *mut Provider) -> HRESULT {
@@ -342,14 +388,7 @@ pub unsafe extern "system" fn XGameSaveGetRemainingQuota(p: *mut Provider, quota
     }
     let used: u64 = {
         let _files = SAVE_FILES.read().unwrap_or_else(|e| e.into_inner());
-        fs::read_dir(&pr.root)
-            .into_iter()
-            .flatten()
-            .flatten()
-            .filter_map(|e| current_snapshot(&e.path()).ok())
-            .flat_map(|snapshot| blobs_of(&snapshot))
-            .map(|b| b.2)
-            .sum()
+        used_bytes(&pr.root)
     };
     *quota = (QUOTA - used as i64).max(0);
     static LAST: std::sync::Mutex<Option<i64>> = std::sync::Mutex::new(None);
@@ -365,23 +404,41 @@ pub unsafe extern "system" fn XGameSaveGetRemainingQuota(p: *mut Provider, quota
 static QUOTA_ID: u8 = 0;
 
 pub unsafe extern "system" fn XGameSaveGetRemainingQuotaAsync(p: *mut Provider, b: *mut XAsyncBlock) -> HRESULT {
+    if provider(p).is_none() {
+        return E_INVALIDARG;
+    }
     let mut q = 0i64;
     let hr = XGameSaveGetRemainingQuota(p, &mut q);
     begin_with(b, &QUOTA_ID as *const u8 as usize, move || if hr < 0 { Err(hr) } else { Ok(q.to_le_bytes().to_vec()) })
 }
 
 pub unsafe extern "system" fn XGameSaveGetRemainingQuotaResult(b: *mut XAsyncBlock, quota: *mut i64) -> HRESULT {
+    if quota.is_null() {
+        return E_INVALIDARG;
+    }
     XAsyncGetResult(b, &QUOTA_ID as *const u8 as *const c_void, 8, quota as *mut c_void, std::ptr::null_mut())
 }
 
-fn valid_container_name_length(name: &str) -> bool {
-    !name.is_empty() && name.len() <= 256
+/// A container name is path-like: up to the last `/` only letters, digits, `_` and `/`, then a
+/// file name of letters, digits, `_`, `.` and `-` that is not empty, does not end in `.` and holds
+/// no `..`; at most `GS_MAX_CONTAINER_NAME_SIZE` bytes (GDK 261000, XGameSave.h and the
+/// XGameSaveCreateContainer reference page).
+fn valid_container_name(name: &str) -> bool {
+    let (path, file) = name.rsplit_once('/').map_or(("", name), |(path, file)| (path, file));
+    !name.is_empty()
+        && name.len() <= MAX_CONTAINER_NAME
+        && path.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'/'))
+        && !file.is_empty()
+        && file.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'-'))
+        && !file.ends_with('.')
+        && !file.contains("..")
 }
 
 unsafe fn delete_path(p: *mut Provider, name: *const u8) -> Result<PathBuf, HRESULT> {
     let pr = provider(p).ok_or(E_INVALIDARG)?;
     let name = from_cstr_ptr(name).ok_or(E_INVALIDARG)?;
-    if !valid_container_name_length(&name) {
+    if !valid_container_name(&name) {
+        crate::xlog_warn!("XGameSave: {name:?} is not a container name the GDK accepts");
         return Err(E_GS_INVALID_CONTAINER_NAME);
     }
     std::path::absolute(pr.root.join(enc(&name))).map_err(|_| E_FAIL)
@@ -426,10 +483,11 @@ pub unsafe extern "system" fn XGameSaveCreateContainer(p: *mut Provider, name: *
     if out.is_null() {
         return E_INVALIDARG;
     }
-    if !valid_container_name_length(&n) {
+    if !valid_container_name(&n) {
+        crate::xlog_warn!("XGameSave: {n:?} is not a container name the GDK accepts");
         return E_GS_INVALID_CONTAINER_NAME;
     }
-    *out = Box::into_raw(Box::new(Container { magic: MAGIC_CONTAINER, dir: pr.root.join(enc(&n)), name: n }));
+    *out = Box::into_raw(Box::new(Container { magic: MAGIC_CONTAINER, root: pr.root.clone(), dir: pr.root.join(enc(&n)) }));
     S_OK
 }
 
@@ -441,10 +499,9 @@ pub unsafe extern "system" fn XGameSaveCloseContainer(c: *mut Container) {
 }
 
 /// Call `cb` for every stored container whose name starts with `prefix`.
-unsafe fn each_container(pr: &Provider, prefix: &str, exact: bool, ctx: *mut c_void, cb: ContainerCb) -> usize {
+unsafe fn each_container(pr: &Provider, prefix: &str, exact: bool, ctx: *mut c_void, cb: ContainerCb) {
     let mut dirs: Vec<PathBuf> = std::fs::read_dir(&pr.root).into_iter().flatten().flatten().filter(|e| e.path().is_dir()).map(|e| e.path()).collect();
     dirs.sort();
-    let mut n = 0;
     for d in dirs {
         let name = dec(&d.file_name().unwrap_or_default().to_string_lossy());
         if exact {
@@ -479,19 +536,20 @@ unsafe fn each_container(pr: &Provider, prefix: &str, exact: bool, ctx: *mut c_v
             last_modified_time: modified,
             needs_sync: false,
         };
-        n += 1;
         if !cb(&info, ctx) {
             break;
         }
     }
-    n
 }
 
 pub unsafe extern "system" fn XGameSaveGetContainerInfo(p: *mut Provider, name: *const u8, ctx: *mut c_void, cb: Option<ContainerCb>) -> HRESULT {
     let (Some(pr), Some(n), Some(cb)) = (provider(p), from_cstr_ptr(name), cb) else { return E_INVALIDARG };
-    if each_container(pr, &n, true, ctx, cb) == 0 {
-        return E_GS_CONTAINER_NOT_FOUND;
+    if !valid_container_name(&n) {
+        return E_GS_INVALID_CONTAINER_NAME;
     }
+    // A name that no container holds is not an error: the API has no "container not found" code,
+    // so the probe is S_OK and the callback simply never runs (GDK 261000, XGameSave.h).
+    each_container(pr, &n, true, ctx, cb);
     S_OK
 }
 
@@ -604,7 +662,10 @@ pub unsafe extern "system" fn XGameSaveReadBlobData(c: *mut Container, names: *c
         Ok(x) => x,
         Err(e) => return e,
     };
-    if out.is_null() || size < bytes.len() {
+    if out.is_null() {
+        return E_INVALIDARG;
+    }
+    if size < bytes.len() {
         return E_GS_PROVIDED_BUFFER_TOO_SMALL;
     }
     std::ptr::copy_nonoverlapping(bytes.as_ptr(), out as *mut u8, bytes.len());
@@ -627,6 +688,9 @@ pub unsafe extern "system" fn XGameSaveReadBlobDataAsync(c: *mut Container, name
 }
 
 pub unsafe extern "system" fn XGameSaveReadBlobDataResult(b: *mut XAsyncBlock, size: usize, out: *mut Blob, count: *mut u32) -> HRESULT {
+    if out.is_null() {
+        return E_INVALIDARG;
+    }
     let mut need = 0usize;
     let hr = XAsyncGetResultSize(b, &mut need);
     if hr < 0 {
@@ -636,7 +700,7 @@ pub unsafe extern "system" fn XGameSaveReadBlobDataResult(b: *mut XAsyncBlock, s
         return E_FAIL;
     }
     let body_size = need - std::mem::size_of::<u32>();
-    if out.is_null() || size < body_size {
+    if size < body_size {
         // Do not consume the one-shot XAsync result until the caller can
         // receive it; the documented insufficient-buffer retry must succeed.
         return E_GS_PROVIDED_BUFFER_TOO_SMALL;
@@ -657,13 +721,22 @@ pub unsafe extern "system" fn XGameSaveReadBlobDataResult(b: *mut XAsyncBlock, s
     S_OK
 }
 
+/// `containerDisplayName` is `_In_z_` and at most `GS_MAX_CONTAINER_DISPLAY_NAME_SIZE` bytes
+/// (GDK 261000, XGameSave.h), so a null or overlong name is an invalid argument.
 pub unsafe extern "system" fn XGameSaveCreateUpdate(c: *mut Container, display: *const u8, out: *mut *mut Update) -> HRESULT {
     let Some(c) = container(c) else { return E_INVALIDARG };
     if out.is_null() {
         return E_INVALIDARG;
     }
-    let _ = &c.name;
-    *out = Box::into_raw(Box::new(Update { magic: MAGIC_UPDATE, dir: c.dir.clone(), display: from_cstr_ptr(display), ops: Vec::new() }));
+    let Some(display) = from_cstr_ptr(display) else {
+        crate::xlog_warn!("XGameSaveCreateUpdate: the display name is required and the caller passed none");
+        return E_INVALIDARG;
+    };
+    if display.len() > MAX_DISPLAY_NAME {
+        crate::xlog_warn!("XGameSaveCreateUpdate: a {} byte display name is over the {} byte limit", display.len(), MAX_DISPLAY_NAME);
+        return E_INVALIDARG;
+    }
+    *out = Box::into_raw(Box::new(Update { magic: MAGIC_UPDATE, root: c.root.clone(), dir: c.dir.clone(), display: Some(display), ops: Vec::new() }));
     S_OK
 }
 
@@ -678,8 +751,17 @@ unsafe fn update<'a>(u: *mut Update) -> Option<&'a mut Update> {
     u.as_mut().filter(|u| u.magic == MAGIC_UPDATE)
 }
 
+/// A blob name is `_In_z_` and at most `GS_MAX_BLOB_NAME_SIZE` bytes (GDK 261000, XGameSave.h and
+/// the XGameSaveSubmitBlobWrite reference page).
+fn valid_blob_name(name: &str) -> bool {
+    !name.is_empty() && name.len() <= MAX_BLOB_NAME
+}
+
 pub unsafe extern "system" fn XGameSaveSubmitBlobWrite(u: *mut Update, name: *const u8, data: *const u8, size: usize) -> HRESULT {
     let (Some(u), Some(n)) = (update(u), from_cstr_ptr(name)) else { return E_INVALIDARG };
+    if !valid_blob_name(&n) {
+        return E_INVALIDARG;
+    }
     if data.is_null() && size > 0 {
         return E_INVALIDARG;
     }
@@ -690,6 +772,9 @@ pub unsafe extern "system" fn XGameSaveSubmitBlobWrite(u: *mut Update, name: *co
 
 pub unsafe extern "system" fn XGameSaveSubmitBlobDelete(u: *mut Update, name: *const u8) -> HRESULT {
     let (Some(u), Some(n)) = (update(u), from_cstr_ptr(name)) else { return E_INVALIDARG };
+    if !valid_blob_name(&n) {
+        return E_INVALIDARG;
+    }
     u.ops.push((n, None));
     S_OK
 }
@@ -704,16 +789,77 @@ fn copy_save_file(mut src: fs::File, dest: &Path) -> io::Result<()> {
     dest.sync_all()
 }
 
-fn commit_update(dir: &Path, display: Option<&str>, ops: &[(String, Option<Vec<u8>>)]) -> io::Result<()> {
+/// Blob bytes a provider holds: every container's current snapshot, temps excluded.
+fn used_bytes(root: &Path) -> u64 {
+    fs::read_dir(root)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|e| current_snapshot(&e.path()).ok())
+        .flat_map(|snapshot| blobs_of(&snapshot))
+        .map(|b| b.2)
+        .sum()
+}
+
+enum CommitError {
+    Io(io::Error),
+    /// The update itself is over `GS_MAX_BLOB_SIZE`.
+    TooBig,
+    /// Committing it would take the provider over its quota.
+    Quota,
+}
+
+impl From<io::Error> for CommitError {
+    fn from(error: io::Error) -> Self {
+        CommitError::Io(error)
+    }
+}
+
+/// A commit stays inside the provider's quota when the provider's save set, with this
+/// container's current bytes replaced by `container_after`, is at most `QUOTA`.
+fn within_quota(used: i64, container_now: i64, container_after: i64) -> bool {
+    used - container_now + container_after <= QUOTA
+}
+
+/// `ops` in order against the container's current blob sizes, as name → size.
+fn sizes_after(current: &Path, ops: &[(String, Option<Vec<u8>>)]) -> (Vec<(String, u64)>, u64) {
+    let existing = blobs_of(current);
+    let mut sizes: Vec<(String, u64)> = existing.iter().map(|(name, _, size)| (name.to_ascii_lowercase(), *size)).collect();
+    for (name, data) in ops {
+        let key = name.to_ascii_lowercase();
+        match data {
+            Some(data) => match sizes.iter_mut().find(|(held, _)| *held == key) {
+                Some(slot) => slot.1 = data.len() as u64,
+                None => sizes.push((key, data.len() as u64)),
+            },
+            None => sizes.retain(|(held, _)| *held != key),
+        }
+    }
+    (sizes, existing.iter().map(|(_, _, size)| *size).sum())
+}
+
+fn commit_update(root: &Path, dir: &Path, display: Option<&str>, ops: &[(String, Option<Vec<u8>>)]) -> Result<(), CommitError> {
     let _files = SAVE_FILES.write().unwrap_or_else(|e| e.into_inner());
     let current = current_snapshot(dir)?;
+    // The documented ceiling on one update, and on a provider's whole save set, are checked
+    // before anything is written: E_GS_UPDATE_TOO_BIG and E_GS_QUOTA_EXCEEDED (GDK 261000,
+    // XGameSave.h, GS_MAX_BLOB_SIZE and the XGameSaveSubmitUpdate reference page).
+    let update_bytes: u64 = ops.iter().map(|(_, data)| data.as_ref().map_or(0, |data| data.len() as u64)).sum();
+    if update_bytes > MAX_BLOB_SIZE {
+        return Err(CommitError::TooBig);
+    }
+    let (sizes, container_now) = sizes_after(&current, ops);
+    let container_after: i64 = sizes.iter().map(|(_, size)| *size as i64).sum();
+    if !within_quota(used_bytes(root) as i64, container_now as i64, container_after) {
+        return Err(CommitError::Quota);
+    }
     let marker = if current.ends_with(SNAPSHOTS[0]) { SNAPSHOTS[1] } else { SNAPSHOTS[0] };
     let storage = dir.join("b");
     let stage = storage.join(marker);
     let staged_blobs = stage.join("b");
     ignore_missing(fs::remove_dir_all(&stage))?;
     let mut legacy_files = Vec::new();
-    let result = (|| {
+    let result = (|| -> Result<(), CommitError> {
         fs::create_dir_all(&staged_blobs)?;
         let source_blobs = current.join("b");
         match fs::read_dir(source_blobs) {
@@ -737,7 +883,7 @@ fn commit_update(dir: &Path, display: Option<&str>, ops: &[(String, Option<Vec<u
                 }
             }
             Err(e) if e.kind() == ErrorKind::NotFound && current == dir => {}
-            Err(e) => return Err(e),
+            Err(e) => return Err(e.into()),
         }
         let staged_display = stage.join("display");
         let current_display = current.join("display");
@@ -747,7 +893,7 @@ fn commit_update(dir: &Path, display: Option<&str>, ops: &[(String, Option<Vec<u
             match fs::File::open(&current_display) {
                 Ok(src) => copy_save_file(src, &staged_display)?,
                 Err(e) if e.kind() == ErrorKind::NotFound => {}
-                Err(e) => return Err(e),
+                Err(e) => return Err(e.into()),
             }
         }
         for (name, data) in ops {
@@ -757,7 +903,8 @@ fn commit_update(dir: &Path, display: Option<&str>, ops: &[(String, Option<Vec<u
                 None => ignore_missing(fs::remove_file(path))?,
             }
         }
-        write_atomic(&storage.join(CURRENT), marker.as_bytes())
+        write_atomic(&storage.join(CURRENT), marker.as_bytes())?;
+        Ok(())
     })();
 
     if result.is_err() {
@@ -785,24 +932,29 @@ fn update_error(error: io::Error) -> HRESULT {
     }
 }
 
-fn apply(dir: &Path, display: Option<&str>, ops: &[(String, Option<Vec<u8>>)]) -> HRESULT {
-    commit_update(dir, display, ops).map_or_else(update_error, |()| S_OK)
+fn apply(root: &Path, dir: &Path, display: Option<&str>, ops: &[(String, Option<Vec<u8>>)]) -> HRESULT {
+    match commit_update(root, dir, display, ops) {
+        Ok(()) => S_OK,
+        Err(CommitError::TooBig) => E_GS_UPDATE_TOO_BIG,
+        Err(CommitError::Quota) => E_GS_QUOTA_EXCEEDED,
+        Err(CommitError::Io(error)) => update_error(error),
+    }
 }
 
 pub unsafe extern "system" fn XGameSaveSubmitUpdate(u: *mut Update) -> HRESULT {
     let Some(u) = update(u) else { return E_INVALIDARG };
-    apply(&u.dir, u.display.as_deref(), &u.ops)
+    apply(&u.root, &u.dir, u.display.as_deref(), &u.ops)
 }
 
 static SUBMIT_ID: u8 = 0;
 
 pub unsafe extern "system" fn XGameSaveSubmitUpdateAsync(u: *mut Update, b: *mut XAsyncBlock) -> HRESULT {
     let Some(u) = update(u) else { return E_INVALIDARG };
-    let (dir, display, ops) = (u.dir.clone(), u.display.clone(), u.ops.clone());
+    let (root, dir, display, ops) = (u.root.clone(), u.dir.clone(), u.display.clone(), u.ops.clone());
     let queued = Queued::new();
     begin_with(b, &SUBMIT_ID as *const u8 as usize, move || {
         let _queued = queued;
-        match apply(&dir, display.as_deref(), &ops) {
+        match apply(&root, &dir, display.as_deref(), &ops) {
             S_OK => Ok(Vec::new()),
             e => Err(e),
         }
@@ -1063,7 +1215,7 @@ mod tests {
             assert_eq!(XGameSaveCreateContainer(fixture.provider, b"slot/1\0".as_ptr(), &mut c), S_OK);
             for asynchronous in [false, true] {
                 if asynchronous {
-                    assert_eq!(XGameSaveCreateUpdate(c, std::ptr::null(), &mut u), S_OK);
+                    assert_eq!(XGameSaveCreateUpdate(c, b"Original\0".as_ptr(), &mut u), S_OK);
                     assert_eq!(XGameSaveSubmitUpdate(u), S_OK);
                     XGameSaveCloseUpdate(u);
                 }
@@ -1125,7 +1277,7 @@ mod tests {
             let mut container = std::ptr::null_mut();
             assert_eq!(XGameSaveCreateContainer(provider, b"slot\0".as_ptr(), &mut container), S_OK);
             let mut update = std::ptr::null_mut();
-            assert_eq!(XGameSaveCreateUpdate(container, std::ptr::null(), &mut update), S_OK);
+            assert_eq!(XGameSaveCreateUpdate(container, b"Slot\0".as_ptr(), &mut update), S_OK);
             assert_eq!(XGameSaveSubmitBlobWrite(update, b"data\0".as_ptr(), b"secret".as_ptr(), 6), S_OK);
             assert_eq!(XGameSaveSubmitUpdate(update), S_OK);
             XGameSaveCloseUpdate(update);
@@ -1172,8 +1324,8 @@ mod tests {
         let nonce = NEXT_TMP.fetch_add(1, Ordering::Relaxed);
         let root = std::env::temp_dir().join(format!("xcl-gamesave-long-{}-{nonce}", std::process::id()));
         let dir = root.join("a".repeat(150)).join("b".repeat(150));
-        let first = apply(&dir, Some("Long"), &[("data".into(), Some(b"old".to_vec()))]);
-        let second = apply(&dir, None, &[("data".into(), Some(b"new".to_vec()))]);
+        let first = apply(&root, &dir, Some("Long"), &[("data".into(), Some(b"old".to_vec()))]);
+        let second = apply(&root, &dir, None, &[("data".into(), Some(b"new".to_vec()))]);
         let contents = current_snapshot(&dir).and_then(|p| fs::read(p.join("b").join("data")));
         let _ = fs::remove_dir_all(&root);
         assert_eq!(first, S_OK);
@@ -1205,8 +1357,8 @@ mod tests {
         assert_eq!(dec("%C3%A9"), "é");
     }
 
-    /// Names Windows does not keep as file names (device names, a trailing dot or space,
-    /// "." / "..") come back as they were written.
+    /// Container and blob names that are legal for the GDK but mean something else to Windows
+    /// (device names, a trailing dot or space) come back as they were written.
     #[test]
     fn names_windows_would_change_round_trip() {
         let _g = crate::hle::xgameruntime::xasync::ASYNC_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
@@ -1214,12 +1366,12 @@ mod tests {
             let cfg = format!("xcl-test-names-{}\0", std::process::id());
             let mut p = std::ptr::null_mut();
             assert_eq!(XGameSaveInitializeProvider(std::ptr::null_mut(), cfg.as_ptr(), false, &mut p), S_OK);
-            for container_name in ["aux", "..", "slot."] {
+            for container_name in ["aux", "nul", "com1"] {
                 let cname = format!("{container_name}\0");
                 let mut c = std::ptr::null_mut();
                 assert_eq!(XGameSaveCreateContainer(p, cname.as_ptr(), &mut c), S_OK);
                 let mut u = std::ptr::null_mut();
-                assert_eq!(XGameSaveCreateUpdate(c, std::ptr::null(), &mut u), S_OK);
+                assert_eq!(XGameSaveCreateUpdate(c, b"Save\0".as_ptr(), &mut u), S_OK);
                 let blobs: [&[u8]; 5] = [b"aux\0", b"CON.dat\0", b"save.\0", b"save \0", b"nul .txt\0"];
                 for (i, name) in blobs.iter().enumerate() {
                     assert_eq!(XGameSaveSubmitBlobWrite(u, name.as_ptr(), b"0123".as_ptr(), i + 1), S_OK);
@@ -1237,14 +1389,25 @@ mod tests {
             assert_eq!(XGameSaveEnumerateContainerInfo(p, &mut list as *mut _ as *mut c_void, Some(count_containers)), S_OK);
             let mut got: Vec<String> = list.into_iter().map(|c| c.0).collect();
             got.sort();
-            assert_eq!(got, ["..", "aux", "slot."]);
-            for name in [&b"aux\0"[..], b"..\0", b"slot.\0", b".\0"] {
+            assert_eq!(got, ["aux", "com1", "nul"]);
+            for name in [&b"aux\0"[..], b"nul\0", b"com1\0"] {
                 assert_eq!(XGameSaveDeleteContainer(p, name.as_ptr()), S_OK);
             }
-            // deleting "." / ".." deleted only those containers, not the provider's folder or its parent
             assert!((*p).root.is_dir());
             XGameSaveCloseProvider(p);
         }
+    }
+
+    /// Names no container can hold under the documented syntax still encode to a distinct, safe
+    /// file name and decode back: the files written by an older XCL build stay readable.
+    #[test]
+    fn encoded_names_windows_would_change_round_trip() {
+        for name in ["aux", "CON.dat", "save.", "save ", "nul .txt", "..", ".", "COM1"] {
+            let file = enc(name);
+            assert_ne!(file, name, "{name}");
+            assert_eq!(dec(&file), name, "{name}");
+        }
+        assert_eq!(enc("slot/1"), "slot%2F1");
     }
 
     #[test]
@@ -1295,7 +1458,7 @@ mod tests {
             let b1 = &*(buf2.as_ptr() as *const Blob);
             assert_eq!((n2, std::slice::from_raw_parts(b1.data, 2)), (1, &b"xy"[..]));
             let mut u = std::ptr::null_mut();
-            assert_eq!(XGameSaveCreateUpdate(c, std::ptr::null(), &mut u), S_OK);
+            assert_eq!(XGameSaveCreateUpdate(c, b"Save 1\0".as_ptr(), &mut u), S_OK);
             assert_eq!(XGameSaveSubmitBlobDelete(u, b"meta\0".as_ptr()), S_OK);
             assert_eq!(XGameSaveSubmitUpdate(u), S_OK);
             XGameSaveCloseUpdate(u);
@@ -1307,7 +1470,13 @@ mod tests {
             assert_eq!(q, QUOTA - 5);
             XGameSaveCloseContainer(c);
             assert_eq!(XGameSaveDeleteContainer(p, b"slot/1\0".as_ptr()), S_OK);
-            assert_eq!(XGameSaveGetContainerInfo(p, b"slot/1\0".as_ptr(), std::ptr::null_mut(), Some(count_containers)), E_GS_CONTAINER_NOT_FOUND);
+            let mut gone: Vec<(String, String, u32, u64)> = Vec::new();
+            assert_eq!(
+                XGameSaveGetContainerInfo(p, b"slot/1\0".as_ptr(), &mut gone as *mut _ as *mut c_void, Some(count_containers)),
+                S_OK,
+                "a container that is not there is not an error"
+            );
+            assert!(gone.is_empty());
             let root = (*p).root.clone();
             XGameSaveCloseProvider(p);
             let _ = std::fs::remove_dir_all(root);
@@ -1336,7 +1505,7 @@ mod tests {
 
             // Overwriting `save.dat` must never clobber `save.xcltmp`, and overwriting `save.xcltmp` must succeed.
             let mut u = std::ptr::null_mut();
-            assert_eq!(XGameSaveCreateUpdate(c, std::ptr::null(), &mut u), S_OK);
+            assert_eq!(XGameSaveCreateUpdate(c, b"Atomic\0".as_ptr(), &mut u), S_OK);
             assert_eq!(XGameSaveSubmitBlobWrite(u, b"save.dat\0".as_ptr(), b"dat-v2".as_ptr(), 6), S_OK);
             assert_eq!(XGameSaveSubmitBlobWrite(u, b"save.xcltmp\0".as_ptr(), b"next-xcltmp".as_ptr(), 11), S_OK);
             assert_eq!(XGameSaveSubmitUpdate(u), S_OK);
@@ -1519,6 +1688,367 @@ mod tests {
             XGameSaveCloseContainer(c);
             XGameSaveCloseProvider(p);
             let _ = std::fs::remove_dir_all(root);
+        }
+    }
+
+    /// The game-save facility numbers its codes `0x8083_00xx` in the header's order, and there is
+    /// no "container not found" code in it (GDK 261000, XGameSave.h).
+    #[test]
+    fn gs_error_codes_match_the_gdk_header() {
+        let codes = [
+            (E_GS_INVALID_CONTAINER_NAME, 0x8083_0001u32),
+            (E_GS_NO_ACCESS, 0x8083_0002),
+            (E_GS_OUT_OF_LOCAL_STORAGE, 0x8083_0003),
+            (E_GS_USER_CANCELED, 0x8083_0004),
+            (E_GS_UPDATE_TOO_BIG, 0x8083_0005),
+            (E_GS_QUOTA_EXCEEDED, 0x8083_0006),
+            (E_GS_PROVIDED_BUFFER_TOO_SMALL, 0x8083_0007),
+            (E_GS_BLOB_NOT_FOUND, 0x8083_0008),
+            (E_GS_NO_SERVICE_CONFIGURATION, 0x8083_0009),
+            (E_GS_CONTAINER_NOT_IN_SYNC, 0x8083_000A),
+            (E_GS_CONTAINER_SYNC_FAILED, 0x8083_000B),
+            (E_GS_USER_NOT_REGISTERED_IN_SERVICE, 0x8083_000C),
+            (E_GS_HANDLE_EXPIRED, 0x8083_000D),
+            (E_GS_ASYNC_FUNCTION_REQUIRED, 0x8083_000E),
+            (E_GS_PROVIDER_MISMATCH, 0x8083_000F),
+            (E_GS_USER_QUIT, 0x8083_0010),
+            (E_GS_USER_SIGNED_OUT, 0x8083_0011),
+            (E_GS_TITLE_NOT_RUNNING, 0x8083_0012),
+        ];
+        for (code, value) in codes {
+            assert_eq!(code as u32, value);
+            assert_eq!(code as u32 & 0xFFFF_0000, 0x8083_0000, "the game-save facility");
+        }
+
+        assert_eq!(MAX_CONTAINER_NAME, 256, "GS_MAX_CONTAINER_NAME_SIZE");
+        assert_eq!(MAX_DISPLAY_NAME, 128, "GS_MAX_CONTAINER_DISPLAY_NAME_SIZE");
+        assert_eq!(MAX_BLOB_NAME, 65, "GS_MAX_BLOB_NAME_SIZE");
+        assert_eq!(MAX_BLOB_SIZE, 16 << 20, "GS_MAX_BLOB_SIZE");
+        assert_eq!(QUOTA, 256 << 20, "the default provider quota");
+    }
+
+    /// XGameSaveContainerInfo, XGameSaveBlobInfo and XGameSaveBlob on a 64-bit target: the member
+    /// order and widths are the ones the title reads (GDK 261000, XGameSave.h).
+    #[test]
+    fn gamesave_structs_match_the_gdk_layout() {
+        use std::mem::{offset_of, size_of};
+
+        assert_eq!(
+            (
+                size_of::<ContainerInfo>(),
+                offset_of!(ContainerInfo, display_name),
+                offset_of!(ContainerInfo, blob_count),
+                offset_of!(ContainerInfo, total_size),
+                offset_of!(ContainerInfo, last_modified_time),
+                offset_of!(ContainerInfo, needs_sync),
+            ),
+            (48, 8, 16, 24, 32, 40)
+        );
+        assert_eq!((size_of::<BlobInfo>(), offset_of!(BlobInfo, size)), (16, 8));
+        assert_eq!((size_of::<Blob>(), offset_of!(Blob, info), offset_of!(Blob, data)), (24, 0, 16));
+    }
+
+    #[test]
+    fn probe_of_a_missing_container_succeeds_without_a_callback() {
+        let _g = crate::hle::xgameruntime::xasync::ASYNC_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        unsafe {
+            let cfg = format!("xcl-test-probe-{}\0", std::process::id());
+            let mut p = std::ptr::null_mut();
+            assert_eq!(XGameSaveInitializeProvider(std::ptr::null_mut(), cfg.as_ptr(), false, &mut p), S_OK);
+            let root = (*p).root.clone();
+            let mut seen: Vec<(String, String, u32, u64)> = Vec::new();
+            assert_eq!(
+                XGameSaveGetContainerInfo(p, b"Player\0".as_ptr(), &mut seen as *mut _ as *mut c_void, Some(count_containers)),
+                S_OK,
+                "a first-run probe of a container that was never written is not a failure"
+            );
+            assert!(seen.is_empty());
+
+            let mut c = std::ptr::null_mut();
+            assert_eq!(XGameSaveCreateContainer(p, b"Player\0".as_ptr(), &mut c), S_OK);
+            let mut u = std::ptr::null_mut();
+            assert_eq!(XGameSaveCreateUpdate(c, b"Player\0".as_ptr(), &mut u), S_OK);
+            assert_eq!(XGameSaveSubmitBlobWrite(u, b"Save Game Data\0".as_ptr(), b"save".as_ptr(), 4), S_OK);
+            assert_eq!(XGameSaveSubmitUpdate(u), S_OK);
+            XGameSaveCloseUpdate(u);
+            for name in [&b"Player\0"[..], b"player\0"] {
+                seen.clear();
+                assert_eq!(XGameSaveGetContainerInfo(p, name.as_ptr(), &mut seen as *mut _ as *mut c_void, Some(count_containers)), S_OK);
+                assert_eq!(seen, [("Player".to_string(), "Player".to_string(), 1, 4)]);
+            }
+
+            XGameSaveCloseContainer(c);
+            XGameSaveCloseProvider(p);
+            let _ = std::fs::remove_dir_all(root);
+        }
+    }
+
+    /// A container name is `[A-Za-z0-9_/]*` then a file name of `[A-Za-z0-9_.-]` that is not
+    /// empty, does not end in `.` and holds no `..`; anything else is
+    /// E_GS_INVALID_CONTAINER_NAME (0x80830001) from every entry point that takes one.
+    #[test]
+    fn container_names_follow_the_documented_syntax() {
+        let _g = crate::hle::xgameruntime::xasync::ASYNC_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        unsafe {
+            let cfg = format!("xcl-test-syntax-{}\0", std::process::id());
+            let mut p = std::ptr::null_mut();
+            assert_eq!(XGameSaveInitializeProvider(std::ptr::null_mut(), cfg.as_ptr(), false, &mut p), S_OK);
+            let root = (*p).root.clone();
+
+            for name in ["Player", "slot/1", "SARC0000", "a_b-c.d", "aux", "com1", "/Player", "a//b"] {
+                assert!(valid_container_name(name), "{name:?}");
+                let cname = CString::new(name).unwrap();
+                let mut c = std::ptr::null_mut();
+                assert_eq!(XGameSaveCreateContainer(p, cname.as_ptr().cast(), &mut c), S_OK, "{name:?}");
+                XGameSaveCloseContainer(c);
+                assert_eq!(XGameSaveDeleteContainer(p, cname.as_ptr().cast()), S_OK, "{name:?}");
+            }
+
+            let long = "x".repeat(257);
+            for name in ["", "slot.", "..", ".", "a..b", "a b", "a/b c", "café", long.as_str()] {
+                assert!(!valid_container_name(name), "{name:?}");
+                let cname = CString::new(name).unwrap();
+                let mut c = std::ptr::null_mut();
+                let mut seen: Vec<(String, String, u32, u64)> = Vec::new();
+                assert_eq!(XGameSaveCreateContainer(p, cname.as_ptr().cast(), &mut c), E_GS_INVALID_CONTAINER_NAME, "{name:?}");
+                assert_eq!(XGameSaveDeleteContainer(p, cname.as_ptr().cast()), E_GS_INVALID_CONTAINER_NAME, "{name:?}");
+                assert_eq!(
+                    XGameSaveGetContainerInfo(p, cname.as_ptr().cast(), &mut seen as *mut _ as *mut c_void, Some(count_containers)),
+                    E_GS_INVALID_CONTAINER_NAME,
+                    "{name:?}"
+                );
+                assert!(c.is_null() && seen.is_empty());
+            }
+
+            assert!(root.is_dir(), "a rejected name never touches the provider's folder");
+            XGameSaveCloseProvider(p);
+            let _ = std::fs::remove_dir_all(root);
+        }
+    }
+
+    /// `GS_MAX_BLOB_NAME_SIZE` (65) and `GS_MAX_CONTAINER_DISPLAY_NAME_SIZE` (128) bound the two
+    /// names a write carries (GDK 261000, XGameSave.h).
+    #[test]
+    fn blob_and_display_names_are_bounded() {
+        let _g = crate::hle::xgameruntime::xasync::ASYNC_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        unsafe {
+            let cfg = format!("xcl-test-bounded-{}\0", std::process::id());
+            let mut p = std::ptr::null_mut();
+            assert_eq!(XGameSaveInitializeProvider(std::ptr::null_mut(), cfg.as_ptr(), false, &mut p), S_OK);
+            let root = (*p).root.clone();
+            let mut c = std::ptr::null_mut();
+            assert_eq!(XGameSaveCreateContainer(p, b"slot\0".as_ptr(), &mut c), S_OK);
+
+            let at_limit = CString::new("b".repeat(65)).unwrap();
+            let over_limit = CString::new("b".repeat(66)).unwrap();
+            let mut u = std::ptr::null_mut();
+            assert_eq!(XGameSaveCreateUpdate(c, std::ptr::null(), &mut u), E_INVALIDARG, "the display name is required");
+            let display_over = CString::new("d".repeat(129)).unwrap();
+            assert_eq!(XGameSaveCreateUpdate(c, display_over.as_ptr().cast(), &mut u), E_INVALIDARG);
+            let display_at_limit = CString::new("d".repeat(128)).unwrap();
+            assert_eq!(XGameSaveCreateUpdate(c, display_at_limit.as_ptr().cast(), &mut u), S_OK);
+            assert_eq!(XGameSaveSubmitBlobWrite(u, at_limit.as_ptr().cast(), b"x".as_ptr(), 1), S_OK);
+            assert_eq!(XGameSaveSubmitBlobWrite(u, over_limit.as_ptr().cast(), b"x".as_ptr(), 1), E_INVALIDARG);
+            assert_eq!(XGameSaveSubmitBlobWrite(u, b"\0".as_ptr(), b"x".as_ptr(), 1), E_INVALIDARG);
+            assert_eq!(XGameSaveSubmitBlobDelete(u, over_limit.as_ptr().cast()), E_INVALIDARG);
+            assert_eq!(XGameSaveSubmitUpdate(u), S_OK);
+            XGameSaveCloseUpdate(u);
+
+            XGameSaveCloseContainer(c);
+            XGameSaveCloseProvider(p);
+            let _ = std::fs::remove_dir_all(root);
+        }
+    }
+
+    /// One update is capped at `GS_MAX_BLOB_SIZE` (16 MiB) with E_GS_UPDATE_TOO_BIG, and the
+    /// provider's save set is capped at its quota with E_GS_QUOTA_EXCEEDED; the quota check
+    /// replaces this container's old bytes with its new ones (GDK 261000, XGameSave.h and the
+    /// XGameSaveSubmitUpdate reference page).
+    #[test]
+    fn an_update_over_the_gdk_limits_reports_the_documented_codes() {
+        let _g = crate::hle::xgameruntime::xasync::ASYNC_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        unsafe {
+            let cfg = format!("xcl-test-limits-{}\0", std::process::id());
+            let mut p = std::ptr::null_mut();
+            assert_eq!(XGameSaveInitializeProvider(std::ptr::null_mut(), cfg.as_ptr(), false, &mut p), S_OK);
+            let root = (*p).root.clone();
+            let mut c = std::ptr::null_mut();
+            assert_eq!(XGameSaveCreateContainer(p, b"slot\0".as_ptr(), &mut c), S_OK);
+            let mut u = std::ptr::null_mut();
+            assert_eq!(XGameSaveCreateUpdate(c, b"Slot\0".as_ptr(), &mut u), S_OK);
+            let too_big = vec![0u8; (MAX_BLOB_SIZE + 1) as usize];
+            assert_eq!(XGameSaveSubmitBlobWrite(u, b"big\0".as_ptr(), too_big.as_ptr(), too_big.len()), S_OK);
+            assert_eq!(XGameSaveSubmitUpdate(u), E_GS_UPDATE_TOO_BIG);
+            XGameSaveCloseUpdate(u);
+            assert!(blobs_of(&root.join(enc("slot"))).is_empty(), "a refused update writes nothing");
+
+            assert!(within_quota(0, 0, QUOTA), "an empty save set has room for the whole quota");
+            assert!(!within_quota(0, 0, QUOTA + 1), "one byte past the quota");
+            assert!(!within_quota(QUOTA, 0, 1), "a provider that is already full");
+            assert!(within_quota(QUOTA + 5, 10, 5), "an update that shrinks the container makes room");
+
+            XGameSaveCloseContainer(c);
+            XGameSaveCloseProvider(p);
+            let _ = std::fs::remove_dir_all(root);
+        }
+    }
+
+    /// A null `blobData` is an invalid argument, not the too-small code, and the one-shot async
+    /// result survives the refused call (GDK 261000, XGameSave.h: `_Out_writes_bytes_`).
+    #[test]
+    fn read_blob_data_rejects_a_null_buffer() {
+        let _g = crate::hle::xgameruntime::xasync::ASYNC_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        unsafe {
+            let cfg = format!("xcl-test-null-buffer-{}\0", std::process::id());
+            let mut p = std::ptr::null_mut();
+            assert_eq!(XGameSaveInitializeProvider(std::ptr::null_mut(), cfg.as_ptr(), false, &mut p), S_OK);
+            let root = (*p).root.clone();
+            let mut c = std::ptr::null_mut();
+            assert_eq!(XGameSaveCreateContainer(p, b"slot\0".as_ptr(), &mut c), S_OK);
+            let mut u = std::ptr::null_mut();
+            assert_eq!(XGameSaveCreateUpdate(c, b"Slot\0".as_ptr(), &mut u), S_OK);
+            assert_eq!(XGameSaveSubmitBlobWrite(u, b"data\0".as_ptr(), b"hello".as_ptr(), 5), S_OK);
+            assert_eq!(XGameSaveSubmitUpdate(u), S_OK);
+            XGameSaveCloseUpdate(u);
+
+            let mut n = 0u32;
+            assert_eq!(XGameSaveReadBlobData(c, std::ptr::null(), &mut n, 0, std::ptr::null_mut()), E_INVALIDARG);
+            assert_eq!(n, 0, "a rejected read leaves the count alone");
+
+            let mut blk: XAsyncBlock = std::mem::zeroed();
+            assert_eq!(XGameSaveReadBlobDataAsync(c, std::ptr::null(), 0, &mut blk), S_OK);
+            assert_eq!(XAsyncGetStatus(&mut blk, true), S_OK);
+            assert_eq!(XGameSaveReadBlobDataResult(&mut blk, 4096, std::ptr::null_mut(), &mut n), E_INVALIDARG);
+            let mut buf = vec![0u64; 32];
+            assert_eq!(XGameSaveReadBlobDataResult(&mut blk, 256, buf.as_mut_ptr() as *mut Blob, &mut n), S_OK);
+            assert_eq!(n, 1);
+            let b0 = &*(buf.as_ptr() as *const Blob);
+            assert_eq!(std::slice::from_raw_parts(b0.data, 5), b"hello");
+
+            XGameSaveCloseContainer(c);
+            XGameSaveCloseProvider(p);
+            let _ = std::fs::remove_dir_all(root);
+        }
+    }
+
+    unsafe extern "system" fn full_container_info(i: *const ContainerInfo, ctx: *mut c_void) -> bool {
+        let i = &*i;
+        (*(ctx as *mut Vec<(String, String, u32, u64, i64, bool)>)).push((
+            from_cstr_ptr(i.name).unwrap(),
+            from_cstr_ptr(i.display_name).unwrap(),
+            i.blob_count,
+            i.total_size,
+            i.last_modified_time,
+            i.needs_sync,
+        ));
+        true
+    }
+
+    /// Every field of the reported XGameSaveContainerInfo is the stored one: the name the title
+    /// created, its display name, the number of blobs and their total size, a real last-modified
+    /// time and needsSync false (no cloud, so local is never behind) (GDK 261000, XGameSave.h).
+    #[test]
+    fn container_info_reports_the_stored_container() {
+        let _g = crate::hle::xgameruntime::xasync::ASYNC_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        unsafe {
+            let cfg = format!("xcl-test-info-{}\0", std::process::id());
+            let mut p = std::ptr::null_mut();
+            assert_eq!(XGameSaveInitializeProvider(std::ptr::null_mut(), cfg.as_ptr(), false, &mut p), S_OK);
+            let root = (*p).root.clone();
+            let mut c = std::ptr::null_mut();
+            assert_eq!(XGameSaveCreateContainer(p, b"slot/1\0".as_ptr(), &mut c), S_OK);
+            let mut u = std::ptr::null_mut();
+            assert_eq!(XGameSaveCreateUpdate(c, b"Save 1\0".as_ptr(), &mut u), S_OK);
+            assert_eq!(XGameSaveSubmitBlobWrite(u, b"Save Game Data\0".as_ptr(), b"12345".as_ptr(), 5), S_OK);
+            assert_eq!(XGameSaveSubmitBlobWrite(u, b"Save Game Header\0".as_ptr(), b"678".as_ptr(), 3), S_OK);
+            assert_eq!(XGameSaveSubmitUpdate(u), S_OK);
+            XGameSaveCloseUpdate(u);
+
+            let mut seen: Vec<(String, String, u32, u64, i64, bool)> = Vec::new();
+            assert_eq!(
+                XGameSaveGetContainerInfo(p, b"slot/1\0".as_ptr(), &mut seen as *mut _ as *mut c_void, Some(full_container_info)),
+                S_OK
+            );
+            assert_eq!(seen.len(), 1, "one result for the one name that matched");
+            let (name, display, blobs, total, modified, needs_sync) = seen.pop().unwrap();
+            let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs() as i64;
+            assert_eq!((name.as_str(), display.as_str(), blobs, total, needs_sync), ("slot/1", "Save 1", 2, 8, false));
+            assert!(modified > 0 && modified <= now, "a real last-modified time, not 0: {modified}");
+
+            XGameSaveCloseContainer(c);
+            XGameSaveCloseProvider(p);
+            let _ = std::fs::remove_dir_all(root);
+        }
+    }
+
+    unsafe extern "system" fn stop_after_two(i: *const ContainerInfo, ctx: *mut c_void) -> bool {
+        let seen = &mut *(ctx as *mut Vec<String>);
+        seen.push(from_cstr_ptr((*i).name).unwrap());
+        seen.len() < 2
+    }
+
+    /// The enumeration calls the callback once per committed container, in encoded name order,
+    /// and stops as soon as the callback returns false (GDK 261000, XGameSave.h:
+    /// XGameSaveContainerInfoCallback).
+    #[test]
+    fn enumeration_visits_every_container_until_the_callback_stops() {
+        let _g = crate::hle::xgameruntime::xasync::ASYNC_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        unsafe {
+            let cfg = format!("xcl-test-enum-{}\0", std::process::id());
+            let mut p = std::ptr::null_mut();
+            assert_eq!(XGameSaveInitializeProvider(std::ptr::null_mut(), cfg.as_ptr(), false, &mut p), S_OK);
+            let root = (*p).root.clone();
+            for name in ["Player", "SARC0000", "SettingsProfileSettings"] {
+                let mut c = std::ptr::null_mut();
+                let cname = CString::new(name).unwrap();
+                assert_eq!(XGameSaveCreateContainer(p, cname.as_ptr().cast(), &mut c), S_OK);
+                let mut u = std::ptr::null_mut();
+                assert_eq!(XGameSaveCreateUpdate(c, cname.as_ptr().cast(), &mut u), S_OK);
+                assert_eq!(XGameSaveSubmitBlobWrite(u, b"Save Game Data\0".as_ptr(), b"x".as_ptr(), 1), S_OK);
+                assert_eq!(XGameSaveSubmitUpdate(u), S_OK);
+                XGameSaveCloseUpdate(u);
+                XGameSaveCloseContainer(c);
+            }
+
+            let mut seen: Vec<String> = Vec::new();
+            assert_eq!(XGameSaveEnumerateContainerInfo(p, &mut seen as *mut _ as *mut c_void, Some(stop_after_two)), S_OK);
+            assert_eq!(seen, ["Player", "SARC0000"], "stopped after the callback said so");
+
+            let mut all: Vec<String> = Vec::new();
+            unsafe extern "system" fn all_of_them(i: *const ContainerInfo, ctx: *mut c_void) -> bool {
+                (*(ctx as *mut Vec<String>)).push(from_cstr_ptr((*i).name).unwrap());
+                true
+            }
+            assert_eq!(XGameSaveEnumerateContainerInfo(p, &mut all as *mut _ as *mut c_void, Some(all_of_them)), S_OK);
+            assert_eq!(all, ["Player", "SARC0000", "SettingsProfileSettings"]);
+
+            XGameSaveCloseProvider(p);
+            let _ = std::fs::remove_dir_all(root);
+        }
+    }
+
+    /// The three Close exports return nothing (GDK 261000, XGameSave.h: `STDAPI_(void)`), so a
+    /// trace line that prints a value for one of them is printing the caller's leftover register.
+    #[test]
+    fn close_exports_are_void_like_the_gdk() {
+        let _: unsafe extern "system" fn(*mut Provider) = XGameSaveCloseProvider;
+        let _: unsafe extern "system" fn(*mut Container) = XGameSaveCloseContainer;
+        let _: unsafe extern "system" fn(*mut Update) = XGameSaveCloseUpdate;
+    }
+
+    /// The SCID is required: a null configuration id is E_INVALIDARG and one that is not set is
+    /// E_GS_NO_SERVICE_CONFIGURATION (0x80830009), from the sync and the async entry alike.
+    #[test]
+    fn a_provider_needs_a_configuration_id() {
+        let _g = crate::hle::xgameruntime::xasync::ASYNC_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        unsafe {
+            let mut p = std::ptr::null_mut();
+            assert_eq!(XGameSaveInitializeProvider(std::ptr::null_mut(), std::ptr::null(), false, &mut p), E_INVALIDARG);
+            assert_eq!(XGameSaveInitializeProvider(std::ptr::null_mut(), b"\0".as_ptr(), false, &mut p), E_GS_NO_SERVICE_CONFIGURATION);
+            assert!(p.is_null(), "a refused provider is never handed out");
+            let mut blk: XAsyncBlock = std::mem::zeroed();
+            assert_eq!(XGameSaveInitializeProviderAsync(std::ptr::null_mut(), b"\0".as_ptr(), false, &mut blk), E_GS_NO_SERVICE_CONFIGURATION);
+            assert_eq!(XAsyncGetStatus(&mut blk, false), E_INVALIDARG, "a refused provider starts no operation");
         }
     }
 

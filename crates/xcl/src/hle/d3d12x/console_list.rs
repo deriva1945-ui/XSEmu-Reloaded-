@@ -6,8 +6,9 @@
 //! copies 28 bytes from +0x10 of the pipeline state object into the stream. So the title gets
 //! XCL objects with that layout; the records are turned into PC commands at `close`:
 //! each Dispatch gets the root arguments as the console passes them (`user_data`: the ones
-//! that fit in user SGPRs s4…s15, the rest in a table in unified memory that s[0:1] points at)
-//! and runs the translated pipeline on XCL's shader ABI.
+//! that fit in user SGPRs s4…s15, the rest in a table in unified memory that s[0:1] points at –
+//! all of them in that table when the signature asks for the memory-based ABI and
+//! `XCL_ROOT_ABI` honours it) and runs the translated pipeline on XCL's shader ABI.
 //!
 //! Compute only, and opt-in (`XCL_CONSOLE_LISTS=1`) until the graphics records are known.
 
@@ -70,7 +71,8 @@ pub enum Param {
 
 /// Where a root signature's arguments go: all of them packed in order (`at`, `size` bytes);
 /// the first `inline` bytes of that are passed in user SGPRs (compute from s4, graphics
-/// stages from s8: `inline_gfx` bytes), the rest is the table.
+/// stages from s8: `inline_gfx` bytes), the rest is the table. A signature that asks for the
+/// memory-based ABI and gets it keeps every byte of them in that table.
 #[derive(Debug, Default)]
 pub struct Layout {
     pub params: Vec<Param>,
@@ -78,10 +80,26 @@ pub struct Layout {
     pub inline: u32,
     pub inline_gfx: u32,
     pub inline_ms: u32,
+    /// the flags dword of the serialized signature's header (offset 20,
+    /// `D3D12_ROOT_SIGNATURE_FLAGS` in d3d12_xs.h); 0 for a blob that ends before it – no flags
+    pub flags: u32,
+    /// every root argument through the table and no user data register: the memory-based ABI,
+    /// as the signature's flags ask for it and `XCL_ROOT_ABI` allows it (`memory_based`)
+    pub(super) memory_abi: bool,
     pub(super) uavs: Vec<UavBinding>,
     /// for each parameter that is a descriptor table, its slots: where the last of its ranges
     /// ends (u32::MAX: a range without end, or ranges not read); 0 for another parameter
     pub(super) tables: Vec<u32>,
+}
+
+impl Layout {
+    /// The layout's arguments reach their shaders only through the table: the signature's flags
+    /// asked for the memory-based ABI, or `XCL_ROOT_ABI=memory` forced it. A consumer packs the
+    /// table and reads this, not the switch – `inline`, `inline_gfx` and `inline_ms` are 0 and
+    /// `inline_for` gives 0 for every shader.
+    pub fn memory_based(&self) -> bool {
+        self.memory_abi
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -98,7 +116,101 @@ const INLINE_SGPRS_GFX: u32 = 24;
 const FIRST_SGPR: usize = 4;
 const FIRST_SGPR_GFX: usize = 8;
 
-/// Layout from a serialized root signature: a DXBC container with RTS0 or a bare RTS0.
+/// `D3D12XBOX_ROOT_SIGNATURE_FLAG_FORCE_MEMORY_BASED_ABI` (d3d12_xs.h D3D12_ROOT_SIGNATURE_FLAGS):
+/// every root parameter enters the shader through memory and no user data register is used. The
+/// same bit is `..._RAYTRACING`, which rt-xdxr.md puts on the global root signature of every
+/// DispatchRays work: a shader compiled under it reads all of its arguments from the table that
+/// s[0:1] points at, so none of them may go in a user SGPR.
+const FORCE_MEMORY_BASED_ABI: u32 = 0x0100_0000;
+/// `..._FORCE_COMPUTE_2_SPILL_AREA` (d3d12_xs.h): compute 2's spill area in that same memory.
+/// The GDK's own XDXR signatures (`..._INTERNAL_XDXR`) set it beside the flag above; where the
+/// root arguments travel is no part of it, so it is logged and not acted on.
+const FORCE_COMPUTE_2_SPILL_AREA: u32 = 0x0200_0000;
+
+/// `XCL_ROOT_ABI`: which ABI decides where a signature's arguments go. `legacy` (the default)
+/// keeps the 12/24-SGPR rule above and only logs the flags dword; `flag` gives a signature that
+/// asks for the memory-based ABI the layout its shaders were compiled for; `memory` forces that
+/// ABI on every signature and `inline` keeps the rule on every one, for the two halves of an A/B.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum RootAbi {
+    Legacy,
+    Flag,
+    Memory,
+    Inline,
+}
+
+impl RootAbi {
+    fn parse(v: &str) -> Option<Self> {
+        match v.trim().to_ascii_lowercase().as_str() {
+            "legacy" => Some(RootAbi::Legacy),
+            "flag" => Some(RootAbi::Flag),
+            "memory" => Some(RootAbi::Memory),
+            "inline" => Some(RootAbi::Inline),
+            _ => None,
+        }
+    }
+
+    fn name(self) -> &'static str {
+        match self {
+            RootAbi::Legacy => "legacy",
+            RootAbi::Flag => "flag",
+            RootAbi::Memory => "memory",
+            RootAbi::Inline => "inline",
+        }
+    }
+
+    /// The switch's value: unset, or a name that is not one of the four, is `legacy`, and an
+    /// unknown one says so once.
+    fn from_setting(v: Option<&std::ffi::OsStr>) -> Self {
+        let Some(v) = v else { return RootAbi::Legacy };
+        let v = v.to_string_lossy();
+        RootAbi::parse(&v).unwrap_or_else(|| {
+            crate::xlog_warn!("console list: XCL_ROOT_ABI={v:?} is not legacy, flag, memory or inline – legacy");
+            RootAbi::Legacy
+        })
+    }
+}
+
+#[cfg(test)]
+thread_local! {
+    /// tests: `XCL_ROOT_ABI` on this thread (None: as the environment has it)
+    static ROOT_ABI_FOR_TEST: std::cell::Cell<Option<RootAbi>> = const { std::cell::Cell::new(None) };
+}
+
+#[cfg(test)]
+fn set_root_abi_for_test(mode: Option<RootAbi>) {
+    ROOT_ABI_FOR_TEST.with(|c| c.set(mode));
+}
+
+fn root_abi() -> RootAbi {
+    #[cfg(test)]
+    if let Some(m) = ROOT_ABI_FOR_TEST.with(|c| c.get()) {
+        return m;
+    }
+    static MODE: OnceLock<RootAbi> = OnceLock::new();
+    *MODE.get_or_init(|| RootAbi::from_setting(std::env::var_os("XCL_ROOT_ABI").as_deref()))
+}
+
+/// Once per distinct (flags dword, layout version, whether the ABI engaged): what the signature
+/// asks for and what `XCL_ROOT_ABI` made of it.
+fn note_root_abi(flags: u32, version: u32, memory_abi: bool, mode: RootAbi) {
+    static SEEN: Mutex<Vec<(u32, u32, bool)>> = Mutex::new(Vec::new());
+    let mut seen = SEEN.lock().unwrap();
+    if seen.contains(&(flags, version, memory_abi)) {
+        return;
+    }
+    seen.push((flags, version, memory_abi));
+    crate::xlog_info!(
+        "console list: root signature flags {flags:#010x} (RTS0 v{version}): root arguments {}, XCL_ROOT_ABI={}; compute 2 spill area {}",
+        if memory_abi { "through the table only" } else { "user SGPRs by the rule" },
+        mode.name(),
+        if flags & FORCE_COMPUTE_2_SPILL_AREA != 0 { "set, not acted on" } else { "clear" }
+    );
+}
+
+/// Layout from a serialized root signature: a DXBC container with RTS0 or a bare RTS0. Its header
+/// is version, parameter count, parameter offset, static sampler count and offset, and the flags
+/// dword at 20 (`D3D12_ROOT_SIGNATURE_FLAGS`, d3d12_xs.h).
 pub fn layout_from_blob(blob: &[u8]) -> Option<Layout> {
     let rts0 = match crate::gpu::shader::container_parts(blob) {
         Some(parts) => {
@@ -109,7 +221,8 @@ pub fn layout_from_blob(blob: &[u8]) -> Option<Layout> {
     };
     let r = |o: usize| rts0.get(o..o + 4).map(|b| u32::from_le_bytes(b.try_into().unwrap()));
     let (n, poff) = (r(4)? as usize, r(8)? as usize);
-    let range_words = match r(0) {
+    let version = r(0);
+    let range_words = match version {
         Some(1) => Some(5usize),
         Some(2 | 3) => Some(6usize),
         _ => None,
@@ -167,6 +280,21 @@ pub fn layout_from_blob(blob: &[u8]) -> Option<Layout> {
         l.size += bytes;
         l.params.push(p);
     }
+    // the flags dword says whether a shader reads its root arguments from registers at all:
+    // FORCE_MEMORY_BASED_ABI makes every one of them go through memory, with no user data
+    // register (d3d12_xs.h D3D12_ROOT_SIGNATURE_FLAGS; rt-xdxr.md has every DispatchRays global
+    // root signature carry it). A blob that ends before the dword has no flags.
+    l.flags = r(20).unwrap_or(0);
+    let mode = root_abi();
+    l.memory_abi = match mode {
+        RootAbi::Legacy | RootAbi::Inline => false,
+        RootAbi::Flag => l.flags & FORCE_MEMORY_BASED_ABI != 0,
+        RootAbi::Memory => true,
+    };
+    if l.memory_abi {
+        (l.inline, l.inline_gfx, l.inline_ms) = (0, 0, 0);
+    }
+    note_root_abi(l.flags, version.unwrap_or(0), l.memory_abi, mode);
     Some(l)
 }
 
@@ -184,6 +312,9 @@ pub fn user_data(l: &Layout, args: &[u8], table_at: u64) -> Vec<u32> {
 /// table, also where the first ones would fit. Parameters stay whole: the inline part ends
 /// where the last parameter that fits the shader's registers ends.
 pub fn inline_for(l: &Layout, user_sgprs: Option<u32>) -> u32 {
+    if l.memory_abi {
+        return 0;
+    }
     let Some(user) = user_sgprs else { return l.inline };
     let has = 4 * user.saturating_sub(FIRST_SGPR as u32);
     if l.inline <= has {
@@ -1229,5 +1360,110 @@ mod tests {
         let l = layout_from_blob(&rts0(&[(1, 2), (2, 0), (0, 0)])).unwrap();
         let args: Vec<u8> = [1u32, 2, 0x5000, 4, 0x80].iter().flat_map(|w| w.to_le_bytes()).collect();
         assert_eq!(user_data_gfx(&l, &args, 0x200), vec![0x200, 0, 0, 0, 0, 0, 0, 0, 1, 2, 0x5000, 4, 0x80]);
+    }
+
+    /// `XCL_ROOT_ABI` for one block of assertions: the thread's override is cleared when it goes.
+    struct Abi;
+
+    impl Abi {
+        fn new(mode: RootAbi) -> Self {
+            set_root_abi_for_test(Some(mode));
+            Abi
+        }
+    }
+
+    impl Drop for Abi {
+        fn drop(&mut self) {
+            set_root_abi_for_test(None);
+        }
+    }
+
+    /// RTS0 v1 with a 32-bit constants parameter and a table of one SRV range, and `flags` in the
+    /// header's flags dword: the pair of parameters a console compute signature carries, and the
+    /// dword the ABI decision reads (parameter type 1 is constants, 0 a table; a v1 range is five
+    /// dwords, its first register last).
+    fn rts0_v1_with_flags(flags: u32) -> Vec<u8> {
+        let mut r = vec![1u32, 2, 24, 0, 0, flags];
+        r.extend([1, 0, 48, 0, 0, 60]);
+        r.extend([0, 0, 4, 1, 72, 0]);
+        r.extend([0, 8, 0, 0, 0]);
+        r.iter().flat_map(|w| w.to_le_bytes()).collect()
+    }
+
+    /// The flags dword's values (d3d12_xs.h D3D12_ROOT_SIGNATURE_FLAGS): the memory-based ABI, its
+    /// sibling bit, and the two names the GDK's ray tracing knows them by.
+    #[test]
+    fn root_signature_flag_values_are_the_gdk_values() {
+        const RAYTRACING: u32 = 0x0100_0000;
+        const INTERNAL_XDXR: u32 = 0x0300_0000;
+        assert_eq!(FORCE_MEMORY_BASED_ABI, 0x0100_0000);
+        assert_eq!(FORCE_COMPUTE_2_SPILL_AREA, 0x0200_0000);
+        assert_eq!(RAYTRACING, FORCE_MEMORY_BASED_ABI, "ray tracing is the memory-based flag under another name");
+        assert_eq!(INTERNAL_XDXR, FORCE_MEMORY_BASED_ABI | FORCE_COMPUTE_2_SPILL_AREA, "XDXR's own signature: both bits");
+    }
+
+    /// The flags dword decides the ABI when the switch honours it: with the bit no root argument
+    /// is a user SGPR, without it – under `legacy`, or for the sibling bit alone – the 12/24-SGPR
+    /// rule stands. `memory` and `inline` force either side for the A/B.
+    #[test]
+    fn a_memory_based_root_signature_takes_every_argument_from_the_table() {
+        let counts = |flags: u32| {
+            let l = layout_from_blob(&rts0_v1_with_flags(flags)).unwrap();
+            (l.flags, l.size, l.inline, l.inline_gfx, l.inline_ms, l.memory_based())
+        };
+        {
+            let _abi = Abi::new(RootAbi::Legacy);
+            assert_eq!(counts(0), (0, 20, 20, 20, 20, false), "legacy: the rule, as today");
+            assert_eq!(counts(FORCE_MEMORY_BASED_ABI), (FORCE_MEMORY_BASED_ABI, 20, 20, 20, 20, false), "legacy: the flags are read and logged, not acted on");
+        }
+        {
+            let _abi = Abi::new(RootAbi::Flag);
+            let l = layout_from_blob(&rts0_v1_with_flags(FORCE_MEMORY_BASED_ABI)).unwrap();
+            assert_eq!(counts(FORCE_MEMORY_BASED_ABI), (FORCE_MEMORY_BASED_ABI, 20, 0, 0, 0, true), "the bit: 0/0/0");
+            assert_eq!((inline_for(&l, None), inline_for(&l, Some(4)), inline_for(&l, Some(20))), (0, 0, 0), "every shader reads the table");
+            let args: Vec<u8> = (0..20u8).collect();
+            assert_eq!(user_data(&l, &args, 0x7_0000_0100), vec![0x100, 7, 0, 0], "s[0:1] and no argument register");
+            assert_eq!(user_data_gfx(&l, &args, 0x7_0000_0100), vec![0x100, 7, 0, 0, 0, 0, 0, 0], "nor from s8");
+            assert_eq!(counts(0), (0, 20, 20, 20, 20, false), "no bit: the rule");
+            assert_eq!(counts(FORCE_COMPUTE_2_SPILL_AREA), (FORCE_COMPUTE_2_SPILL_AREA, 20, 20, 20, 20, false), "the sibling bit alone is not the ABI");
+            assert_eq!(counts(0x0300_0000), (0x0300_0000, 20, 0, 0, 0, true), "both bits: the ABI engages, the spill area is only logged");
+        }
+        {
+            let _abi = Abi::new(RootAbi::Memory);
+            assert_eq!(counts(0), (0, 20, 0, 0, 0, true), "memory: forced without the bit");
+        }
+        {
+            let _abi = Abi::new(RootAbi::Inline);
+            assert_eq!(counts(FORCE_MEMORY_BASED_ABI), (FORCE_MEMORY_BASED_ABI, 20, 20, 20, 20, false), "inline: the rule even with the bit");
+        }
+    }
+
+    /// A layout nobody parsed, and a blob that ends before the flags dword: no flags, the rule.
+    #[test]
+    fn the_default_layout_has_no_flags_and_keeps_the_rule() {
+        let d = Layout::default();
+        assert_eq!((d.flags, d.inline, d.inline_gfx, d.inline_ms, d.memory_based()), (0, 0, 0, 0, false));
+        let _abi = Abi::new(RootAbi::Flag);
+        let short: Vec<u8> = [1u32, 0, 24, 0, 0].iter().flat_map(|w| w.to_le_bytes()).collect();
+        let l = layout_from_blob(&short).unwrap();
+        assert_eq!((l.flags, l.inline, l.memory_based()), (0, 0, false), "a blob that ends before the dword has no flags");
+    }
+
+    /// `XCL_ROOT_ABI`: `legacy` is the default, an unknown value behaves as it, and the value is
+    /// matched with whitespace and case tolerated.
+    #[test]
+    fn the_root_abi_switch_parses_its_values() {
+        use std::ffi::OsStr;
+        assert_eq!(RootAbi::from_setting(None), RootAbi::Legacy, "unset: the default");
+        assert_eq!(RootAbi::from_setting(Some(OsStr::new("legacy"))), RootAbi::Legacy);
+        assert_eq!(RootAbi::from_setting(Some(OsStr::new("flag"))), RootAbi::Flag);
+        assert_eq!(RootAbi::from_setting(Some(OsStr::new(" memory "))), RootAbi::Memory, "whitespace around it");
+        assert_eq!(RootAbi::from_setting(Some(OsStr::new("INLINE"))), RootAbi::Inline, "and case");
+        assert_eq!(RootAbi::from_setting(Some(OsStr::new("flags"))), RootAbi::Legacy, "an unknown value behaves as the default");
+        assert_eq!(RootAbi::from_setting(Some(OsStr::new(""))), RootAbi::Legacy);
+        {
+            let _abi = Abi::new(RootAbi::Memory);
+            assert_eq!(root_abi(), RootAbi::Memory, "the thread's override reaches the switch");
+        }
     }
 }

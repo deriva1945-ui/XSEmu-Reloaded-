@@ -132,6 +132,19 @@ pub unsafe fn create(dev: &ID3D12Device, queue: &ID3D12CommandQueue, t: &Image, 
 /// The states `create` leaves a texture in.
 pub const SHADER_READ: D3D12_RESOURCE_STATES = D3D12_RESOURCE_STATES(D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE.0 | D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE.0);
 
+/// Fast-copy portion of dmtr-emulator's R5 texture path (DMTR-1337/dmtr-emulator, 47c9318,
+/// src/render/src/tiles.rs; the launcher calls fast_opts "Faster copies and uploads").
+pub(super) fn fast_texture_copies() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| {
+        let on = std::env::var("XCL_LAZY_LEVELS").is_ok_and(|value| value.trim() == "1");
+        if on {
+            crate::xlog_info!("XCL_LAZY_LEVELS=1: contiguous texture copies enabled; mip uploads remain eager");
+        }
+        on
+    })
+}
+
 fn validate_subresources(subs: &[Subresource]) -> Result<(), String> {
     if subs.is_empty() {
         return Err("texture upload without subresources".into());
@@ -291,6 +304,7 @@ pub unsafe fn upload_batch(dev: &ID3D12Device, queue: &ID3D12CommandQueue, items
     let mut remaining = planned.as_slice();
     let mut seen = std::collections::HashSet::new();
     let mut barriers = Vec::new();
+    let fast = fast_texture_copies();
     while !remaining.is_empty() {
         seen.clear();
         let end = remaining.iter().position(|(k, _, _)| {
@@ -299,7 +313,7 @@ pub unsafe fn upload_batch(dev: &ID3D12Device, queue: &ID3D12CommandQueue, items
         let (run, rest) = remaining.split_at(end);
         for (k, l, base) in run {
             let (res, subs, states) = &items[*k];
-            write_texels(subs, l, mapped, *base);
+            write_texels(subs, l, mapped, *base, fast);
             barriers.extend(transitions(res, states, &[D3D12_RESOURCE_STATE_COPY_DEST], subs.len()));
         }
         if !barriers.is_empty() {
@@ -405,7 +419,7 @@ unsafe fn layout(dev: &ID3D12Device, res: &ID3D12Resource, subs: &[Subresource],
 /// `res` on `list` (barriers from `before` and back to `after`).
 #[allow(clippy::too_many_arguments)]
 unsafe fn record_into(list: &ID3D12GraphicsCommandList, res: &ID3D12Resource, subs: &[Subresource], l: &Layout, before: &[D3D12_RESOURCE_STATES], after: &[D3D12_RESOURCE_STATES], up: &ID3D12Resource, mapped: *mut u8, base: u64) {
-    write_texels(subs, l, mapped, base);
+    write_texels(subs, l, mapped, base, fast_texture_copies());
     let to_copy = transitions(res, before, &[D3D12_RESOURCE_STATE_COPY_DEST], subs.len());
     if !to_copy.is_empty() {
         list.ResourceBarrier(&to_copy);
@@ -417,9 +431,14 @@ unsafe fn record_into(list: &ID3D12GraphicsCommandList, res: &ID3D12Resource, su
     }
 }
 
-unsafe fn write_texels(subs: &[Subresource], l: &Layout, mapped: *mut u8, base: u64) {
+unsafe fn write_texels(subs: &[Subresource], l: &Layout, mapped: *mut u8, base: u64, fast: bool) {
     for ((s, fp), &nrows) in subs.iter().zip(&l.fps).zip(&l.rows) {
         let pitch = fp.Footprint.RowPitch as usize;
+        if fast && pitch == s.row_bytes && nrows as usize == s.rows && fp.Footprint.Depth as usize == s.depth {
+            let at = base as usize + fp.Offset as usize;
+            std::ptr::copy_nonoverlapping(s.data.as_ptr(), mapped.add(at), s.rows * s.row_bytes * s.depth);
+            continue;
+        }
         let row = s.row_bytes.min(pitch);
         // depth slices are NumRows rows apart (rows of 4×4 blocks for BCn)
         let slice_pitch = pitch * nrows as usize;
@@ -511,6 +530,30 @@ mod tests {
     use super::*;
     use std::collections::HashMap;
     use windows::Win32::Graphics::Dxgi::Common::*;
+
+    #[test]
+    fn a_contiguous_staging_copy_matches_the_row_copies() {
+        for (row_bytes, depth) in [(256, 1), (256, 3), (180, 3)] {
+            let rows = 5;
+            let data = (0..rows * row_bytes * depth).map(|i| (i as u8).wrapping_mul(37) ^ 0x5A).collect();
+            let subs = [Subresource { rows, row_bytes, depth, data }];
+            let layout = Layout {
+                fps: vec![D3D12_PLACED_SUBRESOURCE_FOOTPRINT {
+                    Offset: 512,
+                    Footprint: D3D12_SUBRESOURCE_FOOTPRINT { Depth: depth as u32, RowPitch: 256, ..Default::default() },
+                }],
+                rows: vec![rows as u32],
+                total: (512 + 256 * rows * depth) as u64,
+            };
+            let mut slow = vec![0xEE; 512 + layout.total as usize];
+            let mut fast = slow.clone();
+            unsafe {
+                write_texels(&subs, &layout, slow.as_mut_ptr(), 512, false);
+                write_texels(&subs, &layout, fast.as_mut_ptr(), 512, true);
+            }
+            assert_eq!(fast, slow);
+        }
+    }
 
     /// `release_idle_staging` gives back a queue's upload buffer once no batch has fed it for the
     /// limit, and keeps the small one a burst starts from (`XCL_UNLOAD_UNUSED`).

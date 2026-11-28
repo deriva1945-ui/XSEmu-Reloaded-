@@ -4,6 +4,9 @@
 //! a cache keyed by the raw words …) can use them. Field positions as in AMD's GFX10
 //! register docs, cross-checked with AnyPS5 (GPL-2.0); format numbers = GFX10 IMG_FORMAT.
 
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{LazyLock, Mutex};
 use windows::Win32::Graphics::Direct3D12::*;
 use windows::Win32::Graphics::Dxgi::Common::*;
 
@@ -645,10 +648,6 @@ mod view_tests {
         let v = buffer(&buffer_words(0x5_1234_5670, 16, 100, 77));
         assert_eq!((v.address, v.stride, v.num_records, v.format, v.dst_sel), (0x5_1234_5670, 16, 100, 77, [4, 5, 6, 7]));
         assert_eq!((format_bytes(22), format_bytes(29), format_bytes(71), format_bytes(77)), (4, 4, 8, 16));
-        let b = bvh_words(0x12_3456_789A_00, true);
-        assert_eq!(b, [0x3456_789A, 0x8000_0012, u32::MAX, 0]);
-        assert!(b[3] >> 28 < 8, "BVH descriptor must not look like a T# image to CopyDescriptors");
-        assert_eq!(bvh_words(0x12_3456_789A_00, false)[1], 0x12);
     }
 }
 
@@ -682,10 +681,148 @@ pub fn buffer_words(address: u64, stride: u32, num_records: u32, format: u32) ->
     [address as u32, (address >> 32) as u32 & 0xFFFF | (stride & 0x3FFF) << 16, num_records, 0xFAC | (format & 0x7F) << 12 | 1 << 24 | oob << 28]
 }
 
-/// An RDNA2 BVH resource descriptor (SRSRC, 4 dwords) for `image_bvh(64)_intersect_ray`:
-/// word 0 = base address bits 39:8 (256-byte units), word 1 = bits 47:40 | box_sort << 31,
-/// word 2 = size / max bounds, word 3 = 0 (type bits 31:28 < 8 so descriptor copies leave it
-/// verbatim instead of treating it as a T# image).
+/// The largest node count the descriptor's 42-bit size field can store, one past the last count
+/// it can name: the size then reads all ones, which bounds nothing. The traversal XDXR ships
+/// passes a size of 0 and reads it as this value (GDK 261000, XDXRStandaloneTraverse*.hlsli),
+/// so all ones says the same thing the header's own descriptors say.
+const NO_BOUND_NODES: u64 = 1 << 42;
+
+/// How many descriptors `bvh_words` made for a structure whose count nobody published, logged
+/// at each doubling: enough to see that the builder's record never reaches it, without a line
+/// per descriptor.
+static UNPUBLISHED: AtomicU64 = AtomicU64::new(0);
+
+/// The size of every structure whose count was published, by the base its descriptor carries
+/// (`address >> 8`): bytes, as `note_bvh_bytes` records them.
+static SIZES: LazyLock<Mutex<HashMap<u64, u64>>> = LazyLock::new(Default::default);
+
+/// Record that the acceleration structure at `address` (256-byte aligned, where the builder
+/// placed it) spans `bytes` bytes, so `bvh_words` writes its size instead of the unbounded one.
+/// Bytes, not nodes: the field holds the structure's 64-byte units less one, which is XDXR's
+/// own rule for what it writes (GDK 261000, XDXRStandaloneTraverse*.hlsli), and `gpu::bvh` has
+/// the built `Bvh::data` in hand. Keyed by `address >> 8`, the whole base the descriptor can
+/// name. A later record for the same address replaces the count.
+pub fn note_bvh_bytes(address: u64, bytes: u64) {
+    SIZES.lock().unwrap().insert(address >> 8, bytes.div_ceil(64));
+}
+
+/// A BVH descriptor with every field given: `grow` ULPs are added to each box before a ray-box
+/// test (word 1 [30:23]), `mode` is the triangle return mode (word 3 bit 24: 0 answers
+/// (t_num, t_denom, triangle_id, hit_status), 1 answers (t_num, t_denom, i_num, j_num), which
+/// is the tuple the console's own traversal reads), and `nodes` is the structure's 64-byte
+/// units, one more than the size field stores (GDK 261000, Raytracing hardware design, "BVH
+/// descriptor").
+pub fn bvh_words_full(address: u64, box_sort: bool, grow: u32, mode: u32, nodes: u64) -> [u32; 4] {
+    let size = nodes.saturating_sub(1).min(NO_BOUND_NODES - 1);
+    [
+        (address >> 8) as u32,
+        ((address >> 40) as u32 & 0xFF) | (grow & 0xFF) << 23 | u32::from(box_sort) << 31,
+        size as u32,
+        (size >> 32) as u32 & 0x3FF | (mode & 1) << 24 | 1 << 27 | 8 << 28,
+    ]
+}
+
+/// An RDNA2 BVH resource descriptor (SRSRC, 4 dwords) for `image_bvh(64)_intersect_ray`, in the
+/// encoding the console's hardware and its own traversal read: base address bits 39:8 in word 0
+/// and bits 47:40 in word 1 [7:0], box growing in word 1 [30:23], box sorting in word 1 bit 31,
+/// size = node count - 1 in word 2 and word 3 [9:0], triangle return mode in word 3 bit 24, big
+/// pages in bit 27 (always 1) and type 0x8 in bits 31:28. The values are the header's own:
+/// type 8, big pages 1, triangle return mode 1 and box growing 0 (GDK 261000,
+/// XDXRStandaloneTraverse*.hlsli; field positions from Raytracing hardware design, "BVH
+/// descriptor"). Titles port RayQuery through that header, so their shaders read a mode-1
+/// tuple, and the hardware requires big pages and type 8 whatever the traversal does.
+///
+/// The size is the count `note_bvh_bytes` recorded for the structure. Without one it is all
+/// ones, which bounds nothing: an exact count only narrows what a ray may walk, so a structure
+/// whose record has not landed yet traverses exactly as an unbounded one does. `box_sort` stays
+/// the caller's, as the header enables sorting per intersection call.
 pub fn bvh_words(address: u64, box_sort: bool) -> [u32; 4] {
-    [(address >> 8) as u32, ((address >> 40) as u32 & 0xFF) | (u32::from(box_sort) << 31), u32::MAX, 0]
+    // the shape a shader and the hardware read a scene through, once per distinct one: the
+    // acceleration-structure census's own switch (`XCL_RT_CENSUS`, on unless it is 0) and its
+    // formatter, called here because this is where the descriptor is decided
+    crate::hle::d3d12x::rt_census::note_descriptor(address, box_sort, false);
+    let nodes = match SIZES.lock().unwrap().get(&(address >> 8)).copied() {
+        Some(nodes) => nodes,
+        None => {
+            let made = UNPUBLISHED.fetch_add(1, Ordering::Relaxed) + 1;
+            if made.is_power_of_two() {
+                crate::xlog_info!("bvh: descriptor at {address:#x}: no node count published for this structure, size field all ones (no bounds check); {made} such descriptor(s)");
+            }
+            NO_BOUND_NODES
+        }
+    };
+    bvh_words_full(address, box_sort, 0, 1, nodes)
+}
+
+
+/// Whether a 4-dword console slot holds a ray tracing BVH descriptor rather than an image T#.
+/// Both use type 8 in word 3 [31:28], and only the BVH descriptor sets word 3 bit 27, big
+/// pages, which the hardware requires to be 1 (GDK 261000, Raytracing hardware design, "BVH
+/// descriptor"); every T# `xcl_image_for_view` writes leaves that bit clear, and the bits the
+/// contract requires to be zero there (26:25) are zero in what `bvh_words` writes. The test is
+/// those required bits and nothing else, so it does not depend on the return mode: type 8, big
+/// pages 1, the unused pair 0, mode free. Word 0 of a BVH descriptor is the structure's base
+/// address bits 39:8, not a PC SRV index, so the console heap must copy it verbatim, never null
+/// it when its page is evicted and never give it PC views. A title that hand-writes a T# with
+/// bit 27 set would read as one of these: the encoding offers no other way to tell them apart,
+/// and no title seen writes descriptors by hand.
+pub fn is_bvh_descriptor(w: &[u32; 4]) -> bool {
+    w[3] & 0xFE00_0000 == 0x8800_0000
+}
+
+#[cfg(test)]
+mod bvh_kind_tests {
+    use super::*;
+
+    #[test]
+    fn bvh_descriptors_are_not_image_ts() {
+        let t2 = xcl_image_for_view(14, 71, ImageType::D2, 1920, 1080, 1, 3);
+        assert_eq!(t2[3] >> 28, 9);
+        assert!(!is_bvh_descriptor(&[t2[0], t2[1], t2[2], t2[3]]), "a 2D T# is not a BVH descriptor");
+        // a 1D image is type 8 like the BVH descriptor; only the big pages bit tells them apart
+        let t1 = xcl_image_for_view(14, 22, ImageType::D1, 16, 1, 1, 1);
+        assert_eq!(t1[3] >> 28, 8);
+        assert!(!is_bvh_descriptor(&[t1[0], t1[1], t1[2], t1[3]]), "a 1D T# is not a BVH descriptor");
+        // type 8, big pages 1, triangle return mode 1, no growth, size all ones, box sorting on
+        assert!(is_bvh_descriptor(&[0x1234_5678, 0x8000_0040, u32::MAX, 0x8900_03FF]));
+        assert!(is_bvh_descriptor(&[0x1234_5678, 0x8000_0040, u32::MAX, 0x8800_03FF]), "return mode 0 is still a BVH descriptor");
+        assert!(!is_bvh_descriptor(&[0x1234_5678, 0x8000_0040, u32::MAX, 0x8100_03FF]), "the same words with bit 27 clear");
+        assert!(!is_bvh_descriptor(&[0x1234_5678, 0x8000_0040, u32::MAX, 0x8A00_03FF]), "and with a bit the contract requires to be zero set");
+    }
+}
+
+#[cfg(test)]
+mod bvh_words_tests {
+    use super::*;
+
+    /// Every field of the descriptor by exact word: GDK 261000, Raytracing hardware design,
+    /// "BVH descriptor" for the positions, XDXRStandaloneTraverse*.hlsli for the values.
+    #[test]
+    fn bvh_descriptor_fields() {
+        let a = 0x12_3456_789A_00u64;
+        // base bits 39:8 in word 0 and bits 47:40 in word 1 [7:0], grow 3 in [30:23], sorting
+        // in bit 31, size 4 (five nodes) in word 2, mode 1 in bit 24, big pages in bit 27 and
+        // type 8 in bits 31:28
+        assert_eq!(bvh_words_full(a, true, 3, 1, 5), [0x3456_789A, 0x8180_0012, 4, 0x8900_0000]);
+        // size bits 41:32 land in word 3 [9:0]; no sorting, growth or return mode leaves the
+        // rest of word 1 and word 3 clear
+        assert_eq!(bvh_words_full(0x5A_AB_CDEF_0000, false, 0, 0, 0x2_3456_789B), [0xABCD_EF00, 0x5A, 0x3456_789A, 0x8800_0002]);
+        // the builder's record: a 256-byte header and three nodes are 7 64-byte units, size 6,
+        // with the header's own values for every other field
+        note_bvh_bytes(0x1234_5600, 256 + 3 * 64);
+        assert_eq!(bvh_words(0x1234_5600, true), [0x0012_3456, 0x8000_0000, 6, 0x8900_0000]);
+        // the builder's own record (`gpu::bvh::record`, the call 141 places): a structure it put
+        // at an address gives that address's descriptor its exact size, so the two halves of this
+        // work meet here
+        crate::gpu::bvh::record(
+            0x9_0000,
+            crate::gpu::bvh::Built { root: 0x21, bytes: 320, bounds: ([0.0; 3], [1.0; 3]), top_level: false },
+        );
+        assert_eq!(bvh_words(0x9_0000, true), [0x0900, 0x8000_0000, 4, 0x8900_0000], "320 bytes: five nodes, size four");
+        // no record: the largest size the field holds, and still a BVH descriptor to the heap
+        let unknown = bvh_words(0xDEAD_BEEF_00, false);
+        assert_eq!(unknown, [0xDEAD_BEEF, 0, u32::MAX, 0x8900_03FF]);
+        assert!(is_bvh_descriptor(&unknown));
+        assert!(is_bvh_descriptor(&bvh_words(0x1234_5600, true)));
+    }
 }

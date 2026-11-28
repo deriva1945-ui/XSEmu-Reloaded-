@@ -430,6 +430,13 @@ fn rest_hash(w: &[u32; 8]) -> u32 {
     w[1..].iter().fold(0x811C_9DC5u32, |h, &x| (h ^ x).wrapping_mul(0x0100_0193))
 }
 
+/// Whether an 8-dword console slot is a ray tracing BVH descriptor rather than an image T#:
+/// alone tells them apart (`desc::is_bvh_descriptor`), and word 0 of one is the structure's
+/// base address, not a PC SRV index, so the image handling below must leave the slot alone.
+fn bvh_slot(w: &[u32; 8]) -> bool {
+    crate::gpu::desc::is_bvh_descriptor(&[w[0], w[1], w[2], w[3]])
+}
+
 /// The page whose slots are `slots` loses its place at `first` (`count` descriptors): every
 /// image T# there that names one of those descriptors names the null views from now on (word 0
 /// = 0: a shader reads zeros, its writes go nowhere), not the views of the page that gets the
@@ -437,7 +444,7 @@ fn rest_hash(w: &[u32; 8]) -> u32 {
 fn evict_words(slots: &mut [[u32; 8]], first: u32, count: u32) -> Named {
     let mut named = Vec::new();
     for (k, w) in slots.iter_mut().enumerate() {
-        if w[3] >> 28 >= 8 && w[0] >= first && w[0] - first < count {
+        if w[3] >> 28 >= 8 && !bvh_slot(w) && w[0] >= first && w[0] - first < count {
             named.push((k as u16, (w[0] - first) as u16, rest_hash(w)));
             w[0] = 0;
         }
@@ -451,7 +458,7 @@ fn evict_words(slots: &mut [[u32; 8]], first: u32, count: u32) -> Named {
 fn restore_words(slots: &mut [[u32; 8]], named: &Named, first: u32) -> u32 {
     let mut renamed = 0;
     for &(k, at, hash) in named {
-        if let Some(w) = slots.get_mut(k as usize).filter(|w| w[0] == 0 && w[3] >> 28 >= 8 && rest_hash(w) == hash) {
+        if let Some(w) = slots.get_mut(k as usize).filter(|w| w[0] == 0 && w[3] >> 28 >= 8 && !bvh_slot(w) && rest_hash(w) == hash) {
             w[0] = first + at as u32;
             renamed += 1;
         }
@@ -1097,7 +1104,8 @@ pub fn lookup(cpu: u64) -> Option<Slot> {
 /// has a place in the shared heap), or it holds an image T#, whose copy names its destination's
 /// own PC descriptors (`copy_words`).
 pub fn has_pc_views(s: &Slot) -> bool {
-    s.shared_srv != 0 || unsafe { (s.at as *const u32).add(3).read_unaligned() } >> 28 >= 8
+    let w = unsafe { (s.at as *const [u32; 4]).read_unaligned() };
+    s.shared_srv != 0 || (w[3] >> 28 >= 8 && !crate::gpu::desc::is_bvh_descriptor(&w))
 }
 
 fn slot_in(heaps: &mut [Heap], cpu: u64, place: bool) -> Option<Slot> {
@@ -1244,14 +1252,14 @@ static RES: Mutex<Option<ViewOwners>> = Mutex::new(None);
 /// views it writes through before it records anything, and for the depth-UAV shadows, whose
 /// use-based sync resolves the tables a draw or dispatch names (`depth_uav::sync_owners`).
 fn owners_kept() -> bool {
-    super::present::trace_frame() || super::markers::enabled() || super::present::writer_trace_configured() || super::fsr4_standin::wants_views() || super::title_gta6_ambient::wanted() || super::depth_uav::sync_owners()
+    super::present::trace_frame() || super::markers::enabled() || super::present::writer_trace_configured() || super::fsr4_standin::wants_views() || super::title_gta6_ambient::wanted() || super::depth_uav::sync_owners() || super::light_chain_downstream::fog_metadata_enabled()
 }
 
 /// The unordered-access view of each slot is kept (`note_native_uav`): for the native-view
 /// traces, for the FSR4 stand-in (what a pass may write), and for the stand-in for the indirect
 /// light (`title_gta6_ambient`: whether a view it finds away from its place can be written).
 pub(super) fn native_uavs_kept() -> bool {
-    super::present::native_view_trace_configured() || super::fsr4_standin::wants_views() || super::title_gta6_ambient::wanted()
+    super::present::native_view_trace_configured() || super::fsr4_standin::wants_views() || super::title_gta6_ambient::wanted() || super::light_chain_downstream::fog_metadata_enabled()
 }
 
 /// The view in slot `s` names `res` (0: none).
@@ -1451,7 +1459,7 @@ pub fn copy_words(src: &Slot, dst: &Slot) {
     };
     if src.sampler {
         w[3] = (w[3] & !0xFFF) | (dst.index & 0xFFF);
-    } else if w[3] >> 28 >= 8 {
+    } else if w[3] >> 28 >= 8 && !bvh_slot(&w) {
         w[0] = dst.index;
     }
     write_observed(dst, &w[..n], lineage, native,Writer::Copy(src.at));

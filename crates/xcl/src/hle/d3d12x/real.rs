@@ -19,6 +19,7 @@
 #![allow(non_snake_case)]
 
 mod giant_helper;
+mod pso_reuse;
 mod record_variant;
 
 pub use giant_helper::child as giant_helper_child;
@@ -136,6 +137,10 @@ pub struct D3d12Stats {
     /// DXIL cache and compiler statistics.
     #[serde(default)]
     pub dxil_cache: crate::gpu::recomp::dxc::CacheStats,
+    /// the driver's own shader caches (`D3D12_FEATURE_SHADER_CACHE`) and XCL's, so a compile-cost
+    /// measurement says whether the run started cold
+    #[serde(default)]
+    pub shader_cache: Option<super::shader_cache::ShaderCacheSupport>,
 }
 
 static ADAPTER: Mutex<String> = Mutex::new(String::new());
@@ -567,6 +572,7 @@ pub fn stats() -> D3d12Stats {
         translation_errors: TRANSLATE_ERRORS.lock().map(|e| e.clone()).unwrap_or_default(),
         background_pipelines: super::pso_async::counts(),
         dxil_cache: crate::gpu::recomp::dxc::cache_stats(),
+        shader_cache: super::shader_cache::support(),
     }
 }
 
@@ -822,6 +828,7 @@ pub(super) fn init_with_remap(allow_driver_remap: bool) -> Result<String, String
         crate::xlog_info!("D3D12.X: physical directory: {directory}");
         super::image_writeback::init();
         super::device_x::probe_dynamic_depth_bias(&device);
+        super::shader_cache::probe(&device);
         super::castable::init(&device);
         let raw = device.into_raw(); // one reference kept for the process lifetime
         adopt(raw, Kind::Device);
@@ -841,18 +848,94 @@ pub(super) fn init_with_remap(allow_driver_remap: bool) -> Result<String, String
 fn start_trim() {
     static STARTED: std::sync::Once = std::sync::Once::new();
     STARTED.call_once(|| {
-        let _ = std::thread::Builder::new().name("xcl-trim".into()).spawn(|| loop {
-            std::thread::sleep(trim_every());
-            let game = game_trimming();
-            if warm_trim() || game || available_physical() < TRIM_BELOW {
-                let took = std::time::Instant::now();
-                let freed = trim_mapped_files();
-                if game {
-                    game_trimmed(freed, took.elapsed());
+        let _ = std::thread::Builder::new().name("xcl-trim".into()).spawn(|| {
+            // (the working-set trim's own clock: it is asked for on its interval, whatever the
+            // mapped files needed)
+            let mut trimmed_at = std::time::Instant::now();
+            loop {
+                std::thread::sleep(trim_every());
+                let game = game_trimming();
+                if warm_trim() || game || available_physical() < TRIM_BELOW {
+                    let took = std::time::Instant::now();
+                    let freed = trim_mapped_files();
+                    if game {
+                        game_trimmed(freed, took.elapsed());
+                    }
                 }
+                trim_working_set(&mut trimmed_at);
             }
         });
     });
+}
+
+/// `XCL_WORKING_SET_TRIM_S` (0, the default: off): every this many seconds the trim thread asks
+/// Windows to trim this process's working set, after that step's own mapped-file trim. dmtr does
+/// the same every 15 s (DMTR-1337/dmtr-emulator 47c9318, `src/render/src/host.rs` 506-521, in
+/// its sweep): `SetProcessWorkingSetSizeEx(GetCurrentProcess(), usize::MAX, usize::MAX, 0)`.
+///
+/// Safe by construction, which is why it is worth doing at all: a working-set trim frees nothing.
+/// Every page stays mapped, stays committed and stays the process's; the ones not in use go to
+/// the standby list (clean) or the page file (dirty) and come back on the next touch. It cannot
+/// lose data, it cannot half-finish, and it does not change the commit charge. What it changes is
+/// what `GlobalMemoryStatusEx` reports as available physical memory, which counts standby pages:
+/// a process holding gigabytes of clean file-backed pages (an NVIDIA driver's DXCache views, the
+/// title's mapped files) reads as a machine with that much less RAM until those pages are trimmed
+/// out. The cost is the fault when a trimmed page is touched again, and for a dirty page that is
+/// a disk read: that is why the interval is not shorter, and why a run that turns it on should be
+/// read for fps as well as for the RAM floor.
+///
+/// Off, the trim thread asks nothing: one `OnceLock` read per step and no call.
+fn trim_working_set(trimmed_at: &mut std::time::Instant) {
+    let Some(every) = working_set_every() else { return };
+    if trimmed_at.elapsed() < every {
+        return;
+    }
+    *trimmed_at = std::time::Instant::now();
+    let (before, working_before) = (available_physical(), working_set_bytes());
+    // SAFETY: trimming the current process's working set is always safe. Nothing is freed, every
+    // page stays mapped and faults back in; `usize::MAX` for both sizes with flags 0 is the
+    // documented form that trims as much as it can now. The result is ignored: a process under a
+    // hard working-set limit fails here and has nothing to give.
+    unsafe {
+        use windows_sys::Win32::System::Memory::SetProcessWorkingSetSizeEx;
+        use windows_sys::Win32::System::Threading::GetCurrentProcess;
+        SetProcessWorkingSetSizeEx(GetCurrentProcess(), usize::MAX, usize::MAX, 0);
+    }
+    crate::xlog_info!(
+        "D3D12.X: working set trimmed (XCL_WORKING_SET_TRIM_S): {} MB -> {} MB working set; {} MB -> {} MB available",
+        working_before >> 20,
+        working_set_bytes() >> 20,
+        before >> 20,
+        available_physical() >> 20
+    );
+}
+
+/// The trim interval (`XCL_WORKING_SET_TRIM_S`, 0: off, the default). A value that is not a
+/// number reads as off, so a typo in a launch's environment trims nothing rather than everything.
+fn working_set_every() -> Option<std::time::Duration> {
+    static EVERY: OnceLock<Option<std::time::Duration>> = OnceLock::new();
+    *EVERY.get_or_init(|| {
+        let secs = working_set_secs(std::env::var("XCL_WORKING_SET_TRIM_S").ok().as_deref())?;
+        crate::xlog_info!("D3D12.X: this process's working set is trimmed every {secs} s; nothing is freed by it, its pages only leave the working set (XCL_WORKING_SET_TRIM_S, 0 turns this off)");
+        Some(std::time::Duration::from_secs(secs))
+    })
+}
+
+/// `XCL_WORKING_SET_TRIM_S` as given: `None` when unset, 0, or not a number.
+fn working_set_secs(raw: Option<&str>) -> Option<u64> {
+    raw?.trim().parse::<u64>().ok().filter(|&s| s != 0)
+}
+
+/// This process's working set in bytes (`K32GetProcessMemoryInfo`; 0 when the system does not say).
+fn working_set_bytes() -> u64 {
+    use windows_sys::Win32::System::ProcessStatus::{K32GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS};
+    use windows_sys::Win32::System::Threading::GetCurrentProcess;
+    let mut m: PROCESS_MEMORY_COUNTERS = unsafe { std::mem::zeroed() };
+    m.cb = std::mem::size_of::<PROCESS_MEMORY_COUNTERS>() as u32;
+    if unsafe { K32GetProcessMemoryInfo(GetCurrentProcess(), &mut m, m.cb) } == 0 {
+        return 0;
+    }
+    m.WorkingSetSize as u64
 }
 
 /// `XCL_UNLOAD_UNUSED` (on; `=0` off): a buffer XCL made for one copy goes back once the copy is
@@ -869,7 +952,7 @@ fn start_trim() {
 /// Not here: the 64 MiB in-RAM translation cache (`gpu::recomp::pso`'s `ShaderCache`, the DXIL of
 /// pipelines still being built). That file feeds the translator fingerprint
 /// (`XCL_TRANSLATOR_SOURCE_ID`, `crates/xcl/build.rs`), so freeing its entries is a rekey — held.
-fn unload_unused() -> bool {
+pub(super) fn unload_unused() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
         let on = std::env::var("XCL_UNLOAD_UNUSED").map_or(true, |v| v.trim() != "0");
@@ -980,7 +1063,8 @@ fn start_unload() {
                     }
                 }
                 if pso_free_idle() {
-                    let (released, kept) = super::pso_async::free_idle_psos(std::time::Duration::from_millis(pso_free_idle_ms()));
+                    let wait = super::free_policy::Wait { frames: 0, idle: std::time::Duration::from_millis(pso_free_idle_ms()) };
+                    let (released, kept) = super::pso_async::free_idle_psos(wait);
                     if released != 0 || kept != 0 {
                         released_in_all += released;
                         crate::xlog_info!(
@@ -1201,6 +1285,7 @@ unsafe fn class_for(obj: *mut c_void, orig: usize, kind: Kind) -> usize {
         .iter()
         .map(|e| e.0 + 1)
         .chain(console_remap(kind).iter().map(|e| e.0 + 1))
+        .chain(console_list_table(kind).iter().map(|e| e.0.max(e.1) + 1))
         .max()
         .unwrap_or(0);
     let total = (scanned + EXTRA_SLOTS).max(max_console);
@@ -1263,37 +1348,21 @@ unsafe fn class_for(obj: *mut c_void, orig: usize, kind: Kind) -> usize {
     // the other console extensions (device, command list): a title call is logged and answered
     // S_OK, not run as the PC method at that index
     if let Some(first) = console_extensions(kind) {
-        let own: HashSet<usize> = console_slots(kind).iter().map(|e| e.0).chain(console_remap(kind).iter().map(|e| e.0)).collect();
+        let own: HashSet<usize> = console_slots(kind)
+            .iter()
+            .map(|e| e.0)
+            .chain(console_remap(kind).iter().map(|e| e.0))
+            .chain(console_list_table(kind).iter().flat_map(|e| [e.0, e.1]))
+            .collect();
         for i in (first..public).filter(|i| !own.contains(i)) {
             let (stub, _) = stubs::make_stub_info(DLL, &format!("{}::#{i} (console extension)", iface.name), 0);
             v[1 + i] = super::guard::make_split(stub, v[1 + i]);
         }
     }
-    // methods the newer console layout keeps at other slots: picked at each call
+    // the console's own command-list methods, one slot at a time, at both console layouts'
+    // numbering: which layout the caller uses is decided per call (`QUEUE_SHIFTED`)
     if kind == Kind::CommandList {
-        let older_handlers = console_slots(kind);
-        for (newer, older) in NEWER_LIST_SLOTS {
-            let Some(&(_, f)) = older_handlers.iter().find(|e| e.0 == older) else { continue };
-            if newer >= total {
-                continue;
-            }
-            let pc = if newer < scanned { *ot.add(newer) } else { v[1 + newer] };
-            let pc = if super::residency::eviction_enabled() && newer < public {
-                super::guard::make_opaque_list_guard(pc)
-            } else { pc };
-            v[1 + newer] = super::guard::make_layout_split(super::guard::LayoutTargets { older: v[1 + newer], newer: f, pc, newer_layout: &QUEUE_SHIFTED });
-        }
-        // mesh dispatches: each layout has them at its own slots (past the PC's public methods),
-        // and the other layout has another method there, which keeps what the slot had
-        for (older, newer, f) in MESH_LIST_SLOTS.map(|(o, n, k)| (o, n, mesh_list_method(k))) {
-            if newer >= total || older < public {
-                continue;
-            }
-            // a method of the runtime's own at that index keeps its calls (as `console_slots`)
-            let title = |slot: usize| if slot < scanned { super::guard::make_split(f, *ot.add(slot)) } else { f };
-            v[1 + older] = super::guard::make_layout_switch(title(older), v[1 + older], &QUEUE_SHIFTED);
-            v[1 + newer] = super::guard::make_layout_switch(v[1 + newer], title(newer), &QUEUE_SHIFTED);
-        }
+        install_list_console(&mut v, total, public);
     }
     if kind == Kind::CommandList && super::present::list_trace_after().is_some() {
         for i in 0..total {
@@ -1321,15 +1390,16 @@ unsafe fn class_for(obj: *mut c_void, orig: usize, kind: Kind) -> usize {
 }
 
 /// (console slot, PC slot) of PC methods that sit elsewhere in the console's vtable.
-/// ID3D12GraphicsCommandList (from the Fortnite RHI call sites, matching XCL's own evidence
-/// – FSR4 calls ClearUnorderedAccessViewUint at #53): 0–27 and 56–59 as on PC; the query
-/// methods come right after ExecuteBundle (28–31 = PC 52–55: BeginQuery, EndQuery,
-/// ResolveQueryData, SetPredication), so SetDescriptorHeaps … DiscardResource move up by 4
-/// (32–55 = PC 28–51); ID3D12GraphicsCommandList1 is at 104–109 (PC 60–65), the shading-rate
-/// methods at 124 / 125 (PC 77 / 78). The console-only methods in between: `list_x`.
+/// ID3D12GraphicsCommandList: 0–27 as on PC; the query methods come right after ExecuteBundle
+/// (28–31 = PC 52–55: BeginQuery, EndQuery, ResolveQueryData, SetPredication), so
+/// SetDescriptorHeaps … DiscardResource move up by 4 (32–55 = PC 28–51). The console's own
+/// methods run from #59 to #112 and are `list_console`'s business, not this table's: GDK 261000,
+/// d3d12_xs.h:18606-19175 puts InsertGpuMarker at #59, InsertTimingMarker at #60,
+/// ExecuteIndirect at #61, its own methods #62-#106, and ID3D12GraphicsCommandList1's six at
+/// #107-#112 (261000, d3d12_xs.h:21075-21254).
 fn console_remap(kind: Kind) -> Vec<(usize, usize)> {
     match kind {
-        Kind::CommandList => (28..=31).map(|x| (x, x + 24)).chain((32..=55).map(|x| (x, x - 4))).chain((104..=109).map(|x| (x, x - 44))).chain([(124, 77), (125, 78)]).collect(),
+        Kind::CommandList => (28..=31).map(|x| (x, x + 24)).chain((32..=55).map(|x| (x, x - 4))).collect(),
         // the DMA list: Close / Reset, then the copy methods (XDefiant calls #12 with
         // CopyTextureRegion's arguments): 11–14 = PC 15–18 (CopyBufferRegion, CopyTextureRegion,
         // CopyResource, CopyTiles); what follows is not known yet (`console_extensions`)
@@ -1404,9 +1474,10 @@ fn console_slots(kind: Kind) -> Vec<(usize, usize)> {
     use super::device_x as x;
     match kind {
         Kind::Device => {
-            vec![
+            let mut v = vec![
                 (0, dev_qi_x as usize),
-                (8, x::create_command_queue_x as usize),
+                // #8 CreateCommandQueue takes the PC desc; the console's is #48 CreateCommandQueueX
+                (8, x::create_command_queue_pc as usize),
                 (25, x::get_resource_allocation_info_x as usize),
                 (26, x::get_custom_heap_properties_x as usize),
                 (29, dev_create_placed_resource_x as usize),
@@ -1427,36 +1498,26 @@ fn console_slots(kind: Kind) -> Vec<(usize, usize)> {
                 (24, dev_copy_descriptors_simple_x as usize),
                 (38, x::get_copyable_footprints_x as usize),
                 (41, x::create_command_signature_x as usize),
-                (44, x::create_placed_resource_x as usize),
-                (48, x::create_command_queue_x as usize),
-                (52, x::set_debug_flags_x as usize),
-                (55, x::create_derived_pso_x as usize),
-                (56, x::serialize_pso_x as usize),
-                (57, x::deserialize_pso_x as usize),
-                (60, x::create_graphics_pso_x as usize),
-                (61, x::create_sampler_x as usize),
-                (62, dev_create_compute_pso_x as usize),
-                (66, x::serialize_pso_x as usize),
-                (67, x::deserialize_pso_x as usize),
-                (70, dev_create_srv_at_x as usize),
-                (71, dev_create_uav_at_x as usize),
-                (73, x::create_command_list_x as usize),
-                (74, x::register_page_pool_x as usize),
-                (75, x::unregister_page_pool_x as usize),
-                (76, dev_create_committed_resource_x as usize),
-                // frame pacing (SetFrameIntervalX, ScheduleFrameEventX, WaitFrameEventX,
-                // GetFrameStatisticsX)
-                (78, super::frame::set_frame_interval_x as usize),
-                (79, super::frame::schedule_frame_event_x as usize),
-                (80, super::frame::wait_frame_event_x as usize),
-                (81, super::frame::frame_statistics_x as usize),
+                // the console's Device1-Device8 block sits past its own #82 (GDK 261000,
+                // d3d12_xs.h:23477-25560): #83 CreatePipelineLibrary, #101 CreateStateObject and
+                // #116 GetRaytracingAccelerationStructurePrebuildInfoX are the three of it this
+                // emulator has a handler for, and the name-keyed placement above puts the first two
+                // 39 slots low, inside the console extension block
+                (83, dev_create_pipeline_library as usize),
+                (101, if super::raytracing::off() { super::raytracing::create_state_object as usize } else { dev_create_state_object as usize }),
+                (116, super::device_x::get_acceleration_structure_prebuild_info_x as usize),
+                // a retail game's newer device layout puts these past the GDK 261000 table
                 (86, x::create_pipeline_state_x as usize),
                 (108, x::get_resource_allocation_info2_x as usize),
                 (127, dev_create_committed_resource_layout_x as usize),
                 (133, x::create_placed_resource_layout_x as usize),
-            ]
+            ];
+            // the console's own methods from #44, each at the slot GDK 261000,
+            // d3d12_xs.h:22040-23476 gives it
+            v.extend(device_console().iter().map(|e| (e.0, e.2)));
+            v
         }
-        Kind::DescriptorHeap => vec![(9, heap_cpu_start_x as usize), (10, heap_gpu_start_x as usize)],
+        Kind::DescriptorHeap => vec![(9, heap_cpu_start_x as usize), (10, heap_gpu_start_x as usize), (11, heap_border_table_x as usize)],
         Kind::Resource => vec![(11, res_gpu_va_x as usize)],
         Kind::PipelineState => vec![(11, pso_console_blob_x as usize)],
         Kind::Fence => vec![(12, super::fence_x::completed_value_address as usize)],
@@ -1469,88 +1530,69 @@ fn console_slots(kind: Kind) -> Vec<(usize, usize)> {
         }
         // the console's allocation-callback registration after the PC's #8 `Reset`
         Kind::CommandAllocator => vec![(9, allocator_slot9_x as usize)],
+        // below #59 the console's list and the PC's are the same method for method; the
+        // console's own methods from #59 on are `list_console`'s
         Kind::CommandList => {
             use super::bind as b;
             use super::list_x as l;
             vec![
-                // compute root arguments of console code: kept for translated dispatches
-                (12, b::draw_instanced as usize),
-                (15, l::copy_buffer_region_x as usize),
-                (16, l::copy_texture_region_x as usize),
-                (17, l::copy_resource_x as usize),
-                (19, l::resolve_subresource_x as usize),
-                (51, image_views::clear_dsv_guest as usize),
-                (53, l::clear_uav_uint_x as usize),
-                (54, l::clear_uav_float_x as usize),
-                (108, l::resolve_subresource_region_x as usize),
-                (13, b::draw_indexed_instanced as usize),
-                (14, b::dispatch as usize),
-                (48, l::ia_set_vertex_buffers_x as usize),
-                // state a PC Reset clears, kept for KickoffX
-                (20, l::ia_set_topology_x as usize),
-                (21, l::rs_set_viewports_x as usize),
-                (22, l::rs_set_scissors_x as usize),
-                (23, l::om_set_blend_factor_x as usize),
-                (24, l::om_set_stencil_ref_x as usize),
-                (32, l::set_descriptor_heaps_x as usize),
-                (59, b::execute_indirect as usize),
-                (83, l::copy_texture_region_flags_x as usize),
-                (34, b::set_graphics_root_signature as usize),
-                (36, b::set_graphics_root_table as usize),
-                (38, b::set_graphics_root_constant as usize),
-                (40, b::set_graphics_root_constants as usize),
-                (42, b::set_graphics_root_descriptor as usize),
-                (44, b::set_graphics_root_descriptor as usize),
-                (46, b::set_graphics_root_descriptor as usize),
-                (26, l::resource_barrier_x as usize),
-                (25, b::set_pipeline_state as usize),
-                (33, b::set_compute_root_signature as usize),
-                (35, b::set_compute_root_table as usize),
-                (37, b::set_compute_root_constant as usize),
-                (39, b::set_compute_root_constants as usize),
-                (41, b::set_compute_root_descriptor as usize),
-                (43, b::set_compute_root_descriptor as usize),
-                (45, b::set_compute_root_descriptor as usize),
-                (10, l::reset_x as usize),
-                (28, l::begin_query_x as usize),
-                (29, l::end_query_x as usize),
-                (31, l::set_predication_x as usize),
-                (30, l::resolve_query_data_x as usize),
-                (47, l::ia_set_index_buffer_x as usize),
-                (60, l::copy_memory_x as usize),
-                (61, l::fill32_x as usize),
-                (62, l::fill64_x as usize),
-                (63, l::fill128_x as usize),
-                (67, l::flush_pipeline_x as usize),
-                (68, l::set_depth_bounds_x as usize),
-                (69, l::write32_bottom_x as usize),
-                (70, l::write64_bottom_x as usize),
-                (71, l::wait32_x as usize),
-                (72, l::wait64_x as usize),
-                (78, l::dispatch_x as usize),
-                (81, l::draw_indexed_x as usize),
-                (84, l::copy_resource_flags_x as usize),
-                (85, l::set_predication_buffer_x as usize),
-                (88, l::write32_top_x as usize),
-                (89, l::write64_top_x as usize),
-                (90, l::write32_bottom_of_shader_x as usize),
-                (93, l::kickoff_x as usize),
-                (94, l::set_depth_bias_x as usize),
-                (131, l::flush_cache_range_x as usize),
-                (132, l::flush_cache_range_x as usize),
-                // console compute/BVH builder extensions (`XboxBvhBuilder.dll`)
-                (124, l::set_shading_rate_x as usize),
-                (146, l::uav_barrier_x as usize),
-                // console-only methods a run calls every frame: named no-ops, answered as the stubs
-                // did (nothing written, `S_OK`), so a run names them and the analyzer counts them
-                (75, l::slot_75_x as usize),
-                (101, l::slot_101_x as usize),
-                (142, l::slot_142_x as usize),
-                (148, b::allocate_upload_memory as usize),
+                    (12, b::draw_instanced as usize),
+                    (15, l::copy_buffer_region_x as usize),
+                    (16, l::copy_texture_region_x as usize),
+                    (17, l::copy_resource_x as usize),
+                    (19, l::resolve_subresource_x as usize),
+                    (51, image_views::clear_dsv_guest as usize),
+                    (53, l::clear_uav_uint_x as usize),
+                    (54, l::clear_uav_float_x as usize),
+                    (13, b::draw_indexed_instanced as usize),
+                    (14, b::dispatch as usize),
+                    (48, l::ia_set_vertex_buffers_x as usize),
+                    (20, l::ia_set_topology_x as usize),
+                    (21, l::rs_set_viewports_x as usize),
+                    (22, l::rs_set_scissors_x as usize),
+                    (23, l::om_set_blend_factor_x as usize),
+                    (24, l::om_set_stencil_ref_x as usize),
+                    (32, l::set_descriptor_heaps_x as usize),
+                    (34, b::set_graphics_root_signature as usize),
+                    (36, b::set_graphics_root_table as usize),
+                    (38, b::set_graphics_root_constant as usize),
+                    (40, b::set_graphics_root_constants as usize),
+                    (42, b::set_graphics_root_descriptor as usize),
+                    (44, b::set_graphics_root_descriptor as usize),
+                    (46, b::set_graphics_root_descriptor as usize),
+                    (26, l::resource_barrier_x as usize),
+                    (25, b::set_pipeline_state as usize),
+                    (33, b::set_compute_root_signature as usize),
+                    (35, b::set_compute_root_table as usize),
+                    (37, b::set_compute_root_constant as usize),
+                    (39, b::set_compute_root_constants as usize),
+                    (41, b::set_compute_root_descriptor as usize),
+                    (43, b::set_compute_root_descriptor as usize),
+                    (45, b::set_compute_root_descriptor as usize),
+                    (10, l::reset_x as usize),
+                    (28, l::begin_query_x as usize),
+                    (29, l::end_query_x as usize),
+                    (31, l::set_predication_x as usize),
+                    (30, l::resolve_query_data_x as usize),
+                    (47, l::ia_set_index_buffer_x as usize),
             ]
         }
         _ => vec![],
     }
+}
+
+/// descriptor heap #11 `GetSamplerBorderColorTableX`: the console keeps a per-heap border-colour
+/// table and returns its handle, a UINT (GDK 261000, d3d12_xs.h:18456, :18472). The PC sampler
+/// takes its border colour inline and our samplers are the console's own, so the answer is table
+/// 0 — the console's default, the transparent border our samplers already carry — and a count of
+/// the calls, instead of the unwritten handle the generic stub left.
+unsafe extern "system" fn heap_border_table_x(_this: *mut c_void) -> u32 {
+    static N: AtomicU64 = AtomicU64::new(0);
+    let n = N.fetch_add(1, Ordering::Relaxed) + 1;
+    if (n == 1 || n.is_power_of_two()) && list_slot_log() {
+        crate::xlog_info!("D3D12.X: descriptor heap #11 GetSamplerBorderColorTableX called (table 0, the default border; #{n} calls)");
+    }
+    0
 }
 
 /// descriptor heap #9 / #10 GetCPU / GetGPUDescriptorHandleForHeapStart: console code
@@ -2271,6 +2313,7 @@ pub(super) unsafe extern "system" fn res_release(this: *mut c_void) -> u32 {
     let mut under_way = Releasing::begin(this as usize);
     let n = super::residency::release(this as usize, || f(this));
     if n == 0 {
+        crate::hle::kernelx::memstats::d3d_released(this as usize);
         under_way.was_the_last();
         image_views::forget_resource(this as usize);
         if super::depth_lineage::enabled() && super::depth_lineage::interested(this as usize) {
@@ -2455,9 +2498,14 @@ pub fn pso_layout(pso: usize) -> Option<String> {
 static DRAW_GATE_SHADERS: Mutex<Option<HashMap<usize, [u64; 6]>>> = Mutex::new(None);
 
 static CAPTURE_DEPTH_PSOS: Mutex<Vec<usize>> = Mutex::new(Vec::new());
+static CAPTURE_TITLE_PSOS: std::sync::LazyLock<Mutex<HashSet<usize>>> = std::sync::LazyLock::new(Default::default);
 
 pub(super) fn capture_depth_equal_pso(pso: usize) -> bool {
     CAPTURE_DEPTH_PSOS.lock().unwrap().contains(&pso)
+}
+
+pub(super) fn capture_title_pso(pso: usize) -> bool {
+    pso != 0 && CAPTURE_TITLE_PSOS.lock().unwrap().contains(&pso)
 }
 
 pub(super) fn draw_gate_shaders(pso: usize) -> Option<[u64; 6]> {
@@ -2465,7 +2513,10 @@ pub(super) fn draw_gate_shaders(pso: usize) -> Option<[u64; 6]> {
 }
 
 fn note_draw_gate_shaders(pso: usize, stages: &[Option<&[u8]>]) {
-    if !super::bind::draw_gate_hashes() && !super::depth_lineage::enabled() {
+    if !super::bind::draw_gate_hashes() && !super::depth_lineage::enabled()
+        && !super::light_chain_downstream::composite_shader().is_some_and(|ps|
+            stages.get(1).copied().flatten().is_some_and(|code| crate::gpu::shader::fnv64(code) == ps))
+    {
         return;
     }
     let mut hashes = [0; 6];
@@ -2546,8 +2597,11 @@ fn forget_pso(pso: usize) {
     if super::depth_capture_views::enabled() {
         CAPTURE_DEPTH_PSOS.lock().unwrap().retain(|&key| key != pso);
     }
+    if super::light_chain_probe::enabled() {
+        CAPTURE_TITLE_PSOS.lock().unwrap().remove(&pso);
+    }
     super::markers::pipeline_gone(pso);
-    if super::bind::draw_gate_hashes() || super::depth_lineage::enabled() {
+    if super::bind::draw_gate_hashes() || super::depth_lineage::enabled() || super::light_chain_downstream::composite_shader().is_some() {
         if let Some(m) = DRAW_GATE_SHADERS.lock().unwrap().as_mut() {
             m.remove(&pso);
         }
@@ -2942,7 +2996,7 @@ unsafe fn trace_native_srv(
     super::material_gate_views::NativeView::new(owner as usize, res as usize, &rd?, desc, requested)
 }
 
-unsafe extern "system" fn dev_create_srv_x(this: *mut c_void, res: *mut c_void, desc: *const D3D12_SHADER_RESOURCE_VIEW_DESC, cpu: u64) {
+pub(super) unsafe extern "system" fn dev_create_srv_x(this: *mut c_void, res: *mut c_void, desc: *const D3D12_SHADER_RESOURCE_VIEW_DESC, cpu: u64) {
     let f: unsafe extern "system" fn(*mut c_void, *mut c_void, *const D3D12_SHADER_RESOURCE_VIEW_DESC, u64) = std::mem::transmute(orig_fn(this, 18));
     let requested = desc.as_ref();
     // an R9G9B9E5 view of a texture that does not show the R32_UINT one at its address (`e5_copy`)
@@ -3222,6 +3276,18 @@ fn uav_companion_srv(rd: Option<&D3D12_RESOURCE_DESC>, uav: Option<&D3D12_UNORDE
     Some(rd.and_then(|d| pc_srv(d, Some(&srv))).unwrap_or(srv))
 }
 
+// sRGB UAV format pairs from DMTR-1337/dmtr-emulator 47c9318, GPL-3.0-or-later:
+// src/render/src/resource.rs (SRGB) and src/render/src/descriptor/host.rs (fits).
+fn linear_texture_uav_format(resource: Common::DXGI_FORMAT, requested: Common::DXGI_FORMAT) -> Option<Common::DXGI_FORMAT> {
+    use windows::Win32::Graphics::Dxgi::Common::*;
+    match (resource, requested) {
+        (DXGI_FORMAT_R8G8B8A8_TYPELESS | DXGI_FORMAT_R8G8B8A8_UNORM, DXGI_FORMAT_R8G8B8A8_UNORM_SRGB) => Some(DXGI_FORMAT_R8G8B8A8_UNORM),
+        (DXGI_FORMAT_B8G8R8A8_TYPELESS | DXGI_FORMAT_B8G8R8A8_UNORM, DXGI_FORMAT_B8G8R8A8_UNORM_SRGB) => Some(DXGI_FORMAT_B8G8R8A8_UNORM),
+        (DXGI_FORMAT_B8G8R8X8_TYPELESS | DXGI_FORMAT_B8G8R8X8_UNORM, DXGI_FORMAT_B8G8R8X8_UNORM_SRGB) => Some(DXGI_FORMAT_B8G8R8X8_UNORM),
+        _ => None,
+    }
+}
+
 pub(super) unsafe extern "system" fn dev_create_uav_x(this: *mut c_void, res: *mut c_void, counter: *mut c_void, desc: *const D3D12_UNORDERED_ACCESS_VIEW_DESC, cpu: u64) {
     // the view's format as the PC's for the resource (B5G5R5A1 of a target made R8G8B8A8,
     // `device_x::pc_resource_desc`: an invalid call, the device removed)
@@ -3231,6 +3297,26 @@ pub(super) unsafe extern "system" fn dev_create_uav_x(this: *mut c_void, res: *m
     let mut copy = requested.copied();
     if let (Some(c), Some(rd)) = (copy.as_mut(), rd.as_ref()) {
         c.Format = windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT(super::device_x::pc_written_view_format(rd.Format.0 as u32, c.Format.0 as u32, super::castable::on()) as i32);
+        static LINEAR_SRGB_UAV: OnceLock<bool> = OnceLock::new();
+        if rd.Dimension != D3D12_RESOURCE_DIMENSION_BUFFER
+            && rd.Flags.contains(D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS)
+            && *LINEAR_SRGB_UAV.get_or_init(|| std::env::var("XCL_TEXTURE_LINEAR_SRGB_UAV").is_ok_and(|v| v.trim() == "1"))
+        {
+            if let Some(format) = linear_texture_uav_format(rd.Format, c.Format) {
+                let mut caps = D3D12_FEATURE_DATA_FORMAT_SUPPORT { Format: format, ..Default::default() };
+                if ID3D12Device::from_raw_borrowed(&this).is_some_and(|device| {
+                    device.CheckFeatureSupport(D3D12_FEATURE_FORMAT_SUPPORT, (&raw mut caps).cast(), std::mem::size_of_val(&caps) as u32).is_ok()
+                    && caps.Support1.contains(D3D12_FORMAT_SUPPORT1_TYPED_UNORDERED_ACCESS_VIEW)
+                }) {
+                    static REWRITES: AtomicU64 = AtomicU64::new(0);
+                    let n = REWRITES.fetch_add(1, Ordering::Relaxed) + 1;
+                    if n <= 4 || n.is_power_of_two() {
+                        crate::xlog_info!("D3D12.X: sRGB texture UAV format {} uses linear format {} on host resource format {} ({n} so far)", c.Format.0, format.0, rd.Format.0);
+                    }
+                    c.Format = format;
+                }
+            }
+        }
         super::castable::check_view("a UAV", res, rd, c.Format.0 as u32);
         super::castable::note_view("a UAV", res, rd, requested.map_or(0, |r| r.Format.0 as u32), c.Format.0 as u32);
     }
@@ -3469,6 +3555,10 @@ unsafe extern "system" fn dev_create_committed_resource_x(this: *mut c_void, pro
             let rd = std::ptr::read_unaligned(desc as *const D3D12_RESOURCE_DESC);
             let size = dev.GetResourceAllocationInfo(0, &[rd]).SizeInBytes;
             crate::memdiag::TITLE_COMMITTED[crate::memdiag::heap_class(&hp)].add(if size == u64::MAX { 0 } else { size });
+            if size != u64::MAX && !(*ppv).is_null() {
+                // a committed resource is the title's GPU memory outside any heap it made
+                crate::hle::kernelx::memstats::d3d_created(*ppv as usize, size);
+            }
         }
     }
     if hr < 0 {
@@ -3596,7 +3686,7 @@ fn overrides(kind: Kind) -> Vec<(&'static str, usize)> {
         _ => {}
     }
     let timing_hooks = cfg!(test) || super::gpu_timing::enabled();
-    if kind == Kind::CommandList && super::material_gate_views::prepass::enabled() {
+    if kind == Kind::CommandList && (super::material_gate_views::prepass::enabled() || super::light_chain_probe::enabled()) {
         v.push(("BeginQuery", super::list_x::observe_native_begin_query as usize));
     }
     if timing_hooks {
@@ -3623,7 +3713,9 @@ fn overrides(kind: Kind) -> Vec<(&'static str, usize)> {
             ("EndRenderPass", cl_timed_end_render_pass as usize),
         ]);
     }
-    if super::residency::eviction_enabled() || timing_hooks || super::depth_state::enabled() || super::image_writeback::on() {
+    if super::residency::eviction_enabled() || super::title_textures::list_refresh_enabled()
+        || timing_hooks || super::depth_state::enabled() || super::image_writeback::on()
+    {
         match kind {
             Kind::CommandList | Kind::DmaList => residency_list::overrides(&mut v),
             Kind::CommandQueue if super::residency::eviction_enabled() => v.extend_from_slice(&[
@@ -3639,7 +3731,7 @@ fn overrides(kind: Kind) -> Vec<(&'static str, usize)> {
         v.retain(|(method, _)| *method != "UpdateTileMappings");
         v.push(("UpdateTileMappings", q_update_tile_mappings as usize));
     }
-    if kind == Kind::CommandList && (super::bind::draw_gate_trace() || super::bind::ignore_predication() || super::depth_capture::enabled()) {
+    if kind == Kind::CommandList && (super::bind::draw_gate_trace() || super::bind::ignore_predication() || super::depth_capture::enabled() || super::light_chain_probe::enabled()) {
         v.retain(|(method, _)| *method != "SetPredication");
         v.push(("SetPredication", cl_set_predication as usize));
     }
@@ -4290,6 +4382,9 @@ unsafe fn heap_with_residency(
         if hr >= 0 {
             if !(*ppv).is_null() {
                 crate::memdiag::TITLE_HEAPS[crate::memdiag::heap_class(&d.Properties)].add(d.SizeInBytes);
+                // the console charges the title for the heap it reserved: the working set's
+                // ledger takes it here, at the title's size, and gives it back at the last Release
+                crate::hle::kernelx::memstats::d3d_created(*ppv as usize, d.SizeInBytes);
                 super::residency::track(dev, *ppv as usize, d.Properties, placeholder.SizeInBytes, high, super::residency::may_evict(d.Flags), false);
                 note_lazy_heap(*ppv as usize, d);
             }
@@ -4309,6 +4404,9 @@ unsafe fn heap_with_residency(
         Ok((hr, spilled)) => {
             if !(*ppv).is_null() {
                 crate::memdiag::TITLE_HEAPS[crate::memdiag::heap_class(&d.Properties)].add(d.SizeInBytes);
+                // the console charges the title for the heap it reserved: the working set's
+                // ledger takes it here, at the title's size, and gives it back at the last Release
+                crate::hle::kernelx::memstats::d3d_created(*ppv as usize, d.SizeInBytes);
                 super::residency::track(dev, *ppv as usize, d.Properties, d.SizeInBytes, high, session == 0 && super::residency::may_evict(d.Flags), spilled);
             }
             hr
@@ -4705,6 +4803,7 @@ unsafe extern "system" fn mem_heap_release(this: *mut c_void) -> u32 {
     let f: unsafe extern "system" fn(*mut c_void) -> u32 = std::mem::transmute(orig_fn(this, 2));
     let n = super::residency::release(this as usize, || f(this));
     if n == 0 {
+        crate::hle::kernelx::memstats::d3d_released(this as usize);
         let gone = HEAP_UMA.lock().unwrap().as_mut().and_then(|m| m.remove(&(this as usize))).and_then(|e| e.block);
         let pc = take_lazy(this as usize);
         if let (Some(p), Some(u)) = (gone, crate::gpu::uma::get()) {
@@ -4830,9 +4929,34 @@ unsafe fn suspend_other_threads(keep: u32) {
     }
 }
 creator!(dev_create_query_heap, "CreateQueryHeap", Kind::QueryHeap, [a1]);
-creator!(dev_create_command_signature, "CreateCommandSignature", Kind::CommandSignature, [a1, a2]);
+creator!(dev_create_command_signature_pc, "CreateCommandSignature", Kind::CommandSignature, [a1, a2]);
 creator!(dev_create_pipeline_library, "CreatePipelineLibrary", Kind::PipelineLibrary, [a1, a2]);
 creator!(dev_create_state_object, "CreateStateObject", Kind::StateObject, [a1]);
+
+const LIGHT_CHAIN_PC_DRAW: windows::core::GUID = windows::core::GUID::from_u128(0x7ca29bcf_5be5_4509_a9c5_766a0a32e242);
+
+pub(super) unsafe extern "system" fn dev_create_command_signature(this: *mut c_void, desc: usize, root: usize, riid: *const GUID, ppv: *mut *mut c_void) -> HRESULT {
+    let hr = dev_create_command_signature_pc(this, desc, root, riid, ppv);
+    if hr >= 0 && desc != 0 && super::light_chain_probe::enabled() {
+        let desc = (desc as *const D3D12_COMMAND_SIGNATURE_DESC).read_unaligned();
+        if let (Some(sig), Some(desc)) = (
+            ppv.as_ref().and_then(|sig| ID3D12CommandSignature::from_raw_borrowed(sig)),
+            (desc.NumArgumentDescs == 1 && !desc.pArgumentDescs.is_null()).then_some(desc),
+        ) {
+            let kind = std::ptr::addr_of!((*desc.pArgumentDescs).Type).read_unaligned().0 as u32;
+            if matches!(kind, super::indirect::DRAW | super::indirect::DRAW_INDEXED) {
+                let _ = sig.SetPrivateData(&LIGHT_CHAIN_PC_DRAW, 4, Some((&kind as *const u32).cast()));
+            }
+        }
+    }
+    hr
+}
+
+pub(super) unsafe fn light_chain_pc_draw(sig: &ID3D12CommandSignature) -> Option<u32> {
+    let (mut bytes, mut kind) = (4, u32::MAX);
+    sig.GetPrivateData(&LIGHT_CHAIN_PC_DRAW, &mut bytes, Some((&mut kind as *mut u32).cast())).ok()?;
+    (bytes == 4 && matches!(kind, super::indirect::DRAW | super::indirect::DRAW_INDEXED)).then_some(kind)
+}
 
 // ---------------------------------------------------------------------------------------
 // pipeline states: capture + fallback
@@ -4999,6 +5123,7 @@ unsafe fn library_store(this: *mut c_void, blob: Option<&std::path::Path>, desc:
 /// `CreatePipelineLibrary`.
 unsafe fn library_of(this: *mut c_void) -> Option<Arc<super::pso_library::Libraries>> {
     if this.is_null() || !super::pso_library::on() || !driver_cache::on() {
+        super::pso_library::none(if this.is_null() { "there is no device" } else if !super::pso_library::on() { "XCL_PSO_LIBRARY=0" } else { "the driver cache is off (XCL_PSO_DISK_CACHE=0)" });
         return None;
     }
     let device = this as usize;
@@ -5588,7 +5713,7 @@ fn compile_cost(dxil_len: usize) -> (u64, bool) {
         return (peak(dxil_len), false);
     }
     let kept = KEPT_BLOB.with(|k| k.get());
-    (super::pso_sched::cost(dxil_len, kept, GIANT_FACTOR), !kept && dxil_len >= super::pso_sched::GIANT_DXIL)
+    (super::pso_sched::cost(dxil_len, kept, GIANT_FACTOR), !kept && dxil_len >= super::pso_sched::giant_dxil())
 }
 
 /// What a compile leaves of the physical memory when nothing else is said: the user's rule
@@ -6202,7 +6327,7 @@ impl Governor {
         if fall != 0 || commit_fall != 0 {
             log_growth_headroom(&room, dxil_len, verdict);
         }
-        if load.live_recent && !wanted && dxil_len >= super::pso_sched::GIANT_DXIL && verdict == super::pso_sched::Verdict::Hold {
+        if load.live_recent && !wanted && dxil_len >= super::pso_sched::giant_dxil() && verdict == super::pso_sched::Verdict::Hold {
             static LAST: Mutex<Option<std::time::Instant>> = Mutex::new(None);
             let mut last = LAST.lock().unwrap_or_else(|e| e.into_inner());
             if last.map_or(true, |t| t.elapsed() >= super::pso_sched::LIVE_QUIET) {
@@ -6387,7 +6512,7 @@ impl Governor {
         s.stop_waiting(waiting_giant, cost);
         s.idle_breaker.started(id);
         // (a giant a bind waits for counts too: the background ones leave it its place)
-        let giant = dxil_len >= GIANT_DXIL;
+        let giant = dxil_len >= super::pso_sched::giant_dxil();
         let already_overlapping = s.running != 0;
         s.started = s.started.wrapping_add(1);
         let run = (s.started, cost, std::time::Instant::now(), std::time::Duration::from_secs(super::pso_sched::compile_secs(dxil_len)), cold_giant);
@@ -6445,7 +6570,7 @@ pub fn driver_compiles_summary() -> String {
     let (urgent_builds, window_waits, window_ms, window_skips) = super::pso_async::take_window();
     let (image_pipelines, image_binds, image_uses) = super::pso_async::image_skips();
     format!(
-        "failed {} ({} cannot build within memory); driver compiles running {n} ({giants} giants, {urgent} waited for), {reserved} MiB estimated in-flight reservation ({settled} MiB of it past its expected time, counted as measured for live compiles), {} MiB physical RAM available; {}; binds waited {waits} ({bind_waits} at bind, {use_waits} at use; worst {worst} ms; since the last line {urgent_builds} builds a bind started, {window_waits} waits took {window_ms} ms in all); image-only compute avoided {image_binds} bind waits and {image_uses} use waits over {image_pipelines} pipelines; {}; draws skipped {} ({window_skips} since the last line; {} at once for the frame wait budget); GPU waits released on the CPU {}; {}; {queued} urgent compiles queued for RAM or a giant slot",
+        "failed {} ({} cannot build within memory); driver compiles running {n} ({giants} giants, {urgent} waited for), {reserved} MiB estimated in-flight reservation ({settled} MiB of it past its expected time, counted as measured for live compiles), {} MiB physical RAM available; {}; binds waited {waits} ({bind_waits} at bind, {use_waits} at use; worst {worst} ms; since the last line {urgent_builds} builds a bind started, {window_waits} waits took {window_ms} ms in all); image-only compute avoided {image_binds} bind waits and {image_uses} use waits over {image_pipelines} pipelines; {}; draws skipped {} ({window_skips} since the last line; {} at once for the frame wait budget, {} for the frame's bind budget); GPU waits released on the CPU {}; {}; {queued} urgent compiles queued for RAM or a giant slot",
         COMPILE_FAILURES.load(Ordering::Relaxed),
         CANNOT_BUILD.load(Ordering::Relaxed),
         available_physical() >> 20,
@@ -6453,6 +6578,7 @@ pub fn driver_compiles_summary() -> String {
         super::light_wait::summary(),
         super::pso_async::skips(),
         super::pso_async::budget_skips(),
+        super::pso_async::bind_budget_skips(),
         super::list_x::cpu_releases(),
         driver_cache::summary()
     )
@@ -6659,6 +6785,13 @@ unsafe fn translated_compute_pso(this: *mut c_void, f: PsoFn, desc: *const c_voi
     // … and one built in an earlier run gets the blob kept on disk then (`driver_cache`)
     let disk = driver_cache::compute_path(&dxil, &compiled.samplers, copy.NodeMask, copy.Flags.0);
     let legacy = driver_cache::path(&dxil, copy.Flags.0).filter(|p| Some(p) != disk.as_ref());
+    // the same description again: the pipeline already made, with a reference, instead of the
+    // driver (play-134: 121,306 creations, ~9.9 ms each, almost all repeats)
+    if let Some(made) = pso_reuse::get(key) {
+        *ppv = made.as_raw();
+        std::mem::forget(made);
+        return Some(Ok(0));
+    }
     if BLOCKING_WARM.with(|state| state.get().is_some()) {
         let _slot = driver_slot(dxil.len(), false, disk.iter().chain(&legacy).any(|p| driver_cache::kept(p)), || format!("CS {:016x}", crate::gpu::shader::fnv64(cs))).ok()?;
         // a twin compiling the same program first leaves its blob for this one (claimed only once
@@ -6780,6 +6913,11 @@ unsafe fn translated_compute_pso(this: *mut c_void, f: PsoFn, desc: *const c_voi
     });
     let took = started.elapsed();
     drop(slot);
+    if hr >= 0 {
+        if let Some(made) = ID3D12PipelineState::from_raw_borrowed(&*ppv) {
+            pso_reuse::keep(key, made, dxil.len());
+        }
+    }
     if hr >= 0 && !reused {
         keep_compute_blob(key, *ppv, dxil.len(), disk.as_deref(), took);
         driver_cache::note_miss(dxil.len(), took);
@@ -8624,7 +8762,7 @@ mod driver_cache {
     /// The run's hits, misses, refused blobs and blobs kept, for the logs.
     pub fn summary() -> String {
         let n = |c: &AtomicU64| c.load(Ordering::Relaxed);
-        format!("warm driver cache {} hits, {} misses, {} refused, {} failed their check, {} kept; {}", n(&HITS), n(&MISSES), n(&STALE), n(&CORRUPT), n(&STORED), super::super::pso_library::summary())
+        format!("warm driver cache {} hits, {} misses, {} refused, {} failed their check, {} kept, {} own-file opens outside the title's file hooks; {}", n(&HITS), n(&MISSES), n(&STALE), n(&CORRUPT), n(&STORED), n(&BYPASSED), super::super::pso_library::summary())
     }
 
     /// The pipeline library's folder (`pso_library`): this driver's, for every translation. A
@@ -8698,7 +8836,7 @@ mod driver_cache {
     }
 
     fn blob_stamp(path: &Path) -> Option<(u64, u128)> {
-        let m = std::fs::metadata(path).ok()?;
+        let m = host(|| std::fs::metadata(path).ok())?;
         if !m.is_file() || m.len() == 0 {
             return None;
         }
@@ -8945,31 +9083,48 @@ mod driver_cache {
     /// a bad module: "Invalid record").
     const TAG: &[u8; 8] = b"xclblob1";
 
+    /// Our own cache files are host files. Left to itself, every one of their opens goes through
+    /// the title's file hooks: a path decision, a log line and a translation for a name no title
+    /// ever asks for. In the frame path that is one or two per pipeline creation — in one hang
+    /// window 199 of a build thread's 274 samples sat in `CreateFileW` under `kept`, and four
+    /// threads were there at once. `BYPASSED` counts what went straight to the filesystem.
+    fn host<T>(f: impl FnOnce() -> T) -> T {
+        static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+        if !*ON.get_or_init(|| std::env::var("XCL_HOST_IO").map_or(true, |v| v.trim() != "0")) {
+            return f();
+        }
+        BYPASSED.fetch_add(1, Ordering::Relaxed);
+        crate::vfs_hooks::with_host_io(f)
+    }
+    static BYPASSED: AtomicU64 = AtomicU64::new(0);
+
     /// A blob is kept at `p` (`load` checks it as it reads it).
     pub fn kept(p: &Path) -> bool {
-        p.metadata().is_ok_and(|m| m.len() > 0)
+        host(|| p.metadata().is_ok_and(|m| m.len() > 0))
     }
 
     /// The blob kept at `p`, checked: one failing its length or hash is deleted (None, the
     /// program is compiled again). A file without the tag, kept before it, is taken as it is.
     pub fn load(p: &Path) -> Option<Vec<u8>> {
-        let mut b = std::fs::read(p).ok().filter(|b| !b.is_empty())?;
-        if !b.ends_with(TAG) {
-            return Some(b);
-        }
-        let at = b.len().checked_sub(24)?;
-        let word = |k: usize| u64::from_le_bytes(b[at + 8 * k..at + 8 * k + 8].try_into().unwrap());
-        if word(0) != at as u64 || word(1) != crate::gpu::shader::fnv64(&b[..at]) {
-            if !super::BLOCKING_WARM.with(|state| state.get().is_some()) {
-                let _ = std::fs::remove_file(p);
+        host(|| {
+            let mut b = std::fs::read(p).ok().filter(|b| !b.is_empty())?;
+            if !b.ends_with(TAG) {
+                return Some(b);
             }
-            if CORRUPT.fetch_add(1, Ordering::Relaxed) == 0 {
-                crate::xlog_warn!("D3D12.X: a driver blob kept on disk failed its length / hash check (cut short?) – its program is compiled again");
+            let at = b.len().checked_sub(24)?;
+            let word = |k: usize| u64::from_le_bytes(b[at + 8 * k..at + 8 * k + 8].try_into().unwrap());
+            if word(0) != at as u64 || word(1) != crate::gpu::shader::fnv64(&b[..at]) {
+                if !super::BLOCKING_WARM.with(|state| state.get().is_some()) {
+                    let _ = std::fs::remove_file(p);
+                }
+                if CORRUPT.fetch_add(1, Ordering::Relaxed) == 0 {
+                    crate::xlog_warn!("D3D12.X: a driver blob kept on disk failed its length / hash check (cut short?) – its program is compiled again");
+                }
+                return None;
             }
-            return None;
-        }
-        b.truncate(at);
-        Some(b)
+            b.truncate(at);
+            Some(b)
+        })
     }
 
     /// blobs on disk that failed their check (`load`)
@@ -9019,21 +9174,23 @@ mod driver_cache {
         if bytes.is_empty() {
             return false;
         }
-        if let Some(dir) = p.parent() {
-            let _ = std::fs::create_dir_all(dir);
-        }
-        static NEXT_TMP: AtomicU64 = AtomicU64::new(0);
-        let tmp = p.with_extension(format!("tmp{}-{}", std::process::id(), NEXT_TMP.fetch_add(1, Ordering::Relaxed)));
-        let mut file = Vec::with_capacity(bytes.len() + 24);
-        file.extend_from_slice(bytes);
-        file.extend_from_slice(&(bytes.len() as u64).to_le_bytes());
-        file.extend_from_slice(&crate::gpu::shader::fnv64(bytes).to_le_bytes());
-        file.extend_from_slice(TAG);
-        let ok = std::fs::write(&tmp, &file).is_ok() && std::fs::rename(&tmp, p).is_ok();
-        if !ok {
-            let _ = std::fs::remove_file(&tmp);
-        }
-        ok
+        host(|| {
+            if let Some(dir) = p.parent() {
+                let _ = std::fs::create_dir_all(dir);
+            }
+            static NEXT_TMP: AtomicU64 = AtomicU64::new(0);
+            let tmp = p.with_extension(format!("tmp{}-{}", std::process::id(), NEXT_TMP.fetch_add(1, Ordering::Relaxed)));
+            let mut file = Vec::with_capacity(bytes.len() + 24);
+            file.extend_from_slice(bytes);
+            file.extend_from_slice(&(bytes.len() as u64).to_le_bytes());
+            file.extend_from_slice(&crate::gpu::shader::fnv64(bytes).to_le_bytes());
+            file.extend_from_slice(TAG);
+            let ok = std::fs::write(&tmp, &file).is_ok() && std::fs::rename(&tmp, p).is_ok();
+            if !ok {
+                let _ = std::fs::remove_file(&tmp);
+            }
+            ok
+        })
     }
 
     /// A compute pipeline went through the driver's compiler in the run: one `xcl warm-up`
@@ -9510,6 +9667,25 @@ mod compile_flight_tests {
 }
 
 #[cfg(test)]
+mod working_set_tests {
+    use super::*;
+
+    #[test]
+    fn the_working_set_trim_is_off_unless_it_is_asked_for() {
+        // (0, unset and anything that is not a number: off – the shipped default)
+        assert_eq!(working_set_secs(None), None);
+        assert_eq!(working_set_secs(Some("0")), None);
+        assert_eq!(working_set_secs(Some("fifteen")), None);
+        assert_eq!(working_set_secs(Some("-15")), None);
+        assert_eq!(working_set_secs(Some("")), None);
+        // (and what 17 exports and dmtr uses)
+        assert_eq!(working_set_secs(Some("15")), Some(15));
+        assert_eq!(working_set_secs(Some(" 15 ")), Some(15));
+        assert_eq!(working_set_secs(Some("1")), Some(1));
+    }
+}
+
+#[cfg(test)]
 mod compute_blob_tests {
     #[test]
     fn a_full_resident_table_does_not_prevent_a_slow_blob_from_reaching_disk() {
@@ -9877,6 +10053,7 @@ unsafe fn translated_graphics_pso(this: *mut c_void, f: PsoFn, desc: *const c_vo
         return Some(hr);
     }
     let n = note_translated_graphics(*ppv, rs);
+    super::indirect::note_read_only_draw(*ppv, &copy, &vs_dxil, ps_dxil.as_deref());
     let z = &copy.DepthStencilState;
     super::device_x::note_lineage_depth_pso(*ppv as usize, z.DepthEnable.as_bool(), z.DepthWriteMask, z.DepthFunc);
     if super::depth_capture_views::selected_ps() == Some(ps_hash) {
@@ -10433,6 +10610,13 @@ unsafe fn go_background(
     let key = owned.shaders_key();
     let group = owned.root_signature() as u64;
     let kept = owned.record(kind);
+    if super::light_chain_probe::enabled() && !compute {
+        if let Some(ps) = super::depth_capture_views::selected_ps() {
+            if kept.shaders.iter().any(|(at, s)| super::pso_manifest::stage_at(&kept, *at) == "PS" && crate::gpu::shader::fnv64(s) == ps) {
+                CAPTURE_TITLE_PSOS.lock().unwrap().insert(*ppv as usize);
+            }
+        }
+    }
     let image_only = compute && super::pso_async::image_skip_enabled()
         && kept.shaders.first().is_some_and(|(_, shader)| crate::gpu::compute_effects::big_compute_writes_only_textures(shader));
     let depth_only = match kind {
@@ -10575,6 +10759,15 @@ pub(super) unsafe extern "system" fn dev_create_graphics_pso(this: *mut c_void, 
 
 /// `dev_create_graphics_pso`; `stream`: the desc is a pipeline stream's (`stream_pipeline`).
 unsafe fn graphics_pso(this: *mut c_void, desc: *const c_void, riid: *const GUID, ppv: *mut *mut c_void, stream: bool) -> HRESULT {
+    let census = super::pso_derived::graphics(desc);
+    let hr = graphics_pso_desc(this, desc, riid, ppv, stream);
+    let made = if hr >= 0 && !ppv.is_null() { *ppv as usize } else { 0 };
+    super::pso_derived::made(census, made, hr >= 0);
+    hr
+}
+
+/// `graphics_pso` once the census has the description.
+unsafe fn graphics_pso_desc(this: *mut c_void, desc: *const c_void, riid: *const GUID, ppv: *mut *mut c_void, stream: bool) -> HRESULT {
     let _build = crate::gpu::recomp::pso::pipeline_build();
     super::null::capture_graphics_desc(desc as *const u8);
     let f: PsoFn = std::mem::transmute(orig_fn(this, slot_of(this, "CreateGraphicsPipelineState")));
@@ -10644,6 +10837,15 @@ unsafe extern "system" fn dev_create_compute_pso(this: *mut c_void, desc: *const
 }
 
 unsafe fn create_compute_pso(this: *mut c_void, desc: *const c_void, riid: *const GUID, ppv: *mut *mut c_void) -> HRESULT {
+    let census = super::pso_derived::compute(desc);
+    let hr = create_compute_pso_desc(this, desc, riid, ppv);
+    let made = if hr >= 0 && !ppv.is_null() { *ppv as usize } else { 0 };
+    super::pso_derived::made(census, made, hr >= 0);
+    hr
+}
+
+/// `create_compute_pso` once the census has the description.
+unsafe fn create_compute_pso_desc(this: *mut c_void, desc: *const c_void, riid: *const GUID, ppv: *mut *mut c_void) -> HRESULT {
     let _build = crate::gpu::recomp::pso::pipeline_build();
     super::null::capture_compute_desc(desc as *const u8);
     let f: PsoFn = std::mem::transmute(orig_fn(this, slot_of(this, "CreateComputePipelineState")));
@@ -12312,12 +12514,24 @@ unsafe extern "system" fn cl_execute_indirect(
     let requested = max_count;
     super::census::indirect(this as usize, sig as usize, requested, super::bind::indirect_max(requested), arg_buf, arg_off, cnt_buf, cnt_off);
     let max_count = super::bind::indirect_max(requested);
+    let gate_calls = super::bind::draw_gate_calls();
+    let pso = if gate_calls || (super::light_chain_probe::enabled() && super::depth_capture_views::enabled()) {
+        super::list_x::draw_gate_pso(this)
+    } else {
+        0
+    };
+    let route = "native PC ExecuteIndirect";
+    let light = super::bind::LightChainIndirect::new(this, pso, sig as usize, max_count, !cnt_buf.is_null(), false);
+    let native = light.native_pso();
+    light.note(route, native, "reached", "entry", format_args!("requested_records={requested}"));
     let mut event = None;
-    if super::bind::draw_gate_calls() {
-        let pso = super::list_x::draw_gate_pso(this);
+    if gate_calls {
         let skipped = super::bind::shader_skip(pso);
         event = super::bind::draw_gate_indirect(this, pso, sig as usize, requested, max_count, arg_buf as usize, arg_off, cnt_buf as usize, cnt_off, skipped);
-        if skipped { return }
+        if skipped {
+            light.note(route, native, "unavailable", "shader skip gate", format_args!(""));
+            return;
+        }
     }
     if super::depth_capture_views::enabled() && super::indirect::signature(sig as usize).is_some_and(|(kind, _, _)| matches!(kind, 0 | 1)) {
         if max_count != 0 {
@@ -12337,7 +12551,15 @@ unsafe extern "system" fn cl_execute_indirect(
     super::image_writeback::note_work(this);
     type F = unsafe extern "system" fn(*mut c_void, *mut c_void, u32, *mut c_void, u64, *mut c_void, u64);
     let f: F = std::mem::transmute(orig_fn(this, slot_of(this, "ExecuteIndirect")));
-    super::gpu_timing::op(this, super::gpu_timing::Kind::Indirect, || 0, || f(this, sig, max_count, arg_buf, arg_off, cnt_buf, cnt_off));
+    super::gpu_timing::op(this, super::gpu_timing::Kind::Indirect, || 0, || {
+        let list = ID3D12GraphicsCommandList::from_raw_borrowed(&this);
+        let coverage = list.and_then(|list| super::bind::capture_light_chain_consumer(&light, list, native, route, event, None, None)
+            .and_then(|context| super::bind::begin_light_chain_coverage(list, context).map(|ticket| (list, ticket))));
+        f(this, sig, max_count, arg_buf, arg_off, cnt_buf, cnt_off);
+        if let Some((list, ticket)) = coverage {
+            ticket.finish(list);
+        }
+    });
 }
 
 unsafe extern "system" fn cl_timed_begin_render_pass(
@@ -12519,18 +12741,223 @@ pub(super) static QUEUE_SHIFTED: AtomicBool = AtomicBool::new(false);
 /// (on the newer layout those slots are other methods)
 static QUEUE_OLDER: AtomicBool = AtomicBool::new(false);
 
-/// command list slots of the newer layout → the older layout's slot of the same method
-const NEWER_LIST_SLOTS: [(usize, usize); 23] = [(126, 124), (61, 59), (62, 60), (63, 61), (64, 62), (65, 63), (69, 67), (70, 68), (71, 69), (72, 70), (73, 71), (74, 72), (80, 78), (83, 81), (85, 83), (86, 84), (87, 85), (90, 88), (91, 89), (92, 90), (95, 93), (96, 94), (139, 10)];
+/// The console device's own methods, at the slots GDK 261000, d3d12_xs.h:22040-23476 gives them:
+/// (slot, name, handler). #44 is `CreatePlacedResourceX`, #82 `CreateCounterSetX`;
+/// `device_console_slots_are_the_gdk_261000_ones` walks the whole table so a slot cannot drift,
+/// and `every_console_device_method_has_a_handler` keeps a method from silently going unanswered.
+fn device_console() -> [(usize, &'static str, usize); 39] {
+    [
+    (44, "CreatePlacedResourceX", super::device_x::create_placed_resource_x as usize),
+    (45, "CreateComponentPlacedResourceX", super::device_x::create_component_placed_resource_x as usize),
+    (46, "CreatePlacedShaderResourceViewX", super::device_x::create_placed_srv_view_x as usize),
+    (47, "CreatePlacedUnorderedAccessViewX", super::device_x::create_placed_uav_view_x as usize),
+    (48, "CreateCommandQueueX", super::device_x::create_command_queue_x as usize),
+    (49, "SetDriverHintX", super::device_x::set_driver_hint_x as usize),
+    (50, "SetHangCallbacksX", super::device_x::set_hang_callbacks_x as usize),
+    (51, "ReportGpuHangX", super::device_x::report_gpu_hang_x as usize),
+    (52, "SetDebugFlagsX", super::device_x::set_debug_flags_x as usize),
+    (53, "GetDebugFlagsX", super::device_x::get_debug_flags_x as usize),
+    (54, "SetDebugCallbackX", super::device_x::set_debug_callback_x as usize),
+    (55, "CreateDerivedGraphicsPipelineStateX", super::device_x::create_derived_pso_x as usize),
+    (56, "SerializeGraphicsPipelineStateX", super::device_x::serialize_pso_x as usize),
+    (57, "DeserializeGraphicsPipelineStateX", super::device_x::deserialize_pso_x as usize),
+    (58, "EnableManualGraphicsTLBInvalidationX", super::device_x::enable_manual_tlb_invalidation_x as usize),
+    (59, "GetDefaultMSAAParametersX", super::device_x::get_default_msaa_parameters_x as usize),
+    (60, "CreateGraphicsPipelineStateX", super::device_x::create_graphics_pso_x as usize),
+    (61, "CreateSamplerX", super::device_x::create_sampler_x as usize),
+    (62, "CreateComputePipelineStateX", dev_create_compute_pso_x as usize),
+    (63, "CreateDerivedComputePipelineStateX", super::device_x::create_derived_compute_pso_x as usize),
+    (64, "RegisterCustomFenceLocationX", super::device_x::register_custom_fence_location_x as usize),
+    (65, "UnregisterCustomFenceLocationX", super::device_x::unregister_custom_fence_location_x as usize),
+    (66, "SerializeComputePipelineStateX", super::device_x::serialize_pso_x as usize),
+    (67, "DeserializeComputePipelineStateX", super::device_x::deserialize_pso_x as usize),
+    (68, "GetGpuHardwareConfigurationX", super::device_x::get_gpu_hardware_configuration_x as usize),
+    (69, "SetDebugErrorFilterX", super::device_x::set_debug_error_filter_x as usize),
+    (70, "CreatePlacedRawShaderResourceViewX", dev_create_srv_at_x as usize),
+    (71, "CreatePlacedRawUnorderedAccessViewX", dev_create_uav_at_x as usize),
+    (72, "SetGpuMemoryPriorityX", super::device_x::set_gpu_memory_priority_x as usize),
+    (73, "CreateCommandListX", super::device_x::create_command_list_x as usize),
+    (74, "RegisterPagePoolX", super::device_x::register_page_pool_x as usize),
+    (75, "UnregisterPagePoolX", super::device_x::unregister_page_pool_x as usize),
+    (76, "CreateCommittedResourceX", dev_create_committed_resource_x as usize),
+    (77, "CreateComponentPlacedResourceX1", super::device_x::create_component_placed_resource_x1 as usize),
+    (78, "SetFrameIntervalX", super::frame::set_frame_interval_x as usize),
+    (79, "ScheduleFrameEventX", super::frame::schedule_frame_event_x as usize),
+    (80, "WaitFrameEventX", super::frame::wait_frame_event_x as usize),
+    (81, "GetFrameStatisticsX", super::frame::frame_statistics_x as usize),
+    (82, "CreateCounterSetX", super::device_x::create_counter_set_x as usize),
+    ]
+}
 
-/// Mesh dispatches of the command list: (the older layout's slot, the newer layout's, the
-/// method). DispatchMesh(x, y, z) is the last method of the list's sixth version – #127, and two
-/// slots later on the newer layout (a retail game calls #129 with three group counts);
-/// DispatchMeshX(x, flags, indirect arguments, payload) is #98 / #100.
-const MESH_LIST_SLOTS: [(usize, usize, usize); 2] = [(127, 129, 0), (98, 100, 1)];
+/// The console command list's own methods: (slot in the GDK 261000 layout, the slot the older
+/// console layout keeps the same method at, handler, name). A zero older slot means the older
+/// layout has no such method.
+///
+/// The list is the PC's up to #58. From there GDK 261000, d3d12_xs.h:18606-19175 numbers
+/// `InsertGpuMarker` #59, `InsertTimingMarker` #60, `ExecuteIndirect` #61 and the console's own
+/// methods #62-#106, and d3d12_xs.h:21075-21254 puts ID3D12GraphicsCommandList1's six at
+/// #107-#112: `AtomicCopyBufferUINT`, `AtomicCopyBufferUINT64`, `OMSetDepthBounds`,
+/// `SetSamplePositions`, `ResolveSubresourceRegion`, `SetViewInstanceMask`. Past them sit
+/// GraphicsCommandList2's `WriteBufferImmediate` #113, 3's `SetProtectedResourceSession` #114,
+/// 4's eleven #115-#125, 5's three #126-#128 (`RSSetShadingRate`, `RSSetShadingRateImage`,
+/// `RSSetShadingRateX`) and 6's `DispatchMesh` #129.
+///
+/// The older console layout (the numbering this emulator was first built around) has no
+/// InsertGpuMarker / InsertTimingMarker, so every console method from #59 sits two slots lower
+/// there and GraphicsCommandList1's six at #104-#109. `QUEUE_SHIFTED` records which one a title
+/// turns out to use; until it is known a title call goes to the older layout's method.
+fn list_console() -> Vec<(usize, usize, usize, &'static str)> {
+    vec![
+    // markers: a marker is never a command
+    (59, 0, super::list_x::insert_gpu_marker_x as usize, "InsertGpuMarker"),
+    (60, 0, super::list_x::insert_timing_marker_x as usize, "InsertTimingMarker"),
+    (61, 59, super::bind::execute_indirect as usize, "ExecuteIndirect"),
+    (62, 60, super::list_x::copy_memory_x as usize, "CopyMemoryToMemoryX"),
+    (63, 61, super::list_x::fill32_x as usize, "FillMemoryWith32BitValueX"),
+    (64, 62, super::list_x::fill64_x as usize, "FillMemoryWith64BitValueX"),
+    (65, 63, super::list_x::fill128_x as usize, "FillMemoryWith128BitValueX"),
+    (69, 67, super::list_x::flush_pipeline_x as usize, "FlushPipelineX"),
+    (70, 68, super::list_x::set_depth_bounds_x as usize, "OMSetDepthBoundsX"),
+    (71, 69, super::list_x::write32_bottom_x as usize, "Write32BitValueBottomOfPipeX"),
+    (72, 70, super::list_x::write64_bottom_x as usize, "Write64BitValueBottomOfPipeX"),
+    (73, 71, super::list_x::wait32_x as usize, "Wait32BitValueX"),
+    (74, 72, super::list_x::wait64_x as usize, "Wait64BitValueX"),
+    (77, 75, super::list_x::slot_75_x as usize, "SetupOrderedAppendCounterX"),
+    (80, 78, super::list_x::dispatch_x as usize, "DispatchX"),
+    (83, 81, super::list_x::draw_indexed_x as usize, "DrawIndexedX"),
+    (85, 83, super::list_x::copy_texture_region_flags_x as usize, "CopyTextureRegionX"),
+    (86, 84, super::list_x::copy_resource_flags_x as usize, "CopyResourceX"),
+    (87, 85, super::list_x::set_predication_buffer_x as usize, "Deprecated_SetPredicationBufferX"),
+    (90, 88, super::list_x::write32_top_x as usize, "Write32BitValueTopOfPipeX"),
+    (91, 89, super::list_x::write64_top_x as usize, "Write64BitValueTopOfPipeX"),
+    (92, 90, super::list_x::write32_bottom_of_shader_x as usize, "Write32BitValueBottomOfShaderX"),
+    (95, 93, super::list_x::kickoff_x as usize, "KickoffX"),
+    (96, 94, super::list_x::set_depth_bias_x as usize, "RSSetDepthBiasX"),
+    (100, 98, super::bind::dispatch_mesh_x as usize, "DispatchMeshX"),
+    (103, 101, super::list_x::slot_101_x as usize, "SampleCountersX"),
+    // ID3D12GraphicsCommandList1, the whole family
+    (107, 104, super::list_x::atomic_copy_buffer_uint_x as usize, "AtomicCopyBufferUINT"),
+    (108, 105, super::list_x::atomic_copy_buffer_uint64_x as usize, "AtomicCopyBufferUINT64"),
+    (109, 106, super::list_x::om_set_depth_bounds_x as usize, "OMSetDepthBounds"),
+    (110, 107, super::list_x::set_sample_positions_x as usize, "SetSamplePositions"),
+    (111, 108, super::list_x::resolve_subresource_region_x as usize, "ResolveSubresourceRegion"),
+    (112, 109, super::list_x::set_view_instance_mask_x as usize, "SetViewInstanceMask"),
+    (126, 124, super::list_x::set_shading_rate_x as usize, "RSSetShadingRate"),
+    (129, 127, super::bind::dispatch_mesh as usize, "DispatchMesh"),
+    // a console method a run meets at a slot neither GDK table names: kept where it was seen
+    (131, 131, super::list_x::flush_cache_range_x as usize, "FlushCacheRangeX"),
+    (132, 132, super::list_x::flush_cache_range_x as usize, "FlushCacheRangeX"),
+    (142, 142, super::list_x::slot_142_x as usize, "OMSetSampleMaskX / EnableLiveDebuggingX"),
+    (146, 146, super::list_x::uav_barrier_x as usize, "Barrier"),
+    (148, 148, super::bind::allocate_upload_memory as usize, "AllocateFromCommandAllocatorX"),
+    ]
+}
 
-/// The method of `MESH_LIST_SLOTS`' third field.
-fn mesh_list_method(k: usize) -> usize {
-    [super::bind::dispatch_mesh as usize, super::bind::dispatch_mesh_x as usize][k]
+/// `list_console` for the command list only: the other kinds have no console list table.
+fn console_list_table(kind: Kind) -> Vec<(usize, usize, usize, &'static str)> {
+    if kind == Kind::CommandList {
+        list_console()
+    } else {
+        Vec::new()
+    }
+}
+
+/// Installs `LIST_CONSOLE` over the PC command list. Each slot is decided per call: a title on the
+/// older console layout gets that layout's method, a title on the 261000 layout gets its own, and
+/// the runtime keeps the PC method the slot held.
+fn install_list_console(v: &mut [usize], total: usize, public: usize) {
+    let mut sides: std::collections::BTreeMap<usize, [usize; 2]> = std::collections::BTreeMap::new();
+    for (newer, older, f, _) in list_console() {
+        sides.entry(newer).or_default()[1] = f;
+        if older != 0 {
+            sides.entry(older).or_default()[0] = f;
+        }
+    }
+    for (slot, [older, newer]) in sides {
+        if slot >= total {
+            continue;
+        }
+        // the slot the runtime keeps: its own PC method, marked opaque for a list that makes an
+        // opaque call while `XCL_RESIDENCY` may unmap what it reads (`residency_list`)
+        let base = match v[1 + slot] {
+            f if slot < public && super::residency::eviction_enabled() => super::guard::make_opaque_list_guard(f),
+            f => f,
+        };
+        v[1 + slot] = match (older, newer) {
+            (0, 0) => base,
+            (o, n) if o == n => super::guard::make_split(n, base),
+            (o, 0) => super::guard::make_layout_split(super::guard::LayoutTargets { older: o, newer: base, pc: base, newer_layout: &QUEUE_SHIFTED }),
+            (0, n) => super::guard::make_layout_split(super::guard::LayoutTargets { older: base, newer: n, pc: base, newer_layout: &QUEUE_SHIFTED }),
+            (o, n) => super::guard::make_layout_split(super::guard::LayoutTargets { older: o, newer: n, pc: base, newer_layout: &QUEUE_SHIFTED }),
+        };
+    }
+}
+
+#[cfg(test)]
+mod list_vtable_tests {
+    use super::*;
+
+    fn row(name: &str) -> (usize, usize) {
+        let t = list_console();
+        let e = t.iter().find(|e| e.3 == name).unwrap_or_else(|| panic!("{name} is in list_console()"));
+        (e.0, e.1)
+    }
+
+    /// The slots are the ones GDK 261000, d3d12_xs.h:18606-19175 and :21075-21254 give, and the
+    /// older layout's are the 261000 ones minus the two markers. Anyone can re-run this count.
+    #[test]
+    fn console_list_slots_are_the_gdk_261000_ones() {
+        for (name, newer, older) in [
+            ("InsertGpuMarker", 59, 0),
+            ("InsertTimingMarker", 60, 0),
+            ("ExecuteIndirect", 61, 59),
+            ("CopyMemoryToMemoryX", 62, 60),
+            ("FillMemoryWith128BitValueX", 65, 63),
+            ("FlushPipelineX", 69, 67),
+            ("Wait64BitValueX", 74, 72),
+            ("DispatchX", 80, 78),
+            ("CopyTextureRegionX", 85, 83),
+            ("KickoffX", 95, 93),
+            ("RSSetDepthBiasX", 96, 94),
+            ("DispatchMeshX", 100, 98),
+            ("AtomicCopyBufferUINT", 107, 104),
+            ("AtomicCopyBufferUINT64", 108, 105),
+            ("OMSetDepthBounds", 109, 106),
+            ("SetSamplePositions", 110, 107),
+            ("ResolveSubresourceRegion", 111, 108),
+            ("SetViewInstanceMask", 112, 109),
+            ("RSSetShadingRate", 126, 124),
+            ("DispatchMesh", 129, 127),
+        ] {
+            assert_eq!(row(name), (newer, older), "{name}");
+        }
+        // GraphicsCommandList1's six are the only methods of its table, in this order
+        let family: Vec<usize> = ["AtomicCopyBufferUINT", "AtomicCopyBufferUINT64", "OMSetDepthBounds", "SetSamplePositions", "ResolveSubresourceRegion", "SetViewInstanceMask"]
+            .iter()
+            .map(|n| row(n).0)
+            .collect();
+        assert_eq!(family, [107, 108, 109, 110, 111, 112]);
+        // the two markers are the only methods the older layout does not have
+        let t = list_console();
+        assert!(t.iter().filter(|e| e.1 == 0).all(|e| e.3 == "InsertGpuMarker" || e.3 == "InsertTimingMarker"));
+        // no layout has two methods on one slot
+        for pick in [0usize, 1] {
+            let mut slots: Vec<usize> = t.iter().map(|e| if pick == 0 { e.0 } else { e.1 }).filter(|&s| s != 0).collect();
+            let n = slots.len();
+            slots.sort_unstable();
+            slots.dedup();
+            assert_eq!(slots.len(), n, "two methods share a slot");
+        }
+        // an older slot is never the older slot of a method from another region: the 261000
+        // table shifted by two, and GraphicsCommandList1's six by three
+        for e in &t {
+            if e.1 == 0 || e.1 == e.0 {
+                continue;
+            }
+            let expected = if (107..=112).contains(&e.0) { e.0 - 3 } else { e.0 - 2 };
+            assert_eq!(e.1, expected, "{}", e.3);
+        }
+}
 }
 
 /// The title called device method `slot`, which only runtimes with the newer layouts have (a retail game
@@ -12564,6 +12991,37 @@ pub(super) fn is_fence(p: usize) -> bool {
 /// first queue slot `queue_dispatch` handles
 const QUEUE_FIRST: usize = 14;
 
+/// The method a title's queue call names, in the numbering both console layouts share: the older
+/// layout's slot. `usize::MAX` is a console method neither layout's handlers know.
+///
+/// Both layouts agree up to #13. GDK 261000, d3d12_xs.h:21522-22039 numbers the console's own
+/// methods from #14: InsertGpuMarker #14, InsertTimingMarker #15, Signal #16, Wait #17,
+/// GetTimestampFrequency #18, GetClockCalibration #19, the three PIX captures #20-#22, SuspendX
+/// #23, ResumeX #24, SignalX #25, InvalidateGraphicsTLBX #26, KickoffX #27, GetDesc #28,
+/// CopyPageMappingsX #29, ClearPageMappingsX #30, CopyPageMappingsBatchX #31, PresentX #32,
+/// SetHDRToneMapperX #33, Signal2X #34, ExecuteCommandLists2X #35, EnableLiveDebuggingX #36,
+/// WaitX #37. The older layout has no InsertGpuMarker / InsertTimingMarker, so Signal is #14
+/// there, Wait #15, GetTimestampFrequency #16, GetClockCalibration #17, GetDesc #18, SignalX #23,
+/// CopyPageMappingsBatchX #29 and PresentX #30. GetDesc is the one method that is not a two-slot
+/// shift: the 261000 layout puts it after KickoffX (#28).
+fn queue_method(slot: usize, shifted: bool) -> usize {
+    if !shifted {
+        return slot;
+    }
+    match slot {
+        16 => 14,
+        17 => 15,
+        18 => 16,
+        19 => 17,
+        25 => 23,
+        28 => 18,
+        31 => 29,
+        32 => 30,
+        35 => 33,
+        _ => usize::MAX,
+    }
+}
+
 /// A title's call of queue slot `slot` (arguments as integers; Signal / Wait / SignalX /
 /// PresentX / GetTimestampFrequency / GetClockCalibration / GetDesc all fit).
 unsafe fn queue_dispatch(slot: usize, this: *mut c_void, a1: usize, a2: usize, a3: usize, a4: usize) -> usize {
@@ -12580,8 +13038,7 @@ unsafe fn queue_dispatch(slot: usize, this: *mut c_void, a1: usize, a2: usize, a
     if (slot == 14 || slot == 15) && !shifted && is_fence(a1) {
         older_flag.store(true, Ordering::Release);
     }
-    // the method in the older layout's numbering
-    let older = if shifted && slot >= 16 { slot - 2 } else if shifted { usize::MAX } else { slot };
+    let older = queue_method(slot, shifted);
     // (`single`) the title's call on one of its queues: a Signal or Wait takes its place in
     // the queue's held work, lists are held by ExecuteCommandLists itself, and anything else
     // runs on the PC queue after the queue's held work
@@ -12703,7 +13160,7 @@ macro_rules! queue_slots {
         }),*];
     };
 }
-queue_slots!(14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35);
+queue_slots!(14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37);
 
 /// command queue #23 SignalX(fence, value, flush flags): Signal with the console's cache flush
 /// options – the PC's Signal makes the queue's writes visible itself. (A stub that signalled
@@ -12850,14 +13307,17 @@ unsafe extern "system" fn q_execute_command_lists(this: *mut c_void, n: u32, lis
     // (the calls put off to this submit are recorded first, their waits ending together)
     let deadline = super::pso_async::submit_deadline();
     for &l in std::slice::from_raw_parts(lists, n as usize) {
+        let start = mapped.len();
         if let Some(pc) = super::console_list::pc_list(l) {
             mapped.push(pc);
         } else {
+            super::list_x::trace_write64_expand_start(this, l);
             super::list_x::record_deferred(l, deadline);
             if !super::title_list::push_segments(l, &mut mapped) {
                 mapped.push(l);
             }
         }
+        super::list_x::trace_write64_expanded(this, l, &mapped[start..]);
     }
     super::bind::recordings_live();
     super::shader_code::submitted(std::slice::from_raw_parts(lists, n as usize).iter().chain(mapped.iter()).map(|&l| l as usize));
@@ -12872,23 +13332,48 @@ unsafe extern "system" fn q_execute_command_lists(this: *mut c_void, n: u32, lis
 /// Hand the PC lists `mapped` to the queue `this`, with all that goes with a submission.
 pub(super) unsafe fn execute_mapped(this: *mut c_void, mapped: &[*mut c_void]) {
     type F = unsafe extern "system" fn(*mut c_void, u32, *const *mut c_void);
+    let probe = super::submit_probe::enabled();
+    let t0 = probe.then(std::time::Instant::now);
     let f: F = std::mem::transmute(orig_fn(this, slot_of(this, "ExecuteCommandLists")));
+    // (once a second, before a submission starts: what nothing has used for the free-RAM ladder's
+    // bound goes back, `XCL_MEM_SWEEP=1`; dmtr's `sweep` on its submit path. Off: one `OnceLock`
+    // read. It runs before the uploads and the residency restore below, so what it gives up is
+    // given up before this submission asks for anything)
+    super::mem_sweep::tick();
+    let mut refresh = (probe && super::submit_probe::refresh_enabled()).then(super::submit_probe::RefreshParts::default);
     // textures in title memory the CPU wrote since: uploaded again first
-    super::title_textures::refresh(this);
+    super::title_textures::refresh_measured(this, mapped, refresh.as_mut());
     super::list_x::note_queue_for_lists(this as usize, mapped);
     // textures placed in video memory since the last submission: the heaps they stand in, so the
     // submission pins and restores them through those heaps
-    super::vram::link_pages();
-    let submission = super::residency::before_submit(this, mapped);
+    let submission = super::submit_probe::measure(refresh.as_mut().map(|p| &mut p.residency), || {
+        super::vram::link_pages();
+        super::residency::before_submit(this, mapped)
+    });
+    let mut parts = super::submit_probe::Parts { refresh, ..Default::default() };
+    let mut ended: Option<std::time::Instant> = None;
+    if let Some(t0) = t0 {
+        parts.pre = t0.elapsed().as_nanos() as u64;
+    }
     super::list_x::execute_with_waits_on(this, mapped, |chunk| {
+        let chunk_at = probe.then(std::time::Instant::now);
         super::markers::submitted(this as usize, chunk);
         super::bind::indirect_world_submit(this as usize, chunk);
+        let call_at = probe.then(std::time::Instant::now);
         super::page_mappings::queue::submit(this, chunk, || super::gpu_timing::submit(this, chunk, || f(this, chunk.len() as u32, chunk.as_ptr())));
+        if let Some(t) = call_at {
+            parts.driver += t.elapsed().as_nanos() as u64;
+        }
         super::present::submit_plane_writes(this, chunk);
         super::list_x::signal_write64_fences(this, chunk);
         super::list_x::readback_sparse_writes(this, chunk);
         super::list_x::cpu_writes_after(this, chunk);
         super::image_writeback::submitted(this, chunk);
+        if let Some(t) = chunk_at {
+            let took = t.elapsed();
+            parts.submit += took.as_nanos() as u64;
+            ended = Some(t + took);
+        }
     });
     super::residency::after_submit(this, submission);
     super::vram::submitted(this);
@@ -12896,6 +13381,11 @@ pub(super) unsafe fn execute_mapped(this: *mut c_void, mapped: &[*mut c_void]) {
     // the next uploads into textures kept in step start from the states these lists leave
     super::title_textures::submitted(mapped);
     super::present::note_execute(this, mapped);
+    if let Some(t0) = t0 {
+        parts.post = ended.map_or(0, |end| end.elapsed().as_nanos() as u64);
+        parts.body = t0.elapsed().as_nanos() as u64;
+        super::submit_probe::record(parts);
+    }
     stop_if_device_removed();
 }
 
@@ -14687,6 +15177,20 @@ mod srv_tests {
     use windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_BC1_UNORM_SRGB;
 
     #[test]
+    fn srgb_uav_rewrites_only_to_same_family_linear_formats() {
+        use windows::Win32::Graphics::Dxgi::Common::*;
+        use DXGI_FORMAT as F;
+        for (typeless, linear, srgb) in [(27, 28, 29), (90, 87, 91), (92, 88, 93)] {
+            assert_eq!(linear_texture_uav_format(F(typeless), F(srgb)), Some(F(linear)));
+            assert_eq!(linear_texture_uav_format(F(linear), F(srgb)), Some(F(linear)));
+            assert_eq!(linear_texture_uav_format(F(srgb), F(srgb)), None);
+            assert_eq!(linear_texture_uav_format(F(linear), F(linear)), None);
+            assert_eq!(linear_texture_uav_format(F(10), F(srgb)), None);
+        }
+        assert_eq!(linear_texture_uav_format(DXGI_FORMAT_BC1_TYPELESS, DXGI_FORMAT_BC1_UNORM_SRGB), None);
+    }
+
+    #[test]
     fn a_cube_view_becomes_the_cube_array_of_one_cube() {
         let cube = D3D12_SHADER_RESOURCE_VIEW_DESC {
             Format: DXGI_FORMAT_BC1_UNORM_SRGB,
@@ -15560,5 +16064,114 @@ mod lazy_heap_tests {
         assert_eq!(unsafe { materialize_lazy(heap, "tile mappings named it", |d| Some((0x2e00_0000, *d))) }, Some(0x2e00_0000));
         assert_eq!(lazy_desc(heap), Some(title), "and the same after the full heap exists");
         let _ = take_lazy(heap);
+    }
+}
+
+#[cfg(test)]
+mod queue_vtable_tests {
+    use super::*;
+
+    /// The queue's console methods: GDK 261000, d3d12_xs.h:21522-22039 numbers them from #14, and
+    /// `queue_method` maps each to the method the handlers know. A console method the older layout
+    /// has no handler for must not land on another method's slot (a PIX capture at #20 once ran
+    /// `GetDesc` there and wrote its description over a capture structure).
+    #[test]
+    fn queue_slots_are_the_gdk_261000_ones() {
+        for (slot, older) in [(16, 14), (17, 15), (18, 16), (19, 17), (25, 23), (28, 18), (31, 29), (32, 30), (35, 33)] {
+            assert_eq!(queue_method(slot, true), older, "queue #{slot}");
+        }
+        for slot in [14usize, 15, 20, 21, 22, 23, 24, 26, 27, 29, 30, 33, 34, 36, 37] {
+            assert_eq!(queue_method(slot, true), usize::MAX, "queue #{slot} has no handler");
+        }
+        // without the newer layout a slot names its own method
+        assert_eq!(queue_method(18, false), 18);
+        assert_eq!(queue_method(28, false), 28);
+        assert_eq!(queue_method(23, false), 23);
+    }
+}
+
+#[cfg(test)]
+mod device_vtable_tests {
+    use super::*;
+
+    /// Every console device method of GDK 261000, d3d12_xs.h:22040-23476, in its order:
+    /// #44 `CreatePlacedResourceX` … #82 `CreateCounterSetX`.
+    #[test]
+    fn device_console_slots_are_the_gdk_261000_ones() {
+        const NAMES: [&str; 39] = [
+            "CreatePlacedResourceX",
+            "CreateComponentPlacedResourceX",
+            "CreatePlacedShaderResourceViewX",
+            "CreatePlacedUnorderedAccessViewX",
+            "CreateCommandQueueX",
+            "SetDriverHintX",
+            "SetHangCallbacksX",
+            "ReportGpuHangX",
+            "SetDebugFlagsX",
+            "GetDebugFlagsX",
+            "SetDebugCallbackX",
+            "CreateDerivedGraphicsPipelineStateX",
+            "SerializeGraphicsPipelineStateX",
+            "DeserializeGraphicsPipelineStateX",
+            "EnableManualGraphicsTLBInvalidationX",
+            "GetDefaultMSAAParametersX",
+            "CreateGraphicsPipelineStateX",
+            "CreateSamplerX",
+            "CreateComputePipelineStateX",
+            "CreateDerivedComputePipelineStateX",
+            "RegisterCustomFenceLocationX",
+            "UnregisterCustomFenceLocationX",
+            "SerializeComputePipelineStateX",
+            "DeserializeComputePipelineStateX",
+            "GetGpuHardwareConfigurationX",
+            "SetDebugErrorFilterX",
+            "CreatePlacedRawShaderResourceViewX",
+            "CreatePlacedRawUnorderedAccessViewX",
+            "SetGpuMemoryPriorityX",
+            "CreateCommandListX",
+            "RegisterPagePoolX",
+            "UnregisterPagePoolX",
+            "CreateCommittedResourceX",
+            "CreateComponentPlacedResourceX1",
+            "SetFrameIntervalX",
+            "ScheduleFrameEventX",
+            "WaitFrameEventX",
+            "GetFrameStatisticsX",
+            "CreateCounterSetX",
+        ];
+        let t = device_console();
+        assert_eq!(t.len(), NAMES.len(), "every console device method is listed");
+        for (k, name) in NAMES.iter().enumerate() {
+            assert_eq!(t[k].0, 44 + k, "{name} is at its GDK 261000 slot");
+            assert_eq!(t[k].1, *name);
+        }
+        // every handler the table wires sits inside the console's own range
+        assert!(t.iter().all(|e| (44..=82).contains(&e.0)));
+    }
+
+    /// The console's Device1-Device8 block sits past its own #82 (GDK 261000,
+    /// d3d12_xs.h:23477-25560): the three methods it answers there are at 83, 101 and 116, which is
+    /// where CAPA-93's oracle enumeration of the header's structs puts them, and not at the PC
+    /// indices the name-keyed placement gives them (44, 62, 68 – inside the console extension
+    /// block, where a mapped method wins and the name-keyed one is shadowed).
+    #[test]
+    fn console_device_one_to_eight_slots_are_answered() {
+        let slots = console_slots(Kind::Device);
+        for slot in [83usize, 101, 116] {
+            let f = slots.iter().find_map(|(s, f)| (*s == slot).then_some(*f));
+            assert!(f.is_some_and(|f| f != 0), "#{slot} has no handler");
+        }
+        for (slot, ..) in device_console() {
+            assert!(slot < 83, "#{slot} is not in the console extension block");
+        }
+    }
+
+    /// A console device method nobody answers would fall through to the shared PC method at its
+    /// index, which takes different arguments: every row must name a handler.
+    #[test]
+    fn every_console_device_method_has_a_handler() {
+        for (slot, name, handler) in device_console() {
+            assert_ne!(handler, 0, "#{slot} {name}");
+        }
     }
 }

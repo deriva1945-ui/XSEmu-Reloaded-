@@ -61,6 +61,17 @@ impl Wait {
         let frames = self.frames == 0 || frame == 0 || frame.saturating_sub(last_frame) >= self.frames;
         idle && frames
     }
+
+    /// `due` on the tree's millisecond clock instead of an `Instant`: the stamp a pipeline state
+    /// keeps for a bind (`pso_async`'s `last_take`, milliseconds after its start) is not an
+    /// `Instant`, and the memory sweep asks the same two questions of it. Same rule: every bound
+    /// that is set must pass, and a frame bound with no frame clock yet leaves the decision to
+    /// the time bound.
+    pub(super) fn due_ms(&self, now_ms: u64, frame: u64, last_ms: u64, last_frame: u64) -> bool {
+        let idle = self.idle.is_zero() || now_ms.saturating_sub(last_ms) >= self.idle.as_millis() as u64;
+        let frames = self.frames == 0 || frame == 0 || frame.saturating_sub(last_frame) >= self.frames;
+        idle && frames
+    }
 }
 
 /// A count from an environment variable: `None` when unset or not a number.
@@ -181,6 +192,41 @@ mod tests {
         let (now, wait) = (t0(), Wait { frames: 4, idle: Duration::from_millis(500) });
         assert!(wait.due(now, 0, now - Duration::from_millis(500), 0), "a load has no frames to count");
         assert!(!wait.due(now, 0, now, 0));
+    }
+
+    #[test]
+    fn the_millisecond_clock_asks_the_same_two_questions() {
+        let wait = Wait { frames: 4, idle: Duration::from_millis(2000) };
+        // (the same cases as `a_frame_bound_counts_presented_frames_and_both_bounds_must_pass`)
+        let three = Wait { frames: 3, idle: Duration::from_millis(1000) };
+        assert!(!three.due_ms(10_000, 100, 1000, 98), "long enough by the clock, but the last two frames used it");
+        assert!(three.due_ms(10_000, 100, 1000, 97));
+        assert!(!wait.due_ms(10_000, 100, 9_000, 1), "cold for frames now, but used a moment ago by the clock");
+        assert!(wait.due_ms(10_000, 100, 8_000, 1));
+        // (a pipeline state a bind never took has no frame stamp: 0 is the first frame, and the
+        // time bound alone decides before the title has presented anything)
+        assert!(wait.due_ms(10_000, 0, 1_000, 0));
+        assert!(!wait.due_ms(10_000, 0, 9_000, 0));
+        // (no frame bound: the age alone, as the unload thread has always asked)
+        assert!(Wait { frames: 0, idle: Duration::from_millis(2000) }.due_ms(10_000, 100, 7_000, 99));
+        assert!(!Wait { frames: 0, idle: Duration::from_millis(2000) }.due_ms(10_000, 100, 9_500, 99));
+        // (and the two clocks agree on a table of cases)
+        for (idle_ms, frames, elapsed_ms, last_frame, frame) in [
+            (2000u64, 4u64, 1999u64, 90u64, 100u64),
+            (2000, 4, 2000, 96, 100),
+            (2000, 4, 5000, 99, 100),
+            (500, 0, 499, 0, 0),
+            (500, 0, 500, 0, 0),
+            (10_000, 4, 10_000, 0, 4),
+            (10_000, 4, 30_000, 0, 3),
+        ] {
+            let at = t0();
+            let instant = Wait { frames, idle: Duration::from_millis(idle_ms) }
+                .due(at, frame, at - Duration::from_millis(elapsed_ms), last_frame);
+            let ms = Wait { frames, idle: Duration::from_millis(idle_ms) }
+                .due_ms(60_000, frame, 60_000 - elapsed_ms, last_frame);
+            assert_eq!(instant, ms, "idle {idle_ms} ms, {frames} frames, {elapsed_ms} ms old, frame {last_frame} of {frame}");
+        }
     }
 
     #[test]

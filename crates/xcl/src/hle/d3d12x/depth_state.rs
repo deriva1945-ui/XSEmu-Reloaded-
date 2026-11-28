@@ -19,6 +19,17 @@ pub(super) enum Range {
     Rect { ranges: [(u32, u32); 3], mips: u32, slices: u32 },
 }
 
+impl From<State> for super::depth_capture::Before {
+    fn from(state: State) -> Self {
+        match state {
+            State::Legacy(flags) => Self::Legacy(flags.0 as u32),
+            State::Enhanced { layout, access, sync } => Self::Enhanced {
+                layout: layout.0, access: access.0 as u32, sync: sync.0 as u32,
+            },
+        }
+    }
+}
+
 impl Range {
     fn flat(sub: u32) -> Self {
         if sub == u32::MAX { Self::All } else { Self::One(sub) }
@@ -103,11 +114,29 @@ impl Recording {
                     | D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE | D3D12_RESOURCE_STATE_COPY_SOURCE;
                 let depth = after == D3D12_RESOURCE_STATE_DEPTH_WRITE
                     || after.0 & D3D12_RESOURCE_STATE_DEPTH_READ.0 != 0 && after.0 & !read.0 == 0;
-                self.note(resource, Range::flat(sub), (flags == 0 && depth).then_some(State::Legacy(after)));
+                let color = super::light_chain_probe::enabled() && legacy_color(after);
+                self.note(resource, Range::flat(sub), (flags == 0 && (depth || color)).then_some(State::Legacy(after)));
             }
             2 => {}
             _ => self.resources.clear(),
         }
+    }
+}
+
+fn legacy_color(state: D3D12_RESOURCE_STATES) -> bool {
+    let reads = D3D12_RESOURCE_STATE_ALL_SHADER_RESOURCE | D3D12_RESOURCE_STATE_COPY_SOURCE;
+    matches!(state, D3D12_RESOURCE_STATE_RENDER_TARGET | D3D12_RESOURCE_STATE_UNORDERED_ACCESS)
+        || state.0 != 0 && state.0 & !reads.0 == 0
+}
+
+fn enhanced_color(layout: D3D12_BARRIER_LAYOUT, access: D3D12_BARRIER_ACCESS) -> bool {
+    match layout {
+        D3D12_BARRIER_LAYOUT_RENDER_TARGET => access == D3D12_BARRIER_ACCESS_RENDER_TARGET,
+        D3D12_BARRIER_LAYOUT_UNORDERED_ACCESS | D3D12_BARRIER_LAYOUT_DIRECT_QUEUE_UNORDERED_ACCESS
+        | D3D12_BARRIER_LAYOUT_COMPUTE_QUEUE_UNORDERED_ACCESS => access == D3D12_BARRIER_ACCESS_UNORDERED_ACCESS,
+        D3D12_BARRIER_LAYOUT_SHADER_RESOURCE | D3D12_BARRIER_LAYOUT_DIRECT_QUEUE_SHADER_RESOURCE
+        | D3D12_BARRIER_LAYOUT_COMPUTE_QUEUE_SHADER_RESOURCE => access == D3D12_BARRIER_ACCESS_SHADER_RESOURCE,
+        _ => false,
     }
 }
 
@@ -123,7 +152,19 @@ fn recording(map: &mut HashMap<usize, Recording>, list: usize) -> Option<&mut Re
 }
 
 pub(super) fn enabled() -> bool {
-    super::depth_capture_views::enabled() && !FULL.load(std::sync::atomic::Ordering::Relaxed)
+    (super::depth_capture_views::enabled() || super::light_chain_probe::enabled()) && !FULL.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+#[cfg(test)]
+#[test]
+fn light_chain_accepts_only_copyable_proven_color_states() {
+    assert!(legacy_color(D3D12_RESOURCE_STATE_ALL_SHADER_RESOURCE));
+    assert!(legacy_color(D3D12_RESOURCE_STATE_RENDER_TARGET));
+    assert!(legacy_color(D3D12_RESOURCE_STATE_UNORDERED_ACCESS));
+    assert!(!legacy_color(D3D12_RESOURCE_STATE_COMMON));
+    assert!(!legacy_color(D3D12_RESOURCE_STATE_DEPTH_WRITE));
+    assert!(enhanced_color(D3D12_BARRIER_LAYOUT_COMPUTE_QUEUE_UNORDERED_ACCESS, D3D12_BARRIER_ACCESS_UNORDERED_ACCESS));
+    assert!(!enhanced_color(D3D12_BARRIER_LAYOUT_SHADER_RESOURCE, D3D12_BARRIER_ACCESS_NO_ACCESS));
 }
 
 pub(super) fn proven(list: usize, resource: usize, subresource: u32) -> Option<State> {
@@ -326,7 +367,8 @@ pub(super) unsafe fn enhanced(list: usize, n: u32, groups: *const D3D12_BARRIER_
                         _ => false,
                     };
                     let unsplit = (t.SyncBefore.0 | t.SyncAfter.0) & D3D12_BARRIER_SYNC_SPLIT.0 == 0;
-                    let state = (depth && unsplit && t.Flags == D3D12_TEXTURE_BARRIER_FLAG_NONE
+                    let color = super::light_chain_probe::enabled() && enhanced_color(t.LayoutAfter, t.AccessAfter);
+                    let state = ((depth || color) && unsplit && t.Flags == D3D12_TEXTURE_BARRIER_FLAG_NONE
                         && t.LayoutBefore != D3D12_BARRIER_LAYOUT_UNDEFINED)
                         .then_some(State::Enhanced { layout: t.LayoutAfter, access: t.AccessAfter, sync: t.SyncAfter });
                     let interested = super::depth_lineage::interested(resource);

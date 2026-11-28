@@ -37,6 +37,7 @@ pub mod depth_uav;
 mod e5_copy;
 mod fence_x;
 mod free_policy;
+mod mem_sweep;
 pub mod frame;
 pub mod guard;
 pub mod layout;
@@ -50,10 +51,13 @@ pub mod pso_async;
 mod pass_chain;
 pub(crate) mod fidelityfx;
 mod fsr4_standin;
+mod light_chain_probe;
+mod light_chain_downstream;
 mod light_wait;
 mod upscaler;
 mod pso_fail;
 mod pso_canon;
+mod pso_derived;
 mod pso_library;
 pub mod pso_manifest;
 pub mod pso_sched;
@@ -75,6 +79,7 @@ pub(crate) fn placed_buffers_over(va: usize, len: usize) -> Vec<String> {
     external_buffers::placed_over(va, len)
 }
 pub mod raytracing;
+pub mod rt_census;
 pub mod tex_census;
 pub mod title_gta6;
 mod title_gta6_ambient;
@@ -86,15 +91,23 @@ pub mod vram;
 mod wait_trace;
 mod live_status;
 pub mod console_status;
+mod submit_probe;
 mod submit_watch;
 mod hung_skip;
 mod shader_code;
+pub(super) mod shader_cache;
 mod target_dump;
 
 use std::ffi::c_void;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::OnceLock;
 
 use crate::util::{HRESULT, E_INVALIDARG, E_NOTIMPL, S_OK};
+
+/// D3D12_SDK_VERSION (GDK 261000, d3d12_xs.h:17727-17730): 2.4.
+const D3D12_SDK_VERSION: u32 = 0x2_0004;
+/// D3D12XBOX_CREATE_DEVICE_PARAMETERS.Version of a title built against another runtime
+static SDK_VERSION_UNEXPECTED: AtomicU64 = AtomicU64::new(0);
 
 /// data export: titles pass `&IID_ID3D12Device` to D3D12XboxCreateDevice / QueryInterface
 static IID_ID3D12_DEVICE: windows::core::GUID = windows::core::GUID::from_u128(0x189819f1_1db6_4b57_be54_1821339b85f7);
@@ -162,6 +175,10 @@ pub(crate) fn backend_before_guest() -> Backend {
     backend_with_remap(true)
 }
 
+fn once(counter: &AtomicU64, n: u64) -> bool {
+    counter.fetch_add(1, Ordering::Relaxed) < n
+}
+
 /// Call a function of the system d3d12.dll by name.
 unsafe fn sys(name: &str) -> Option<usize> {
     crate::resolver::system_proc("d3d12.dll", &crate::pe::ImportName::Name { hint: 0, name: name.into() })
@@ -186,33 +203,84 @@ pub unsafe extern "system" fn D3D12CreateDevice(adapter: *mut c_void, fl: u32, r
     null::D3D12CreateDevice(adapter, fl, riid, ppv)
 }
 
+/// D3D12XBOX_VIRTUAL_MEMORY_CONFIGURATION (GDK 261000, d3d12_xs.h:13133-13152), 32 bytes with
+/// the 4 bytes of padding a D3D12_GPU_VIRTUAL_ADDRESS leaves after the inputs.
 #[repr(C)]
 struct VirtualMemoryConfig {
     flags: u32,
-    page_table_blocks: u32,
-    frame_buffer_preserve_bytes: u32,
-    reserved: u32,
-    outputs: [u64; 2],
+    page_table_memory_4mb_page_count: u32,
+    frame_buffer_preserve_memory_size_bytes: u32,
+    minimum_valid_graphics_address: u64,
+    maximum_valid_graphics_address: u64,
+}
+
+/// D3D12XBOX_VIRTUAL_MEMORY_CONFIGURATION_FLAG_ENABLE_LEGACY_LOWER_BOUND (d3d12_xs.h:13125):
+/// the graphics virtual addresses start at 1 GB instead of 2 GB. No other flag is defined.
+const VIRTUAL_MEMORY_FLAG_LEGACY_LOWER_BOUND: u32 = 0x1;
+/// D3D12XBOX_PAGE_TABLE_MEMORY_4MB_PAGE_COUNT_DEFAULT (d3d12_xs.h:13131) means 5 pages.
+const PAGE_TABLE_PAGE_COUNT_DEFAULT: u32 = 0;
+const PAGE_TABLE_PAGES_DEFAULT: u32 = 5;
+const PAGE_TABLE_PAGES_MAX: u32 = 33;
+const PAGE_TABLE_PAGE_BYTES: usize = 4 << 20;
+/// FrameBufferPreserveMemorySizeBytes: 0 is none, 0xFFFF_FFFF the legacy default (about 10 MB),
+/// and 64 MB the maximum (d3d12_xs.h:13142-13147).
+const FRAME_BUFFER_PRESERVE_LEGACY_BYTES: u32 = u32::MAX;
+const FRAME_BUFFER_PRESERVE_LEGACY_DEFAULT: u32 = 10 << 20;
+const FRAME_BUFFER_PRESERVE_MAX: u32 = 64 << 20;
+
+/// The graphics virtual address window: 4 GiB (GDK 261000, d3d12_xs.h:13124-13125 for the
+/// lower bound), the last byte inclusive like every `[start, end)` range in the crate.
+const GRAPHICS_ADDRESS_MIN: u64 = 0x8000_0000;
+const GRAPHICS_ADDRESS_MIN_LEGACY: u64 = 0x4000_0000;
+const GRAPHICS_ADDRESS_MAX: u64 = (crate::gpu::uma::WINDOW - 1) as u64;
+
+/// The console's answer to a virtual-memory request: clamps the two counts, writes the valid
+/// graphics address range, and returns the page-table reservation in bytes. The outputs are
+/// written even when the flags are invalid (GDK 261000, d3d12_xs.h:13155-13172).
+fn configured_virtual_memory(config: &mut VirtualMemoryConfig) -> Result<usize, HRESULT> {
+    let legacy = config.flags & VIRTUAL_MEMORY_FLAG_LEGACY_LOWER_BOUND != 0;
+    config.minimum_valid_graphics_address = if legacy { GRAPHICS_ADDRESS_MIN_LEGACY } else { GRAPHICS_ADDRESS_MIN };
+    config.maximum_valid_graphics_address = GRAPHICS_ADDRESS_MAX;
+    if config.flags & !VIRTUAL_MEMORY_FLAG_LEGACY_LOWER_BOUND != 0 {
+        return Err(E_INVALIDARG);
+    }
+    let pages = config.page_table_memory_4mb_page_count;
+    let pages = if pages == PAGE_TABLE_PAGE_COUNT_DEFAULT { PAGE_TABLE_PAGES_DEFAULT } else { pages.min(PAGE_TABLE_PAGES_MAX) };
+    config.page_table_memory_4mb_page_count = pages;
+    let preserve = config.frame_buffer_preserve_memory_size_bytes;
+    config.frame_buffer_preserve_memory_size_bytes = if preserve == FRAME_BUFFER_PRESERVE_LEGACY_BYTES {
+        FRAME_BUFFER_PRESERVE_LEGACY_DEFAULT
+    } else {
+        preserve.min(FRAME_BUFFER_PRESERVE_MAX)
+    };
+    Ok(pages as usize * PAGE_TABLE_PAGE_BYTES)
 }
 
 unsafe extern "system" fn D3D12ConfigureVirtualMemoryX(config: *mut VirtualMemoryConfig) -> HRESULT {
     if config.is_null() || !config.is_aligned() || !crate::util::memory_is_writable(config as usize, std::mem::size_of::<VirtualMemoryConfig>()) {
         return E_INVALIDARG;
     }
+    if backend() != Backend::Real {
+        return null::D3D12ConfigureVirtualMemoryX(config as *mut c_void);
+    }
     let config = &mut *config;
-    if config.flags & !1 != 0 || config.page_table_blocks > 33 || config.reserved != 0 {
-        return E_INVALIDARG;
+    let bytes = match configured_virtual_memory(config) {
+        Ok(bytes) => bytes,
+        Err(hr) => return hr,
+    };
+    crate::xlog_info!(
+        "D3D12.X: graphics virtual memory {:#x}-{:#x}: {} x 4 MiB page-table pages, {} bytes frame-buffer preserve",
+        config.minimum_valid_graphics_address,
+        config.maximum_valid_graphics_address,
+        config.page_table_memory_4mb_page_count,
+        config.frame_buffer_preserve_memory_size_bytes
+    );
+    match sparse::reserve_tile_table(bytes) {
+        Ok(()) => crate::xlog_info!("D3D12.X: reserved {bytes} bytes of graphics page-table memory"),
+        Err(E_NOTIMPL) => crate::xlog_info!("D3D12.X: no graphics tile table yet to size for {bytes} bytes of page-table memory"),
+        Err(hr) => crate::xlog_warn!("D3D12.X: {bytes} bytes of page-table memory not reserved ({hr:#x}) - placed allocations do not depend on it"),
     }
-    if config.flags != 0 || config.frame_buffer_preserve_bytes != 0 || backend() != Backend::Real {
-        return E_NOTIMPL;
-    }
-    let bytes = (config.page_table_blocks as usize) << 22;
-    if let Err(hr) = sparse::reserve_tile_table(bytes) {
-        return hr;
-    }
-    config.outputs = [0; 2];
-    crate::xlog_info!("D3D12.X: configured graphics page tracking for {} MiB of requested tables", bytes >> 20);
-    0x1000_0000
+    S_OK
 }
 
 pub unsafe extern "system" fn D3D12XboxCreateDevice(adapter: *mut c_void, params: *const c_void, riid: *const c_void, ppv: *mut *mut c_void) -> HRESULT {
@@ -220,7 +288,17 @@ pub unsafe extern "system" fn D3D12XboxCreateDevice(adapter: *mut c_void, params
     // built with (the console's vtable layouts follow it)
     if !params.is_null() && crate::gpu::shader::readable(params as usize, 32) {
         let w: Vec<u32> = (0..8).map(|k| (params as *const u32).add(k).read_unaligned()).collect();
-        crate::xlog_info!("D3D12XboxCreateDevice: parameters {w:x?} (SDK version {})", w[0]);
+        let version = w[0];
+        crate::xlog_info!(
+            "D3D12XboxCreateDevice: parameters {w:x?} (Version {version:#x}: {}.{}, D3D12_SDK_VERSION is {D3D12_SDK_VERSION:#x})",
+            version >> 16,
+            version & 0xFFFF
+        );
+        if version != D3D12_SDK_VERSION && once(&SDK_VERSION_UNEXPECTED, 1) {
+            crate::xlog_warn!(
+                "D3D12XboxCreateDevice: the title was built for SDK version {version:#x}, not D3D12_SDK_VERSION {D3D12_SDK_VERSION:#x} – the device is still created, the layouts are detected at runtime"
+            );
+        }
     }
     if backend() == Backend::Real {
         return real::create_device(riid, ppv);
@@ -342,3 +420,57 @@ pub unsafe extern "system" fn D3D12XboxSetProcessDebugFlags(_flags: u32) -> HRES
 
 mod physical_import;
 mod physical_directory;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn config(flags: u32, pages: u32, preserve: u32) -> VirtualMemoryConfig {
+        VirtualMemoryConfig {
+            flags,
+            page_table_memory_4mb_page_count: pages,
+            frame_buffer_preserve_memory_size_bytes: preserve,
+            minimum_valid_graphics_address: 0,
+            maximum_valid_graphics_address: 0,
+        }
+    }
+
+    #[test]
+    fn virtual_memory_default_configuration_is_five_pages_between_two_and_four_gib() {
+        let mut c = config(0, PAGE_TABLE_PAGE_COUNT_DEFAULT, 0);
+        assert_eq!(std::mem::size_of::<VirtualMemoryConfig>(), 32, "D3D12XBOX_VIRTUAL_MEMORY_CONFIGURATION");
+        assert_eq!(configured_virtual_memory(&mut c), Ok(20 << 20), "5 x 4 MiB pages of page-table memory");
+        assert_eq!(c.page_table_memory_4mb_page_count, 5);
+        assert_eq!((c.minimum_valid_graphics_address, c.maximum_valid_graphics_address), (0x8000_0000, 0xFFFF_FFFF));
+        assert_eq!(c.frame_buffer_preserve_memory_size_bytes, 0);
+    }
+
+    #[test]
+    fn virtual_memory_legacy_lower_bound_starts_at_one_gib() {
+        let mut c = config(VIRTUAL_MEMORY_FLAG_LEGACY_LOWER_BOUND, 0, FRAME_BUFFER_PRESERVE_LEGACY_BYTES);
+        assert_eq!(configured_virtual_memory(&mut c), Ok(20 << 20));
+        assert_eq!((c.minimum_valid_graphics_address, c.maximum_valid_graphics_address), (0x4000_0000, 0xFFFF_FFFF));
+        assert_eq!(c.frame_buffer_preserve_memory_size_bytes, 10 << 20);
+    }
+
+    #[test]
+    fn virtual_memory_counts_clamp_to_the_documented_maximum() {
+        let mut c = config(0, 0xFFFF, u32::MAX - 1);
+        assert_eq!(configured_virtual_memory(&mut c), Ok(132 << 20));
+        assert_eq!(c.page_table_memory_4mb_page_count, 33);
+        assert_eq!(c.frame_buffer_preserve_memory_size_bytes, 64 << 20);
+        assert_eq!((c.minimum_valid_graphics_address, c.maximum_valid_graphics_address), (0x8000_0000, 0xFFFF_FFFF));
+    }
+
+    #[test]
+    fn virtual_memory_unknown_flags_are_invalid_and_the_bounds_are_still_written() {
+        let mut c = config(0x2, 4, 0);
+        assert_eq!(configured_virtual_memory(&mut c), Err(E_INVALIDARG));
+        assert_eq!((c.minimum_valid_graphics_address, c.maximum_valid_graphics_address), (0x8000_0000, 0xFFFF_FFFF));
+    }
+
+    #[test]
+    fn virtual_memory_null_configuration_is_invalid() {
+        assert_eq!(unsafe { D3D12ConfigureVirtualMemoryX(std::ptr::null_mut()) }, E_INVALIDARG);
+    }
+}

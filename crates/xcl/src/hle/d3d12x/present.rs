@@ -792,6 +792,7 @@ unsafe fn show_compiling(hwnd: HWND) {
     }
     let text = if crate::progress::enabled() {
         match crate::progress::current() {
+            Some(s) if super::pso_async::startup_precompile() => format!("{} | {title}", s.startup_title()),
             Some(s) if advanced => format!("{title} | {}", s.title()),
             Some(s) => format!("{} | {title}", s.title()),
             None => title,

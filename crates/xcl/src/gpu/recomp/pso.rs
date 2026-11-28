@@ -251,11 +251,27 @@ mod translated {
         } else {
             base
         };
+        // `bvh_spec`: the ray/triangle and ray/box intersection's other form (the descriptor's
+        // triangle return mode, hit status, ULP box growing), so a translation of the old form
+        // is never read as one of this
+        let base = if super::super::bvh_spec() {
+            identity_for(&format!("{base:016x}"), "bvh-spec")
+        } else {
+            base
+        };
+        let base = if super::super::rt_miss_shape() {
+            identity_for(&format!("{base:016x}"), "rt-miss-shape")
+        } else {
+            base
+        };
         // xsemu: from xcl-dev/xcl nvidia-dev 67a08dbe crates/xcl/src/gpu/recomp/pso.rs
         // `XCL_X_LDS_ORDER=0`: the split wave64 form without its LDS order
         let base = if super::super::emit::lds_order_wanted() { base } else { identity_for(&format!("{base:016x}"), "xcl-x-lds-order-0") };
         // `XCL_LDS_START=1`: other HLSL (the group's LDS set up before the program's code)
         let base = if super::super::lds_start::lds_start_on() { identity_for(&format!("{base:016x}"), "lds-start") } else { base };
+        // `XCL_PS_VS_LDS=1`: other HLSL (a pixel or vertex program's lane-private LDS is this
+        // thread's own array there, and today's refusal without it)
+        let base = if super::super::psvs_lds::lowering_on() { identity_for(&format!("{base:016x}"), "ps-vs-lds") } else { base };
         let nan = if super::nan_guards() { "nan-guards" } else { "" };
         let nan = &["XCL_RECOMP_NO_PLAIN_LOADS", "XCL_RECOMP_PLAIN_MEMORY"].iter().filter(|v| std::env::var_os(v).is_some()).fold(nan.to_string(), |s, v| format!("{s}\0{v}"));
         let guard = super::super::loop_guard();
@@ -1292,6 +1308,19 @@ mod shader_cache_tests {
         super::super::lds_start::TEST_LDS_START.set(Some(false));
         let off_again = translated::identity_for_layout(false, false);
         super::super::lds_start::TEST_LDS_START.set(None);
+        assert_ne!(off, 0, "the disk cache is on in tests");
+        assert!(off != on && off == off_again, "{off:x} {on:x} {off_again:x}");
+    }
+
+    /// `XCL_PS_VS_LDS=1` is other HLSL: the two forms get their own translations on disk.
+    #[test]
+    fn translated_identity_tracks_the_ps_vs_lds_switch() {
+        let off = translated::identity_for_layout(false, false);
+        super::super::psvs_lds::TEST_PSVS_LDS.set(Some(true));
+        let on = translated::identity_for_layout(false, false);
+        super::super::psvs_lds::TEST_PSVS_LDS.set(Some(false));
+        let off_again = translated::identity_for_layout(false, false);
+        super::super::psvs_lds::TEST_PSVS_LDS.set(None);
         assert_ne!(off, 0, "the disk cache is on in tests");
         assert!(off != on && off == off_again, "{off:x} {on:x} {off_again:x}");
     }

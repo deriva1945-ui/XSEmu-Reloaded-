@@ -33,6 +33,10 @@ pub struct Config {
     /// Title memory budget reported by TitleMemoryStatus (MiB); 0 = the standard budget of
     /// `device_type` (13 824 Series X, 8 192 Series S).
     pub title_memory_mb: u64,
+    /// `title_memory_mb` came from xcl.toml: `resolve` overwrites it with the budget, and
+    /// `memory_budget` still owes that total. Not part of the file.
+    #[serde(skip)]
+    pub title_memory_mb_explicit: bool,
     /// "auto" (MicrosoftGame.Config), "standard" or "advanced" title memory mode.
     pub title_memory: String,
     /// Persistent local storage quota (MiB); 0 = MicrosoftGame.Config, else 4096.
@@ -90,6 +94,13 @@ pub struct Config {
     pub mouse_sensitivity: f32,
 }
 
+/// Title memory the console gives a title (MiB), split by the memory it is on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MemoryBudget {
+    pub total_mib: u64,
+    pub gpu_optimal_mib: u64,
+}
+
 impl Config {
     /// Fill the "auto" settings from the game's MicrosoftGame.Config (if any); afterwards every
     /// setting has a concrete value. Returns what came from the manifest (for the log).
@@ -105,6 +116,8 @@ impl Config {
             }
             self.title_memory = m.unwrap_or_else(|| "standard".into()).to_ascii_lowercase();
         }
+        // a total the title set itself: the budget replaces it, memory_budget still owes it
+        self.title_memory_mb_explicit = self.title_memory_mb != 0;
         // the standard budgets; "advanced" adds memory the console docs do not give publicly –
         // the standard figure stays (xcl.toml can raise it)
         self.title_memory_mb = self.title_memory_budget_mb();
@@ -136,6 +149,63 @@ impl Config {
             0 => 13_824,
             v => v,
         }
+    }
+
+    /// The same budget with its GPU-optimal half. `XCL_MEM_BUDGET=doc` reads the documented
+    /// table for `device_type` and the title memory mode (`XCL_MEM_MODE` picks the mode, else
+    /// xcl.toml's and the manifest's); unset, "legacy" or anything else keeps the one pool of
+    /// `title_memory_budget_mb`. A total set in xcl.toml stays the total either way.
+    pub fn memory_budget(&self) -> MemoryBudget {
+        let doc = mem_budget_switch(std::env::var("XCL_MEM_BUDGET").ok().as_deref());
+        let mode = mem_mode_override(std::env::var("XCL_MEM_MODE").ok().as_deref());
+        self.memory_budget_with(doc, mode)
+    }
+
+    fn memory_budget_with(&self, doc: bool, mode: Option<bool>) -> MemoryBudget {
+        let legacy = self.title_memory_budget_mb();
+        // legacy: one pool, as before the split was documented
+        if !doc {
+            return MemoryBudget { total_mib: legacy, gpu_optimal_mib: legacy };
+        }
+        let advanced = mode.unwrap_or_else(|| self.title_memory.trim().eq_ignore_ascii_case("advanced"));
+        let (total_mib, gpu_optimal_mib) = documented_budget(self.is_series_s(), advanced);
+        if !self.title_memory_mb_explicit {
+            return MemoryBudget { total_mib, gpu_optimal_mib };
+        }
+        // the title's own total: its GPU-optimal half cannot pass the documented one
+        let total_mib = self.title_memory_mb;
+        MemoryBudget { total_mib, gpu_optimal_mib: total_mib.min(gpu_optimal_mib) }
+    }
+}
+
+/// The documented title memory (MiB) as (total, GPU-optimal), for `device_type` and the
+/// standard / advanced title memory mode: GDK 261000, Configuring memory for your title and
+/// dev kit (system-memory-tooling.md).
+fn documented_budget(series_s: bool, advanced: bool) -> (u64, u64) {
+    match (series_s, advanced) {
+        (true, false) => (7_998, 7_904),
+        (true, true) => (8_572, 8_032),
+        (false, false) => (10_208, 10_208),
+        (false, true) => (13_312, 10_208),
+    }
+}
+
+/// `XCL_MEM_BUDGET`: "doc" (either side of any space trimmed, any case) asks for the documented
+/// table; everything else is the legacy budget.
+fn mem_budget_switch(v: Option<&str>) -> bool {
+    v.is_some_and(|v| v.trim().eq_ignore_ascii_case("doc"))
+}
+
+/// `XCL_MEM_MODE`: Some(true) "advanced", Some(false) "standard", None = not one of them (the
+/// resolved mode stands).
+fn mem_mode_override(v: Option<&str>) -> Option<bool> {
+    let v = v?.trim();
+    if v.eq_ignore_ascii_case("standard") {
+        Some(false)
+    } else if v.eq_ignore_ascii_case("advanced") {
+        Some(true)
+    } else {
+        None
     }
 }
 
@@ -181,6 +251,7 @@ impl Default for Config {
             console_id: CONSOLE_ID.into(),
             sandbox_id: "RETAIL".into(),
             title_memory_mb: 0,
+            title_memory_mb_explicit: false,
             title_memory: "auto".into(),
             pls_mb: 0,
             uma_mb: 0,
@@ -462,6 +533,74 @@ mod tests {
             c.resolve(m);
             assert_eq!((c.title_memory.as_str(), c.uma_mb), ("advanced", 4095), "{setting}");
         }
+    }
+
+    #[test]
+    fn the_documented_budget_is_the_gdk_table() {
+        // Series S standard: 7 904 MiB GPU-optimal + 94 MiB of standard memory; advanced adds
+        // 128 MiB there and 446 MiB here
+        assert_eq!(documented_budget(true, false), (7_998, 7_904));
+        assert_eq!(documented_budget(true, true), (8_572, 8_032));
+        // Series X: the whole standard 10 208 MiB is GPU-optimal; advanced adds 3 104 MiB
+        assert_eq!(documented_budget(false, false), (10_208, 10_208));
+        assert_eq!(documented_budget(false, true), (13_312, 10_208));
+    }
+
+    #[test]
+    fn without_the_documented_table_the_budget_is_one_pool() {
+        for (device, mb) in [("lockhart", 8_192), ("Series S", 8_192), ("anaconda", 13_824), ("", 13_824)] {
+            let c = Config { device_type: device.into(), ..Config::default() };
+            // the legacy rows do not depend on the mode
+            for mode in [None, Some(false), Some(true)] {
+                assert_eq!(c.memory_budget_with(false, mode), MemoryBudget { total_mib: mb, gpu_optimal_mib: mb }, "{device}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_documented_switch_is_doc_and_nothing_else() {
+        for on in [Some("doc"), Some("DOC"), Some(" doc "), Some("Doc\t")] {
+            assert!(mem_budget_switch(on), "{on:?}");
+        }
+        for off in [None, Some(""), Some(" "), Some("legacy"), Some("LEGACY"), Some("bogus"), Some("docs")] {
+            assert!(!mem_budget_switch(off), "{off:?}");
+        }
+    }
+
+    #[test]
+    fn xcl_mem_mode_overrides_the_resolved_mode() {
+        assert_eq!(mem_mode_override(Some("advanced")), Some(true));
+        assert_eq!(mem_mode_override(Some(" ADVANCED ")), Some(true));
+        assert_eq!(mem_mode_override(Some("Standard")), Some(false));
+        for none in [None, Some(""), Some("auto"), Some("extended")] {
+            assert_eq!(mem_mode_override(none), None, "{none:?}");
+        }
+        // lockhart, advanced: the resolved mode, then the override, then an override that is no mode
+        let mut c = Config { device_type: "lockhart".into(), title_memory: "Advanced".into(), ..Config::default() };
+        c.resolve(None);
+        assert_eq!(c.memory_budget_with(true, None), MemoryBudget { total_mib: 8_572, gpu_optimal_mib: 8_032 });
+        assert_eq!(c.memory_budget_with(true, Some(false)), MemoryBudget { total_mib: 7_998, gpu_optimal_mib: 7_904 });
+        assert_eq!(c.memory_budget_with(true, mem_mode_override(Some("bogus"))), MemoryBudget { total_mib: 8_572, gpu_optimal_mib: 8_032 });
+    }
+
+    #[test]
+    fn a_title_memory_mb_from_the_file_stays_the_total() {
+        let mut c: Config = toml::from_str("device_type = \"lockhart\"\ntitle_memory_mb = 7000\n").unwrap();
+        c.resolve(None);
+        assert!(c.title_memory_mb_explicit);
+        // resolve leaves the total as it stands, so only the flag says it came from the file
+        assert_eq!(c.title_memory_mb, 7_000);
+        assert_eq!(c.memory_budget_with(true, None), MemoryBudget { total_mib: 7_000, gpu_optimal_mib: 7_000 });
+        // a total above the documented GPU-optimal half keeps that half
+        let mut c: Config = toml::from_str("device_type = \"lockhart\"\ntitle_memory_mb = 9000\ntitle_memory = \"advanced\"\n").unwrap();
+        c.resolve(None);
+        assert_eq!(c.memory_budget_with(true, None), MemoryBudget { total_mib: 9_000, gpu_optimal_mib: 8_032 });
+        assert_eq!(c.memory_budget_with(false, None), MemoryBudget { total_mib: 9_000, gpu_optimal_mib: 9_000 });
+        // Series X advanced, no total of its own
+        let mut c = Config { device_type: "anaconda".into(), title_memory: "advanced".into(), ..Config::default() };
+        c.resolve(None);
+        assert!(!c.title_memory_mb_explicit);
+        assert_eq!(c.memory_budget_with(true, None), MemoryBudget { total_mib: 13_312, gpu_optimal_mib: 10_208 });
     }
 
     #[test]

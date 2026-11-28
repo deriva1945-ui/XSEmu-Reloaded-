@@ -107,6 +107,9 @@ pub mod validator;
 mod probe_tests;
 #[cfg(all(test, windows))]
 mod size_tests;
+// xsemu: `ds_swizzle_b32`'s four offset modes and their lane maps
+#[cfg(test)]
+mod swizzle_tests;
 #[cfg(all(test, windows))]
 mod valu_tests;
 #[cfg(all(test, windows))]

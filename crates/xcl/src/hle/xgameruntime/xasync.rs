@@ -101,6 +101,9 @@ struct Inner {
     status: HRESULT,
     result_size: usize,
     phase: Phase,
+    /// The completion callback of a block that has one is queued or running: XAsync.h's
+    /// XAsyncGetStatus says a wait lasts until that callback has returned.
+    cb_pending: bool,
 }
 
 impl Inner {
@@ -229,12 +232,51 @@ unsafe extern "system" fn do_work_cb(ctx: *mut c_void, canceled: bool) {
     }
 }
 
-unsafe extern "system" fn completion_cb(ctx: *mut c_void, _canceled: bool) {
-    let b = ctx as *mut XAsyncBlock;
-    if (*b).callback != 0 {
-        let f: Completion = std::mem::transmute((*b).callback);
-        f(b);
+/// What a queued completion callback carries: the block, its callback, and the state whose
+/// `cb_pending` the callback clears once it has returned.
+struct CompletionCall {
+    state: Arc<State>,
+    block: usize,
+    cb: usize,
+}
+
+thread_local! {
+    /// > 0 while a completion callback runs on this thread: a wait started from inside it must
+    /// not wait for that same callback.
+    static IN_COMPLETION: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
+}
+
+/// XAsync.h: a wait lasts until the completion callback has returned. That is only safe for a
+/// title that pumps its completion port from another thread, so the faithful wait is a switch:
+/// `XCL_ASYNC_WAIT_CALLBACK=1` (off: the wait ends at completion, as it always did here). The
+/// lifetime bookkeeping around it (`cb_pending`) is on either way - it keeps a state alive while
+/// a queued callback can still run.
+fn completion_wait_enabled() -> bool {
+    static ON: OnceLock<bool> = OnceLock::new();
+    *ON.get_or_init(|| std::env::var("XCL_ASYNC_WAIT_CALLBACK").is_ok_and(|v| v != "0" && !v.is_empty()))
+}
+
+/// The completion callback has returned (or will never run): it can no longer be waited on.
+unsafe fn finish_completion_callback(s: &Arc<State>, b: *mut XAsyncBlock) {
+    {
+        let mut map = active_map().lock().unwrap();
+        let mut g = s.inner.lock().unwrap();
+        g.cb_pending = false;
+        if g.phase == Phase::Consumed && map.get(&(b as usize)).is_some_and(|cur| cur.id == s.id) {
+            map.remove(&(b as usize));
+        }
     }
+    s.cv.notify_all();
+}
+
+unsafe extern "system" fn completion_cb(ctx: *mut c_void, _canceled: bool) {
+    let call = Box::from_raw(ctx as *mut CompletionCall);
+    let b = call.block as *mut XAsyncBlock;
+    IN_COMPLETION.with(|d| d.set(d.get() + 1));
+    let f: Completion = std::mem::transmute(call.cb);
+    f(b);
+    IN_COMPLETION.with(|d| d.set(d.get() - 1));
+    finish_completion_callback(&call.state, b);
 }
 
 pub unsafe extern "system" fn XAsyncBegin(
@@ -276,7 +318,7 @@ unsafe fn begin(
         provider: Some(provider),
         identity: identity as usize,
         work: 0,
-        inner: Mutex::new(Inner { status: E_PENDING, result_size: 0, phase: Phase::Pending }),
+        inner: Mutex::new(Inner { status: E_PENDING, result_size: 0, phase: Phase::Pending, cb_pending: false }),
         cv: Condvar::new(),
     });
     register_state(b, s.clone());
@@ -316,6 +358,9 @@ pub unsafe extern "system" fn XAsyncComplete(b: *mut XAsyncBlock, result: HRESUL
         return;
     }
     let Lookup::Active(s) = lookup(b) else { return };
+    // Snapshot the callback before publishing completion so a waiter woken from
+    // `XAsyncGetStatus(b, true)` can safely destroy a stack-allocated `XAsyncBlock`.
+    let cb = (*b).callback;
     // Atomically claim completion while keeping `is_done() == false` until `OP_CLEANUP` and
     // `write_header` finish, so waiters/pollers cannot destroy `b` or race on `FLAG_CONSUMED`.
     let (status, cleanup_now);
@@ -329,28 +374,31 @@ pub unsafe extern "system" fn XAsyncComplete(b: *mut XAsyncBlock, result: HRESUL
         g.status = status;
         g.result_size = if status >= 0 { required } else { 0 };
         cleanup_now = g.result_size == 0;
+        g.cb_pending = cb != 0;
     }
-    // Snapshot the callback before publishing completion so a waiter woken from
-    // `XAsyncGetStatus(b, true)` can safely destroy a stack-allocated `XAsyncBlock`.
-    let cb = (*b).callback;
     if cleanup_now {
         call_provider(&s, OP_CLEANUP, b, std::ptr::null_mut(), 0);
     }
-    // Persist the finalized status into `b.internal` under `ACTIVE`, remove `s` if no payload
-    // remains, and publish `Done`/`Consumed` (lock order: `ACTIVE` -> `s.inner`) before
-    // submitting the completion callback or waking waiters.
+    // Persist the finalized status into `b.internal` under `ACTIVE`, remove `s` when no payload
+    // remains and no callback still has to run, and publish `Done`/`Consumed` (lock order:
+    // `ACTIVE` -> `s.inner`) before submitting the completion callback or waking waiters.
     {
         let mut map = active_map().lock().unwrap();
         write_header(b, BlockHeader { status, flags: FLAG_DONE, id: s.id });
-        if cleanup_now && map.get(&(b as usize)).is_some_and(|cur| cur.id == s.id) {
+        if cleanup_now && cb == 0 && map.get(&(b as usize)).is_some_and(|cur| cur.id == s.id) {
             map.remove(&(b as usize));
         }
         let mut g = s.inner.lock().unwrap();
         g.phase = if cleanup_now { Phase::Consumed } else { Phase::Done };
     }
     if cb != 0 {
-        if let Ok(q) = &s.queue {
-            let _ = taskqueue::submit_now(q, PORT_COMPLETION, Item { cb: completion_cb as usize, ctx: b as usize });
+        let call = Box::into_raw(Box::new(CompletionCall { state: s.clone(), block: b as usize, cb }));
+        let queued = s.queue.as_ref().is_ok_and(|q| taskqueue::submit_now(q, PORT_COMPLETION, Item { cb: completion_cb as usize, ctx: call as usize }));
+        if !queued {
+            // No queue to deliver the callback on (or it is terminated): it never runs, so no
+            // waiter may wait for it.
+            drop(Box::from_raw(call));
+            finish_completion_callback(&s, b);
         }
     }
     s.cv.notify_all();
@@ -364,8 +412,11 @@ pub unsafe extern "system" fn XAsyncGetStatus(b: *mut XAsyncBlock, wait: bool) -
     match lookup(b) {
         Lookup::Active(s) => {
             let mut g = s.inner.lock().unwrap();
+            // XAsync.h: "If a completion callback was set into the asyncBlock, a wait will wait
+            // until the completion callback has returned."
+            let wait_for_callback = wait && completion_wait_enabled() && IN_COMPLETION.with(|d| d.get()) == 0;
             if wait {
-                while !g.is_done() {
+                while !g.is_done() || (wait_for_callback && g.cb_pending) {
                     g = s.cv.wait(g).unwrap();
                 }
             }
@@ -459,10 +510,14 @@ pub unsafe extern "system" fn XAsyncGetResult(
                 call_provider(&s, OP_CLEANUP, b, std::ptr::null_mut(), 0);
                 let mut map = active_map().lock().unwrap();
                 write_header(b, BlockHeader { status, flags: FLAG_DONE | FLAG_CONSUMED, id: s.id });
-                if map.get(&(b as usize)).is_some_and(|cur| cur.id == s.id) {
+                let mut g = s.inner.lock().unwrap();
+                g.phase = Phase::Consumed;
+                // while the completion callback still has to return, the state stays findable so
+                // a waiter keeps waiting for it (XAsyncGetResult is often called from in there)
+                if !g.cb_pending && map.get(&(b as usize)).is_some_and(|cur| cur.id == s.id) {
                     map.remove(&(b as usize));
                 }
-                s.inner.lock().unwrap().phase = Phase::Consumed;
+                drop(g);
                 return hr;
             }
             if !used.is_null() {
@@ -503,7 +558,7 @@ pub unsafe extern "system" fn XAsyncRun(b: *mut XAsyncBlock, work: usize) -> HRE
         provider: None,
         identity: 0,
         work,
-        inner: Mutex::new(Inner { status: E_PENDING, result_size: 0, phase: Phase::Pending }),
+        inner: Mutex::new(Inner { status: E_PENDING, result_size: 0, phase: Phase::Pending, cb_pending: false }),
         cv: Condvar::new(),
     });
     register_state(b, s);
@@ -606,6 +661,53 @@ mod tests {
     static DONE: AtomicU32 = AtomicU32::new(0);
     unsafe extern "system" fn on_done(_b: *mut XAsyncBlock) {
         DONE.fetch_add(1, Ordering::SeqCst);
+    }
+
+    #[test]
+    fn get_status_wait_lasts_until_the_completion_callback_returns() {
+        use std::sync::mpsc;
+        use std::time::Duration;
+        let _g = crate::hle::xgameruntime::xasync::ASYNC_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        if !completion_wait_enabled() {
+            println!("SKIPPED get_status_wait_lasts_until_the_completion_callback_returns: XCL_ASYNC_WAIT_CALLBACK is off (the shipped wait ends at completion)");
+            return;
+        }
+
+        static RAN: AtomicU32 = AtomicU32::new(0);
+        unsafe extern "system" fn provider(op: u32, data: *const XAsyncProviderData) -> HRESULT {
+            if op == OP_BEGIN {
+                XAsyncComplete((*data).async_, S_OK, 0);
+            }
+            S_OK
+        }
+        unsafe extern "system" fn completed(_b: *mut XAsyncBlock) {
+            RAN.fetch_add(1, Ordering::SeqCst);
+        }
+
+        unsafe {
+            let mut q = std::ptr::null_mut();
+            assert_eq!(taskqueue::XTaskQueueCreate(taskqueue::MODE_MANUAL, taskqueue::MODE_MANUAL, &mut q), S_OK);
+            let mut b: XAsyncBlock = std::mem::zeroed();
+            b.queue = q;
+            b.callback = completed as usize;
+            assert_eq!(XAsyncBegin(&mut b, std::ptr::null_mut(), std::ptr::null(), std::ptr::null(), provider as usize), S_OK);
+            // the completion callback sits on the manual completion port: the wait must not
+            // return while it is still queued (XAsync.h: a wait lasts until it has returned)
+            let addr = &mut b as *mut XAsyncBlock as usize;
+            let (tx, rx) = mpsc::channel();
+            let waiter = std::thread::spawn(move || {
+                let hr = XAsyncGetStatus(addr as *mut XAsyncBlock, true);
+                let _ = tx.send(hr);
+            });
+            assert!(rx.recv_timeout(Duration::from_millis(200)).is_err(), "XAsyncGetStatus(wait) returned before the completion callback ran");
+            assert_eq!(RAN.load(Ordering::SeqCst), 0);
+            assert!(taskqueue::XTaskQueueDispatch(q, taskqueue::PORT_COMPLETION, 2000));
+            assert_eq!(rx.recv_timeout(Duration::from_secs(5)).unwrap(), S_OK);
+            waiter.join().unwrap();
+            assert_eq!(RAN.load(Ordering::SeqCst), 1);
+            taskqueue::XTaskQueueTerminate(q, true, std::ptr::null_mut(), 0);
+            taskqueue::XTaskQueueCloseHandle(q);
+        }
     }
 
     #[test]

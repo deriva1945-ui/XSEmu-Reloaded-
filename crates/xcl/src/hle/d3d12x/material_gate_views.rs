@@ -19,7 +19,7 @@ struct Subresources {
     plane: u32,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum GuestView {
     Srv(i32),
     Uav(i32),
@@ -192,7 +192,7 @@ fn inputs() -> &'static [(usize, u32)] {
 }
 
 pub(super) fn enabled() -> bool {
-    !inputs().is_empty()
+    !inputs().is_empty() || super::light_chain_probe::enabled()
 }
 
 pub(super) fn note(s: &Slot, words: &[u32], view: Option<NativeView>) {
@@ -237,6 +237,40 @@ pub(super) fn describe(io: &[u32]) -> (Option<u32>, String) {
         description.push_str(&format!("; consumer_bind_epoch={epoch}"));
     }
     (index, description)
+}
+
+pub(super) struct ExactView {
+    pub(super) resource: ID3D12Resource,
+    pub(super) mip: u32,
+    pub(super) slice: u32,
+    pub(super) plane: u32,
+    pub(super) view_format: i32,
+    pub(super) requested: GuestView,
+}
+
+pub(super) fn exact_view(
+    key: Key, words: &[u32; 8], qualifies: impl FnOnce(usize, u32, u32) -> bool,
+) -> Option<ExactView> {
+    let identity = |views: &Views| {
+        let entry = views.by_key.get(&key)?;
+        let v = entry.view;
+        let s = v.subresources;
+        (entry.words == *words && v.owner == v.resource
+            && matches!(D3D12_SRV_DIMENSION(v.dimension), D3D12_SRV_DIMENSION_TEXTURE2D | D3D12_SRV_DIMENSION_TEXTURE2DARRAY)
+            && (s.mips, s.slices) == (1, 1))
+            .then_some((v.resource, s.mip, s.first_slice, s.plane, v.view_format, v.requested?))
+    };
+    let snapshot = identity(VIEWS.lock().unwrap().as_ref()?)?;
+    let (raw, mip, slice, plane, view_format, requested) = snapshot;
+    if !qualifies(raw, mip, slice) {
+        return None;
+    }
+    let views = VIEWS.lock().unwrap();
+    if identity(views.as_ref()?) != Some(snapshot) {
+        return None;
+    }
+    let resource = unsafe { super::real::try_reference_depth_capture(raw)? };
+    Some(ExactView { resource, mip, slice, plane, view_format, requested })
 }
 
 fn describe_slots(io: &[u32], selectors: &[(usize, u32)], writer_slots: bool) -> (Option<u32>, String) {

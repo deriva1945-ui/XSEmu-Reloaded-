@@ -56,11 +56,18 @@
 //! did not get a copy of it says nothing of the plane: the model is left as it was rather than
 //! told the shadow's side is the one ahead.
 //!
+//! `XCL_DEPTH_UAV_TWIN_USE=1` (off by default) is that for a title that never transitions at
+//! all: the mapping from each view slot to its resource is kept, the copies by use are on
+//! whatever `XCL_DEPTH_UAV_SYNC` says, and what a list leaves ahead when it closes is copied
+//! then. It follows HostList::twin_use (github.com/DMTR-1337/dmtr-emulator, commit 47c9318,
+//! src/render/src/host.rs:6557), called at every use – a draw's depth target, the unordered
+//! access tables, copies and resolves. The counts are those of the 300-frame line (`by use`).
+//!
 //! `XCL_SHADOW_PROBE=1`: once a frame, a line for each shadow texture a shader pass sampled that
 //! frame – its number and size, the copies it received and sent back, the depth plane's last
 //! clear value and the pass that sampled it (`probe_frame`). It keeps a mapping of its own from a
 //! view slot to its resource (`probe_slot`), so it watches a run as that run is, without the
-//! mapping `XCL_DEPTH_UAV_OWNERS` keeps.
+//! mapping `XCL_DEPTH_UAV_OWNERS` or `XCL_DEPTH_UAV_TWIN_USE` keeps.
 //!
 //! `XCL_DEPTH_UAV_TWIN=0` (upstream's name): no shadows, null views as before.
 
@@ -224,6 +231,7 @@ static WRITTEN: AtomicU64 = AtomicU64::new(0);
 static USE_OUT: AtomicU64 = AtomicU64::new(0);
 static USE_IN: AtomicU64 = AtomicU64::new(0);
 static USE_LEFT: AtomicU64 = AtomicU64::new(0);
+static USE_SKIPPED: AtomicU64 = AtomicU64::new(0);
 
 /// What was counted so far.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -243,11 +251,13 @@ pub struct Counts {
     /// depth buffers whose shadow was copied back at least once: the title drew or dispatched
     /// while it had them in unordered access (whether a shader stored to them is not known)
     pub written: u64,
-    /// copies by use (`XCL_DEPTH_UAV_SYNC`): shadow → depth, depth → shadow, and sides lists
-    /// left ahead when they closed (for the lists after them)
+    /// copies by use (`XCL_DEPTH_UAV_SYNC`): shadow → depth, depth → shadow, sides lists
+    /// left ahead when they closed (for the lists after them), and the copies a use needed that
+    /// were not made (the state they need is not known on that list)
     pub by_use_out: u64,
     pub by_use_in: u64,
     pub by_use_left: u64,
+    pub by_use_skipped: u64,
 }
 
 pub fn counts() -> Counts {
@@ -265,14 +275,15 @@ pub fn counts() -> Counts {
         by_use_out: c(&USE_OUT),
         by_use_in: c(&USE_IN),
         by_use_left: c(&USE_LEFT),
+        by_use_skipped: c(&USE_SKIPPED),
     }
 }
 
 fn log_counts(why: &str) {
     let c = counts();
     crate::xlog_info!(
-        "D3D12.X: depth buffers with unordered access ({why}): {} views made ({} left null), {} shadow textures, {} of them written back (draws or dispatches ran while the title had them in unordered access); copied to the shadow {} times ({} not needed), back {} times ({} not needed, {} left to a direct list); by use: into the plane {} times, into the shadow {} times, {} left to a later list",
-        c.views, c.null_views, c.shadows, c.written, c.copies_in, c.copies_in_left_out, c.copies_out, c.copies_out_left_out, c.copies_owed, c.by_use_out, c.by_use_in, c.by_use_left
+        "D3D12.X: depth buffers with unordered access ({why}): {} views made ({} left null), {} shadow textures, {} of them written back (draws or dispatches ran while the title had them in unordered access); copied to the shadow {} times ({} not needed), back {} times ({} not needed, {} left to a direct list); by use: into the plane {} times, into the shadow {} times, {} left to a later list, {} not made (the state a copy needs was not known on that list)",
+        c.views, c.null_views, c.shadows, c.written, c.copies_in, c.copies_in_left_out, c.copies_out, c.copies_out_left_out, c.copies_owed, c.by_use_out, c.by_use_in, c.by_use_left, c.by_use_skipped
     );
 }
 
@@ -288,7 +299,7 @@ pub(super) fn log_frame() {
         return;
     }
     log_counts("300 frames on");
-    if c.views > c.null_views && c.copies_in + c.copies_in_left_out + c.copies_out + c.copies_out_left_out + c.copies_owed == 0 {
+    if c.views > c.null_views && c.copies_in + c.copies_in_left_out + c.copies_out + c.copies_out_left_out + c.copies_owed + c.by_use_in + c.by_use_out == 0 {
         crate::xlog_warn!("D3D12.X: the title has unordered access views of depth buffers and has moved none of them to or from UNORDERED_ACCESS: their shadow textures are not in step with the depth planes");
     }
 }
@@ -1278,10 +1289,28 @@ pub(super) unsafe fn after_barriers(list: *mut c_void, later: Vec<Later>) {
 // ---------------------------------------------------------------------------------------
 
 /// Whether shadows are also kept in step by use (`XCL_DEPTH_UAV_SYNC=0`: only at the title's
-/// transitions to and from UNORDERED_ACCESS).
+/// transitions to and from UNORDERED_ACCESS; `XCL_DEPTH_UAV_TWIN_USE=1` keeps them by use
+/// whatever it says).
 fn sync() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| !std::env::var("XCL_DEPTH_UAV_SYNC").is_ok_and(|v| v.trim() == "0"))
+    *ON.get_or_init(|| twin_use() || !std::env::var("XCL_DEPTH_UAV_SYNC").is_ok_and(|v| v.trim() == "0"))
+}
+
+/// Whether the twin is kept in step at every use (`XCL_DEPTH_UAV_TWIN_USE=1`, off by default):
+/// the mapping from each view slot to its resource is kept (`sync_owners`), and every use of a
+/// shadow or of its depth plane copies the other into it first, whatever `XCL_DEPTH_UAV_SYNC`
+/// says (`sync`).
+fn twin_use() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| {
+        let on = std::env::var("XCL_DEPTH_UAV_TWIN_USE").is_ok_and(|v| v.trim() == "1");
+        if on {
+            crate::xlog_info!(
+                "D3D12.X: depth-UAV twins kept in step at every use (XCL_DEPTH_UAV_TWIN_USE=1): the mapping from each view slot to its resource is kept, the side ahead is copied into the one a command uses – the depth plane into a shadow its unordered access tables name, the shadow into a draw's depth target, a clear or a copy of the plane – and what a list still has ahead when it closes is copied then (counted by use in the 300-frame line)"
+            );
+        }
+        on
+    })
 }
 
 /// Which side of a shadow holds what the other lacks.
@@ -1311,9 +1340,11 @@ enum Side {
 }
 
 impl Side {
-    /// Whether a use of this side needs the other copied into it first.
-    fn behind(self, ahead: Ahead) -> bool {
+    /// Whether a use of this side needs the other copied into it first: the other side is ahead,
+    /// or the shadow holds nothing of the plane yet (`copies_in`: the copies it received).
+    fn behind(self, ahead: Ahead, copies_in: u64) -> bool {
         matches!((self, ahead), (Side::Shadow, Ahead::Plane) | (Side::Plane, Ahead::Shadow))
+            || (self == Side::Shadow && copies_in == 0)
     }
 
     /// The side ahead after a use of this side that changes it (`write`) or not, the copy it
@@ -1325,6 +1356,16 @@ impl Side {
             (false, _) if copied => Ahead::Neither,
             (false, _) => ahead,
         }
+    }
+}
+
+/// The side a twin ahead of the other is copied into when the list using it closes: the other
+/// one. None: they are in step.
+fn settle(ahead: Ahead) -> Option<Side> {
+    match ahead {
+        Ahead::Neither => None,
+        Ahead::Shadow => Some(Side::Plane),
+        Ahead::Plane => Some(Side::Shadow),
     }
 }
 
@@ -1506,10 +1547,13 @@ unsafe fn use_side(list: *mut c_void, depth: usize, s: &Arc<Shadow>, side: Side,
                 }
             }
         }
-        let behind = side.behind(u.ahead) || (side == Side::Shadow && s.copies_in.load(Ordering::Relaxed) == 0);
+        let behind = side.behind(u.ahead, s.copies_in.load(Ordering::Relaxed));
         (behind, behind.then(|| u.states.clone()))
     };
     let copied = states.is_some_and(|st| copy_to(list, ty, depth, s, side, &st).is_ok());
+    if behind && !copied {
+        USE_SKIPPED.fetch_add(1, Ordering::Relaxed);
+    }
     if copied {
         mark_in_step(list, depth, ALL);
     }
@@ -1604,11 +1648,15 @@ fn probe() -> bool {
 }
 
 /// Whether the mapping from each view slot to its resource is kept for the use-based sync
-/// (`XCL_DEPTH_UAV_OWNERS=1`): without it `named_shadows` resolves no depth buffer, and no draw
-/// or dispatch counts as a use of a shadow (so nothing is copied in or back by use).
+/// (`XCL_DEPTH_UAV_TWIN_USE=1` keeps it for every view; `XCL_DEPTH_UAV_OWNERS=1` does too):
+/// without it `named_shadows` resolves no depth buffer, and no draw or dispatch counts as a use
+/// of a shadow (so nothing is copied in or back by use).
 pub(super) fn sync_owners() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
+        if twin_use() {
+            return true;
+        }
         let on = std::env::var("XCL_DEPTH_UAV_OWNERS").is_ok_and(|v| v.trim() == "1");
         if on {
             crate::xlog_info!(
@@ -1819,11 +1867,7 @@ pub(super) unsafe fn before_close(list: *mut c_void) {
     let ty = list_type(list);
     let records = matches!(ty, D3D12_COMMAND_LIST_TYPE_DIRECT | D3D12_COMMAND_LIST_TYPE_COMPUTE);
     for u in uses {
-        let to = match u.ahead {
-            Ahead::Neither => None,
-            Ahead::Shadow => Some(Side::Plane),
-            Ahead::Plane => Some(Side::Shadow),
-        };
+        let to = settle(u.ahead);
         let ahead = match to {
             Some(to) if records && copy_to(list, ty, u.depth, &u.shadow, to, &u.states).is_ok() => Ahead::Neither,
             _ => u.ahead,
@@ -2106,17 +2150,46 @@ mod tests {
 
     #[test]
     fn a_use_takes_the_side_ahead_first_and_leaves_its_own_ahead_when_it_writes() {
-        assert!(Side::Shadow.behind(Ahead::Plane));
-        assert!(Side::Plane.behind(Ahead::Shadow));
-        assert!(!Side::Plane.behind(Ahead::Plane));
-        assert!(!Side::Shadow.behind(Ahead::Neither));
+        assert!(Side::Shadow.behind(Ahead::Plane, 1));
+        assert!(Side::Plane.behind(Ahead::Shadow, 1));
+        assert!(!Side::Plane.behind(Ahead::Plane, 1));
+        assert!(!Side::Shadow.behind(Ahead::Neither, 1), "in step: nothing to copy");
+        assert!(Side::Shadow.behind(Ahead::Neither, 0), "a shadow no copy ever reached holds nothing of the plane");
+        assert!(Side::Shadow.behind(Ahead::Shadow, 0));
+        assert!(!Side::Plane.behind(Ahead::Neither, 0) && !Side::Plane.behind(Ahead::Plane, 0), "the plane has nothing to take from a shadow it never gave one to");
         assert_eq!(Side::Shadow.after(Ahead::Plane, true, true), Ahead::Shadow);
         assert_eq!(Side::Plane.after(Ahead::Shadow, true, true), Ahead::Plane);
         assert_eq!(Side::Plane.after(Ahead::Shadow, false, true), Ahead::Neither);
         assert_eq!(Side::Plane.after(Ahead::Shadow, false, false), Ahead::Shadow, "a copy not made leaves the shadow ahead");
         assert_eq!(Side::Shadow.after(Ahead::Neither, false, false), Ahead::Neither);
+        // what a list leaves ahead is copied into the side that lacks it when it closes
+        assert_eq!(settle(Ahead::Shadow), Some(Side::Plane));
+        assert_eq!(settle(Ahead::Plane), Some(Side::Shadow));
+        assert_eq!(settle(Ahead::Neither), None);
         for a in [Ahead::Neither, Ahead::Shadow, Ahead::Plane] {
             assert_eq!(Ahead::of(a as u8), a);
+        }
+    }
+
+    #[test]
+    fn every_use_of_a_twin_copies_the_side_ahead_into_the_one_it_uses() {
+        // what a command uses, the side it uses, and whether it changes it
+        let uses = [
+            ("a draw's depth target", Side::Plane, true),
+            ("a clear", Side::Plane, true),
+            ("a copy into the depth plane", Side::Plane, true),
+            ("a copy out of it", Side::Plane, false),
+            ("the unordered access tables of a draw or dispatch", Side::Shadow, true),
+        ];
+        for (what, side, write) in uses {
+            let (own, other) = match side {
+                Side::Plane => (Ahead::Plane, Ahead::Shadow),
+                Side::Shadow => (Ahead::Shadow, Ahead::Plane),
+            };
+            assert!(side.behind(other, 1), "{what}: the side ahead is copied into the one used");
+            assert!(!side.behind(own, 1), "{what}: nothing to copy when its own side is ahead");
+            assert_eq!(side.after(other, write, true), if write { own } else { Ahead::Neither }, "{what}: a copy made leaves them in step, a write its own side ahead");
+            assert_eq!(side.after(other, write, false), if write { own } else { other }, "{what}: a copy not made leaves the model as it was");
         }
     }
 

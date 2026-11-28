@@ -252,6 +252,14 @@ pub fn readable_runs(p: usize, len: usize) -> Option<Vec<(usize, usize)>> {
     Some(out)
 }
 
+/// Bytes the title has committed, every run counted once: the figure `XMemGetWorkingSetStatistics`
+/// reports as the title's own memory (`kernelx::memstats`). A run's end is exclusive, as `put`
+/// keeps it.
+pub fn committed_bytes() -> u64 {
+    let g = read();
+    g.committed.iter().map(|(&s, &(e, _))| e.saturating_sub(s) as u64).sum()
+}
+
 /// (answered from the record, asked of Windows) since the start
 pub fn counts() -> (u64, u64) {
     (ANSWERED.load(Ordering::Relaxed), ASKED.load(Ordering::Relaxed))

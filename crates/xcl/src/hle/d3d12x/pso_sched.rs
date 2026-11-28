@@ -6,11 +6,71 @@
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap, VecDeque};
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+use std::sync::OnceLock;
 
 /// DXIL from which a program is a giant (a warm-up builds giants in single-key children,
-/// `warm_children`); giants, like every compile, start when their expected peak fits
+/// `warm_children`); giants, like every compile, start when their expected peak fits. This is
+/// the default line: a run admits at `giant_dxil`.
 pub const GIANT_DXIL: usize = 1 << 20;
 pub const GIANTS_AT_ONCE: usize = 3;
+
+/// The giant line (`XCL_PSO_GIANT_KB`, default 1024 KB): from this much DXIL a compile takes the
+/// curve's peak (`peak_at`), `cost`'s cold factor, the holds `admit_why` keeps for a giant, and
+/// one cold one at a time in a game (`real::compile_cost`). A run can try dmtr-emulator's 256 KB
+/// tier (commit 47c9318, `src/render/src/pipeline/make.rs`) by setting it.
+pub fn giant_dxil() -> usize {
+    #[cfg(test)]
+    if let Some((giant, _)) = lines_for_test() {
+        return giant;
+    }
+    static LINE: OnceLock<usize> = OnceLock::new();
+    *LINE.get_or_init(|| {
+        let kb = line_kb("XCL_PSO_GIANT_KB", GIANT_DXIL >> 10);
+        if kb != GIANT_DXIL >> 10 {
+            crate::xlog_info!("D3D12.X: the giant line is {kb} KB of DXIL (XCL_PSO_GIANT_KB; the default is {} KB)", GIANT_DXIL >> 10);
+        }
+        kb << 10
+    })
+}
+
+/// The huge line (`XCL_PSO_HUGE_KB`, default 4096 KB): from this much DXIL a compile's peak is
+/// the unmeasured-size guard and `cost` keeps no cold factor (`peak_at`). The measured curve
+/// ends at 4 MiB, so a run can only move the line down; a larger value stays at 4 MiB.
+pub fn huge_dxil() -> usize {
+    #[cfg(test)]
+    if let Some((_, huge)) = lines_for_test() {
+        return huge;
+    }
+    static LINE: OnceLock<usize> = OnceLock::new();
+    *LINE.get_or_init(|| {
+        let mut kb = line_kb("XCL_PSO_HUGE_KB", 4 << 10);
+        if kb > 4 << 10 {
+            crate::xlog_warn!("D3D12.X: XCL_PSO_HUGE_KB={kb} is past the measured curve: the huge line stays at 4096 KB");
+            kb = 4 << 10;
+        }
+        if kb != 4 << 10 {
+            crate::xlog_info!("D3D12.X: a compile of {kb} KB of DXIL or more takes the unmeasured-size guard (XCL_PSO_HUGE_KB; the default is 4096 KB)");
+        }
+        kb << 10
+    })
+}
+
+/// `name`'s value in KB, or `default` when it is unset, zero, or not a number.
+fn line_kb(name: &str, default: usize) -> usize {
+    std::env::var(name).ok().and_then(|v| v.trim().parse::<usize>().ok()).filter(|&kb| kb != 0).unwrap_or(default)
+}
+
+// (tests) the giant and huge lines this thread uses instead of `XCL_PSO_GIANT_KB` and
+// `XCL_PSO_HUGE_KB`
+#[cfg(test)]
+thread_local! {
+    static LINES_FOR_TEST: std::cell::Cell<Option<(usize, usize)>> = const { std::cell::Cell::new(None) };
+}
+
+#[cfg(test)]
+fn lines_for_test() -> Option<(usize, usize)> {
+    LINES_FOR_TEST.with(std::cell::Cell::get)
+}
 
 /// Ray-tracing pipeline builds in flight at once, of the preload's backlog and the bind queue
 /// together (`XCL_RT_COMPILE_QUEUE`, `rt_compile_queue`): enough of them to make progress on a
@@ -23,16 +83,21 @@ pub const RT_AT_ONCE: usize = 2;
 
 /// Ray-tracing pipelines are built in a queue and class of their own, at most `RT_AT_ONCE` at
 /// once (`XCL_RT_COMPILE_QUEUE=1`; unset or any other value, `0` included: in the graphics and
-/// compute queues as before).
+/// compute queues as before). The ambient default's kept ray passes take it too
+/// (`raytracing::passes_with_ambient`): their giants of 16 MB of DXIL are no build the frame waits on.
 pub fn rt_compile_queue() -> bool {
     if let Some(on) = rt_queue_for_test() {
         return on;
     }
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
-        let on = std::env::var("XCL_RT_COMPILE_QUEUE").is_ok_and(|v| v.trim() == "1");
+        let asked = std::env::var("XCL_RT_COMPILE_QUEUE").is_ok_and(|v| v.trim() == "1");
+        let on = asked || super::raytracing::passes_with_ambient();
         if on {
-            crate::xlog_info!("D3D12.X: ray-tracing pipeline builds go in a queue of their own, {RT_AT_ONCE} at once, after every other build (XCL_RT_COMPILE_QUEUE=1)");
+            crate::xlog_info!(
+                "D3D12.X: ray-tracing pipeline builds go in a queue of their own, {RT_AT_ONCE} at once, after every other build ({})",
+                if asked { "XCL_RT_COMPILE_QUEUE=1" } else { "XCL_RT_PASSES_WITH_AMBIENT=1" }
+            );
         } else {
             crate::xlog_info!("D3D12.X: ray-tracing pipeline builds take the graphics and compute queues as before (XCL_RT_COMPILE_QUEUE not 1)");
         }
@@ -118,7 +183,7 @@ pub const GROWTH_CAP: u64 = 2 << 30;
 /// span over which the title's growth is held back for it. Giants ran 27 s to 46 s and more beside
 /// the loading title (play-86, play-86n live stalls); their peak comes late.
 pub fn compile_secs(dxil_len: usize) -> u64 {
-    if dxil_len < GIANT_DXIL {
+    if dxil_len < giant_dxil() {
         5
     } else {
         (30 + 10 * dxil_len as u64 / (1 << 20)).min(90)
@@ -187,7 +252,8 @@ pub fn growth(room: &Room, dxil_len: usize) -> (u64, u64) {
 /// The giant curve interpolates between the highest observed costs with 10% headroom below
 /// 1.5 MiB of DXIL and 25% above it. Nearby lower samples do not pull the budget down.
 /// Between the largest measured point and 4 MiB the curve returns to the old conservative
-/// bound. At 4 MiB and up it keeps the unmeasured-size guard.
+/// bound. At the huge line (4 MiB and up by default) it keeps the unmeasured-size guard. A
+/// giant line below the first measured point (1 MiB) keeps the small-program rate.
 pub fn peak(dxil_len: usize) -> u64 {
     peak_at(dxil_len, SMALL_PEAK.load(Ordering::Relaxed))
 }
@@ -207,9 +273,9 @@ pub fn peak_at(dxil_len: usize, small: u64) -> u64 {
         (3_515_708, 5585),
         (4 * MIB, 9600),
     ];
-    if len >= 4 * MIB {
+    if len >= huge_dxil() as u64 {
         len * 3380
-    } else if dxil_len < GIANT_DXIL {
+    } else if len < giant_dxil() as u64 || len < GIANT_BUDGET_MIB[0].0 {
         (len * small).clamp(128 << 20, SMALL_CAP)
     } else {
         let range = GIANT_BUDGET_MIB.windows(2).find(|p| len <= p[1].0).unwrap();
@@ -228,11 +294,11 @@ pub fn peak_at(dxil_len: usize, small: u64) -> u64 {
 pub fn cost(dxil_len: usize, kept: bool, factor: u64) -> u64 {
     let small = SMALL_PEAK.load(Ordering::Relaxed);
     let len = dxil_len as u64;
-    if kept && dxil_len >= GIANT_DXIL {
+    if kept && dxil_len >= giant_dxil() {
         return (len * small).clamp(128 << 20, 2 << 30);
     }
     let curve = peak_at(dxil_len, small);
-    if dxil_len < GIANT_DXIL || dxil_len >= 4 << 20 {
+    if dxil_len < giant_dxil() || dxil_len >= huge_dxil() {
         return curve;
     }
     curve.saturating_mul(factor).min(len * 3380).max(curve)
@@ -385,10 +451,11 @@ pub fn admit(ask: &Ask, load: &Load, room: &Room) -> Verdict {
 /// `admit`, and why a compile is held (empty when it starts).
 pub fn admit_why(ask: &Ask, load: &Load, room: &Room) -> (Verdict, &'static str) {
     let cost = ask.cost;
+    let giant_line = giant_dxil();
     let (growth, commit_growth) = if ask.wanted { (0, 0) } else { growth(room, ask.dxil_len) };
     let growth = if ask.helper { 0 } else { growth };
-    let small_background = !ask.wanted && ask.dxil_len < GIANT_DXIL && settle_background();
-    let small_lane_background = !ask.wanted && ask.dxil_len < GIANT_DXIL && background_small_lane();
+    let small_background = !ask.wanted && ask.dxil_len < giant_line && settle_background();
+    let small_lane_background = !ask.wanted && ask.dxil_len < giant_line && background_small_lane();
     let held_back = |settle: bool| {
         if !ask.wanted {
             let giants = if small_lane_background { load.giant_reserved } else { 0 };
@@ -431,7 +498,7 @@ pub fn admit_why(ask: &Ask, load: &Load, room: &Room) -> (Verdict, &'static str)
         };
     }
     let floor = room.floor.max(room.urgent_floor);
-    let giant = ask.dxil_len >= GIANT_DXIL;
+    let giant = ask.dxil_len >= giant_line;
     let why = if load.starving > 0 {
         "a compile a bind waits for waits for memory first"
     } else if giant && (room.fall >= FAST_FALL || room.commit_fall >= FAST_FALL) {
@@ -463,7 +530,7 @@ pub fn held_on_sample(dxil_len: usize, cost: u64, most: usize, load: &Load, avai
     admit(&Ask { dxil_len, wanted: false, most, cap: None, cost, small_lane: false, hard_giant: false, helper: false }, load, &room) == Verdict::Hold
 }
 
-/// A background compile under `GIANT_DXIL` counts the compiles past their expected time as the
+/// A background compile under the giant line counts the compiles past their expected time as the
 /// memory available shows them (`XCL_SETTLE_BACKGROUND=0`: by their whole estimates). Their
 /// memory is resident already; the title's growth is still kept (`growth`). play-95 ran no
 /// dispatch in 310 s: 2 KB loading passes never built while 2 giants held 8,137 MiB of overdue
@@ -496,7 +563,7 @@ pub fn helper_skips_growth() -> bool {
     })
 }
 
-/// A small background compile (under `GIANT_DXIL`) leaves the cold giants' reservations out of its
+/// A small background compile (under the giant line) leaves the cold giants' reservations out of its
 /// memory check, as a small live one does (`Ask::small_lane`), and keeps the title's growth, the
 /// floor and its slot count (`XCL_BACKGROUND_SMALL_LANE=0`: they hold it back). A cold giant is
 /// reserved at `GIANT_FACTOR` times the curve for its whole expected time: play-97 held 1,786
@@ -618,6 +685,32 @@ pub const HEAVY_SHADER_BYTES: usize = 16 << 10;
 
 /// Root signatures of the pipelines bound last that `Backlog::pop` looks at.
 pub const RECENT_GROUPS: usize = 8;
+
+/// How many driver compiles may wait for memory at once (`XCL_PARKED_MAX`, default 128; 0 keeps
+/// every one). A cold pipeline library rebuild parked 272 in play-145 while the run reached 21.6 GB
+/// of commit, its oldest wanted for 513 s; a parked build is one nobody is waiting for, so beyond
+/// the cap the largest go — with their shaders — and are built on their first bind like any other.
+pub fn parked_max() -> usize {
+    static MAX: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+    *MAX.get_or_init(|| std::env::var("XCL_PARKED_MAX").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(128))
+}
+
+/// how many parked builds the cap left for their first bind
+static PARKED_LEFT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// Drops the largest parked compiles until at most `max` are left (`parked` is by DXIL size,
+/// smallest first, so they are at its end); returns the DXIL bytes dropped.
+fn drop_parked_beyond<T>(parked: &mut Vec<(usize, Parked<T>)>, max: usize) -> usize {
+    if max == 0 {
+        return 0;
+    }
+    let mut bytes = 0;
+    while parked.len() > max {
+        let Some((len, _)) = parked.pop() else { break };
+        bytes += len;
+    }
+    bytes
+}
 
 struct Parked<T> {
     group: u64,
@@ -850,6 +943,12 @@ impl<T> Backlog<T> {
     /// ray-tracing class, so it is taken again only with a `rt_take` place and after the others.
     pub fn park(&mut self, dxil_len: usize, group: u64, id: u64, first_use: Option<usize>, rt: bool, item: T) {
         insert_by_size(&mut self.parked, dxil_len, Parked { group, id, first_use, rt, item });
+        if drop_parked_beyond(&mut self.parked, parked_max()) > 0 {
+            let n = PARKED_LEFT.fetch_add(1, Ordering::Relaxed) + 1;
+            if n.is_power_of_two() {
+                crate::xlog_info!("D3D12.X: {n} driver compiles parked for memory past the run's cap ({}) were left for their first bind: their shaders go with them", parked_max());
+            }
+        }
     }
 
     fn take(&mut self, n: u64) -> Option<(T, Lane)> {
@@ -1327,6 +1426,20 @@ pub fn idle_to_release<I: Copy>(built: &mut Vec<(I, u64)>, now: u64, limit: u64,
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_parked_compiles_are_capped_by_the_largest() {
+        let mut b: Backlog<&'static str> = Backlog::default();
+        for (i, len) in [10usize, 20, 30, 40, 50].into_iter().enumerate() {
+            b.park(len, 0, i as u64, None, false, "job");
+        }
+        assert_eq!(b.waiting().1, 5, "five wait for memory");
+        let bytes = drop_parked_beyond(&mut b.parked, 2);
+        assert_eq!(b.waiting().1, 2, "the cap holds");
+        assert_eq!(bytes, 50 + 40 + 30, "the largest went first, their DXIL with them");
+        assert_eq!(drop_parked_beyond(&mut b.parked, 0), 0, "0 keeps every one");
+        assert_eq!(b.waiting().1, 2);
+    }
 
     #[test]
     fn preload_floor_applies_only_while_the_title_presents() {
@@ -1863,6 +1976,27 @@ mod tests {
         assert_eq!(admit(&ask(giant, false), &three, &room(4 * cost + GB - 1)), Verdict::Hold, "one that does not");
         assert_eq!(admit(&ask(giant, true), &three, &room(4 * cost + GB)), Verdict::Urgent, "a bind's giant");
         assert_eq!(admit(&ask(giant, true), &three, &room(4 * cost + GB - 1)), Verdict::Hold);
+    }
+
+    /// The giant and huge lines are today's constants unless a run sets them, and a line below
+    /// the curve's first measured point still has an estimate (the small-program rate).
+    #[test]
+    fn a_run_can_lower_the_giant_and_huge_lines() {
+        LINES_FOR_TEST.with(|l| l.set(None));
+        assert_eq!(giant_dxil(), GIANT_DXIL);
+        assert_eq!(huge_dxil(), 4 << 20);
+        LINES_FOR_TEST.with(|l| l.set(Some((256 << 10, 2048 << 10))));
+        assert_eq!(giant_dxil(), 256 << 10);
+        assert_eq!(huge_dxil(), 2048 << 10);
+        assert_eq!(compile_secs(512 << 10), 35, "a 512 KB compile is a giant now");
+        assert_eq!(peak_at(300 << 10, SMALL_PEAK_PER_BYTE), (300 << 10) * SMALL_PEAK_PER_BYTE, "the small-program rate below the curve's first point");
+        assert_eq!(peak_at(512 << 10, SMALL_PEAK_PER_BYTE), (512 << 10) * SMALL_PEAK_PER_BYTE);
+        assert_eq!(peak_at(3 << 20, SMALL_PEAK_PER_BYTE), (3u64 << 20) * 3380, "the huge line is the guard now");
+        assert_eq!(cost(3 << 20, false, 3), (3u64 << 20) * 3380, "and no cold factor past it");
+        let fast = Room { fall: FAST_FALL, ..room(64 * GB) };
+        assert_eq!(admit(&ask(512 << 10, false), &Load::default(), &fast), Verdict::Hold, "a background giant while the title's memory falls fast");
+        LINES_FOR_TEST.with(|l| l.set(None));
+        assert_eq!(admit(&ask(512 << 10, false), &Load::default(), &fast), Verdict::Background);
     }
 
     /// The commit headroom (the commit limit less the commit charge) holds the running peaks, the

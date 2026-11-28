@@ -64,6 +64,8 @@ static STATE: LazyLock<Mutex<State>> = LazyLock::new(Default::default);
 pub(crate) fn written(at: usize, w: &[u32], writer: Writer) {
     let Some((_, bound)) = config() else { return };
     let mut s = STATE.lock().unwrap();
+    // a buffer V# only: an image T# has type 8..15 in word 3, and the ray tracing SRSRC is type
+    // 8 with big pages set (`desc::is_bvh_descriptor`) – a BVH slot is not a V# and is not followed
     let Some(words) = w
         .get(..4)
         .and_then(|w| <[u32; 4]>::try_from(w).ok())
@@ -195,6 +197,8 @@ fn range_facts(at: usize, n: usize, counterpart: bool) -> String {
 
 fn facts(w: [u32; 4]) -> Option<String> {
     let (_, bound) = config()?;
+    // the buffer V# test of `written` again: an image T# or the BVH SRSRC (type 8, big pages
+    // set: `desc::is_bvh_descriptor`) has no buffer address to report
     if w[2] != bound || w[1] >> 16 & 0x3fff != 0 || w[3] >> 28 >= 8 {
         return None;
     }

@@ -30,7 +30,7 @@
 
 use std::collections::BTreeMap;
 use std::ffi::c_void;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Mutex, OnceLock};
 
 use super::gamesave::*;
@@ -115,6 +115,8 @@ fn family(c: &Guid) -> String {
 const REGDB_E_CLASSNOTREG: HRESULT = 0x8004_0154_u32 as i32;
 const E_NOINTERFACE: HRESULT = 0x8000_4002_u32 as i32;
 const E_NOTIMPL: HRESULT = 0x8000_4001_u32 as i32;
+/// HRESULT_FROM_WIN32(ERROR_ACCESS_DENIED)
+const E_ACCESSDENIED: HRESULT = 0x8007_0005_u32 as i32;
 
 // ---------------------------------------------------------------------------------------
 // the PC runtime
@@ -215,11 +217,27 @@ pub unsafe extern "system" fn UninitializeApiImpl() {
 }
 
 static ERROR_CB: Mutex<Option<(usize, usize)>> = Mutex::new(None);
-static ERROR_OPTIONS: AtomicUsize = AtomicUsize::new(0);
+/// The two XErrorOptions masks XErrorSetOptions takes: debugger present in the low 32 bits,
+/// debugger not present in the high 32 (`XError.h`).
+static ERROR_OPTIONS: AtomicU64 = AtomicU64::new(0);
+
+const XERROR_OPTION_OUTPUT_DEBUG_STRING: u32 = 0x01;
+const XERROR_OPTION_DEBUG_BREAK: u32 = 0x02;
 
 pub unsafe extern "system" fn XErrorReport(hr: HRESULT, message: *const u8) {
     let text = crate::util::from_cstr_ptr(message).unwrap_or_default();
     crate::xlog_warn!("XErrorReport {:#x}: {text}", hr as u32);
+    let options = selected_error_options(
+        ERROR_OPTIONS.load(Ordering::Relaxed),
+        windows_sys::Win32::System::Diagnostics::Debug::IsDebuggerPresent() != 0,
+    );
+    // A reported GDK error never breaks or terminates the emulated title, whatever the title
+    // asked for; it goes to the debugger's output when that is one of its options.
+    if options & (XERROR_OPTION_OUTPUT_DEBUG_STRING | XERROR_OPTION_DEBUG_BREAK) != 0 {
+        let mut line = format!("XErrorReport {:#010x}: {text}", hr as u32);
+        line.push('\0');
+        windows_sys::Win32::System::Diagnostics::Debug::OutputDebugStringA(line.as_ptr());
+    }
     // Copy and release `ERROR_CB` before invoking the guest callback so re-entrant calls to
     // `XErrorSetCallback` or `XErrorReport` do not deadlock.
     let entry = *ERROR_CB.lock().unwrap();
@@ -233,9 +251,17 @@ unsafe extern "system" fn error_set_callback(cb: usize, ctx: *mut c_void) {
     *ERROR_CB.lock().unwrap() = (cb != 0).then_some((cb, ctx as usize));
 }
 
-unsafe extern "system" fn error_set_options(options: u32, _reserved: usize) {
-    // Store requested options without triggering DebugBreak in-process.
-    ERROR_OPTIONS.store(options as usize, Ordering::Relaxed);
+unsafe extern "system" fn error_set_options(options_debugger_present: u32, options_debugger_not_present: u32) {
+    ERROR_OPTIONS.store(u64::from(options_debugger_present) | (u64::from(options_debugger_not_present) << 32), Ordering::Relaxed);
+}
+
+/// The XErrorOptions mask XErrorSetOptions stored for the current debugger state.
+fn selected_error_options(stored: u64, debugger_present: bool) -> u32 {
+    if debugger_present {
+        stored as u32
+    } else {
+        (stored >> 32) as u32
+    }
 }
 
 /// Separate per-IID clones for forwarding classes (such as XGameUi) when a title queries an
@@ -346,7 +372,11 @@ struct Class {
 fn returns_bool(name: &str) -> bool {
     let rest = name.trim_start_matches('X');
     let verb = rest.char_indices().skip(1).find(|(_, ch)| ch.is_ascii_uppercase()).map_or("", |(k, _)| &rest[k..]);
-    verb.starts_with("Is") || verb.contains("Unregister") || name == "XPackageUpdateInstallationMonitor" || name == "XPackageUninstallPackage"
+    verb.starts_with("Is")
+        || verb.contains("Unregister")
+        || name == "XPackageUpdateInstallationMonitor"
+        || name == "XPackageUninstallPackage"
+        || name == "XPackageUninstallUWPInstance"
 }
 
 #[repr(C)]
@@ -437,6 +467,87 @@ fn trace_calls() -> bool {
     *ON.get_or_init(|| std::env::var("XCL_TRACE_RUNTIME").is_ok_and(|v| v != "0"))
 }
 
+/// Exports declared `STDAPI_(void)` (GDK 261000's headers): the caller reads no value, and the
+/// register the shim returns still holds whatever the handler left there. Logging it as a value
+/// made `XGameSaveCloseContainer` read as `S_FALSE` (`-> 0x1`) in a run's log.
+fn returns_void(name: &str) -> bool {
+    const VOID: &[&str] = &[
+        "HCCleanup",
+        "HCRemoveCallRoutedHandler",
+        "HCRemoveWebSocketRoutedHandler",
+        "HCTraceCleanup",
+        "HCTraceImplMessage",
+        "HCTraceImplMessage_v",
+        "HCTraceInit",
+        "HCTraceSetEtwEnabled",
+        "HCTraceSetTraceToDebugger",
+        "XAsyncCancel",
+        "XAsyncComplete",
+        "XDisplayCloseTimeoutDeferralHandle",
+        "XErrorSetCallback",
+        "XErrorSetOptions",
+        "XGameRuntimeUninitialize",
+        "XGameSaveCloseContainer",
+        "XGameSaveCloseProvider",
+        "XGameSaveCloseUpdate",
+        "XGameStreamingHideTouchControls",
+        "XGameStreamingHideTouchControlsOnClient",
+        "XGameStreamingShowTouchControlLayout",
+        "XGameStreamingShowTouchControlLayoutOnClient",
+        "XGameStreamingUninitialize",
+        "XGameUiTextEntryClose",
+        "XLaunchNewGame",
+        "XPackageCloseInstallationMonitorHandle",
+        "XPackageCloseMountHandle",
+        "XPackageGetInstallationProgress",
+        "XStoreCloseContextHandle",
+        "XStoreCloseLicenseHandle",
+        "XStoreCloseProductsQueryHandle",
+        "XSystemAllowFullDownloadBandwidth",
+        "XTaskQueueCloseHandle",
+        "XTaskQueueSetCurrentProcessTaskQueue",
+        "XTaskQueueUnregisterMonitor",
+        "XTaskQueueUnregisterWaiter",
+        "XThreadAssertNotTimeSensitive",
+        "XUserCloseHandle",
+        "XUserCloseSignOutDeferralHandle",
+        "XalUserCloseHandle",
+        "XalUserCloseSignoutDeferral",
+        "XalUserUnregisterChangeEventHandler",
+        "XblAchievementUnlockRemoveNotificationHandler",
+        "XblAchievementsManagerResultCloseHandle",
+        "XblAchievementsResultCloseHandle",
+        "XblContextCloseHandle",
+        "XblDisableAssertsForXboxLiveThrottlingInDevSandboxes",
+        "XblGameInviteRemoveNotificationHandler",
+        "XblHttpCallCloseHandle",
+        "XblMultiplayerManagerCancelMatch",
+        "XblMultiplayerManagerSetAutoFillMembersDuringMatchmaking",
+        "XblMultiplayerRemoveConnectionIdChangedHandler",
+        "XblMultiplayerRemoveSessionChangedHandler",
+        "XblMultiplayerRemoveSubscriptionLostHandler",
+        "XblMultiplayerSearchHandleCloseHandle",
+        "XblMultiplayerSessionCloseHandle",
+        "XblMultiplayerSessionConstantsSetMaxMembersInSession",
+        "XblMultiplayerSessionConstantsSetVisibility",
+        "XblMultiplayerSessionPropertiesSetJoinRestriction",
+        "XblMultiplayerSessionPropertiesSetReadRestriction",
+        "XblMultiplayerSessionSetAllocateCloudCompute",
+        "XblMultiplayerSessionSetClosed",
+        "XblMultiplayerSessionSetHostDeviceToken",
+        "XblMultiplayerSessionSetInitializationSucceeded",
+        "XblMultiplayerSessionSetLocked",
+        "XblMultiplayerSessionSetMatchmakingResubmit",
+        "XblMultiplayerSessionSetMatchmakingServerConnectionPath",
+        "XblPresenceRecordCloseHandle",
+        "XblRemoveServiceCallRoutedHandler",
+        "XblSocialRelationshipResultCloseHandle",
+        "XblTitleStorageBlobMetadataResultCloseHandle",
+        "XblUserStatisticsRemoveStatisticChangedHandler",
+    ];
+    VOID.contains(&name)
+}
+
 fn trace_call(f: &Iface, slot: usize, ret: usize) {
     static CALLS: Mutex<BTreeMap<(&'static str, usize), u64>> = Mutex::new(BTreeMap::new());
     let n = {
@@ -447,7 +558,11 @@ fn trace_call(f: &Iface, slot: usize, ret: usize) {
     };
     if n <= 8 || n % 1000 == 0 {
         let name = f.names.get(slot).copied().flatten().unwrap_or(f.name);
-        crate::xlog_info!("XGameRuntime call #{n}: {name} (slot {slot}) → {ret:#x}");
+        if returns_void(name) {
+            crate::xlog_info!("XGameRuntime call #{n}: {name} (slot {slot}) → (void)");
+        } else {
+            crate::xlog_info!("XGameRuntime call #{n}: {name} (slot {slot}) → {ret:#x}");
+        }
     }
 }
 
@@ -779,7 +894,7 @@ fn xuser_devices() -> Vec<(&'static str, usize)> {
         ("XUserRegisterForDeviceAssociationChanged", XUserRegisterForDeviceAssociationChanged as usize),
         ("XUserUnregisterForDeviceAssociationChanged", XUserUnregisterForDeviceAssociationChanged as usize),
         ("XUserRegisterForDefaultAudioEndpointUtf16Changed", register_token4 as usize),
-        ("XUserUnregisterForDefaultAudioEndpointUtf16Changed", yes as usize),
+        ("XUserUnregisterForDefaultAudioEndpointUtf16Changed", unregister_token as usize),
         ("XUserFindForDevice", XUserFindForDevice as usize),
         ("XUserGetDefaultAudioEndpointUtf16", default_audio_endpoint as usize),
         ("XUserFindControllerForUserWithUiAsync", XUserFindControllerForUserWithUiAsync as usize),
@@ -825,8 +940,23 @@ fn xgamesave() -> Vec<(&'static str, usize)> {
 fn xpls() -> Vec<(&'static str, usize)> {
     let mut v = named![XPersistentLocalStorageGetPathSize, XPersistentLocalStorageGetPath, XPersistentLocalStorageGetSpaceInfo];
     // no prompt to show: the space asked for is granted
-    v.extend([("XPersistentLocalStoragePromptUserForSpaceAsync", prompt_space_async as usize), ("XPersistentLocalStoragePromptUserForSpaceResult", empty_result as usize)]);
+    v.extend([
+        ("XPersistentLocalStoragePromptUserForSpaceAsync", prompt_space_async as usize),
+        ("XPersistentLocalStoragePromptUserForSpaceResult", empty_result as usize),
+        ("XPersistentLocalStorageMountForPackage", mount_for_package as usize),
+    ]);
     v
+}
+
+/// XPersistentLocalStorageMountForPackage(packageIdentifier, mountHandle*): XCL's persistent
+/// local storage is a folder of the running title and is not shareable, which XPersistentLocal
+/// Storage.h documents as ERROR_ACCESS_DENIED from this call.
+unsafe extern "system" fn mount_for_package(_id: *const u8, out: *mut *mut c_void) -> HRESULT {
+    if out.is_null() {
+        return E_INVALIDARG;
+    }
+    *out = std::ptr::null_mut();
+    E_ACCESSDENIED
 }
 
 fn xpackage() -> Vec<(&'static str, usize)> {
@@ -836,8 +966,6 @@ fn xpackage() -> Vec<(&'static str, usize)> {
         XPackageIsPackagedProcess,
         XPackageCreateInstallationMonitor,
         XPackageGetInstallationProgress,
-        XPackageRegisterInstallationProgressChanged,
-        XPackageUnregisterInstallationProgressChanged,
         XPackageGetUserLocale,
         XPackageFindChunkAvailability,
         XPackageEstimateDownloadSize,
@@ -856,10 +984,13 @@ fn xpackage() -> Vec<(&'static str, usize)> {
         ("XPackageInstallChunksAsync", install_chunks_async as usize),
         ("XPackageInstallChunksResult", install_chunks_result as usize),
         ("XPackageUninstallChunks", ok as usize),
+        ("XPackageRegisterInstallationProgressChanged", register_token4 as usize),
+        ("XPackageUnregisterInstallationProgressChanged", unregister_monitor_token as usize),
         ("XPackageRegisterPackageInstalled", register_token4 as usize),
-        ("XPackageUnregisterPackageInstalled", yes as usize),
+        ("XPackageUnregisterPackageInstalled", unregister_token as usize),
         ("XPackageEnumerateFeatures", ok as usize),
         ("XPackageUninstallPackage", no as usize),
+        ("XPackageUninstallUWPInstance", no as usize),
         ("XPackageMountWithUiAsync", mount_with_ui_async as usize),
         ("XPackageMountWithUiResult", mount_with_ui_result as usize),
         ("XPackageEnumeratePackages", enumerate_packages as usize),
@@ -890,6 +1021,9 @@ fn xnetworking() -> Vec<(&'static str, usize)> {
         XNetworkingGetConnectivityHint,
         XNetworkingRegisterConnectivityHintChanged,
         XNetworkingUnregisterConnectivityHintChanged,
+        XNetworkingQueryConfigurationSetting,
+        XNetworkingSetConfigurationSetting,
+        XNetworkingQueryStatistics,
     ]
 }
 
@@ -956,13 +1090,31 @@ const E_GAMEUSER_USER_NOT_FOUND: HRESULT = 0x8924_5104_u32 as i32;
 
 static NEXT_TOKEN: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
 
+/// Every token the Register* functions of the thunk-only classes handed out: the matching
+/// Unregister* answers true only for one of them, as `XTaskQueueRegistrationToken` is defined
+/// to.
+static REGISTRATIONS: Mutex<std::collections::BTreeSet<u64>> = Mutex::new(std::collections::BTreeSet::new());
+
 /// Register*(queue, context, callback, token): a token, nothing will be called
 unsafe extern "system" fn register_token4(_q: usize, _ctx: usize, _cb: usize, token: *mut u64) -> HRESULT {
     if token.is_null() {
         return E_INVALIDARG;
     }
-    *token = NEXT_TOKEN.fetch_add(1, Ordering::Relaxed);
+    let t = NEXT_TOKEN.fetch_add(1, Ordering::Relaxed);
+    REGISTRATIONS.lock().unwrap().insert(t);
+    *token = t;
     S_OK
+}
+
+/// Unregister*(token, wait): whether this token was registered here.
+unsafe extern "system" fn unregister_token(token: u64, _wait: bool) -> bool {
+    REGISTRATIONS.lock().unwrap().remove(&token)
+}
+
+/// XPackageUnregisterInstallationProgressChanged(monitor, token, wait): the monitor is one
+/// handle in XCL, the token is what identifies the registration.
+unsafe extern "system" fn unregister_monitor_token(_monitor: *const u64, token: u64, wait: bool) -> bool {
+    unregister_token(token, wait)
 }
 
 static EMPTY_ID: u8 = 0;
@@ -1001,11 +1153,12 @@ unsafe extern "system" fn sign_out_deferral(out: *mut usize) -> HRESULT {
 }
 
 /// XUserAddByIdWithUiAsync: the local user by either of its ids (XUserAddByIdWithUiResult =
-/// XUserAddResult)
+/// XUserAddResult). An id that is not the local user's completes the async with
+/// E_GAMEUSER_USER_NOT_FOUND, as the result call documents for a failed add.
 unsafe extern "system" fn add_by_id_async(id: u64, b: *mut XAsyncBlock) -> HRESULT {
     let mut h = std::ptr::null_mut();
     if find_user(id, &mut h) < 0 {
-        return E_GAMEUSER_USER_NOT_FOUND;
+        return begin_with(b, &super::USER_ADD_IDENTITY as *const u8 as usize, || Err(E_GAMEUSER_USER_NOT_FOUND));
     }
     XUserCloseHandle(h);
     XUserAddAsync(0, b)
@@ -1280,12 +1433,22 @@ unsafe extern "system" fn XPackageEstimateDownloadSize(_id: usize, _count: u32, 
     S_OK
 }
 
+/// XPackageWriteStats (XPackage.h): interval, budget, elapsed, bytesWritten.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct XPackageWriteStats {
+    pub interval: u64,
+    pub budget: u64,
+    pub elapsed: u64,
+    pub bytes_written: u64,
+}
+
 /// XPackageWriteStats { interval, budget, elapsed, bytesWritten }: nothing measured
-unsafe extern "system" fn XPackageGetWriteStats(out: *mut [u64; 4]) -> HRESULT {
+unsafe extern "system" fn XPackageGetWriteStats(out: *mut XPackageWriteStats) -> HRESULT {
     if out.is_null() {
         return E_INVALIDARG;
     }
-    *out = [0; 4];
+    *out = XPackageWriteStats::default();
     S_OK
 }
 
@@ -1298,12 +1461,31 @@ unsafe extern "system" fn XPackageGetPackageKind(_id: usize, out: *mut u32) -> H
     S_OK
 }
 
-/// A stable id per console and title.
-unsafe extern "system" fn XSystemGetAppSpecificDeviceId(size: usize, buf: *mut u8, used: *mut usize) -> HRESULT {
+/// `XSystemAppSpecificDeviceIdBytes` (`XSystem.h`): the fixed size of the id, terminator
+/// included. XSystem.h's docs: a smaller buffer is ERROR_INSUFFICIENT_BUFFER, and an id that
+/// could not be obtained is 44 zeros.
+const APP_SPECIFIC_DEVICE_ID_BYTES: usize = 45;
+
+/// A stable id per console and title, 44 characters as XSystemAppSpecificDeviceIdBytes sizes it.
+pub unsafe extern "system" fn XSystemGetAppSpecificDeviceId(size: usize, buf: *mut u8, used: *mut usize) -> HRESULT {
     use std::hash::{Hash, Hasher};
-    let mut h = std::collections::hash_map::DefaultHasher::new();
-    (crate::state::config().console_id.as_str(), crate::state::config().title_id.as_str()).hash(&mut h);
-    crate::util::write_cstr_out(&format!("{:016X}", h.finish()), buf, size, used)
+    let config = crate::state::config();
+    let mut id = String::with_capacity(APP_SPECIFIC_DEVICE_ID_BYTES - 1);
+    for salt in 0u32..3 {
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        (config.console_id.as_str(), config.title_id.as_str(), salt).hash(&mut h);
+        id.push_str(&format!("{:016X}", h.finish()));
+    }
+    id.truncate(APP_SPECIFIC_DEVICE_ID_BYTES - 1);
+    if !used.is_null() {
+        *used = APP_SPECIFIC_DEVICE_ID_BYTES;
+    }
+    if buf.is_null() || size < APP_SPECIFIC_DEVICE_ID_BYTES {
+        return crate::util::E_NOT_SUFFICIENT_BUFFER;
+    }
+    std::ptr::copy_nonoverlapping(id.as_ptr(), buf, id.len());
+    *buf.add(id.len()) = 0;
+    S_OK
 }
 
 /// XUserFindUserByLocalId / XUserFindUserById (slots 10 / 12): the local user by either id.
@@ -1316,7 +1498,7 @@ unsafe extern "system" fn find_user(id: u64, out: *mut *mut c_void) -> HRESULT {
 }
 
 /// The local user has every privilege (no Xbox Live to deny one).
-unsafe extern "system" fn XUserCheckPrivilege(_user: *mut c_void, _options: u32, _privilege: u32, has: *mut bool, reasons: *mut u32) -> HRESULT {
+pub unsafe extern "system" fn XUserCheckPrivilege(_user: *mut c_void, _options: u32, _privilege: u32, has: *mut bool, reasons: *mut u32) -> HRESULT {
     if has.is_null() {
         return E_INVALIDARG;
     }
@@ -1346,28 +1528,30 @@ unsafe extern "system" fn XPackageCreateInstallationMonitor(_id: *const u8, _cou
     S_OK
 }
 
+/// XPackageInstallationProgress (XPackage.h): three uint64_t followed by two bool.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct XPackageInstallationProgress {
+    pub total_bytes: u64,
+    pub installed_bytes: u64,
+    pub launch_bytes: u64,
+    pub launchable: bool,
+    pub completed: bool,
+}
+
 /// XPackageInstallationProgress { totalBytes, installedBytes, launchBytes, launchable,
 /// completed }: everything installed.
 unsafe extern "system" fn XPackageGetInstallationProgress(_monitor: *const u64, p: *mut u8) {
     if p.is_null() {
         return;
     }
-    for k in 0..3 {
-        std::ptr::write_unaligned(p.add(8 * k) as *mut u64, 1);
-    }
-    *p.add(24) = 1;
-    *p.add(25) = 1;
-}
-
-unsafe extern "system" fn XPackageRegisterInstallationProgressChanged(_monitor: *const u64, _ctx: *mut c_void, _cb: usize, token: *mut u64) -> HRESULT {
-    if !token.is_null() {
-        *token = 1;
-    }
-    S_OK
-}
-
-unsafe extern "system" fn XPackageUnregisterInstallationProgressChanged(_monitor: *const u64, _token: u64, _wait: bool) -> bool {
-    true
+    std::ptr::write_bytes(p, 0, std::mem::size_of::<XPackageInstallationProgress>());
+    let progress = &mut *(p as *mut XPackageInstallationProgress);
+    progress.total_bytes = 1;
+    progress.installed_bytes = 1;
+    progress.launch_bytes = 1;
+    progress.launchable = true;
+    progress.completed = true;
 }
 
 /// `<TitleId>` of the game's MicrosoftGame.Config (xcl.toml `title_id` overrides).
@@ -1375,12 +1559,17 @@ pub unsafe extern "system" fn XGameGetXboxTitleId(out: *mut u32) -> HRESULT {
     if out.is_null() {
         return E_INVALIDARG;
     }
-    let t = &crate::state::config().title_id;
-    *out = u32::from_str_radix(t.trim_start_matches("0x"), 16).unwrap_or(0);
+    *out = parse_title_id(&crate::state::config().title_id);
     if *out == 0 {
-        crate::xlog_warn!("XGameGetXboxTitleId: no TitleId in MicrosoftGame.Config / xcl.toml → 0");
+        crate::xlog_warn!("XGameGetXboxTitleId: no TitleId in MicrosoftGame.Config / xcl.toml → HRESULT_FROM_WIN32(ERROR_NOT_FOUND)");
+        return crate::util::E_NOT_FOUND;
     }
     S_OK
+}
+
+/// The TitleId as XGame.h writes it: eight hex digits, with or without the `0x` prefix.
+fn parse_title_id(configured: &str) -> u32 {
+    u32::from_str_radix(configured.trim_start_matches("0x"), 16).unwrap_or(0)
 }
 
 unsafe extern "system" fn XLaunchNewGame(exe: *const u8, args: *const u8, _user: *mut c_void) {
@@ -1463,6 +1652,24 @@ mod tests {
         let mut needed = 0usize;
         unsafe { XSystemGetConsoleId(0, std::ptr::null_mut(), &mut needed) };
         assert_eq!(needed, 39);
+
+        // XSystemAppSpecificDeviceIdBytes: a fixed 44-character id plus its terminator, the
+        // same value every call, and any smaller buffer is ERROR_INSUFFICIENT_BUFFER.
+        unsafe {
+            let mut needed = 0usize;
+            assert_eq!(XSystemGetAppSpecificDeviceId(0, std::ptr::null_mut(), &mut needed), crate::util::E_NOT_SUFFICIENT_BUFFER);
+            assert_eq!(needed, 45);
+            let mut first = [0u8; 45];
+            let mut second = [0u8; 45];
+            assert_eq!(XSystemGetAppSpecificDeviceId(45, first.as_mut_ptr(), std::ptr::null_mut()), S_OK);
+            assert_eq!(XSystemGetAppSpecificDeviceId(45, second.as_mut_ptr(), std::ptr::null_mut()), S_OK);
+            assert_eq!(first, second);
+            assert_eq!(first[44], 0);
+            assert!(first[..44].iter().all(u8::is_ascii_hexdigit));
+            let mut tiny = [0xA5u8; 45];
+            assert_eq!(XSystemGetAppSpecificDeviceId(44, tiny.as_mut_ptr(), std::ptr::null_mut()), crate::util::E_NOT_SUFFICIENT_BUFFER);
+            assert!(tiny.iter().all(|&b| b == 0xA5), "a too-small buffer is not written");
+        }
     }
 
     unsafe fn query(c: Guid, i: Guid) -> (HRESULT, *mut c_void) {
@@ -1518,6 +1725,13 @@ mod tests {
             ("XGameGetXboxTitleId", 3),
             ("XAsyncBegin", 7),
             ("XTaskQueueCreate", 12),
+            ("XNetworkingQueryConfigurationSetting", 18),
+            ("XNetworkingSetConfigurationSetting", 19),
+            ("XNetworkingQueryStatistics", 20),
+            ("XPackageRegisterInstallationProgressChanged", 9),
+            ("XPackageUnregisterInstallationProgressChanged", 10),
+            ("XPackageUninstallUWPInstance", 32),
+            ("XPersistentLocalStorageMountForPackage", 8),
         ] {
             assert_eq!(slot_in_table(f).2, slot, "{f}");
         }
@@ -2075,7 +2289,7 @@ mod tests {
             assert_eq!(hr, S_OK);
             let report: unsafe extern "system" fn(*mut c_void, HRESULT, *const u8) = slot(err, 3);
             let set_cb: unsafe extern "system" fn(*mut c_void, usize, *mut c_void) = slot(err, 4);
-            let set_opt: unsafe extern "system" fn(*mut c_void, u32, usize) = slot(err, 5);
+            let set_opt: unsafe extern "system" fn(*mut c_void, u32, u32) = slot(err, 5);
             set_opt(err, 3, 0);
             set_cb(err, on_error as usize, std::ptr::null_mut());
             report(err, crate::util::E_FAIL, b"unit test error\0".as_ptr());
@@ -2185,4 +2399,137 @@ mod tests {
             assert!(!queried.is_null());
         }
     }
+
+    /// XError.h: XErrorOptions { None = 0, OutputDebugStringOnError = 1, DebugBreakOnError = 2,
+    /// FailFastOnError = 4 }, and XErrorSetOptions takes the debugger-present mask first and the
+    /// debugger-not-present mask second.
+    #[test]
+    fn error_options_take_two_masks() {
+        let _g = crate::hle::xgameruntime::xasync::ASYNC_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        unsafe {
+            error_set_options(0x02, 0x04);
+            assert_eq!(ERROR_OPTIONS.load(Ordering::Relaxed), 0x0000_0004_0000_0002);
+            assert_eq!((XERROR_OPTION_OUTPUT_DEBUG_STRING, XERROR_OPTION_DEBUG_BREAK), (1, 2));
+            assert_eq!(selected_error_options(0x0000_0004_0000_0002, true), 0x02);
+            assert_eq!(selected_error_options(0x0000_0004_0000_0002, false), 0x04);
+            // a reported error is logged and never breaks or terminates the emulated title
+            error_set_options(0x02 | 0x04, 0x02 | 0x04);
+            XErrorReport(crate::util::E_FAIL, b"unit test error\0".as_ptr());
+            error_set_options(0, 0);
+            assert_eq!(ERROR_OPTIONS.load(Ordering::Relaxed), 0);
+        }
+    }
+
+    /// XGame.h: the TitleId is eight hexadecimal digits; a game without one gets
+    /// HRESULT_FROM_WIN32(ERROR_NOT_FOUND) from XGameGetXboxTitleId.
+    #[test]
+    fn title_id_parsing_and_not_found() {
+        assert_eq!(parse_title_id(""), 0);
+        assert_eq!(parse_title_id("0x4E4D07E2"), 0x4E4D_07E2);
+        assert_eq!(parse_title_id("4e4d07e2"), 0x4E4D_07E2);
+        assert_eq!(parse_title_id("not-hex"), 0);
+        assert_eq!(crate::util::E_NOT_FOUND, 0x8007_0490u32 as i32);
+        unsafe {
+            assert_eq!(XGameGetXboxTitleId(std::ptr::null_mut()), E_INVALIDARG);
+        }
+    }
+
+    /// XUser.h: XUserAddByIdWithUiResult is XUserAddResult, so an id that is not the local
+    /// user's must be an error of the async call (E_GAMEUSER_USER_NOT_FOUND), not a value the
+    /// Async entry point returns before starting it.
+    #[test]
+    fn add_by_id_with_an_unknown_id_fails_through_the_async() {
+        let _g = crate::hle::xgameruntime::xasync::ASYNC_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        unsafe {
+            let mut b: XAsyncBlock = std::mem::zeroed();
+            assert_eq!(add_by_id_async(0xDEAD_BEEF_DEAD_BEEF, &mut b), S_OK);
+            assert_eq!(XAsyncGetStatus(&mut b, true), E_GAMEUSER_USER_NOT_FOUND);
+            assert_eq!(E_GAMEUSER_USER_NOT_FOUND, 0x8924_5104u32 as i32);
+            let mut user = std::ptr::null_mut();
+            assert_eq!(XUserAddResult(&mut b, &mut user), E_GAMEUSER_USER_NOT_FOUND);
+            assert!(user.is_null());
+        }
+    }
+
+    /// XPackage.h: XPackageInstallationProgress is three uint64_t and two bool; XPackageDetails
+    /// is the pointer/version/kind/pointer group, a bool and two uint32_t, a bool and a pointer.
+    #[test]
+    fn xpackage_structs_match_the_header() {
+        assert_eq!(std::mem::size_of::<XPackageInstallationProgress>(), 32);
+        assert_eq!(std::mem::offset_of!(XPackageInstallationProgress, total_bytes), 0);
+        assert_eq!(std::mem::offset_of!(XPackageInstallationProgress, installed_bytes), 8);
+        assert_eq!(std::mem::offset_of!(XPackageInstallationProgress, launch_bytes), 16);
+        assert_eq!(std::mem::offset_of!(XPackageInstallationProgress, launchable), 24);
+        assert_eq!(std::mem::offset_of!(XPackageInstallationProgress, completed), 25);
+
+        assert_eq!(std::mem::size_of::<PackageDetails>(), 80);
+        assert_eq!(std::mem::offset_of!(PackageDetails, package_identifier), 0);
+        assert_eq!(std::mem::offset_of!(PackageDetails, version), 8);
+        assert_eq!(std::mem::offset_of!(PackageDetails, kind), 16);
+        assert_eq!(std::mem::offset_of!(PackageDetails, display_name), 24);
+        assert_eq!(std::mem::offset_of!(PackageDetails, description), 32);
+        assert_eq!(std::mem::offset_of!(PackageDetails, publisher), 40);
+        assert_eq!(std::mem::offset_of!(PackageDetails, store_id), 48);
+        assert_eq!(std::mem::offset_of!(PackageDetails, installing), 56);
+        assert_eq!(std::mem::offset_of!(PackageDetails, index), 60);
+        assert_eq!(std::mem::offset_of!(PackageDetails, count), 64);
+        assert_eq!(std::mem::offset_of!(PackageDetails, age_restricted), 68);
+        assert_eq!(std::mem::offset_of!(PackageDetails, title_id), 72);
+        assert_eq!(std::mem::size_of::<XPackageWriteStats>(), 32);
+    }
+
+    /// The registration token XPackageRegisterInstallationProgressChanged hands out is one the
+    /// matching unregister call accepts, once; XPackageUninstallUWPInstance reports false and
+    /// XPersistentLocalStorageMountForPackage answers the documented ACCESS_DENIED.
+    #[test]
+    fn package_registration_uninstall_and_mount_contracts() {
+        unsafe {
+            let pm = own(&XPACKAGE, &XPACKAGE).unwrap();
+            assert_eq!(pm.iface.names[9], Some("XPackageRegisterInstallationProgressChanged"));
+            assert_ne!(pm.targets[9], 0);
+            assert_eq!(pm.iface.names[10], Some("XPackageUnregisterInstallationProgressChanged"));
+            assert_ne!(pm.targets[10], 0);
+
+            let mut t = 0u64;
+            assert_eq!(register_token4(0, 0, 0, &mut t), S_OK);
+            assert_ne!(t, 0);
+            assert_eq!(register_token4(0, 0, 0, std::ptr::null_mut()), E_INVALIDARG);
+            assert!(unregister_monitor_token(std::ptr::null(), t, true));
+            assert!(!unregister_monitor_token(std::ptr::null(), t, false));
+
+            assert!(!no(0), "XPackageUninstallUWPInstance");
+            assert!(returns_bool("XPackageUninstallUWPInstance"));
+            let slot = slot_in_table("XPackageUninstallUWPInstance").2;
+            assert_eq!(pm.iface.names[slot], Some("XPackageUninstallUWPInstance"));
+            assert_ne!(pm.targets[slot], 0, "bound, not the E_NOTIMPL stub");
+
+            let pls = own(&XPLS, &XPLS).unwrap();
+            assert_eq!(pls.iface.names[8], Some("XPersistentLocalStorageMountForPackage"));
+            assert_ne!(pls.targets[8], 0);
+            let mut mount: *mut c_void = 1usize as *mut c_void;
+            assert_eq!(mount_for_package(c"Some.Package".as_ptr() as *const u8, &mut mount), E_ACCESSDENIED);
+            assert!(mount.is_null());
+            assert_eq!(E_ACCESSDENIED, 0x8007_0005u32 as i32);
+            assert_eq!(mount_for_package(c"Some.Package".as_ptr() as *const u8, std::ptr::null_mut()), E_INVALIDARG);
+
+            // every registration answers a different token, and the unregister side takes it once
+            let mut t2 = 0u64;
+            assert_eq!(register_token4(0, 0, 0, &mut t2), S_OK);
+            assert_ne!(t2, t);
+            assert!(unregister_token(t2, true));
+            assert!(!unregister_token(t2, true));
+        }
+    }
+    /// The trace used to print the return register of every export, so a `void` one read as a
+    /// value: play-138's log showed `XGameSaveCloseContainer → 0x1` and it was read as S_FALSE.
+    #[test]
+    fn void_exports_are_traced_as_void() {
+        for name in ["XGameSaveCloseContainer", "XGameSaveCloseProvider", "XTaskQueueCloseHandle", "XUserCloseHandle", "XAsyncCancel"] {
+            assert!(returns_void(name), "{name} is STDAPI_(void)");
+        }
+        for name in ["XGameSaveGetContainerInfo", "XGameGetXboxTitleId", "XUserGetId", "XAsyncGetStatus"] {
+            assert!(!returns_void(name), "{name} returns a value");
+        }
+    }
+
 }

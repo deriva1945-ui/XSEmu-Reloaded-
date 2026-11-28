@@ -85,6 +85,9 @@ pub(crate) fn select(owner: usize, lifetime: u64) {
 }
 
 pub(crate) fn query_seen(list: usize) {
+    if super::super::light_chain_probe::enabled() {
+        super::super::gpu_timing::note_light_title_query(list);
+    }
     if !enabled() {
         return;
     }

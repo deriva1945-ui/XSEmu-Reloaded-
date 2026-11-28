@@ -26,7 +26,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 use std::ffi::c_void;
-use std::sync::{Mutex, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use windows::core::Interface;
 use windows::Win32::Graphics::Direct3D12::*;
@@ -374,7 +374,14 @@ pub(super) fn note_call(sig: usize) -> &'static str {
 /// The indirect calls so far by type, for the 30 s line.
 pub(super) fn calls_summary() -> String {
     let c: Vec<u64> = CALLS.iter().map(|c| c.load(std::sync::atomic::Ordering::Relaxed)).collect();
-    format!("{} dispatch, {} draw, {} indexed draw, {} mesh, {} other", c[0], c[1], c[2], c[3], c[4])
+    let mut summary = format!("{} dispatch, {} draw, {} indexed draw, {} mesh, {} other", c[0], c[1], c[2], c[3], c[4]);
+    if batch_enabled() {
+        use std::fmt::Write;
+        let groups = BATCH_GROUPS.load(std::sync::atomic::Ordering::Relaxed);
+        let saved = BATCH_SAVED.load(std::sync::atomic::Ordering::Relaxed);
+        let _ = write!(summary, "; indirect draw batches={groups} sanitizer_dispatches_saved={saved} global_uav_barriers_saved={saved} barrier_calls_saved={}", 2 * saved);
+    }
+    summary
 }
 
 pub(super) fn signature(sig: usize) -> Option<(u32, u32, bool)> {
@@ -599,8 +606,12 @@ pub(super) fn check(sig: usize, max: u32, args: Option<u64>, count: Option<u64>)
 /// XCL's sanitiser: (root signature, pipeline), raw; None when it could not be made (logged).
 fn pipeline() -> Option<(usize, usize)> {
     static P: std::sync::OnceLock<Option<(usize, usize)>> = std::sync::OnceLock::new();
-    *P.get_or_init(|| unsafe {
-        let code = super::real::compile(SOURCE, "cs_5_1");
+    *P.get_or_init(|| make_pipeline(SOURCE, "argument sanitiser"))
+}
+
+fn make_pipeline(source: &str, label: &str) -> Option<(usize, usize)> {
+    unsafe {
+        let code = super::real::compile(source, "cs_5_1");
         let raw = super::real::device_raw();
         let made = (|| -> Result<(usize, usize), String> {
             if code.is_empty() {
@@ -624,11 +635,15 @@ fn pipeline() -> Option<(usize, usize)> {
         match made {
             Ok(p) => Some(p),
             Err(e) => {
-                crate::xlog_warn!("D3D12.X: no ExecuteIndirect argument sanitiser ({e}): indirect calls run with the title's arguments as they are");
+                if label == "argument sanitiser" {
+                    crate::xlog_warn!("D3D12.X: no ExecuteIndirect argument sanitiser ({e}): indirect calls run with the title's arguments as they are");
+                } else {
+                    crate::xlog_warn!("D3D12.X: no ExecuteIndirect {label} ({e})");
+                }
                 None
             }
         }
-    })
+    }
 }
 
 /// Records on `list` the sanitiser's pass over `records` records of PC argument type `kind`,
@@ -641,6 +656,15 @@ fn pipeline() -> Option<(usize, usize)> {
 /// Records past the active ones are zero in both.
 #[allow(clippy::too_many_arguments)]
 pub(super) unsafe fn record(list: &ID3D12GraphicsCommandList, kind: u32, stride: u32, records: u32, src: u64, count: Option<u64>, dst: u64, raw_bytes: u32, two_pass: Option<(u32, u32)>) -> bool {
+    if !bind_sanitiser(list, kind, stride, records, src, count, dst, raw_bytes, two_pass) {
+        return false;
+    }
+    list.Dispatch(1, 1, 1);
+    true
+}
+
+#[allow(clippy::too_many_arguments)]
+unsafe fn bind_sanitiser(list: &ID3D12GraphicsCommandList, kind: u32, stride: u32, records: u32, src: u64, count: Option<u64>, dst: u64, raw_bytes: u32, two_pass: Option<(u32, u32)>) -> bool {
     let Some((rs, pso)) = pipeline() else { return false };
     let (rs, pso) = (rs as *mut c_void, pso as *mut c_void);
     let (Some(rs), Some(pso)) = (ID3D12RootSignature::from_raw_borrowed(&rs), ID3D12PipelineState::from_raw_borrowed(&pso)) else { return false };
@@ -652,7 +676,6 @@ pub(super) unsafe fn record(list: &ID3D12GraphicsCommandList, kind: u32, stride:
     list.SetComputeRootUnorderedAccessView(2, count.unwrap_or(src));
     list.SetComputeRootUnorderedAccessView(3, dst);
     list.SetPipelineState(pso);
-    list.Dispatch(1, 1, 1);
     true
 }
 
@@ -724,6 +747,32 @@ pub(super) fn transition(res: usize, before: D3D12_RESOURCE_STATES, after: D3D12
     b
 }
 
+fn reserve_scratch(this: usize, bytes: u64) -> Option<(usize, u64, u64, bool)> {
+    let mut g = RECORDING.lock().unwrap();
+    let v = g.get_or_insert_with(HashMap::new).entry(this).or_default();
+    if !v.last().is_some_and(|s| s.used + bytes <= SCRATCH_BYTES) {
+        drop(g);
+        let (res, va) = unsafe { scratch_buffer()? };
+        g = RECORDING.lock().unwrap();
+        g.get_or_insert_with(HashMap::new).entry(this).or_default().push(Scratch { res, va, used: 0, indirect: false });
+    }
+    let s = g.as_mut()?.get_mut(&this)?.last_mut()?;
+    let off = s.used;
+    s.used += bytes;
+    let was = std::mem::replace(&mut s.indirect, true);
+    Some((s.res, s.va, off, was))
+}
+
+fn before_sanitiser(list: &ID3D12GraphicsCommandList, res: usize, was_indirect: bool) {
+    let uav = D3D12_RESOURCE_BARRIER { Type: D3D12_RESOURCE_BARRIER_TYPE_UAV, ..Default::default() };
+    if was_indirect {
+        let reuse = transition(res, D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
+        unsafe { list.ResourceBarrier(&[uav, reuse]) };
+    } else {
+        unsafe { list.ResourceBarrier(&[uav]) };
+    }
+}
+
 /// Sanitises an indirect call's arguments on `list` (the PC list of console list `this`): `max`
 /// records of `sig` at console address `args`, bounded by the count at console address `count`.
 /// Some((resource, offset of the records, offset of the count)) for the indirect call to read
@@ -756,28 +805,10 @@ pub(super) unsafe fn sanitise(this: usize, list: &ID3D12GraphicsCommandList, sig
     pipeline()?;
     // a piece of the recording's scratch: 256-byte aligned, in UNORDERED_ACCESS for the pass
     let need = (copies * bytes + 4 + raw_bytes as u64 + 255) & !255;
-    let (res, va, off, was_indirect) = {
-        let mut g = RECORDING.lock().unwrap();
-        let v = g.get_or_insert_with(HashMap::new).entry(this).or_default();
-        if !v.last().is_some_and(|s| s.used + need <= SCRATCH_BYTES) {
-            drop(g);
-            let (res, va) = scratch_buffer()?;
-            g = RECORDING.lock().unwrap();
-            g.get_or_insert_with(HashMap::new).entry(this).or_default().push(Scratch { res, va, used: 0, indirect: false });
-        }
-        let s = g.as_mut()?.get_mut(&this)?.last_mut()?;
-        let off = s.used;
-        s.used += need;
-        let was = std::mem::replace(&mut s.indirect, true);
-        (s.res, s.va, off, was)
-    };
+    let (res, va, off, was_indirect) = reserve_scratch(this, need)?;
     // the title's writers before the pass (a UAV barrier for all resources: they write through
     // XCL's memory windows); a scratch buffer an earlier call of this recording read moves back
-    let mut before = vec![D3D12_RESOURCE_BARRIER { Type: D3D12_RESOURCE_BARRIER_TYPE_UAV, ..Default::default() }];
-    if was_indirect {
-        before.push(transition(res, D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT, D3D12_RESOURCE_STATE_UNORDERED_ACCESS));
-    }
-    list.ResourceBarrier(&before);
+    before_sanitiser(list, res, was_indirect);
     if !record(list, kind, stride, max, src, count_va, va + off, raw_bytes, two_pass) {
         return None;
     }
@@ -788,6 +819,223 @@ pub(super) unsafe fn sanitise(this: usize, list: &ID3D12GraphicsCommandList, sig
         crate::xlog_info!("D3D12.X: ExecuteIndirect arguments sanitised on the GPU before they run (first: type {kind}, {max} records of {stride} B at {args:#x}{})", count.map_or(String::new(), |c| format!(", count at {c:#x}")));
     }
     Some((res, off, off + bytes))
+}
+
+const BATCH_RECORDS: usize = 12;
+type Sanitised = (usize, u64, u64);
+
+#[derive(Clone, Copy)]
+struct BatchRecord {
+    source: u32,
+    stride: u32,
+}
+
+pub(super) fn batch_enabled() -> bool {
+    static ENABLED: OnceLock<bool> = OnceLock::new();
+    *ENABLED.get_or_init(|| {
+        let enabled = std::env::var("XCL_INDIRECT_BATCH").is_ok_and(|v| v == "1")
+            && std::env::var_os("XCL_LIST_TRACE").is_none();
+        if enabled {
+            crate::xlog_info!("D3D12.X: batching read-only legacy indirect draws when proven safe");
+        }
+        enabled
+    })
+}
+
+const READ_ONLY_DRAW: windows::core::GUID = windows::core::GUID::from_u128(0x4db78b66_200d_4a34_a316_0958042361af);
+
+pub(super) unsafe fn note_read_only_draw(pso: *mut c_void, d: &D3D12_GRAPHICS_PIPELINE_STATE_DESC, vs: &[u8], ps: Option<&[u8]>) {
+    let z = &d.DepthStencilState;
+    if !batch_enabled()
+        || !d.GS.pShaderBytecode.is_null()
+        || d.StreamOutput.NumEntries != 0
+        || (z.DepthEnable.as_bool() && z.DepthWriteMask != D3D12_DEPTH_WRITE_MASK_ZERO)
+        || (z.StencilEnable.as_bool() && z.StencilWriteMask != 0)
+        || d.NumRenderTargets > 8
+        || (0..d.NumRenderTargets as usize).any(|i| {
+            let slot = if d.BlendState.IndependentBlendEnable.as_bool() { i } else { 0 };
+            d.BlendState.RenderTarget[slot].RenderTargetWriteMask != 0
+        })
+        || !read_only_dxil(vs)
+        || ps.is_some_and(|code| !read_only_dxil(code))
+    {
+        return;
+    }
+    if let Some(pso) = ID3D12PipelineState::from_raw_borrowed(&pso) {
+        let value = 1u8;
+        let _ = pso.SetPrivateData(&READ_ONLY_DRAW, 1, Some((&value as *const u8).cast()));
+    }
+}
+
+fn read_only_dxil(shader: &[u8]) -> bool {
+    use xcl_dxil::bcreader::{container_bitcode, read};
+    use xcl_dxil::ir::FnAttrs::{NounwindReadonly, NounwindReadnone};
+    let Ok((module, _)) = container_bitcode(shader).and_then(read) else { return false };
+    module.globals.iter().all(|g| g.internal) && module.funcs.iter().all(|f| {
+        f.body.is_some()
+            || f.name.starts_with("dx.op.") && matches!(f.attrs, NounwindReadnone | NounwindReadonly)
+            || matches!(
+                f.name.strip_prefix("dx.op.").and_then(|name| name.split('.').next()),
+                Some("storeOutput" | "discard" | "waveIsFirstLane" | "waveGetLaneIndex" | "waveGetLaneCount"
+                    | "waveAnyTrue" | "waveAllTrue" | "waveActiveAllEqual" | "waveActiveBallot"
+                    | "waveReadLaneAt" | "waveReadLaneFirst" | "waveActiveOp" | "waveActiveBit"
+                    | "wavePrefixOp" | "quadReadLaneAt" | "quadOp")
+            )
+            || f.name.starts_with("llvm.lifetime.") || f.name == "llvm.assume"
+    })
+}
+
+pub(super) unsafe fn read_only_draw(pso: usize) -> bool {
+    let raw = pso as *mut c_void;
+    let Some(pso) = ID3D12PipelineState::from_raw_borrowed(&raw) else { return false };
+    let (mut size, mut value) = (1, 0u8);
+    pso.GetPrivateData(&READ_ONLY_DRAW, &mut size, Some((&mut value as *mut u8).cast())).is_ok()
+        && size == 1 && value == 1
+}
+
+pub(super) struct BatchInput {
+    window: u64,
+    record: BatchRecord,
+    kind: u32,
+    guest: u64,
+    sig: ID3D12CommandSignature,
+}
+
+impl BatchInput {
+    pub(super) unsafe fn new(sig: usize, resource: usize, offset: u64) -> Option<Self> {
+        let (kind, stride, single) = signature(sig)?;
+        let (base, bytes) = super::real::console_buffer(resource)?;
+        let guest = (base as u64).checked_add(offset)?;
+        if !single || !matches!((kind, stride), (DRAW, 16) | (DRAW_INDEXED, 20)) || guest % 4 != 0 {
+            return None;
+        }
+        if offset.checked_add(u64::from(stride))? > bytes as u64 {
+            return None;
+        }
+        let (_, offset) = super::real::uma_window_buffer(guest as usize, stride as usize)?;
+        let window = super::real::uma_va_of(guest as usize)?.checked_sub(offset)?;
+        let source = u32::try_from(offset).ok()?;
+        source.checked_add(stride)?;
+        let sig = ID3D12CommandSignature::from_raw_borrowed(&(sig as *mut c_void))?.clone();
+        Some(Self { window, record: BatchRecord { source, stride }, kind, guest, sig })
+    }
+}
+
+struct BatchedDraw {
+    input: BatchInput,
+    finish: Box<dyn FnOnce(Option<Sanitised>) + Send>,
+}
+
+struct DrawBatch {
+    wrapper: usize,
+    draws: Mutex<Vec<BatchedDraw>>,
+}
+
+static PENDING_DRAWS: Mutex<Option<HashMap<usize, Arc<DrawBatch>>>> = Mutex::new(None);
+static BATCH_GROUPS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static BATCH_SAVED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+pub(super) unsafe fn queue_draw(
+    list: usize,
+    wrapper: usize,
+    input: BatchInput,
+    finish: impl FnOnce(Option<Sanitised>) + Send + 'static,
+) {
+    let batch = PENDING_DRAWS.lock().unwrap().get_or_insert_with(HashMap::new).entry(list)
+        .or_insert_with(|| Arc::new(DrawBatch { wrapper, draws: Mutex::new(Vec::new()) }))
+        .clone();
+    let mut draws = batch.draws.lock().unwrap();
+    super::title_list::batch_pending(wrapper, list);
+    let escaped = super::title_list::batch_escaped(wrapper);
+    if escaped || draws.len() == BATCH_RECORDS || draws.first().is_some_and(|d| d.input.window != input.window) {
+        emit_draws(list, draws.drain(..));
+    }
+    draws.push(BatchedDraw { input, finish: Box::new(finish) });
+    if escaped {
+        emit_draws(list, draws.drain(..));
+        super::title_list::batch_pending(wrapper, 0);
+    }
+}
+
+pub(super) unsafe fn flush_draws(list: usize) {
+    let Some(batch) = PENDING_DRAWS.lock().unwrap().as_ref().and_then(|m| m.get(&list)).cloned() else { return };
+    let mut draws = batch.draws.lock().unwrap();
+    if !draws.is_empty() {
+        emit_draws(list, draws.drain(..));
+        super::title_list::batch_pending(batch.wrapper, 0);
+    }
+}
+
+pub(super) fn discard_draws(list: usize) {
+    let _ = PENDING_DRAWS.lock().unwrap().as_mut().and_then(|m| m.remove(&list));
+}
+
+unsafe fn emit_draws(list: usize, draws: std::vec::Drain<BatchedDraw>) {
+    let draws_ref = draws.as_slice();
+    let Some(first) = draws_ref.first() else { return };
+    let raw = list as *mut c_void;
+    let Some(pc) = ID3D12GraphicsCommandList::from_raw_borrowed(&raw) else { return };
+    let records = std::array::from_fn::<_, BATCH_RECORDS, _>(|i| draws_ref.get(i).map_or(BatchRecord { source: 0, stride: 0 }, |d| d.input.record));
+    let safe = sanitise_batch(list, pc, first.input.window, &records[..draws.len()]);
+    let last = draws.len() - 1;
+    if safe.is_some() {
+        use std::sync::atomic::Ordering::Relaxed;
+        let saved = BATCH_SAVED.fetch_add(last as u64, Relaxed) + last as u64;
+        let groups = BATCH_GROUPS.fetch_add(1, Relaxed) + 1;
+        if groups.is_power_of_two() {
+            crate::xlog_info!("D3D12.X: indirect draw batches={groups} sanitizer_dispatches_saved={saved} global_uav_barriers_saved={saved}");
+        }
+    }
+    for (i, BatchedDraw { input, finish }) in draws.into_iter().enumerate() {
+        let out = match safe {
+            Some(safe) => {
+                let out = safe[i];
+                if i == last {
+                    let scratch = out.0 as *mut c_void;
+                    let va = ID3D12Resource::from_raw_borrowed(&scratch).unwrap().GetGPUVirtualAddress();
+                    bind_sanitiser(pc, input.kind, input.record.stride, 1, input.window + u64::from(input.record.source), None, va + out.1, 0, None);
+                }
+                Some(out)
+            }
+            None => sanitise(list, pc, input.sig.as_raw() as usize, 1, input.guest, None, false, None),
+        };
+        finish(out);
+    }
+}
+
+unsafe fn sanitise_batch(
+    recording: usize,
+    list: &ID3D12GraphicsCommandList,
+    source: u64,
+    draws: &[BatchRecord],
+) -> Option<[Sanitised; BATCH_RECORDS]> {
+    if !(2..=BATCH_RECORDS).contains(&draws.len()) {
+        return None;
+    }
+    pipeline()?;
+    static PIPELINE: OnceLock<Option<(usize, usize)>> = OnceLock::new();
+    let (rs, pso) = (*PIPELINE.get_or_init(|| make_pipeline(include_str!("indirect_batch.hlsl"), "batched draw argument sanitiser")))?;
+    let (rs, pso) = (rs as *mut c_void, pso as *mut c_void);
+    let rs = ID3D12RootSignature::from_raw_borrowed(&rs)?;
+    let pso = ID3D12PipelineState::from_raw_borrowed(&pso)?;
+    let (scratch, va, base, reused) = reserve_scratch(recording, 256 * draws.len() as u64)?;
+    let mut words = [0u32; 4 * BATCH_RECORDS + 4];
+    let mut records = [(0, 0, 0); BATCH_RECORDS];
+    for (i, d) in draws.iter().enumerate() {
+        let off = 256 * i as u32;
+        words[4 * i..4 * i + 3].copy_from_slice(&[d.source, off, d.stride]);
+        records[i] = (scratch, base + u64::from(off), base + u64::from(off + d.stride));
+    }
+    words[4 * BATCH_RECORDS] = DRAW_BUDGET;
+    before_sanitiser(list, scratch, reused);
+    list.SetComputeRootSignature(rs);
+    list.SetComputeRoot32BitConstants(0, words.len() as u32, words.as_ptr().cast(), 0);
+    list.SetComputeRootUnorderedAccessView(1, source);
+    list.SetComputeRootUnorderedAccessView(2, va + base);
+    list.SetPipelineState(pso);
+    list.Dispatch(draws.len() as u32, 1, 1);
+    list.ResourceBarrier(&[transition(scratch, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT)]);
+    Some(records)
 }
 
 /// title argument bytes a capture keeps (`XCL_GPU_MARKERS`)

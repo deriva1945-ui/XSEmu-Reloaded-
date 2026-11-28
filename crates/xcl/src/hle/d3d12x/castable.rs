@@ -132,7 +132,11 @@ pub fn legacy_layout(state: u32) -> Option<D3D12_BARRIER_LAYOUT> {
         0x800 => D3D12_BARRIER_LAYOUT_COPY_SOURCE,
         0x1000 => D3D12_BARRIER_LAYOUT_RESOLVE_DEST,
         0x2000 => D3D12_BARRIER_LAYOUT_RESOLVE_SOURCE,
-        0xAC3 => D3D12_BARRIER_LAYOUT_GENERIC_READ,
+        // the PC's GENERIC_READ and the console's, which leaves INDIRECT_ARGUMENT out: the
+        // console's is VERTEX_AND_CONSTANT_BUFFER | INDEX_BUFFER | COPY_SOURCE |
+        // NON_PIXEL_SHADER_RESOURCE | PIXEL_SHADER_RESOURCE = 0x8C3 (GDK 261000,
+        // d3d12_xs.h:15599-15604)
+        0xAC3 | 0x8C3 => D3D12_BARRIER_LAYOUT_GENERIC_READ,
         _ => return None,
     })
 }
@@ -364,6 +368,9 @@ mod tests {
         assert_eq!(legacy_layout(0x8), Some(D3D12_BARRIER_LAYOUT_UNORDERED_ACCESS));
         assert_eq!(legacy_layout(0xC0), Some(D3D12_BARRIER_LAYOUT_SHADER_RESOURCE));
         assert_eq!(legacy_layout(0xAC3), Some(D3D12_BARRIER_LAYOUT_GENERIC_READ));
+        // the console's GENERIC_READ, 0x8C3: the PC's minus INDIRECT_ARGUMENT (GDK 261000,
+        // d3d12_xs.h:15599-15604)
+        assert_eq!(legacy_layout(0x8C3), Some(D3D12_BARRIER_LAYOUT_GENERIC_READ));
         assert_eq!(legacy_layout(0x400), Some(D3D12_BARRIER_LAYOUT_COPY_DEST));
         assert_eq!(legacy_layout(0x4 | 0x8), None);
         assert_eq!(legacy_layout(0x10), None);

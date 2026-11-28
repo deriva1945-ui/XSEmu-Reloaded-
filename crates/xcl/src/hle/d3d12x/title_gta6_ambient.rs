@@ -31,6 +31,13 @@
 //!   play-108 faded to black in 20 minutes with 4.
 //! - `XCL_GTA6_AMBIENT_FLOOR=<share>`: the estimate is at least that share of the slow mean (0
 //!   unless set: no floor).
+//! - `XCL_GTA6_AMBIENT_MIN=<level>`: an absolute floor under the estimate as well: the estimate is
+//!   never under that level of `XCL_GTA6_AMBIENT`'s, times the point's openness, so a picture the
+//!   title's own light has left at zero cannot come out black (0 unless set: no floor, as before).
+//!   dmtr-emulator's floor, ported (`found = max(found, float3(0.06, 0.06, 0.065) * level * open)`,
+//!   github.com/DMTR-1337/dmtr-emulator, commit 47c9318, src/render/src/ambient.rs; credited there
+//!   to beloooo's GPL-3 fork). A stopgap while the radiance chain carries no light: 0.06 with
+//!   `XCL_GTA6_AMBIENT=0.8` is what dmtr ships, at our level.
 //! - `XCL_GTA6_AMBIENT_FALL=<share>`: how fast the slow mean follows a darker frame, a frame's share
 //!   (0.04 unless set, as fast as it follows a brighter one, as cool_fox has it; 0: it only rises).
 //!   A floor on a mean that only rises feeds on itself the other way: what the raise adds is the
@@ -238,6 +245,9 @@ struct Settings {
     cap: f32,
     /// The least the estimate is, as a share of the slow mean.
     lowest: f32,
+    /// The least the estimate is, absolutely: that level times the title's and the point's openness
+    /// (0: no floor).
+    floor: f32,
     /// How fast the slow mean follows a darker frame.
     fall: f32,
     /// The most the estimate is, as a multiple of the mean of the title's own light (0: no bound).
@@ -251,15 +261,17 @@ fn settings() -> &'static Settings {
     static SET: OnceLock<Settings> = OnceLock::new();
     SET.get_or_init(|| {
         let var = |name: &str| std::env::var(name).unwrap_or_default();
+        let radiance_only = var("XCL_GTA6_AMBIENT_RADIANCE_ONLY").trim() == "1";
         Settings {
             light: parse(&var(Patch::Ambient.switch())),
             air: parse_air(&var("XCL_GTA6_AMBIENT_AIR")),
             shade: parse_shade(&var("XCL_GTA6_AMBIENT_SHADE")),
             cap: parse_share(&var("XCL_GTA6_AMBIENT_CAP"), 0.0),
             lowest: parse_share(&var("XCL_GTA6_AMBIENT_FLOOR"), 0.0),
+            floor: parse_share(&var("XCL_GTA6_AMBIENT_MIN"), 0.0),
             fall: parse_share(&var("XCL_GTA6_AMBIENT_FALL"), FOLLOW).min(1.0),
-            bound: parse_share(&var("XCL_GTA6_AMBIENT_BOUND"), 1.0),
-            fallback: parse_share(&var("XCL_GTA6_AMBIENT_FALLBACK"), FALLBACK),
+            bound: if radiance_only { 0.0 } else { parse_share(&var("XCL_GTA6_AMBIENT_BOUND"), 1.0) },
+            fallback: if radiance_only { 0.0 } else { parse_share(&var("XCL_GTA6_AMBIENT_FALLBACK"), FALLBACK) },
         }
     })
 }
@@ -284,11 +296,15 @@ pub(super) fn wanted() -> bool {
             Set::Constant(level) => format!("a flat light of {level}"),
             Set::Off => return false,
         };
+        if matches!(s.light, Set::Estimate(_)) && s.bound == 0.0 && s.fallback == 0.0 {
+            crate::xlog_info!("D3D12.X: title patch {what}: using surface radiance without the title-light bound or fallback; skipping its unused sample pass (XCL_GTA6_AMBIENT_RADIANCE_ONLY=1 or both controls zero)");
+        }
+        let floor = if s.floor > 0.0 { format!("the estimate never under {} of its level, absolute", s.floor) } else { "no absolute floor (XCL_GTA6_AMBIENT_MIN)".into() };
         let air = if s.air > 0.0 && matches!(s.light, Set::Estimate(_)) { format!("the air scatters at most {} times the light around", s.air) } else { "the air is left as the title has it (XCL_GTA6_AMBIENT_AIR)".into() };
         let cap = if s.cap > 0.0 { format!("the title's own light cut to {} times the estimate", s.cap) } else { "the title's own light kept whole".into() };
         let fallback = if s.fallback > 0.0 { format!("the estimate raised to the level of the light the picture's lit part sends out when it reads nothing in more than {} of its cells, or the title's own light reads zero over more than {} of the picture", s.fallback, s.fallback) } else { "the estimate the probe chain's alone, never raised (XCL_GTA6_AMBIENT_FALLBACK)".into() };
         crate::xlog_info!(
-            "D3D12.X: title patch {what} on ({switch}=0 turns it off): {light}, creases shaded with strength {} over {} m (XCL_GTA6_AMBIENT_SHADE), {air}, {cap} (XCL_GTA6_AMBIENT_CAP), the estimate at least {} of the slow mean (XCL_GTA6_AMBIENT_FLOOR), which follows a darker frame at {} a frame (XCL_GTA6_AMBIENT_FALL), and at most {} times the mean of the title's own light (XCL_GTA6_AMBIENT_BOUND), {fallback} (XCL_GTA6_AMBIENT_FALLBACK); it engages at the first dispatch of {}",
+            "D3D12.X: title patch {what} on ({switch}=0 turns it off): {light}, creases shaded with strength {} over {} m (XCL_GTA6_AMBIENT_SHADE), {air}, {cap} (XCL_GTA6_AMBIENT_CAP), the estimate at least {} of the slow mean (XCL_GTA6_AMBIENT_FLOOR), {floor}, which follows a darker frame at {} a frame (XCL_GTA6_AMBIENT_FALL), and at most {} times the mean of the title's own light (XCL_GTA6_AMBIENT_BOUND), {fallback} (XCL_GTA6_AMBIENT_FALLBACK); it engages at the first dispatch of {}",
             s.shade[0],
             s.shade[1],
             s.lowest,
@@ -463,7 +479,7 @@ cbuffer Set : register(b0) {
     float level; float constant; float strength; float radius;
     float near; float tan_y; uint width; uint height;
     float follow; float most; float air; float lowest;
-    float fall; float bound; float fallback; float unused2;
+    float fall; float bound; float fallback; float floor_r;
 };
 Texture2D<float> depth : register(t0);
 // Cells: the light they send out (then, at CELLS, the slow mean), from
@@ -472,7 +488,9 @@ Texture2D<float> depth : register(t0);
 // and at DEAD_AT the share the estimate reads nothing in.
 RWStructuredBuffer<float4> cells : register(u1);
 // Three a point: red, green and blue, each a mean and a direction.
+#ifndef SAMPLE_OUTPUT
 RWStructuredBuffer<float4> points : register(u2);
+#endif
 static const float3 LUMA = float3(0.2126, 0.7152, 0.0722);
 
 // The point seen at a texel, in metres from the eye (x right, y up, z away).
@@ -691,6 +709,11 @@ void main(uint3 at : SV_DispatchThreadID) {
     // level of the light its own lit part still sends out, flat, at the share of it the estimate is
     // taken at. The bound is not asked again: the mean it reads is that same dead light.
     if (fallback > 0.0 && (cells[DEAD_AT].x > fallback || cells[SKY_AT].w < 1.0 - fallback)) found = max(found, cells[SKY_AT].rgb * (level * open));
+    // An absolute floor under the estimate, so a picture the title's own light has left at zero is
+    // not black. dmtr-emulator's (GPL-3.0-or-later, github.com/DMTR-1337/dmtr-emulator, commit
+    // 47c9318, src/render/src/ambient.rs, credited there to beloooo's GPL-3 fork); 0 when the switch
+    // is unset, which leaves the estimate as it was.
+    if (floor_r > 0.0) found = max(found, float3(floor_r, floor_r, floor_r * 1.0833334) * level * open);
     float3 was = unpack(light[p]);
     // What the program left counts as far as it can be true: the sky's light
     // outdoors, not the blocks of other memory.
@@ -710,6 +733,25 @@ const PARTS: [&str; 7] = ["KEEP", "MEAN", "PLACE", "GATHER", "RAISE", "AIR", "OW
 /// The source of one pass: `SOURCE` with that part's entry.
 fn source(part: &str) -> String {
     format!("#define {part}\n{SOURCE}")
+}
+
+fn output_source() -> String {
+    use super::light_chain_probe::{SAMPLE_QUARTERS, UAV_WITNESS, UAV_WITNESS_OFFSET};
+    let mut hlsl = source("SAMPLE_OUTPUT");
+    hlsl.push_str(r#"
+RWTexture2D<uint> light : register(u0);
+RWByteAddressBuffer sample_output : register(u2);
+[RootSignature(RS)]
+[numthreads(1, 1, 1)]
+void main() {
+"#);
+    use std::fmt::Write;
+    for (i, (x, y)) in SAMPLE_QUARTERS.into_iter().enumerate() {
+        let offset = i * size_of::<u32>();
+        let _ = writeln!(hlsl, "    sample_output.Store({offset}u, light[uint2(width * {x}u / 4u, height * {y}u / 4u)]);");
+    }
+    let _ = writeln!(hlsl, "    sample_output.Store({UAV_WITNESS_OFFSET}u, 0x{UAV_WITNESS:08x}u);\n}}");
+    hlsl
 }
 
 /// Cells across and down, points across and down (`SOURCE`'s CX, CY, PX, PY), and the bytes of the
@@ -814,6 +856,26 @@ fn passes() -> Option<&'static Passes> {
     .as_ref()
 }
 
+fn output_pipeline(p: &Passes) -> Result<&'static ID3D12PipelineState, &'static str> {
+    static OUTPUT: OnceLock<Result<ID3D12PipelineState, &'static str>> = OnceLock::new();
+    OUTPUT.get_or_init(|| unsafe {
+        let dev = super::real::device_raw();
+        let dev = ID3D12Device::from_raw_borrowed(&dev).ok_or("no sample shader device")?;
+        let rs = p.rs as *mut c_void;
+        let rs = ID3D12RootSignature::from_raw_borrowed(&rs).ok_or("no sample shader root signature")?;
+        let code = super::real::compile(&output_source(), "cs_5_1");
+        if code.is_empty() {
+            return Err("resolve UAV sample shader did not compile");
+        }
+        let desc = D3D12_COMPUTE_PIPELINE_STATE_DESC {
+            pRootSignature: std::mem::transmute_copy(rs),
+            CS: D3D12_SHADER_BYTECODE { pShaderBytecode: code.as_ptr().cast(), BytecodeLength: code.len() },
+            ..Default::default()
+        };
+        super::title_textures::own_work(|| dev.CreateComputePipelineState(&desc)).map_err(|_| "could not create resolve UAV sample pipeline")
+    }).as_ref().map_err(|&e| e)
+}
+
 /// Whether the light of a frame has been kept: the estimate has something to begin with.
 static KEPT: AtomicBool = AtomicBool::new(false);
 /// Whether the points have been gathered once. The air's bound reads them, and against points
@@ -824,19 +886,26 @@ static GATHERED: AtomicBool = AtomicBool::new(false);
 /// The constants of the passes (`SOURCE`'s `Set`) for an image of `size`.
 fn constants(level: f32, constant: f32, s: &Settings, size: [u32; 2]) -> [u32; 16] {
     let f = f32::to_bits;
-    [f(level), f(constant), f(s.shade[0]), f(s.shade[1]), f(NEAR), f(TAN_Y), size[0], size[1], f(FOLLOW), f(s.cap), f(s.air), f(s.lowest), f(s.fall), f(s.bound), f(s.fallback), 0]
+    [f(level), f(constant), f(s.shade[0]), f(s.shade[1]), f(NEAR), f(TAN_Y), size[0], size[1], f(FOLLOW), f(s.cap), f(s.air), f(s.lowest), f(s.fall), f(s.bound), f(s.fallback), f(s.floor)]
 }
 
 /// The passes after `role` and the groups each is dispatched with (a pipeline of `PARTS` each), for
 /// an image of `size` with `slices`: the cells and points in the thread groups of their programs, the
 /// image in groups of 8x8 (the air's volume 8x8x2). The flat light needs no cells or points.
-fn schedule(role: Role, flat: bool, size: [u32; 2], slices: u32) -> Vec<(usize, [u32; 3])> {
+fn schedule(role: Role, flat: bool, sample_own: bool, size: [u32; 2], slices: u32) -> Vec<(usize, [u32; 3])> {
     let image = |z: u32| [size[0].div_ceil(8), size[1].div_ceil(8), z];
     match role {
         Role::Radiance => vec![(KEEP, [CELLS[0] / 8, CELLS[1] / 4, 1]), (MEAN, [1, 1, 1])],
         Role::Air => vec![(CLEAR_AIR, image(slices.div_ceil(2)))],
         Role::Resolve if flat => vec![(RAISE, image(1))],
-        Role::Resolve => vec![(PLACE, [CELLS[0] / 8, CELLS[1] / 4, 1]), (GATHER, [POINTS[0] / 8, POINTS[1] / 2, 1]), (OWN, [1, 1, 1]), (RAISE, image(1))],
+        Role::Resolve => {
+            let mut passes = vec![(PLACE, [CELLS[0] / 8, CELLS[1] / 4, 1]), (GATHER, [POINTS[0] / 8, POINTS[1] / 2, 1])];
+            if sample_own {
+                passes.push((OWN, [1, 1, 1]));
+            }
+            passes.push((RAISE, image(1)));
+            passes
+        }
     }
 }
 
@@ -1117,6 +1186,48 @@ unsafe fn find_depth(layout: &Layout, args: &[u8], role: Role, image: &Viewed) -
     find(role, ROLES_N, "the depth", DEPTH, || table_places(layout), fits, choose_depth)
 }
 
+unsafe fn sample_resolve_output(
+    list: *mut c_void, passes: &Passes, title_pso: usize, layout: &Layout, args: &[u8], place: Place, image: &Viewed,
+) -> Result<(), String> {
+    let at = descriptor_at(layout, args, place)?;
+    let words = super::console_heap::words_at(at).ok_or("resolve view disappeared")?;
+    if words[0] != image.index {
+        return Err("resolve view changed while recording".into());
+    }
+    let view = crate::gpu::desc::image(&words).ok_or("resolve view is not an image")?;
+    let native = super::console_heap::native_uav_details_at(at, image.index)
+        .ok_or("resolve UAV has no recorded native view")?;
+    if view.base_level != 0 || view.base_array != 0
+        || native.view != (DXGI_FORMAT_R32_UINT.0, D3D12_UAV_DIMENSION_TEXTURE2D.0)
+        || super::console_heap::image_resource_at(at, image.index) != Some(native.resource)
+    {
+        return Err("native resolve UAV does not match the single-plane mip-zero image".into());
+    }
+    let resource = super::real::try_reference_depth_capture(native.resource).ok_or("resolve resource not live")?;
+    let desc = resource.GetDesc();
+    if desc.MipLevels != 1 || desc.DepthOrArraySize != 1 {
+        return Err("resolve UAV mip/slice is not uniquely proven".into());
+    }
+    if (desc.Width, desc.Height) != (image.width, image.height) {
+        return Err("resolve resource dimensions changed while recording".into());
+    }
+    let (_, epoch) = super::present::counters();
+    super::light_chain_probe::remember_diffuse(&resource, 0, 0, epoch);
+    let list = ID3D12GraphicsCommandList::from_raw_borrowed(&list).ok_or("resolve list not live")?;
+    let sample = output_pipeline(passes)?;
+    let raise = passes.pipelines[RAISE] as *mut c_void;
+    let raise = ID3D12PipelineState::from_raw_borrowed(&raise).ok_or("ambient RAISE pipeline not live")?;
+    super::light_chain_probe::record_bound_diffuse(list, &resource,
+        format!("bound-UAV sample after RAISE pso={title_pso:#x} view_slot={} encoding=R9G9B9E5", image.index + 1),
+        |scratch_va| {
+            list.SetComputeRootUnorderedAccessView(4, scratch_va);
+            list.SetPipelineState(sample);
+            list.Dispatch(1, 1, 1);
+            list.SetPipelineState(raise);
+            list.SetComputeRootUnorderedAccessView(4, passes.points);
+        })
+}
+
 pub(super) unsafe fn after_dispatch(list: *mut c_void, title_pso: usize) {
     let Some(role) = role_of(title_pso) else { return };
     #[cfg(test)]
@@ -1168,8 +1279,17 @@ pub(super) unsafe fn after_dispatch(list: *mut c_void, title_pso: usize) {
     };
     let Some(p) = passes() else { return };
     let words = constants(level, constant, s, size);
-    if !record(list, p, &words, image_at, depth_at, &schedule(role, constant > 0.0, size, slices), report) {
+    if !record(list, p, &words, image_at, depth_at, &schedule(role, constant > 0.0, s.bound > 0.0 || s.fallback > 0.0, size, slices), report) {
         return refused(role, "the list or the passes' objects are gone".into());
+    }
+    if role == Role::Resolve && super::light_chain_probe::armed() {
+        if let Err(reason) = sample_resolve_output(list, p, title_pso, &layout, &args, image_place, &image) {
+            static FAILURES: AtomicUsize = AtomicUsize::new(0);
+            let n = FAILURES.fetch_add(1, Ordering::Relaxed);
+            if n < 4 || n.is_power_of_two() {
+                crate::xlog_info!("light chain: diffuse-post-resolve not recorded: {reason}");
+            }
+        }
     }
     match role {
         Role::Radiance => KEPT.store(true, Ordering::Relaxed),
@@ -1469,11 +1589,12 @@ mod tests {
     #[test]
     fn the_passes_cover_the_cells_the_points_and_the_image() {
         // the cells in groups of 8x4 threads, the points in groups of 8x2, the image in 8x8
-        assert_eq!(schedule(Role::Radiance, false, [1280, 720], 1), [(KEEP, [8, 9, 1]), (MEAN, [1, 1, 1])]);
-        assert_eq!(schedule(Role::Resolve, false, [1280, 720], 1), [(PLACE, [8, 9, 1]), (GATHER, [20, 45, 1]), (OWN, [1, 1, 1]), (RAISE, [160, 90, 1])]);
-        assert_eq!(schedule(Role::Resolve, false, [1281, 721], 1)[3], (RAISE, [161, 91, 1]));
-        assert_eq!(schedule(Role::Resolve, true, [1280, 720], 1), [(RAISE, [160, 90, 1])]);
-        assert_eq!(schedule(Role::Air, false, [160, 90], 65), [(CLEAR_AIR, [20, 12, 33])]);
+        assert_eq!(schedule(Role::Radiance, false, true, [1280, 720], 1), [(KEEP, [8, 9, 1]), (MEAN, [1, 1, 1])]);
+        assert_eq!(schedule(Role::Resolve, false, true, [1280, 720], 1), [(PLACE, [8, 9, 1]), (GATHER, [20, 45, 1]), (OWN, [1, 1, 1]), (RAISE, [160, 90, 1])]);
+        assert_eq!(schedule(Role::Resolve, false, true, [1281, 721], 1)[3], (RAISE, [161, 91, 1]));
+        assert_eq!(schedule(Role::Resolve, false, false, [1280, 720], 1), [(PLACE, [8, 9, 1]), (GATHER, [20, 45, 1]), (RAISE, [160, 90, 1])]);
+        assert_eq!(schedule(Role::Resolve, true, true, [1280, 720], 1), [(RAISE, [160, 90, 1])]);
+        assert_eq!(schedule(Role::Air, false, true, [160, 90], 65), [(CLEAR_AIR, [20, 12, 33])]);
         assert_eq!((CELL_BYTES, POINT_BYTES), ((2 * 2304 + 4) * 16, 160 * 90 * 48));
         assert_eq!(SKY_BYTES, (2 * 2304 + 2) * 16, "the fallback's own slots, after the title's own light");
         assert!(SOURCE.contains("#define OWN_AT (2 * CELLS + 1)
@@ -1485,6 +1606,8 @@ mod tests {
         // the fallback takes the picture's own level only above the share it waits for, and only
         // while it is asked for
         assert!(SOURCE.contains("if (fallback > 0.0 && (cells[DEAD_AT].x > fallback || cells[SKY_AT].w < 1.0 - fallback))"), "the fallback waits for either share that reads nothing");
+        assert!(SOURCE.contains("if (floor_r > 0.0) found = max(found, float3(floor_r, floor_r, floor_r * 1.0833334) * level * open)"), "the absolute floor is a max under the estimate and cannot lower it");
+        assert!(SOURCE.contains("float fall; float bound; float fallback; float floor_r;"), "the floor has the cbuffer's last dword");
         assert!(SOURCE.contains("lit += (l > 0.0) ? 1u : 0u;"), "the share that is lit is counted, not the share that is dark");
         assert!(SOURCE.contains("dead += (dot(c, LUMA) > 0.0) ? 0u : 1u;"), "and the cells the estimate reads nothing in");
         assert_eq!(PARTS[KEEP], "KEEP");
@@ -1494,9 +1617,9 @@ mod tests {
         assert_eq!(PARTS[RAISE], "RAISE");
         assert_eq!(PARTS[CLEAR_AIR], "AIR");
         assert_eq!(PARTS[OWN], "OWN");
-        let s = Settings { light: Set::Estimate(0.8), air: 1.5, shade: [1.0, 0.6], cap: 4.0, lowest: 0.5, fall: 0.04, bound: 1.0, fallback: 0.5 };
+        let s = Settings { light: Set::Estimate(0.8), air: 1.5, shade: [1.0, 0.6], cap: 4.0, lowest: 0.5, floor: 0.06, fall: 0.04, bound: 1.0, fallback: 0.5 };
         let words = constants(0.8, 0.0, &s, [1280, 720]);
-        assert_eq!(words, [0.8f32.to_bits(), 0, 1.0f32.to_bits(), 0.6f32.to_bits(), 0.1f32.to_bits(), 0.45f32.to_bits(), 1280, 720, 0.04f32.to_bits(), 4.0f32.to_bits(), 1.5f32.to_bits(), 0.5f32.to_bits(), 0.04f32.to_bits(), 1.0f32.to_bits(), 0.5f32.to_bits(), 0]);
+        assert_eq!(words, [0.8f32.to_bits(), 0, 1.0f32.to_bits(), 0.6f32.to_bits(), 0.1f32.to_bits(), 0.45f32.to_bits(), 1280, 720, 0.04f32.to_bits(), 4.0f32.to_bits(), 1.5f32.to_bits(), 0.5f32.to_bits(), 0.04f32.to_bits(), 1.0f32.to_bits(), 0.5f32.to_bits(), 0.06f32.to_bits()], "the last dword is the absolute floor, and it is off at 0");
         // the sizes the programs are written for are the ones the buffers and the groups are
         for (name, value) in [("CX", CELLS[0]), ("CY", CELLS[1]), ("PX", POINTS[0]), ("PY", POINTS[1])] {
             assert!(SOURCE.contains(&format!("#define {name} {value}\n")), "{name}");

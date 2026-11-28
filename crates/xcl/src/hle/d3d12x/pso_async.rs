@@ -189,6 +189,10 @@ struct Pending {
     /// when a bind (or a lookup made for one) last took it, in `since_start` ms – what
     /// `XCL_PSO_FREE_IDLE` measures a pipeline state's rest by (0: never bound)
     last_take: AtomicU64,
+    /// the frame (`present::presents`) that bind was in – the second half of the idle test the
+    /// memory sweep asks (`XCL_MEM_SWEEP`, dmtr's `long_ago`: old by the clock *and* unused for
+    /// four presented frames)
+    last_take_frame: AtomicU64,
     /// when its real pipeline was built (`since_start`, ms; 0: not built)
     built_at: std::sync::atomic::AtomicU64,
     /// its real pipeline was released, nothing having bound it (`release_idle`)
@@ -250,6 +254,7 @@ impl Pending {
     fn note_bind(&self) {
         self.bound.store(true, Ordering::SeqCst);
         self.last_take.store(since_start().max(1), Ordering::Release);
+        self.last_take_frame.store(super::present::presents(), Ordering::Release);
         note_bound_group(self.group);
         if self.released_idle.swap(false, Ordering::AcqRel) {
             REBUILT.fetch_add(1, Ordering::Relaxed);
@@ -1281,6 +1286,8 @@ thread_local! {
     pub(super) static BACKSTOP: Cell<Option<Option<std::time::Duration>>> = const { Cell::new(None) };
     /// (tests) this thread's frame wait budget instead of `XCL_FRAME_STALL_BUDGET_MS`
     pub(super) static FRAME_BUDGET: Cell<Option<Option<std::time::Duration>>> = const { Cell::new(None) };
+    /// (tests) this thread's frame bind budget instead of `XCL_BIND_BUDGET_MS`
+    pub(super) static BIND_BUDGET: Cell<Option<Option<std::time::Duration>>> = const { Cell::new(None) };
     pub(super) static COMPUTE_SKIP_LIMIT: Cell<Option<std::time::Duration>> = const { Cell::new(None) };
     /// (tests) this thread's `lazy_mesh` instead of `XCL_LAZY_MESH_PSO`
     pub(super) static LAZY_MESH: Cell<Option<bool>> = const { Cell::new(None) };
@@ -1452,6 +1459,56 @@ fn backstop() -> Option<std::time::Duration> {
         let ms = std::env::var("XCL_BIND_BACKSTOP_MS").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(3000u64);
         (ms > 0).then(|| std::time::Duration::from_millis(ms))
     })
+}
+
+/// draws dropped once the frame's threads had waited out their bind budget (`bind_budget`)
+static BIND_BUDGET_SKIPS: AtomicUsize = AtomicUsize::new(0);
+/// the frame (`present::presents`) the wait budget for binds belongs to, and what was waited of it
+static BIND_WAITED: Mutex<(u64, std::time::Duration)> = Mutex::new((u64::MAX, std::time::Duration::ZERO));
+
+/// How long the frame's threads may wait for pipelines at binds in all (`XCL_BIND_BUDGET_MS`,
+/// 0 by default: each bind waits out `XCL_BIND_BACKSTOP_MS` as before), before draws with
+/// graphics pipelines still being built are dropped until the next present. Behaviour of
+/// dmtr-emulator (commit 47c9318, `src/render/src/pipeline/make.rs`): a frame may spend 500 ms
+/// waiting, shared by every thread that records, and then drops the draw, counted and logged.
+fn bind_budget() -> Option<std::time::Duration> {
+    #[cfg(test)]
+    if let Some(b) = BIND_BUDGET.with(Cell::get) {
+        return b;
+    }
+    static B: OnceLock<Option<std::time::Duration>> = OnceLock::new();
+    *B.get_or_init(|| {
+        let ms = std::env::var("XCL_BIND_BUDGET_MS").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(0u64);
+        if ms > 0 {
+            crate::xlog_info!("D3D12.X: the frame's threads share {ms} ms of waiting for pipelines at binds; past it their draws are dropped until the next present (XCL_BIND_BUDGET_MS)");
+        }
+        (ms > 0).then(|| std::time::Duration::from_millis(ms))
+    })
+}
+
+/// What is left of this frame's wait budget for binds: None when `XCL_BIND_BUDGET_MS` is off,
+/// Some(None) once the frame's threads have used it up, Some(Some(left)) otherwise.
+fn bind_budget_left() -> Option<Option<std::time::Duration>> {
+    let budget = bind_budget()?;
+    let frame = super::present::presents();
+    let mut w = BIND_WAITED.lock().unwrap_or_else(|e| e.into_inner());
+    if w.0 != frame {
+        *w = (frame, std::time::Duration::ZERO);
+    }
+    Some(Some(budget.saturating_sub(w.1)).filter(|left| !left.is_zero()))
+}
+
+fn add_bind_wait(waited: std::time::Duration) {
+    let frame = super::present::presents();
+    let mut w = BIND_WAITED.lock().unwrap_or_else(|e| e.into_inner());
+    if w.0 == frame {
+        w.1 += waited;
+    }
+}
+
+/// draws dropped for the frame's wait budget for binds so far (`bind_budget`)
+pub fn bind_budget_skips() -> usize {
+    BIND_BUDGET_SKIPS.load(Ordering::Relaxed)
 }
 
 /// A bind waits for the pipeline this thread builds now (it may have started as background work
@@ -1780,6 +1837,7 @@ pub(super) fn building_left_out() -> bool {
 /// Release a pipeline state XCL owns (raw pointer, 0 = none).
 pub fn release(p: usize) {
     if p != 0 {
+        super::pso_derived::gone(p);
         super::real::forget_pso_from_disk(p);
         super::shader_code::gone(p);
         unsafe { drop(<windows::Win32::Graphics::Direct3D12::ID3D12PipelineState as windows::core::Interface>::from_raw(p as *mut std::ffi::c_void)) };
@@ -1806,6 +1864,22 @@ pub fn lazy() -> bool {
     *L.get_or_init(|| enabled() && std::env::var("XCL_LAZY_PSO").map_or(true, |v| v != "0"))
 }
 
+pub(super) fn startup_precompile() -> bool {
+    static ON: OnceLock<bool> = OnceLock::new();
+    *ON.get_or_init(|| {
+        if !std::env::var("XCL_STARTUP_PRECOMPILE").is_ok_and(|v| v.trim() == "1") {
+            return false;
+        }
+        let on = lazy() && !std::env::var("XCL_PSO_PRELOAD").is_ok_and(|v| v.trim() == "0");
+        if on {
+            crate::xlog_info!("D3D12.X: startup shader preparation on: queue exact previously bound pipelines as their descriptions arrive, alongside loading (XCL_STARTUP_PRECOMPILE=0: previous policy)");
+        } else {
+            crate::xlog_info!("D3D12.X: startup shader preparation requested but async, lazy or preload workers are disabled");
+        }
+        on
+    })
+}
+
 /// Console mesh pipelines are lazy too (`XCL_LAZY_MESH_PSO=1`; off unless set): the title gets a
 /// stand-in, and the pipeline is built when first bound or by the background workers. Without
 /// it a mesh pipeline is built in the title's call and kept until the title releases it: a
@@ -1818,7 +1892,7 @@ pub fn lazy_mesh() -> bool {
         return on;
     }
     static L: OnceLock<bool> = OnceLock::new();
-    *L.get_or_init(|| lazy() && std::env::var("XCL_LAZY_MESH_PSO").is_ok_and(|v| v == "1"))
+    *L.get_or_init(|| lazy() && std::env::var("XCL_LAZY_MESH_PSO").map_or_else(|_| startup_precompile(), |v| v == "1"))
 }
 
 /// (tests) `pso` is a stand-in the title holds, built or not.
@@ -1882,6 +1956,7 @@ fn submit_as(standin: usize, compute: bool, stage: super::pso_fail::Stage, job: 
         retired: Default::default(),
         bound: Default::default(),
         last_take: Default::default(),
+        last_take_frame: Default::default(),
         built_at: Default::default(),
         released_idle: Default::default(),
         never_fit: Default::default(),
@@ -1908,12 +1983,20 @@ fn submit_as(standin: usize, compute: bool, stage: super::pso_fail::Stage, job: 
     } else {
         start_idle_release();
         if let Some(q) = preload() {
-            crate::progress::PIPELINES.queue();
-            let known = used::known(key) || super::pso_manifest::bound_earlier(record);
-            let n = PRELOAD_SEQ.fetch_add(1, Ordering::Relaxed);
-            p.preload_seq.store(n, Ordering::Relaxed);
-            let first_use = if known { first_use(key, record) } else { None };
-            q.change(Change::Push { n, shader_bytes, known, compute, group, slow_ms: super::pso_manifest::slow_ms(record), first_use, item: Arc::downgrade(&p) });
+            let startup = startup_precompile();
+            let known = (!startup && used::known(key)) || super::pso_manifest::bound_earlier(record);
+            if known {
+                DRAWN_QUEUED.fetch_add(1, Ordering::Relaxed);
+            }
+            if (startup || build_on_draw()) && !known {
+                LEFT_FOR_DRAW.fetch_add(1, Ordering::Relaxed);
+            } else {
+                crate::progress::PIPELINES.queue();
+                let n = PRELOAD_SEQ.fetch_add(1, Ordering::Relaxed);
+                p.preload_seq.store(n, Ordering::Relaxed);
+                let first_use = if known { first_use(key, record) } else { None };
+                q.change(Change::Push { n, shader_bytes, known, compute, group, slow_ms: super::pso_manifest::slow_ms(record), first_use, item: Arc::downgrade(&p) });
+            }
         } else if let Some(q) = prepare_queue() {
             crate::progress::PIPELINES.queue();
             if q.lock().unwrap().send(Arc::downgrade(&p)).is_err() {
@@ -2158,6 +2241,32 @@ fn build_all() -> bool {
     cfg!(test) || std::env::var("XCL_PSO_BUILD_ALL").is_ok_and(|v| v.trim() == "1")
 }
 
+#[cfg(test)]
+thread_local! {
+    /// (tests) this thread's `build_on_draw` instead of `XCL_BUILD_ON_DRAW`
+    pub(super) static BUILD_ON_DRAW: Cell<Option<bool>> = const { Cell::new(None) };
+}
+
+/// Only the pipelines an earlier run drew with are queued for the preload workers
+/// (`XCL_BUILD_ON_DRAW=1`): every other one is built at its first bind, as a bind's own build
+/// (`resolve_wait`). Behaviour of dmtr-emulator (commit 47c9318,
+/// `src/render/src/pipeline/make.rs`, `early`): at creation only the pipelines an earlier run
+/// drew with are started, and every other one is built on first use.
+fn build_on_draw() -> bool {
+    #[cfg(test)]
+    if let Some(on) = BUILD_ON_DRAW.with(Cell::get) {
+        return on;
+    }
+    static ON: OnceLock<bool> = OnceLock::new();
+    *ON.get_or_init(|| {
+        let on = std::env::var("XCL_BUILD_ON_DRAW").is_ok_and(|v| v.trim() == "1");
+        if on {
+            crate::xlog_info!("D3D12.X: only the pipelines an earlier run drew with are built ahead; every other one is built at its first bind (XCL_BUILD_ON_DRAW=1)");
+        }
+        on
+    })
+}
+
 /// How many preload workers there are (`XCL_PSO_PRELOAD_THREADS`; `pso_sched::background_workers`
 /// of the cores); how many of them build at once is `pace`'s. Under Wine they cannot run below
 /// normal priority and stay few.
@@ -2243,6 +2352,34 @@ fn build_ahead(p: &Pending) -> Option<usize> {
 /// pipelines the preload workers built, and builds they put off for memory (`build_ahead`)
 static AHEAD: AtomicUsize = AtomicUsize::new(0);
 static PUT_OFFS: AtomicUsize = AtomicUsize::new(0);
+/// pipelines `XCL_BUILD_ON_DRAW` left out of the preload backlog, for their first bind
+static LEFT_FOR_DRAW: AtomicUsize = AtomicUsize::new(0);
+/// pipelines queued for the preload workers because an earlier run drew with them
+static DRAWN_QUEUED: AtomicUsize = AtomicUsize::new(0);
+
+/// the preload backlog drained once, and its line logged (`note_drained`)
+static DRAINED: AtomicBool = AtomicBool::new(false);
+
+/// The line `note_drained` logs, as dmtr logs "host pipelines all made".
+fn drained_line(at: u64, built: usize, queued: usize, left: usize) -> String {
+    format!(
+        "D3D12.X: pipelines drained at {:.1} s ({built} built ahead, {queued} an earlier run drew with, {left} left for their first draw)",
+        at as f64 / 1000.0
+    )
+}
+
+/// The preload backlog first went empty with no worker building (`Backlog::waiting` is (0, 0)):
+/// every pipeline the title made is built ahead, or left for its first bind. Logged once.
+/// (dmtr-emulator commit 47c9318, `src/render/src/pipeline/make.rs` `drained`.)
+fn note_drained() {
+    if DRAINED.swap(true, Ordering::AcqRel) {
+        return;
+    }
+    crate::xlog_info!(
+        "{}",
+        drained_line(since_start(), AHEAD.load(Ordering::Relaxed), DRAWN_QUEUED.load(Ordering::Relaxed), LEFT_FOR_DRAW.load(Ordering::Relaxed))
+    );
+}
 
 /// (tests) the DXIL lengths there is no memory for, instead of asking the governor
 #[cfg(test)]
@@ -2498,8 +2635,9 @@ pub fn ahead_summary() -> String {
         (waiting, parked, list.parked_peers(&recent_groups()), list.drawn_split())
     });
     let pool = if Q.get().is_some_and(|q| q.is_some()) { preload_threads() } else { 0 };
+    let left_for_draw = LEFT_FOR_DRAW.load(Ordering::Relaxed);
     format!(
-        "built ahead {} on {} workers ({} preload jobs waiting, {parked} of them for memory, {drawn} an earlier run drew with, {later} no run drew with (a quarter of the workers); put off {} times; now {} of up to {} preload jobs active{}, beside {:.1} threads of other work, {}{}; {peers} parked in recent root groups, {} driver compiles started on the bind floor)",
+        "built ahead {} on {} workers ({} preload jobs waiting, {parked} of them for memory, {drawn} an earlier run drew with, {later} no run drew with (a quarter of the workers), {left_for_draw} left for their first draw); put off {} times; now {} of up to {} preload jobs active{}, beside {:.1} threads of other work, {}{}; {peers} parked in recent root groups, {} driver compiles started on the bind floor)",
         AHEAD.load(Ordering::Relaxed),
         pool,
         waiting,
@@ -2601,8 +2739,17 @@ fn preload() -> Option<&'static Preload> {
                     struct Taken(&'static Preload, super::pso_sched::Lane);
                     impl Drop for Taken {
                         fn drop(&mut self) {
-                            self.0.list.lock().unwrap_or_else(|e| e.into_inner()).done(self.1);
-                            BUILDING_AHEAD.fetch_sub(1, Ordering::AcqRel);
+                            let drained = {
+                                let mut list = self.0.list.lock().unwrap_or_else(|e| e.into_inner());
+                                list.done(self.1);
+                                BUILDING_AHEAD.fetch_sub(1, Ordering::AcqRel);
+                                // (under the backlog's lock, as every take is: a worker that
+                                // takes a pipeline counts it before it lets the lock go)
+                                list.waiting() == (0, 0) && BUILDING_AHEAD.load(Ordering::Acquire) == 0
+                            };
+                            if drained {
+                                note_drained();
+                            }
                         }
                     }
                     let _taken = Taken(q, lane);
@@ -3800,7 +3947,7 @@ fn add_screen_wait(waited: std::time::Duration) {
 /// ahead of the others. 0: when first bound, as other builds.
 fn screen_prebuild() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| std::env::var("XCL_SCREEN_PREBUILD").map_or(true, |v| v.trim() != "0"))
+    *ON.get_or_init(|| std::env::var("XCL_SCREEN_PREBUILD").map_or_else(|_| !startup_precompile(), |v| v.trim() != "0"))
 }
 
 /// `pso` is a pass over the screen (`real::screen_pass`): its binds wait for it within
@@ -3924,14 +4071,19 @@ fn resolve_with_deadline(pso: usize, site_waits: &AtomicUsize, compute_limit: Op
         let frame_waited = frame_waited();
         let budgets = if p.depth_only.load(Ordering::Acquire) { DEPTH_ONLY_BUDGETS } else { 1 };
         let over_budget = !p.compute && screen.is_none() && frame_budget().is_some_and(|b| frame_waited >= b * budgets);
+        // (`XCL_BIND_BUDGET_MS`: the frame's threads share one wait budget for binds, as passes
+        // over the screen share `XCL_SCREEN_WAIT_MS`; Some(None) once it is used up)
+        let bind_left = if p.compute || screen.is_some() || light.is_some() { None } else { bind_budget_left() };
         let limit = if p.compute {
             compute_limit.or_else(backstop)
         } else if screen.is_some() {
             screen
         } else if let Some(light) = light {
             Some(light)
-        } else if p.skipped.load(Ordering::Acquire) || over_budget {
+        } else if p.skipped.load(Ordering::Acquire) || over_budget || bind_left == Some(None) {
             Some(std::time::Duration::ZERO)
+        } else if let Some(left) = bind_left.flatten() {
+            Some(backstop().map_or(left, |b| b.min(left)))
         } else {
             backstop()
         };
@@ -3961,6 +4113,9 @@ fn resolve_with_deadline(pso: usize, site_waits: &AtomicUsize, compute_limit: Op
                     super::light_wait::waited(pass, pso, t0.elapsed(), granted, false);
                 } else {
                     add_frame_wait(t0.elapsed());
+                    if bind_left.is_some() {
+                        add_bind_wait(t0.elapsed());
+                    }
                 }
                 let ms = t0.elapsed().as_millis() as usize;
                 super::pso_manifest::note_blocked(p.record, ms);
@@ -3979,6 +4134,19 @@ fn resolve_with_deadline(pso: usize, site_waits: &AtomicUsize, compute_limit: Op
                     p.skipped.store(true, Ordering::Release);
                     if p.key != 0 {
                         used::note_skipped(p.key);
+                    }
+                    return Ok(pso);
+                }
+                // (`XCL_BIND_BUDGET_MS`: the frame's threads have waited it out, so the draw is
+                // dropped; its pipeline is not marked, and a later frame waits for it again)
+                if bind_left.is_some_and(|left| left.is_none_or(|left| t0.elapsed() >= left)) {
+                    let n = BIND_BUDGET_SKIPS.fetch_add(1, Ordering::Relaxed) + 1;
+                    if n <= 8 || n.is_power_of_two() {
+                        crate::xlog_warn!(
+                            "D3D12.X: a draw skipped: graphics pipeline {pso:#x} ({}) not built, and this frame's threads have waited out their {} ms for binds in all (XCL_BIND_BUDGET_MS) – its build goes on, and a later frame waits for it (#{n})",
+                            if p.what.is_empty() { "shaders unknown" } else { &p.what },
+                            bind_budget().map_or(0, |b| b.as_millis())
+                        );
                     }
                     return Ok(pso);
                 }
@@ -4026,6 +4194,9 @@ fn resolve_with_deadline(pso: usize, site_waits: &AtomicUsize, compute_limit: Op
             add_screen_wait(waited);
         } else {
             add_frame_wait(waited);
+            if bind_left.is_some() {
+                add_bind_wait(waited);
+            }
         }
         let kind = if p.compute { "compute" } else { "graphics" };
         site_waits.fetch_add(1, Ordering::Relaxed);
@@ -4121,6 +4292,7 @@ fn resolve_bind(pso: usize, passive: bool) -> usize {
 /// another object) and return its real pipeline to release (0: none, or still being built –
 /// the worker's result is then released when it arrives).
 pub fn released(pso: usize) -> usize {
+    super::pso_derived::gone(pso);
     let Some(p) = PENDING.lock().unwrap().as_mut().and_then(|m| m.remove(&pso)) else { return 0 };
     let done = p.done.lock().unwrap();
     // a build still running (or an optimized one to come) releases what it makes
@@ -4356,6 +4528,26 @@ mod tests {
         }
     }
 
+    /// `XCL_BUILD_ON_DRAW`: a pipeline no earlier run drew with is left out of the preload
+    /// backlog, counted, and its first bind builds it through the queue a bind's builds go to.
+    #[test]
+    fn a_pipeline_left_for_its_first_draw_is_built_at_its_first_bind() {
+        let (left, queued) = (0x7E57_7261usize, 0x7E57_7271usize);
+        let job = |real: usize| -> Job { Box::new(move || if preparing() { 0 } else { real }) };
+        let before = super::LEFT_FOR_DRAW.load(Ordering::Relaxed);
+        BUILD_ON_DRAW.with(|b| b.set(Some(true)));
+        submit_lazy(left, false, job(0x1291), 0x5EED_0001);
+        BUILD_ON_DRAW.with(|b| b.set(None));
+        submit_lazy(queued, false, job(0x1292), 0x5EED_0002);
+        assert_ne!(entry(queued).unwrap().preload_seq.load(Ordering::Relaxed), 0, "queued for the preload workers as before");
+        assert_eq!(entry(left).unwrap().preload_seq.load(Ordering::Relaxed), 0, "left for its first bind");
+        assert_eq!(super::LEFT_FOR_DRAW.load(Ordering::Relaxed), before + 1);
+        assert_eq!(resolve_wait(left), 0x1291, "its first bind builds it");
+        for p in [left, queued] {
+            released(p);
+        }
+    }
+
     /// A draw without colour targets still waits for its pipeline once the frame budget is
     /// used up (a skipped shadow map is read by the rest of the frame), up to
     /// `DEPTH_ONLY_BUDGETS` of it; a draw with colour targets is skipped at once as before.
@@ -4412,6 +4604,83 @@ mod tests {
         }
     }
 
+    /// `XCL_BIND_BUDGET_MS`: the frame's threads share one wait budget for binds. A bind waits what
+    /// is left of it and its draw is dropped, counted, once it runs out; a bind on another thread
+    /// has used it too, and a new frame starts it again.
+    #[test]
+    fn binds_share_the_frames_wait_budget_and_drop_their_draws() {
+        let (first, second, third) = (0x7E57_7251usize, 0x7E57_7252usize, 0x7E57_7253usize);
+        let gate = Arc::new((Mutex::new(false), Condvar::new()));
+        let held = |g: Arc<(Mutex<bool>, Condvar)>, real: usize| -> Job {
+            Box::new(move || {
+                if preparing() {
+                    return 0;
+                }
+                let mut open = g.0.lock().unwrap();
+                while !*open {
+                    open = g.1.wait(open).unwrap();
+                }
+                real
+            })
+        };
+        submit_lazy(first, false, held(gate.clone(), 0x1281), 0);
+        submit_lazy(second, false, held(gate.clone(), 0x1282), 0);
+        submit_lazy(third, false, held(gate.clone(), 0x1283), 0);
+        BACKSTOP.with(|b| b.set(Some(Some(Duration::from_secs(30)))));
+        FRAME_WAIT.with(|w| w.set((super::super::present::presents(), Duration::ZERO)));
+        *super::BIND_WAITED.lock().unwrap() = (u64::MAX, Duration::ZERO);
+
+        let budget = Some(Some(Duration::from_millis(400)));
+        let (got, waited) = std::thread::spawn(move || {
+            BIND_BUDGET.with(|b| b.set(budget));
+            let t0 = Instant::now();
+            let got = resolve_wait(first);
+            (got, t0.elapsed())
+        })
+        .join()
+        .unwrap();
+        assert_eq!(got, first, "the frame's budget ran out before its build: the draw is dropped");
+        assert!(waited >= Duration::from_millis(380) && waited < Duration::from_secs(20), "it waited what the budget left: {waited:?}");
+
+        BIND_BUDGET.with(|b| b.set(budget));
+        let (drops, t0) = (bind_budget_skips(), Instant::now());
+        assert_eq!(resolve_wait(second), second, "another thread used the frame's budget up: this draw is dropped at once");
+        assert!(t0.elapsed() < Duration::from_millis(150), "dropped at once: {:?}", t0.elapsed());
+        assert_eq!(bind_budget_skips(), drops + 1);
+
+        *super::BIND_WAITED.lock().unwrap() = (super::super::present::presents().wrapping_sub(1), Duration::from_secs(5));
+        let opener = {
+            let g = gate.clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_millis(200));
+                *g.0.lock().unwrap() = true;
+                g.1.notify_all();
+            })
+        };
+        let t0 = Instant::now();
+        assert_eq!(resolve_wait(third), 0x1283, "a new frame starts the budget again: the bind waits and gets its build");
+        assert!(t0.elapsed() >= Duration::from_millis(180), "it waited: {:?}", t0.elapsed());
+        opener.join().unwrap();
+        BIND_BUDGET.with(|b| b.set(None));
+        for p in [first, second, third] {
+            released(p);
+        }
+    }
+
+    /// The drained line names what the preload workers built ahead, what they queued because an
+    /// earlier run drew with it, and what `XCL_BUILD_ON_DRAW` left for its first bind.
+    #[test]
+    fn the_drained_line_counts_what_was_built_queued_and_left() {
+        assert_eq!(
+            super::drained_line(12_300, 1998, 1998, 82_002),
+            "D3D12.X: pipelines drained at 12.3 s (1998 built ahead, 1998 an earlier run drew with, 82002 left for their first draw)"
+        );
+        assert_eq!(
+            super::drained_line(0, 0, 0, 0),
+            "D3D12.X: pipelines drained at 0.0 s (0 built ahead, 0 an earlier run drew with, 0 left for their first draw)"
+        );
+    }
+
     /// play-95: a preload worker held the backlog's lock through a pop over 3,059 parked
     /// pipelines while the title's recording threads waited for it in SetPipelineState. A bind's
     /// promotion goes in the inbox and returns at once; the next worker to take the lock applies it.
@@ -4448,6 +4717,7 @@ mod tests {
             retired: Default::default(),
             bound: Default::default(),
             last_take: Default::default(),
+            last_take_frame: Default::default(),
             built_at: Default::default(),
             released_idle: Default::default(),
             never_fit: Default::default(),
@@ -4521,6 +4791,7 @@ mod tests {
             retired: Default::default(),
             bound: Default::default(),
             last_take: Default::default(),
+            last_take_frame: Default::default(),
             built_at: Default::default(),
             released_idle: Default::default(),
             never_fit: Default::default(),
@@ -4642,15 +4913,22 @@ mod tests {
 /// builds back one at a time rather than all at once.
 const FREE_PER_ROUND: usize = 64;
 
-/// Gives up the real pipeline of every pipeline a bind has not taken for `limit` while the memory
-/// is short (`real::unload_pressure`), whatever the compiled-code budget says: those whose driver
-/// blob or library entry is on disk (`real::pso_from_disk`), so the next bind builds them again
-/// without compiling their shaders. Every one is retired (`shader_code::retire`), not released:
-/// lists that took it may still run, and `shader_code::through` gives it back once they are
-/// through. Returns (released, kept because nothing of them is on disk).
-pub(super) fn free_idle_psos(limit: std::time::Duration) -> (usize, usize) {
+/// Gives up the real pipeline of every pipeline a bind has not taken for `wait`'s bound, whatever
+/// the compiled-code budget says: those whose driver blob or library entry is on disk
+/// (`real::pso_from_disk`), so the next bind builds them again without compiling their shaders.
+/// Every one is retired (`shader_code::retire`), not released: lists that took it may still run,
+/// and `shader_code::through` gives it back once they are through. Returns (released, kept
+/// because nothing of them is on disk).
+///
+/// Two callers ask for different bounds of the same test: `real::start_unload` while the memory is
+/// short (`XCL_PSO_FREE_IDLE`: the age alone, as it has always been), and the memory sweep on the
+/// free-RAM ladder (`XCL_MEM_SWEEP`: the age and four presented frames, because at 1-2 fps the
+/// frame a title is recording now is less than 2 s old and a bind taken in it must not be
+/// unbound).
+pub(super) fn free_idle_psos(wait: super::free_policy::Wait) -> (usize, usize) {
     let now = since_start();
-    let limit_ms = limit.as_millis() as u64;
+    let limit_ms = wait.idle.as_millis() as u64;
+    let frame = super::free_policy::frame();
     let all: Vec<(usize, Arc<Pending>)> = PENDING.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map_or_else(Vec::new, |m| m.iter().map(|(&standin, p)| (standin, p.clone())).collect());
     let mut candidates = Vec::new();
     for (at, (standin, p)) in all.iter().enumerate() {
@@ -4664,6 +4942,10 @@ pub(super) fn free_idle_psos(limit: std::time::Duration) -> (usize, usize) {
         let taken = p.last_take.load(Ordering::Acquire);
         let at_ms = if taken != 0 { taken } else { p.built_at.load(Ordering::Acquire) };
         if at_ms == 0 {
+            continue;
+        }
+        // (a bind this frame, or in one of the last few, keeps it whatever the clock says)
+        if !wait.due_ms(now, frame, at_ms, p.last_take_frame.load(Ordering::Acquire)) {
             continue;
         }
         candidates.push((at, at_ms, super::real::pso_from_disk(p.real.load(Ordering::Acquire))));

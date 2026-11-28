@@ -592,12 +592,58 @@ struct Pool {
 /// A pool tile: (pool heap, tile in it).
 type Tile = (u32, u32);
 
-/// The video memory the page cache may keep with no page on it, `XCL_PLACED_CACHE_MB` MiB: unset
-/// (or not a number) is no bound at all – the pools keep every tile heap they ever made – and
-/// `0` is none: every pool no page holds goes back as soon as no submission is in flight.
+/// `XCL_PLACED_CACHE_MB=auto`: the share of the DXGI local video memory budget the page cache
+/// may keep with no page on it.
+const AUTO_PCT: u64 = 30;
+
+/// The least and the most `auto` gives: one pool heap (under it nothing is kept, and every pool
+/// that goes cold is given back at the next submission anyway) and 4 GiB (past that the cache of
+/// tiles no page holds is a working set of its own: the Series S profile's local budget is
+/// 8 526 MiB, whose 30 % is 2 557 MiB, and only a card past 13.3 GiB reaches the clamp).
+const AUTO_MIN: usize = POOL_BYTES;
+const AUTO_MAX: usize = 4 << 30;
+
+/// `XCL_PLACED_CACHE_MB=auto`: `AUTO_PCT` % of the adapter's local video memory `budget`, between
+/// `AUTO_MIN` and `AUTO_MAX`.
+fn auto_of(budget: u64) -> usize {
+    usize::try_from(budget / 100 * AUTO_PCT + budget % 100 * AUTO_PCT / 100).unwrap_or(AUTO_MAX).clamp(AUTO_MIN, AUTO_MAX)
+}
+
+/// The video memory the page cache may keep with no page on it, from `XCL_PLACED_CACHE_MB`:
+/// - a count of MiB: at most that, `0` being no cache at all – every pool no page holds goes back
+///   as soon as no submission is in flight;
+/// - `auto`: `AUTO_PCT` % of the DXGI local video memory budget (`auto_of`), logged once when it
+///   is computed;
+/// - unset, `off`, or anything that is not a number or `auto`: no bound at all – the pools keep
+///   every tile heap they ever made, as before.
 fn cache_cap() -> Option<usize> {
     static CAP: OnceLock<Option<usize>> = OnceLock::new();
-    *CAP.get_or_init(|| cap_of(std::env::var("XCL_PLACED_CACHE_MB").ok().as_deref()))
+    if let Some(cap) = CAP.get() {
+        return *cap;
+    }
+    let raw = std::env::var("XCL_PLACED_CACHE_MB").ok();
+    if !raw.as_deref().map(str::trim).is_some_and(|v| v.eq_ignore_ascii_case("auto")) {
+        return *CAP.get_or_init(|| cap_of(raw.as_deref()));
+    }
+    // `auto` is the query `texture_gate` and `residency` read, through the tree's one device. No
+    // device, no budget yet: no bound this time, and nothing cached, so the next submission asks
+    // again rather than start a run unbounded (said once, or the switch would look dead).
+    let info = match super::real::video_memory_info() {
+        Some(info) => info,
+        None => {
+            static ASKED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+            if !ASKED.swap(true, std::sync::atomic::Ordering::Relaxed) {
+                crate::xlog_warn!("D3D12.X: placed texture cache: XCL_PLACED_CACHE_MB=auto: DXGI gave no local video memory budget: nothing is given back until it answers");
+            }
+            return None;
+        }
+    };
+    let budget = info[0].Budget;
+    *CAP.get_or_init(|| {
+        let cap = auto_of(budget);
+        crate::xlog_info!("D3D12.X: placed texture cache: XCL_PLACED_CACHE_MB=auto: the cache bound is {} MiB, {} % of the {} MiB local video memory budget (a count of MiB sets it; unset or `off` keeps every pool heap)", cap >> 20, AUTO_PCT, budget >> 20);
+        Some(cap)
+    })
 }
 
 /// `XCL_PLACED_CACHE_MB` as bytes: a count of MiB (`0` is a cap of none), anything that is not a
@@ -1189,8 +1235,9 @@ impl Pages {
     }
 
     /// Gives pool heaps back while the video memory the cache keeps with no page on it is over
-    /// `XCL_PLACED_CACHE_MB`: the least recently used pools no page holds a tile of
-    /// (`cache_pools`), and only while every title queue has completed the submission `submitted`
+    /// the bound `XCL_PLACED_CACHE_MB` sets (`auto`: `AUTO_PCT` % of the local budget): the least
+    /// recently used pools no page holds a tile of (`cache_pools`), and only while every title
+    /// queue has completed the submission `submitted`
     /// last signalled on it. That is the proof the rule asks for – no GPU work that could read a
     /// tile of the pool is still running, so its contents may go with the heap – where a reused
     /// tile only guesses it with `COOL`'s 2 s. Pools of system memory are not VRAM and stay; the
@@ -1206,7 +1253,7 @@ impl Pages {
             static BUSY: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
             let n = BUSY.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
             if n == 1 || n.is_power_of_two() {
-                crate::xlog_info!("D3D12.X: placed texture cache: {} MiB free against XCL_PLACED_CACHE_MB={} MiB, but a title queue still runs a submission: nothing given back yet ({n} times)", free >> 20, cap >> 20);
+                crate::xlog_info!("D3D12.X: placed texture cache: {} MiB free against the {} MiB cache bound, but a title queue still runs a submission: nothing given back yet ({n} times)", free >> 20, cap >> 20);
             }
             return;
         }
@@ -1238,7 +1285,7 @@ impl Pages {
         }
         let (count, bytes) = self.given_back;
         if before / 256 != count / 256 || before == 0 {
-            crate::xlog_info!("D3D12.X: placed texture cache: XCL_PLACED_CACHE_MB={} MiB: gave back {} pool heaps ({} MiB of video memory): {} MiB free in pools left; {} heaps ({} MiB) given back since the start", cap >> 20, gone.len(), gone.len() * POOL_BYTES >> 20, pools(self) >> 20, count, bytes >> 20);
+            crate::xlog_info!("D3D12.X: placed texture cache: gave back {} pool heaps ({} MiB of video memory) against the {} MiB bound: {} MiB free in pools left; {} heaps ({} MiB) given back since the start", gone.len(), gone.len() * POOL_BYTES >> 20, cap >> 20, pools(self) >> 20, count, bytes >> 20);
         }
         RETIRED.lock().unwrap().extend(gone);
     }
@@ -1253,10 +1300,11 @@ impl Pages {
     }
 
     /// A tile for a new page: a free one, else the first tile of a new block of pages – a 64 MiB
-    /// pool heap, which is no longer given back once made, so a new one is committed only while
-    /// `gate` allows it (`texture_gate`: `XCL_TEXTURE_GATE` holds back the pages of a sampled
-    /// texture's texels while the local segment is at its cap; `None` never holds one back).
-    /// None: no memory, or the block is held back.
+    /// pool heap, given back by the cache bound (`XCL_PLACED_CACHE_MB`) only while no page holds
+    /// a tile of it – so a new one is committed only while `gate` allows it (`texture_gate`:
+    /// `XCL_TEXTURE_GATE` holds back the pages of a sampled texture's texels while the local
+    /// segment is at its cap; `None` never holds one back). None: no memory, or the block is
+    /// held back.
     unsafe fn take_tile(&mut self, dev: &ID3D12Device, prefer_local: bool, allow_system: &mut bool, gate: Option<usize>) -> Option<Tile> {
         if let Some(tile) = self.available_tile(!*allow_system) {
             return Some(tile);
@@ -2211,8 +2259,8 @@ pub(super) unsafe fn before_execute(queue: &ID3D12CommandQueue) {
 
 /// The title's queue `queue` was given a submission: a fence of its own is signalled for it, so
 /// the cache bound (`XCL_PLACED_CACHE_MB`) proves no work that could read a tile of a pool is
-/// still in flight before it gives a pool heap back. `XCL_PLACED_CACHE_MB` unset: no fence, no
-/// signal, nothing.
+/// still in flight before it gives a pool heap back. `XCL_PLACED_CACHE_MB` unset or `off`: no
+/// fence, no signal, nothing.
 pub(super) unsafe fn submitted(queue: *mut c_void) {
     if cache_cap().is_none() {
         return;
@@ -3293,6 +3341,31 @@ mod tests {
             assert_eq!(cap_of(Some(bad)), None, "{bad}");
         }
         assert_eq!(cap_of(Some("1048577")), None, "past 1 TiB is a typo, not a bound");
+    }
+
+    /// `XCL_PLACED_CACHE_MB=auto` is `AUTO_PCT` % of the DXGI local budget, clamped to
+    /// `AUTO_MIN`..`AUTO_MAX`; `off`, unset and `auto` itself are still not a number to
+    /// `cap_of`, which keeps its meaning.
+    #[test]
+    fn the_auto_bound_is_a_share_of_the_local_budget() {
+        let _serial = super::serial();
+        let gib = |n: u64| n << 30;
+        assert_eq!(auto_of(1 << 30), 322_122_547, "30 % of 1 GiB");
+        assert_eq!(auto_of(gib(10)), 3 << 30, "30 % of 10 GiB: 3 GiB");
+        assert_eq!(auto_of(8_526 << 20), 2_682_047_692, "30 % of the Series S profile's 8 526 MiB budget: 2 557 MiB");
+        assert_eq!(auto_of(gib(13)), 4_187_593_113, "30 % of 13 GiB, under the clamp: 3 993 MiB");
+        // a budget whose 30 % is under one heap: one heap, the least that keeps anything
+        assert_eq!(auto_of(64 << 20), AUTO_MIN, "19 MiB of a 64 MiB budget is no cache");
+        assert_eq!(auto_of(0), AUTO_MIN);
+        // one whose 30 % is past what a cache of tiles should keep: the clamp
+        assert_eq!(AUTO_MAX, 4 << 30);
+        assert_eq!(auto_of(gib(14)), AUTO_MAX);
+        assert_eq!(auto_of(u64::MAX / 2), AUTO_MAX);
+        // `off` and unset keep every pool heap, as before, and a count of MiB still means MiB
+        assert_eq!(cap_of(Some("off")), None);
+        assert_eq!(cap_of(None), None);
+        assert_eq!(cap_of(Some("auto")), None, "`auto` is resolved before `cap_of`: it needs the budget");
+        assert_eq!(cap_of(Some("256")), Some(256 << 20));
     }
 
     /// The cache bound gives back the least recently used pools no page holds, video memory

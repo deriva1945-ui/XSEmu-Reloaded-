@@ -33,6 +33,11 @@
 //! same format; a load asks the driver only for a key a shard lists. The driver then compares the
 //! description and refuses an entry of another one, and it refuses a library of another driver or
 //! adapter, so a pipeline is never taken under a description it was not built from.
+//!
+//! `XCL_PSO_LIBRARY_BLOB=1` changes the operating point: a shard larger than
+//! `XCL_PSO_LIBRARY_MAX_SHARD_MB` (default 512; 0 skips every shard) is left unmapped, and a save
+//! is due every 20 s rather than `SAVE_INTERVAL`. It is off by default: with it off the shards
+//! read, the cadence and the files are exactly as described above.
 
 use std::ffi::c_void;
 use std::path::{Path, PathBuf};
@@ -46,6 +51,10 @@ use windows::Win32::Graphics::Direct3D12::{ID3D12PipelineLibrary, ID3D12Pipeline
 
 /// the least time between two saves of a library before the process's end
 pub(super) const SAVE_INTERVAL: Duration = Duration::from_secs(300);
+/// … while `blob()`: a save every 20 s
+const SAVE_INTERVAL_BLOB: Duration = Duration::from_secs(20);
+/// the largest shard `blob()` maps, unless `XCL_PSO_LIBRARY_MAX_SHARD_MB` says otherwise
+const MAX_SHARD_MB: u64 = 512;
 /// the fewest new pipelines a save before the process's end waits for
 pub(super) const SAVE_MIN: usize = 256;
 /// the size under which a writer's newest shard is added to (rewritten whole by a save); a
@@ -83,7 +92,13 @@ fn waited(since: Instant) {
 /// Whether a library with `unsaved` new pipelines, `since` after its last save (or its start),
 /// is saved now, before the process's end.
 pub(super) fn save_due(unsaved: usize, since: Duration) -> bool {
-    unsaved >= SAVE_MIN && since >= SAVE_INTERVAL
+    unsaved >= SAVE_MIN && since >= save_interval()
+}
+
+/// The least time between two saves before the process's end: `SAVE_INTERVAL_BLOB` while
+/// `blob()`.
+fn save_interval() -> Duration {
+    if blob() { SAVE_INTERVAL_BLOB } else { SAVE_INTERVAL }
 }
 
 /// Whether a writer's shard of `len` bytes is added to, rather than left as it is.
@@ -95,6 +110,20 @@ pub(super) fn grows(len: usize) -> bool {
 pub(super) fn on() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| std::env::var("XCL_PSO_LIBRARY").map_or(true, |v| v.trim() != "0"))
+}
+
+/// Whether `XCL_PSO_LIBRARY_BLOB=1`: a shard over `max_shard()` is never mapped, and a save is
+/// due every `SAVE_INTERVAL_BLOB`.
+fn blob() -> bool {
+    static BLOB: OnceLock<bool> = OnceLock::new();
+    *BLOB.get_or_init(|| std::env::var("XCL_PSO_LIBRARY_BLOB").is_ok_and(|v| v.trim() == "1"))
+}
+
+/// The largest shard `blob()` maps, in bytes: `XCL_PSO_LIBRARY_MAX_SHARD_MB`, `MAX_SHARD_MB`
+/// unless set; 0 skips every shard.
+fn max_shard() -> u64 {
+    static MAX: OnceLock<u64> = OnceLock::new();
+    *MAX.get_or_init(|| std::env::var("XCL_PSO_LIBRARY_MAX_SHARD_MB").ok().and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(MAX_SHARD_MB).saturating_mul(1 << 20))
 }
 
 /// The key of a pipeline: a hash of the driver blob's name and of the description the pipeline is
@@ -121,18 +150,23 @@ pub(super) fn keys_path(shard: &Path) -> PathBuf {
 }
 
 const KEYS_MAGIC: &[u8; 8] = b"XCLKEYS2";
-/// the key list's format, in every list; a list of another format is not read
-const KEYS_FORMAT: u64 = 2;
+/// the key list's format, in every list; a list of another format is not read. 3 carries the
+/// shard it describes - its length and a hash of it - so a shard a killed run left behind can
+/// never be handed to the driver as a library (format 2 lists name keys without saying which
+/// shard holds them, which is how a run after a kill met a bad library).
+const KEYS_FORMAT: u64 = 3;
 
-/// Writes the key list of a shard at `path` (a new file, never over one): the format and the
-/// keys, sorted.
-pub(super) fn write_keys(path: &Path, keys: &[u64]) -> std::io::Result<()> {
+/// Writes the key list of the shard at `path` (a new file, never over one): the format, the
+/// shard's `len` bytes and `hash` of them, and the keys, sorted.
+pub(super) fn write_keys(path: &Path, keys: &[u64], len: u64, hash: u64) -> std::io::Result<()> {
     let mut sorted = keys.to_vec();
     sorted.sort_unstable();
     sorted.dedup();
-    let mut bytes = Vec::with_capacity(24 + sorted.len() * 8);
+    let mut bytes = Vec::with_capacity(40 + sorted.len() * 8);
     bytes.extend_from_slice(KEYS_MAGIC);
     bytes.extend_from_slice(&KEYS_FORMAT.to_le_bytes());
+    bytes.extend_from_slice(&len.to_le_bytes());
+    bytes.extend_from_slice(&hash.to_le_bytes());
     bytes.extend_from_slice(&(sorted.len() as u64).to_le_bytes());
     for k in sorted {
         bytes.extend_from_slice(&k.to_le_bytes());
@@ -151,26 +185,31 @@ pub(super) fn write_keys(path: &Path, keys: &[u64]) -> std::io::Result<()> {
     result
 }
 
-/// The sorted keys of the key list at `path`; an error for a missing or damaged list or one of
-/// another format.
-pub(super) fn read_keys(path: &Path) -> Result<Vec<u64>, String> {
+/// The shard a key list describes: its length and a hash of its bytes.
+pub(super) type Shard_ = (u64, u64);
+
+/// The sorted keys of the key list at `path` and the shard it describes; an error for a missing or
+/// damaged list or one of another format.
+pub(super) fn read_keys(path: &Path) -> Result<(Vec<u64>, Shard_), String> {
     let bytes = std::fs::read(path).map_err(|e| format!("no key list ({e})"))?;
     let word = |at: usize| bytes.get(at..at + 8).map(|b| u64::from_le_bytes(b.try_into().unwrap()));
     if bytes.get(..8) != Some(&KEYS_MAGIC[..]) {
         return Err("a damaged key list".into());
     }
-    let (Some(format), Some(n)) = (word(8), word(16)) else { return Err("a damaged key list".into()) };
+    let (Some(format), Some(len), Some(hash), Some(n)) = (word(8), word(16), word(24), word(32)) else {
+        return Err("a damaged key list".into());
+    };
     if format != KEYS_FORMAT {
         return Err(format!("a key list of format {format}, this build reads {KEYS_FORMAT}"));
     }
-    if bytes.len() as u64 != 24 + n.saturating_mul(8) {
+    if bytes.len() as u64 != 40 + n.saturating_mul(8) {
         return Err("a damaged key list".into());
     }
-    let keys: Vec<u64> = (0..n as usize).filter_map(|i| word(24 + i * 8)).collect();
+    let keys: Vec<u64> = (0..n as usize).filter_map(|i| word(40 + i * 8)).collect();
     if keys.windows(2).any(|w| w[0] >= w[1]) {
         return Err("a damaged key list".into());
     }
-    Ok(keys)
+    Ok((keys, (len, hash)))
 }
 
 static WRITER: OnceLock<String> = OnceLock::new();
@@ -229,6 +268,8 @@ pub(super) enum Refusal {
     Unreadable(String),
     /// no key list of the format this build reads: never read by this build, left as it is
     Unkeyed(String),
+    /// larger than `max_shard()` while `blob()`: never mapped, left as it is
+    TooLarge(String),
 }
 
 /// Whether the driver's answer to a library blob means the blob is no use to it.
@@ -256,6 +297,20 @@ pub(super) fn rename_new(from: &Path, to: &Path) -> std::io::Result<()> {
         return Err(std::io::Error::last_os_error());
     }
     Ok(())
+}
+
+/// A hash of a shard's bytes, word by word: the shard a key list describes is the one this
+/// hashes the same, at write and at read (FNV-1a over 64-bit words, ~1 GB/s).
+pub(super) fn shard_hash(bytes: &[u8]) -> u64 {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    let mut words = bytes.chunks_exact(8);
+    for w in words.by_ref() {
+        h = (h ^ u64::from_le_bytes(w.try_into().unwrap())).wrapping_mul(0x1000_0000_01b3);
+    }
+    for byte in words.remainder() {
+        h = (h ^ *byte as u64).wrapping_mul(0x1000_0000_01b3);
+    }
+    h
 }
 
 /// The temporary file process `pid` saves writer `me`'s library into: no other process's.
@@ -480,11 +535,22 @@ struct Kept(#[allow(dead_code)] IUnknown);
 unsafe impl Send for Kept {}
 unsafe impl Sync for Kept {}
 
+/// A key list on disk, and the shard it describes: enough to rewrite the list when the shard
+/// refuses a key the list names.
+struct List {
+    path: PathBuf,
+    len: u64,
+    hash: u64,
+}
+
 struct Shard {
     library: ID3D12PipelineLibrary,
     library1: Option<ID3D12PipelineLibrary1>,
-    /// the keys its list names, sorted: the only ones a load asks it for
-    keys: Vec<u64>,
+    /// the keys its list names, sorted: the only ones a load asks it for, less the ones it
+    /// refused (each left out of the list on disk too)
+    keys: Mutex<Vec<u64>>,
+    /// the list this shard was read with: None for the writer's own library, which no list names
+    list: Option<List>,
     /// the mapped file when the library did not take it as private data: dropped after the library
     _file: Option<Kept>,
 }
@@ -494,18 +560,59 @@ impl Shard {
     /// is unmapped at the object's last release, whoever holds it.
     fn new(library: ID3D12PipelineLibrary, file: Option<Mapped>) -> Shard {
         let file = file.map(keeper).filter(|file| unsafe { library.SetPrivateDataInterface(&KEEP_FILE, file) }.is_err()).map(Kept);
-        Shard { library1: library.cast().ok(), library, keys: Vec::new(), _file: file }
+        Shard { library1: library.cast().ok(), library, keys: Mutex::new(Vec::new()), list: None, _file: file }
     }
 
     /// The shard of the file at `path`, its library made over the mapped file, when its key list
-    /// is one this build reads.
+    /// is one this build reads and the file is the shard that list describes: a shard a killed run
+    /// left short is never handed to the driver, which could take the process with it.
     fn open(path: &Path, create: &Create) -> Result<Shard, Refusal> {
-        let keys = read_keys(&keys_path(path)).map_err(Refusal::Unkeyed)?;
+        if blob() {
+            let len = std::fs::metadata(path).map_or(0, |m| m.len());
+            if len > max_shard() {
+                return Err(Refusal::TooLarge(format!("{} MB, over XCL_PSO_LIBRARY_MAX_SHARD_MB ({} MB)", len.div_ceil(1 << 20), max_shard() >> 20)));
+            }
+        }
+        let list = keys_path(path);
+        let (keys, (len, hash)) = read_keys(&list).map_err(|why| {
+            if !list.exists() {
+                return Refusal::Unkeyed(why);
+            }
+            let _ = std::fs::remove_file(&list);
+            Refusal::Invalid(why)
+        })?;
         let file = Mapped::open(path).map_err(|e| Refusal::Unreadable(e.to_string()))?;
-        match create(file.bytes()) {
-            Ok(library) => Ok(Shard { keys, ..Shard::new(library, Some(file)) }),
+        let bytes = file.bytes();
+        if bytes.len() as u64 != len || shard_hash(bytes) != hash {
+            let _ = std::fs::remove_file(&list);
+            return Err(Refusal::Invalid(format!(
+                "the file is {} bytes, its key list describes {} bytes with hash {hash:016x}",
+                bytes.len(),
+                len
+            )));
+        }
+        match create(bytes) {
+            Ok(library) => Ok(Shard { keys: Mutex::new(keys), list: Some(List { path: list, len, hash }), ..Shard::new(library, Some(file)) }),
             Err(hr) if invalid(hr) => Err(Refusal::Invalid(format!("{hr:?}"))),
             Err(hr) => Err(Refusal::Unreadable(format!("{hr:?}"))),
+        }
+    }
+
+    /// Drops key `key` from this shard's list, on disk and in memory: the shard refused it, so the
+    /// list must stop naming it, or every run asks for it again. The list is rewritten whole (a
+    /// new file over the removed one), and a run killed between the two leaves a shard with no
+    /// list, which is left as it is and never read.
+    fn forget(&self, key: u64) {
+        let Some(list) = &self.list else { return };
+        let keys = {
+            let mut keys = lock(&self.keys);
+            let Some(at) = keys.binary_search(&key).ok() else { return };
+            keys.remove(at);
+            keys.clone()
+        };
+        let _ = std::fs::remove_file(&list.path);
+        if let Err(e) = write_keys(&list.path, &keys, list.len, list.hash) {
+            crate::xlog_warn!("D3D12.X: pipeline library: {} not rewritten after a refused key ({e})", list.path.display());
         }
     }
 
@@ -544,7 +651,8 @@ struct Own {
 
 impl Own {
     fn new(shard: Shard, over: Option<u32>) -> Own {
-        Own { keys: Mutex::new(shard.keys.clone()), shard: Arc::new(shard), over }
+        let keys = Mutex::new(lock(&shard.keys).clone());
+        Own { keys, shard: Arc::new(shard), over }
     }
 
     /// Stores `pso` under key `key` and lists the key (false: one of that key is there).
@@ -603,7 +711,7 @@ impl Libraries {
         let asked = Instant::now();
         let _one = lock(&self.names[key as usize % 64]);
         waited(asked);
-        for shard in self.shards.iter().filter(|shard| shard.keys.binary_search(&key).is_ok()) {
+        for shard in self.shards.iter().filter(|shard| lock(&shard.keys).binary_search(&key).is_ok()) {
             for iid in [riid, &ID3D12PipelineState::IID as *const GUID] {
                 *ppv = std::ptr::null_mut();
                 let hr = shard.load(PCWSTR(wide.as_ptr()), &desc, iid, ppv);
@@ -613,6 +721,7 @@ impl Libraries {
                 }
                 if hr != E_NOINTERFACE {
                     LOAD_REFUSED.fetch_add(1, Ordering::Relaxed);
+                    shard.forget(key);
                     break;
                 }
             }
@@ -681,9 +790,16 @@ impl Libraries {
         let started = Instant::now();
         let (raw, vtable) = (old.library.as_raw(), old.library.vtable());
         let len = unsafe { (vtable.GetSerializedSize)(raw) };
-        let written = save_shard(&self.dir, writer(), *next, |tmp| write_mapped(tmp, len, |view| unsafe { (vtable.Serialize)(raw, view, len).is_ok() }), rename_new).and_then(|generation| {
+        let mut hash = 0u64;
+        let written = save_shard(&self.dir, writer(), *next, |tmp| write_mapped(tmp, len, |view| {
+            let ok = unsafe { (vtable.Serialize)(raw, view, len) }.is_ok();
+            if ok {
+                hash = shard_hash(unsafe { std::slice::from_raw_parts(view.cast::<u8>(), len) });
+            }
+            ok
+        }), rename_new).and_then(|generation| {
             *next = generation + 1;
-            write_keys(&keys_path(&self.dir.join(shard_name(writer(), generation))), &keys).map(|()| generation)
+            write_keys(&keys_path(&self.dir.join(shard_name(writer(), generation))), &keys, len as u64, hash).map(|()| generation)
         });
         let saved = match written {
             Ok(generation) => {
@@ -747,17 +863,27 @@ impl Libraries {
 /// Every device's libraries, made at its first use (None: it makes none).
 static DEVICES: Mutex<Vec<(usize, Option<Arc<Libraries>>)>> = Mutex::new(Vec::new());
 
+/// Says once why this process keeps no pipeline library (`of` and `library_of` return None), so
+/// the log names it without a line per build.
+pub(super) fn none(reason: &str) {
+    static SAID: AtomicBool = AtomicBool::new(false);
+    if !SAID.swap(true, Ordering::Relaxed) {
+        crate::xlog_info!("D3D12.X: pipeline library: none for this process: {reason}");
+    }
+}
+
 /// Device `device`'s libraries in folder `dir`, opened at its first use outside the table's lock
 /// (one that raced it is taken instead): `create` makes a library over a blob, `refused` hears of
 /// each shard not read. None: the device makes no library.
 pub(super) fn of(device: usize, dir: impl FnOnce() -> PathBuf, create: Create, refused: impl Fn()) -> Option<Arc<Libraries>> {
     if writer() != "game" {
+        none("this process writes as a warm-up peer, not the game");
         return None;
     }
     if let Some((_, libraries)) = lock(&DEVICES).iter().find(|(d, _)| *d == device) {
         return libraries.clone();
     }
-    let libraries = open(dir(), create, &refused).map_err(|e| crate::xlog_warn!("D3D12.X: pipeline library: none for this device: {e}")).ok().map(Arc::new);
+    let libraries = open(dir(), create, &refused).map_err(|e| crate::xlog_warn!("D3D12.X: pipeline library: none for this device, every pipeline is built again: {e}")).ok().map(Arc::new);
     let mut devices = lock(&DEVICES);
     if let Some((_, raced)) = devices.iter().find(|(d, _)| *d == device) {
         return raced.clone();
@@ -768,12 +894,17 @@ pub(super) fn of(device: usize, dir: impl FnOnce() -> PathBuf, create: Create, r
 
 fn open(dir: PathBuf, create: Create, refused: &dyn Fn()) -> Result<Libraries, String> {
     static LOGGED: AtomicBool = AtomicBool::new(false);
+    let started = Instant::now();
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let names: Vec<String> = std::fs::read_dir(&dir).map_err(|e| format!("{}: {e}", dir.display()))?.filter_map(|e| e.ok()?.file_name().into_string().ok()).collect();
     let found = shards(writer(), names.iter().map(String::as_str));
     let read = |name: &str| {
         let path = dir.join(name);
         Shard::open(&path, &create).map_err(|why| {
+            if let Refusal::TooLarge(why) = &why {
+                crate::xlog_warn!("D3D12.X: pipeline library: {} is {why}: skipped, kept as it is", path.display());
+                return;
+            }
             if let Refusal::Unkeyed(_) = why {
                 STALE.fetch_add(1, Ordering::Relaxed);
                 return;
@@ -792,6 +923,7 @@ fn open(dir: PathBuf, create: Create, refused: &dyn Fn()) -> Result<Libraries, S
     let base = newest.as_ref().filter(|_| grown).and_then(|(g, _)| Some(Own::new(read(&shard_name(writer(), *g))?, Some(*g))));
     let read_others = shards.len();
     shards.extend(newest.map(|(_, shard)| Arc::new(shard)));
+    let (shard_bytes, shard_keys) = (shards.iter().filter_map(|s| s.list.as_ref()).map(|l| l.len).sum::<u64>(), shards.iter().map(|s| lock(&s.keys).len()).sum::<usize>());
     let own = match base {
         Some(own) => own,
         None => Own::new(Shard::new(create(&[]).map_err(|hr| format!("an empty library: {hr:?}"))?, None), None),
@@ -800,6 +932,10 @@ fn open(dir: PathBuf, create: Create, refused: &dyn Fn()) -> Result<Libraries, S
         crate::xlog_info!("D3D12.X: pipeline library: {} older generations of {} kept read-only (left by an earlier save, never removed)", found.older, writer());
     }
     crate::xlog_info!("D3D12.X: pipeline library: {} as {} over generation {}: {} of {} other shards read; {} skipped without a key list this build reads (kept as they are)", dir.display(), writer(), own.over.map_or("none".to_string(), |g| g.to_string()), read_others, found.others.len(), STALE.load(Ordering::Relaxed));
+    crate::xlog_info!(
+        "D3D12.X: pipeline library: {} shards, {} MB, {} keys opened in {} ms{}",
+        shards.len(), shard_bytes >> 20, shard_keys, started.elapsed().as_millis(), if blob() { " (XCL_PSO_LIBRARY_BLOB=1)" } else { "" }
+    );
     if let (Some(g), false) = (found.own, grown) {
         crate::xlog_info!("D3D12.X: pipeline library: {}'s generation {g} is a full segment or unread: kept as it is, new pipelines go to a new shard", writer());
     }
@@ -1049,9 +1185,9 @@ mod tests {
 
     #[test]
     fn saves_wait_for_time_and_new_pipelines_and_a_full_segment_stays_as_it_is() {
-        assert!(!save_due(SAVE_MIN, SAVE_INTERVAL - Duration::from_secs(1)), "not twice within the interval");
-        assert!(!save_due(SAVE_MIN - 1, SAVE_INTERVAL * 10), "not for a few new pipelines");
-        assert!(save_due(SAVE_MIN, SAVE_INTERVAL));
+        assert!(!save_due(SAVE_MIN, save_interval() - Duration::from_secs(1)), "not twice within the interval");
+        assert!(!save_due(SAVE_MIN - 1, save_interval() * 10), "not for a few new pipelines");
+        assert!(save_due(SAVE_MIN, save_interval()));
         assert!(grows(SEGMENT - 1) && !grows(SEGMENT));
     }
 
@@ -1153,7 +1289,7 @@ mod tests {
         let list = std::fs::read(keys_path(&shard)).unwrap();
         assert_eq!(list.get(..8), Some(&KEYS_MAGIC[..]));
         assert_eq!(list.get(8..16), Some(&KEYS_FORMAT.to_le_bytes()[..]), "the list says its format, not a translation");
-        assert_eq!(read_keys(&keys_path(&shard)).unwrap(), [entry]);
+        assert_eq!(read_keys(&keys_path(&shard)).unwrap().0, [entry]);
         assert_eq!(String::from_utf16(&entry_name(entry)[..16]).unwrap(), format!("{entry:016x}"), "an entry is named by its key alone");
         let next = open(dir.clone(), hand_out(), &|| {}).unwrap();
         assert!(hit(&next, entry, &desc), "the next run reads the entry, with no build identity to change");
@@ -1191,6 +1327,55 @@ mod tests {
     }
 
     #[test]
+    fn a_shard_a_killed_run_left_short_is_set_aside_and_never_read() {
+        let dir = scratch("short");
+        let pso: ID3D12PipelineState = fake::Pso.into();
+        {
+            let writer = Arc::new(open(dir.clone(), hand_out(), &|| {}).unwrap());
+            assert!(unsafe { writer.store(42, pso.as_raw()) });
+            assert!(writer.save(None));
+        }
+        let shard = dir.join(shard_name(writer(), 0));
+        let full = std::fs::metadata(&shard).unwrap().len();
+        std::fs::OpenOptions::new().write(true).open(&shard).unwrap().set_len(full - 16).unwrap();
+        let created = Arc::new(AtomicUsize::new(0));
+        let counted = created.clone();
+        let create: Create = Box::new(move |_: &[u8]| {
+            counted.fetch_add(1, Ordering::Relaxed);
+            Ok(fake::Library { len: Arc::new(AtomicUsize::new(64)), slow_ms: Arc::new(AtomicU64::new(0)), hand_out: true }.into())
+        });
+        let libraries = Arc::new(open(dir.clone(), create, &|| {}).unwrap());
+        assert_eq!(created.load(Ordering::Relaxed), 1, "only the writer's own empty library was made: the short shard never reached the driver");
+        assert!(dir.join("library-w05.0.bin.invalid").exists(), "the short shard is set aside, never written over");
+        assert!(!keys_path(&shard).exists(), "and its key list, which described another file, is gone");
+        assert!(!hit(&libraries, 42, &compute_desc(&[0u8; 16])), "nothing is read from it");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_key_its_shard_refuses_is_no_longer_listed() {
+        let dir = scratch("refused");
+        let pso: ID3D12PipelineState = fake::Pso.into();
+        {
+            let writer = Arc::new(open(dir.clone(), hand_out(), &|| {}).unwrap());
+            assert!(unsafe { writer.store(42, pso.as_raw()) });
+            assert!(unsafe { writer.store(43, pso.as_raw()) });
+            assert!(writer.save(None));
+        }
+        let shard = dir.join(shard_name(writer(), 0));
+        let refusing: Create = Box::new(|_: &[u8]| Ok(fake::Library { len: Arc::new(AtomicUsize::new(64)), slow_ms: Arc::new(AtomicU64::new(0)), hand_out: false }.into()));
+        let libraries = Arc::new(open(dir.clone(), refusing, &|| {}).unwrap());
+        let desc = compute_desc(&[0u8; 16]);
+        assert!(!hit(&libraries, 42, &desc), "the shard holds the key and the driver refuses it");
+        assert_eq!(read_keys(&keys_path(&shard)).unwrap().0, [43], "the refused key is dropped from the list on disk, so no run asks for it again");
+        drop(libraries);
+        let next = open(dir.clone(), hand_out(), &|| {}).unwrap();
+        assert!(hit(&next, 43, &desc), "the key it holds is still read");
+        assert!(!hit(&next, 42, &desc), "and the one it refused is not asked for again");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn a_key_its_list_lacks_or_a_list_of_another_format_is_a_miss() {
         let dir = scratch("keys");
         let pso: ID3D12PipelineState = fake::Pso.into();
@@ -1202,33 +1387,32 @@ mod tests {
             assert!(writer.save(None));
         }
         let shard = dir.join(shard_name(writer(), 0));
-        assert_eq!(read_keys(&keys_path(&shard)).unwrap(), [42]);
+        let (listed, described) = read_keys(&keys_path(&shard)).unwrap();
+        assert_eq!(listed, [42]);
+        assert_eq!(described, (std::fs::metadata(&shard).unwrap().len(), shard_hash(&std::fs::read(&shard).unwrap())), "the list describes the shard it names, its length and a hash of it");
+        let list_with = |keys: &[u64], (len, hash): (u64, u64)| {
+            let mut list = Vec::new();
+            list.extend_from_slice(KEYS_MAGIC);
+            list.extend_from_slice(&KEYS_FORMAT.to_le_bytes());
+            list.extend_from_slice(&len.to_le_bytes());
+            list.extend_from_slice(&hash.to_le_bytes());
+            list.extend_from_slice(&(keys.len() as u64).to_le_bytes());
+            for k in keys {
+                list.extend_from_slice(&k.to_le_bytes());
+            }
+            list
+        };
         let mut earlier = std::fs::read(keys_path(&shard)).unwrap();
         earlier[..8].copy_from_slice(b"XCLKEYS1");
         std::fs::write(keys_path(&shard), &earlier).unwrap();
         assert!(read_keys(&keys_path(&shard)).is_err(), "a list of an earlier format is not read");
-        std::fs::write(keys_path(&shard), &std::fs::read(keys_path(&shard)).unwrap()[..8]).unwrap();
+        std::fs::write(keys_path(&shard), &earlier[..8]).unwrap();
         assert!(read_keys(&keys_path(&shard)).is_err(), "nor is a damaged one");
-        std::fs::write(keys_path(&shard), &{
-            let mut list = Vec::new();
-            list.extend_from_slice(KEYS_MAGIC);
-            list.extend_from_slice(&KEYS_FORMAT.to_le_bytes());
-            list.extend_from_slice(&2u64.to_le_bytes());
-            list.extend_from_slice(&42u64.to_le_bytes());
-            list.extend_from_slice(&41u64.to_le_bytes());
-            list
-        }).unwrap();
+        std::fs::write(keys_path(&shard), &list_with(&[42, 41], described)).unwrap();
         assert!(read_keys(&keys_path(&shard)).is_err(), "nor an unsorted one");
-        std::fs::write(keys_path(&shard), &{
-            let mut list = Vec::new();
-            list.extend_from_slice(KEYS_MAGIC);
-            list.extend_from_slice(&KEYS_FORMAT.to_le_bytes());
-            list.extend_from_slice(&1u64.to_le_bytes());
-            list.extend_from_slice(&42u64.to_le_bytes());
-            list
-        }).unwrap();
+        std::fs::write(keys_path(&shard), &list_with(&[42], described)).unwrap();
         let same = open(dir.clone(), hand_out(), &|| {}).unwrap();
-        assert_eq!(read_keys(&keys_path(&shard)).unwrap(), [42]);
+        assert_eq!(read_keys(&keys_path(&shard)).unwrap().0, [42]);
         assert!(hit(&same, 42, &desc));
         assert!(!hit(&same, 43, &desc), "a key no list names is a miss without asking the driver");
         std::fs::write(dir.join("library-w05.0.bin"), [1u8; 64]).unwrap();

@@ -99,6 +99,10 @@ pub(super) struct Em {
     dynamic_f16_rm: bool,
     /// Multi-wave code with a barrier not proven convergent uses an LDS arrival count.
     safe_barrier: bool,
+    /// `XCL_PS_VS_LDS`: a pixel / vertex program's LDS accesses as this thread's own array
+    /// (`psvs_lds::Plan`); None when the switch is off or the program's accesses are not all
+    /// lane-private
+    pub(super) psvs: Option<Result<super::psvs_lds::Plan, &'static str>>,
     mem_coherence: MemCoherence,
     /// the scalar load being written reads through the view that is not coherent
     /// (`MemCoherence::PlainBefore`): `memc` and the `_cached` four-address loads
@@ -480,42 +484,108 @@ pub(super) fn ext_encoding(d: &Decoded) -> Option<&'static Encoding> {
     rdna2::encoding(&name)
 }
 
-/// Source lane of a DPP16 control (−1: no source), as an HLSL expression.
-fn dpp16_src(ctrl: u64) -> Option<String> {
-    let n = ctrl & 15;
-    Some(match ctrl {
-        0x000..=0x0FF => format!("(int)((lane_id & ~3u) | (({ctrl}u >> (2u * (lane_id & 3u))) & 3u))"),
-        0x101..=0x10F => format!("select((lane_id & 15u) + {n}u < 16u, (int)(lane_id + {n}u), -1)"),
-        0x111..=0x11F => format!("select((lane_id & 15u) >= {n}u, (int)(lane_id - {n}u), -1)"),
-        0x121..=0x12F => format!("(int)((lane_id & ~15u) | (((lane_id & 15u) - {n}u) & 15u))"),
-        0x140 => "(int)((lane_id & ~15u) | (15u - (lane_id & 15u)))".into(),
-        0x141 => "(int)((lane_id & ~15u) | (lane_id & 8u) | (7u - (lane_id & 7u)))".into(),
-        0x150..=0x15F => format!("(int)((lane_id & ~15u) | {n}u)"),
-        0x160..=0x16F => format!("(int)(lane_id ^ {n}u)"),
-        _ => return None,
-    })
+/// A DPP16 control of the console's set: the lane each lane of a 16-lane row reads. DPP16's
+/// wavefront shifts (0x130..) and row broadcasts (0x142, 0x143) are gfx8/gfx9 controls that
+/// gfx10 does not carry, so a program that encodes one is refused rather than guessed at.
+#[derive(Clone, Copy)]
+enum Dpp16 {
+    /// quad lane k reads the lane its own 2-bit field ctrl[2k+1:2k] names
+    QuadPerm(u64),
+    /// row_shl:n, a lane the shift moves out of the row has no source
+    RowShl(u32),
+    /// row_shr:n
+    RowShr(u32),
+    /// row_ror:n, the row's 16 lanes rotated right by n
+    RowRor(u32),
+    RowMirror,
+    RowHalfMirror,
+    /// row_share:n, all 16 lanes of the row read lane n
+    RowBcast(u32),
+    /// row_xmask:n, the row's lane index xored with n
+    RowXmask(u32),
 }
 
-/// The quad lane each lane of a quad reads with a DPP16 control, when every source lies in the
-/// reader's own quad (quad_perm, row_xmask below 4).
-fn dpp16_quad(ctrl: u64) -> Option<[u32; 4]> {
-    match ctrl {
-        0x000..=0x0FF => Some(std::array::from_fn(|i| (ctrl as u32 >> (2 * i)) & 3)),
-        0x160..=0x163 => Some(std::array::from_fn(|i| i as u32 ^ (ctrl as u32 & 3))),
-        _ => None,
+impl Dpp16 {
+    /// The control's map, or None for a control the console's DPP16 does not encode.
+    fn of(ctrl: u64) -> Option<Self> {
+        let n = (ctrl & 15) as u32;
+        Some(match ctrl {
+            0x000..=0x0FF => Self::QuadPerm(ctrl),
+            0x101..=0x10F => Self::RowShl(n),
+            0x111..=0x11F => Self::RowShr(n),
+            0x121..=0x12F => Self::RowRor(n),
+            0x140 => Self::RowMirror,
+            0x141 => Self::RowHalfMirror,
+            0x150..=0x15F => Self::RowBcast(n),
+            0x160..=0x16F => Self::RowXmask(n),
+            _ => return None,
+        })
+    }
+
+    /// Source lane of `lane` of a 32-lane half (None: the row gives it none).
+    fn lane(self, lane: u32) -> Option<u32> {
+        let (row, i) = (lane & !15, lane & 15);
+        match self {
+            Self::QuadPerm(ctrl) => Some((lane & !3) | ((ctrl as u32 >> (2 * (lane & 3))) & 3)),
+            Self::RowShl(n) => (i + n < 16).then_some(lane + n),
+            Self::RowShr(n) => (i >= n).then(|| lane - n),
+            Self::RowRor(n) => Some(row | (i.wrapping_sub(n) & 15)),
+            Self::RowMirror => Some(row | (15 - i)),
+            Self::RowHalfMirror => Some(row | (i & 8) | (7 - (i & 7))),
+            Self::RowBcast(n) => Some(row | n),
+            Self::RowXmask(n) => Some(lane ^ n),
+        }
+    }
+
+    /// The same map as an HLSL expression of `lane_id` (−1: no source).
+    fn src(self) -> String {
+        let row = "(lane_id & ~15u)";
+        match self {
+            Self::QuadPerm(ctrl) => format!("(int)((lane_id & ~3u) | (({ctrl}u >> (2u * (lane_id & 3u))) & 3u))"),
+            Self::RowShl(n) => format!("select((lane_id & 15u) + {n}u < 16u, (int)(lane_id + {n}u), -1)"),
+            Self::RowShr(n) => format!("select((lane_id & 15u) >= {n}u, (int)(lane_id - {n}u), -1)"),
+            Self::RowRor(n) => format!("(int)({row} | (((lane_id & 15u) - {n}u) & 15u))"),
+            Self::RowMirror => format!("(int)({row} | (15u - (lane_id & 15u)))"),
+            Self::RowHalfMirror => format!("(int)({row} | (lane_id & 8u) | (7u - (lane_id & 7u)))"),
+            Self::RowBcast(n) => format!("(int)({row} | {n}u)"),
+            Self::RowXmask(n) => format!("(int)(lane_id ^ {n}u)"),
+        }
     }
 }
 
-/// The quad lane each lane of a quad reads, when the source lane `src(lane)` of every lane of
-/// a group of `n` lanes is in the reader's own quad and the same in every quad.
-fn quad_pattern(n: u32, src: impl Fn(u32) -> u32) -> Option<[u32; 4]> {
-    let p: [u32; 4] = std::array::from_fn(|i| src(i as u32) & 3);
-    (0..n).all(|i| src(i) >> 2 == i >> 2 && src(i) & 3 == p[(i & 3) as usize]).then_some(p)
+/// tests: the per-lane read of a DPP16 control (Some(None): the row gives it no source); None
+/// for a control the console's DPP16 does not encode.
+#[cfg(test)]
+pub(super) fn dpp16_lane(ctrl: u64, lane: u32) -> Option<Option<u32>> {
+    Some(Dpp16::of(ctrl)?.lane(lane))
 }
 
-/// The lane `lane` of a 32-lane half reads with `ds_swizzle_b32` (the RDNA ISA's DS_SWIZZLE_B32):
-/// offset ≥ 0xE000 FFT, ≥ 0xC000 rotate, bit 15 quad permute, otherwise the and/or/xor bit
-/// mode (xor = offset[14:10], so 0x401F swaps the 16-lane halves).
+/// Source lane of a DPP16 control (−1: no source), as an HLSL expression.
+fn dpp16_src(ctrl: u64) -> Option<String> {
+    Some(Dpp16::of(ctrl)?.src())
+}
+
+/// The quad lane each lane of a quad reads with a DPP16 control, when every source lies in the
+/// reader's own quad: quad_perm, and row_xmask below 4.
+pub(super) fn dpp16_quad(ctrl: u64) -> Option<[u32; 4]> {
+    let d = Dpp16::of(ctrl)?;
+    quad_pattern(32, |i| d.lane(i))
+}
+
+/// The quad lane each lane of a group of `n` lanes reads, when `src` gives a lane in the
+/// reader's own quad for every lane of the group, and the same quad lane in every quad.
+pub(super) fn quad_pattern(n: u32, src: impl Fn(u32) -> Option<u32>) -> Option<[u32; 4]> {
+    let lanes: Vec<u32> = (0..n).map(src).collect::<Option<_>>()?;
+    let p: [u32; 4] = std::array::from_fn(|i| lanes[i] & 3);
+    (0..n).all(|i| lanes[i as usize] >> 2 == i >> 2 && lanes[i as usize] & 3 == p[(i & 3) as usize]).then_some(p)
+}
+
+/// Lane `lane` of a DPP8 group reads: the lane its own 3-bit select field names, in the
+/// reader's group of 8 (as the emitted select expression computes it).
+fn dpp8_lane(sel: u64, lane: u32) -> u32 {
+    (lane & !7) | ((sel >> (3 * (lane & 7))) as u32 & 7)
+}
+
 /// MIMG sample coordinates per DIM as HLSL takes them (array layer rounded); empty for cubes.
 fn sample_coord(dim: u64, c: &[String]) -> String {
     match dim {
@@ -533,22 +603,49 @@ fn moved_coords(dim: u64, c: &[String], o: &str) -> Vec<String> {
     c.iter().enumerate().map(|(k, x)| if (dim == 4 && k == 1) || (dim == 5 && k == 2) { x.clone() } else { format!("({x} + {o}[{k}])") }).collect()
 }
 
+/// `ds_swizzle_b32`'s lane map: how the offset's bits pick each lane's source. The doc defines
+/// the bit mode and the quad permute; rotate and FFT are the ISA's remaining encodings.
+enum SwizzleMode {
+    /// ((i & and) | or) ^ xor
+    Bits { and: u32, or: u32, xor: u32 },
+    /// quad lane k reads the lane its 2-bit field offset[2k+1:2k] names
+    Quad,
+    /// the lane index rotated by `r` places, right when bit 10, keeping the and mask's lanes
+    Rotate { and: u32, r: u32, right: bool },
+    /// the lane bits reversed, shifted right by the and mask's population, its lanes kept
+    Fft { and: u32 },
+}
+
+impl SwizzleMode {
+    /// The mode `offset` selects: bit 15 clear is the bit mode, bit 15 set the quad permute,
+    /// and the ISA's rotate and FFT sit above it (bit 14 rotate, bit 13 FFT).
+    fn of(offset: u64) -> Self {
+        let (and, or) = ((offset & 0x1F) as u32, ((offset >> 5) & 0x1F) as u32);
+        if offset & 0x8000 == 0 {
+            Self::Bits { and, or, xor: ((offset >> 10) & 0x1F) as u32 }
+        } else if offset & 0x4000 == 0 {
+            Self::Quad
+        } else if offset & 0x2000 == 0 {
+            Self::Rotate { and, r: or, right: offset & 0x400 != 0 }
+        } else {
+            Self::Fft { and }
+        }
+    }
+}
+
+/// The lane `lane` of a 32-lane half reads with `ds_swizzle_b32` (the RDNA ISA's
+/// DS_SWIZZLE_B32): the doc's bit mode (xor = offset[14:10], so 0x401F swaps the 16-lane
+/// halves) and quad permute, then the ISA's rotate and FFT.
 pub(crate) fn swizzle_lane(offset: u64, lane: u32) -> u32 {
     let i = lane & 0x1F;
-    let mask = (offset & 0x1F) as u32;
-    if offset >= 0xE000 {
-        // FFT: the lane's five bits reversed, shifted right by the mask's population, masked bits kept
-        ((i.reverse_bits() >> 27) >> mask.count_ones()) | (i & mask)
-    } else if offset >= 0xC000 {
-        // rotate by offset[9:5] lanes, left (offset[10] = 0) or right; masked bits stay
-        let r = ((offset >> 5) & 0x1F) as u32;
-        let r = if offset & 0x400 != 0 { r.wrapping_neg() } else { r };
-        ((i & mask) | (i.wrapping_add(r) & !mask)) & 0x1F
-    } else if offset & 0x8000 != 0 {
-        (i & !3) | ((offset as u32 >> (2 * (i & 3))) & 3)
-    } else {
-        let (or, xor) = (((offset >> 5) & 0x1F) as u32, ((offset >> 10) & 0x1F) as u32);
-        ((i & mask) | or) ^ xor
+    match SwizzleMode::of(offset) {
+        SwizzleMode::Bits { and, or, xor } => ((i & and) | or) ^ xor,
+        SwizzleMode::Quad => (i & !3) | ((offset as u32 >> (2 * (i & 3))) & 3),
+        SwizzleMode::Rotate { and, r, right } => {
+            let r = if right { r.wrapping_neg() } else { r };
+            ((i & and) | (i.wrapping_add(r) & !and)) & 0x1F
+        }
+        SwizzleMode::Fft { and } => ((i.reverse_bits() >> 27) >> and.count_ones()) | (i & and),
     }
 }
 
@@ -556,16 +653,15 @@ pub(crate) fn swizzle_lane(offset: u64, lane: u32) -> u32 {
 /// upper 32 lanes of a wave64 swizzle among themselves), and the declaration it needs first:
 /// FFT and rotate (rare) read the permutation from a constant table named `table`.
 fn swizzle_source(offset: u64, table: &str) -> (Option<String>, String) {
-    if offset >= 0xC000 {
-        let lanes: Vec<String> = (0..32).map(|i| format!("{}u", swizzle_lane(offset, i))).collect();
-        let decl = format!("static const uint {table}[32] = {{ {} }};", lanes.join(", "));
-        return (Some(decl), format!("(lane_id & 0x20u) | {table}[lane_id & 0x1Fu]"));
+    match SwizzleMode::of(offset) {
+        SwizzleMode::Rotate { .. } | SwizzleMode::Fft { .. } => {
+            let lanes: Vec<String> = (0..32).map(|i| format!("{}u", swizzle_lane(offset, i))).collect();
+            let decl = format!("static const uint {table}[32] = {{ {} }};", lanes.join(", "));
+            (Some(decl), format!("(lane_id & 0x20u) | {table}[lane_id & 0x1Fu]"))
+        }
+        SwizzleMode::Quad => (None, format!("(lane_id & ~3u) | (({offset}u >> (2u * (lane_id & 3u))) & 3u)")),
+        SwizzleMode::Bits { and, or, xor } => (None, format!("(lane_id & 0x20u) | ((((lane_id & 0x1Fu) & {and}u) | {or}u) ^ {xor}u)")),
     }
-    if offset & 0x8000 != 0 {
-        return (None, format!("(lane_id & ~3u) | (({offset}u >> (2u * (lane_id & 3u))) & 3u)"));
-    }
-    let (and, or, xor) = (offset & 0x1F, (offset >> 5) & 0x1F, (offset >> 10) & 0x1F);
-    (None, format!("(lane_id & 0x20u) | ((((lane_id & 0x1Fu) & {and}u) | {or}u) ^ {xor}u)"))
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -1382,6 +1478,7 @@ impl Em {
             has_f64_round_op: false,
             dynamic_f16_rm: false,
             safe_barrier: false,
+            psvs: None,
             mem_coherence: MemCoherence::Plain,
             plain_load: false,
             mesh_export_barriers: false,
@@ -3754,10 +3851,32 @@ impl Em {
         let base = name.trim_start_matches("image_");
         if base == "bvh_intersect_ray" || base == "bvh64_intersect_ray" {
             if self.opt.rt_all_miss {
-                // every ray misses (`rt_all_miss`): no node is read, the result is the null structure's
-                let act = self.act();
-                let st: Vec<String> = (0..4).map(|c| format!("{} = 0xFFFFFFFFu;", self.vreg(vdata + c))).collect();
-                self.line(&format!("if ({act}) {{ {} }}", st.join(" ")));
+                // every ray misses (`rt_all_miss`): no node is read, the result is the null
+                // structure's 0xFFFFFFFF - except a triangle node, whose miss is the console's own
+                // four words with `XCL_RT_MISS_SHAPE` (t = +inf, denominator 1, and 0 where the
+                // triangle id and hit status (mode 0) or i/j (mode 1) go), and GPR3 alone without it
+                // where the mode reads a hit status (GDK 261000,
+                // rt-hardware-design.md, "Intersection return data"); the node word is a
+                // register, so still no memory is read
+                let (act, status_reg) = (self.act(), self.vreg(vdata + 3));
+                if self.opt.rt_miss_shape {
+                    miss_shape_engaged("the every-ray-a-miss form");
+                    let node = self.vreg(addr_reg(0));
+                    let t = self.t();
+                    let mut st = vec![format!(
+                        "uint4 {t} = ({node} & 7u) <= 3u ? uint4(0x7F800000u, 0x3F800000u, 0u, 0u) : uint4(0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu);"
+                    )];
+                    st.extend((0..4).map(|c| format!("{} = {t}.{};", self.vreg(vdata + c), ["x", "y", "z", "w"][c as usize])));
+                    self.line(&format!("if ({act}) {{ {} }}", st.join(" ")));
+                    return Ok(());
+                }
+                let st: Vec<String> = (0..3).map(|c| format!("{} = 0xFFFFFFFFu;", self.vreg(vdata + c))).collect();
+                let status = if self.opt.bvh_spec {
+                    format!("(({} & 7u) <= 3u ? 0u : 0xFFFFFFFFu)", self.vreg(addr_reg(0)))
+                } else {
+                    "0xFFFFFFFFu".to_string()
+                };
+                self.line(&format!("if ({act}) {{ {} {status_reg} = {status}; }}", st.join(" ")));
                 return Ok(());
             }
             // ray tracing: one BVH node per instruction (public RDNA2 / RADV node format)
@@ -3802,7 +3921,9 @@ impl Em {
                 } else {
                     self.effective_address(&format!("((({d1} & 0xFFu) << 8) | ({d0} >> 24))"), &a);
                 }
-                format!("bvh_intersect({node} & 7u, (uint){a}, {extent}, {origin}, {dir}, {inv}, {d1} >> 23, ({d3} & 0x01000000u) != 0u)")
+                // `bvh_spec`: the tuple and box test follow the descriptor's fields (`bvh_intersect`
+                // in `PRELUDE_BVH_NODE_FIX`); false asks for the form it replaced
+                format!("bvh_intersect({node} & 7u, (uint){a}, {extent}, {origin}, {dir}, {inv}, {d1} >> 23, ({d3} & 0x01000000u) != 0u, {})", self.opt.bvh_spec)
             } else {
                 if wide && self.opt.mem_windows > 1 {
                     self.lane_window = true;
@@ -4469,7 +4590,7 @@ impl Em {
                     let sel: u64 = (0..8).map(|i| fv(&format!("LANE_SEL_{i}")) << (3 * i)).sum();
                     let fi = rdna2::field_value(d.enc, &d.words, "SRC0").unwrap_or(0) == 0xEA;
                     self.line(&format!("uint {t}_l = (lane_id & ~7u) | (({sel}u >> (3u * (lane_id & 7u))) & 7u);"));
-                    let read = match self.quad_read(&v, quad_pattern(8, |i| (sel >> (3 * i)) as u32 & 7)) {
+                    let read = match self.quad_read(&v, quad_pattern(8, |i| Some(dpp8_lane(sel, i)))) {
                         Some(q) => q,
                         None => format!("{}({v}, {t}_l)", self.rla_half_fn()),
                     };
@@ -5936,7 +6057,7 @@ impl Em {
                 let (el, eh) = (self.sreg(126), self.sreg(127));
                 let eh = if self.opt.wave64 { eh } else { "0u".into() };
                 self.line(&format!("uint {t}_l = {src};"));
-                let read = match self.quad_read(&a, quad_pattern(32, |i| swizzle_lane(off16, i))) {
+                let read = match self.quad_read(&a, quad_pattern(32, |i| Some(swizzle_lane(off16, i)))) {
                     Some(q) => q,
                     None => format!("{}({a}, {t}_l)", self.rla_half_fn()),
                 };
@@ -6023,8 +6144,11 @@ impl Em {
             }
             _ => {}
         }
-        if !matches!(self.opt.mode, Mode::Kernel | Mode::Mesh(_) | Mode::Geometry(_) | Mode::Compute(_)) {
-            return Err("LDS outside compute");
+        // a pixel / vertex program has no group of its own on the host (`groupshared` and a
+        // group barrier are refused there): its LDS is this thread's own array when the plan
+        // proves every access lane-private (`XCL_PS_VS_LDS`), and untranslatable otherwise
+        if matches!(self.opt.mode, Mode::Vertex(_) | Mode::Pixel(_)) {
+            return self.ds_private(d, name);
         }
         let native = self.opt.mesh_native.is_some();
         if native && f("GDS") != 0 {
@@ -6244,6 +6368,55 @@ impl Em {
             self.line(&format!("if ({act}) {r} = {t}_o;"));
         }
         Ok(())
+    }
+
+    /// `XCL_PS_VS_LDS`: an LDS access of a pixel / vertex program, whose stage the host gives
+    /// no group, as this thread's own array of the words the plan proved lane-private. Off, or
+    /// a program the plan refuses, keeps the stage's refusal, exactly as before.
+    fn ds_private(&mut self, d: &Decoded, name: &str) -> Result<(), &'static str> {
+        let words: Vec<u32> = match &self.psvs {
+            None => return Err("LDS outside compute"),
+            Some(Err(why)) => return Err(why),
+            // a plan holds every LDS access of the program it accepts
+            Some(Ok(plan)) => match plan.at(d.pc) {
+                Some(words) => words.to_vec(),
+                None => return Err("LDS outside compute"),
+            },
+        };
+        let f = |n: &str| rdna2::field_value(d.enc, &d.words, n).unwrap_or(0);
+        let (dwords, two) = match name {
+            "ds_read_addtid_b32" | "ds_write_addtid_b32" => (1u32, false),
+            _ => {
+                let (dwords, _, two) = super::psvs_lds::rw_form(name).ok_or("LDS outside compute: an LDS form this plan does not lower")?;
+                (dwords, two)
+            }
+        };
+        let write = name.starts_with("ds_write");
+        let mut st = Vec::new();
+        for e in 0..if two { 2u64 } else { 1 } {
+            for k in 0..dwords as u64 {
+                let word = words[(e * dwords as u64 + k) as usize];
+                if write {
+                    let src = self.vreg(f(if e == 0 { "DATA0" } else { "DATA1" }) + k);
+                    st.push(format!("xcl_pl[{word}] = {src};"));
+                } else {
+                    let v = self.vreg(f("VDST") + e * dwords as u64 + k);
+                    st.push(format!("{v} = xcl_pl[{word}];"));
+                }
+            }
+        }
+        let act = self.act();
+        self.line(&format!("if ({act}) {{ {} }}", st.join(" ")));
+        Ok(())
+    }
+
+    /// `XCL_PS_VS_LDS`: the array of LDS words this thread owns, when every access of the
+    /// program is lane-private (a local array: DXC keeps it in registers).
+    fn psvs_decl(&self) -> String {
+        match &self.psvs {
+            Some(Ok(plan)) => format!("    uint xcl_pl[{}]; // XCL_PS_VS_LDS: the LDS words this thread owns\n", plan.words),
+            _ => String::new(),
+        }
     }
 
     // ---------------------------------------------------------------- whole shader
@@ -6540,11 +6713,18 @@ impl Em {
             h.push_str(PRELUDE_D16_BITS);
         }
         let fixed_mem_access;
+        let shaped_mem_access;
         let mem_access = if self.opt.bvh_node_fix {
             let (_, helpers) = PRELUDE_MEM_ACCESS.split_once("
 uint4 ld_raw(").unwrap();
             fixed_mem_access = format!("{PRELUDE_BVH_NODE_FIX}uint4 ld_raw({helpers}");
-            fixed_mem_access.as_str()
+            if self.opt.rt_miss_shape {
+                miss_shape_engaged("the traversal's triangle miss");
+                shaped_mem_access = fixed_mem_access.replacen(BVH_MISS_TODAY, BVH_MISS_SHAPE, 1);
+                shaped_mem_access.as_str()
+            } else {
+                fixed_mem_access.as_str()
+            }
         } else {
             PRELUDE_MEM_ACCESS
         };
@@ -6666,6 +6846,7 @@ uint4 ld_raw(").unwrap();
                 h.push_str("    uint xcl_vid : SV_VertexID;\n    uint xcl_iid : SV_InstanceID;\n};\n");
                 out_struct(&mut h, "XclOut", &vs.outputs);
                 h.push_str("XclOut main(XclIn xi)\n{\n    XclOut xo = (XclOut)0;\n");
+                h.push_str(&self.psvs_decl());
                 h.push_str(if self.opt.wave64 { "    lane_id = WaveGetLaneIndex();\n" } else { "    uint xcl_hw_lane = WaveGetLaneIndex();\n    xcl_w32 = WaveGetLaneCount() > 32u;\n    xcl_half = xcl_w32 ? xcl_hw_lane >> 5 : 0u;\n    lane_id = xcl_hw_lane & 31u;\n" });
                 if self.upper.is_some() {
                     h.push_str("    xcl_hw32 = WaveGetLaneCount() < 64u;\n");
@@ -7173,6 +7354,7 @@ uint4 ld_raw(").unwrap();
                     h.push_str("    float4 xcl_unused : SV_Target7;\n");
                 }
                 h.push_str("};\nXclOut main(XclIn xi)\n{\n    XclOut xo = (XclOut)0;\n    bool xcl_live = false;\n");
+                h.push_str(&self.psvs_decl());
                 h.push_str(if self.opt.wave64 { "    lane_id = WaveGetLaneIndex();\n" } else { "    uint xcl_hw_lane = WaveGetLaneIndex();\n    xcl_w32 = WaveGetLaneCount() > 32u;\n    xcl_half = xcl_w32 ? xcl_hw_lane >> 5 : 0u;\n    lane_id = xcl_hw_lane & 31u;\n" });
                 if self.upper.is_some() {
                     h.push_str("    xcl_hw32 = WaveGetLaneCount() < 64u;\n");
@@ -8463,24 +8645,47 @@ void st_bytes(uint a, uint4 r, uint n) {
 }
 "#;
 
+/// `XCL_RT_MISS_SHAPE` (`recomp::rt_miss_shape`): the triangle miss in `PRELUDE_BVH_NODE_FIX` — the
+/// console's, t = +infinity with its denominator 1 and zero where the triangle id and hit status
+/// (return mode 0) or i and j (mode 1) go — and the block it replaces, which keeps the plane's
+/// denominator and barycentrics. The sign goes with them: a back-facing plane's sign kept beside a
+/// denominator of 1 would read as a distance of -infinity, nearer than any real hit.
+const BVH_MISS_TODAY: &str = "        if (mode1 && det != 0.0f && all(isfinite(float4(t, det, i, j)))) {\n            res.x = (res.y & 0x80000000u) | 0x7F800000u;\n            return res;\n        }\n        return uint4(0x7F800000u, asuint(1.0f), 0u, 0u);\n";
+const BVH_MISS_SHAPE: &str = "        return uint4(0x7F800000u, asuint(1.0f), 0u, 0u);\n";
+
 const PRELUDE_BVH_NODE_FIX: &str = r#"
-uint4 bvh_intersect(uint type, uint at, float tmax, float3 o, float3 d, float3 inv, uint box_info, bool bary_mode) {
+uint4 bvh_intersect(uint type, uint at, float tmax, float3 o, float3 d, float3 inv, uint box_info, bool mode1, bool spec) {
     if (type == 4u || type == 5u) {
         uint4 child = mem.Load4(at);
         float tn[4]; uint id[4];
-        float grow = 1.0f + (box_info & 0xFFu) * 5.960464477539063e-8f;
+        uint ulps = box_info & 0xFFu;
+        // box growing as it was before `spec`: a tolerance on the ray's interval
+        float grow = 1.0f + ulps * 5.960464477539063e-8f;
         bool3 negative = (asuint(inv) & 0x80000000u) != 0u;
         [unroll] for (uint k = 0u; k < 4u; k++) {
             float3 mn, mx;
             if (type == 5u) { mn = asfloat(mem.Load3(at + 16u + 24u * k)); mx = asfloat(mem.Load3(at + 28u + 24u * k)); }
             else { uint3 h = mem.Load3(at + 16u + 12u * k); mn = float3(f16tof32(h.x), f16tof32(h.x >> 16), f16tof32(h.y)); mx = float3(f16tof32(h.y >> 16), f16tof32(h.z), f16tof32(h.z >> 16)); }
+            // box growing (GDK 261000, rt-hardware-design.md, "BVH descriptor" bits 62:55): the
+            // number of ULPs to add during a ray-box test, each bound moving outward by that
+            // many representable floats of its own magnitude. The ordered-integer key of a
+            // float - its bits with the sign folded in, so the key's order is the float's and
+            // neighbouring keys are neighbouring floats - steps through zeros, denormals and
+            // both signs without a branch
+            if (spec) {
+                uint3 kn = asuint(mn) ^ (asuint(asint(mn) >> 31) | 0x80000000u);
+                uint3 kx = asuint(mx) ^ (asuint(asint(mx) >> 31) | 0x80000000u);
+                kn = kn - ulps; kx = kx + ulps;
+                mn = asfloat(kn ^ (~asuint(asint(kn) >> 31) | 0x80000000u));
+                mx = asfloat(kx ^ (~asuint(asint(kx) >> 31) | 0x80000000u));
+            }
             float3 t1 = (mn - o) * inv, t2 = (mx - o) * inv;
             float3 lo = select(negative, t2, t1);
             float3 hi = select(negative, t1, t2);
             float a = max(0.0f, max(max(lo.x, lo.y), lo.z));
             float b = min(tmax, min(min(hi.x, hi.y), hi.z));
             bool valid = and(child[k] != 0xFFFFFFFFu, !or(isnan(tmax), or(all(isnan(lo)), all(isnan(hi)))));
-            bool hit = and(valid, a <= b * grow);
+            bool hit = and(valid, spec ? a <= b : a <= b * grow);
             tn[k] = hit ? a : asfloat(0x7F800000u);
             id[k] = hit ? child[k] : 0xFFFFFFFFu;
         }
@@ -8503,14 +8708,20 @@ uint4 bvh_intersect(uint type, uint at, float tmax, float3 o, float3 d, float3 i
         float i = dot(sv, p), j = dot(d, q), t = dot(e2, q);
         // inside when i, j, 1 - i - j >= 0 relative to det (either winding); avoid det * det underflow/overflow
         bool hit = det > 0.0f ? (t >= 0.0f && i >= 0.0f && j >= 0.0f && i + j <= det) : (det < 0.0f && t <= 0.0f && i <= 0.0f && j <= 0.0f && i + j >= det);
+        uint tid = mem.Load(at + 60u) >> (8u * type);
+        // triangle return mode 0 (GDK 261000, rt-hardware-design.md, "Intersection return data"):
+        // GPR2 is the node's triangle id (bytes 63:60) plus the index of the triangle tested and
+        // GPR3 the hit status; a miss keeps the mode-1 miss's t and denominator, with no id and
+        // no hit. `mode1` is the descriptor's triangle return mode (word 3 bit 24)
+        if (spec && !mode1)
+            return hit ? uint4(asuint(t), asuint(det), (tid & 0x0Fu) + type, 1u) : uint4(0x7F800000u, asuint(1.0f), 0u, 0u);
         // barycentrics back to the original vertex order: triangle id @60, per triangle I / J source
         float bc[4] = { det - i - j, i, j, det - i - j };
-        uint tid = mem.Load(at + 60u) >> (8u * type);
         uint4 res = uint4(asuint(t), asuint(det), asuint(bc[tid & 3u]), asuint(bc[(tid >> 2) & 3u]));
-        if (bary_mode && (any(isnan(d)) || any(isnan(inv)) || isnan(tmax) || !all(isfinite(o))))
+        if (mode1 && (any(isnan(d)) || any(isnan(inv)) || isnan(tmax) || !all(isfinite(o))))
             return uint4(0x7F800000u, asuint(1.0f), 0u, 0u);
         if (hit) return res;
-        if (bary_mode && det != 0.0f && all(isfinite(float4(t, det, i, j)))) {
+        if (mode1 && det != 0.0f && all(isfinite(float4(t, det, i, j)))) {
             res.x = (res.y & 0x80000000u) | 0x7F800000u;
             return res;
         }
@@ -8625,6 +8836,15 @@ fn note_nan_scrub(what: &str) {
     } else if 10u64.pow(n.ilog10()) == n {
         crate::xlog_info!("[SHADER] XCL_NAN_SCRUB: {n} NaN scrubs emitted");
     }
+}
+
+/// `XCL_RT_MISS_SHAPE` (`recomp::rt_miss_shape`): the first miss written with the console's values
+/// is logged (the switch engaged).
+fn miss_shape_engaged(what: &str) {
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| {
+        crate::xlog_info!("[SHADER] XCL_RT_MISS_SHAPE: a miss writes the console's values, t = +infinity with its denominator 1 and zero for a triangle's id and barycentrics, 0xFFFFFFFF for a node that answers with its children (first: {what}; unset XCL_RT_MISS_SHAPE to turn it off)")
+    });
 }
 
 /// `PRELUDE_X64` continued for a program that keeps the LDS order (`x64_lds_order`).

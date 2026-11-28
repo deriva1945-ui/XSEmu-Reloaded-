@@ -22,7 +22,10 @@
 //!   left out (`probes_gate_pass`), as cool_fox does: its f4164f86 records that with
 //!   `CS_ScreenProbes_ActivateRays` running and no rays behind it "the whole picture lost light,
 //!   shadows and reflections"; the probe activation and the probes' temporal resolve run. Off
-//!   with `XCL_TITLE_RT_SKIP=0` or any other `XCL_RT_GATE`.
+//!   with `XCL_TITLE_RT_SKIP=0` or any other `XCL_RT_GATE`. With `XCL_RT_PASSES_WITH_AMBIENT=1`
+//!   and the stand-in for the indirect light on, and neither switch set, the passes are kept too
+//!   (`raytracing::passes_with_ambient`): the resolve reads a probe structure, and the stand-in
+//!   covers its light.
 //! - Watchdog (`XCL_TITLE_GTA6_WATCHDOG=0`): the title's watchdog thread ends the process (a store
 //!   to address 0) when its main thread's heartbeat has stood for 30 one-second ticks. play-95
 //!   ended so at 310 s: the main thread had waited 30.8 s for a frame XCL held up. While the
@@ -166,6 +169,11 @@ pub(super) fn on(patch: Patch) -> bool {
     static ON: [OnceLock<bool>; PATCHES] = [const { OnceLock::new() }; PATCHES];
     *ON[patch as usize].get_or_init(|| {
         let on = title() && patch.set(std::env::var(patch.switch()).ok().as_deref());
+        // (the ambient default keeps the passes, as `XCL_TITLE_RT_SKIP=0` does; `raytracing` logs
+        //  the two switches it takes the run as)
+        if on && matches!(patch, Patch::RtSkip) && super::raytracing::passes_with_ambient() {
+            return false;
+        }
         if title() && !on {
             crate::xlog_info!("D3D12.X: title patch {} off ({}{})", patch.what(), patch.switch(), patch.off());
         }
@@ -188,7 +196,7 @@ fn engaged(patch: Patch, detail: impl FnOnce() -> String) {
 /// ray-hit resolve. The probe activation, tracing (every ray a miss) and temporal resolve run.
 const PROBE_GATE_PASSES: [&[u8]; 2] = [b"CS_ScreenProbes_ActivateRays", b"CS_RaytracingResolve"];
 
-/// Ray tracing off with `XCL_RT_GATE=probes` (`raytracing::classify_as`): a compute shader of
+/// Ray tracing off with the probes gate (`raytracing::classify_as`): a compute shader of
 /// `PROBE_GATE_PASSES`, left out unbuilt. Title-specific (by the pass names in GTA VI's
 /// containers, only with the title's id; `XCL_TITLE_RT_SKIP=0` turns it off). General fix: inline
 /// ray tracing the driver can compile in bounded memory, then ray tracing on.
@@ -197,7 +205,7 @@ pub fn probes_gate_pass(container: &[u8]) -> Option<&'static [u8]> {
     if !title() || !on(Patch::RtSkip) {
         return None;
     }
-    engaged(Patch::RtSkip, || format!("{} left out unbuilt (XCL_RT_GATE=probes)", String::from_utf8_lossy(name)));
+    engaged(Patch::RtSkip, || format!("{} left out unbuilt (probes gate)", String::from_utf8_lossy(name)));
     Some(name)
 }
 

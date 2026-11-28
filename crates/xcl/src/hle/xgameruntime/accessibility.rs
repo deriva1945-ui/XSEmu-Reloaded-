@@ -103,6 +103,7 @@ pub unsafe extern "system" fn XHighContrastGetMode(mode: *mut u32) -> HRESULT {
     if mode.is_null() {
         return E_INVALIDARG;
     }
+    std::ptr::write(mode, XHIGH_CONTRAST_MODE_OFF);
     use windows::Win32::Graphics::Gdi::{GetSysColor, COLOR_WINDOW};
     use windows_sys::Win32::UI::WindowsAndMessaging::{SystemParametersInfoW, SPI_GETHIGHCONTRAST};
 
@@ -194,6 +195,11 @@ mod tests {
 
     #[test]
     fn high_contrast_classification_and_query() {
+        // XAccessibility.h: XHighContrastMode { Off = 0, Dark = 1, Light = 2, Other = 3 }
+        assert_eq!(
+            [XHIGH_CONTRAST_MODE_OFF, XHIGH_CONTRAST_MODE_DARK, XHIGH_CONTRAST_MODE_LIGHT, XHIGH_CONTRAST_MODE_OTHER],
+            [0, 1, 2, 3]
+        );
         assert_eq!(classify_high_contrast(false, 0x0000_0000), XHIGH_CONTRAST_MODE_OFF);
         assert_eq!(classify_high_contrast(false, 0x00FF_FFFF), XHIGH_CONTRAST_MODE_OFF);
         // Black / Windows 11 Aquatic (#202020) / Dusk (#2D3236) -> Dark

@@ -24,6 +24,7 @@
 
 use std::collections::{HashMap, HashSet};
 use std::ffi::c_void;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
@@ -245,9 +246,33 @@ impl Budget {
         if adapter.QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &mut local).is_ok() {
             self.local = local;
             self.usage = local.CurrentUsage;
+            LOCAL[0].store(local.CurrentUsage, Ordering::Relaxed);
+            LOCAL[1].store(local.Budget, Ordering::Relaxed);
         }
         let _ = adapter.QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_NON_LOCAL, &mut self.non_local);
     }
+}
+
+/// The adapter's local usage and its budget, as `Budget::poll` last read them: what
+/// [`pressured`] answers from, so that a question asked on a submission path costs two atomic
+/// loads and no DXGI call.
+static LOCAL: [AtomicU64; 2] = [AtomicU64::new(0), AtomicU64::new(0)];
+
+/// Whether the adapter's local memory is over `XCL_VRAM_HIGH_PCT` of its budget, as the tracker
+/// last measured it – the same water mark `XCL_VRAM_BUDGET`'s pass works above, so this is not a
+/// second threshold. False when nothing was measured: with neither `XCL_VRAM_BUDGET` nor
+/// `XCL_VRAM_EVICT` nothing polls, and a reading no switch asked for is not one to free on.
+/// Read by the memory sweep's ladder (`mem_sweep`), which keeps system-RAM caches for five
+/// minutes only while the card is not short as well as the RAM being plentiful.
+pub(super) fn pressured() -> bool {
+    let (usage, budget) = (LOCAL[0].load(Ordering::Relaxed), LOCAL[1].load(Ordering::Relaxed));
+    over_high(usage, budget, pass_pcts().0)
+}
+
+/// `pressured` for a reading: `usage` over `high` percent of `budget`, and false when nothing was
+/// measured (`budget` 0), which is not the same as "not pressed" being wrong.
+fn over_high(usage: u64, budget: u64, high: u64) -> bool {
+    budget != 0 && usage > percent(budget, high)
 }
 
 type LastUse = Vec<(Arc<ID3D12Fence>, u64)>;
@@ -975,7 +1000,7 @@ pub(super) unsafe fn hold(resource: usize) -> Hold {
 }
 
 pub(super) fn note_list_resources(list: usize, resources: impl IntoIterator<Item = usize>) {
-    if eviction_enabled() {
+    if eviction_enabled() || super::title_textures::list_refresh_enabled() {
         registry().lock().unwrap().lists.entry(list).or_default().resources.extend(resources.into_iter().filter(|&r| r != 0));
     }
 }
@@ -987,12 +1012,18 @@ pub(super) fn note_list_untracked(list: usize) {
 }
 
 pub(super) fn list_reset(list: usize) {
-    if !eviction_enabled() {
+    if !eviction_enabled() && !super::title_textures::list_refresh_enabled() {
         return;
     }
     if let Some(lock) = REGISTRY.get() {
         lock.lock().unwrap().lists.remove(&list);
     }
+}
+
+pub(super) fn recorded_list_resources(lists: &[*mut c_void]) -> std::collections::BTreeSet<usize> {
+    let Some(lock) = REGISTRY.get() else { return Default::default() };
+    let g = lock.lock().unwrap();
+    lists.iter().filter_map(|l| g.lists.get(&(*l as usize))).flat_map(|l| l.resources.iter().copied()).collect()
 }
 
 pub(super) fn queue_released(queue: usize) {
@@ -1272,5 +1303,22 @@ mod tests {
         assert_eq!(share(0, 0), 0);
         assert_eq!(share(9 * GIB, 10 * GIB), 90);
         assert_eq!(share(6 * GIB + 512 * MIB, 6 * GIB), 108);
+    }
+
+    #[test]
+    fn pressure_is_the_passes_own_high_water_mark_and_needs_a_reading() {
+        // (the same line `XCL_VRAM_BUDGET`'s pass starts at: 90% of the budget by default)
+        assert!(!over_high(9 * GIB, 10 * GIB, 90), "at the mark, nothing goes, as `budget_pass` holds");
+        assert!(over_high(9 * GIB + 1, 10 * GIB, 90));
+        assert!(!over_high(4 * GIB, 6 * GIB, 90));
+        assert!(over_high(6 * GIB, 6 * GIB, 90));
+        // (nothing measured: not pressed – a switch nobody set is not a reading)
+        assert!(!over_high(0, 0, 90));
+        assert!(!over_high(8 * GIB, 0, 90));
+        // (and the mark is the configured one, so a lower one answers sooner – but at the mark
+        // itself nothing goes, as `budget_pass` holds)
+        assert!(over_high(8 * GIB + 1, 10 * GIB, 80));
+        assert!(!over_high(8 * GIB, 10 * GIB, 80));
+        assert!(!over_high(8 * GIB, 10 * GIB, 90));
     }
 }

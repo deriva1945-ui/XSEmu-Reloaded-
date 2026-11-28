@@ -1,8 +1,10 @@
 //! xaudio2_9.dll – console XAudio2 on top of the Windows XAudio2 2.9.
 //!
 //! The console API is the Windows 2.9 API plus compressed source voices (XMA2, Opus) and a
-//! few console-only flags. `XAudio2Create` / `XAudio2CreateWithVersionInfo` create the
-//! genuine Windows engine with console-only flags dropped and patch its vtables **in place**
+//! few console-only flags. Every create entry point – `XAudio2Create`,
+//! `XAudio2CreateWithVersionInfo`, `XAudio2CreateV2_9` (`xaudio2_9.dll` #8) and
+//! `XAudio2CreateWithSharedContexts` (#10, the console header's own) – creates the genuine
+//! Windows engine with console-only flags dropped and patches its vtables **in place**
 //! (the Windows classes have internal virtual methods after the public ones, so a vtable
 //! copy of the public part is not safe):
 //!
@@ -58,6 +60,14 @@ pub const ENGINE_FLAGS: u32 = 0x2000 | 0x8000 | 0x1_0000;
 pub const VOICE_FLAGS: u32 = 0x2 | 0x4 | 0x8;
 /// CreateMasteringVoice flags Windows accepts: NO_VIRTUAL_AUDIO_CLIENT.
 pub const MASTERING_FLAGS: u32 = 0x1_0000;
+/// Console-only engine/voice flag (xaudio2xbox.h): do not let the engine or the voice use SHAPE,
+/// including its XMA hardware. The host has no SHAPE, so the flag never reaches it.
+pub const XAUDIO2_DO_NOT_USE_SHAPE: u32 = 0x0400;
+/// Console-only engine flag (xaudio2xbox.h): use the SHAPE contexts passed to
+/// `XAudio2CreateWithSharedContexts` exclusively. The host has no SHAPE contexts to share.
+pub const XAUDIO2_DO_NOT_SHARE_SHAPE_CONTEXTS: u32 = 0x0800;
+/// Console-only mastering-voice flag (xaudio2xbox.h): keep the voice out of the game DVR capture.
+pub const XAUDIO2_EXCLUDE_FROM_GAME_DVR_CAPTURE: u32 = 0x4000;
 const XAUDIO2_DEFAULT_PROCESSOR: u32 = 1;
 const NTDDI_WIN10_RS5: u32 = 0x0A00_0006;
 const AUDIO_CATEGORY_GAME_EFFECTS: u32 = 6;
@@ -163,7 +173,12 @@ type FlushSourceBuffersFn = unsafe extern "system" fn(*mut c_void) -> HRESULT;
 type GetStateFn = unsafe extern "system" fn(*mut c_void, *mut XAudio2VoiceState, u32);
 
 pub fn exports() -> Vec<(&'static str, usize)> {
-    crate::hle_exports![XAudio2Create, XAudio2CreateWithVersionInfo]
+    crate::hle_exports![
+        XAudio2Create,
+        XAudio2CreateV2_9,
+        XAudio2CreateWithVersionInfo,
+        XAudio2CreateWithSharedContexts
+    ]
 }
 
 // ---------------------------------------------------------------------------------------
@@ -723,11 +738,13 @@ fn system_create() -> Option<(Option<CreateWithVersionFn>, Option<CreateFn>)> {
     }
 }
 
-unsafe fn create_engine(pp: *mut *mut c_void, flags: u32, processor: u32) -> HRESULT {
+unsafe fn create_engine(pp: *mut *mut c_void, flags: u32, processor: u32, what: &str) -> HRESULT {
     if pp.is_null() {
         return E_POINTER;
     }
-    note_dropped("XAudio2Create", flags, ENGINE_FLAGS);
+    // Written before anything can fail: every path, success or failure, leaves *pp defined.
+    *pp = std::ptr::null_mut();
+    note_dropped(what, flags, ENGINE_FLAGS);
     let _ = processor; // console core masks mean nothing here
     let Some((with_version, plain)) = system_create() else {
         crate::xlog_error!("XAudio2: no system xaudio2_9.dll");
@@ -743,6 +760,7 @@ unsafe fn create_engine(pp: *mut *mut c_void, flags: u32, processor: u32) -> HRE
     if hr < 0 || (*pp).is_null() {
         crate::xlog_error!("XAudio2: creating the engine failed ({:#x})", hr as u32);
         ENGINE_ERRORS.fetch_add(1, Ordering::Relaxed);
+        *pp = std::ptr::null_mut();
         return if hr < 0 { hr } else { E_FAIL };
     }
     patch(*pp, ENGINE_CREATE_SOURCE_VOICE, create_source_voice as usize);
@@ -753,11 +771,28 @@ unsafe fn create_engine(pp: *mut *mut c_void, flags: u32, processor: u32) -> HRE
 }
 
 pub unsafe extern "system" fn XAudio2Create(pp: *mut *mut c_void, flags: u32, processor: u32) -> HRESULT {
-    create_engine(pp, flags, processor)
+    create_engine(pp, flags, processor, "XAudio2Create")
+}
+
+/// `xaudio2_9.dll` #8, the Windows 2.8-compatible entry: the same engine as `XAudio2Create`.
+pub unsafe extern "system" fn XAudio2CreateV2_9(pp: *mut *mut c_void, flags: u32, processor: u32) -> HRESULT {
+    create_engine(pp, flags, processor, "XAudio2CreateV2_9")
 }
 
 pub unsafe extern "system" fn XAudio2CreateWithVersionInfo(pp: *mut *mut c_void, flags: u32, processor: u32, _ntddi: u32) -> HRESULT {
-    create_engine(pp, flags, processor)
+    create_engine(pp, flags, processor, "XAudio2CreateWithVersionInfo")
+}
+
+/// `xaudio2_9.dll` #10 (xaudio2xbox.h): `XAudio2Create` plus the SHAPE contexts console engines
+/// can share. The host has no SHAPE hardware, so the contexts are ignored (every engine gets its
+/// own host SHAPE-less audio) and the engine still goes through this module's vtable patching.
+pub unsafe extern "system" fn XAudio2CreateWithSharedContexts(
+    pp: *mut *mut c_void,
+    flags: u32,
+    processor: u32,
+    _shared_shape_contexts: *const c_void,
+) -> HRESULT {
+    create_engine(pp, flags, processor, "XAudio2CreateWithSharedContexts")
 }
 
 unsafe fn create_decoded_voice(
@@ -1785,5 +1820,176 @@ mod tests {
             assert_eq!(submit(guard.voice, &sb2, std::ptr::null()), S_OK);
             assert_eq!(flush(guard.voice), S_OK);
         }
+    }
+
+    /// GDK 261000, xaudio2xbox.h: `XAudio2CreateWithSharedContexts` takes
+    /// `(IXAudio2**, UINT32, XAUDIO2_PROCESSOR, const PXAUDIO2_SHARED_SHAPE_CONTEXTS)`, and
+    /// `XAudio2CreateV2_9` is `xaudio2_9.dll`'s ordinal 8. Both are the same engine as
+    /// `XAudio2Create`, so all four entries are ours and share one signature family.
+    #[test]
+    fn every_create_entry_point_is_exported_with_the_console_abi() {
+        let shared: unsafe extern "system" fn(*mut *mut c_void, u32, u32, *const c_void) -> HRESULT =
+            XAudio2CreateWithSharedContexts;
+        let v29: unsafe extern "system" fn(*mut *mut c_void, u32, u32) -> HRESULT = XAudio2CreateV2_9;
+        let plain: unsafe extern "system" fn(*mut *mut c_void, u32, u32) -> HRESULT = XAudio2Create;
+        let versioned: unsafe extern "system" fn(*mut *mut c_void, u32, u32, u32) -> HRESULT =
+            XAudio2CreateWithVersionInfo;
+        let list: HashMap<&str, usize> = exports().into_iter().collect();
+        assert_eq!(list.get("XAudio2CreateWithSharedContexts"), Some(&(shared as usize)));
+        assert_eq!(list.get("XAudio2CreateV2_9"), Some(&(v29 as usize)));
+        assert_eq!(list.get("XAudio2Create"), Some(&(plain as usize)));
+        assert_eq!(list.get("XAudio2CreateWithVersionInfo"), Some(&(versioned as usize)));
+    }
+
+    /// A create entry that leaves `*ppXAudio2` as the caller left it makes the title call a
+    /// vtable through a garbage pointer. Every entry, on every path, leaves it defined: null on
+    /// failure, an engine on success.
+    #[test]
+    fn every_create_entry_point_writes_the_out_pointer() {
+        unsafe fn probe(what: &str, call: impl Fn(*mut *mut c_void) -> HRESULT) {
+            assert_eq!(call(std::ptr::null_mut()), E_POINTER, "{what} accepted a null out pointer");
+            let mut eng: *mut c_void = 0xdead_beef as *mut c_void;
+            let hr = call(&mut eng);
+            if hr < 0 {
+                assert!(eng.is_null(), "{what} failed ({hr:#x}) but left {eng:p}");
+            } else {
+                assert!(!eng.is_null(), "{what} returned success with a null engine");
+                let release: unsafe extern "system" fn(*mut c_void) -> u32 =
+                    std::mem::transmute(vtable(eng).add(2).read());
+                release(eng);
+            }
+        }
+        unsafe {
+            probe("XAudio2Create", |pp| XAudio2Create(pp, 0, 1));
+            probe("XAudio2CreateV2_9", |pp| XAudio2CreateV2_9(pp, 0, 1));
+            probe("XAudio2CreateWithVersionInfo", |pp| XAudio2CreateWithVersionInfo(pp, 0, 1, 0));
+            // the shared contexts pointer is a console SHAPE handle: ignored, never dereferenced
+            let fake_contexts = 0u64;
+            let fake_ptr = &fake_contexts as *const u64 as *const c_void;
+            probe("XAudio2CreateWithSharedContexts", |pp| XAudio2CreateWithSharedContexts(pp, 0, 1, fake_ptr));
+        }
+    }
+
+    /// GDK 261000, xaudio2xbox.h: 0x400 `XAUDIO2_DO_NOT_USE_SHAPE`, 0x800
+    /// `XAUDIO2_DO_NOT_SHARE_SHAPE_CONTEXTS` and 0x4000 `XAUDIO2_EXCLUDE_FROM_GAME_DVR_CAPTURE`
+    /// are console-only, so no flag mask may let one reach the host engine or voice.
+    #[test]
+    fn console_only_flags_never_reach_the_host() {
+        assert_eq!(
+            (XAUDIO2_DO_NOT_USE_SHAPE, XAUDIO2_DO_NOT_SHARE_SHAPE_CONTEXTS, XAUDIO2_EXCLUDE_FROM_GAME_DVR_CAPTURE),
+            (0x400, 0x800, 0x4000)
+        );
+        let console = XAUDIO2_DO_NOT_USE_SHAPE | XAUDIO2_DO_NOT_SHARE_SHAPE_CONTEXTS;
+        assert_eq!(ENGINE_FLAGS & console, 0);
+        assert_eq!(VOICE_FLAGS & console, 0);
+        assert_eq!(MASTERING_FLAGS & XAUDIO2_EXCLUDE_FROM_GAME_DVR_CAPTURE, 0);
+        note_dropped("XAudio2Create", console | 0x2000, ENGINE_FLAGS);
+        assert!(stats().dropped_flags.iter().any(|f| f == "XAudio2Create:0xc00"));
+    }
+
+    /// `xaudio2_9.dll` exports ten names, ordinals 1-10 (the host DLL's export table). Every one
+    /// must be implemented here or reach the module's failure default – never an auto-stub S_OK
+    /// with the caller's out pointer untouched.
+    #[test]
+    fn ordinals_resolve_to_an_implementation_or_the_module_default() {
+        let db = crate::stubs::db();
+        let names: Vec<&str> = (1..=10).filter_map(|o| db.ordinal_name("xaudio2_9.dll", o)).collect();
+        assert_eq!(names.len(), 10, "xaudio2_9.dll: {names:?}");
+        assert_eq!(db.ordinal_name("xaudio2_9.dll", 0), None);
+        assert_eq!(db.ordinal_name("xaudio2_9.dll", 11), None);
+        assert_eq!(db.ordinal_name("xaudio2_9.dll", 1), Some("XAudio2Create"));
+        assert_eq!(db.ordinal_name("xaudio2_9.dll", 8), Some("XAudio2CreateV2_9"));
+        assert_eq!(db.ordinal_name("xaudio2_9.dll", 10), Some("XAudio2CreateWithSharedContexts"));
+        let implemented: Vec<&str> = exports().into_iter().map(|(n, _)| n).collect();
+        for name in &names {
+            assert!(
+                implemented.contains(name) || db.return_for("xaudio2_9.dll", name) != 0,
+                "{name} would answer an auto-stub S_OK"
+            );
+        }
+        for name in [
+            "XAudio2Create",
+            "XAudio2CreateV2_9",
+            "XAudio2CreateWithVersionInfo",
+            "XAudio2CreateWithSharedContexts",
+        ] {
+            assert!(implemented.contains(&name), "{name} is not exported");
+        }
+    }
+
+    /// The stub database's console modules answer an unimplemented export with E_NOTIMPL, never
+    /// S_OK: an S_OK leaves the caller's out pointer as it was and the next call through it is a
+    /// crash. The user32 subset keeps zero, where a failure code used as a handle is worse than
+    /// null (crates/xcl/data/stubdb.toml).
+    #[test]
+    fn stub_db_console_modules_fail_loudly() {
+        let db = crate::stubs::db();
+        for dll in [
+            "xgameruntime.dll",
+            "d3d12_xs.dll",
+            "d3d12_x.dll",
+            "xg_xs.dll",
+            "xg_x.dll",
+            "acphal.dll",
+            "xapu.dll",
+            "chad.dll",
+            "xcrdapi.dll",
+            "gameinput.dll",
+            "xaudio2_9.dll",
+            "mfplat.dll",
+            "dxcompiler_xs.dll",
+        ] {
+            assert_eq!(db.return_for(dll, "AnExportNobodyImplements"), 0x8000_4001, "{dll}");
+        }
+        assert_eq!(db.return_for("minuserx.dll", "AnExportNobodyImplements"), 0);
+    }
+
+    /// GDK entry points that do not return HRESULT have no failure code: their stub answers 0 -
+    /// false, a null handle, an empty count - never the module's E_NOTIMPL, which as a bool reads
+    /// as true and as a handle is a pointer into nothing (GDK 261000, the STDAPI_(T) declarations).
+    #[test]
+    fn stub_db_non_hresult_exports_answer_zero() {
+        let db = crate::stubs::db();
+        for (dll, name) in [
+            ("XblClient.dll", "XblMultiplayerManagerGameSessionActive"),
+            ("XblClient.dll", "XblMultiplayerManagerGameSessionIsHost"),
+            ("XblClient.dll", "XblGetAsyncQueue"),
+            ("XblClient.dll", "XblSocialManagerGetLocalUserCount"),
+            ("XblClient.dll", "XblMultiplayerManagerEstimatedMatchWaitTime"),
+            ("libHttpClient.dll", "HCIsInitialized"),
+            ("libHttpClient.dll", "HCHttpCallDuplicateHandle"),
+            ("gameinput.dll", "UnregisterLampArrayCallback"),
+        ] {
+            assert_eq!(db.return_for(dll, name), 0, "{dll}!{name} would answer a failure code as a value");
+        }
+        assert_eq!(db.return_for("XblClient.dll", "XblInitialize"), 0x8000_4001);
+    }
+
+    /// mfplat's value-returning exports (timestamps, div/mul, the heap, the format maps) keep
+    /// answering 0 although the module defaults to E_NOTIMPL: 0x80004001 there is a wild
+    /// pointer, a bogus timestamp or an invalid format value (GDK 261000 mfplat.lib +
+    /// Windows SDK mfapi.h / mfidl.h declarations).
+    #[test]
+    fn stub_db_mfplat_value_returning_exports_keep_zero() {
+        let db = crate::stubs::db();
+        for name in [
+            "MFGetSystemTime",
+            "MFllMulDiv",
+            "MFHeapAlloc",
+            "MFHeapFree",
+            "MFMapDX9FormatToDXGIFormat",
+            "MFMapDXGIFormatToDX9Format",
+            "MFGetUncompressedVideoFormat",
+        ] {
+            assert_eq!(db.return_for("mfplat.dll", name), 0, "{name}");
+        }
+        assert_eq!(db.return_for("mfplat.dll", "MFStartup"), 0x8000_4001);
+        // the re-export names titles import reach the canonical module's default through the
+        // route's fallback, so they need no entry of their own
+        let shared = "XAudio2CreateWithSharedContexts";
+        assert_eq!(db.return_for("xaudio2_9redist.dll", shared), 0);
+        assert_eq!(db.return_for_with_fallback("xaudio2_9redist.dll", Some("xaudio2_9.dll"), shared), 0x8000_4001);
+        let create = "DxcCreateInstance";
+        assert_eq!(db.return_for_with_fallback("dxcompiler_x.dll", Some("dxcompiler_xs.dll"), create), 0x8000_4001);
     }
 }

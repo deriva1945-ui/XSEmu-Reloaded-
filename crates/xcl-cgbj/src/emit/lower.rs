@@ -1409,6 +1409,180 @@ fn unsupported(offset: usize, what: Why) -> Stop {
     Stop::Fail(ShaderError::Unsupported { offset, what })
 }
 
+/// `ds_swizzle_b32`'s mode, from its 16-bit offset: the map from a lane to the lane it reads.
+///
+/// The two documented modes (GDK 261000, "DXC Xbox Intrinsics", Cross lane, `LaneSwizzle`) are
+/// `Bit` with bit 15 clear and `Quad` from 0x8000. Offsets from 0xC000 are two more (RDNA2 ISA
+/// 12.13.1, "DS_SWIZZLE_B32 Details"): `Rotate`, and `Fft` from 0xE000, which the ISA adds for
+/// its FFT decomposition. Every mode keeps a lane in its own half of 32, and a quad-local map
+/// keeps it in its own quad.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Swizzle {
+    /// Below 0x8000: `((lane & and) | or) ^ xor` over the low five bits of the lane.
+    Bit { and: u32, or: u32, xor: u32 },
+    /// 0x8000..=0xBFFF: each lane of a quad takes one of the quad's four, by its own two bits.
+    Quad { picks: [u8; 4] },
+    /// 0xC000..=0xDFFF: `rot` places along the lanes `mask` covers, which hold their places,
+    /// rightward when bit 10 is set.
+    Rotate { mask: u32, rot: i32 },
+    /// 0xE000..=0xFFFF: the low five bits of the lane reversed and shifted down by the set bits
+    /// of `mask`, whose lanes hold their places.
+    Fft { mask: u32 },
+}
+
+impl Swizzle {
+    /// The mode `offset` names. Bits 11 and 12 are read by no mode.
+    pub(super) fn of(offset: u32) -> Swizzle {
+        let offset = offset & 0xFFFF;
+        match offset {
+            0xE000.. => Swizzle::Fft { mask: offset & 0x1F },
+            0xC000.. => {
+                let rot = (offset >> 5 & 0x1F) as i32;
+                Swizzle::Rotate {
+                    mask: offset & 0x1F,
+                    rot: if offset & 0x400 == 0 { rot } else { -rot },
+                }
+            }
+            0x8000.. => Swizzle::Quad {
+                picks: [0, 1, 2, 3].map(|i| (offset >> (2 * i) & 3) as u8),
+            },
+            _ => Swizzle::Bit {
+                and: offset & 0x1F,
+                or: offset >> 5 & 0x1F,
+                xor: offset >> 10 & 0x1F,
+            },
+        }
+    }
+
+    /// The lane that lane `i` reads, for lanes 0..=63: lanes 32..=63 repeat the map of their half.
+    pub(super) fn lane(self, i: u32) -> u32 {
+        let (i, half) = (i & 0x3F, i & 0x20);
+        match self {
+            Swizzle::Bit { and, or, xor } => (((i & and) | or) ^ xor) | half,
+            Swizzle::Quad { picks } => (i & !3) | u32::from(picks[(i & 3) as usize]),
+            Swizzle::Rotate { mask, rot } => {
+                let moved = i.wrapping_add(rot as u32) & !mask;
+                (((i & mask) | moved) & 0x1F) | half
+            }
+            Swizzle::Fft { mask } => {
+                let reversed = (i & 0x1F).reverse_bits() >> 27;
+                (reversed >> mask.count_ones()) | (i & mask) | half
+            }
+        }
+    }
+
+    /// The lane each of a quad's four reads, when every lane reads a lane of its own quad
+    /// (`None` otherwise): the quad paths use these four, from this same map.
+    pub(super) fn quad(self) -> Option<[u8; 4]> {
+        let picks = [0, 1, 2, 3].map(|i| self.lane(i));
+        let local = (0..64).all(|i| {
+            let src = self.lane(i);
+            src & !3 == i & !3 && src & 3 == picks[(i & 3) as usize]
+        });
+        local.then(|| picks.map(|p| p as u8))
+    }
+}
+
+/// The integer arithmetic a lane map is laid down with: the shader's module, or the tests'
+/// evaluator of the same steps.
+pub(super) trait LaneOps {
+    /// The constant `v`.
+    fn k(&mut self, v: u32) -> V;
+
+    /// `a op b`.
+    fn bin(&mut self, op: Bin, a: V, b: V) -> V;
+}
+
+impl LaneOps for Lower<'_> {
+    fn k(&mut self, v: u32) -> V {
+        self.s.m.i32(v)
+    }
+
+    fn bin(&mut self, op: Bin, a: V, b: V) -> V {
+        self.s.m.bin(self.cur, op, a, b)
+    }
+}
+
+/// The lane [`Swizzle::lane`] gives, as the arithmetic the lowering reads another lane with:
+/// integer operations on the console lane, no wave operation of its own.
+pub(super) fn swizzle_lane(l: &mut impl LaneOps, mode: Swizzle, lane: V) -> V {
+    match mode {
+        Swizzle::Bit { and, or, xor } => {
+            let (and, or, xor) = (l.k(and | !0x1F), l.k(or), l.k(xor));
+            let t = l.bin(Bin::And, lane, and);
+            let t = l.bin(Bin::Or, t, or);
+            l.bin(Bin::Xor, t, xor)
+        }
+        Swizzle::Quad { picks } => {
+            let (three, one, not3) = (l.k(3), l.k(1), l.k(!3));
+            let pattern = l.k(quad_pattern(picks));
+            let sel = l.bin(Bin::And, lane, three);
+            let sh = l.bin(Bin::Shl, sel, one);
+            let pick = l.bin(Bin::LShr, pattern, sh);
+            let pick = l.bin(Bin::And, pick, three);
+            let base = l.bin(Bin::And, lane, not3);
+            l.bin(Bin::Or, base, pick)
+        }
+        Swizzle::Rotate { mask, rot } => {
+            let (mask, not_mask) = (l.k(mask), l.k(!mask));
+            let (low, half) = (l.k(0x1F), l.k(0x20));
+            let (op, n) = if rot < 0 { (Bin::Sub, rot.unsigned_abs()) } else { (Bin::Add, rot as u32) };
+            let n = l.k(n);
+            let held = l.bin(Bin::And, lane, mask);
+            let moved = l.bin(op, lane, n);
+            let moved = l.bin(Bin::And, moved, not_mask);
+            let mixed = l.bin(Bin::Or, held, moved);
+            let low = l.bin(Bin::And, mixed, low);
+            let half = l.bin(Bin::And, lane, half);
+            l.bin(Bin::Or, low, half)
+        }
+        Swizzle::Fft { mask } => {
+            let (low5, half) = (l.k(0x1F), l.k(0x20));
+            let mask_k = l.k(mask);
+            // Reverse the low eight bits in three swaps, then drop the three past the five.
+            let mut x = l.bin(Bin::And, lane, low5);
+            for (keep, shift) in [(0x55, 1), (0x33, 2), (0x0F, 4)] {
+                let (keep, shift) = (l.k(keep), l.k(shift));
+                let up = l.bin(Bin::And, x, keep);
+                let up = l.bin(Bin::Shl, up, shift);
+                let down = l.bin(Bin::LShr, x, shift);
+                let down = l.bin(Bin::And, down, keep);
+                x = l.bin(Bin::Or, up, down);
+            }
+            let drop = l.k(3 + mask.count_ones());
+            let reversed = l.bin(Bin::LShr, x, drop);
+            let held = l.bin(Bin::And, lane, mask_k);
+            let mixed = l.bin(Bin::Or, reversed, held);
+            let half = l.bin(Bin::And, lane, half);
+            l.bin(Bin::Or, mixed, half)
+        }
+    }
+}
+
+/// The two-bit fields of `picks` as one value: lane `i` of a quad takes field `i`.
+fn quad_pattern(picks: [u8; 4]) -> u32 {
+    picks.iter().enumerate().fold(0, |p, (i, &q)| p | u32::from(q) << (2 * i))
+}
+
+#[cfg(test)]
+thread_local! {
+    /// The form each `ds_swizzle_b32` lowered with, in order, for the tests (the bitcode writer
+    /// packs names, so the module can't be read back).
+    static SWIZZLES: std::cell::RefCell<Vec<(Swizzle, bool)>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// Notes for the tests the mode a `ds_swizzle_b32` took, and whether it read a quad.
+fn seen_swizzle(mode: Swizzle, quad: bool) {
+    #[cfg(test)]
+    SWIZZLES.with(|s| s.borrow_mut().push((mode, quad)));
+    let _ = (mode, quad);
+}
+
+#[cfg(test)]
+pub(super) fn swizzles() -> Vec<(Swizzle, bool)> {
+    SWIZZLES.with(|s| std::mem::take(&mut *s.borrow_mut()))
+}
+
 impl<'a> Lower<'a> {
     fn new(x: &'a Parts<'a>, bad: &'a HashMap<Value, Why>) -> Self {
         let p = x.p;
@@ -4979,6 +5153,9 @@ impl<'a> Lower<'a> {
     }
 
     /// LDS (thread-group shared memory) and `ds_swizzle`.
+    ///
+    /// The four modes of a `ds_swizzle_b32` offset ([`Swizzle`]) are lane maps: the lane whose
+    /// value a lane reads follows from the lane's own index and the offset alone.
     fn ds(&mut self, inst: &Inst, b: usize, i: usize) -> Result<(), Why> {
         let Fields::Ds {
             dst,
@@ -5003,49 +5180,25 @@ impl<'a> Lower<'a> {
             _ => None,
         };
         if name == "ds_swizzle_b32" {
-            // Bit 15 set: each lane of a quad picks a lane of it; else lanes
-            // of each group of 32 combine their index with and/or/xor masks.
-            let quad = offset & 0x8000 != 0
-                || offset & 0x1C == 0x1C && offset & 0x380 == 0 && offset >> 10 & 0x1F < 4;
+            let mode = Swizzle::of(offset);
+            // A map that keeps every lane of a quad in its quad reads through the host's quad
+            // operations; one that does not reads the lane it names, across the wave.
+            let quad = mode.quad();
             // Mesh: host quads are threads 4n..4n+3 of a 1D group, as the
             // console's, so quad-local swizzles read through quad operations.
-            let mesh_quad = self.s.mesh.is_some() && quad;
+            let mesh_quad = self.s.mesh.is_some() && quad.is_some();
             if !mesh_quad {
-                self.cross_lane(quad)?;
+                self.cross_lane(quad.is_some())?;
             }
+            seen_swizzle(mode, quad.is_some());
             // The source sits in the address field.
             let x = self.vgprs(inst, addr.as_ref().ok_or("a swizzle source")?, 1)?[0];
             let lane = self.lane_index();
-            let k = |l: &mut Self, v: u32| l.s.m.i32(v);
-            let src = if offset & 0x8000 != 0 {
-                let (three, one) = (k(self, 3), k(self, 1));
-                let sel = self.s.m.bin(c, Bin::And, lane, three);
-                let sh = self.s.m.bin(c, Bin::Shl, sel, one);
-                let pattern = k(self, offset & 0xFF);
-                let pick = self.s.m.bin(c, Bin::LShr, pattern, sh);
-                let pick = self.s.m.bin(c, Bin::And, pick, three);
-                let not3 = k(self, !3);
-                let base = self.s.m.bin(c, Bin::And, lane, not3);
-                self.s.m.bin(c, Bin::Or, base, pick)
-            } else {
-                let and = k(self, offset & 0x1F | !0x1F);
-                let or = k(self, offset >> 5 & 0x1F);
-                let xor = k(self, offset >> 10 & 0x1F);
-                let t = self.s.m.bin(c, Bin::And, lane, and);
-                let t = self.s.m.bin(c, Bin::Or, t, or);
-                self.s.m.bin(c, Bin::Xor, t, xor)
-            };
-            let r = if mesh_quad {
-                self.quad_pick(x, src)
-            } else if self.helpers_read(quad) {
-                let lanes = if offset & 0x8000 != 0 {
-                    [0, 1, 2, 3].map(|i| (offset >> (2 * i) & 3) as u8)
-                } else {
-                    [0, 1, 2, 3].map(|i| ((i & offset | offset >> 5 & 3) ^ offset >> 10 & 3) as u8 & 3)
-                };
-                self.quad_read(x, lanes)
-            } else {
-                self.read_lane(x, src)
+            let src = swizzle_lane(self, mode, lane);
+            let r = match quad {
+                Some(_) if mesh_quad => self.quad_pick(x, src),
+                Some(picks) if self.helpers_read(true) => self.quad_read(x, picks),
+                _ => self.read_lane(x, src),
             };
             let reg = dst_reg.ok_or("a swizzle result")?;
             self.write(inst, Reg::V(reg), r, guard);
