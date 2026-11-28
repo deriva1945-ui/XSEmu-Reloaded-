@@ -40,6 +40,11 @@ Third-party parts inside the copied files keep their own notices: src/gfx10/opco
 
 Every change is marked with a comment starting `xsemu:`, and a changed file's header says "Modified for xsemu". Each later change is added to this list with its patch.
 
+Play-161, 2026-11-28: `src/emit/lower.rs` now lowers all four RDNA2
+`ds_swizzle_b32` modes from the ISA formulas, including quad-local and
+wave-read paths. `src/emit/mod.rs` registers the new `src/emit/swizzle_tests.rs`,
+which was written for XSEmu and checks the lane maps and emitted operations.
+
 capa86-m0-xcl-cgbj-crate-v2:
 - src/lib.rs: declares the new module xcl.
 - src/emit/mod.rs, in emit() and translation_fingerprint():

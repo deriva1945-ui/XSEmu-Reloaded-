@@ -20,10 +20,10 @@ carry a note in their header about its origin and the date of changes (GPL-3.0 �
 | docs.xbox.com | documentation | signatures, enums, structs written independently | reference |
 | Rust crates (`Cargo.lock`) | MIT / BSD-2 / Zlib / Unlicense (or with an MIT alternative) | build dependencies | statically linked |
 | [libopus](https://opus-codec.org/) (`opus.dll`) | BSD-3-Clause | Opus decoding where Windows has no `MSOpusDecoder.dll` (Wine): loaded at runtime from `%XCL_OPUS_DIR%` / next to XSEmu.exe (`hle/opus.rs`) | **not** distributed with XCL |
-| DXC (`dxcompiler.dll`, `dxil.dll`) from the Windows SDK | NCSA (dxcompiler) / Microsoft (dxil) | HLSL → DXIL compilation at runtime | loaded from the user's SDK, **not** distributed with XCL |
+| DXC (`dxcompiler.dll`, `dxil.dll`) from the Windows SDK | NCSA (dxcompiler) / Microsoft (dxil) | HLSL → DXIL compilation at runtime | the Windows release workflow bundles the SDK DLLs; source builds can load them from an installed SDK |
 | Windows system libraries (d3d12, dxgi, xaudio2_9, mfplat, MSOpusDecoder, ole32 …) | system | target APIs | GPL-3.0 "System Libraries" (§1) |
 | [miniz](https://github.com/richgel999/miniz) 3.1.2 | MIT | native save ZIP reading and Deflate decompression (`launcher/src/core/SaveNativeZip.cpp`) | vendored amalgamation pinned in `launcher/third_party/miniz/PROVENANCE.md` |
-| [Qt](https://www.qt.io/) 6 | LGPL-3.0 | the launcher's UI toolkit (`launcher/`) | linked dynamically, **not** part of XSEmu's source |
+| [Qt](https://www.qt.io/) 6 | LGPL-3.0 | the launcher's UI toolkit (`launcher/`) | linked dynamically; the Windows launcher bundles the Qt DLLs |
 | Launcher runners: [VIctory 7900 XTX](https://github.com/avatarmanz/VIctory-7900XTX), [VIctory (DexNom)](https://github.com/DexNom/VIctory), [Kelvaroq](https://github.com/stellarr-studio/kelvaroq), [cool_fox](https://github.com/codec-d/cool_fox) | GPL-3.0 | no code; the launcher builds or downloads them at a pinned commit or release on the user's PC (`launcher/src/core/Runner.cpp`) | **not** distributed with XSEmu |
 | Launcher runners: [VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA/tree/v2026.11.28.03) ([licence](https://github.com/trustno1-coder/VIctory-NVIDIA/blob/v2026.11.28.03/LICENSE)), [XValkyrie](https://github.com/sammwyy/xvalkyrie/tree/0.0.8) ([licence](https://github.com/sammwyy/xvalkyrie/blob/0.0.8/LICENSE)) | GPL-3.0 | separate programs fetched from their pinned upstream releases on request | **not** distributed with XSEmu |
 | Launcher runner: [OpenScarlett](https://github.com/californiaAlmonds/OpenScarlett/tree/v0.6.0-alpha) ([licence](https://github.com/californiaAlmonds/OpenScarlett/blob/v0.6.0-alpha/LICENSE)) | MIT | separate program fetched from its pinned upstream release on request | **not** distributed with XSEmu |
@@ -32,6 +32,17 @@ When adding dependencies: compatible with GPL-3.0-or-later are MIT, BSD, Zlib, I
 Apache-2.0, LGPL-2.1(+), LGPL-3.0(+), GPL-2.0-or-later, GPL-3.0(+), MPL-2.0. Incompatible: GPL-2.0-only,
 proprietary licences. AGPL-3.0 can be combined
 (§13) but its terms would cover the combination: ask first.
+
+## Additional CGBJ behavior references
+
+- [CGBJ / cool_fox](https://github.com/codec-d/cool_fox), GPL-3.0,
+  `f4b48ad`, `crates/victory-gpu/src/resource.rs` (`alias_of`) and
+  `src/texture.rs` (`alias`): placement alias behavior in
+  `crates/xcl/src/hle/d3d12x/e5_copy.rs`.
+- CGBJ / cool_fox, `f4b48ad`, `crates/victory-gpu/src/list.rs:1484-1515`:
+  the forced-visible occlusion sample count in `crates/xcl/src/hle/d3d12x/list_x.rs`.
+- The generated opcode metadata in `crates/xcl-cgbj/src/gfx10/opcodes.rs`
+  retains its MIT notice for Valve's Mesa `aco_opcodes.py`.
 
 ## VIctory-NVIDIA — GPL-3.0
 
@@ -76,14 +87,16 @@ Provenance for the pre-existing ports ("xsemu: from xcl-dev/xcl …" comments in
 `crates/xcl/src/gpu/recomp`) is dated upstream commits of `ivall/xcl`, which this tree is
 based on; see those comments.
 
-## dmtr-emulator — GPL-3.0-or-later
+## dmtr-emulator: GPL-3.0
 
 [DMTR-1337/dmtr-emulator](https://github.com/DMTR-1337/dmtr-emulator), commit
-`47c9318`, [upstream GPL notice](https://github.com/DMTR-1337/dmtr-emulator/blob/47c9318/LICENSE).
+[`47c931823dd155f312fc52bf3aacde8cafe7477d`](https://github.com/DMTR-1337/dmtr-emulator/commit/47c931823dd155f312fc52bf3aacde8cafe7477d),
+[upstream GPL-3.0 notice](https://github.com/DMTR-1337/dmtr-emulator/blob/47c9318/LICENSE).
 Adapted on 2026-11-28:
 
 - `src/render/src/host.rs` (`long_ago`, `ram_idle_for`, `sweep`): the idle ladder and
-  timed sweep in `crates/xcl/src/hle/d3d12x/mem_sweep.rs`.
+  timed sweep in `crates/xcl/src/hle/d3d12x/mem_sweep.rs`. Its frame-age check for
+  pipelines also reaches `pso_async.rs`.
 - `src/render/src/host.rs` (working-set trim): periodic process trim in
   `crates/xcl/src/hle/d3d12x/real.rs`.
 - `src/render/src/shadow.rs` (cache caps): policy reference for `vram.rs`'s opt-in
@@ -99,3 +112,18 @@ Adapted on 2026-11-28:
   `crates/xcl/src/hle/d3d12x/title_textures.rs`. Per-list texture selection
   follows the model in dmtr's `src/render/src/host.rs` (`Batch::texture_due`),
   with XSEmu's own dirty-address fallback.
+- `src/render/src/host.rs` (`HostList::twin_use`): depth shadow synchronization on use
+  and at list close in `crates/xcl/src/hle/d3d12x/depth_uav.rs`.
+- `src/render/src/ambient.rs`: the absolute ambient floor in
+  `crates/xcl/src/hle/d3d12x/title_gta6_ambient.rs`, with upstream credit to
+  beloooo's GPL-3.0 fork.
+- `src/shader/src/bvh.rs`: the triangle-miss return values used as a behavior
+  reference for XSEmu's HLSL emitter and switch in `crates/xcl/src/gpu/recomp/{emit,mod}.rs`.
+- `src/render/src/pipeline/make.rs`: first-bind compilation (`early`), the frame's
+  bind wait budget, and the drained-backlog log (`drained`) in
+  `crates/xcl/src/hle/d3d12x/pso_async.rs`. The size thresholds inform `pso_sched.rs`.
+- `src/render/src/pipeline/make.rs:59-88`: opt-in ray-pass policy when all
+  intersections miss, a behavior reference for `crates/xcl/src/hle/d3d12x/raytracing.rs`.
+- `src/render/src/pipeline/library.rs` (`open`, `save`): the opt-in size cap and save
+  cadence in `crates/xcl/src/hle/d3d12x/pso_library.rs`. XSEmu keeps its own
+  library format and writer-specific shards.
