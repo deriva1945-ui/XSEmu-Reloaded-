@@ -10,7 +10,7 @@ if(NOT XSEMU_LAUNCHER_VERSION MATCHES "^([0-9]+\\.[0-9]+\\.[0-9]+)(-[0-9A-Za-z]+
 endif()
 set(XSEMU_LAUNCHER_FAMILY "${CMAKE_MATCH_1}")
 
-project(XSEmuLauncher VERSION ${XSEMU_LAUNCHER_FAMILY} DESCRIPTION "XSEmu launcher" LANGUAGES CXX)
+project(XSEmuLauncher VERSION ${XSEMU_LAUNCHER_FAMILY} DESCRIPTION "XSEmu launcher" LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -42,6 +42,17 @@ function(xsemu_warnings target)
     endif()
 endfunction()
 
+add_library(xsemu_miniz STATIC third_party/miniz/miniz.c)
+target_include_directories(xsemu_miniz PUBLIC third_party/miniz)
+target_compile_definitions(xsemu_miniz PUBLIC
+    MINIZ_NO_STDIO MINIZ_NO_TIME MINIZ_NO_DEFLATE_APIS MINIZ_NO_ZLIB_COMPATIBLE_NAMES)
+if(MSVC)
+    target_compile_options(xsemu_miniz PRIVATE /W0)
+else()
+    target_compile_options(xsemu_miniz PRIVATE -w)
+endif()
+set_target_properties(xsemu_miniz PROPERTIES AUTOMOC OFF AUTORCC OFF COMPILE_WARNING_AS_ERROR OFF)
+
 # ---- core: services without any UI (tested) ----
 add_library(xsemu_core STATIC
     src/core/AppSettings.cpp src/core/AppSettings.h
@@ -69,8 +80,11 @@ add_library(xsemu_core STATIC
     src/core/RunnerInstall.cpp src/core/RunnerInstall.h
     src/core/RunnerManager.cpp src/core/RunnerManager.h
     src/core/SaveArchive.cpp src/core/SaveArchive.h src/core/SaveData.h
+    src/core/SaveImport.cpp src/core/SaveImport.h
+    src/core/SaveNativeZip.cpp src/core/SaveNativeZip.h
     src/core/SaveStore.cpp src/core/SaveStore.h
     src/core/SaveTransfer.cpp src/core/SaveTransfer.h
+    src/core/SaveWgs.cpp src/core/SaveWgs.h
     src/core/Protocol.cpp src/core/Protocol.h
     src/core/ShaderCacheInfo.cpp src/core/ShaderCacheInfo.h
     src/core/SettingsProfile.cpp src/core/SettingsProfile.h
@@ -83,7 +97,7 @@ target_compile_definitions(xsemu_core PUBLIC XSEMU_VERSION="${XSEMU_LAUNCHER_VER
 if(XSEMU_DEV_BUSY_MARKER)
     target_compile_definitions(xsemu_core PUBLIC XSEMU_DEV_BUSY_MARKER)
 endif()
-target_link_libraries(xsemu_core PUBLIC Qt6::Core Qt6::Network)
+target_link_libraries(xsemu_core PUBLIC Qt6::Core Qt6::Network PRIVATE xsemu_miniz)
 if(WIN32)
     target_link_libraries(xsemu_core PUBLIC dxgi psapi user32)
 elseif(UNIX AND NOT APPLE)

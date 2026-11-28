@@ -2,11 +2,19 @@
 
 Open **Saves** to find slots by runner. The launcher shows the container name, the display name supplied by the game, the last modification time and the size of its stored blobs. The save adapters don't decode the game's mission, completion percentage, playtime or saved game version. The time is the last write, not playtime. If your game library has one installed version, the ZIP lists it separately as the installation version.
 
-Use **Transfer** to copy a slot to another supported runner, or **Share ZIP** to save an archive you can send. Use **Import ZIP** to read an archive made by this launcher. The progress bar counts bytes written or read. ZIPs contain the selected slot's original payload; they can include private game state. The launcher never uploads them.
+Use **Transfer** to copy a slot to another supported runner, or **Share ZIP** to save an archive you can send. Share ZIPs contain the selected slot's original payload and can include private game state. The launcher never uploads them.
+
+Use **Import saves** and choose a ZIP or a folder. Select the destination runner. The launcher detects the format, imports the slots from a single save provider, and leaves the source untouched. If a folder contains more than one provider, choose the specific profile or save folder instead.
 
 Keep the game and runner closed during a transfer, import or restore. When a slot already exists at the destination, the launcher writes and verifies a backup before publishing the new slot. **Restore** copies that backup back and makes a new backup of the slot it replaces. Backups are grouped under the runner and save folder that they came from. A slot transfer doesn't copy other slots, including settings or player containers.
 
-## Formats
+## Import formats
+
+- **XSEmu:** Share ZIPs and native folders, including both current and legacy Core containers. If a legacy copy has no display file, keep its `gamesave/<SCID>` path or include both named GTA VI blobs, `Save Game Header` and `Save Game Data`. A loose `b/` folder on its own does not identify a save.
+- **VIctory family:** Native folders and ordinary Store or Deflate ZIP exports, including the `saves/` folder layout used by VIctory-NVIDIA with unrelated `storage/` settings beside it. Imports copy the save blobs, not the runner settings. Encrypted, split and ZIP64 archives are not supported.
+- **Xbox connected storage:** Copied Windows WGS profiles and decrypted exports with the same [version 14 index and local blob layout](launcher-wgs-format.md). The launcher does not open encrypted console volumes, fetch cloud-only data or invent missing blobs. If a listed slot is incomplete, import stops without writing any slots from that source.
+
+## Runner save locations
 
 | Runner | Save location used by launcher installs | On-disk format |
 | --- | --- | --- |
@@ -15,4 +23,4 @@ Keep the game and runner closed during a transfer, import or restore. When a slo
 | XValkyrie | Its generic save API uses a profile under `%APPDATA%/xvalkyrie/profiles/`. | GTA VI save discovery and transfer are unverified. The launcher doesn't expose import for it. |
 | OpenScarlett | Its generic save API uses the title's virtual `S:` mount. | GTA VI save discovery and transfer are unverified. The launcher doesn't expose import for it. |
 
-The Core adapter follows [the Core save implementation](../crates/xcl/src/hle/xgameruntime/gamesave.rs). The six VIctory runners use the same manifest and blob layout at the pins in [the runner catalog](../launcher/src/core/Runner.cpp). The earlier VIctory-to-Core conversion was proven in a game run. The reverse and between-fork conversions are tested with synthetic payloads, not a Windows game run. ZIP import accepts archives produced by the launcher; it doesn't unpack general ZIP files or a fork's share bundle.
+The Core adapter follows [the Core save implementation](../crates/xcl/src/hle/xgameruntime/gamesave.rs). The six VIctory runners use the same manifest and blob layout at the pins in [the runner catalog](../launcher/src/core/Runner.cpp). The earlier VIctory-to-Core conversion was proven in a game run. The automatic importer and WGS conversion are verified with synthetic payloads, not with an in-game WGS sample.

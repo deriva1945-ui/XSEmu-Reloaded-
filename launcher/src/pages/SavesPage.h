@@ -32,7 +32,8 @@ private:
     void refresh();
     void render(const QList<Inventory>& inventory);
     void exportZip(const SaveTransfer::Target& source, const SaveStore::Entry& entry);
-    void importZip();
+    void chooseImportSource();
+    void importSaves(bool folder);
     void chooseTarget(const QString& title, const QString& description, const QString& excludedRunner,
                       std::function<void(SaveTransfer::Target)> choose);
     void runJob(const QString& title, const QString& success, const QStringList& involved, Job job);

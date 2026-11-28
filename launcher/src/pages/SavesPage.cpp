@@ -5,6 +5,7 @@
 #include "core/Format.h"
 #include "core/Paths.h"
 #include "core/SaveArchive.h"
+#include "core/SaveImport.h"
 #include "pages/settings/SettingsKit.h"
 #include "widgets/Badge.h"
 #include "widgets/Button.h"
@@ -68,11 +69,12 @@ SavesPage::SavesPage(Services& services, QWidget* parent)
     , m_rows(new QVBoxLayout)
     , m_inventory(new QWidget)
     , m_rescan(new Button(QStringLiteral("Refresh"), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("refresh")))
-    , m_import(new Button(QStringLiteral("Import ZIP…"), Button::Variant::Primary, Button::Size::Small))
+    , m_import(new Button(QStringLiteral("Import saves…"), Button::Variant::Primary, Button::Size::Small))
     , m_idleNote(wrapped({}, Label::Style::Small))
     , m_progress(new ProgressBlock)
 {
     setObjectName(QStringLiteral("savesPage"));
+    m_import->setObjectName(QStringLiteral("importSaves"));
     m_progress->setObjectName(QStringLiteral("saveOperation"));
     m_progress->setActionText({});
     auto page = makePageScaffold(this, QStringLiteral("Saves"));
@@ -92,7 +94,7 @@ SavesPage::SavesPage(Services& services, QWidget* parent)
     page.content->addStretch();
 
     connect(m_rescan, &Button::clicked, this, &SavesPage::refresh);
-    connect(m_import, &Button::clicked, this, &SavesPage::importZip);
+    connect(m_import, &Button::clicked, this, &SavesPage::chooseImportSource);
     connect(&m_s.settings, &AppSettings::changed, this, [this](const QString& key) {
         if (isVisible() && (key == QLatin1String(AppSettings::Key::GameOverrides) || key == QLatin1String(AppSettings::Key::RunProfile)
                             || key == QLatin1String(AppSettings::Key::RunnerLocations) || key == QLatin1String(AppSettings::Key::RunnersFolder)))
@@ -251,21 +253,51 @@ void SavesPage::exportZip(const SaveTransfer::Target& source, const SaveStore::E
     });
 }
 
-void SavesPage::importZip()
+void SavesPage::chooseImportSource()
 {
-    const QString path = QFileDialog::getOpenFileName(window(), QStringLiteral("Import an XSEmu save ZIP"), {}, QStringLiteral("ZIP archives (*.zip)"));
+    auto* dialog = new Dialog(window(), 480);
+    dialog->setTitle(QStringLiteral("Import saves"));
+    dialog->body()->addWidget(wrapped(QStringLiteral("Choose a save ZIP or folder from XSEmu, a VIctory runner, or Xbox connected storage. The launcher detects the format and leaves the source untouched.")));
+    auto* cancel = new Button(QStringLiteral("Cancel"), Button::Variant::Secondary);
+    auto* folder = new Button(QStringLiteral("Choose folder…"), Button::Variant::Secondary);
+    auto* zip = new Button(QStringLiteral("Choose ZIP…"), Button::Variant::Primary);
+    dialog->addButton(cancel);
+    dialog->addButton(folder);
+    dialog->addButton(zip);
+    connect(cancel, &Button::clicked, dialog, &Dialog::dismiss);
+    connect(folder, &Button::clicked, this, [this, dialog] {
+        dialog->dismiss();
+        importSaves(true);
+    });
+    connect(zip, &Button::clicked, this, [this, dialog] {
+        dialog->dismiss();
+        importSaves(false);
+    });
+    dialog->open();
+}
+
+void SavesPage::importSaves(bool folder)
+{
+    const QString path = folder ? QFileDialog::getExistingDirectory(window(), QStringLiteral("Choose a save folder"))
+                                : QFileDialog::getOpenFileName(window(), QStringLiteral("Choose a save ZIP"), {}, QStringLiteral("ZIP archives (*.zip)"));
     if (path.isEmpty())
         return;
-    chooseTarget(QStringLiteral("Import save ZIP"), QStringLiteral("Choose which runner gets the slot in this XSEmu save ZIP."), {},
+    chooseTarget(QStringLiteral("Import saves"), QStringLiteral("Choose which runner gets the save slots found in this source."), {},
                  [this, path](SaveTransfer::Target target) {
         const QString appData = Paths::launcherDataDir();
-        runJob(QStringLiteral("Reading save ZIP"), QStringLiteral("Imported to %1.").arg(runnerName(target.runner)),
+        runJob(QStringLiteral("Reading saves"), QStringLiteral("Imported to %1.").arg(runnerName(target.runner)),
                {target.runner}, [target, path, appData](const Saves::Progress& progress) {
             QString error;
-            const auto package = SaveArchive::read(path, progress, &error);
-            if (package)
-                SaveTransfer::install(target, package->snapshot, appData, {}, &error);
-            return error;
+            const auto saves = SaveImport::read(path, progress, &error);
+            if (!saves)
+                return error;
+            qsizetype imported = 0;
+            for (const auto& save : *saves) {
+                if (!SaveTransfer::install(target, save, appData, {}, &error))
+                    return imported == 0 ? error : QStringLiteral("Import stopped after %1 of %2 slots: %3").arg(imported).arg(saves->size()).arg(error);
+                ++imported;
+            }
+            return QString();
         });
     });
 }

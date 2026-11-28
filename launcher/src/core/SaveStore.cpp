@@ -531,6 +531,21 @@ std::optional<NativeEntry> checkedEntry(const QList<QFileInfo>& candidates, Form
     return native;
 }
 
+std::optional<Saves::Snapshot> snapshot(const NativeEntry& native, QString& error)
+{
+    Saves::Snapshot result{native.entry.name, native.entry.display, native.entry.modified, {}};
+    qint64 remaining = kMaxBytes;
+    for (auto it = native.blobs.cbegin(); it != native.blobs.cend(); ++it) {
+        const QFileInfo info(it.value());
+        auto bytes = fileBytes(info, info.fileName(), remaining, error);
+        if (!bytes)
+            return std::nullopt;
+        remaining -= bytes->size();
+        result.blobs.insert(it.key(), std::move(*bytes));
+    }
+    return result;
+}
+
 bool completeWrite(QFileDevice& file, const QByteArray& bytes, QString& error)
 {
     if (file.write(bytes) != bytes.size() || !file.flush()) {
@@ -785,19 +800,19 @@ std::optional<Saves::Snapshot> read(const QString& providerRoot, Format format, 
     if (candidates->isEmpty())
         return fail(why, u"Save container not found."_s);
     const auto native = checkedEntry(*candidates, format, name, why);
-    if (!native)
+    return native ? snapshot(*native, why) : std::nullopt;
+}
+
+std::optional<Saves::Snapshot> readContainer(const QString& directory, Format format, QString* error)
+{
+    QString local;
+    QString& why = error ? *error : local;
+    why.clear();
+    const auto path = checkedRoot(directory, why);
+    if (!path)
         return std::nullopt;
-    Saves::Snapshot snapshot{native->entry.name, native->entry.display, native->entry.modified, {}};
-    qint64 remaining = kMaxBytes;
-    for (auto it = native->blobs.cbegin(); it != native->blobs.cend(); ++it) {
-        const QFileInfo info(it.value());
-        auto bytes = fileBytes(info, info.fileName(), remaining, why);
-        if (!bytes)
-            return std::nullopt;
-        remaining -= bytes->size();
-        snapshot.blobs.insert(it.key(), std::move(*bytes));
-    }
-    return snapshot;
+    const auto native = inspect(QFileInfo(*path), format, why);
+    return native ? snapshot(*native, why) : std::nullopt;
 }
 
 bool write(const QString& providerRoot, Format format, const Saves::Snapshot& snapshot, QString* error)

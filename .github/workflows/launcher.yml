@@ -68,6 +68,19 @@ jobs:
           exit $code
       - name: Install and deploy Qt
         run: cmake --install build --prefix dist
+      - name: Test native save import
+        working-directory: build
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
+          XSEMU_SGDB_PROXY: http://127.0.0.1:9/api/v2
+        run: |
+          foreach ($name in @('tst_savearchive', 'tst_saveimport', 'tst_savenativezip', 'tst_savewgs', 'tst_savestore', 'tst_savetransfer', 'tst_savespage')) {
+            & "./tests/$name.exe" -o "$name.log,txt" | Out-Null
+            $code = $LASTEXITCODE
+            Get-Content "$name.log"
+            if ($code -ne 0) { exit $code }
+          }
       - name: Test custom runners and Quick Start
         working-directory: build
         shell: pwsh
