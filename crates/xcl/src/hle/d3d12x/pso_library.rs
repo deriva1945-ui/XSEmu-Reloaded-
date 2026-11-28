@@ -1346,7 +1346,7 @@ mod tests {
         });
         let libraries = Arc::new(open(dir.clone(), create, &|| {}).unwrap());
         assert_eq!(created.load(Ordering::Relaxed), 1, "only the writer's own empty library was made: the short shard never reached the driver");
-        assert!(dir.join("library-w05.0.bin.invalid").exists(), "the short shard is set aside, never written over");
+        assert!(shard.with_extension("bin.invalid").exists(), "the short shard is set aside, never written over");
         assert!(!keys_path(&shard).exists(), "and its key list, which described another file, is gone");
         assert!(!hit(&libraries, 42, &compute_desc(&[0u8; 16])), "nothing is read from it");
         let _ = std::fs::remove_dir_all(&dir);
