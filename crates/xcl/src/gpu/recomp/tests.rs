@@ -1134,6 +1134,139 @@ fn gpu_loop_budget_exits_with_the_wave_when_a_nonfirst_lane_runs_out() {
     }
 }
 
+/// The memory `run_packed_compute` reads back, from `xcl_dxil`'s wave interpreter (no GPU): the
+/// trip counters at io[`IO_TRIP_AT`] in window 0 (words 16..20) and the program's stores from
+/// word 64 (the descriptor's base).
+fn interpreted_compute(hlsl: &str, slots: usize) -> Vec<u32> {
+    let mut io = vec![0u32; 128];
+    io[0] = 0x100;
+    io[super::IO_TRIP_AT] = 0x40;
+    interpreted(hlsl, &io, &vec![0u32; 64 + slots])
+}
+
+/// The nested loops of `gpu_packed_compute_nested_loops_share_the_total_budget`: an outer loop
+/// with no guest exit and a store after it that only the iteration guard can reach.
+fn nested_guard_tail_code() -> Vec<u8> {
+    prog(&[
+        ("S_MOV_B32", "ENC_SOP1", &[("SDST", 10), ("SSRC0", 128)], None),
+        ("S_MOV_B32", "ENC_SOP1", &[("SDST", 11), ("SSRC0", 128)], None),
+        ("S_ADD_U32", "ENC_SOP2", &[("SDST", 10), ("SSRC0", 10), ("SSRC1", 129)], None),
+        ("S_ADD_U32", "ENC_SOP2", &[("SDST", 11), ("SSRC0", 11), ("SSRC1", 129)], None),
+        ("S_CMP_LT_U32", "ENC_SOPC", &[("SSRC0", 11), ("SSRC1", 131)], None),
+        ("S_CBRANCH_SCC1", "ENC_SOPP", &[("SIMM16", 0xFFFC)], None),
+        ("S_BRANCH", "ENC_SOPP", &[("SIMM16", 0xFFFA)], None),
+        ("V_LSHL_ADD_U32", "ENC_VOP3", &[("VDST", 1), ("SRC0", V), ("SRC1", 130), ("SRC2", 0)], None),
+        ("V_MOV_B32", "ENC_VOP1", &[("VDST", 2), ("SRC0", 128)], None),
+        ("V_MOV_B32", "ENC_VOP1", &[("VDST", 3), ("SRC0", 10)], None),
+        ("GLOBAL_STORE_DWORD", "ENC_FLAT_GLBL", &[("ADDR", 1), ("DATA", 3), ("SADDR", 0x7D)], None),
+    ])
+}
+
+/// The loop of `gpu_loop_budget_exits_with_the_wave_when_a_nonfirst_lane_runs_out`: one block
+/// that branches to itself, and a store after it that only the guard can reach.
+fn guard_tail_of_one_block_code() -> Vec<u8> {
+    prog(&[
+        ("S_ADD_U32", "ENC_SOP2", &[("SDST", 10), ("SSRC0", 10), ("SSRC1", 129)], None),
+        ("V_READFIRSTLANE_B32", "ENC_VOP1", &[("VDST", 11), ("SRC0", V)], None),
+        ("S_BRANCH", "ENC_SOPP", &[("SIMM16", 0xFFFD)], None),
+        ("S_ADD_U32", "ENC_SOP2", &[("SDST", 10), ("SSRC0", 10), ("SSRC1", 11)], None),
+        ("V_LSHL_ADD_U32", "ENC_VOP3", &[("VDST", 1), ("SRC0", V), ("SRC1", 130), ("SRC2", 0)], None),
+        ("V_MOV_B32", "ENC_VOP1", &[("VDST", 2), ("SRC0", 128)], None),
+        ("V_MOV_B32", "ENC_VOP1", &[("VDST", 3), ("SRC0", 10)], None),
+        ("GLOBAL_STORE_DWORD", "ENC_FLAT_GLBL", &[("ADDR", 1), ("DATA", 3), ("SADDR", 0x7D)], None),
+    ])
+}
+
+fn packed_opt(structured: bool) -> Options {
+    let cs = super::CsInterface { threads: [96, 1, 1], user_sgprs: 4, tgid: [false; 3], tg_size: false, tid_components: 3 };
+    Options { mode: Mode::Compute(cs), wave64: true, split_wave64: true, legacy_compute_wave64: false, structured, ..Default::default() }
+}
+
+fn budget_hlsl(hlsl: &str, n: u32) -> String {
+    let patched = hlsl.replace(&format!("#define XCL_LOOP_GUARD {}u", super::loop_guard()), &format!("#define XCL_LOOP_GUARD {n}u"));
+    assert_ne!(patched, hlsl, "the budget in the prelude");
+    patched
+}
+
+/// A loop whose only exit is its iteration guard: the lane that ran out runs on with the code
+/// after the loop (`x64_masks::range_exits`, `emit_range`), in the structured form and in the
+/// `pc` chain alike. Budget 5: three outer iterations, then the store of s10 at 3, in both guard
+/// forms. No GPU: the same HLSL through `xcl_dxil`'s wave interpreter.
+#[test]
+fn a_guard_exit_runs_the_code_after_the_loop() {
+    let code = nested_guard_tail_code();
+    for (structured, base) in [(true, true), (true, false), (false, true), (false, false)] {
+        let opt = packed_opt(structured);
+        let t = if base { base_loop_guard(|| translate(&code, &opt)) } else { translate(&code, &opt) }.unwrap();
+        assert!(t.complete(), "{:?}", t.unsupported_why);
+        let hlsl = budget_hlsl(&t.hlsl, 5);
+        let after = interpreted_compute(&hlsl, 96);
+        assert_eq!(after[16..20], [96, 0, 0, 0], "structured {structured}, base {base}: a guard per lane\n{hlsl}");
+        assert_eq!(after[64..160], [3; 96], "structured {structured}, base {base}: the store after the loop\n{hlsl}");
+    }
+}
+
+/// The one-block loop of the wave test: with a budget of 2 every lane leaves at its second
+/// iteration and runs on at the store after the loop. All three forms the base-form test
+/// translates (wave32, packed wave64, legacy wave64), in the structured form and the `pc` chain.
+#[test]
+fn a_guard_exit_runs_the_code_after_a_loop_of_one_block() {
+    let code = guard_tail_of_one_block_code();
+    for (wave64, legacy, lanes) in [(false, false, 32usize), (true, false, 64), (true, true, 64)] {
+        for structured in [true, false] {
+            let cs = super::CsInterface { threads: [lanes as u32, 1, 1], user_sgprs: 4, tgid: [false; 3], tg_size: false, tid_components: 1 };
+            let opt = Options { mode: Mode::Compute(cs), wave64, split_wave64: true, legacy_compute_wave64: legacy, structured, ..Default::default() };
+            let t = base_loop_guard(|| translate(&code, &opt)).unwrap();
+            assert!(t.complete(), "{:?}", t.unsupported_why);
+            let hlsl = budget_hlsl(&t.hlsl, 2);
+            let after = interpreted_compute(&hlsl, lanes);
+            assert_eq!(after[16..20], [lanes as u32, 0, 0, 0], "wave64 {wave64}, legacy {legacy}, structured {structured}");
+            assert_eq!(after[64..64 + lanes], [2; 64][..lanes], "wave64 {wave64}, legacy {legacy}, structured {structured}: the store after the loop\n{hlsl}");
+        }
+    }
+}
+
+/// The wave test's own form: a lane that runs out before the others takes the wave with it
+/// (`LOOP_GUARD_WAVE`), and the wave runs on at the code after the loop. Budgets 1 and 4 set
+/// per lane, as the GPU test sets them.
+#[test]
+fn a_wave_that_runs_out_together_runs_on_together() {
+    let code = guard_tail_of_one_block_code();
+    for (wave64, legacy, lanes) in [(false, false, 32usize), (true, false, 64), (true, true, 64)] {
+        let cs = super::CsInterface { threads: [lanes as u32, 1, 1], user_sgprs: 4, tgid: [false; 3], tg_size: false, tid_components: 1 };
+        let opt = Options { mode: Mode::Compute(cs), wave64, split_wave64: true, legacy_compute_wave64: legacy, ..Default::default() };
+        let t = base_loop_guard(|| translate(&code, &opt)).unwrap();
+        let entry = t.hlsl.rfind("void main(").unwrap();
+        assert_eq!(t.hlsl[entry..].matches("[loop] for (;;) {").count(), 1, "the structured form of the loop");
+        let hlsl = format!("{}{}", &t.hlsl[..entry], t.hlsl[entry..].replace("[loop] for (;;) {", "xcl_budget = select((lane_id & 31u) == 17u, 1u, 4u);\n    [loop] for (;;) {"));
+        let after = interpreted_compute(&hlsl, lanes);
+        assert_eq!(after[16..20], [lanes as u32, 0, 0, 0], "wave64 {wave64}, legacy {legacy}");
+        assert_eq!(after[64..64 + lanes], [1; 64][..lanes], "wave64 {wave64}, legacy {legacy}: every lane left at the first lane that ran out\n{hlsl}");
+    }
+}
+
+/// Ordinary reachable flow keeps the form it had: a loop with a natural exit lays out the code
+/// after it in the tree, so no guard tail is added and the stores are unchanged.
+#[test]
+fn a_loop_with_a_natural_exit_keeps_its_tail_in_the_tree() {
+    let code = prog(&[
+        ("S_ADD_U32", "ENC_SOP2", &[("SDST", 10), ("SSRC0", 10), ("SSRC1", 129)], None),
+        ("S_CMP_LT_U32", "ENC_SOPC", &[("SSRC0", 10), ("SSRC1", 131)], None),
+        ("S_CBRANCH_SCC1", "ENC_SOPP", &[("SIMM16", 0xFFFD)], None),
+        ("V_LSHL_ADD_U32", "ENC_VOP3", &[("VDST", 1), ("SRC0", V), ("SRC1", 130), ("SRC2", 0)], None),
+        ("V_MOV_B32", "ENC_VOP1", &[("VDST", 2), ("SRC0", 128)], None),
+        ("V_MOV_B32", "ENC_VOP1", &[("VDST", 3), ("SRC0", 10)], None),
+        ("GLOBAL_STORE_DWORD", "ENC_FLAT_GLBL", &[("ADDR", 1), ("DATA", 3), ("SADDR", 0x7D)], None),
+    ]);
+    let opt = packed_opt(true);
+    let t = translate(&code, &opt).unwrap();
+    assert!(t.complete(), "{:?}", t.unsupported_why);
+    assert!(!t.hlsl.contains("xcl_guard_"), "no guard tail for a loop with a natural exit:\n{}", t.hlsl);
+    let after = interpreted_compute(&t.hlsl, 96);
+    assert_eq!(after[16..20], [0, 0, 0, 0], "the loop ends by its own count");
+    assert_eq!(after[64..160], [3; 96], "the store after the loop");
+}
+
 #[test]
 fn hlsl_is_generated_for_straight_line_and_branches() {
     let code = prog(&[

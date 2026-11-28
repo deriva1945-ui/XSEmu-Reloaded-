@@ -80,14 +80,15 @@ impl Probe {
         }
     }
 
-    pub(super) fn guard(&self, body: &mut String, pad: &str, em: &emit::Em) {
+    pub(super) fn guard(&self, body: &mut String, pad: &str, em: &emit::Em, guard_exit: Option<&str>) {
         if !self.active() {
-            let _ = writeln!(body, "{pad}    {}", super::loop_guard_line(em));
+            let _ = writeln!(body, "{pad}    {}", super::loop_guard_line(em, guard_exit));
             return;
         }
         // the tests and the count of `LOOP_GUARD_WAVE` / `LOOP_GUARD`, as the program's other loops have them
         let (test, end, spend) = if matches!(em.loop_budget, super::LoopBudget::Wave(_)) { ("WaveActiveAnyTrue(", ")", "xcl_budget -= min(xcl_budget, 1u);") } else { ("", "", "xcl_budget--;") };
-        let _ = writeln!(body, "{pad}    if ({test}xcl_budget == 0u{end}) {{ xcl_lp_exit = 1u; xcl_trip(0u); break; }}");
+        let exit = guard_exit.map_or(String::new(), |f| format!("{f} = true; "));
+        let _ = writeln!(body, "{pad}    if ({test}xcl_budget == 0u{end}) {{ {exit}xcl_lp_exit = 1u; xcl_trip(0u); break; }}");
         if self.cap != 0 {
             let _ = writeln!(body, "{pad}    if ({test}xcl_lp_n >= {}u{end}) {{ xcl_lp_exit = 2u; xcl_trip(0u); break; }}", self.cap);
         }

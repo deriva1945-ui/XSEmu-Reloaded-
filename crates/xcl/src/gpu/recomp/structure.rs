@@ -56,6 +56,9 @@ enum Exit {
 pub(super) enum Flag {
     Skip(usize),
     Cont(usize),
+    /// The iteration guard of the loop headed by the block left it: the lane runs on at the
+    /// blocks after the loop (`guard_tail`).
+    GuardExit(usize),
 }
 
 /// What the emitter writes.
@@ -289,21 +292,60 @@ impl Cfg {
         }
     }
 
-    /// The nodes of the whole program.
-    pub fn layout(&self) -> Vec<Node> {
+    /// The nodes of the whole program, and for each loop whose guard resumes at a laid-out tail
+    /// the flag it sets and the block it resumes at (`guard_tail`).
+    pub fn layout(&self) -> (Vec<Node>, BTreeMap<usize, (Flag, usize)>) {
         let mut lay = Layout { frames: vec![Frame::Label(self.n)], depth: 1 };
         let (mut nodes, _) = lay.seq(self.tree(0), Some(Exit::Break(self.n)));
         let mut tested = BTreeSet::new();
         tested_flags(&nodes, &mut tested);
         drop_untested(&mut nodes, &tested);
-        nodes
+        let mut tails = BTreeMap::new();
+        if let Some((h, tail, blocks)) = self.guard_tail(&nodes) {
+            let flag = Flag::GuardExit(h);
+            tails.insert(h, (flag, tail));
+            nodes.push(Node::IfFlag(flag, blocks.into_iter().map(Node::Code).collect()));
+        }
+        (nodes, tails)
+    }
+
+    /// The blocks after a loop that only its iteration guard can leave. No guest edge reaches
+    /// them, so the tree has no statement for them: they follow every laid-out block in address
+    /// order and run straight into the program's end. `x64_masks::range_exits` resumes a guard
+    /// at the code after its loop, so the lane that ran out runs on with them, as it does in the
+    /// `pc` chain (`emit_range`). The guard sets a flag that runs them; a path that ends the
+    /// program (`s_endpgm` in the loop) leaves it clear and ends as before. A shape it cannot lay
+    /// out (a branch in the tail): None, and the guard leaves the program as it did.
+    fn guard_tail(&self, nodes: &[Node]) -> Option<(usize, usize, Vec<usize>)> {
+        let mut laid = BTreeSet::new();
+        laid_blocks(nodes, &mut laid);
+        let missing: Vec<usize> = (0..self.n).filter(|&b| self.rpo[b] == usize::MAX).collect();
+        let tail = *missing.first()?;
+        let last_block = *missing.last()?;
+        let first = self.start[tail];
+        if laid.iter().any(|&b| self.start[b] > first) {
+            return None;
+        }
+        for &b in &missing {
+            let ok = if b == last_block { self.succ[b].as_slice() == [self.n] } else { self.succ[b].as_slice() == [b + 1] };
+            if !ok {
+                return None;
+            }
+        }
+        let h = (0..self.n).find(|&h| {
+            self.header[h] && self.loop_end(h) == first && nodes.iter().any(|n| matches!(n, Node::Loop { header, .. } if *header == h))
+        })?;
+        Some((h, tail, missing))
     }
 
     /// For each loop header: the block a lane continues with when the loop's iteration guard
     /// leaves it (None: the end of the program), as `nodes` are laid out.
-    pub fn loop_exits(&self, nodes: &[Node]) -> BTreeMap<usize, Option<usize>> {
+    pub fn loop_exits(&self, nodes: &[Node], tails: &BTreeMap<usize, (Flag, usize)>) -> BTreeMap<usize, Option<usize>> {
         let mut out = BTreeMap::new();
         follows(nodes, None, &mut out);
+        for (&h, &(_, first)) in tails {
+            out.insert(h, Some(first));
+        }
         out
     }
 }
@@ -418,6 +460,8 @@ impl Layout {
                                 }
                                 raised.insert(f);
                             }
+                            // laid out by `layout` after the program's tree, never by a statement
+                            Flag::GuardExit(_) => {}
                         }
                     }
                     (nodes, raised, None)
@@ -497,6 +541,28 @@ fn drop_untested(nodes: &mut Vec<Node>, tested: &BTreeSet<Flag>) {
                 drop_untested(then, tested);
                 drop_untested(els, tested);
             }
+            _ => {}
+        }
+    }
+}
+
+/// The blocks `nodes` lay out.
+fn laid_blocks(nodes: &[Node], out: &mut BTreeSet<usize>) {
+    for n in nodes {
+        match n {
+            Node::Code(b) => {
+                out.insert(*b);
+            }
+            Node::If { block, then, els, .. } => {
+                out.insert(*block);
+                laid_blocks(then, out);
+                laid_blocks(els, out);
+            }
+            Node::Loop { header, body } => {
+                out.insert(*header);
+                laid_blocks(body, out);
+            }
+            Node::Guard(_, body) | Node::IfFlag(_, body) => laid_blocks(body, out),
             _ => {}
         }
     }

@@ -958,6 +958,9 @@ struct Ctx<'a> {
     edges: &'a [(u64, u64)],
     /// `structurable_to` results: (lo, hi, exit) → targets leaving the range
     memo: std::cell::RefCell<std::collections::HashMap<MemoKey, Option<BTreeSet<u64>>>>,
+    /// loops whose iteration guard resumes at code the tree has no statement for
+    /// (`structure::Cfg::guard_tail`): the flag the guard sets
+    guard_tails: std::collections::BTreeMap<usize, structure::Flag>,
 }
 
 /// How a block ends (from its last instruction).
@@ -1167,11 +1170,20 @@ pub(super) fn loop_budget(_insts: &[Decoded], mode: &Mode) -> LoopBudget {
 
 /// The guard (`LOOP_GUARD`) as a program has it: one that waits for other hardware waves by
 /// polling (`emit::Em::waits`) also reports the iteration as progress (`xcl_tick`).
-fn loop_guard_line(em: &emit::Em) -> String {
-    if em.lane_independent() {
-        return LOOP_GUARD_LANE.into();
-    }
-    let guard = if matches!(em.loop_budget, LoopBudget::Wave(_)) { LOOP_GUARD_WAVE } else { LOOP_GUARD };
+fn loop_guard_line(em: &emit::Em, guard_exit: Option<&str>) -> String {
+    let base = if em.lane_independent() {
+        LOOP_GUARD_LANE
+    } else if matches!(em.loop_budget, LoopBudget::Wave(_)) {
+        LOOP_GUARD_WAVE
+    } else {
+        LOOP_GUARD
+    };
+    // a loop whose guard resumes at laid-out code (`structure::Cfg::guard_tail`) marks it here:
+    // only the guard's own exit runs on, not a path that ends the program inside the loop
+    let guard = match guard_exit {
+        Some(flag) => base.replacen("xcl_trip(0u);", &format!("{flag} = true; xcl_trip(0u);"), 1),
+        None => base.to_string(),
+    };
     format!("{guard}{}", if em.waits() { " xcl_tick();" } else { "" })
 }
 
@@ -1602,7 +1614,7 @@ fn emit_structured(
                 let probe = c.loop_profile.probe(a, b);
                 probe.before(body, &ipad);
                 body.push_str(&format!("{ipad}[loop] for (;;) {{\n"));
-                probe.guard(body, &ipad, em);
+                probe.guard(body, &ipad, em, None);
                 let (lcont, lin) = if entry.is_none() { (Some(a), &inner) } else { (None, &none) };
                 let mut r = emit_structured(c, em, body, entry.unwrap_or(a), latch, None, nest + 1, lcont, lin, d + 1, blocks, flags);
                 for &t in &r {
@@ -1683,6 +1695,7 @@ fn flag_name(cfg: &structure::Cfg, f: structure::Flag) -> String {
         structure::Flag::Skip(y) if y == cfg.n => skip_flag(END),
         structure::Flag::Skip(y) => skip_flag(cfg.start[y]),
         structure::Flag::Cont(h) => format!("xcl_cont_{:x}", cfg.start[h]),
+        structure::Flag::GuardExit(h) => format!("xcl_guard_{:x}", cfg.start[h]),
     }
 }
 
@@ -1733,8 +1746,9 @@ fn emit_nodes(c: &Ctx, cfg: &structure::Cfg, em: &mut emit::Em, body: &mut Strin
                 c.loop_enter(em, body, pad);
                 let probe = c.loop_profile.probe(cfg.start[*header], cfg.loop_end(*header));
                 probe.before(body, pad);
+                let tail = c.guard_tails.get(header).map(|f| flag_name(cfg, *f));
                 body.push_str(&format!("{pad}[loop] for (;;) {{\n"));
-                probe.guard(body, pad, em);
+                probe.guard(body, pad, em, tail.as_deref());
                 emit_nodes(c, cfg, em, body, inner, depth + 1, blocks);
                 body.push_str(&format!("{pad}}}\n"));
                 probe.after(body, pad);
@@ -1797,10 +1811,14 @@ fn emit_range(c: &Ctx, em: &mut emit::Em, body: &mut String, lo: u64, hi: u64, d
             let probe = c.loop_profile.probe(a, b);
             probe.before(body, &pad);
             body.push_str(&format!("{pad}[loop] while (pc >= {a}u && pc < {b}u) {{\n"));
-            probe.guard(body, &pad, em);
+            probe.guard(body, &pad, em, None);
             emit_range(c, em, body, a, b, depth + 1, blocks, flags);
             body.push_str(&format!("{pad}}}\n"));
             probe.after(body, &pad);
+            // a guard that ran out leaves the loop with `pc` still inside it: run on at the code
+            // after the loop (`range_exits`), as the guard of a laid-out loop does
+            let after = if b <= u32::MAX as u64 { format!("{b}u") } else { "0xFFFFFFFFu".to_string() };
+            body.push_str(&format!("{pad}if (pc >= {a}u && pc < {after}) {{ pc = {after}; }}\n"));
             c.loop_leave(em, body, &pad);
             i = c.leaders.partition_point(|&l| l < b);
             continue;
@@ -2305,8 +2323,8 @@ fn emit_program_with(program: &DecodedProgram<'_>, opt: &Options, kept: kept_pag
     let structured = if branches > 0 && gs_jump.is_none() && opt.structured && std::env::var_os("XCL_RECOMP_NO_STRUCTURED").is_none() && std::env::var_os("XCL_RECOMP_NO_CFG").is_none() {
         match structure::Cfg::new(&leaders, &terms) {
             Ok(cfg) => {
-                let nodes = cfg.layout();
-                Some((cfg, nodes))
+                let (nodes, tails) = cfg.layout();
+                Some((cfg, nodes, tails))
             }
             Err(e) => {
                 why(0, &e);
@@ -2318,8 +2336,8 @@ fn emit_program_with(program: &DecodedProgram<'_>, opt: &Options, kept: kept_pag
     };
     // where each emitted loop's guard may leave it to
     let guard: x64_masks::GuardExits = match &structured {
-        Some((cfg, nodes)) => cfg
-            .loop_exits(nodes)
+        Some((cfg, nodes, tails)) => cfg
+            .loop_exits(nodes, tails)
             .into_iter()
             .map(|(h, to)| (cfg.loops[&h].iter().map(|&b| (cfg.start[b], cfg.end[b])).collect(), to.map(|b| cfg.start[b])))
             .collect(),
@@ -2389,12 +2407,17 @@ fn emit_program_with(program: &DecodedProgram<'_>, opt: &Options, kept: kept_pag
         let loop_profile = loop_profile::Sites::new(insts, opt.loop_profile && matches!(opt.mode, Mode::Compute(_)));
         let edges: Vec<(u64, u64)> = insts.iter().filter_map(|d| rdna2::branch_target(d).map(|t| (d.pc, t))).collect();
         let loops = if structured.is_some() { Vec::new() } else { loop_ranges(insts) };
-        let ctx = Ctx { insts, starts, leaders: &leaders, terms: &terms, loops: &loops, loop_profile, loop_nest: Default::default(), edges: &edges, memo: Default::default() };
+        let guard_tails: BTreeMap<usize, structure::Flag> = match &structured {
+            Some((_, _, tails)) => tails.iter().map(|(&h, &(f, _))| (h, f)).collect(),
+            None => BTreeMap::new(),
+        };
+        let ctx = Ctx { insts, starts, leaders: &leaders, terms: &terms, loops: &loops, loop_profile, loop_nest: Default::default(), edges: &edges, memo: Default::default(), guard_tails };
         let mut code = String::new();
-        if let Some((cfg, nodes)) = &structured {
+        if let Some((cfg, nodes, tails)) = &structured {
             emit_nodes(&ctx, cfg, &mut em, &mut code, nodes, 1, &mut blocks);
             let mut flags = BTreeSet::new();
             node_flags(nodes, &mut flags);
+            flags.extend(tails.values().map(|&(f, _)| f));
             for f in flags {
                 body.push_str(&format!("    bool {} = false;\n", flag_name(cfg, f)));
             }
