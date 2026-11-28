@@ -58,6 +58,21 @@ Badge* vendorBadge(const RunnerSpec& spec)
     return b;
 }
 
+void updatePrecacheBadge(Badge* badge, const RunnerSpec& spec, bool coreWarmupEnabled)
+{
+    const bool supported = spec.supportsPrecache();
+    const bool coreDisabled = spec.isBuiltIn() && !coreWarmupEnabled;
+    QString text = supported ? QStringLiteral("Precaching supported") : QStringLiteral("Precaching unsupported");
+    if (supported && !spec.precacheMethod.isEmpty())
+        text += QStringLiteral(" · ") + spec.precacheMethod;
+    if (coreDisabled)
+        text += QStringLiteral(" (off in this build)");
+    badge->setText(text);
+    badge->setTone(supported && !coreDisabled ? Theme::Tone::Success : Theme::Tone::Neutral);
+    badge->setToolTip(coreDisabled ? QStringLiteral("The XSEmu Core warm-up is turned off in this build.")
+                                   : supported ? spec.precacheNote : spec.precacheUnsupportedReason());
+}
+
 void updateStatusBadge(Badge* b, const RunnerManager::Status& st)
 {
     using S = RunnerManager::State;

@@ -140,13 +140,20 @@ public:
         name->setFont(Theme::font(16, 600, -0.01));
         title->addWidget(name);
         title->addWidget(new Label(RunnerUi::owner(spec), Label::Style::Small, Theme::Role::Text3));
-        if (Badge* b = RunnerUi::vendorBadge(spec))
-            title->addWidget(b);
         m_recommended = new Badge(QStringLiteral("Recommended for your GPU"), Theme::Tone::Accent);
         m_recommended->setIcon(QStringLiteral("check"));
         title->addWidget(m_recommended);
         title->addStretch(1);
         mid->addLayout(title);
+        auto* capabilities = new QHBoxLayout;
+        capabilities->setSpacing(8);
+        if (Badge* b = RunnerUi::vendorBadge(spec))
+            capabilities->addWidget(b);
+        m_precache = new Badge;
+        m_precache->setObjectName(QStringLiteral("runnerPrecache"));
+        capabilities->addWidget(m_precache);
+        capabilities->addStretch(1);
+        mid->addLayout(capabilities);
         auto* summary = new Label(spec.summary, Label::Style::Small, Theme::Role::Text2);
         summary->setWordWrap(true);
         mid->addWidget(summary);
@@ -296,6 +303,7 @@ public:
         using S = RunnerManager::State;
         const RunnerManager::Status st = m_s.runners.status(m_spec.id);
         RunnerUi::updateStatusBadge(m_status, st);
+        RunnerUi::updatePrecacheBadge(m_precache, m_spec, m_s.settings.xsemuWarmup());
         m_default->setVisible(m_s.settings.defaultRunner() == m_spec.id);
         m_recommended->setVisible(!m_spec.isBuiltIn() && RunnerUi::recommendation(m_s).runnerId == m_spec.id);
         m_detail->setText(RunnerUi::statusDetail(m_s, m_spec, st));
@@ -371,6 +379,7 @@ private:
     Services& m_s;
     const RunnerSpec& m_spec;
     Badge* m_recommended;
+    Badge* m_precache;
     Badge* m_status;
     Badge* m_default;
     Label* m_detail;

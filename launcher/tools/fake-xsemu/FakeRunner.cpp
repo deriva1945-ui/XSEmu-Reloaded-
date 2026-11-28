@@ -89,7 +89,7 @@ QString victoryConfigError(const QString& kind)
     return {};
 }
 
-QString coolfoxEnvironmentError()
+QString victoryEnvironmentError()
 {
     if (qEnvironmentVariableIsSet("VICTORY_KEYS"))
         return QStringLiteral("fake: VICTORY_KEYS is set");
@@ -183,10 +183,15 @@ QString kind(const QString& program, QStringList& args)
     const QString base = QFileInfo(program).completeBaseName();
     if (base == QLatin1String("kelvaroq-engine"))
         return QStringLiteral("kelvaroq");
-    if (base == QLatin1String("victory"))
-        return program.contains(QLatin1String("dexnom"))    ? QStringLiteral("victory-dexnom")
-               : program.contains(QLatin1String("coolfox")) ? QStringLiteral("coolfox")
-                                                            : QStringLiteral("victory");
+    if (base == QLatin1String("victory")) {
+        if (program.contains(QLatin1String("dexnom")))
+            return QStringLiteral("victory-dexnom");
+        if (program.contains(QLatin1String("coolfox")))
+            return QStringLiteral("coolfox");
+        if (program.contains(QLatin1String("victory-nvidia")))
+            return QStringLiteral("victory-nvidia");
+        return QStringLiteral("victory");
+    }
     return {};
 }
 
@@ -206,8 +211,8 @@ int run(const QString& kind, const QStringList& args, int argc, char** argv)
                                               {QStringLiteral("cwd"), QDir::currentPath()}, {QStringLiteral("env"), env}})
                         .toJson(QJsonDocument::Compact) + '\n');
     }
-    if (kind == QLatin1String("coolfox")) {
-        if (const QString why = coolfoxEnvironmentError(); !why.isEmpty()) {
+    if (kind == QLatin1String("coolfox") || kind == QLatin1String("victory-nvidia")) {
+        if (const QString why = victoryEnvironmentError(); !why.isEmpty()) {
             std::fprintf(stderr, "Error: %s\n", why.toUtf8().constData());
             return 1;
         }
@@ -217,7 +222,7 @@ int run(const QString& kind, const QStringList& args, int argc, char** argv)
             return 1;
         }
     }
-    if (cmd == QLatin1String("run"))
+    if (cmd == QLatin1String("run") || (kind == QLatin1String("victory-nvidia") && cmd == QLatin1String("play")))
         return runGame(kind, argc, argv);
     if (qEnvironmentVariable("FAKE_XSEMU_SCENARIO") == QLatin1String("silent"))
         return 0;
@@ -231,7 +236,8 @@ int run(const QString& kind, const QStringList& args, int argc, char** argv)
     if ((kind == QLatin1String("victory") || kind == QLatin1String("coolfox")) && cmd == QLatin1String("shaders"))
         return printLines(argc, argv, 4, [](int i) { return QStringLiteral("%1 shaders in the cache, %2 s").arg(i * 1000).arg(i); },
                           [] { return QStringLiteral("4210 shaders in the cache, 3 do not translate, 5 s"); });
-    if ((kind == QLatin1String("victory") || kind == QLatin1String("coolfox")) && cmd == QLatin1String("warm")) {
+    if ((kind == QLatin1String("victory") || kind == QLatin1String("coolfox") || kind == QLatin1String("victory-nvidia"))
+        && cmd == QLatin1String("warm")) {
         QFile book(qEnvironmentVariable("VICTORY_CACHE_DIR") + QStringLiteral("/pipelines/known-pipelines.bin"));
         const int known = book.open(QIODevice::ReadOnly) ? int(book.readAll().count('\n')) : 0;
         if (known < 1996) {
@@ -239,7 +245,9 @@ int run(const QString& kind, const QStringList& args, int argc, char** argv)
             say(QStringLiteral("0 made in 0 s (0 have no host pipeline, 0 ended their process); ms each: median 0.0, p90 0.0, p99 0.0, most 0, sum 0 s"));
             return 0;
         }
-        say(QStringLiteral("%1 pipelines known, 7004 made before (last run), 4 bad; 1996 to make, 16 processes").arg(known));
+        say(QStringLiteral("%1 pipelines known, 7004 made before (%2), 4 bad; 1996 to make, 16 processes")
+                .arg(known)
+                .arg(kind == QLatin1String("victory-nvidia") ? QStringLiteral("abcd, on NVIDIA GeForce RTX 5070 (Laptop)") : QStringLiteral("last run")));
         return printLines(argc, argv, 20, [](int i) { return QStringLiteral("%1 of 1996, %2 s").arg(qMin(1996, i * 100)).arg(i); }, [] {
             return QStringLiteral("1996 made in 21 s (0 have no host pipeline, 0 ended their process); ms each: median 9.1, p90 30.2, p99 120.0, most 900, sum 40 s");
         });

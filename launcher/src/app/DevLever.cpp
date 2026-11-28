@@ -466,6 +466,7 @@ QStringList DevLever::states()
         QStringLiteral("runners-install-error"), QStringLiteral("runners-change-location"), QStringLiteral("details-runs-with-kelvaroq"),
         QStringLiteral("details-runs-with-picker"), QStringLiteral("details-run-profile"), QStringLiteral("details-artwork"), QStringLiteral("details-artwork-match"),
         QStringLiteral("warmup-runner"), QStringLiteral("warmup-unsupported"), QStringLiteral("details-precache-unsupported"), QStringLiteral("library-runner-own-window"), QStringLiteral("library-runner-floating-bar"),
+        QStringLiteral("warmup-runner-picker"),
         QStringLiteral("share-settings"), QStringLiteral("import-preview"), QStringLiteral("import-error"),
     };
 }
@@ -538,7 +539,7 @@ bool DevLever::prepare(QString* error)
     QFile feed(root(QStringLiteral("runner-feed.json")));
     if (feed.open(QIODevice::WriteOnly))
         feed.write(R"({"victory-7900xtx": {"keep": true}, "victory-dexnom": {"keep": true}, "kelvaroq": {"keep": true}, "coolfox": {"keep": true}, )"
-                   R"("percyscarlett": {"keep": true}})");
+                   R"("percyscarlett": {"keep": true}, "victory-nvidia": {"keep": true}, "xvalkyrie": {"keep": true}, "openscarlett": {"keep": true}})");
     feed.close();
     qputenv("XSEMU_RUNNER_FEED", feed.fileName().toUtf8());
     seedRunners();
@@ -806,6 +807,11 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
 
     if (st == QLatin1String("details-runs-with-picker"))
         QTimer::singleShot(0, &w, [&w] { w.gameDetailsPage()->runsWith()->openPicker(); });
+    if (st == QLatin1String("warmup-runner-picker"))
+        QTimer::singleShot(0, &w, [&w] {
+            if (auto* picker = w.findChild<RunsWithSelector*>(QStringLiteral("warmupRunner")))
+                picker->openPicker();
+        });
     if (st == QLatin1String("details-run-profile"))
         QTimer::singleShot(0, &w, [&w] {
             QScrollBar* bar = w.gameDetailsPage()->findChild<QScrollArea*>()->verticalScrollBar();

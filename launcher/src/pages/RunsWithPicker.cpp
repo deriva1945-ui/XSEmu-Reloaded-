@@ -15,6 +15,7 @@
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QScrollArea>
 #include <QTimer>
 #include <QVBoxLayout>
 
@@ -85,6 +86,10 @@ public:
             title->addWidget(b);
         title->addStretch(1);
         mid->addLayout(title);
+        auto* precache = new Badge;
+        precache->setObjectName(QStringLiteral("runnerPrecache"));
+        RunnerUi::updatePrecacheBadge(precache, spec, s.settings.xsemuWarmup());
+        mid->addWidget(precache, 0, Qt::AlignLeft);
         if (recommended) {
             auto* rec = new Badge(QStringLiteral("Recommended for your GPU"), Theme::Tone::Accent);
             rec->setIcon(QStringLiteral("check"));
@@ -152,8 +157,9 @@ public:
     }
     Card* card() const { return m_card; }
 
-    void open()
+    void open(int extraListHeight)
     {
+        m_extraListHeight = extraListHeight;
         place();
         show();
         raise();
@@ -184,14 +190,21 @@ private:
     void place()
     {
         setGeometry(parentWidget()->rect());
-        m_card->adjustSize();
-        const QPoint a = m_anchor->mapTo(parentWidget(), QPoint(m_anchor->width(), m_anchor->height()));
-        const int x = qBound(8, a.x() - m_card->width(), width() - m_card->width() - 8);
-        m_card->move(x, a.y() + 6);
+        const QPoint a = m_anchor->mapTo(parentWidget(), QPoint());
+        const int below = a.y() + m_anchor->height() + 6;
+        const int above = a.y() - 6;
+        const int availableBelow = height() - below - 8;
+        const int wanted = m_card->sizeHint().height() + m_extraListHeight;
+        const bool openAbove = wanted > availableBelow && above - 8 > availableBelow;
+        m_card->resize(m_card->width(), qMin(wanted, openAbove ? above - 8 : availableBelow));
+        const int aligned = a.x() < width() / 2 ? a.x() : a.x() + m_anchor->width() - m_card->width();
+        const int x = qBound(8, aligned, width() - m_card->width() - 8);
+        m_card->move(x, openAbove ? above - m_card->height() : below);
     }
 
     QWidget* m_anchor;
     Card* m_card;
+    int m_extraListHeight = 0;
 };
 
 }
@@ -300,7 +313,7 @@ void RunsWithSelector::leaveEvent(QEvent*)
 
 void RunsWithSelector::openPicker()
 {
-    if (!m_game.isValid())
+    if (!m_game.isValid() || !isEnabled())
         return;
     QWidget* win = window();
     auto* pop = new RunsWithPopover(win, this);
@@ -315,6 +328,17 @@ void RunsWithSelector::openPicker()
     head->addWidget(new IconView(QStringLiteral("chip"), Theme::Role::Text3, 12));
     head->addWidget(new Label(QStringLiteral("Your GPU: %1").arg(m_s.hardware.gpuLabel()), Label::Style::Caption, Theme::Role::Text3));
     v->addLayout(head);
+
+    auto* scroll = new QScrollArea;
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    scroll->setWidgetResizable(true);
+    auto* content = new QWidget;
+    auto* rows = new QVBoxLayout(content);
+    rows->setContentsMargins(0, 0, 0, 0);
+    rows->setSpacing(2);
+    scroll->setWidget(content);
+    v->addWidget(scroll, 1);
 
     const QString chosen = runnerId();
     const QString def = m_s.settings.defaultRunner();
@@ -334,7 +358,7 @@ void RunsWithSelector::openPicker()
             pop->close();
             RunnerUi::confirmInstall(win, m_s, id);
         };
-        v->addWidget(new RunnerRow(m_s, spec, id == chosen, id == def, !spec.isBuiltIn() && id == recommended, pick, install));
+        rows->addWidget(new RunnerRow(m_s, spec, id == chosen, id == def, !spec.isBuiltIn() && id == recommended, pick, install));
     }
 
     auto* rule = new QFrame;
@@ -360,5 +384,5 @@ void RunsWithSelector::openPicker()
         pop->close();
         QTimer::singleShot(0, this, &RunsWithSelector::openPicker);
     });
-    pop->open();
+    pop->open(qMax(0, content->sizeHint().height() - scroll->sizeHint().height()));
 }

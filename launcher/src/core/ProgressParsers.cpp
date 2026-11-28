@@ -72,7 +72,7 @@ std::optional<Update> coolfoxShaders(const QString& line)
 // their process); ms each: ..." at the end.
 std::optional<Update> victoryWarm(const QString& line)
 {
-    static const QRegularExpression header(QStringLiteral("^(\\d+) pipelines known, (\\d+) made before \\(([^)]*)\\), (\\d+) bad; (\\d+) to make, (\\d+) processes$"));
+    static const QRegularExpression header(QStringLiteral("^(\\d+) pipelines known, (\\d+) made before \\((.*)\\), (\\d+) bad; (\\d+) to make, (\\d+) processes$"));
     static const QRegularExpression tick(QStringLiteral("^(\\d+) of (\\d+), (\\d+) s$"));
     static const QRegularExpression failed(QStringLiteral("^pipeline (\\d+) (\\S+): (.+)$"));
     static const QRegularExpression made(QStringLiteral("^(\\d+) made in (\\d+) s \\((\\d+) have no host pipeline, (\\d+) ended their process\\); ms each: .*$"));

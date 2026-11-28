@@ -7,6 +7,7 @@ class Label;
 class ProgressBlock;
 class QComboBox;
 class QGridLayout;
+class RunsWithSelector;
 class Services;
 struct Game;
 struct RunnerSpec;
@@ -30,6 +31,7 @@ private:
 
     Services& m_s;
     QComboBox* m_game;
+    RunsWithSelector* m_runner;
     Button* m_start;
     QWidget* m_banner;
     Label* m_bannerTitle;

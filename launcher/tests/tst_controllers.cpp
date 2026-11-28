@@ -58,6 +58,7 @@ private slots:
     void oneProcessAtATime();
     void emulatorTooOldIsNeverStarted();
     void aRunnerWithoutPrecacheSaysSo();
+    void nvidiaRunnerPrecachesRecordedPipelines();
     void busyMarkerBlocksPlayAndWarmup();
     void runningEmulatorProcessBlocks();
     void probeChildIsNotAnotherEmulator();
@@ -82,7 +83,8 @@ void TestControllers::initTestCase()
     qputenv("XSEMU_RUNNERS_DIR", m_fixtures.filePath(QStringLiteral("runners")).toUtf8());
     QFile feed(m_fixtures.filePath(QStringLiteral("feed.json")));
     QVERIFY(feed.open(QIODevice::WriteOnly));
-    feed.write(R"({"kelvaroq": {"keep": true}, "victory-dexnom": {"keep": true}, "victory-7900xtx": {"keep": true}, "coolfox": {"keep": true}, "percyscarlett": {"keep": true}})");
+    feed.write(R"({"kelvaroq": {"keep": true}, "victory-dexnom": {"keep": true}, "victory-7900xtx": {"keep": true}, "coolfox": {"keep": true}, )"
+               R"("percyscarlett": {"keep": true}, "victory-nvidia": {"keep": true}})");
     feed.close();
     qputenv("XSEMU_RUNNER_FEED", feed.fileName().toUtf8());
     QVERIFY(DevFixtures::materialize(QStringLiteral(XSEMU_FIXTURES_DIR "/games"), m_fixtures.filePath(QStringLiteral("games"))));
@@ -851,6 +853,42 @@ void TestControllers::aRunnerWithoutPrecacheSaysSo()
     QVERIFY(!w.start(false, game, &error));
     QCOMPARE(error, spec->precacheUnsupportedReason());
     QVERIFY(m_gate->isFree());
+}
+
+void TestControllers::nvidiaRunnerPrecachesRecordedPipelines()
+{
+    const QString id = QStringLiteral("victory-nvidia");
+    installFakeRunner(id);
+    const RunnerSpec* spec = Runners::find(id);
+    const Game game = fixtureGame(QStringLiteral("Signal Garden"));
+    m_settings->setGameOverride(game.titleId(), QStringLiteral("runner"), id);
+    RunnerManager runners;
+    WarmupController warmup(*m_settings, *m_gate);
+    warmup.setRunners(&runners);
+    QString error;
+    QSignalSpy finished(&warmup, &WarmupController::finished);
+    QVERIFY2(warmup.start(false, game, &error), qPrintable(error));
+    QCOMPARE(finished.count(), 1);
+    QVERIFY(warmup.lastRun().has_value());
+    QVERIFY(warmup.lastRun()->result == WarmupRun::Result::NothingToBuild);
+    QVERIFY(warmup.lastRun()->message.startsWith(QStringLiteral("Play once")));
+
+    const QString book = QDir(spec->resolvedCacheDir()).filePath(QStringLiteral("pipelines/known-pipelines.bin"));
+    QVERIFY(QDir().mkpath(QFileInfo(book).absolutePath()));
+    QFile file(book);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    QCOMPARE(file.write(QByteArray(1996, '\n')), 1996);
+    file.close();
+
+    const WarmupRun run = precache(id, game);
+    QVERIFY2(run.result == WarmupRun::Result::Finished, qPrintable(run.message));
+    QCOMPARE(run.done, 1996);
+    QCOMPARE(run.total, 1996);
+    const auto tokens = spec->tokens(game.folder, QDir(game.folder).filePath(game.exe), game.titleId(), QStringLiteral("lockhart"), 0);
+    const auto env = spec->processEnvironment(tokens, {});
+    QCOMPARE(env.value(QStringLiteral("VICTORY_PIPELINE_BOOK")), QStringLiteral("1"));
+    QCOMPARE(env.value(QStringLiteral("VICTORY_HOST_WAVE")), QStringLiteral("32"));
+    QCOMPARE(QDir::fromNativeSeparators(env.value(QStringLiteral("VICTORY_HOME"))), spec->dataDir());
 }
 
 void TestControllers::busyMarkerBlocksPlayAndWarmup()

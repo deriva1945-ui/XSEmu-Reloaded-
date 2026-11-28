@@ -21,6 +21,8 @@
 #include <QTest>
 #include <QUrl>
 
+#include <tuple>
+
 namespace {
 
 constexpr quint64 kGb = 1024ULL * 1024 * 1024;
@@ -51,10 +53,15 @@ private slots:
     void curatedList();
     void precacheCapability();
     void percyScarlett();
+    void portWatchLaunchContracts();
     void recommendation();
     void parsers_data();
     void parsers();
     void installsReleaseAsset();
+    void installsStandaloneExecutable();
+#ifdef Q_OS_LINUX
+    void rejectsDownloadWriteFailure();
+#endif
     void cancellingLeavesNoFailure();
     void aFailedDownloadIsRetried();
     void rejectsWrongHash();
@@ -160,6 +167,8 @@ void TestRunners::initTestCase()
                                                                 {QStringLiteral("url"), QUrl::fromLocalFile(m_zip).toString()},
                                                                 {QStringLiteral("executable"), QStringLiteral("native/engine")}});
     feed.insert(QStringLiteral("percyscarlett"), QJsonObject{{QStringLiteral("keep"), true}});
+    for (const char* id : {"victory-nvidia", "xvalkyrie", "openscarlett"})
+        feed.insert(QLatin1String(id), QJsonObject{{QStringLiteral("keep"), true}});
     feed.insert(QStringLiteral("victory-dexnom"), QJsonObject{{QStringLiteral("commit"), m_commit.isEmpty() ? QString(40, QLatin1Char('0')) : m_commit},
                                                                {QStringLiteral("repo"), QUrl::fromLocalFile(repo).toString()},
                                                                {QStringLiteral("buildSteps"), buildSteps},
@@ -184,7 +193,7 @@ void TestRunners::initTestCase()
 void TestRunners::curatedList()
 {
     const QList<RunnerSpec>& list = Runners::curated();
-    QCOMPARE(list.size(), 6);
+    QCOMPARE(list.size(), 9);
     QCOMPARE(list.first().id, QStringLiteral("xsemu"));
     QVERIFY(Runners::xsemu().isBuiltIn());
     for (const RunnerSpec& r : list) {
@@ -231,6 +240,7 @@ void TestRunners::precacheCapability()
     QVERIFY(k->precacheUnsupportedReason().contains(QStringLiteral("no shader pre-cache")));
 
     RunnerSpec port; // a port that builds its shaders while the game runs, as the list would declare it
+    port.install = RunnerSpec::Install::ReleaseAsset;
     port.id = QStringLiteral("example-port");
     port.name = QStringLiteral("Example Port");
     QVERIFY(port.precache.isEmpty());
@@ -266,6 +276,29 @@ void TestRunners::percyScarlett()
     const QString runnerDir = QDir::fromNativeSeparators(Paths::runnerDir(p->id));
     QVERIFY2(env.contains(QStringLiteral("VICTORY_CACHE_DIR=") + runnerDir + QStringLiteral("/cache")), qPrintable(env.join(QLatin1Char(' '))));
     QVERIFY2(env.contains(QStringLiteral("VICTORY_DATA_DIR=") + runnerDir + QStringLiteral("/data")), qPrintable(env.join(QLatin1Char(' '))));
+}
+
+void TestRunners::portWatchLaunchContracts()
+{
+    const QString path = QStringLiteral("C:/Games/My Dump/game_scarlett_master.exe");
+    for (const auto& [id, verb, executable, precaches] :
+         {std::tuple{"victory-nvidia", "play", "victory.exe", true}, std::tuple{"xvalkyrie", "exec", "xvboot.exe", false},
+          std::tuple{"openscarlett", "run", "openscarlett.exe", false}}) {
+        const RunnerSpec* spec = Runners::find(QLatin1String(id));
+        QVERIFY(spec);
+        QCOMPARE(spec->executable, QLatin1String(executable));
+        QCOMPARE(spec->supportsPrecache(), precaches);
+        QCOMPARE(spec->install, RunnerSpec::Install::ReleaseAsset);
+        const auto tokens = spec->tokens({}, path, {}, QStringLiteral("lockhart"), 0);
+        QStringList args{QLatin1String(verb), QDir::toNativeSeparators(path)};
+        if (precaches) {
+            args << QStringLiteral("--series-s");
+            QCOMPARE(spec->precache.size(), 1);
+            QCOMPARE(spec->precache.first().args, QStringList{QStringLiteral("warm")});
+            QCOMPARE(spec->assetName, spec->executable);
+        }
+        QCOMPARE(RunnerSpec::expand(spec->launchArgs, tokens), args);
+    }
 }
 
 void TestRunners::recommendation()
@@ -334,6 +367,74 @@ void TestRunners::parsers()
              QStringLiteral("12 do not translate: wave64 lane intrinsic"));
     QCOMPARE(ProgressParsers::parse(QStringLiteral("victory-warm"), QStringLiteral("2101 made in 133 s (2 have no host pipeline, 1 ended their process); ms each: median 9.1, p90 30.2, p99 120.0, most 900, sum 40 s"))->failed, 3);
 }
+
+void TestRunners::installsStandaloneExecutable()
+{
+    const QString asset = m_dir.filePath(QStringLiteral("standalone.exe"));
+    QFile payload(asset);
+    QVERIFY(payload.open(QIODevice::WriteOnly));
+    const QByteArray bytes("fixture, not a real executable");
+    QCOMPARE(payload.write(bytes), bytes.size());
+    payload.close();
+
+    RunnerSpec spec = *Runners::find(QStringLiteral("victory-nvidia"));
+    spec.id = QStringLiteral("standalone-fixture");
+    spec.assetName = spec.executable = QStringLiteral("standalone.exe");
+    spec.assetUrl = QUrl::fromLocalFile(asset).toString();
+    spec.assetSha256 = QString(64, QLatin1Char('0'));
+    {
+        RunnerInstall installer(spec);
+        QSignalSpy done(&installer, &RunnerInstall::finished);
+        installer.start();
+        QVERIFY(done.count() == 1 || done.wait(30000));
+        QVERIFY(!done.first().at(0).toBool());
+        QVERIFY(done.first().at(1).toString().contains(QStringLiteral("pinned SHA-256")));
+        QVERIFY(!QFileInfo::exists(spec.installDir()));
+    }
+    spec.assetSha256 = sha256(asset);
+    RunnerInstall installer(spec);
+    QSignalSpy done(&installer, &RunnerInstall::finished);
+    installer.start();
+    QVERIFY(done.count() == 1 || done.wait(30000));
+    QVERIFY2(done.first().at(0).toBool(), qPrintable(done.first().at(1).toString()));
+    QFile installed(QDir(spec.installDir()).filePath(spec.executable));
+    QVERIFY(installed.open(QIODevice::ReadOnly));
+    QCOMPARE(installed.readAll(), bytes);
+    QFile record(QDir(spec.dataDir()).filePath(QStringLiteral("runner.json")));
+    QVERIFY(record.open(QIODevice::ReadOnly));
+    const auto metadata = QJsonDocument::fromJson(record.readAll()).object();
+    QCOMPARE(metadata.value(QStringLiteral("executable")).toString(), spec.executable);
+    QCOMPARE(metadata.value(QStringLiteral("version")).toString(), spec.releaseTag);
+}
+
+#ifdef Q_OS_LINUX
+void TestRunners::rejectsDownloadWriteFailure()
+{
+    const QString asset = m_dir.filePath(QStringLiteral("write-failure.zip"));
+    QFile payload(asset);
+    QVERIFY(payload.open(QIODevice::WriteOnly));
+    QCOMPARE(payload.write("fixture"), 7);
+    payload.close();
+
+    RunnerSpec spec = *Runners::find(QStringLiteral("kelvaroq"));
+    spec.id = QStringLiteral("write-failure-fixture");
+    spec.assetName = QStringLiteral("write-failure.zip");
+    spec.assetUrl = QUrl::fromLocalFile(asset).toString();
+    spec.assetSha256 = sha256(asset);
+    const QDir downloads(QDir(Paths::runnerDir(spec.id)).filePath(QStringLiteral("download")));
+    QVERIFY(QDir().mkpath(downloads.path()));
+    QVERIFY(QFile::link(QStringLiteral("/dev/full"), downloads.filePath(spec.assetName + QStringLiteral(".part"))));
+
+    RunnerInstall installer(spec);
+    QSignalSpy done(&installer, &RunnerInstall::finished);
+    installer.start();
+    QVERIFY(done.count() == 1 || done.wait(30000));
+    QVERIFY(!done.first().at(0).toBool());
+    QVERIFY(done.first().at(1).toString().startsWith(QStringLiteral("Cannot write")));
+    QVERIFY(!downloads.exists(spec.assetName));
+    QVERIFY(!QFileInfo::exists(spec.installDir()));
+}
+#endif
 
 void TestRunners::installsReleaseAsset()
 {

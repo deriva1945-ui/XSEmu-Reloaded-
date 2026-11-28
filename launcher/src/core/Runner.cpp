@@ -166,6 +166,7 @@ QList<RunnerSpec> build()
     x.repo = QStringLiteral("zortos293/xsemu");
     x.licence = QStringLiteral("GPL-3.0-or-later");
     x.install = RunnerSpec::Install::BuiltIn;
+    x.precacheMethod = QStringLiteral("Built-in warm-up");
     x.stop = RunnerSpec::Stop::ControlPipe;
     x.embed = RunnerSpec::Embed::HostHandle;
     x.canPause = true;
@@ -224,6 +225,7 @@ QList<RunnerSpec> build()
                     {QStringLiteral("{cacheDir}/pipelines/known-pipelines.bin"), QStringLiteral("{cacheDir}/pipelines/early-pipelines.txt")},
                     QStringLiteral("Play once with VIctory 7900 XTX to record pipelines; the next warm-up builds them.")}};
     v1.precacheNote = QStringLiteral("Translates every shader in the game, then builds the pipelines earlier runs used. Its warm-up wants 64 GB of RAM.");
+    v1.precacheMethod = QStringLiteral("Shaders + warm --used");
     v1.cacheDir = victoryCache;
     v1.stop = RunnerSpec::Stop::SysCommandClose;
     v1.stopGraceMs = 5000;
@@ -257,6 +259,7 @@ QList<RunnerSpec> build()
     v2.precache = {{{QStringLiteral("warm"), QStringLiteral("{rtFlag}"), QStringLiteral("--jobs"), QStringLiteral("{jobs}"), QStringLiteral("{gameDir}")}, QStringLiteral("victory-dexnom"), false,
                     RunnerSpec::PrecacheCancel::Kill, QStringLiteral("Translating shaders")}};
     v2.precacheNote = QStringLiteral("Translates the game's shaders and builds its compute pipelines.");
+    v2.precacheMethod = QStringLiteral("victory.exe warm");
     list << v2;
 
     // stellarr-studio/kelvaroq v0.2.0 (0a3c30d): vendor-neutral and capability-probed, measured on an
@@ -289,6 +292,7 @@ QList<RunnerSpec> build()
                    {}, QStringLiteral("Play once with Kelvaroq, then warm up.")},
                   {{QStringLiteral("precompile")}, QStringLiteral("kelvaroq"), false, RunnerSpec::PrecacheCancel::CloseStdin, QStringLiteral("Building pipelines")}};
     k.precacheNote = QStringLiteral("Kelvaroq learns which pipelines a game needs while it plays, so its pre-cache has work only after the game ran once with it.");
+    k.precacheMethod = QStringLiteral("Shader preload");
     k.cacheDir = QStringLiteral("{runnerDir}/cache");
     k.windowReadyLine = QStringLiteral("presenting to a window");
     k.stop = RunnerSpec::Stop::SysCommandClose;
@@ -336,6 +340,70 @@ QList<RunnerSpec> build()
     pc.stopGraceMs = 10000;
     pc.embed = RunnerSpec::Embed::Docked;
     list << pc;
+
+    RunnerSpec nv;
+    nv.id = QStringLiteral("victory-nvidia");
+    nv.name = QStringLiteral("VIctory-NVIDIA");
+    nv.repo = QStringLiteral("trustno1-coder/VIctory-NVIDIA");
+    nv.badge = QStringLiteral("NVIDIA RTX");
+    nv.summary = QStringLiteral("VIctory fork for NVIDIA RTX, with DLSS and optional frame generation.");
+    nv.licence = QStringLiteral("GPL-3.0");
+    nv.note = QStringLiteral("Starts in Series S mode. DLSS needs NVIDIA's files, which this release does not include. "
+                             "The runner can fetch optional graphics components itself, including the Direct3D 12 runtime on Windows 10.");
+    nv.windowsOnly = true;
+    nv.install = RunnerSpec::Install::ReleaseAsset;
+    nv.releaseTag = QStringLiteral("v2026.11.28.03");
+    nv.assetName = QStringLiteral("victory.exe");
+    nv.assetSha256 = QStringLiteral("1039c044bbb67760323f3abff7d17b924997c82c09a3ed5834eedb2e11528d8f");
+    nv.executable = nv.assetName;
+    nv.launchArgs = {QStringLiteral("play"), QStringLiteral("{gameExe}"), QStringLiteral("--series-s")};
+    nv.environment = {{QStringLiteral("VICTORY_HOME"), QStringLiteral("{runnerDir}")},
+                      {QStringLiteral("VICTORY_GAME_DIR"), QStringLiteral("{gameExeDir}")},
+                      {QStringLiteral("VICTORY_CACHE_DIR"), QStringLiteral("{runnerDir}/cache")},
+                      {QStringLiteral("VICTORY_DATA_DIR"), QStringLiteral("{runnerDir}/data")},
+                      {QStringLiteral("VICTORY_PIPELINE_BOOK"), QStringLiteral("1")},
+                      {QStringLiteral("VICTORY_HOST_WAVE"), QStringLiteral("32")}};
+    nv.clearEnvironment = {QStringLiteral("VICTORY_CONFIG"), QStringLiteral("VICTORY_KEYS")};
+    nv.cacheDir = QStringLiteral("{runnerDir}/cache");
+    nv.precache = {{{QStringLiteral("warm")}, QStringLiteral("victory-warm"), false,
+                    RunnerSpec::PrecacheCancel::Kill, QStringLiteral("Building pipelines"),
+                    {QStringLiteral("{cacheDir}/pipelines/known-pipelines.bin")},
+                    QStringLiteral("Play once with VIctory-NVIDIA to record pipelines, then warm up.")}};
+    nv.precacheNote = QStringLiteral("Builds pipelines recorded while playing with VIctory-NVIDIA. Play once before starting a pre-cache.");
+    nv.precacheMethod = QStringLiteral("victory.exe warm");
+    list << nv;
+
+    RunnerSpec xv;
+    xv.id = QStringLiteral("xvalkyrie");
+    xv.name = QStringLiteral("XValkyrie");
+    xv.repo = QStringLiteral("sammwyy/xvalkyrie");
+    xv.badge = QStringLiteral("Experimental");
+    xv.summary = QStringLiteral("Xbox One and Series compatibility layer. GTA VI playability has not been verified.");
+    xv.licence = QStringLiteral("GPL-3.0");
+    xv.windowsOnly = true;
+    xv.install = RunnerSpec::Install::ReleaseAsset;
+    xv.releaseTag = QStringLiteral("0.0.8");
+    xv.assetName = QStringLiteral("XValkyrie-Win-x86_64-Portable.zip");
+    xv.assetSha256 = QStringLiteral("0b2d50694c0300965847c2fff73ffea69c3f31cd8f0a7c155eb0888799949ecf");
+    xv.executable = QStringLiteral("xvboot.exe");
+    xv.launchArgs = {QStringLiteral("exec"), QStringLiteral("{gameExe}")};
+    list << xv;
+
+    RunnerSpec os;
+    os.id = QStringLiteral("openscarlett");
+    os.name = QStringLiteral("OpenScarlett");
+    os.repo = QStringLiteral("californiaAlmonds/OpenScarlett");
+    os.badge = QStringLiteral("Experimental");
+    os.summary = QStringLiteral("Early alpha for Xbox Series titles. GTA VI playability has not been verified.");
+    os.licence = QStringLiteral("MIT");
+    os.windowsOnly = true;
+    os.install = RunnerSpec::Install::ReleaseAsset;
+    os.releaseTag = QStringLiteral("v0.6.0-alpha");
+    os.assetName = QStringLiteral("OpenScarlett-v0.6.0-alpha-win64.zip");
+    os.assetSha256 = QStringLiteral("9d846a59db9cd2d87d9f531ff2d45b2ddb4b7bf0a6a9a47b3c907769e9090c14");
+    os.executable = QStringLiteral("openscarlett.exe");
+    os.launchArgs = {QStringLiteral("run"), QStringLiteral("{gameExe}")};
+    list << os;
 
     // codec_d's cool_fox at f4b48ad (tree 832b1ea), audited 2026-11-26: avatarmanz's VIctory 7900 XTX
     // plus six commits for a 32 GB RTX 5090 box. The GitHub original is gone, so three copies of the
@@ -385,6 +453,7 @@ QList<RunnerSpec> build()
                    RunnerSpec::PrecacheCancel::Kill, QStringLiteral("Building pipelines"), {QStringLiteral("{cacheDir}/pipelines/known-pipelines.bin")},
                    QStringLiteral("Play once with cool_fox to record pipelines; the next warm-up builds them.")}};
     f.precacheNote = QStringLiteral("Translates every shader in the game (about 26,000), then builds the pipelines earlier runs drew with.");
+    f.precacheMethod = QStringLiteral("Shaders + warm --used");
     f.recommendMinRamBytes = 32ULL * 1024 * 1024 * 1024;
     f.cacheDir = QStringLiteral("{runnerDir}/cache");
     f.stop = RunnerSpec::Stop::SysCommandClose;

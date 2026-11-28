@@ -40,7 +40,7 @@ struct RunnerSpec {
 
     Install install = Install::BuiltIn;
     QString releaseTag;      // ReleaseAsset: the pinned tag
-    QString assetName;       //   its asset file name (zip or tar.gz)
+    QString assetName;       //   its asset file name (zip, tar.gz or standalone exe)
     QString assetSha256;     //   lowercase hex of the asset
     QString assetUrl;        //   download URL; empty: the GitHub release URL (a feed may point elsewhere)
     QList<QPair<QString, QString>> fileSha256; // files inside the unpacked asset that must match
@@ -83,7 +83,8 @@ struct RunnerSpec {
         QStringList needs;   // files (tokens allowed) that must exist and be non-empty; else this step and the rest are skipped
         QString nothingNote; // why there is nothing to do when the check finds nothing or needs are missing
     };
-    QList<PrecacheStep> precache; // empty: the runner has no shader pre-cache
+    QList<PrecacheStep> precache; // third-party steps; Core uses its built-in warm-up protocol
+    QString precacheMethod;
     QString precacheNote;    // what to know before a pre-cache (when it has work, what it needs)
     quint64 recommendMinRamBytes = 0; // the recommendation needs this much RAM to pick it
     QString cacheDir;        // its shader/pipeline cache (tokens allowed); empty: unknown
@@ -105,14 +106,7 @@ struct RunnerSpec {
 
     bool isBuiltIn() const { return install == Install::BuiltIn; }
 
-    // True when this runner declares a shader pre-cache (its precache steps above are not empty).
-    // Everything that offers, labels or refuses a third-party pre-cache reads this and the reason
-    // below, never the runner's name or id, so a runner added to the list gets the right treatment
-    // from its own declaration: a port that has no offline shader step simply leaves precache empty.
-    // The built-in runner is the one exception: XSEmu Core's warm-up is WarmupController's own path
-    // (progress protocol, resume, full pass), so its list stays empty and callers ask
-    // isBuiltIn() first, as the Warm-up page and Game details do.
-    bool supportsPrecache() const { return !precache.isEmpty(); }
+    bool supportsPrecache() const { return isBuiltIn() || !precache.isEmpty(); }
     // One sentence for the disabled control and the tooltip that say a pre-cache cannot be offered:
     // why this runner has none and what it does instead.
     QString precacheUnsupportedReason() const;

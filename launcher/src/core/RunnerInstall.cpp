@@ -40,13 +40,23 @@ RunnerInstall::RunnerInstall(const RunnerSpec& spec, QObject* parent)
 {
     const QString staging = QDir(m_dir).filePath(QStringLiteral("staging"));
     if (spec.install == RunnerSpec::Install::ReleaseAsset) {
-        const QString archive = QDir(m_dir).filePath(QStringLiteral("download/") + spec.assetName);
-        m_steps << Step{QStringLiteral("Downloading"), [this, archive] { download(m_spec.downloadUrl(), archive, m_spec.assetSha256); }};
-        m_steps << Step{QStringLiteral("Unpacking"), [this, archive, staging] {
-                            QDir(staging).removeRecursively();
-                            QDir().mkpath(staging);
-                            runProcess(unpackCommand(archive, staging), m_dir, {});
-                        }};
+        if (spec.assetName.endsWith(QLatin1String(".exe"), Qt::CaseInsensitive)) {
+            m_steps << Step{QStringLiteral("Downloading"), [this, staging] {
+                                if (!QDir(staging).removeRecursively()) {
+                                    fail(QStringLiteral("Could not clear the staging folder for %1.").arg(m_spec.name));
+                                    return;
+                                }
+                                download(m_spec.downloadUrl(), QDir(staging).filePath(m_spec.assetName), m_spec.assetSha256);
+                            }};
+        } else {
+            const QString archive = QDir(m_dir).filePath(QStringLiteral("download/") + spec.assetName);
+            m_steps << Step{QStringLiteral("Downloading"), [this, archive] { download(m_spec.downloadUrl(), archive, m_spec.assetSha256); }};
+            m_steps << Step{QStringLiteral("Unpacking"), [this, archive, staging] {
+                                QDir(staging).removeRecursively();
+                                QDir().mkpath(staging);
+                                runProcess(unpackCommand(archive, staging), m_dir, {});
+                            }};
+        }
         m_steps << Step{QStringLiteral("Finishing"), [this, staging] { finishInstall(staging); }};
     } else {
         for (const QString& tool : spec.toolchains) {
@@ -231,13 +241,18 @@ void RunnerInstall::download(const QString& url, const QString& to, const QStrin
     // the reply the callbacks below belong to: m_reply may be cleared (finished) or replaced before a
     // queued readyRead arrives, and the file is closed by then
     QNetworkReply* const reply = m_reply;
-    connect(reply, &QNetworkReply::readyRead, this, [this, reply] {
+    const auto store = [this](const QByteArray& bytes, bool complete) {
+        if (m_file.write(bytes) != bytes.size() || (complete && !m_file.flush())) {
+            fail(QStringLiteral("Cannot write %1: %2").arg(QDir::toNativeSeparators(m_file.fileName()), m_file.errorString()));
+            return false;
+        }
+        m_hash.addData(bytes);
+        return true;
+    };
+    connect(reply, &QNetworkReply::readyRead, this, [this, reply, store] {
         if (m_cancelled || m_done)
             return;
-        const QByteArray chunk = reply->readAll();
-        m_hash.addData(chunk);
-        if (m_file.isOpen())
-            m_file.write(chunk);
+        store(reply->readAll(), false);
     });
     connect(reply, &QNetworkReply::downloadProgress, this, [this](qint64 got, qint64 total) {
         if (m_done)
@@ -246,16 +261,13 @@ void RunnerInstall::download(const QString& url, const QString& to, const QStrin
         m_progress.total = total > 0 ? total : -1;
         emit progressChanged();
     });
-    connect(reply, &QNetworkReply::finished, this, [this, reply, to, sha256, url, attempt] {
+    connect(reply, &QNetworkReply::finished, this, [this, reply, to, sha256, url, attempt, store] {
         m_reply.clear();
         reply->deleteLater();
         if (m_cancelled || m_done)
             return;
-        const QByteArray rest = reply->readAll();
-        m_hash.addData(rest);
-        m_file.write(rest);
-        m_file.close();
         if (reply->error() != QNetworkReply::NoError) {
+            m_file.close();
             const QString why = reply->errorString();
             if (attempt + 1 < kDownloadAttempts) {
                 log(QStringLiteral("The download from %1 failed (%2); trying again").arg(url, why));
@@ -268,6 +280,9 @@ void RunnerInstall::download(const QString& url, const QString& to, const QStrin
             fail(QStringLiteral("The download from %1 failed: %2").arg(QUrl(url).host().isEmpty() ? url : QUrl(url).host(), why));
             return;
         }
+        if (!store(reply->readAll(), true))
+            return;
+        m_file.close();
         const QString got = QString::fromLatin1(m_hash.result().toHex());
         if (!sha256.isEmpty() && got != sha256.toLower()) {
             QFile::remove(m_file.fileName());

@@ -1,6 +1,7 @@
 #include "WarmupPage.h"
 
 #include "PageScaffold.h"
+#include "RunsWithPicker.h"
 #include "app/Services.h"
 #include "core/Format.h"
 #include "core/LaunchConfig.h"
@@ -161,6 +162,7 @@ WarmupPage::WarmupPage(Services& services, QWidget* parent)
     : QWidget(parent)
     , m_s(services)
     , m_game(SettingsKit::dropdown({}, {}, 200))
+    , m_runner(new RunsWithSelector(services))
     , m_start(new Button(QStringLiteral("Start warm-up"), Button::Variant::Primary, Button::Size::Large, QStringLiteral("bolt")))
     , m_banner(new Banner)
     , m_bannerTitle(new Label({}, Label::Style::Title))
@@ -181,6 +183,9 @@ WarmupPage::WarmupPage(Services& services, QWidget* parent)
     m_game->setFixedHeight(Metrics::PageAction);
     page.header->addAction(m_game);
     page.header->addAction(m_start);
+    m_runner->setObjectName(QStringLiteral("warmupRunner"));
+    page.content->addWidget(m_runner, 0, Qt::AlignLeft);
+    m_runner->hide();
 
     auto* bh = new QHBoxLayout(m_banner);
     bh->setContentsMargins(58, 16, 20, 16);
@@ -231,6 +236,15 @@ WarmupPage::WarmupPage(Services& services, QWidget* parent)
             m_dismissed = true;
         refresh();
     });
+    connect(m_game, &QComboBox::currentIndexChanged, this, [this] {
+        const Game game = m_s.library.game(m_game->currentData().toString());
+        m_runner->setGame(game);
+        m_runner->setVisible(game.isValid());
+    });
+    connect(m_runner, &RunsWithSelector::manageRunners, this, [this] {
+        if (auto* w = qobject_cast<MainWindow*>(window()))
+            w->showPage(Page::Runners);
+    });
     connect(&m_s.warmup, &WarmupController::stateChanged, this, [this](WarmupController::State st) {
         if (st == WarmupController::State::Running)
             m_dismissed = false;
@@ -255,7 +269,8 @@ WarmupPage::WarmupPage(Services& services, QWidget* parent)
         if (key == QLatin1String(AppSettings::Key::RecentWarmups)) {
             refreshRuns();
             refresh();
-        } else if (key == QLatin1String(AppSettings::Key::RunProfile) || key == QLatin1String(AppSettings::Key::GameOverrides)) {
+        } else if (key == QLatin1String(AppSettings::Key::RunProfile) || key == QLatin1String(AppSettings::Key::GameOverrides)
+                   || key == QLatin1String(AppSettings::Key::DefaultRunner) || key == QLatin1String(AppSettings::Key::XsemuWarmup)) {
             refresh();
         }
     });
@@ -307,12 +322,16 @@ void WarmupPage::refresh()
             m_game->setCurrentIndex(i);
     }
     m_game->setEnabled(!active);
+    m_runner->setEnabled(!active);
     const Game picked = m_s.library.game(m_game->currentData().toString());
     const QString pickedName = picked.isValid() ? picked.title() : QString();
     const QString cannot = active ? QString() : m_s.warmup.checkStart(picked);
-    const bool showResult = !active && st != State::Idle && !m_dismissed;
-    // the runner this block is about: the running or last pre-cache's, else the picked game's
-    const QString runnerId = active ? pr.runnerId : showResult ? m_s.warmup.lastRun().value_or(WarmupRun{}).runnerId : m_s.warmup.runnerFor(picked).id;
+    const RunnerSpec& pickedRunner = m_s.warmup.runnerFor(picked);
+    const QString previousRunner = m_s.warmup.lastRun().value_or(WarmupRun{}).runnerId;
+    const bool showResult = !active && st != State::Idle && !m_dismissed
+                            && (previousRunner == pickedRunner.id || (previousRunner.isEmpty() && pickedRunner.isBuiltIn()));
+    // Keep showing the running runner; otherwise follow the current selection.
+    const QString runnerId = active ? pr.runnerId : pickedRunner.id;
     const RunnerSpec* runner = Runners::find(runnerId);
     if (runner && runner->isBuiltIn())
         runner = nullptr;

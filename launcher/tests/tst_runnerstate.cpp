@@ -29,6 +29,8 @@
 #include <QTest>
 #include <QUrl>
 
+#include <utility>
+
 namespace {
 
 const QString kId = QStringLiteral("victory-dexnom");
@@ -76,6 +78,7 @@ private slots:
     void leftOverFilesOfferReinstallAndUninstall();
     void coolfoxAmbientSwitchIsOffByDefault();
     void the7900xtxPinIsFetchedFromSourcesThatExist();
+    void precacheCapabilitiesMatchInCardsAndWarmupPicker();
 
 private:
     struct Surfaces {
@@ -183,6 +186,57 @@ TestRunnerState::Surfaces TestRunnerState::surfaces(Services& s, MainWindow& w)
     }
     Q_UNUSED(s);
     return out;
+}
+
+void TestRunnerState::precacheCapabilitiesMatchInCardsAndWarmupPicker()
+{
+    Services s;
+    s.settings.setFirstLaunchDone(true);
+    s.settings.setGameFolders({m_dir.filePath(QStringLiteral("games"))});
+    s.settings.setXsemuWarmup(false);
+    s.library.rescanNow();
+    MainWindow w(s);
+    w.resize(960, 600);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+
+    w.showPage(Page::Runners);
+    auto* core = w.findChild<QWidget*>(QStringLiteral("runner-xsemu"));
+    QVERIFY(core);
+    auto* coreBadge = core->findChild<Badge*>(QStringLiteral("runnerPrecache"));
+    QVERIFY(coreBadge);
+    QVERIFY(coreBadge->text().endsWith(QStringLiteral("(off in this build)")));
+    s.settings.setXsemuWarmup(true);
+    QVERIFY(!coreBadge->text().contains(QStringLiteral("(off in this build)")));
+    s.settings.setXsemuWarmup(false);
+
+    w.showPage(Page::Warmup);
+    auto* selector = w.findChild<RunsWithSelector*>(QStringLiteral("warmupRunner"));
+    QVERIFY(selector && selector->isVisible());
+    selector->openPicker();
+    auto* popup = w.findChild<QWidget*>(QStringLiteral("runsWithPicker"));
+    QVERIFY(popup && popup->isVisible());
+    for (const auto& [id, method] : {std::pair{"xsemu", "Built-in warm-up"}, std::pair{"kelvaroq", "Shader preload"},
+                                    std::pair{"victory-nvidia", "victory.exe warm"}, std::pair{"victory-dexnom", "victory.exe warm"},
+                                    std::pair{"victory-7900xtx", "Shaders + warm --used"}, std::pair{"coolfox", "Shaders + warm --used"},
+                                    std::pair{"percyscarlett", ""}, std::pair{"xvalkyrie", ""}, std::pair{"openscarlett", ""}}) {
+        const auto runnerId = QString::fromLatin1(id);
+        auto* card = w.findChild<QWidget*>(QStringLiteral("runner-") + runnerId);
+        auto* row = popup->findChild<QWidget*>(QStringLiteral("runsWith-") + runnerId);
+        QVERIFY2(card && row, id);
+        const auto* cardBadge = card->findChild<Badge*>(QStringLiteral("runnerPrecache"));
+        const auto* rowBadge = row->findChild<Badge*>(QStringLiteral("runnerPrecache"));
+        QVERIFY2(cardBadge && rowBadge, id);
+        QCOMPARE(rowBadge->text(), cardBadge->text());
+        const bool supported = *method != '\0';
+        QCOMPARE(Runners::find(runnerId)->supportsPrecache(), supported);
+        if (supported) {
+            QVERIFY(rowBadge->text().startsWith(QStringLiteral("Precaching supported")));
+            QVERIFY(rowBadge->text().contains(QLatin1String(method)));
+        } else {
+            QCOMPARE(rowBadge->text(), QStringLiteral("Precaching unsupported"));
+        }
+    }
 }
 
 void TestRunnerState::dexnomReadsInstalledEverywhere()
