@@ -3070,7 +3070,7 @@ mod used_tests {
     }
 
     /// A COM object whose Release counts (a pipeline `release` may drop).
-    fn counted_object(releases: &'static AtomicUsize) -> usize {
+    pub(super) fn counted_object(releases: &'static AtomicUsize) -> usize {
         unsafe extern "system" fn query(_: *mut std::ffi::c_void, _: *const windows::core::GUID, _: *mut *mut std::ffi::c_void) -> windows::core::HRESULT {
             windows::Win32::Foundation::E_NOINTERFACE
         }
@@ -4532,20 +4532,25 @@ mod tests {
     /// backlog, counted, and its first bind builds it through the queue a bind's builds go to.
     #[test]
     fn a_pipeline_left_for_its_first_draw_is_built_at_its_first_bind() {
+        static RELEASES: AtomicUsize = AtomicUsize::new(0);
         let (left, queued) = (0x7E57_7261usize, 0x7E57_7271usize);
+        let (left_real, queued_real) = (super::used_tests::counted_object(&RELEASES), super::used_tests::counted_object(&RELEASES));
         let job = |real: usize| -> Job { Box::new(move || if preparing() { 0 } else { real }) };
         let before = super::LEFT_FOR_DRAW.load(Ordering::Relaxed);
         BUILD_ON_DRAW.with(|b| b.set(Some(true)));
-        submit_lazy(left, false, job(0x1291), 0x5EED_0001);
+        submit_lazy(left, false, job(left_real), 0x5EED_0061);
+        BUILD_ON_DRAW.with(|b| b.set(Some(false)));
+        submit_lazy(queued, false, job(queued_real), 0x5EED_0071);
         BUILD_ON_DRAW.with(|b| b.set(None));
-        submit_lazy(queued, false, job(0x1292), 0x5EED_0002);
         assert_ne!(entry(queued).unwrap().preload_seq.load(Ordering::Relaxed), 0, "queued for the preload workers as before");
         assert_eq!(entry(left).unwrap().preload_seq.load(Ordering::Relaxed), 0, "left for its first bind");
         assert_eq!(super::LEFT_FOR_DRAW.load(Ordering::Relaxed), before + 1);
-        assert_eq!(resolve_wait(left), 0x1291, "its first bind builds it");
+        assert_eq!(resolve_wait(left), left_real, "its first bind builds it");
+        assert_eq!(resolve_wait(queued), queued_real);
         for p in [left, queued] {
-            released(p);
+            release(released(p));
         }
+        assert_eq!(RELEASES.load(Ordering::Relaxed), 2);
     }
 
     /// A draw without colour targets still waits for its pipeline once the frame budget is
