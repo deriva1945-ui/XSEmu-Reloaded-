@@ -19,6 +19,15 @@ folders, browse your library, and pick which runner to use for each game. The
 launcher installs supported community runners on request, shows which ones offer
 shader warm-up, and manages updates for the launcher and Core separately.
 
+![XSEmu Launcher Library design with fictional game titles and abstract covers](assets/readme/launcher-library.png)
+
+<details>
+<summary>Runner picker design preview</summary>
+
+![XSEmu Launcher runner picker design on a fictional game's details page](assets/readme/launcher-runner-picker.png)
+
+</details>
+
 **XSEmu Core** is the bundled runner. It uses [XCL](https://github.com/ivall/xcl)
 to run a game's x64 code on your PC and supply the console libraries that Windows
 doesn't have. It runs as a separate process from the launcher and can also be
