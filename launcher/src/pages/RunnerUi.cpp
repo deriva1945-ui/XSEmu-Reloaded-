@@ -36,7 +36,7 @@ QString repoLine(const RunnerSpec& spec)
     if (spec.isBuiltIn())
         parts << QStringLiteral("launcher %1").arg(QStringLiteral(XSEMU_VERSION));
     else if (!spec.pinnedVersion().isEmpty())
-        parts << QStringLiteral("pinned %1").arg(spec.pinnedVersion());
+        parts << QStringLiteral("pinned %1").arg(spec.custom ? spec.pinnedVersion().left(7) : spec.pinnedVersion());
     if (!spec.licence.isEmpty())
         parts << spec.licence;
     return parts.join(QStringLiteral(" \u00B7 "));
@@ -44,6 +44,8 @@ QString repoLine(const RunnerSpec& spec)
 
 QString provenance(const RunnerSpec& spec)
 {
+    if (spec.custom)
+        return QStringLiteral("User-added source. The pinned commit has not been reviewed by XSEmu.");
     if (spec.install == RunnerSpec::Install::BuildFromSource)
         return QStringLiteral("Community build, pinned version. Built from source on this PC.");
     return QStringLiteral("Community build, pinned release, checked against its SHA-256.");
@@ -118,7 +120,8 @@ QString statusDetail(Services& s, const RunnerSpec& spec, const RunnerManager::S
         const QDateTime at = s.runners.installedAt(spec.id);
         const QString when = at.isValid() ? QStringLiteral("Installed %1").arg(QLocale().toString(at.date(), QStringLiteral("d MMM"))) : QStringLiteral("Installed");
         if (st.state == S::UpdateAvailable)
-            return QStringLiteral("%1 \u2192 %2").arg(st.installedVersion, st.pinnedVersion);
+            return QStringLiteral("%1 \u2192 %2").arg(spec.custom ? st.installedVersion.left(7) : st.installedVersion,
+                                                       spec.custom ? st.pinnedVersion.left(7) : st.pinnedVersion);
         const qint64 bytes = s.runners.installedBytes(spec.id);
         return bytes < 0 ? when : QStringLiteral("%1 \u00B7 %2").arg(when, Format::bytes(bytes));
     }
@@ -145,9 +148,7 @@ Runners::Recommendation recommendation(Services& s)
 QList<const RunnerSpec*> displayOrder(Services& s, const QString& first)
 {
     const QString recommended = recommendation(s).runnerId;
-    QList<const RunnerSpec*> order;
-    for (const RunnerSpec& r : Runners::curated())
-        order << &r;
+    QList<const RunnerSpec*> order = s.runners.specs();
     auto rank = [&](const RunnerSpec* r) {
         if (!first.isEmpty() && r->id == first)
             return 0;
@@ -163,7 +164,7 @@ QList<const RunnerSpec*> displayOrder(Services& s, const QString& first)
 
 void confirmInstall(QWidget* window, Services& s, const QString& runnerId, std::function<void()> confirmed)
 {
-    const RunnerSpec* spec = Runners::find(runnerId);
+    const RunnerSpec* spec = s.runners.spec(runnerId);
     if (!spec)
         return;
     const bool build = spec->install == RunnerSpec::Install::BuildFromSource;
@@ -171,8 +172,9 @@ void confirmInstall(QWidget* window, Services& s, const QString& runnerId, std::
     auto* d = new Dialog(window, 520);
     d->setIcon(QStringLiteral("download"), int(Theme::Tone::Accent));
     d->setTitle(QStringLiteral("%1 %2?").arg(update ? QStringLiteral("Update") : QStringLiteral("Install"), spec->name));
-    auto* lead = new Label(build ? QStringLiteral("XSEmu Launcher downloads the pinned source and builds it on this PC. Nothing runs until the build finishes.")
-                                 : QStringLiteral("XSEmu Launcher downloads the pinned release and checks it against its SHA-256 before anything runs."),
+    auto* lead = new Label(spec->custom ? QStringLiteral("This project and its dependencies can run code during the build. Continue only if you trust the pinned source.")
+                                       : build ? QStringLiteral("XSEmu Launcher downloads the pinned source and builds it on this PC.")
+                                               : QStringLiteral("XSEmu Launcher downloads the pinned release and checks it against its SHA-256 before anything runs."),
                            Label::Style::Small, Theme::Role::Text2);
     lead->setWordWrap(true);
     d->body()->addWidget(lead);
@@ -184,8 +186,9 @@ void confirmInstall(QWidget* window, Services& s, const QString& runnerId, std::
     g->setHorizontalSpacing(16);
     g->setVerticalSpacing(8);
     QList<QPair<QString, QString>> rows{{QStringLiteral("Source"), QStringLiteral("github.com/%1").arg(spec->repo)},
-                                        {build ? QStringLiteral("Pinned commit") : QStringLiteral("Pinned release"), build ? spec->commit.left(7) : spec->releaseTag},
-                                        {QStringLiteral("Licence"), spec->licence}};
+                                        {build ? QStringLiteral("Pinned commit") : QStringLiteral("Pinned release"),
+                                         build ? (spec->custom ? spec->commit : spec->commit.left(7)) : spec->releaseTag},
+                                        {QStringLiteral("Licence"), spec->custom ? QStringLiteral("See the source repository") : spec->licence}};
     if (build)
         rows << qMakePair(QStringLiteral("Build time"), QStringLiteral("Not measured yet"));
     else
@@ -239,7 +242,7 @@ void confirmInstall(QWidget* window, Services& s, const QString& runnerId, std::
 
 void changeLocation(QWidget* window, Services& s, const QString& runnerId, const QString& proposed)
 {
-    const RunnerSpec* spec = Runners::find(runnerId);
+    const RunnerSpec* spec = s.runners.spec(runnerId);
     if (!spec || spec->isBuiltIn())
         return;
     const RunnerManager::State state = s.runners.status(runnerId).state;

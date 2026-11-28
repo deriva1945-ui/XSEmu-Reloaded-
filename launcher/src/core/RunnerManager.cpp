@@ -1,6 +1,7 @@
 #include "RunnerManager.h"
 
 #include "AppSettings.h"
+#include "CustomRunner.h"
 #include "Paths.h"
 #include "RunnerInstall.h"
 
@@ -79,6 +80,11 @@ RunnerManager::~RunnerManager()
 void RunnerManager::setSettings(AppSettings* settings)
 {
     m_settings = settings;
+    const QVariantMap custom = settings->customRunners();
+    for (auto it = custom.cbegin(); it != custom.cend(); ++it) {
+        if (auto runner = CustomRunner::victory(it.key(), QJsonObject::fromVariantMap(it.value().toMap())))
+            m_custom.insert_or_assign(runner->id, *runner);
+    }
     applyLocations();
     connect(settings, &AppSettings::changed, this, [this](const QString& key) {
         if (key == QLatin1String(AppSettings::Key::RunnersFolder) || key == QLatin1String(AppSettings::Key::RunnerLocations))
@@ -88,16 +94,50 @@ void RunnerManager::setSettings(AppSettings* settings)
 
 void RunnerManager::setInUseCheck(std::function<QString(const QString& id)> check) { m_inUse = std::move(check); }
 
+const RunnerSpec* RunnerManager::spec(const QString& id) const
+{
+    const auto found = m_custom.find(id);
+    return found == m_custom.end() ? Runners::find(id) : &found->second;
+}
+
+QList<const RunnerSpec*> RunnerManager::specs() const
+{
+    QList<const RunnerSpec*> out;
+    for (const RunnerSpec& runner : Runners::curated())
+        out << &runner;
+    for (const auto& entry : m_custom)
+        out << &entry.second;
+    return out;
+}
+
+bool RunnerManager::buildCustom(const QString& repo, const QJsonObject& source, QString* error)
+{
+    const auto runner = CustomRunner::victory(repo, source);
+    if (!m_settings || !runner || !runner->isPinned()) {
+        *error = QStringLiteral("A compatible GitHub repository and Windows are required.");
+        return false;
+    }
+    if (m_task || m_move || m_removing.contains(runner->id) || (m_inUse && !m_inUse(runner->id).isEmpty())) {
+        *error = QStringLiteral("Stop the active runner operation before starting this build.");
+        return false;
+    }
+    const QString id = runner->id;
+    m_custom.insert_or_assign(id, *runner);
+    m_settings->setCustomRunner(repo.toLower(), source.toVariantMap());
+    emit catalogChanged(id);
+    return install(id, error);
+}
+
 void RunnerManager::applyLocations()
 {
     Paths::setRunnersFolder(m_settings->runnersFolder());
     Paths::setRunnerLocations(m_settings->runnerLocations());
     m_sizes.clear();
-    for (const RunnerSpec& r : Runners::curated()) {
-        if (r.isBuiltIn())
+    for (const RunnerSpec* r : specs()) {
+        if (r->isBuiltIn())
             continue;
-        emit changed(r.id);
-        emit stateChanged(r.id);
+        emit changed(r->id);
+        emit stateChanged(r->id);
     }
 }
 
@@ -110,12 +150,12 @@ QString RunnerManager::location(const QString& id) const { return Paths::runnerL
 
 QString RunnerManager::busyReason(const QString& id) const
 {
-    const RunnerSpec* spec = Runners::find(id);
+    const RunnerSpec* spec = this->spec(id);
     const QString name = spec ? spec->name : id;
     if (m_removing.contains(id))
         return QStringLiteral("%1 is being uninstalled; wait for it to finish.").arg(name);
     if (m_move) {
-        const RunnerSpec* moving = Runners::find(m_move->id);
+        const RunnerSpec* moving = this->spec(m_move->id);
         return QStringLiteral("%1 is being moved; wait for it to finish.").arg(moving ? moving->name : m_move->id);
     }
     if (m_task && m_taskId == id) {
@@ -132,7 +172,7 @@ bool RunnerManager::relocate(const QString& id, const QString& folder, Relocatio
             *error = why;
         return false;
     };
-    const RunnerSpec* spec = Runners::find(id);
+    const RunnerSpec* spec = this->spec(id);
     if (!spec || spec->isBuiltIn())
         return refuse(QStringLiteral("XSEmu Core comes with the launcher; it has no folder of its own to move."));
     if (!m_settings)
@@ -281,7 +321,7 @@ bool RunnerManager::setRunnersFolder(const QString& folder, QString* error)
     if (Paths::runnersDirFromEnvironment())
         return refuse(QStringLiteral("XSEMU_RUNNERS_DIR sets the Runners folder; unset it to choose one here."));
     if (m_task) {
-        const RunnerSpec* busy = Runners::find(m_taskId);
+        const RunnerSpec* busy = this->spec(m_taskId);
         return refuse(QStringLiteral("%1 is installing and uses the Runners folder; wait for it or cancel it first.").arg(busy ? busy->name : m_taskId));
     }
     if (m_move)
@@ -290,9 +330,9 @@ bool RunnerManager::setRunnersFolder(const QString& folder, QString* error)
     const QString current = Paths::runnersDir();
     if (next != current) {
         const QHash<QString, QString> locations = m_settings->runnerLocations();
-        for (const RunnerSpec& r : Runners::curated()) {
-            if (!r.isBuiltIn() && !locations.contains(r.id) && QFileInfo::exists(Paths::runnerDir(r.id)))
-                m_settings->setRunnerLocation(r.id, current);
+        for (const RunnerSpec* r : specs()) {
+            if (!r->isBuiltIn() && !locations.contains(r->id) && QFileInfo::exists(Paths::runnerDir(r->id)))
+                m_settings->setRunnerLocation(r->id, current);
         }
     }
     m_settings->setRunnersFolder(next == Paths::defaultRunnersDir() ? QString() : next);
@@ -304,7 +344,7 @@ RunnerManager::Status RunnerManager::status(const QString& id) const
     if (m_simulated.contains(id))
         return m_simulated.value(id);
     Status s;
-    const RunnerSpec* spec = Runners::find(id);
+    const RunnerSpec* spec = this->spec(id);
     if (!spec) {
         s.state = State::Unavailable;
         return s;
@@ -365,7 +405,7 @@ bool RunnerManager::isInstallable(const QString& id) const
 {
     if (isRunnable(id))
         return true;
-    const RunnerSpec* spec = Runners::find(id);
+    const RunnerSpec* spec = this->spec(id);
     return spec && spec->isPinned();
 }
 
@@ -381,13 +421,17 @@ bool RunnerManager::install(const QString& id, QString* error)
             *error = why;
         return false;
     };
-    const RunnerSpec* spec = Runners::find(id);
+    const RunnerSpec* spec = this->spec(id);
     if (!spec || spec->isBuiltIn())
         return refuse(QStringLiteral("XSEmu Core comes with the launcher and has nothing to install."));
     if (!spec->isPinned())
         return refuse(QStringLiteral("%1 is not available yet: no release is pinned for this launcher version.").arg(spec->name));
+    if (spec->custom && m_inUse) {
+        if (const QString busy = m_inUse(id); !busy.isEmpty())
+            return refuse(busy);
+    }
     if (m_task) {
-        const RunnerSpec* busy = Runners::find(m_taskId);
+        const RunnerSpec* busy = this->spec(m_taskId);
         return refuse(QStringLiteral("%1 is installing; wait for it or cancel it first.").arg(busy ? busy->name : m_taskId));
     }
     if (m_move || m_removing.contains(id))
@@ -437,7 +481,7 @@ void RunnerManager::cancel()
 
 bool RunnerManager::uninstall(const QString& id, QString* error)
 {
-    const RunnerSpec* spec = Runners::find(id);
+    const RunnerSpec* spec = this->spec(id);
     if (!spec || spec->isBuiltIn()) {
         if (error)
             *error = QStringLiteral("XSEmu Core comes with the launcher and cannot be uninstalled here.");
@@ -489,7 +533,7 @@ void RunnerManager::simulateForScreenshot(const QString& id, const Status& statu
 
 qint64 RunnerManager::installedBytes(const QString& id)
 {
-    const RunnerSpec* spec = Runners::find(id);
+    const RunnerSpec* spec = this->spec(id);
     if (!spec || spec->isBuiltIn())
         return 0;
     if (const auto it = m_sizes.constFind(id); it != m_sizes.constEnd())
@@ -523,7 +567,7 @@ QString RunnerManager::installLogPath(const QString& id) const { return RunnerIn
 
 QString RunnerManager::cachePath(const QString& id) const
 {
-    const RunnerSpec* spec = Runners::find(id);
+    const RunnerSpec* spec = this->spec(id);
     if (!spec)
         return {};
     if (spec->isBuiltIn())

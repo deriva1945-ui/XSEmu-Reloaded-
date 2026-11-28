@@ -46,6 +46,7 @@ endfunction()
 add_library(xsemu_core STATIC
     src/core/AppSettings.cpp src/core/AppSettings.h
     src/core/CoverArtService.cpp src/core/CoverArtService.h
+    src/core/CustomRunner.cpp src/core/CustomRunner.h
     src/core/DevFixtures.cpp src/core/DevFixtures.h
     src/core/DiskSpace.cpp src/core/DiskSpace.h
     src/core/EmulatorController.cpp src/core/EmulatorController.h

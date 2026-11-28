@@ -52,6 +52,7 @@ private slots:
     void initTestCase();
     void installOnlyAfterConfirmationAndSaveOnlyToChosenGame();
     void canFinishWithoutAGame();
+    void keepsSetupRowsWhenCustomRunnerIsAddedAfterSetup();
 
 private:
     QTemporaryDir m_dir;
@@ -172,6 +173,31 @@ void TestQuickStart::canFinishWithoutAGame()
     QVERIFY(click(page, QStringLiteral("Open library")));
     QVERIFY(s.settings.firstLaunchDone());
     QCOMPARE(s.settings.defaultRunner(), QStringLiteral("kelvaroq"));
+}
+
+void TestQuickStart::keepsSetupRowsWhenCustomRunnerIsAddedAfterSetup()
+{
+    Services s;
+    s.settings.setGameFolders({});
+    s.settings.setFirstLaunchDone(false);
+    s.library.rescanNow();
+    FirstLaunchPage page(s);
+    page.setStep(FirstLaunchPage::RunnerStep);
+    page.show();
+    QVERIFY(click(page, QStringLiteral("Open library")));
+    QVERIFY(s.settings.firstLaunchDone());
+    page.hide();
+
+    const qsizetype initialSpecs = s.runners.specs().size();
+    const qsizetype initialRows = page.findChildren<QRadioButton*>().size();
+    s.settings.setCustomRunner(QStringLiteral("fixture/victory"),
+                               {{QStringLiteral("commit"), QString(40, QLatin1Char('a'))},
+                                {QStringLiteral("tree"), QString(40, QLatin1Char('b'))},
+                                {QStringLiteral("needsTables"), false}});
+    s.runners.setSettings(&s.settings);
+    QCOMPARE(s.runners.specs().size(), initialSpecs + 1);
+    QCOMPARE(page.findChildren<QRadioButton*>().size(), initialRows);
+    QVERIFY(s.settings.firstLaunchDone());
 }
 
 QTEST_MAIN(TestQuickStart)

@@ -14,7 +14,7 @@ Services::Services(QObject* parent)
     runners.setInUseCheck([this](const QString& id) -> QString {
         if (gate.owner() == ProcessGate::Owner::Saves)
             return QStringLiteral("Wait for the save operation to finish.");
-        const RunnerSpec* spec = Runners::find(id);
+        const RunnerSpec* spec = runners.spec(id);
         const QString name = spec ? spec->name : id;
         if (emulator.isActive() && emulator.runnerId() == id)
             return QStringLiteral("%1 is running %2; stop the game first.").arg(name, emulator.game().title());

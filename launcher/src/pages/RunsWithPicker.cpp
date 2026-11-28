@@ -252,7 +252,7 @@ void RunsWithSelector::setGame(const Game& game)
 QString RunsWithSelector::runnerId() const
 {
     const QString id = m_s.settings.runnerFor(m_game.titleId());
-    return Runners::find(id) ? id : QString::fromLatin1(Runners::XSEmu);
+    return m_s.runners.spec(id) ? id : QString::fromLatin1(Runners::XSEmu);
 }
 
 QString RunsWithSelector::trailing() const
@@ -262,7 +262,7 @@ QString RunsWithSelector::trailing() const
 
 QSize RunsWithSelector::sizeHint() const
 {
-    const RunnerSpec* spec = Runners::find(runnerId());
+    const RunnerSpec* spec = m_s.runners.spec(runnerId());
     const int label = QFontMetrics(Theme::font(13)).horizontalAdvance(QStringLiteral("Runs with"));
     const int name = QFontMetrics(Theme::font(13, 600)).horizontalAdvance(spec ? spec->name : QString());
     const QString tail = trailing();
@@ -272,7 +272,7 @@ QSize RunsWithSelector::sizeHint() const
 
 void RunsWithSelector::paintEvent(QPaintEvent*)
 {
-    const RunnerSpec* spec = Runners::find(runnerId());
+    const RunnerSpec* spec = m_s.runners.spec(runnerId());
     if (!spec)
         return;
     QPainter p(this);

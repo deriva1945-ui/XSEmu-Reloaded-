@@ -1,5 +1,6 @@
 #include "RunnersPage.h"
 
+#include "CustomRunnerDialog.h"
 #include "PageScaffold.h"
 #include "RunnerUi.h"
 #include "app/Services.h"
@@ -216,6 +217,8 @@ public:
         m_location = new Button(QStringLiteral("Change location..."), Button::Variant::Link, Button::Size::Tiny, QStringLiteral("folder"));
         m_location->setObjectName(QStringLiteral("location-") + spec.id);
         right->addWidget(m_location, 0, Qt::AlignRight);
+        m_executable = new Button(QStringLiteral("Open executable folder"), Button::Variant::Link, Button::Size::Tiny, QStringLiteral("folder"));
+        right->addWidget(m_executable, 0, Qt::AlignRight);
         m_note = new Label({}, Label::Style::Caption, Theme::Role::Danger);
         m_note->setObjectName(QStringLiteral("runnerNote-") + spec.id);
         m_note->setAlignment(Qt::AlignRight);
@@ -281,6 +284,11 @@ public:
         connect(m_install, &Button::clicked, this, [this] { RunnerUi::confirmInstall(window(), m_s, m_spec.id); });
         connect(m_cancel, &Button::clicked, this, [this] { m_s.runners.cancel(); });
         connect(m_location, &Button::clicked, this, [this] { RunnerUi::changeLocation(window(), m_s, m_spec.id); });
+        connect(m_executable, &Button::clicked, this, [this] {
+            const auto state = m_s.runners.status(m_spec.id);
+            if (m_s.runners.isRunnable(m_spec.id))
+                QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(state.executable).absolutePath()));
+        });
         connect(&m_s.runners, &RunnerManager::relocated, this, [this](const QString& id, bool ok, const QString& message) {
             if (id == m_spec.id)
                 showNote(ok, message);
@@ -318,6 +326,7 @@ public:
         m_location->setVisible(!m_spec.isBuiltIn()
                                && (st.state == S::NotInstalled || st.state == S::Failed || st.state == S::Installed || st.state == S::UpdateAvailable));
         m_location->setToolTip(QStringLiteral("In %1. Keep its source, build, program and cache in another folder or drive.").arg(QDir::toNativeSeparators(m_spec.dataDir())));
+        m_executable->setVisible(m_spec.custom && (st.state == S::Installed || st.state == S::UpdateAvailable));
         m_install->setVisible(st.state == S::NotInstalled || st.state == S::UpdateAvailable || st.state == S::Failed);
         m_install->setEnabled(m_s.runners.busyId().isEmpty());
         m_install->setText(st.state == S::UpdateAvailable ? QStringLiteral("Update")
@@ -388,6 +397,7 @@ private:
     Button* m_cancel;
     Button* m_install;
     Button* m_location;
+    Button* m_executable;
     Label* m_note;
     Card* m_steps;
     QList<StepRow> m_rows;
@@ -404,6 +414,10 @@ RunnersPage::RunnersPage(Services& services, QWidget* parent)
 {
     const PageScaffold page = makePageScaffold(this, QStringLiteral("Runners"));
     page.header->setSubtitle(QStringLiteral("Programs that can run your games"));
+    auto* add = new Button(QStringLiteral("Add custom runner"), Button::Variant::Secondary, Button::Size::Small);
+    add->setObjectName(QStringLiteral("addCustomRunner"));
+    connect(add, &Button::clicked, this, [this] { openCustomRunnerDialog(window(), m_s); });
+    page.header->addAction(add);
     auto* gpu = new Card(Card::Kind::Surface, Metrics::RadiusLg);
     gpu->setObjectName(QStringLiteral("detectedGpu"));
     auto* gl = new QHBoxLayout(gpu);
@@ -418,9 +432,9 @@ RunnersPage::RunnersPage(Services& services, QWidget* parent)
     m_list = new QVBoxLayout;
     m_list->setSpacing(12);
     page.content->addLayout(m_list);
-    for (const RunnerSpec& r : Runners::curated()) {
-        auto* card = new RunnerCard(m_s, r);
-        m_cards.insert(r.id, card);
+    for (const RunnerSpec* runner : m_s.runners.specs()) {
+        auto* card = new RunnerCard(m_s, *runner);
+        m_cards.insert(runner->id, card);
     }
     const Runners::Recommendation rec = RunnerUi::recommendation(m_s);
     auto* why = new Label(rec.reason, Label::Style::Caption, Theme::Role::Text2);
@@ -436,6 +450,11 @@ RunnersPage::RunnersPage(Services& services, QWidget* parent)
     page.content->addStretch(1);
     reorder();
 
+    connect(&m_s.runners, &RunnerManager::catalogChanged, this, [this](const QString& id) {
+        delete m_cards.take(id);
+        m_cards.insert(id, new RunnerCard(m_s, *m_s.runners.spec(id)));
+        reorder();
+    });
     connect(&m_s.runners, &RunnerManager::changed, this, [this](const QString& id) {
         if (installingId() != m_busy)
             reorder();
@@ -465,9 +484,9 @@ RunnersPage::RunnersPage(Services& services, QWidget* parent)
 
 QString RunnersPage::installingId() const
 {
-    for (const RunnerSpec& r : Runners::curated())
-        if (m_s.runners.status(r.id).state == RunnerManager::State::Installing)
-            return r.id;
+    for (const RunnerSpec* runner : m_s.runners.specs())
+        if (m_s.runners.status(runner->id).state == RunnerManager::State::Installing)
+            return runner->id;
     return {};
 }
 

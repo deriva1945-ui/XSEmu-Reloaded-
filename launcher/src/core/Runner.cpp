@@ -16,7 +16,7 @@ QString RunnerSpec::pinnedVersion() const
     if (install == Install::ReleaseAsset)
         return releaseTag;
     if (install == Install::BuildFromSource)
-        return commit.left(7);
+        return custom ? commit : commit.left(7);
     return {};
 }
 

@@ -1,5 +1,6 @@
 #include "RunnerInstall.h"
 
+#include "CustomRunner.h"
 #include "Paths.h"
 #include "ProcessTree.h"
 #include "ProgressParsers.h"
@@ -38,6 +39,27 @@ RunnerInstall::RunnerInstall(const RunnerSpec& spec, QObject* parent)
     , m_net(new QNetworkAccessManager(this))
     , m_env(QProcessEnvironment::systemEnvironment())
 {
+    if (spec.custom) {
+        QProcessEnvironment build;
+        for (const QString& key : {QStringLiteral("PATH"), QStringLiteral("SystemRoot"), QStringLiteral("SystemDrive"), QStringLiteral("ComSpec"),
+                                   QStringLiteral("PATHEXT"), QStringLiteral("TEMP"), QStringLiteral("TMP"), QStringLiteral("LOCALAPPDATA"), QStringLiteral("APPDATA"),
+                                   QStringLiteral("USERPROFILE"), QStringLiteral("HOME"), QStringLiteral("ProgramData"), QStringLiteral("ProgramFiles"),
+                                   QStringLiteral("ProgramFiles(x86)"), QStringLiteral("NUMBER_OF_PROCESSORS"), QStringLiteral("LIB"), QStringLiteral("LIBPATH"),
+                                   QStringLiteral("INCLUDE"), QStringLiteral("VCINSTALLDIR"), QStringLiteral("VSINSTALLDIR"), QStringLiteral("WindowsSdkDir"),
+                                   QStringLiteral("WindowsSDKVersion")}) {
+            if (m_env.contains(key))
+                build.insert(key, m_env.value(key));
+        }
+        build.insert(QStringLiteral("GIT_TERMINAL_PROMPT"), QStringLiteral("0"));
+        build.insert(QStringLiteral("GIT_CONFIG_NOSYSTEM"), QStringLiteral("1"));
+#ifdef Q_OS_WIN
+        build.insert(QStringLiteral("GIT_CONFIG_GLOBAL"), QStringLiteral("NUL"));
+#else
+        build.insert(QStringLiteral("GIT_CONFIG_GLOBAL"), QStringLiteral("/dev/null"));
+#endif
+        build.insert(QStringLiteral("GIT_ALLOW_PROTOCOL"), QStringLiteral("https"));
+        m_env = build;
+    }
     const QString staging = QDir(m_dir).filePath(QStringLiteral("staging"));
     if (spec.install == RunnerSpec::Install::ReleaseAsset) {
         if (spec.assetName.endsWith(QLatin1String(".exe"), Qt::CaseInsensitive)) {
@@ -77,6 +99,10 @@ RunnerInstall::RunnerInstall(const RunnerSpec& spec, QObject* parent)
                             runProcess({m_git, QStringLiteral("-c"), QStringLiteral("init.defaultBranch=main"), QStringLiteral("init"), QStringLiteral("-q"), QStringLiteral(".")}, src, {});
                         }};
         m_steps << Step{QStringLiteral("Fetching the source"), [this, src] { fetchFrom(src, 0, {}); }};
+        if (spec.custom)
+            m_steps << Step{QStringLiteral("Cleaning the source checkout"), [this, src] {
+                                runProcess({m_git, QStringLiteral("clean"), QStringLiteral("-ffdx")}, src, {});
+                            }};
         m_steps << Step{QStringLiteral("Fetching the source"), [this, src] {
                             runProcess({m_git, QStringLiteral("checkout"), QStringLiteral("-q"), QStringLiteral("--force"), QStringLiteral("--detach"), m_spec.commit}, src, {}, [this, src](bool ok) {
                                 if (!ok) {
@@ -92,6 +118,15 @@ RunnerInstall::RunnerInstall(const RunnerSpec& spec, QObject* parent)
                         }};
         for (const RunnerSpec::Fetch& fetch : spec.fetches)
             m_steps << Step{QStringLiteral("Fetching the source"), [this, src, fetch] { download(fetch.url, QDir(src).filePath(fetch.to), fetch.sha256); }};
+        if (spec.custom)
+            m_steps << Step{QStringLiteral("Building"), [this] {
+                                const QString artifact = QDir(m_spec.targetDir()).filePath(m_spec.artifacts.first().first);
+                                if (QFileInfo::exists(artifact) && !QFile::remove(artifact)) {
+                                    fail(QStringLiteral("Could not clear the previous build output."));
+                                    return;
+                                }
+                                next();
+                            }};
         for (const QStringList& cmd : spec.buildSteps)
             m_steps << Step{QStringLiteral("Building"), [this, cmd, src] {
                                 QDir().mkpath(m_spec.targetDir());
@@ -102,7 +137,12 @@ RunnerInstall::RunnerInstall(const RunnerSpec& spec, QObject* parent)
                             QDir(staging).removeRecursively();
                             QDir().mkpath(staging);
                             for (const auto& [built, name] : m_spec.artifacts) {
-                                if (!QFile::copy(QDir(m_spec.targetDir()).filePath(built), QDir(staging).filePath(name))) {
+                                const QString artifact = QDir(m_spec.targetDir()).filePath(built);
+                                if (m_spec.custom && !CustomRunner::isWindowsExecutable(artifact)) {
+                                    fail(QStringLiteral("The build did not produce a 64-bit Windows executable at %1.").arg(built));
+                                    return;
+                                }
+                                if (!QFile::copy(artifact, QDir(staging).filePath(name))) {
                                     fail(QStringLiteral("The build finished but %1 is missing.").arg(built));
                                     return;
                                 }
@@ -490,11 +530,18 @@ void RunnerInstall::ensureRust()
 {
     const QString home = toolchainsDir();
     const QString cargoHome = QDir(home).filePath(QStringLiteral("cargo"));
+    const QString bin = QDir(cargoHome).filePath(QStringLiteral("bin"));
+    const bool haveManagedCargo = QFileInfo::exists(QDir(bin).filePath(exe(QStringLiteral("cargo"))));
+    const bool haveSystemCargo = !QStandardPaths::findExecutable(QStringLiteral("cargo")).isEmpty();
+    if (m_spec.custom && !haveManagedCargo && haveSystemCargo) {
+        m_env.insert(QStringLiteral("CARGO_HOME"), QDir::toNativeSeparators(QDir(m_dir).filePath(QStringLiteral("cargo-home"))));
+        next();
+        return;
+    }
     m_env.insert(QStringLiteral("CARGO_HOME"), QDir::toNativeSeparators(cargoHome));
     m_env.insert(QStringLiteral("RUSTUP_HOME"), QDir::toNativeSeparators(QDir(home).filePath(QStringLiteral("rustup"))));
-    const QString bin = QDir(cargoHome).filePath(QStringLiteral("bin"));
     m_env.insert(QStringLiteral("PATH"), QDir::toNativeSeparators(bin) + QDir::listSeparator() + m_env.value(QStringLiteral("PATH")));
-    if (QFileInfo::exists(QDir(bin).filePath(exe(QStringLiteral("cargo")))) || !QStandardPaths::findExecutable(QStringLiteral("cargo")).isEmpty()) {
+    if (haveManagedCargo || haveSystemCargo) {
         next();
         return;
     }

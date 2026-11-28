@@ -63,13 +63,13 @@ qint64 EmulatorController::launchNeedMb() const
 
 const RunnerSpec& EmulatorController::runnerFor(const Game& game) const
 {
-    const RunnerSpec* spec = Runners::find(m_settings.runnerFor(game.titleId()));
-    return spec && (spec->isBuiltIn() || m_runners) ? *spec : Runners::xsemu();
+    const RunnerSpec* spec = m_runners ? m_runners->spec(m_settings.runnerFor(game.titleId())) : nullptr;
+    return spec ? *spec : Runners::xsemu();
 }
 
 const RunnerSpec& EmulatorController::runner() const
 {
-    const RunnerSpec* spec = Runners::find(m_runnerId);
+    const RunnerSpec* spec = m_runners ? m_runners->spec(m_runnerId) : nullptr;
     return spec ? *spec : Runners::xsemu();
 }
 

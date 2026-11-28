@@ -591,7 +591,8 @@ QWidget* FirstLaunchPage::buildRunners()
     scroll->setWidget(content);
     c->addWidget(scroll, 1);
     auto* picks = new QButtonGroup(page);
-    for (const RunnerSpec& spec : Runners::curated()) {
+    for (const RunnerSpec* runner : m_s.runners.specs()) {
+        const RunnerSpec& spec = *runner;
         auto* card = new Card(Card::Kind::Surface, Metrics::RadiusLg);
         card->setShadow(false);
         auto* v = new QVBoxLayout(card);
@@ -675,7 +676,10 @@ void FirstLaunchPage::refreshRunners()
 
     int i = 0;
     for (const RunnerSpec* spec : RunnerUi::displayOrder(m_s, rec.runnerId)) {
-        const RunnerRow row = m_runnerCards.value(spec->id);
+        const auto built = m_runnerCards.constFind(spec->id);
+        if (built == m_runnerCards.cend())
+            continue;
+        const RunnerRow& row = *built;
         if (m_runnerRows->indexOf(row.card) != i) {
             m_runnerRows->removeWidget(row.card);
             m_runnerRows->insertWidget(i, row.card);
@@ -701,7 +705,7 @@ void FirstLaunchPage::refreshRunnerAction()
 {
     using State = RunnerManager::State;
     const QString& id = m_runnerChoice;
-    const RunnerSpec* spec = Runners::find(id);
+    const RunnerSpec* spec = m_s.runners.spec(id);
     const auto status = m_s.runners.status(id);
     const bool hasGame = m_runnerGame->currentData().isValid();
     const bool pending = !m_installRunner.isEmpty();

@@ -194,6 +194,15 @@ QString AppSettings::runnerFor(const QString& titleId) const
 QString AppSettings::runnersFolder() const { return read(Key::RunnersFolder).toString(); }
 void AppSettings::setRunnersFolder(const QString& dir) { write(Key::RunnersFolder, dir); }
 
+QVariantMap AppSettings::customRunners() const { return readMap(Key::CustomRunners); }
+
+void AppSettings::setCustomRunner(const QString& repo, const QVariantMap& source)
+{
+    QVariantMap runners = customRunners();
+    runners.insert(repo, source);
+    write(Key::CustomRunners, QString::fromUtf8(QJsonDocument(QJsonObject::fromVariantMap(runners)).toJson(QJsonDocument::Compact)));
+}
+
 QHash<QString, QString> AppSettings::runnerLocations() const
 {
     QHash<QString, QString> out;

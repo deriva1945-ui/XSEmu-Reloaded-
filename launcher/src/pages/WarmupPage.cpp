@@ -332,7 +332,7 @@ void WarmupPage::refresh()
                             && (previousRunner == pickedRunner.id || (previousRunner.isEmpty() && pickedRunner.isBuiltIn()));
     // Keep showing the running runner; otherwise follow the current selection.
     const QString runnerId = active ? pr.runnerId : pickedRunner.id;
-    const RunnerSpec* runner = Runners::find(runnerId);
+    const RunnerSpec* runner = m_s.runners.spec(runnerId);
     if (runner && runner->isBuiltIn())
         runner = nullptr;
 

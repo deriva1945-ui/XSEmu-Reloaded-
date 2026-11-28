@@ -36,6 +36,7 @@ struct RunnerSpec {
     QString summary;         // one line for the picker
     QString licence;         // SPDX id of the runner's licence
     QString note;            // behaviour the user must know about (licence handling); empty: none
+    bool custom = false;
     bool windowsOnly = false; // ships for Windows only
 
     Install install = Install::BuiltIn;

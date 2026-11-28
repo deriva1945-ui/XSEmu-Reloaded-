@@ -68,6 +68,18 @@ jobs:
           exit $code
       - name: Install and deploy Qt
         run: cmake --install build --prefix dist
+      - name: Test custom runners and Quick Start
+        working-directory: build
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          foreach ($name in @('tst_customrunner', 'tst_quickstart')) {
+            & "./tests/$name.exe" -o "$name.log,txt" | Out-Null
+            $code = $LASTEXITCODE
+            Get-Content "$name.log"
+            if ($code -ne 0) { exit $code }
+          }
       - name: Upload XSEmuLauncher
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

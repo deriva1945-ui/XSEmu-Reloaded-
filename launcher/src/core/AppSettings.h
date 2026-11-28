@@ -82,6 +82,7 @@ public:
         static constexpr const char* DefaultRunner = "runners/default";
         static constexpr const char* RunnersFolder = "runners/folder";
         static constexpr const char* RunnerLocations = "runners/locations";
+        static constexpr const char* CustomRunners = "runners/custom";
         static constexpr const char* RunnerOptions = "runners/options";
         static constexpr const char* StoreOfflineError = "network/storeOfflineError";
         static constexpr const char* CrashDumps = "logs/crashDumps";
@@ -160,6 +161,8 @@ public:
     void setRunnersFolder(const QString& dir);
     // Runners moved somewhere else: id -> the folder that holds <id>. An empty folder clears it.
     QHash<QString, QString> runnerLocations() const;
+    QVariantMap customRunners() const;
+    void setCustomRunner(const QString& repo, const QVariantMap& source);
     void setRunnerLocation(const QString& id, const QString& folder);
     // A runner's switches (RunnerSpec::options) the user turned on or off; one not set keeps its default.
     QHash<QString, bool> runnerOptions(const QString& id) const;

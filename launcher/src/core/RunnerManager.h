@@ -9,9 +9,11 @@
 #include <QSet>
 
 #include <functional>
+#include <map>
 #include <optional>
 
 class AppSettings;
+class QJsonObject;
 class RunnerInstall;
 
 // What is installed under runners\<id>\ (Paths::runnerDir: %LOCALAPPDATA%\XSEmu\runners by default,
@@ -56,6 +58,10 @@ public:
     void setSettings(AppSettings* settings);
     // Why a runner is in use outside this manager (a game or a pre-cache running with it); empty: not.
     void setInUseCheck(std::function<QString(const QString& id)> check);
+
+    const RunnerSpec* spec(const QString& id) const;
+    QList<const RunnerSpec*> specs() const;
+    bool buildCustom(const QString& repo, const QJsonObject& source, QString* error);
 
     Status status(const QString& id) const;
     bool isRunnable(const QString& id) const; // built in, or installed (an update may be pending)
@@ -103,6 +109,7 @@ public:
     QString installLogPath(const QString& id) const; // <runner>\install.log of the last install run
 
 signals:
+    void catalogChanged(const QString& id);
     // Anything about the runner changed, install and move progress included.
     void changed(const QString& id);
     // Its install state may have changed (an install or move started or ended, an uninstall, a new
@@ -122,6 +129,7 @@ private:
     // A pointer that clears itself: the destructor rolls a move-and-rebuild back through the settings,
     // and that must not depend on `Services` destroying its settings after this manager.
     QPointer<AppSettings> m_settings;
+    std::map<QString, RunnerSpec> m_custom;
     std::function<QString(const QString&)> m_inUse;
     QPointer<RunnerInstall> m_task;
     QString m_taskId;

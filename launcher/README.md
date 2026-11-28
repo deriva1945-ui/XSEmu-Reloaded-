@@ -68,6 +68,20 @@ behaviour with `FAKE_XSEMU_SCENARIO`: `ok`, `crash`, `device_removed`, `files_mi
 its speed, and `FAKE_XSEMU_ENV_DUMP` names a folder where it writes the `XCL_*` environment of each
 run and warm-up.
 
+## Build a custom runner on Windows
+
+1. Open **Runners → Add custom runner** and paste the URL of a public GitHub repository.
+2. Select **Check repository**. The launcher checks the default branch for the VIctory Cargo
+   workspace and shows the exact commit it would build.
+3. Select **Build and install** only if you trust the project and its dependencies. A Cargo build
+   can run source code on your PC. The launcher does not run the finished program automatically.
+4. Select **Open executable folder** on the installed runner card to find `victory.exe`, or pick
+   the runner from **Runs with** on a game's details page.
+
+The supported layout has a root `Cargo.lock` and the VIctory crate under `apps/victory`. The launcher
+builds its `victory` binary for 64-bit Windows with Cargo's locked dependencies. Recheck the URL to
+build a newer commit; your runner does not track the branch automatically.
+
 ## Updates
 
 The launcher and XSEmu Core update separately from the releases of `zortos293/XSEmu`

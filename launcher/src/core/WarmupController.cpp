@@ -81,7 +81,8 @@ QString WarmupController::logPath()
 
 const RunnerSpec& WarmupController::runnerFor(const Game& game) const
 {
-    const RunnerSpec* spec = game.isValid() ? Runners::find(m_settings.runnerFor(game.titleId())) : nullptr;
+    const QString id = game.isValid() ? m_settings.runnerFor(game.titleId()) : QString();
+    const RunnerSpec* spec = m_runners ? m_runners->spec(id) : Runners::find(id);
     return spec ? *spec : Runners::xsemu();
 }
 
