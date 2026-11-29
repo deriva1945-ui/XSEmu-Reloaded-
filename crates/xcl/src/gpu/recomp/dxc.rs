@@ -363,6 +363,7 @@ thread_local! {
 pub fn release_thread_objects() {
     COMPILER.with(|c| drop(c.borrow_mut().take()));
     VALIDATOR.with(|v| drop(v.borrow_mut().take()));
+    crate::gpu::cgbj::validate::release();
 }
 
 fn validator() -> Result<(IDxcValidator, IDxcUtils), String> {

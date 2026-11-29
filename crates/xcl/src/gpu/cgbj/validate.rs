@@ -43,6 +43,13 @@ thread_local! {
     static VALIDATOR: RefCell<std::mem::ManuallyDrop<Option<(IDxcValidator, IDxcUtils)>>> = const { RefCell::new(std::mem::ManuallyDrop::new(None)) };
 }
 
+/// Give this thread's validator back now: a warm-up worker thread that translated a CGBJ program
+/// ends after its round, and `recomp::dxc::release_thread_objects` frees the thread's DXC objects
+/// before it does (`ManuallyDrop` keeps a leftover safe at process exit; ZOR-688).
+pub fn release() {
+    VALIDATOR.with(|v| drop(v.borrow_mut().take()));
+}
+
 fn validator() -> Result<(IDxcValidator, IDxcUtils), String> {
     VALIDATOR.with(|v| {
         if let Some(x) = v.borrow().as_ref() {

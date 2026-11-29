@@ -16,7 +16,7 @@
 
 pub(crate) mod cache;
 mod switches;
-mod validate;
+pub(crate) mod validate;
 
 use crate::gpu::recomp::pso::Compiled;
 use cache::{Entry, Key};
