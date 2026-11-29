@@ -1714,9 +1714,9 @@ fn depth_plane_format(f: windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT) ->
     DXGI_FORMAT_R32_FLOAT
 }
 
-/// What a console view slot describes: (GFX10 format, image type, width, height, depth, mips)
-/// from the view (or the resource when the view is NULL); None for buffers.
-unsafe fn view_shape(res: &ID3D12Resource, format: windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT, dim: i32, array: u32, mips: u32) -> Option<(u32, crate::gpu::desc::ImageType, u32, u32, u32, u32)> {
+/// What a console view slot describes: (GFX10 format, image type, width, height, depth, mips,
+/// DST_SEL) from the view (or the resource when the view is NULL); None for buffers.
+unsafe fn view_shape(res: &ID3D12Resource, format: windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT, dim: i32, array: u32, mips: u32) -> Option<(u32, crate::gpu::desc::ImageType, u32, u32, u32, u32, [u32; 4])> {
     use crate::gpu::desc::ImageType as T;
     let r = res.GetDesc();
     let f = if format == windows::Win32::Graphics::Dxgi::Common::DXGI_FORMAT_UNKNOWN { r.Format } else { format };
@@ -1749,7 +1749,10 @@ unsafe fn view_shape(res: &ID3D12Resource, format: windows::Win32::Graphics::Dxg
         T::Cube => array.max(6),
         _ => 1,
     };
-    Some((fmt, ty, w, h, depth, mips))
+    // the channel mapping the view format needs (`gpu::desc::view_dst_sel`): the T# carries it,
+    // so a format whose channels do not line up with the guest format it is read through still
+    // reads the right components
+    Some((fmt, ty, w, h, depth, mips, crate::gpu::desc::view_dst_sel(texel)))
 }
 
 fn resource_dim_to_view(r: &D3D12_RESOURCE_DESC) -> i32 {
@@ -3088,7 +3091,7 @@ pub(super) unsafe extern "system" fn dev_create_srv_x(this: *mut c_void, res: *m
         }
     };
     match view_shape(r, format, dim, array, mips) {
-        Some((fmt, ty, w, h, d, m)) => super::console_heap::write_view(&slot, &crate::gpu::desc::xcl_image_for_view(slot.index, fmt, ty, w, h, d, m), None, native),
+        Some((fmt, ty, w, h, d, m, dst_sel)) => super::console_heap::write_view(&slot, &crate::gpu::desc::xcl_image_for_view_mapped(slot.index, fmt, ty, w, h, d, m, dst_sel), None, native),
         None => {
             note_buffer_view();
             super::console_heap::write(&slot, &[0; 8]);
@@ -3435,7 +3438,7 @@ pub(super) unsafe extern "system" fn dev_create_uav_x(this: *mut c_void, res: *m
         }
         None => (rd.Format, resource_dim_to_view(&rd), rd.DepthOrArraySize as u32, 0),
     };
-    let Some((fmt, ty, w, h, d, _)) = view_shape(r, format, dim, array, 1) else {
+    let Some((fmt, ty, w, h, d, _, _)) = view_shape(r, format, dim, array, 1) else {
         note_buffer_view();
         return super::console_heap::write(&slot, &[0; 8]);
     };

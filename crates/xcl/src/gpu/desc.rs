@@ -149,6 +149,16 @@ pub fn dxgi_format(f: u32) -> Option<(DXGI_FORMAT, [u32; 4])> {
     Some((d, RGBA))
 }
 
+/// The DST_SEL a view of `f` needs: A8 carries its value in the alpha channel, and B8G8R8A8
+/// stores B, G and R where R, G and B are read.
+pub fn view_dst_sel(f: DXGI_FORMAT) -> [u32; 4] {
+    match f {
+        DXGI_FORMAT_A8_UNORM => [0, 0, 0, 4],
+        DXGI_FORMAT_B8G8R8A8_UNORM | DXGI_FORMAT_B8G8R8A8_UNORM_SRGB => [6, 5, 4, 7],
+        _ => [4, 5, 6, 7],
+    }
+}
+
 /// D3D12 component mapping for a T#'s DST_SEL on a DXGI format with the given channel order.
 pub fn component_mapping(dst_sel: [u32; 4], order: [u32; 4]) -> u32 {
     let src = |sel: u32| match sel {
@@ -602,6 +612,15 @@ mod tests {
 
 /// GFX10 IMG_FORMAT of a DXGI format (the inverse of `dxgi_format`; typeless → None).
 pub fn gfx10_format(f: DXGI_FORMAT) -> Option<u32> {
+    // (formats the console has and the guest table names nowhere: A8 is one 8-bit channel the
+    //  shader reads as alpha, B8G8R8A8 stores B, G and R where R, G and B are read;
+    //  `view_dst_sel` carries the channel mapping that makes both come out right)
+    match f {
+        DXGI_FORMAT_A8_UNORM => return Some(1),
+        DXGI_FORMAT_B8G8R8A8_UNORM => return Some(56),
+        DXGI_FORMAT_B8G8R8A8_UNORM_SRGB => return Some(130),
+        _ => {}
+    }
     (0..=182).find(|&g| dxgi_format(g).map(|(d, _)| d) == Some(f))
 }
 
@@ -609,6 +628,12 @@ pub fn gfx10_format(f: DXGI_FORMAT) -> Option<u32> {
 /// `srv_heap_index`, UAV at + 1. Size, format, type and mips as the console fields, so
 /// shaders that read them (image class, resinfo) see the real values.
 pub fn xcl_image_for_view(srv_heap_index: u32, format: u32, ty: ImageType, width: u32, height: u32, depth: u32, mips: u32) -> [u32; 8] {
+    xcl_image_for_view_mapped(srv_heap_index, format, ty, width, height, depth, mips, [4, 5, 6, 7])
+}
+
+/// `xcl_image_for_view` with the DST_SEL the view format needs (`view_dst_sel`): a console
+/// format whose channels do not line up with the guest format it is read through.
+pub fn xcl_image_for_view_mapped(srv_heap_index: u32, format: u32, ty: ImageType, width: u32, height: u32, depth: u32, mips: u32, dst_sel: [u32; 4]) -> [u32; 8] {
     let (w, h, d) = (width.max(1) - 1, height.max(1) - 1, depth.max(1) - 1);
     let ty = match ty {
         ImageType::D1 => 8,
@@ -625,7 +650,7 @@ pub fn xcl_image_for_view(srv_heap_index: u32, format: u32, ty: ImageType, width
     t[0] = srv_heap_index;
     t[1] = (format & 0x1FF) << 20 | (w & 3) << 30;
     t[2] = (w >> 2) & 0xFFF | (h & 0x3FFF) << 14;
-    t[3] = 4 | 5 << 3 | 6 << 6 | 7 << 9 | (last & 0xF) << 16 | ty << 28;
+    t[3] = (dst_sel[0] & 7) | (dst_sel[1] & 7) << 3 | (dst_sel[2] & 7) << 6 | (dst_sel[3] & 7) << 9 | (last & 0xF) << 16 | ty << 28;
     t[4] = d & 0x1FFF;
     t[5] = (last & 0xF) << 4;
     t
@@ -824,5 +849,29 @@ mod bvh_words_tests {
         assert_eq!(unknown, [0xDEAD_BEEF, 0, u32::MAX, 0x8900_03FF]);
         assert!(is_bvh_descriptor(&unknown));
         assert!(is_bvh_descriptor(&bvh_words(0x1234_5600, true)));
+    }
+}
+
+#[cfg(test)]
+mod console_channel_tests {
+    use super::*;
+
+    /// Formats the console has and the guest table names nowhere must still get a T# whose
+    /// channels mean what the shader expects: A8 in alpha, B8G8R8A8 with B and R swapped.
+    #[test]
+    fn console_formats_without_a_guest_name_keep_their_channels() {
+        assert_eq!(gfx10_format(DXGI_FORMAT_A8_UNORM), Some(1));
+        assert_eq!(view_dst_sel(DXGI_FORMAT_A8_UNORM), [0, 0, 0, 4]);
+        assert_eq!(gfx10_format(DXGI_FORMAT_B8G8R8A8_UNORM), Some(56));
+        assert_eq!(view_dst_sel(DXGI_FORMAT_B8G8R8A8_UNORM), [6, 5, 4, 7]);
+        assert_eq!(gfx10_format(DXGI_FORMAT_B8G8R8A8_UNORM_SRGB), Some(130));
+        assert_eq!(view_dst_sel(DXGI_FORMAT_B8G8R8A8_UNORM_SRGB), [6, 5, 4, 7]);
+        // a format the guest table already names keeps the identity mapping
+        assert_eq!(view_dst_sel(DXGI_FORMAT_R8G8B8A8_UNORM), [4, 5, 6, 7]);
+        // and the words carry it: dst_sel sits in bits 0..12 of word 3
+        let t = xcl_image_for_view_mapped(1, 1, ImageType::D1, 8, 1, 1, 1, view_dst_sel(DXGI_FORMAT_A8_UNORM));
+        assert_eq!(t[3] & 0xFFF, 4 << 9, "A8 reads its value from the alpha channel");
+        let t = xcl_image_for_view_mapped(1, 56, ImageType::D2, 8, 8, 1, 1, view_dst_sel(DXGI_FORMAT_B8G8R8A8_UNORM));
+        assert_eq!(t[3] & 0xFFF, 6 | 5 << 3 | 4 << 6 | 7 << 9, "B8G8R8A8 swaps B and R");
     }
 }
