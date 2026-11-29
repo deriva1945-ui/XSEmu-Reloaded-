@@ -5,6 +5,8 @@
 #ifdef XSEMU_DEV_TOOLS
 
 #include "Services.h"
+#include "core/AppSettings.h"
+#include "core/CustomRunner.h"
 #include "core/DevFixtures.h"
 #include "core/DiskSpace.h"
 #include "core/EmulatorController.h"
@@ -21,6 +23,7 @@
 #include "pages/ShareSettingsDialog.h"
 #include "core/SettingsProfile.h"
 #include "pages/RunsWithPicker.h"
+#include "pages/RunnersPage.h"
 #include "pages/SettingsPage.h"
 #include "pages/SavesPage.h"
 #include "widgets/Badge.h"
@@ -133,6 +136,35 @@ void seedRunners()
     seedRunner(QStringLiteral("kelvaroq"), Runners::find(QStringLiteral("kelvaroq"))->pinnedVersion(), 26 * 3600);
     seedRunner(QStringLiteral("victory-dexnom"), QStringLiteral("2e01ab4"), 9 * 24 * 3600);
     seedRunner(QStringLiteral("percyscarlett"), Runners::find(QStringLiteral("percyscarlett"))->pinnedVersion(), 2 * 3600);
+}
+
+// A user-added runner as the Runners page keeps it after the Add custom runner flow: its settings
+// entry, and for an installed one the install record and program a finished build leaves behind.
+// `installed` in the entry is what makes a folder that is gone "Not found" instead of "Not installed".
+void seedCustomRunner(const QString& repo, bool installed)
+{
+    const QJsonObject source{{QStringLiteral("commit"), QString(40, QLatin1Char('c'))},
+                             {QStringLiteral("tree"), QString(40, QLatin1Char('d'))},
+                             {QStringLiteral("needsTables"), false},
+                             {QStringLiteral("installed"), true}};
+    const auto spec = CustomRunner::victory(repo, source);
+    if (!spec)
+        return;
+    AppSettings settings(Paths::settingsFile());
+    settings.setCustomRunner(repo, source.toVariantMap());
+    if (!installed)
+        return;
+    const QString exe = QDir(spec->installDir()).filePath(spec->executable);
+    QDir().mkpath(QFileInfo(exe).absolutePath());
+    QFile::remove(exe);
+    QFile::copy(QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("fake-xsemu")), exe);
+    QFile record(QDir(spec->dataDir()).filePath(QStringLiteral("runner.json")));
+    if (record.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        record.write(QJsonDocument(QJsonObject{{QStringLiteral("id"), spec->id},
+                                               {QStringLiteral("version"), spec->commit},
+                                               {QStringLiteral("executable"), spec->executable},
+                                               {QStringLiteral("installedAt"), QDateTime::currentDateTimeUtc().addSecs(-4 * 86400).toString(Qt::ISODate)}})
+                         .toJson());
 }
 
 void seedShaderCache()
@@ -466,7 +498,9 @@ QStringList DevLever::states()
         QStringLiteral("in-game-fullscreen"), QStringLiteral("in-game-crashed"), QStringLiteral("in-game-device-removed"),
         QStringLiteral("in-game-boot-error"), QStringLiteral("in-game-back-to-library"),
         QStringLiteral("runners"), QStringLiteral("runners-install-confirm"), QStringLiteral("runners-building"),
-        QStringLiteral("runners-install-error"), QStringLiteral("runners-change-location"), QStringLiteral("details-runs-with-kelvaroq"),
+        QStringLiteral("runners-install-error"), QStringLiteral("runners-change-location"),
+        QStringLiteral("runners-custom-not-found"), QStringLiteral("runners-custom-remove-confirm"),
+        QStringLiteral("details-runs-with-kelvaroq"),
         QStringLiteral("details-runs-with-picker"), QStringLiteral("details-run-profile"), QStringLiteral("details-artwork"), QStringLiteral("details-artwork-match"),
         QStringLiteral("details-runs-with-dexnom"),
         QStringLiteral("warmup-runner"), QStringLiteral("warmup-custom-runner"), QStringLiteral("warmup-unsupported"), QStringLiteral("details-precache-unsupported"), QStringLiteral("library-runner-own-window"), QStringLiteral("library-runner-floating-bar"),
@@ -518,7 +552,7 @@ bool DevLever::parse(const QStringList& args, Options* out, QString* error)
     return any;
 }
 
-bool DevLever::prepare(QString* error)
+bool DevLever::prepare(const Options& o, QString* error)
 {
     g_root = std::make_unique<QTemporaryDir>();
     if (!g_root->isValid()) {
@@ -547,6 +581,12 @@ bool DevLever::prepare(QString* error)
     feed.close();
     qputenv("XSEMU_RUNNER_FEED", feed.fileName().toUtf8());
     seedRunners();
+    // a user-added runner stranded by a deleted or moved folder, and one still installed whose Remove
+    // asks first; they share the custom runner's id shape and take part in every runner surface
+    if (o.state == QLatin1String("runners-custom-not-found"))
+        seedCustomRunner(QStringLiteral("dexnom/victory"), false);
+    else if (o.state == QLatin1String("runners-custom-remove-confirm"))
+        seedCustomRunner(QStringLiteral("dexnom/victory"), true);
     return true;
 }
 
@@ -930,6 +970,33 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
         QTimer::singleShot(0, &w, [&w] { w.gameDetailsPage()->findChild<ArtworkCard*>()->chooseMatch(); });
     if (st == QLatin1String("runners-install-confirm"))
         QTimer::singleShot(0, &w, [&w, &s] { RunnerUi::confirmInstall(&w, s, QStringLiteral("victory-7900xtx")); });
+    if (st == QLatin1String("runners-custom-remove-confirm"))
+        QTimer::singleShot(0, &w, [&w, &s] {
+            for (const RunnerSpec* r : s.runners.specs()) {
+                if (r->custom) {
+                    RunnerUi::confirmRemoveCustomRunner(&w, s, r->id);
+                    break;
+                }
+            }
+        });
+    if (st.startsWith(QLatin1String("runners-custom"))) {
+        // the custom card sorts after every curated one: bring it into view for the grab
+        QTimer::singleShot(0, &w, [&w] {
+            auto* page = w.findChild<RunnersPage*>();
+            auto* scroll = page ? page->findChild<QScrollArea*>() : nullptr;
+            if (!scroll)
+                return;
+            for (QWidget* card : page->findChildren<QWidget*>()) {
+                if (card->objectName().startsWith(QLatin1String("runner-custom-")))
+                    QTimer::singleShot(0, scroll, [scroll, card] {
+                        scroll->ensureWidgetVisible(card, 0, 32);
+                        // a narrow window can scroll sideways to reach it; the grab shows the page from
+                        // its left edge, as a person sees it
+                        scroll->horizontalScrollBar()->setValue(0);
+                    });
+            }
+        });
+    }
     if (st == QLatin1String("runners-change-location")) {
         // an installed runner moving to another drive with little room left on it (the free space is invented)
         DiskSpace::setFreeBytesFunction([](const QString&) { return 14LL * 1024 * 1024 * 1024; });

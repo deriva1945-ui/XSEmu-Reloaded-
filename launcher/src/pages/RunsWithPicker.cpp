@@ -44,6 +44,7 @@ QString pickerLine(Services& s, const RunnerSpec& spec)
                                                                     : QStringLiteral("Not installed \u00B7 downloads the pinned release");
         break;
     case S::Failed: line = QStringLiteral("The last install failed"); break;
+    case S::Missing: line = QStringLiteral("Not found \u00B7 its folder is gone"); break;
     case S::Unavailable: line = spec.windowsOnly ? QStringLiteral("Runs on Windows only") : QStringLiteral("Not available on this PC"); break;
     }
     if (spec.pinsConsole())

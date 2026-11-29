@@ -27,6 +27,7 @@
 #include <QPainter>
 #include <QRadioButton>
 #include <QScrollArea>
+#include <QSet>
 #include <QSignalBlocker>
 #include <QStackedWidget>
 #include <QVBoxLayout>
@@ -667,7 +668,7 @@ void FirstLaunchPage::refreshRunners()
         return;
     using State = RunnerManager::State;
     const auto rec = RunnerUi::recommendation(m_s);
-    if (!m_runnerPicked)
+    if (!m_runnerPicked || !m_s.runners.spec(m_runnerChoice))
         m_runnerChoice = rec.runnerId;
     const bool pending = !m_installRunner.isEmpty();
     const bool hasGame = m_runnerGame->currentData().isValid();
@@ -683,7 +684,9 @@ void FirstLaunchPage::refreshRunners()
     m_runnerGame->setEnabled(hasGame && !pending && !scanning);
 
     int i = 0;
+    QSet<QString> shown;
     for (const RunnerSpec* spec : RunnerUi::displayOrder(m_s, rec.runnerId)) {
+        shown.insert(spec->id);
         auto built = m_runnerCards.constFind(spec->id);
         if (built == m_runnerCards.cend())
             built = m_runnerCards.insert(spec->id, buildRunnerRow(*spec));
@@ -708,6 +711,17 @@ void FirstLaunchPage::refreshRunners()
         if (status.state == State::Unavailable && spec->windowsOnly)
             row.status->setToolTip(QStringLiteral("Runs on Windows only."));
     }
+    // a runner the catalogue no longer has (the user removed one) leaves no row behind
+    for (auto it = m_runnerCards.begin(); it != m_runnerCards.end();) {
+        if (shown.contains(it.key())) {
+            ++it;
+            continue;
+        }
+        m_runnerRows->removeWidget(it.value().card);
+        it.value().card->hide();
+        it.value().card->deleteLater();
+        it = m_runnerCards.erase(it);
+    }
     refreshRunnerAction();
 }
 
@@ -716,6 +730,8 @@ void FirstLaunchPage::refreshRunnerAction()
     using State = RunnerManager::State;
     const QString& id = m_runnerChoice;
     const RunnerSpec* spec = m_s.runners.spec(id);
+    if (!spec) // its catalogue entry was removed; refreshRunners() picks another one
+        return;
     const auto status = m_s.runners.status(id);
     const bool hasGame = m_runnerGame->currentData().isValid();
     const bool pending = !m_installRunner.isEmpty();

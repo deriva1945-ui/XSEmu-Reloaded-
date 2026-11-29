@@ -27,7 +27,9 @@ class RunnerInstall;
 class RunnerManager : public QObject {
     Q_OBJECT
 public:
-    enum class State { BuiltIn, Unavailable, NotInstalled, Installing, Moving, Uninstalling, Installed, UpdateAvailable, Failed };
+    // Missing: a user-added runner that finished an install once and whose folder is gone now (the user
+    // deleted or moved it). Its entry and everything pointing at it are still the settings'.
+    enum class State { BuiltIn, Unavailable, NotInstalled, Installing, Moving, Uninstalling, Installed, UpdateAvailable, Failed, Missing };
 
     struct Progress {
         QString step;      // "Downloading", "Checking the download", "Unpacking", "Building", "Moving"...
@@ -79,6 +81,16 @@ public:
     // follows). Refused with *error while busyReason() says why, a running game or pre-cache included.
     bool uninstall(const QString& id, QString* error = nullptr);
 
+    // Forget a user-added runner: its AppSettings entry, its location and switches, a default that
+    // named it (which becomes fallbackRunner) and the games that chose it. Its files stay on disk: the
+    // user may have moved the folder somewhere. Refused for a built-in or curated runner and while
+    // busyReason() says why. customRunnerRemoved() follows.
+    bool removeCustomRunner(QString id, const QString& fallbackRunner, QString* error = nullptr);
+    // Point a user-added runner whose folder is gone at where the user moved it: folder is either its
+    // own folder (it holds runner.json) or the folder that now holds it. Returns false with *error
+    // when there is no install there; the entry then stays as it was.
+    bool locate(const QString& id, const QString& folder, QString* error = nullptr);
+
     // The folder that holds the runner's own folder (Paths::runnerLocation).
     QString location(const QString& id) const;
     enum class Relocation { Move, Rebuild };
@@ -116,10 +128,13 @@ signals:
     // location): what pages that only show Installed or not follow, without a refresh per progress line.
     void stateChanged(const QString& id);
     void installFinished(const QString& id, bool ok, const QString& error);
-    // A relocate() ended; note or error says what to tell the user (empty when there is nothing).
+    // A relocate() or locate() ended; note or error says what to tell the user (empty when there is nothing).
     void relocated(const QString& id, bool ok, const QString& message);
     // An uninstall() ended; error says what is left when files were in use.
     void uninstalled(const QString& id, bool ok, const QString& error);
+    // A removeCustomRunner() ended: the entry is gone from the launcher's settings (ok), or error says
+    // why it stayed. Nothing on disk was touched either way.
+    void customRunnerRemoved(const QString& id, bool ok, const QString& error);
 
 private:
     void applyLocations();
@@ -130,6 +145,7 @@ private:
     // and that must not depend on `Services` destroying its settings after this manager.
     QPointer<AppSettings> m_settings;
     std::map<QString, RunnerSpec> m_custom;
+    QSet<QString> m_installedCustom; // user-added runners that have finished an install once
     std::function<QString(const QString&)> m_inUse;
     QPointer<RunnerInstall> m_task;
     QString m_taskId;

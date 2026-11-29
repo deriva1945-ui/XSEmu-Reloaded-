@@ -36,4 +36,15 @@ void confirmInstall(QWidget* window, Services& s, const QString& runnerId, std::
 // why it can't move now (installing, building, running). proposed pre-fills the new folder.
 void changeLocation(QWidget* window, Services& s, const QString& runnerId, const QString& proposed = {});
 
+// Forgets a user-added runner: its entry, its location and switches, a default that named it (to this
+// PC's recommended runner) and the games that chose it. Its files stay on disk. False with *error when
+// it is a curated runner or busy.
+bool removeCustomRunner(Services& s, const QString& runnerId, QString* error = nullptr);
+// "Remove VIctory?": asked only while the runner is still installed; a missing or failed one is
+// removed at once, since there are no files left to lose.
+void confirmRemoveCustomRunner(QWidget* window, Services& s, const QString& runnerId);
+// "Find VIctory's folder": a folder picker for a runner whose folder is gone, pointing it at the
+// folder it moved to (its own folder, or the folder that now holds it). The entry stays.
+void locateCustomRunner(QWidget* window, Services& s, const QString& runnerId);
+
 }

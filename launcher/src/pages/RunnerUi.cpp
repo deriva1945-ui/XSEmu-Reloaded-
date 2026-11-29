@@ -86,6 +86,7 @@ void updateStatusBadge(Badge* b, const RunnerManager::Status& st)
     case S::NotInstalled: b->setText(QStringLiteral("Not installed")); b->setTone(Theme::Tone::Neutral); break;
     case S::Unavailable: b->setText(QStringLiteral("Not available on this PC")); b->setTone(Theme::Tone::Neutral); break;
     case S::Failed: b->setText(QStringLiteral("Install failed")); b->setTone(Theme::Tone::Danger); break;
+    case S::Missing: b->setText(QStringLiteral("Not found")); b->setTone(Theme::Tone::Warning); break;
     case S::Uninstalling: b->setText(QStringLiteral("Uninstalling")); b->setTone(Theme::Tone::Neutral); break;
     case S::Moving: {
         const bool known = st.progress.total > 0 && st.progress.done >= 0;
@@ -135,6 +136,7 @@ QString statusDetail(Services& s, const RunnerSpec& spec, const RunnerManager::S
                                                                     : QStringLiteral("Downloads %1").arg(spec.assetName);
     case S::Unavailable: return spec.windowsOnly ? QStringLiteral("Runs on Windows only.") : QStringLiteral("No version is pinned yet.");
     case S::Failed: return st.error;
+    case S::Missing: return QStringLiteral("Its folder %1 is gone.").arg(QDir::toNativeSeparators(spec.dataDir()));
     }
     return {};
 }
@@ -378,6 +380,87 @@ void changeLocation(QWidget* window, Services& s, const QString& runnerId, const
         d->dismiss();
     });
     d->open();
+}
+
+bool removeCustomRunner(Services& s, const QString& runnerId, QString* error)
+{
+    const RunnerSpec* spec = s.runners.spec(runnerId);
+    if (!spec || !spec->custom) {
+        if (error)
+            *error = QStringLiteral("Only a runner you added yourself can be removed.");
+        return false;
+    }
+    // a default that named it goes to the runner this PC is recommended, XSEmu Core when there is none
+    return s.runners.removeCustomRunner(runnerId, recommendation(s).runnerId, error);
+}
+
+void confirmRemoveCustomRunner(QWidget* window, Services& s, const QString& runnerId)
+{
+    const RunnerSpec* spec = s.runners.spec(runnerId);
+    if (!spec || !spec->custom)
+        return;
+    // the dialog outlives this call, and the runner may be erased by the time its button is clicked
+    const QString id = runnerId;
+    using S = RunnerManager::State;
+    const S state = s.runners.status(id).state;
+    if (state != S::Installed && state != S::UpdateAvailable) {
+        // its files are gone or never arrived: there is nothing to lose by forgetting it, so no question
+        QString error;
+        removeCustomRunner(s, id, &error);
+        return;
+    }
+    auto* d = new Dialog(window, 540);
+    d->setObjectName(QStringLiteral("removeCustomRunner"));
+    d->setIcon(QStringLiteral("trash"), int(Theme::Tone::Warning));
+    d->setTitle(QStringLiteral("Remove %1?").arg(spec->name));
+    auto* lead = new Label(QStringLiteral("XSEmu Launcher stops listing it, and games that chose it run with the default runner again, "
+                                          "which is the one recommended for this PC. Its files stay where they are: nothing on disk "
+                                          "is deleted or moved, so you can add it again from its repository."),
+                           Label::Style::Small, Theme::Role::Text2);
+    lead->setWordWrap(true);
+    d->body()->addWidget(lead);
+    d->body()->addSpacing(14);
+    auto* table = new Card(Card::Kind::Sunken, Metrics::RadiusLg);
+    auto* g = new QGridLayout(table);
+    g->setContentsMargins(14, 12, 14, 12);
+    g->setHorizontalSpacing(16);
+    g->setVerticalSpacing(8);
+    auto addRow = [g](int row, const QString& name, const QString& value) {
+        g->addWidget(new Label(name, Label::Style::Small, Theme::Role::Text3), row, 0);
+        auto* v = new Label(value, Label::Style::Mono, Theme::Role::Text);
+        v->setTextInteractionFlags(Qt::TextSelectableByMouse);
+        g->addWidget(v, row, 1, Qt::AlignRight);
+    };
+    addRow(0, QStringLiteral("Source"), QStringLiteral("github.com/%1").arg(spec->repo));
+    addRow(1, QStringLiteral("Installed"), s.runners.status(id).installedVersion.left(7));
+    d->body()->addWidget(table);
+    auto* cancel = new Button(QStringLiteral("Cancel"), Button::Variant::Secondary, Button::Size::Small);
+    QObject::connect(cancel, &Button::clicked, d, &Dialog::dismiss);
+    d->addButton(cancel);
+    auto* go = new Button(QStringLiteral("Remove"), Button::Variant::Danger, Button::Size::Small, QStringLiteral("trash"));
+    go->setObjectName(QStringLiteral("confirmRemoveCustomRunner"));
+    QObject::connect(go, &Button::clicked, d, [d, &s, id] {
+        d->dismiss();
+        QString error;
+        removeCustomRunner(s, id, &error);
+    });
+    d->addButton(go);
+    d->open();
+}
+
+void locateCustomRunner(QWidget* window, Services& s, const QString& runnerId)
+{
+    const RunnerSpec* spec = s.runners.spec(runnerId);
+    if (!spec || !spec->custom)
+        return;
+    const QString id = runnerId;
+    const QString start = QFileInfo(spec->dataDir()).absolutePath();
+    const QString folder = QFileDialog::getExistingDirectory(window, QStringLiteral("Find %1's folder").arg(spec->name),
+                                                             QFileInfo::exists(start) ? start : QDir::homePath());
+    if (folder.isEmpty())
+        return;
+    // a refusal reaches the card as a note, through RunnerManager::relocated
+    s.runners.locate(id, folder);
 }
 
 }

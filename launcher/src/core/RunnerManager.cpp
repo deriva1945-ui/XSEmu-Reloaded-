@@ -80,10 +80,25 @@ RunnerManager::~RunnerManager()
 void RunnerManager::setSettings(AppSettings* settings)
 {
     m_settings = settings;
+    // the custom entries' installs are read where this settings say runners live, before
+    // applyLocations() hands the same folders to Paths
+    Paths::setRunnersFolder(settings->runnersFolder());
+    Paths::setRunnerLocations(settings->runnerLocations());
     const QVariantMap custom = settings->customRunners();
     for (auto it = custom.cbegin(); it != custom.cend(); ++it) {
-        if (auto runner = CustomRunner::victory(it.key(), QJsonObject::fromVariantMap(it.value().toMap())))
-            m_custom.insert_or_assign(runner->id, *runner);
+        const QVariantMap source = it.value().toMap();
+        auto runner = CustomRunner::victory(it.key(), QJsonObject::fromVariantMap(source));
+        if (!runner)
+            continue;
+        m_custom.insert_or_assign(runner->id, *runner);
+        if (source.value(QStringLiteral("installed")).toBool())
+            m_installedCustom.insert(runner->id);
+        else if (!installRecord(runner->id).isEmpty()) {
+            // installed by a launcher that did not record it yet: its folder going later means "Not
+            // found", not "never installed"
+            m_installedCustom.insert(runner->id);
+            settings->markCustomRunnerInstalled(it.key());
+        }
     }
     applyLocations();
     connect(settings, &AppSettings::changed, this, [this](const QString& key) {
@@ -390,6 +405,8 @@ RunnerManager::Status RunnerManager::status(const QString& id) const
         s.state = spec->isPinned() && s.installedVersion != s.pinnedVersion ? State::UpdateAvailable : State::Installed;
     else if (!s.error.isEmpty())
         s.state = State::Failed;
+    else if (spec->custom && m_installedCustom.contains(id))
+        s.state = State::Missing; // it was installed once and its folder is not there any more
     else
         s.state = spec->isPinned() ? State::NotInstalled : State::Unavailable;
     return s;
@@ -450,6 +467,14 @@ bool RunnerManager::install(const QString& id, QString* error)
         m_task.clear();
         m_taskId.clear();
         m_sizes.remove(id);
+        if (ok) {
+            const RunnerSpec* installed = this->spec(id);
+            if (installed && installed->custom) {
+                m_installedCustom.insert(id);
+                if (m_settings)
+                    m_settings->markCustomRunnerInstalled(installed->repo);
+            }
+        }
         if (m_rebuild && m_rebuild->id == id) {
             const Rebuild rebuild = *m_rebuild;
             m_rebuild.reset();
@@ -521,6 +546,101 @@ bool RunnerManager::uninstall(const QString& id, QString* error)
             emit self->uninstalled(id, ok, why);
         });
     });
+    return true;
+}
+
+bool RunnerManager::removeCustomRunner(QString id, const QString& fallbackRunner, QString* error)
+{
+    // id is owned, not a caller's reference: every card and every signal carries `spec->id`, which the
+    // erase below frees
+    auto refuse = [this, id, error](const QString& why) {
+        if (error)
+            *error = why;
+        emit customRunnerRemoved(id, false, why);
+        return false;
+    };
+    const RunnerSpec* spec = this->spec(id);
+    if (!spec)
+        return refuse(QStringLiteral("That runner is not in the list any more."));
+    if (!spec->custom)
+        return refuse(QStringLiteral("%1 comes with XSEmu Launcher's list; only a runner you added yourself can be removed.").arg(spec->name));
+    if (!m_settings)
+        return refuse(QStringLiteral("Removing a runner needs the launcher settings."));
+    if (const QString busy = busyReason(id); !busy.isEmpty())
+        return refuse(busy);
+    const QString fallback = fallbackRunner.isEmpty() || fallbackRunner == id || !this->spec(fallbackRunner)
+                                 ? QString::fromLatin1(Runners::XSEmu)
+                                 : fallbackRunner;
+    // the settings go first: each write reaches the pages through applyLocations() while the runner is
+    // still known, and the catalogue signal that follows a moment later takes the card away
+    m_settings->removeCustomRunner(spec->repo, id, fallback);
+    m_custom.erase(id);
+    m_installedCustom.remove(id);
+    m_errors.remove(id);
+    m_sizes.remove(id);
+    emit catalogChanged(id);
+    emit changed(id);
+    emit stateChanged(id);
+    emit customRunnerRemoved(id, true, {});
+    return true;
+}
+
+bool RunnerManager::locate(const QString& id, const QString& folder, QString* error)
+{
+    auto refuse = [this, id, error](const QString& why) {
+        if (error)
+            *error = why;
+        // what the card shows beside Locate: the picker has no dialog of its own to put it in
+        emit relocated(id, false, why);
+        return false;
+    };
+    const RunnerSpec* spec = this->spec(id);
+    if (!spec)
+        return refuse(QStringLiteral("That runner is not in the list any more."));
+    if (!spec->custom)
+        return refuse(QStringLiteral("%1 is not a runner you added; use Change location to move it.").arg(spec->name));
+    if (!m_settings)
+        return refuse(QStringLiteral("Finding a runner needs the launcher settings."));
+    if (const QString busy = busyReason(id); !busy.isEmpty())
+        return refuse(busy);
+    const QString picked = clean(folder);
+    if (picked.isEmpty() || !QDir::isAbsolutePath(picked))
+        return refuse(QStringLiteral("Pick the folder %1 is in now.").arg(spec->name));
+    if (!QFileInfo(picked).isDir())
+        return refuse(QStringLiteral("%1 is not a folder any more.").arg(QDir::toNativeSeparators(picked)));
+    const QString record = QStringLiteral("runner.json");
+    QString dir = picked;
+    if (!QFileInfo::exists(QDir(picked).filePath(record))) {
+        // the folder that holds the runner, not the runner's own folder
+        const QString nested = QDir(picked).filePath(id);
+        if (QFileInfo::exists(QDir(nested).filePath(record)))
+            dir = nested;
+        else
+            return refuse(QStringLiteral("%1 does not hold %2's files (no %3). Pick the folder you moved them to.").arg(QDir::toNativeSeparators(picked), spec->name, record));
+    }
+    if (QFileInfo(dir).fileName().compare(id, kPathCase) != 0)
+        return refuse(QStringLiteral("%1 holds %2's files but is not named %3. Rename it to %3, then locate it again.")
+                          .arg(QDir::toNativeSeparators(dir), spec->name, id));
+    const QJsonObject recordJson = readJson(QDir(dir).filePath(QStringLiteral("runner.json")));
+    const QString executable = recordJson.value(QStringLiteral("executable")).toString();
+    if (executable.isEmpty())
+        return refuse(QStringLiteral("%1's install record in %2 does not name its program. Pick the folder that holds the whole install.")
+                          .arg(spec->name, QDir::toNativeSeparators(dir)));
+    // point the entry there, then let status() say whether the copy is whole; a moved folder that lost
+    // files is no better than the missing one, and leaving it would take Locate away
+    const QString previous = m_settings->runnerLocations().value(id);
+    setLocation(id, QFileInfo(dir).absolutePath());
+    if (!QFileInfo(status(id).executable).isFile()) {
+        setLocation(id, previous);
+        return refuse(QStringLiteral("%1's copy in %2 is incomplete: %3 is missing. Pick the folder that holds the whole install.")
+                          .arg(spec->name, QDir::toNativeSeparators(dir), executable));
+    }
+    m_installedCustom.insert(id);
+    m_settings->markCustomRunnerInstalled(spec->repo);
+    m_sizes.remove(id);
+    emit changed(id);
+    emit stateChanged(id);
+    emit relocated(id, true, {});
     return true;
 }
 

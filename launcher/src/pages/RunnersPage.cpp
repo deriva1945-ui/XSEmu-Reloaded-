@@ -111,7 +111,7 @@ public:
     RunnerCard(Services& s, const RunnerSpec& spec)
         : Card(Card::Kind::Surface, Metrics::RadiusXl)
         , m_s(s)
-        , m_spec(spec)
+        , m_spec(spec) // a copy: the manager can erase the catalogue entry while this card is still alive
     {
         setObjectName(QStringLiteral("runner-") + spec.id);
         auto* v = new QVBoxLayout(this);
@@ -242,9 +242,13 @@ public:
         m_makeDefault->setToolTip(QStringLiteral("Games without their own choice run with the default runner"));
         m_uninstall = new Button(QStringLiteral("Uninstall"), Button::Variant::Ghost, Button::Size::Small);
         m_uninstall->setObjectName(QStringLiteral("uninstall-") + spec.id);
+        m_locate = new Button(QStringLiteral("Locate\u2026"), Button::Variant::Ghost, Button::Size::Small, QStringLiteral("folder"));
+        m_locate->setObjectName(QStringLiteral("locate-") + spec.id);
+        m_remove = new Button(QStringLiteral("Remove"), Button::Variant::Ghost, Button::Size::Small, QStringLiteral("trash"));
+        m_remove->setObjectName(QStringLiteral("remove-") + spec.id);
         m_cancel = new Button(QStringLiteral("Cancel"), Button::Variant::Secondary, Button::Size::Small);
         m_install = new Button(QStringLiteral("Install"), Button::Variant::Primary, Button::Size::Small, QStringLiteral("download"));
-        for (Button* b : {m_makeDefault, m_uninstall, m_cancel, m_install})
+        for (Button* b : {m_makeDefault, m_uninstall, m_locate, m_remove, m_cancel, m_install})
             actions->addWidget(b);
         m_install->setObjectName(QStringLiteral("install-") + spec.id);
         right->addLayout(actions);
@@ -291,6 +295,8 @@ public:
         connect(m_install, &Button::clicked, this, [this] { RunnerUi::confirmInstall(window(), m_s, m_spec.id); });
         connect(m_cancel, &Button::clicked, this, [this] { m_s.runners.cancel(); });
         connect(m_location, &Button::clicked, this, [this] { RunnerUi::changeLocation(window(), m_s, m_spec.id); });
+        connect(m_locate, &Button::clicked, this, [this] { RunnerUi::locateCustomRunner(window(), m_s, m_spec.id); });
+        connect(m_remove, &Button::clicked, this, [this] { RunnerUi::confirmRemoveCustomRunner(window(), m_s, m_spec.id); });
         connect(m_executable, &Button::clicked, this, [this] {
             const auto state = m_s.runners.status(m_spec.id);
             if (m_s.runners.isRunnable(m_spec.id))
@@ -301,6 +307,10 @@ public:
                 showNote(ok, message);
         });
         connect(&m_s.runners, &RunnerManager::uninstalled, this, [this](const QString& id, bool ok, const QString& error) {
+            if (id == m_spec.id)
+                showNote(ok, error);
+        });
+        connect(&m_s.runners, &RunnerManager::customRunnerRemoved, this, [this](const QString& id, bool ok, const QString& error) {
             if (id == m_spec.id)
                 showNote(ok, error);
         });
@@ -324,15 +334,25 @@ public:
         m_detail->setText(RunnerUi::statusDetail(m_s, m_spec, st));
         m_detail->setVisible(st.state != S::Failed);
         const bool leftOver = st.state == S::Failed && !st.installedVersion.isEmpty();
-        m_uninstall->setVisible(st.state == S::Installed || st.state == S::UpdateAvailable || leftOver);
+        const bool missing = st.state == S::Missing;
+        // a curated runner is uninstalled (its files deleted); one the user added is removed (forget the
+        // entry only), so no button on a custom card ever deletes the user's files
+        m_uninstall->setVisible(!m_spec.custom && (st.state == S::Installed || st.state == S::UpdateAvailable || leftOver));
         const QString busy = m_s.runners.busyReason(m_spec.id);
         m_uninstall->setEnabled(busy.isEmpty());
         m_uninstall->setToolTip(busy);
         m_makeDefault->setVisible(m_s.runners.isRunnable(m_spec.id) && m_s.settings.defaultRunner() != m_spec.id);
         m_cancel->setVisible(st.state == S::Installing);
-        m_location->setVisible(!m_spec.isBuiltIn()
+        m_location->setVisible(!m_spec.isBuiltIn() && !missing
                                && (st.state == S::NotInstalled || st.state == S::Failed || st.state == S::Installed || st.state == S::UpdateAvailable));
         m_location->setToolTip(QStringLiteral("In %1. Keep its source, build, program and cache in another folder or drive.").arg(QDir::toNativeSeparators(m_spec.dataDir())));
+        m_locate->setVisible(m_spec.custom && missing);
+        m_locate->setEnabled(busy.isEmpty());
+        m_locate->setToolTip(busy.isEmpty() ? QStringLiteral("Pick the folder you moved it to. Its files are not copied or changed.")
+                                            : busy);
+        m_remove->setVisible(m_spec.custom);
+        m_remove->setEnabled(busy.isEmpty());
+        m_remove->setToolTip(busy.isEmpty() ? QStringLiteral("Removes it from XSEmu Launcher only; its files stay on disk.") : busy);
         m_executable->setVisible(m_spec.custom && (st.state == S::Installed || st.state == S::UpdateAvailable));
         m_install->setVisible(st.state == S::NotInstalled || st.state == S::UpdateAvailable || st.state == S::Failed);
         m_install->setEnabled(m_s.runners.busyId().isEmpty());
@@ -393,7 +413,7 @@ private:
     }
 
     Services& m_s;
-    const RunnerSpec& m_spec;
+    RunnerSpec m_spec;
     Badge* m_recommended;
     Badge* m_precache;
     Badge* m_status;
@@ -401,6 +421,8 @@ private:
     Label* m_detail;
     Button* m_makeDefault;
     Button* m_uninstall;
+    Button* m_locate;
+    Button* m_remove;
     Button* m_cancel;
     Button* m_install;
     Button* m_location;
@@ -458,8 +480,13 @@ RunnersPage::RunnersPage(Services& services, QWidget* parent)
     reorder();
 
     connect(&m_s.runners, &RunnerManager::catalogChanged, this, [this](const QString& id) {
-        delete m_cards.take(id);
-        m_cards.insert(id, new RunnerCard(m_s, *m_s.runners.spec(id)));
+        // removed from the catalogue, or changed enough to need a new card: reorder() builds the one
+        // the current spec calls for. deleteLater, because a card's own button may be what removed it.
+        if (RunnerCard* card = m_cards.take(id)) {
+            m_list->removeWidget(card);
+            card->hide();
+            card->deleteLater();
+        }
         reorder();
     });
     connect(&m_s.runners, &RunnerManager::changed, this, [this](const QString& id) {
@@ -502,6 +529,10 @@ void RunnersPage::reorder()
     m_busy = installingId();
     for (RunnerCard* c : std::as_const(m_cards))
         m_list->removeWidget(c);
-    for (const RunnerSpec* r : RunnerUi::displayOrder(m_s, m_busy))
-        m_list->addWidget(m_cards.value(r->id));
+    for (const RunnerSpec* r : RunnerUi::displayOrder(m_s, m_busy)) {
+        auto card = m_cards.constFind(r->id);
+        if (card == m_cards.cend())
+            card = m_cards.insert(r->id, new RunnerCard(m_s, *r));
+        m_list->addWidget(*card);
+    }
 }

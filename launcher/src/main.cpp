@@ -30,7 +30,7 @@ int main(int argc, char** argv)
         QTextStream(stdout) << DevLever::states().join(QLatin1Char('\n')) << Qt::endl;
         return 0;
     }
-    if (useLever && !DevLever::prepare(&leverError)) {
+    if (useLever && !DevLever::prepare(lever, &leverError)) {
         QTextStream(stderr) << leverError << Qt::endl;
         return 2;
     }
