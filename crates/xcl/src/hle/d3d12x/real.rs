@@ -1725,7 +1725,10 @@ unsafe fn view_shape(res: &ID3D12Resource, format: windows::Win32::Graphics::Dxg
     } else {
         depth_plane_format(f)
     };
-    let fmt = crate::gpu::desc::gfx10_format(texel).unwrap_or(0);
+    // A declared view format with no gfx10 equivalent still has to carry the class the shader
+    // reads off the T# (float, uint or sint, `img_cls`): the resource's own format is that class,
+    // while 0 is float by accident and turns an integer view into a stream of zeros.
+    let fmt = crate::gpu::desc::gfx10_format(texel).or_else(|| crate::gpu::desc::gfx10_format(r.Format)).unwrap_or(0);
     let mips = if mips == 0 || mips == u32::MAX { r.MipLevels as u32 } else { mips };
     let (w, h, d) = (r.Width as u32, r.Height, r.DepthOrArraySize as u32);
     let ty = match dim {
