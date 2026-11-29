@@ -68,6 +68,19 @@ int main(int argc, char** argv)
     if (testLever == QLatin1String("install")
         || (services.settings.checkForUpdates() && services.settings.firstLaunchDone()))
         QTimer::singleShot(6000, &services.updates, [&services] { services.updates.check(false); });
+    // What a source build needs from this PC, asked at start so the Runners page can say so before
+    // anyone starts a download (its Check again asks it again). Runs off the UI thread; a --version
+    // per tool is the whole cost.
+    {
+        QStringList tools;
+        for (const RunnerSpec* runner : services.runners.specs()) {
+            for (const QString& tool : runner->requiredTools()) {
+                if (!tools.contains(tool))
+                    tools << tool;
+            }
+        }
+        services.toolchains.check(tools);
+    }
     // Each installed runner's own repository, once per start, so the Runners page can offer what its
     // author published since. One request per installed runner, cached; nothing is installed by it.
     if (services.settings.checkForUpdates() && services.settings.firstLaunchDone())

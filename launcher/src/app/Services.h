@@ -8,6 +8,7 @@
 #include "core/ProcessGate.h"
 #include "core/RunnerManager.h"
 #include "core/ShaderCacheMonitor.h"
+#include "core/Toolchains.h"
 #include "core/UpdateService.h"
 #include "core/WarmupController.h"
 
@@ -31,6 +32,7 @@ public:
     WarmupController warmup;
     CoverArtService covers;
     ShaderCacheMonitor shaderCache;
+    Toolchains toolchains;
     UpdateService updates;
     HardwareMonitor hardware;
 

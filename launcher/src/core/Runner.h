@@ -143,6 +143,10 @@ struct RunnerSpec {
     // One sentence for the disabled control and the tooltip that say a pre-cache cannot be offered:
     // why this runner has none and what it does instead.
     QString precacheUnsupportedReason() const;
+    // The tools this runner's build needs from the PC (Toolchains.h): its declared toolchains, plus
+    // whatever its build steps run that needs a tool of its own (cargo -> rust, cmake, ninja, git,
+    // msbuild/cl/link -> the Visual Studio C++ build tools). Empty: nothing is built.
+    QStringList requiredTools() const;
     // Why the program cannot run on this PC as it stands (empty when it can): Windows 10 without the
     // Direct3D 12 runtime it needs beside it.
     QString runtimeProblem() const;

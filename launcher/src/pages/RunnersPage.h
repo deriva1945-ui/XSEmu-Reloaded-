@@ -4,6 +4,9 @@
 #include <QSet>
 #include <QWidget>
 
+class Button;
+class FlowLayout;
+class InfoNote;
 class Label;
 class QVBoxLayout;
 class RunnerCard;
@@ -21,6 +24,10 @@ public:
 
 private:
     void reorder();
+    // What a source build needs from this PC, from the probe: one notice at the top naming each missing
+    // tool and the runners it blocks, and each blocked card's reason with its Install disabled.
+    void refreshToolchains();
+    QStringList toolsNeeded() const;
     QString installingId() const;
     QSet<QString> onPc() const; // the runners listed under "On this PC"
 
@@ -33,4 +40,11 @@ private:
     Label* m_availableCount;
     QString m_busy;
     QSet<QString> m_onPc;
+    QWidget* m_toolRow = nullptr;
+    InfoNote* m_toolNote = nullptr;
+    Button* m_toolCheck = nullptr;
+    QWidget* m_toolLinks = nullptr;
+    FlowLayout* m_toolLinkRow = nullptr;
+    QList<QWidget*> m_toolLinkButtons;
+    QStringList m_toolLinkActions; // what the row shows, so a progress tick does not rebuild it
 };

@@ -36,6 +36,10 @@ QString coverCacheDir(); // <launcher data>\covers
 // (_toolchains) lives here.
 QString runnersDir();
 QString defaultRunnersDir();
+// The Rust toolchain the launcher keeps for its own source builds: <runners>\_toolchains, with
+// cargo\ (CARGO_HOME) and rustup\ (RUSTUP_HOME) in it. A build runs cargo from cargo\bin with both
+// set, so this is the Rust a build really uses, not whatever is on PATH.
+QString toolchainsDir();
 bool runnersDirFromEnvironment();
 void setRunnersFolder(const QString& dir); // empty: the default
 // Per runner: the folder the user moved it to, which holds <folder>\\<id>; it wins over the rest.

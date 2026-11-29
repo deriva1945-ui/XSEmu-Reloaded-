@@ -93,6 +93,7 @@ private:
     QPointer<ProcessTree> m_process;
     QProcessEnvironment m_env;
     QString m_lastLine;
+    QString m_tail; // the last few KB the build printed, to explain a failure
     QString m_git = QStringLiteral("git");
     bool m_cancelled = false;
     bool m_done = false;

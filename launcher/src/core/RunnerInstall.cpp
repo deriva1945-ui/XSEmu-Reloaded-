@@ -1,6 +1,7 @@
 #include "RunnerInstall.h"
 
 #include "CustomRunner.h"
+#include "Toolchains.h"
 #include "Paths.h"
 #include "ProcessTree.h"
 #include "ProgressParsers.h"
@@ -18,8 +19,6 @@
 #include <QTimer>
 
 namespace {
-
-QString toolchainsDir() { return QDir(Paths::runnersDir()).filePath(QStringLiteral("_toolchains")); }
 
 QString exe(const QString& name)
 {
@@ -408,6 +407,7 @@ void RunnerInstall::runProcess(const QStringList& command, const QString& workDi
         // git and cargo redraw progress with \r; treat it as a line end
         const QString text = QString::fromUtf8(m_process->readAllStandardOutput()).replace(QLatin1Char('\r'), QLatin1Char('\n'));
         log(text);
+        m_tail = (m_tail + text).right(4000); // what a look at a failure needs, without the whole log
         for (const QString& raw : text.split(QLatin1Char('\n'), Qt::SkipEmptyParts)) {
             const QString line = raw.trimmed();
             if (line.isEmpty())
@@ -446,8 +446,11 @@ void RunnerInstall::runProcess(const QStringList& command, const QString& workDi
             return;
         }
         if (status != QProcess::NormalExit || code != 0) {
+            // a missing toolchain reaches the card as what to install, not as the line cargo printed
+            const QString plain = explainBuildFailure(m_tail);
             fail(QStringLiteral("%1 stopped with exit code %2%3").arg(QFileInfo(command.value(0)).fileName()).arg(code)
-                     .arg(m_lastLine.isEmpty() ? QStringLiteral(".") : QStringLiteral(": ") + m_lastLine.left(200)));
+                     .arg(m_lastLine.isEmpty() ? QStringLiteral(".") : QStringLiteral(": ") + m_lastLine.left(200))
+                 + (plain.isEmpty() ? QString() : QLatin1Char(' ') + plain));
             return;
         }
         next();
@@ -528,7 +531,7 @@ void RunnerInstall::ensureMsvc()
 
 void RunnerInstall::ensureRust()
 {
-    const QString home = toolchainsDir();
+    const QString home = Paths::toolchainsDir();
     const QString cargoHome = QDir(home).filePath(QStringLiteral("cargo"));
     const QString bin = QDir(cargoHome).filePath(QStringLiteral("bin"));
     const bool haveManagedCargo = QFileInfo::exists(QDir(bin).filePath(exe(QStringLiteral("cargo"))));
@@ -541,7 +544,11 @@ void RunnerInstall::ensureRust()
     m_env.insert(QStringLiteral("CARGO_HOME"), QDir::toNativeSeparators(cargoHome));
     m_env.insert(QStringLiteral("RUSTUP_HOME"), QDir::toNativeSeparators(QDir(home).filePath(QStringLiteral("rustup"))));
     m_env.insert(QStringLiteral("PATH"), QDir::toNativeSeparators(bin) + QDir::listSeparator() + m_env.value(QStringLiteral("PATH")));
-    if (haveManagedCargo || haveSystemCargo) {
+    // A cargo on PATH is not a Rust this build can use: the build runs with the launcher's own
+    // CARGO_HOME and RUSTUP_HOME, so a system rustup shim finds no toolchain there and stops with
+    // "run 'rustup default stable'" -- which is how a tester's build of Mandy died while their own
+    // Rust worked. So the launcher sets up its own copy whenever it has none, and ignores PATH.
+    if (haveManagedCargo) {
         next();
         return;
     }
@@ -568,7 +575,7 @@ void RunnerInstall::ensureRust()
                                             QFile::setPermissions(to, QFile::permissions(to) | QFile::ExeOwner);
                                             runProcess({to, QStringLiteral("-y"), QStringLiteral("--no-modify-path"), QStringLiteral("--profile"), QStringLiteral("minimal"),
                                                         QStringLiteral("--default-toolchain"), QStringLiteral("stable")},
-                                                       toolchainsDir(), {});
+                                                       Paths::toolchainsDir(), {});
                                         }});
         download(url, to, sha);
     });

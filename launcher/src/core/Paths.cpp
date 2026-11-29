@@ -99,6 +99,8 @@ QString runnersDir()
     return defaultRunnersDir();
 }
 
+QString toolchainsDir() { return join(runnersDir(), QStringLiteral("_toolchains")); }
+
 void setRunnersFolder(const QString& dir) { g_runnersFolder = dir.isEmpty() ? QString() : QDir::cleanPath(QDir::fromNativeSeparators(dir)); }
 
 void setRunnerLocations(const QHash<QString, QString>& folderById)

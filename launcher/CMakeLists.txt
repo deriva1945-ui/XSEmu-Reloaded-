@@ -95,6 +95,7 @@ add_library(xsemu_core STATIC
     src/core/SettingsProfile.cpp src/core/SettingsProfile.h
     src/core/ShaderCacheMonitor.cpp src/core/ShaderCacheMonitor.h
     src/core/TitleConfig.cpp src/core/TitleConfig.h
+    src/core/Toolchains.cpp src/core/Toolchains.h
     src/core/WarmupController.cpp src/core/WarmupController.h
 )
 target_include_directories(xsemu_core PUBLIC src src/core)

@@ -8,6 +8,7 @@
 #include "core/HardwareInfo.h"
 #include "core/LaunchConfig.h"
 #include "core/RunnerUpdate.h"
+#include "core/Toolchains.h"
 #include "widgets/Badge.h"
 #include "widgets/FlowLayout.h"
 #include "widgets/Button.h"
@@ -154,9 +155,20 @@ public:
         m_note->setMaximumWidth(260);
         m_note->hide();
         right->addWidget(m_note, 0, Qt::AlignRight);
+
         right->addStretch(1);
         th->addLayout(right);
         body()->addWidget(top);
+
+        // why its build cannot run on this PC as it stands: a toolchain the launcher cannot supply
+        m_blockedHolder = new QWidget;
+        auto* bh = new QVBoxLayout(m_blockedHolder);
+        bh->setContentsMargins(16, 0, 16, 16);
+        m_blocked = new InfoNote({}, Theme::Tone::Warning, QStringLiteral("warning"));
+        m_blocked->setObjectName(QStringLiteral("runnerBlocked-") + spec.id);
+        bh->addWidget(m_blocked);
+        m_blockedHolder->hide();
+        body()->addWidget(m_blockedHolder);
 
         // where it comes from, how it is made and where it is kept, one labelled line each
         body()->addWidget(Panel::rule());
@@ -317,6 +329,19 @@ public:
         refresh();
     }
 
+    QString runnerId() const { return m_spec.id; }
+
+    // Empty: its build can run here. Otherwise the sentence the card shows under its actions.
+    void setBlockedBy(const QString& why)
+    {
+        if (why == m_blockedBy)
+            return;
+        m_blockedBy = why;
+        m_blocked->setText(why);
+        m_blockedHolder->setVisible(!why.isEmpty());
+        refresh();
+    }
+
     void refresh()
     {
         using S = RunnerManager::State;
@@ -380,7 +405,10 @@ public:
                                                          : QStringLiteral("Roll back to %1").arg(RunnerUi::versionLabel(m_spec, st.previousVersion)));
         m_rollback->setToolTip(busy.isEmpty() ? QStringLiteral("Put the copy kept from before the last install back.") : busy);
         m_install->setVisible(st.state == S::NotInstalled || st.state == S::UpdateAvailable || st.state == S::Failed);
-        m_install->setEnabled(m_s.runners.busyId().isEmpty());
+        // a build whose toolchain is missing would download and then stop: the notice at the top says
+        // what to install, and this button waits for it
+        m_install->setEnabled(m_s.runners.busyId().isEmpty() && m_blockedBy.isEmpty());
+        m_install->setToolTip(m_blockedBy.isEmpty() ? QString() : m_blockedBy);
         m_install->setText(st.state == S::UpdateAvailable ? QStringLiteral("Update")
                            : leftOver                      ? QStringLiteral("Reinstall")
                            : st.state == S::Failed         ? QStringLiteral("Try again")
@@ -459,6 +487,9 @@ private:
     Button* m_executable;
     ElidedLabel* m_path = nullptr;
     Label* m_note;
+    InfoNote* m_blocked = nullptr;
+    QWidget* m_blockedHolder = nullptr;
+    QString m_blockedBy;
     QWidget* m_steps;
     QWidget* m_stepsRule;
     QList<StepRow> m_rows;
@@ -504,6 +535,41 @@ RunnersPage::RunnersPage(Services& services, QWidget* parent)
     checkedRow->addStretch(1);
     checkedRow->addWidget(checked, 0, Qt::AlignRight | Qt::AlignVCenter);
     page.content->addLayout(checkedRow);
+    // What a source build needs from this PC, said before anyone starts a download: one notice naming
+    // each missing tool and the runners it blocks, the pages that fix it, and Check again.
+    m_toolRow = new QWidget;
+    m_toolRow->setObjectName(QStringLiteral("toolchainRow"));
+    auto* toolsBox = new QVBoxLayout(m_toolRow);
+    toolsBox->setContentsMargins(0, 0, 0, 6);
+    toolsBox->setSpacing(8);
+    auto* toolLine = new QHBoxLayout;
+    toolLine->setSpacing(10);
+    m_toolNote = new InfoNote({}, Theme::Tone::Warning, QStringLiteral("warning"));
+    m_toolNote->setObjectName(QStringLiteral("toolchainNotice"));
+    toolLine->addWidget(m_toolNote, 1);
+    m_toolCheck = new Button(QStringLiteral("Check again"), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("refresh"));
+    m_toolCheck->setObjectName(QStringLiteral("checkToolchains"));
+    m_toolCheck->setToolTip(QStringLiteral("Asks this PC again whether the tools a source build needs are installed."));
+    toolLine->addWidget(m_toolCheck, 0, Qt::AlignVCenter);
+    toolsBox->addLayout(toolLine);
+    m_toolLinks = new QWidget;
+    m_toolLinkRow = new FlowLayout(8, 6);
+    m_toolLinks->setLayout(m_toolLinkRow);
+    toolsBox->addWidget(m_toolLinks);
+    m_toolRow->hide();
+    page.content->addWidget(m_toolRow);
+    connect(m_toolCheck, &Button::clicked, this, [this] {
+        m_toolCheck->setEnabled(false);
+        m_toolCheck->setText(QStringLiteral("Checking..."));
+        m_s.toolchains.check(toolsNeeded());
+    });
+    connect(&m_s.toolchains, &Toolchains::changed, this, [this] {
+        m_toolCheck->setEnabled(true);
+        m_toolCheck->setText(QStringLiteral("Check again"));
+        refreshToolchains();
+    });
+    refreshToolchains();
+
     const auto head = [](const QString& title, Label** count) {
         auto* w = new QWidget;
         auto* h = new QHBoxLayout(w);
@@ -570,10 +636,15 @@ RunnersPage::RunnersPage(Services& services, QWidget* parent)
         refreshChecked();
         for (RunnerCard* c : std::as_const(m_cards))
             c->refresh();
+        // an update makes a runner build again: what it needs may have changed with it
+        refreshToolchains();
     });
     // the first install makes the button usable, and an uninstall can take the last one away
     connect(&m_s.runners, &RunnerManager::stateChanged, this, [refreshChecked](const QString&) { refreshChecked(); });
-    connect(&m_s.runners, &RunnerManager::catalogChanged, this, [refreshChecked](const QString&) { refreshChecked(); });
+    connect(&m_s.runners, &RunnerManager::catalogChanged, this, [this, refreshChecked](const QString&) {
+        refreshChecked();
+        refreshToolchains();
+    });
 
     connect(&m_s.runners, &RunnerManager::catalogChanged, this, [this](const QString& id) {
         // removed from the catalogue, or changed enough to need a new card: reorder() builds the one
@@ -590,6 +661,9 @@ RunnersPage::RunnersPage(Services& services, QWidget* parent)
             reorder();
         for (RunnerCard* c : std::as_const(m_cards))
             c->refresh();
+        // installing or removing one changes which runners a build would wait on, so the notice and
+        // the blocked cards are taken from the cached probe again rather than left as they were
+        refreshToolchains();
         Q_UNUSED(id);
     });
     // a game or a pre-cache starting or ending changes what a runner may do (Uninstall waits for it)
@@ -610,6 +684,84 @@ RunnersPage::RunnersPage(Services& services, QWidget* parent)
         for (RunnerCard* c : std::as_const(m_cards))
             c->refresh();
     });
+}
+
+QStringList RunnersPage::toolsNeeded() const
+{
+    QStringList out;
+    for (const RunnerSpec* runner : m_s.runners.specs()) {
+        for (const QString& tool : runner->requiredTools()) {
+            if (!out.contains(tool))
+                out << tool;
+        }
+    }
+    return out;
+}
+
+void RunnersPage::refreshToolchains()
+{
+    // Only the runners that would build now: one already installed has nothing to compile, and its
+    // card has no Install to disable.
+    using S = RunnerManager::State;
+    QList<RunnerTools> runners;
+    for (const RunnerSpec* runner : m_s.runners.specs()) {
+        const QStringList tools = runner->requiredTools();
+        if (tools.isEmpty())
+            continue;
+        const S state = m_s.runners.status(runner->id).state;
+        if (state == S::Installed || state == S::Installing || state == S::Missing)
+            continue;
+        runners.append(RunnerTools{runner->id, runner->name, tools});
+    }
+    const ToolchainReport report = m_s.toolchains.report();
+    const ToolchainNotice notice = noticeFor(report, runners);
+    m_toolNote->setText(notice.text);
+    m_toolRow->setVisible(!notice.text.isEmpty());
+    // the pages that fix what is missing, one link each; rebuilt only when that list changes, since
+    // an install's progress runs this on every chunk and a button replaced mid-press loses its click
+    if (notice.actions != m_toolLinkActions) {
+        m_toolLinkActions = notice.actions;
+        for (QWidget* w : std::as_const(m_toolLinkButtons)) {
+            m_toolLinkRow->removeWidget(w);
+            w->deleteLater();
+        }
+        m_toolLinkButtons.clear();
+        for (const QString& action : notice.actions) {
+            const QString label = action.section(QLatin1Char('|'), 0, 0);
+            const QString url = action.section(QLatin1Char('|'), 1);
+            if (url.isEmpty())
+                continue;
+            auto* link = new Button(QStringLiteral("Get %1").arg(label), Button::Variant::Link, Button::Size::Tiny, QStringLiteral("external"));
+            link->setObjectName(QStringLiteral("toolchainLink-") + label);
+            connect(link, &Button::clicked, this, [url] { QDesktopServices::openUrl(QUrl(url)); });
+            m_toolLinkRow->addWidget(link);
+            m_toolLinkButtons << link;
+        }
+    }
+    m_toolLinks->setVisible(!m_toolLinkButtons.isEmpty());
+    // each blocked card says which tool it waits for, and its Install stays disabled until it lands
+    for (RunnerCard* card : std::as_const(m_cards)) {
+        QString why;
+        if (notice.blockedIds.contains(card->runnerId())) {
+            for (const RunnerSpec* runner : m_s.runners.specs()) {
+                if (runner->id != card->runnerId())
+                    continue;
+                for (const QString& tool : runner->requiredTools()) {
+                    const ToolCheck* check = report.find(tool);
+                    if (check && check->state != ToolCheck::State::Ready) {
+                        // short enough to sit under the card's actions without wrapping across the panel
+                        const QString shortName = check->state == ToolCheck::State::MissingWindowsSdk
+                                                      ? QStringLiteral("the Windows SDK")
+                                                      : tool == QLatin1String("msvc") ? QStringLiteral("the C++ build tools") : check->name;
+                        why = QStringLiteral("Its build needs %1.").arg(shortName);
+                        break;
+                    }
+                }
+                break;
+            }
+        }
+        card->setBlockedBy(why);
+    }
 }
 
 QString RunnersPage::installingId() const

@@ -14,6 +14,7 @@
 #include "core/Runner.h"
 #include "core/RunnerManager.h"
 #include "core/RunnerUpdate.h"
+#include "core/Toolchains.h"
 #include "core/SaveTransfer.h"
 #include "pages/RunnerUi.h"
 #include "core/TitleConfig.h"
@@ -610,6 +611,9 @@ QStringList DevLever::states()
         QStringLiteral("runners-install-error"), QStringLiteral("runners-change-location"), QStringLiteral("runners-update-available"),
         QStringLiteral("runners-versions"), QStringLiteral("runners-rollback"),
         QStringLiteral("runners-custom-not-found"), QStringLiteral("runners-custom-remove-confirm"),
+        QStringLiteral("runners-toolchains-ready"), QStringLiteral("runners-toolchains-rust-missing"),
+        QStringLiteral("runners-toolchains-rust-no-default"), QStringLiteral("runners-toolchains-msvc-missing"),
+        QStringLiteral("runners-toolchains-msvc-missing-card"), QStringLiteral("runners-toolchains-msvc-no-sdk"),
         QStringLiteral("details-runs-with-kelvaroq"),
         QStringLiteral("details-runs-with-picker"), QStringLiteral("details-run-profile"), QStringLiteral("details-artwork"), QStringLiteral("details-artwork-match"),
         QStringLiteral("details-runs-with-dexnom"),
@@ -1038,6 +1042,60 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
         }
     } else if (st.startsWith(QLatin1String("runners"))) {
         w.showPage(Page::Runners);
+        if (st.startsWith(QLatin1String("runners-toolchains-"))) {
+            // what the probe would find on four kinds of PC: the notice and the cards follow the result
+            ToolchainReport r;
+            r.checked = true;
+            r.at = QDateTime::currentDateTimeUtc();
+            r.winget = false;
+            const auto add = [&r](const char* tool, const char* name, ToolCheck::State state, const QString& detail = {}) {
+                ToolCheck c;
+                c.tool = QLatin1String(tool);
+                c.name = QString::fromUtf8(name);
+                c.state = state;
+                c.detail = detail;
+                r.tools << c;
+            };
+            add("git", "Git", ToolCheck::State::Ready);
+            const bool msvcMissing = st.startsWith(QLatin1String("runners-toolchains-msvc-missing"));
+            const bool msvcNoSdk = st == QLatin1String("runners-toolchains-msvc-no-sdk");
+            add("msvc", "the Visual Studio C++ build tools",
+                msvcNoSdk ? ToolCheck::State::MissingWindowsSdk : msvcMissing ? ToolCheck::State::Missing : ToolCheck::State::Ready,
+                msvcNoSdk ? QStringLiteral("the build tools are installed, but the Windows SDK is not")
+                          : msvcMissing ? QStringLiteral("the C++ build tools are not installed") : QString());
+            add("rust", "Rust",
+                st == QLatin1String("runners-toolchains-rust-missing")       ? ToolCheck::State::Missing
+                : st == QLatin1String("runners-toolchains-rust-no-default")  ? ToolCheck::State::NoDefaultToolchain
+                                                                             : ToolCheck::State::Ready,
+                st == QLatin1String("runners-toolchains-rust-no-default") ? QStringLiteral("rustup is installed but no Rust toolchain is set as the default") : QString());
+            s.toolchains.simulateForScreenshot(r);
+            // what the picture shows, in words: the notice, and whether each Install can be pressed
+            QTimer::singleShot(0, &w, [&w, st] {
+                if (auto* note = w.findChild<QWidget*>(QStringLiteral("toolchainNotice")))
+                    QTextStream(stderr) << "capability " << st << ": notice shown=" << note->isVisibleTo(&w) << Qt::endl;
+                for (const QAbstractButton* b : w.findChildren<QAbstractButton*>()) {
+                    const QString name = b->objectName();
+                    if (name.startsWith(QLatin1String("install-")))
+                        QTextStream(stderr) << "capability " << st << ": " << name << " visible=" << b->isVisibleTo(&w) << " enabled=" << b->isEnabled()
+                                            << " tooltip=\"" << b->toolTip() << "\"" << Qt::endl;
+                }
+            });
+            if (st == QLatin1String("runners-toolchains-msvc-missing-card")) {
+                // the first card the notice blocks, so the picture shows its reason and its disabled Install
+                QTimer::singleShot(0, &w, [&w] {
+                    QWidget* card = w.findChild<QWidget*>(QStringLiteral("runner-victory-dexnom"));
+                    if (!card)
+                        return;
+                    for (QScrollArea* area : w.findChildren<QScrollArea*>()) {
+                        if (!area->isAncestorOf(card))
+                            continue;
+                        if (QScrollBar* bar = area->verticalScrollBar())
+                            bar->setValue(card->mapTo(area->widget(), QPoint(0, 0)).y() - 88);
+                        break;
+                    }
+                });
+            }
+        }
         const QString xtx = QStringLiteral("victory-7900xtx");
         if (st == QLatin1String("runners-mandy-victory-lite")) {
             // the two newest cards sit at the end of the list: scroll so that both are in the picture

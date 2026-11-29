@@ -24,6 +24,37 @@ QString RunnerSpec::pinnedVersion() const
     return {};
 }
 
+QStringList RunnerSpec::requiredTools() const
+{
+    QStringList out = toolchains;
+    const auto add = [&out](const QString& tool) {
+        if (!tool.isEmpty() && !out.contains(tool))
+            out << tool;
+    };
+    for (const QStringList& step : buildSteps) {
+        if (step.isEmpty())
+            continue;
+        const QString program = QFileInfo(step.first()).fileName().toLower();
+        if (program == QLatin1String("cargo") || program == QLatin1String("rustc")) {
+            add(QStringLiteral("rust"));
+        } else if (program == QLatin1String("cmake")) {
+            add(QStringLiteral("cmake"));
+            // a cmake build runs the generator it was configured with; the launcher's builds are Ninja ones
+            for (const QString& arg : step) {
+                if (arg.contains(QLatin1String("ninja"), Qt::CaseInsensitive))
+                    add(QStringLiteral("ninja"));
+            }
+        } else if (program == QLatin1String("ninja")) {
+            add(QStringLiteral("ninja"));
+        } else if (program == QLatin1String("git")) {
+            add(QStringLiteral("git"));
+        } else if (program.startsWith(QLatin1String("msbuild")) || program == QLatin1String("cl") || program == QLatin1String("link")) {
+            add(QStringLiteral("msvc"));
+        }
+    }
+    return out;
+}
+
 QString RunnerSpec::precacheUnsupportedReason() const
 {
     return QStringLiteral("%1 has no shader pre-cache; it builds what it needs while the game runs.").arg(name);
