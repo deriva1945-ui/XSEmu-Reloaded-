@@ -59,6 +59,9 @@ void TestSavesPage::savesPageTransfersAndRestoresASlot()
     w.showPage(Page::Saves);
     QTRY_VERIFY(w.findChild<QAbstractButton*>(QStringLiteral("transferSave-xsemu-") + slot));
     auto* transfer = w.findChild<QAbstractButton*>(QStringLiteral("transferSave-xsemu-") + slot);
+    // the page is filled by a scan and laid out a moment after the row exists; a click on a row that is
+    // visible but not yet laid out (height 0) is not a click on the button at all
+    QTRY_VERIFY(transfer->isVisibleTo(&w) && transfer->height() > 0);
     QTest::mouseClick(transfer, Qt::LeftButton);
     auto* destination = w.findChild<QComboBox*>(QStringLiteral("saveDestination"));
     auto* proceed = w.findChild<QAbstractButton*>(QStringLiteral("continueSaveOperation"));
@@ -127,7 +130,7 @@ void TestSavesPage::customRunnerIsASaveSourceAndTarget()
     w.showPage(Page::Saves);
     QTRY_VERIFY(w.findChild<QWidget*>(QStringLiteral("saveRunner-") + custom->id));
     auto* transfer = w.findChild<QAbstractButton*>(QStringLiteral("transferSave-") + custom->id + QLatin1Char('-') + slot);
-    QVERIFY2(transfer && transfer->isVisibleTo(&w), "the custom runner's slot is a transfer source");
+    QTRY_VERIFY2(transfer && transfer->isVisibleTo(&w) && transfer->height() > 0, "the custom runner's slot is a transfer source");
     QTest::mouseClick(transfer, Qt::LeftButton);
     auto* destination = w.findChild<QComboBox*>(QStringLiteral("saveDestination"));
     QVERIFY(destination);
