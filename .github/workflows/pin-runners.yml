@@ -1,0 +1,172 @@
+# Keeps the launcher's pinned runner releases current.
+#
+# A runner installed from a release carries its tag, asset name and SHA-256 in
+# launcher/src/core/Runner.cpp, and that pin is what a fresh install downloads. A fork that publishes
+# daily leaves the pin behind between launcher releases, so a person installing the runner gets an
+# older build than upstream has while the card already offers the newer one.
+#
+# scripts/pin_runners.py asks each pinned runner's GitHub repository for its newest release and moves
+# the pin only when that release publishes a digest for the same asset name, and only when its tag is
+# a plain version string (a tag is spliced into a C++ literal, so a tag holding a quote or a newline
+# is refused: otherwise an upstream publisher could put code in this repository's next build).
+#
+# After the rewrite the diff must be nothing but those two literal lines. Only then does the job build
+# and test it, open the day's PR and merge it itself. A wider diff is thrown away unbuilt — it means
+# the script changed behaviour, which is a human's decision, not something to compile and push.
+#
+# The token is not in the job's environment: each step that needs it asks for it, so a build never
+# holds a credential. A PR opened with GITHUB_TOKEN gets no workflows of its own, which is why the
+# suites run here, on the tree the PR carries, before the merge.
+name: Pin runners
+
+on:
+  schedule:
+    - cron: "17 4 * * *" # daily, 04:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: pin-runners
+  cancel-in-progress: false
+
+jobs:
+  pin:
+    # the run writes a branch off main; a dispatch from a feature branch must not carry that branch in
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Look for newer releases, and keep only a pins-only rewrite
+        id: look
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/pin_runners.py --write --report pin-report.json | tee pin.log
+          if git diff --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "nothing is behind" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          files=$(git diff --name-only)
+          git diff -U0 > pin.diff
+          if [ "$files" != "launcher/src/core/Runner.cpp" ] || ! python3 scripts/pin_runners.py --verify-diff pin.diff; then
+            # anything else in the diff is code this workflow must not build, so it never leaves here
+            git checkout -- .
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Discarded: the rewrite was wider than the pins"
+              echo '```diff'
+              cat pin.diff
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            # the diff dies with the run otherwise: put it where a person will find it, and keep it
+            # to one issue so a repeated failure comments instead of filing a new one every night
+            {
+              echo "The daily pin run found newer upstream releases, but the rewrite touched more than the"
+              echo "releaseTag and assetSha256 lines, so it was thrown away unbuilt — code an upstream"
+              echo "repository can influence is never compiled by this job."
+              echo
+              echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+              echo
+              echo '```diff'
+              cat pin.diff
+              echo '```'
+              echo
+              echo "A manual bump is a normal pull request against \`launcher/src/core/Runner.cpp\`."
+            } > pin-problem.md
+            existing=$(gh issue list --state open --search '"Pin runner: manual bump needed" in:title' --json number --jq '.[0].number // empty')
+            if [ -n "$existing" ]; then
+              gh issue comment "$existing" --body-file pin-problem.md
+            else
+              gh issue create --title "Pin runner: manual bump needed" --body-file pin-problem.md
+            fi
+            exit 1
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Pins"
+            echo '```'
+            cat pin.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Install Qt 6 and build tools
+        if: steps.look.outputs.changed == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake ninja-build g++ qt6-base-dev qt6-svg-dev qt6-qpa-plugins libgl-dev libxcb1-dev pkg-config
+      - name: Configure
+        if: steps.look.outputs.changed == 'true'
+        run: cmake -S launcher -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+      - name: Build
+        if: steps.look.outputs.changed == 'true'
+        run: cmake --build build
+      - name: Test
+        id: test
+        if: steps.look.outputs.changed == 'true'
+        working-directory: build
+        run: ctest --output-on-failure --timeout 120
+      - name: Test the pin script itself
+        run: python3 -m unittest discover -s scripts -p 'test_pin_runners.py' -v
+      - name: Open the pull request
+        id: pr
+        if: steps.look.outputs.changed == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # checkout was made without persisted credentials, so the push carries this step's token
+          git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
+          branch="pin/runners-$(date -u +%Y%m%d)"
+          git checkout -b "$branch"
+          git commit -am "Launcher: pin runners to their latest releases"
+          git push origin "$branch"
+          python3 - <<'PY' > pin-pr.md
+          import json
+          moves = json.load(open("pin-report.json"))
+          print("Moves the pinned release of each runner whose own repository published a newer one, "
+                "when that release publishes a SHA-256 digest for the same asset name and its tag is a "
+                "plain version string. Written by `.github/workflows/pin-runners.yml` from "
+                "`scripts/pin_runners.py`.\n")
+          print("| Runner | Repository | Was | Now | SHA-256 |")
+          print("| --- | --- | --- | --- | --- |")
+          for m in moves:
+              print(f"| `{m['id']}` | {m['repo']} | `{m['from']}` | `{m['to']}` | `{m['sha256']}` |")
+          print("\nSkipped and left for a person: any runner whose newest release has no digest, renames "
+                "its asset, carries a tag that is not a plain version, or builds from source.\n")
+          print("**Tested**\n\n- The launcher suite on the bumped tree in this run: configure, build with "
+                "warnings as errors, `ctest`.\n- `python3 -m unittest discover -s scripts -p "
+                "'test_pin_runners.py'`.\n\n**Not tested**\n\n- No game run: a pin says which release a fresh "
+                "install downloads, not how a title behaves with it.\n\n**AI use**\n\n- Written by the "
+                "scheduled workflow; the version, asset name and digest come from GitHub's REST API.")
+          PY
+          title="Pin runners to their latest releases"
+          if [ "$(python3 -c 'import json;print(len(json.load(open("pin-report.json"))))')" = "1" ]; then
+            title=$(python3 -c 'import json;m=json.load(open("pin-report.json"))[0];print("Pin " + m["id"] + " to " + m["to"])')
+          fi
+          url=$(gh pr create --base main --head "$branch" --title "$title" --body-file pin-pr.md)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "opened $url" >> "$GITHUB_STEP_SUMMARY"
+      # A workflow's own PR gets no checks (GITHUB_TOKEN does not trigger workflows), so the suites
+      # above are the gate. A protected branch may still refuse this merge; then the PR is left open
+      # with the suites' result in its body, which is what a person reads anyway.
+      - name: Merge it when the change is only pins
+        if: steps.look.outputs.changed == 'true' && steps.test.outcome == 'success'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh pr merge "${{ steps.pr.outputs.url }}" --squash --delete-branch; then
+            echo "merged ${{ steps.pr.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "left ${{ steps.pr.outputs.url }} open: the branch refused the merge, so a person merges it" >> "$GITHUB_STEP_SUMMARY"
+          fi

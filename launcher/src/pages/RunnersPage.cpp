@@ -173,9 +173,11 @@ public:
             fg->addWidget(caption, r, 0, Qt::AlignTop);
             fg->addWidget(value, r, 1);
         };
-        auto* repo = new Label(RunnerUi::repoLine(spec), Label::Style::Mono, Theme::Role::Text2);
-        repo->setWordWrap(true);
-        fact(QStringLiteral("Source"), repo);
+        // filled by refresh(): the pin, and the newest release when the check knows one
+        m_repo = new Label({}, Label::Style::Mono, Theme::Role::Text2);
+        m_repo->setObjectName(QStringLiteral("runnerSource-") + spec.id);
+        m_repo->setWordWrap(true);
+        fact(QStringLiteral("Source"), m_repo);
         if (!spec.isBuiltIn()) {
             auto* made = new Label(RunnerUi::provenance(spec), Label::Style::Small, Theme::Role::Text2);
             made->setWordWrap(true);
@@ -319,6 +321,10 @@ public:
     {
         using S = RunnerManager::State;
         const RunnerManager::Status st = m_s.runners.status(m_spec.id);
+        const RunnerUpdate::Entry known = m_s.runners.updates().entry(m_spec.id);
+        const bool newerRelease = known.kind == RunnerUpdate::Kind::Release && !m_spec.custom && !known.tag.isEmpty()
+                                  && RunnerUpdate::isNewerTag(known.tag, m_spec.pinnedVersion());
+        m_repo->setText(RunnerUi::repoLine(m_spec, newerRelease ? known.tag : QString()));
         RunnerUi::updateStatusBadge(m_status, st);
         const bool update = st.state == S::UpdateAvailable;
         m_verify->setVisible(update);
@@ -440,6 +446,7 @@ private:
     Badge* m_status;
     Badge* m_default;
     Label* m_detail;
+    Label* m_repo = nullptr;
     Button* m_makeDefault;
     Button* m_uninstall;
     Button* m_locate;

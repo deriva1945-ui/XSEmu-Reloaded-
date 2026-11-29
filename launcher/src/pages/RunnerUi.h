@@ -13,7 +13,9 @@ class Services;
 namespace RunnerUi {
 
 QString owner(const RunnerSpec& spec);        // "avatarmanz"; "built in" for XSEmu
-QString repoLine(const RunnerSpec& spec);     // "github.com/owner/name · pinned c9c932c · GPL-3.0"
+// "github.com/owner/name · pinned c9c932c · GPL-3.0", and when a newer release is known:
+// "github.com/owner/name · pinned v0.2.0, latest v0.2.1 available · GPL-3.0"
+QString repoLine(const RunnerSpec& spec, const QString& latest = {});
 QString provenance(const RunnerSpec& spec);   // "Community build, pinned version. Built from source on this PC."
 Badge* vendorBadge(const RunnerSpec& spec);   // nullptr when the runner has no badge
 // The badge on the recommended runner: "Recommended for low-VRAM GPUs" when the card's VRAM won it.

@@ -703,6 +703,11 @@ void TestRunnerUpdate::theRunnersPageOffersUpdatesAndChecksOnAClick()
     QVERIFY(check && checked);
     QVERIFY(check->isEnabled());
     QVERIFY2(checked->text().contains(QStringLiteral("Not checked"), Qt::CaseInsensitive), qPrintable(checked->text()));
+    // before any answer the source line carries the pin alone
+    auto* source = w.findChild<QLabel*>(QStringLiteral("runnerSource-") + installId());
+    QVERIFY(source);
+    QVERIFY2(source->text().contains(QStringLiteral("pinned v0.2.0")), qPrintable(source->text()));
+    QVERIFY2(!source->text().contains(QStringLiteral("latest")), qPrintable(source->text()));
 
     m_github.routes.insert(kelvaroqRoute, {200, releaseBody(QStringLiteral("v0.2.1"),
                                                             {releaseAsset(QStringLiteral("kelvaroq-engine.exe"), QUrl::fromLocalFile(m_engineNew).toString(), QString(64, QLatin1Char('1')))})});
@@ -722,6 +727,8 @@ void TestRunnerUpdate::theRunnersPageOffersUpdatesAndChecksOnAClick()
     const QStringList kelvaroqTexts = shown(kelvaroq);
     QVERIFY2(anyContains(kelvaroqTexts, QStringLiteral("Update available: v0.2.1")), qPrintable(kelvaroqTexts.join(QLatin1Char('|'))));
     QVERIFY2(anyContains(kelvaroqTexts, QStringLiteral("Verified")), qPrintable(kelvaroqTexts.join(QLatin1Char('|'))));
+    // and the source line says the pin is behind, so a fresh install's older release is no surprise
+    QVERIFY2(source->text().contains(QStringLiteral("pinned v0.2.0, latest v0.2.1 available")), qPrintable(source->text()));
     QVERIFY2(!anyContains(kelvaroqTexts, QStringLiteral("Unverified")), qPrintable(kelvaroqTexts.join(QLatin1Char('|'))));
     auto* update = kelvaroq->findChild<QAbstractButton*>(QStringLiteral("install-") + installId());
     QVERIFY(update && update->isVisibleTo(kelvaroq));
@@ -732,6 +739,10 @@ void TestRunnerUpdate::theRunnersPageOffersUpdatesAndChecksOnAClick()
     const QStringList percyTexts = shown(percy);
     QVERIFY2(anyContains(percyTexts, QStringLiteral("Update available: v1.1.0")), qPrintable(percyTexts.join(QLatin1Char('|'))));
     QVERIFY2(anyContains(percyTexts, QStringLiteral("Unverified")), qPrintable(percyTexts.join(QLatin1Char('|'))));
+    // an unverified release is still what upstream has, so the line says it too
+    auto* percySource = percy->findChild<QLabel*>(QStringLiteral("runnerSource-percyscarlett"));
+    QVERIFY(percySource);
+    QVERIFY2(percySource->text().contains(QStringLiteral("pinned v1.0.0, latest v1.1.0 available")), qPrintable(percySource->text()));
     QVERIFY(checked->text().contains(QStringLiteral("Checked"), Qt::CaseInsensitive));
 
     // a rate limit now: the cards keep their answer, the line says so quietly, and no error dialog opens

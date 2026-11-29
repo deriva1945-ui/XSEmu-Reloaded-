@@ -31,13 +31,17 @@ QString owner(const RunnerSpec& spec)
     return spec.isBuiltIn() ? QStringLiteral("built in") : QStringLiteral("by %1").arg(spec.repo.section(QLatin1Char('/'), 0, 0));
 }
 
-QString repoLine(const RunnerSpec& spec)
+QString repoLine(const RunnerSpec& spec, const QString& latest)
 {
     QStringList parts{QStringLiteral("github.com/%1").arg(spec.repo)};
     if (spec.isBuiltIn())
         parts << QStringLiteral("launcher %1").arg(QStringLiteral(XSEMU_VERSION));
-    else if (!spec.pinnedVersion().isEmpty())
-        parts << QStringLiteral("pinned %1").arg(spec.custom ? spec.pinnedVersion().left(7) : spec.pinnedVersion());
+    else if (!spec.pinnedVersion().isEmpty()) {
+        const QString pinned = spec.custom ? spec.pinnedVersion().left(7) : spec.pinnedVersion();
+        // a pin behind its repository is said plainly, so a fresh install's older release is no surprise
+        parts << (latest.isEmpty() ? QStringLiteral("pinned %1").arg(pinned)
+                                   : QStringLiteral("pinned %1, latest %2 available").arg(pinned, latest));
+    }
     if (!spec.licence.isEmpty())
         parts << spec.licence;
     return parts.join(QStringLiteral(" \u00B7 "));
