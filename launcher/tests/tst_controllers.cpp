@@ -1,5 +1,6 @@
 // EmulatorController and WarmupController against fake-xsemu: real processes, real pipe, real JSON.
 #include "AppSettings.h"
+#include "CustomRunner.h"
 #include "DevFixtures.h"
 #include "EmulatorBuild.h"
 #include "EmulatorController.h"
@@ -47,6 +48,7 @@ private slots:
     void runnerPrecacheRunsEachStep();
     void runnerPrecacheCancelClosesStdin();
     void victoryConfigWrittenForPrecacheAndLaunch();
+    void customRunnerPrecaches();
     void dexnomRunsAsSeriesXOnly();
     void xtxWarmWaitsForThePipelineBook();
     void kelvaroqNothingToBuildYet();
@@ -414,6 +416,49 @@ void TestControllers::dexnomRunsAsSeriesXOnly()
     QVERIFY2(readText(launcherLog).contains(QStringLiteral("instead of Series S")), qPrintable(readText(launcherLog)));
     emu.stop();
     QTRY_COMPARE_WITH_TIMEOUT(emu.state(), EmulatorController::State::Idle, 15000);
+    qunsetenv("FAKE_XSEMU_RECORD");
+}
+
+// A custom runner pre-caches with the command its own fork defines; the import reads that from the
+// fork's source at the pinned commit, and the Warm-up run must reach the runner's binary with it.
+void TestControllers::customRunnerPrecaches()
+{
+    const QJsonObject source{{QStringLiteral("commit"), QStringLiteral("64bd58f5fb794216894bc0e33e03a3a64d19c347")},
+                             {QStringLiteral("tree"), QStringLiteral("34844940e7b4325f8c7cc5a202b29460d29cfa74")},
+                             {QStringLiteral("needsTables"), false},
+                             {QStringLiteral("precache"), QStringLiteral("warm")}};
+    const auto spec = CustomRunner::victory(QStringLiteral("fixture/victory"), source);
+    QVERIFY(spec);
+    QVERIFY(spec->supportsPrecache());
+    QCOMPARE(spec->precache.size(), 1);
+    m_settings->setCustomRunner(spec->repo, source.toVariantMap());
+    const QString exe = QDir(spec->installDir()).filePath(spec->executable);
+    QDir().mkpath(QFileInfo(exe).absolutePath());
+    QVERIFY(QFile::copy(QStringLiteral(XSEMU_FAKE_EMULATOR_PATH), exe));
+    QFile record(QDir(spec->dataDir()).filePath(QStringLiteral("runner.json")));
+    QVERIFY(record.open(QIODevice::WriteOnly | QIODevice::Truncate));
+    record.write(QJsonDocument(QJsonObject{{QStringLiteral("id"), spec->id},
+                                           {QStringLiteral("version"), spec->pinnedVersion()},
+                                           {QStringLiteral("executable"), spec->executable}}).toJson());
+    record.close();
+    const QString recordFile = m_dir->filePath(QStringLiteral("custom-record.jsonl"));
+    qputenv("FAKE_XSEMU_RECORD", recordFile.toUtf8());
+
+    const Game game = fixtureGame(QStringLiteral("Signal Garden"));
+    m_settings->setGameOverride(game.titleId(), QStringLiteral("runner"), spec->id);
+    RunnerManager runners;
+    runners.setSettings(m_settings.get());
+    QCOMPARE(runners.status(spec->id).state, RunnerManager::State::Installed);
+    WarmupController w(*m_settings, *m_gate);
+    w.setRunners(&runners);
+    QSignalSpy finished(&w, &WarmupController::finished);
+    QVERIFY2(w.start(false, game), qPrintable(w.checkStart(game)));
+    QVERIFY(finished.wait(20000));
+    QTRY_VERIFY_WITH_TIMEOUT(QFileInfo::exists(recordFile), 5000);
+    const QJsonArray args = lastRecord(recordFile).value(QStringLiteral("args")).toArray();
+    QCOMPARE(args.at(0).toString(), QStringLiteral("warm"));
+    QCOMPARE(args.at(1).toString(), QStringLiteral("--jobs"));
+    QCOMPARE(QDir::cleanPath(QDir::fromNativeSeparators(args.at(3).toString())), QDir::cleanPath(game.folder));
     qunsetenv("FAKE_XSEMU_RECORD");
 }
 

@@ -23,6 +23,7 @@
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QThread>
 
 #include <utility>
 
@@ -31,7 +32,8 @@ namespace {
 QJsonObject source()
 {
     return {{QStringLiteral("commit"), QString(40, QLatin1Char('a'))},
-            {QStringLiteral("tree"), QString(40, QLatin1Char('b'))}, {QStringLiteral("needsTables"), true}};
+            {QStringLiteral("tree"), QString(40, QLatin1Char('b'))}, {QStringLiteral("needsTables"), true},
+            {QStringLiteral("precache"), QStringLiteral("warm")}};
 }
 
 QJsonObject entry(const QString& path, const QString& mode = QStringLiteral("100644"))
@@ -47,6 +49,7 @@ class TestCustomRunner : public QObject {
 private slots:
     void onlyAcceptsGitHubRepositoryUrls();
     void detectsCompatibleLayoutAndOptionalTables();
+    void readsTheForksPrecacheCommand();
     void pinSurvivesRestartWithoutChangingRecommendations();
     void launchCommandUsesSelectedConsole();
     void rejectsNonWindowsBuildOutput();
@@ -85,6 +88,40 @@ void TestCustomRunner::detectsCompatibleLayoutAndOptionalTables()
     QVERIFY(!CustomRunner::matchesVictory({{QStringLiteral("tree"), files}}, &needsTables));
 }
 
+// The fork's CLI is read from its own source at the pinned commit: the two shapes the VIctory
+// lineage uses to fill the shader cache, and a fork that has neither.
+void TestCustomRunner::readsTheForksPrecacheCommand()
+{
+    const QByteArray warm = R"(
+    /// Translate the shaders of a title's archives into the cache and make
+    /// their compute pipelines, so that a run finds them there.
+    Warm {
+        #[command(flatten)]
+        rays: RayOptions,
+        paths: Vec<PathBuf>,
+        #[arg(long)]
+        jobs: Option<usize>,
+        #[arg(long)]
+        no_pipelines: bool,
+    },
+)";
+    const QByteArray translate = R"(
+    Translate {
+        paths: Vec<PathBuf>,
+        #[arg(long)]
+        validate: bool,
+        #[arg(long)]
+        pipelines: bool,
+        #[arg(long, conflicts_with_all = ["validate", "list"])]
+        cache: bool,
+    },
+)";
+    QCOMPARE(CustomRunner::precacheContract(warm), QStringLiteral("warm"));
+    QCOMPARE(CustomRunner::precacheContract(translate), QStringLiteral("translate"));
+    QCOMPARE(CustomRunner::precacheContract(QByteArray("fn main() { Run { } }")), QString());
+    QCOMPARE(CustomRunner::precacheContract({}), QString());
+}
+
 void TestCustomRunner::pinSurvivesRestartWithoutChangingRecommendations()
 {
     QTemporaryDir dir;
@@ -96,7 +133,27 @@ void TestCustomRunner::pinSurvivesRestartWithoutChangingRecommendations()
     QCOMPARE(spec->pinnedVersion(), spec->commit);
     QCOMPARE(spec->artifacts.first().second, QStringLiteral("victory.exe"));
     QCOMPARE(spec->fetches.size(), 1);
-    QVERIFY(!spec->supportsPrecache());
+    // the fork's own CLI, read at import, decides the pre-cache command: a "warm" fork gets warm
+    QVERIFY(spec->supportsPrecache());
+    QCOMPARE(spec->precache.size(), 1);
+    const QString gameDir = QDir::toNativeSeparators(QStringLiteral("C:/game"));
+    const auto tokens = spec->tokens(QStringLiteral("C:/game"), QStringLiteral("C:/game/game.exe"), QStringLiteral("title"), QStringLiteral("anaconda"), 0);
+    QCOMPARE(RunnerSpec::expand(spec->precache.first().args, tokens),
+             (QStringList{QStringLiteral("warm"), QStringLiteral("--jobs"), QString::number(qMax(1, QThread::idealThreadCount())), gameDir}));
+    QCOMPARE(spec->precache.first().label, QStringLiteral("Translating shaders"));
+    // a "translate --cache --pipelines" fork gets that command
+    QJsonObject translated = source();
+    translated.insert(QStringLiteral("precache"), QStringLiteral("translate"));
+    const auto translate = CustomRunner::victory(QStringLiteral("dexnom/victory"), translated);
+    QVERIFY(translate && translate->supportsPrecache());
+    QCOMPARE(RunnerSpec::expand(translate->precache.first().args, translate->tokens(QStringLiteral("C:/game"), QStringLiteral("C:/game/game.exe"), QStringLiteral("title"), QStringLiteral("anaconda"), 0)),
+             (QStringList{QStringLiteral("translate"), QStringLiteral("--cache"), QStringLiteral("--pipelines"), QStringLiteral("--jobs"),
+                          QString::number(qMax(1, QThread::idealThreadCount())), gameDir}));
+    // a fork whose source defines neither is offered none, instead of a command it does not have
+    QJsonObject neither = source();
+    neither.remove(QStringLiteral("precache"));
+    const auto plain = CustomRunner::victory(QStringLiteral("dexnom/victory"), neither);
+    QVERIFY(plain && !plain->supportsPrecache());
     QVERIFY(!CustomRunner::victory(QStringLiteral("../victory"), source()));
     QVERIFY(!CustomRunner::victory(QStringLiteral("dexnom/victory"), {{QStringLiteral("commit"), QStringLiteral("main")}}));
     const QString ini = dir.filePath(QStringLiteral("settings.ini"));

@@ -469,7 +469,7 @@ QStringList DevLever::states()
         QStringLiteral("runners-install-error"), QStringLiteral("runners-change-location"), QStringLiteral("details-runs-with-kelvaroq"),
         QStringLiteral("details-runs-with-picker"), QStringLiteral("details-run-profile"), QStringLiteral("details-artwork"), QStringLiteral("details-artwork-match"),
         QStringLiteral("details-runs-with-dexnom"),
-        QStringLiteral("warmup-runner"), QStringLiteral("warmup-unsupported"), QStringLiteral("details-precache-unsupported"), QStringLiteral("library-runner-own-window"), QStringLiteral("library-runner-floating-bar"),
+        QStringLiteral("warmup-runner"), QStringLiteral("warmup-custom-runner"), QStringLiteral("warmup-unsupported"), QStringLiteral("details-precache-unsupported"), QStringLiteral("library-runner-own-window"), QStringLiteral("library-runner-floating-bar"),
         QStringLiteral("warmup-runner-picker"),
         QStringLiteral("share-settings"), QStringLiteral("share-defaults"), QStringLiteral("import-preview"), QStringLiteral("import-error"),
     };
@@ -643,6 +643,45 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
         w.showPage(Page::Warmup);
         if (st == QLatin1String("warmup-runner"))
             s.settings.setGameOverride(signal.titleId(), QStringLiteral("runner"), QStringLiteral("kelvaroq"));
+        if (st == QLatin1String("warmup-custom-runner")) {
+            // a user-added VIctory fork, installed: its pre-cache steps come from the source-build spec
+            const QJsonObject source{{QStringLiteral("commit"), QStringLiteral("64bd58f5fb794216894bc0e33e03a3a64d19c347")},
+                                     {QStringLiteral("tree"), QStringLiteral("34844940e7b4325f8c7cc5a202b29460d29cfa74")},
+                                     {QStringLiteral("needsTables"), false}};
+            s.settings.setCustomRunner(QStringLiteral("fixture/VIctory"), source.toVariantMap());
+            s.runners.setSettings(&s.settings);
+            // the id is derived from the repository: take the one custom spec the list gained
+            for (const RunnerSpec* spec : s.runners.specs()) {
+                if (!spec->custom)
+                    continue;
+                RunnerManager::Status installed;
+                installed.state = RunnerManager::State::Installed;
+                installed.installedVersion = spec->commit;
+                installed.pinnedVersion = spec->commit;
+                // the install check wants the program to exist: a placeholder stands in for the build
+                const QString exe = QDir(spec->installDir()).filePath(spec->executable);
+                QDir().mkpath(QFileInfo(exe).absolutePath());
+                QFile placeholder(exe);
+                if (placeholder.open(QIODevice::WriteOnly | QIODevice::Truncate))
+                    placeholder.write("MZ");
+                installed.executable = exe;
+                s.runners.simulateForScreenshot(spec->id, installed);
+                s.settings.setGameOverride(signal.titleId(), QStringLiteral("runner"), spec->id);
+            }
+            for (QWidget* child : w.findChildren<QWidget*>()) {
+                if (QByteArray(child->metaObject()->className()) != "WarmupPage")
+                    continue;
+                if (auto* gamePicker = child->findChild<QComboBox*>()) {
+                    const int row = gamePicker->findData(signal.titleId());
+                    if (row >= 0) {
+                        if (gamePicker->currentIndex() == row && gamePicker->count() > 1)
+                            gamePicker->setCurrentIndex(row == 0 ? 1 : 0);
+                        gamePicker->setCurrentIndex(row);
+                    }
+                }
+                break;
+            }
+        }
         if (st == QLatin1String("warmup-unsupported")) {
             s.settings.setGameOverride(signal.titleId(), QStringLiteral("runner"), QStringLiteral("percyscarlett"));
             // the page renders the game its own list is on: select the same one, and move off it first
