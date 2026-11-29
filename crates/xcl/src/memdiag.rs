@@ -224,6 +224,17 @@ fn on(name: &str) -> bool {
     }
 }
 
+/// A diagnostic that is off unless asked for. The census block - the address-space walk, the
+/// imports line and the holders line - is seconds a pass on a run with tens of GB mapped: a
+/// play-224 run spent 17 s of this thread's CPU on a block of three log lines. `XCL_MEMDIAG_CENSUS`
+/// turns the block on, and `XCL_MEMDIAG_WALK` the walk inside it. The lines still print on request.
+fn asked(name: &str) -> bool {
+    match std::env::var(name).ok().map(|v| v.trim().to_string()).as_deref() {
+        None | Some("") | Some("0") => false,
+        Some(_) => true,
+    }
+}
+
 /// Starts the thread that logs the lines (once).
 pub fn start() {
     static ONCE: std::sync::Once = std::sync::Once::new();
@@ -243,8 +254,8 @@ pub fn start() {
                     }
                 }
                 report(poll.then_some(&seen));
-                if tick % 3 == 0 {
-                    if on("XCL_MEMDIAG_WALK") {
+                if tick % 3 == 0 && asked("XCL_MEMDIAG_CENSUS") {
+                    if asked("XCL_MEMDIAG_WALK") {
                         walk();
                     }
                     imports_line();
