@@ -65,6 +65,8 @@ struct ShaderCacheInfo {
     // gpu/recomp/pso.rs, gpu/recomp/dxc.rs, gpu/cgbj/cache.rs, real/giant_helper.rs), <16 hex>.dxil
     // and its <16 hex>.tmp<pid> partial (gpu/recomp/dxc.rs), used-pipelines.txt and
     // skipped-pipelines.txt (pso_async.rs). Clear deletes these, each folder whole, and nothing else.
+    // content, cgbj and helper are words any folder can hold, so one of them counts only when every
+    // entry in it is the emulator's; an empty folder counts, and one with anything else is kept.
     static bool isCacheEntry(const QFileInfo& entry);
 
     struct Cleared {

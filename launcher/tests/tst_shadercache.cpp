@@ -19,6 +19,7 @@ private slots:
     void monitorKeepsASnapshot();
     void titleState();
     void clearKeepsWhatIsNotTheCaches();
+    void clearKeepsAFolderOfTheSameNameThatIsNotOurs();
 };
 
 static void writeFile(const QString& path, const QByteArray& data)
@@ -286,10 +287,10 @@ void TestShaderCache::clearKeepsWhatIsNotTheCaches()
     writeFile(root.filePath(QStringLiteral("used-pipelines.txt")), "x");
     writeFile(root.filePath(QStringLiteral("skipped-pipelines.txt")), "x");
     // the caches that are not one of the three oldest folders: DXC's content-addressed DXIL,
-    // CGBJ's translations and the giant helper's blobs, each at its own depth
+    // CGBJ's translations and the giant helper's requests, each in the shape the emulator writes
     writeFile(root.filePath(QStringLiteral("content/00112233aabbccdd-1f4.dxil")), "x");
     writeFile(root.filePath(QStringLiteral("cgbj/000000000000002a/00112233aabbccdd_0.bin")), "x");
-    writeFile(root.filePath(QStringLiteral("helper/00112233aabbccdd.pso")), "x");
+    writeFile(root.filePath(QStringLiteral("helper/4242-0.req")), "x");
     writeFile(root.filePath(QStringLiteral("notes.txt")), "mine");
     writeFile(root.filePath(QStringLiteral("photos/holiday.jpg")), "mine");
     writeFile(root.filePath(QStringLiteral("cafe.dxil")), "mine");
@@ -305,6 +306,44 @@ void TestShaderCache::clearKeepsWhatIsNotTheCaches()
     QVERIFY(root.exists());
 
     QVERIFY(!ShaderCacheInfo::clear(QDir::homePath()).ok);
+}
+
+void TestShaderCache::clearKeepsAFolderOfTheSameNameThatIsNotOurs()
+{
+    QTemporaryDir dir;
+    const QDir root(dir.path());
+    // a folder someone points the cache at can have folders of these names that hold their own
+    // files: Clear deletes a folder only when everything in it is what the emulator writes, and one
+    // entry of another shape is enough to keep the whole folder
+    writeFile(root.filePath(QStringLiteral("content/holiday.jpg")), "mine");
+    writeFile(root.filePath(QStringLiteral("content/readme.txt")), "mine");
+    writeFile(root.filePath(QStringLiteral("cgbj/000000000000002a/a.bin")), "x");
+    writeFile(root.filePath(QStringLiteral("cgbj/de/lied.bin")), "mine");
+    writeFile(root.filePath(QStringLiteral("helper/notes.txt")), "mine");
+    writeFile(root.filePath(QStringLiteral("pipelines/pipelines.bin")), "x"); // XCL's own word: the name is the rule
+    writeFile(root.filePath(QStringLiteral("driver/10de-2786-1/a.pso")), "x");
+
+    const ShaderCacheInfo::Cleared r = ShaderCacheInfo::clear(dir.path());
+    QVERIFY2(r.ok, qPrintable(r.error));
+    QCOMPARE(r.kept, (QStringList{QStringLiteral("cgbj"), QStringLiteral("content"), QStringLiteral("helper")}));
+    QVERIFY(QFile::exists(root.filePath(QStringLiteral("content/holiday.jpg"))));
+    QVERIFY(QFile::exists(root.filePath(QStringLiteral("content/readme.txt"))));
+    QVERIFY(QFile::exists(root.filePath(QStringLiteral("cgbj/de/lied.bin"))));
+    QVERIFY(QFile::exists(root.filePath(QStringLiteral("helper/notes.txt"))));
+    for (const char* gone : {"driver", "pipelines"})
+        QVERIFY2(!QFileInfo::exists(root.filePath(QLatin1String(gone))), gone);
+
+    // an empty folder of one of those names holds nothing of anyone else's, so it goes too
+    QTemporaryDir plain;
+    QVERIFY(QDir(plain.path()).mkdir(QStringLiteral("content")));
+    QVERIFY(QDir(plain.path()).mkdir(QStringLiteral("helper")));
+    writeFile(QDir(plain.path()).filePath(QStringLiteral("notes.txt")), "mine");
+    const ShaderCacheInfo::Cleared empty = ShaderCacheInfo::clear(plain.path());
+    QVERIFY2(empty.ok, qPrintable(empty.error));
+    QCOMPARE(empty.kept, QStringList{QStringLiteral("notes.txt")});
+    QVERIFY(!QFileInfo::exists(QDir(plain.path()).filePath(QStringLiteral("content"))));
+    QVERIFY(!QFileInfo::exists(QDir(plain.path()).filePath(QStringLiteral("helper"))));
+    QVERIFY(QFile::exists(QDir(plain.path()).filePath(QStringLiteral("notes.txt"))));
 }
 
 QTEST_GUILESS_MAIN(TestShaderCache)

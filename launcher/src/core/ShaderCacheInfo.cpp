@@ -179,6 +179,20 @@ TitleShaderState shownShaderState(const AppSettings& settings, const QString& ti
     return titleShaderState(titleId, recent, cache, LaunchConfig::profileIdentity(settings, titleId));
 }
 
+// Whether everything in folder `dir` is what the emulator puts there: entries named by `name`, files
+// when `dirs` is false and folders when it is true. An empty folder counts as the emulator's -- it
+// holds nothing of anyone else's to lose -- and a folder with one entry of another shape is not.
+static bool holdsOnlyItsOwn(const QFileInfo& dir, const QRegularExpression& name, bool dirs)
+{
+    const QFileInfoList entries = QDir(dir.absoluteFilePath())
+                                      .entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System, QDir::Name);
+    for (const QFileInfo& e : entries) {
+        if (e.isSymLink() || e.isDir() != dirs || !name.match(e.fileName()).hasMatch())
+            return false;
+    }
+    return true;
+}
+
 bool ShaderCacheInfo::isCacheEntry(const QFileInfo& entry)
 {
     const QString name = entry.fileName();
@@ -187,12 +201,30 @@ bool ShaderCacheInfo::isCacheEntry(const QFileInfo& entry)
     // Every folder the emulator keeps its caches in, whichever depth they sit at: the pipeline
     // manifest and its shaders (pipelines/), the driver's blobs and pipeline library
     // (driver/<adapter>/), the translated shaders (translated/v2/<build>/), DXC's content-addressed
-    // DXIL (content/), CGBJ's translations (cgbj/<build>/) and the giant helper's blobs (helper/).
+    // DXIL (content/), CGBJ's translations (cgbj/<build>/) and the giant helper's requests (helper/).
     // A name missing here is left on disk and reported as kept, so the folder did not have to be
     // XCL's own -- but leaving XCL's own cache behind made Clear a no-op for most of the bytes.
-    if (entry.isDir())
-        return name == QLatin1String("pipelines") || name == QLatin1String("driver") || name == QLatin1String("translated")
-            || name == QLatin1String("content") || name == QLatin1String("cgbj") || name == QLatin1String("helper");
+    if (entry.isDir()) {
+        // The three oldest names are XCL's own words (pso_manifest.rs, real.rs, gpu/recomp/pso.rs),
+        // so the name is the rule. content, cgbj and helper are words any folder can hold -- a
+        // folder a user points the cache at can have a content/ of its own -- so each one is the
+        // cache's only when everything in it is what the emulator writes there: DXC's
+        // <16 hex>-<len>.dxil (gpu/recomp/dxc.rs), CGBJ's <16 hex> build folders
+        // (gpu/cgbj/cache.rs) and the giant helper's <pid>-<n>.req requests
+        // (hle/d3d12x/real/giant_helper.rs).
+        if (name == QLatin1String("pipelines") || name == QLatin1String("driver") || name == QLatin1String("translated"))
+            return true;
+        static const QRegularExpression contentDxil(QStringLiteral("^[0-9a-fA-F]{16}-[0-9a-fA-F]+[.]dxil$"));
+        static const QRegularExpression cgbjBuild(QStringLiteral("^[0-9a-fA-F]{16}$"));
+        static const QRegularExpression helperRequest(QStringLiteral("^[0-9]+-[0-9]+[.]req$"));
+        if (name == QLatin1String("content"))
+            return holdsOnlyItsOwn(entry, contentDxil, false);
+        if (name == QLatin1String("cgbj"))
+            return holdsOnlyItsOwn(entry, cgbjBuild, true);
+        if (name == QLatin1String("helper"))
+            return holdsOnlyItsOwn(entry, helperRequest, false);
+        return false;
+    }
     static const QRegularExpression dxil(QStringLiteral("^[0-9a-fA-F]{16}[.](dxil|tmp[0-9]+)$"));
     return name == QLatin1String("used-pipelines.txt") || name == QLatin1String("skipped-pipelines.txt") || dxil.match(name).hasMatch();
 }
