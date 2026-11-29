@@ -468,6 +468,7 @@ QStringList DevLever::states()
         QStringLiteral("runners"), QStringLiteral("runners-install-confirm"), QStringLiteral("runners-building"),
         QStringLiteral("runners-install-error"), QStringLiteral("runners-change-location"), QStringLiteral("details-runs-with-kelvaroq"),
         QStringLiteral("details-runs-with-picker"), QStringLiteral("details-run-profile"), QStringLiteral("details-artwork"), QStringLiteral("details-artwork-match"),
+        QStringLiteral("details-runs-with-dexnom"),
         QStringLiteral("warmup-runner"), QStringLiteral("warmup-unsupported"), QStringLiteral("details-precache-unsupported"), QStringLiteral("library-runner-own-window"), QStringLiteral("library-runner-floating-bar"),
         QStringLiteral("warmup-runner-picker"),
         QStringLiteral("share-settings"), QStringLiteral("share-defaults"), QStringLiteral("import-preview"), QStringLiteral("import-error"),
@@ -608,6 +609,12 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
         w.showGameDetails(coast);
     } else if (st == QLatin1String("details-runs-with-picker"))
         w.showGameDetails(coast);
+    else if (st == QLatin1String("details-runs-with-dexnom")) {
+        // a saved Series S that the runner's Series X pin overrides
+        s.settings.setGameOverride(coast.titleId(), QStringLiteral("device_type"), QStringLiteral("lockhart"));
+        s.settings.setGameOverride(coast.titleId(), QStringLiteral("runner"), QStringLiteral("victory-dexnom"));
+        w.showGameDetails(coast);
+    }
     else if (st.startsWith(QLatin1String("details-artwork"))) {
         CoverCache::Entry e = s.covers.cache().entry(coast.titleId());
         e.pinned = true;

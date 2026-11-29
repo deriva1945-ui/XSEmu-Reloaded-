@@ -11,7 +11,9 @@
 #include "RunnerManager.h"
 
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QLocalServer>
 #include <QLocalSocket>
@@ -163,6 +165,19 @@ bool EmulatorController::start(const Game& game, quintptr hostWindow, QString* e
     m_gameWindow = 0;
     m_windowReady = false;
     m_recentOutput.clear();
+    // a runner that has one console preset: say so in the run log when the saved setting differs
+    const QString console = LaunchConfig::deviceType(m_settings, game.titleId());
+    const QString chosenConsole = LaunchConfig::chosenDeviceType(m_settings, game.titleId());
+    if (!spec.consoleOnly.isEmpty() && console == spec.consoleOnly && chosenConsole != console) {
+        const QString line = QStringLiteral("%1 runs as %2 only, so %3 starts as %2 instead of %4.").arg(
+            spec.name, LaunchConfig::consoleLabel(console), game.title(), LaunchConfig::consoleLabel(chosenConsole));
+        emit logLine(line);
+        m_recentOutput << line;
+        QDir().mkpath(Paths::logsDir(game.titleId()));
+        QFile log(QDir(Paths::logsDir(game.titleId())).filePath(QStringLiteral("launcher.log")));
+        if (log.open(QIODevice::WriteOnly | QIODevice::Append))
+            log.write((QDateTime::currentDateTime().toString(Qt::ISODate) + QLatin1Char(' ') + line + QLatin1Char('\n')).toUtf8());
+    }
     m_game = game;
     m_stats = {};
     m_hello.reset();

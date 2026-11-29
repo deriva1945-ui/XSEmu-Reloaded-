@@ -10,6 +10,7 @@ class Badge;
 class Button;
 class DetailsHero;
 class InfoCard;
+class QGridLayout;
 class Label;
 class RunProfileEditor;
 class RunsWithSelector;
@@ -36,6 +37,9 @@ signals:
     void playRequested(const Game& game);
     void warmupRequested(const Game& game);
     void manageRunners();
+
+protected:
+    void resizeEvent(QResizeEvent* event) override;
 
 private:
     void refresh();
@@ -66,6 +70,12 @@ private:
     Label* m_profileNote;
     QList<SegmentedControl*> m_overrideSegs; // one per override row, built on the first refresh
     Label* m_presetNote = nullptr;           // what the active quality preset sets
+    Label* m_consoleNote = nullptr;          // why the console row is pinned, when the runner has one preset
+    QGridLayout* m_columns = nullptr;        // the two card columns, side by side or stacked
+    QWidget* m_leftColumn = nullptr;
+    QWidget* m_rightColumn = nullptr;
+    bool m_stackedColumns = false;
+    bool m_compactBar = false;
     Label* m_overrideCount = nullptr;
     Button* m_overrideReset = nullptr;
     QString m_runLog; // the log the Last run card links to; empty when none

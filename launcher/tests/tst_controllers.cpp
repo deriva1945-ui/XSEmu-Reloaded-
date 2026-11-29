@@ -47,6 +47,7 @@ private slots:
     void runnerPrecacheRunsEachStep();
     void runnerPrecacheCancelClosesStdin();
     void victoryConfigWrittenForPrecacheAndLaunch();
+    void dexnomRunsAsSeriesXOnly();
     void xtxWarmWaitsForThePipelineBook();
     void kelvaroqNothingToBuildYet();
     void silentPrecacheIsNotFinished();
@@ -368,6 +369,52 @@ static QJsonObject lastRecord(const QString& path)
 {
     const QStringList lines = readText(path).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
     return lines.isEmpty() ? QJsonObject() : QJsonDocument::fromJson(lines.last().toUtf8()).object();
+}
+
+// VIctory (DexNom) has no Series S mode: even a saved Series S starts it as Series X, and the
+// override is written to the title's launcher log rather than passing silently.
+void TestControllers::dexnomRunsAsSeriesXOnly()
+{
+    const QString id = QStringLiteral("victory-dexnom");
+    installFakeRunner(id);
+    const QString record = m_dir->filePath(QStringLiteral("record.jsonl"));
+    qputenv("FAKE_XSEMU_RECORD", record.toUtf8());
+    const Game game = fixtureGame(QStringLiteral("Signal Garden"));
+    m_settings->setGameOverride(game.titleId(), QStringLiteral("runner"), id);
+    m_settings->setGameOverride(game.titleId(), QStringLiteral("device_type"), QStringLiteral("lockhart"));
+    QCOMPARE(LaunchConfig::chosenDeviceType(*m_settings, game.titleId()), QStringLiteral("lockhart"));
+    QCOMPARE(LaunchConfig::deviceType(*m_settings, game.titleId()), QStringLiteral("anaconda"));
+
+    RunnerManager runners;
+    EmulatorController emu(*m_settings, *m_gate);
+    emu.setRunners(&runners);
+    QSignalSpy exited(&emu, &EmulatorController::exited);
+    QSignalSpy logged(&emu, &EmulatorController::logLine);
+    QString error;
+    QVERIFY2(emu.start(game, 0, &error), qPrintable(error));
+    // the fake records once its process is up, a moment after startTree returns
+    QTRY_VERIFY_WITH_TIMEOUT(QFileInfo::exists(record), 5000);
+    const QJsonArray args = lastRecord(record).value(QStringLiteral("args")).toArray();
+    int flag = -1;
+    for (int i = 0; i + 1 < args.size(); ++i) {
+        if (args.at(i).toString() == QLatin1String("--console"))
+            flag = i;
+    }
+    QVERIFY(flag >= 0);
+    QCOMPARE(args.at(flag + 1).toString(), QStringLiteral("series-x"));
+    QVERIFY(!exited.wait(1500));
+    QVERIFY(emu.isActive());
+    bool announced = false;
+    for (const QList<QVariant>& line : logged) {
+        if (line.value(0).toString().contains(QStringLiteral("Series X only")))
+            announced = true;
+    }
+    QVERIFY2(announced, "the launch says the console was overridden");
+    const QString launcherLog = QDir(Paths::logsDir(game.titleId())).filePath(QStringLiteral("launcher.log"));
+    QVERIFY2(readText(launcherLog).contains(QStringLiteral("instead of Series S")), qPrintable(readText(launcherLog)));
+    emu.stop();
+    QTRY_COMPARE_WITH_TIMEOUT(emu.state(), EmulatorController::State::Idle, 15000);
+    qunsetenv("FAKE_XSEMU_RECORD");
 }
 
 void TestControllers::coolfoxRunsWithItsOwnEnvironment()

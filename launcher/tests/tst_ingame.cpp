@@ -12,9 +12,11 @@
 #include "shell/FloatingBar.h"
 #include "shell/InGameView.h"
 #include "pages/GameDetailsPage.h"
+#include "pages/RunsWithPicker.h"
 #include "shell/LaunchErrors.h"
 #include "shell/MainWindow.h"
 #include "theme/Theme.h"
+#include "widgets/Button.h"
 #include "widgets/SegmentedControl.h"
 #include "widgets/Text.h"
 
@@ -46,6 +48,8 @@ private slots:
     void crashScreen();
     void xsemuWarmupIsOff();
     void warmupFailureOffersContinueAndPlay();
+    void consolePresetPinnedForDexNom();
+    void actionBarFitsTheSmallestWindow();
     void qualityPresetsShowAndApply();
     void qualityPresetsOffWithoutCore();
 
@@ -432,6 +436,73 @@ void TestInGame::warmupFailureOffersContinueAndPlay()
 
 // The quality preset row of Per-game overrides: choosing one stores it, shows what it sets, and
 // hands LaunchConfig the two switches and the title budget; Default takes both back.
+void TestInGame::consolePresetPinnedForDexNom()
+{
+    const Game garden = fixtureGame(QStringLiteral("Signal Garden"));
+    QTRY_VERIFY_WITH_TIMEOUT(m_s->library.game(garden.titleId()).isValid(), 10000);
+    m_s->settings.setGameOverride(garden.titleId(), QStringLiteral("device_type"), QStringLiteral("lockhart"));
+    m_s->settings.setGameOverride(garden.titleId(), QStringLiteral("runner"), QStringLiteral("victory-dexnom"));
+    m_w->showGameDetails(garden);
+    QApplication::processEvents();
+
+    SegmentedControl* console = nullptr;
+    for (SegmentedControl* seg : m_w->gameDetailsPage()->findChildren<SegmentedControl*>()) {
+        if (seg->items().contains(QStringLiteral("Series S")) && seg->items().contains(QStringLiteral("Series X")))
+            console = seg;
+    }
+    QVERIFY2(console, "Game details has a console row");
+    QCOMPARE(console->currentIndex(), 2);
+    QVERIFY(!console->isItemEnabled(1));
+    QVERIFY(console->isItemEnabled(2));
+    bool note = false;
+    for (QLabel* label : m_w->gameDetailsPage()->findChildren<QLabel*>()) {
+        if (label->isVisible() && label->text().contains(QStringLiteral("supports Series X only")))
+            note = true;
+    }
+    QVERIFY2(note, "the console row says why it is pinned");
+    // showing the pin never writes an override
+    QCOMPARE(m_s->settings.gameOverrides(garden.titleId()).value(QStringLiteral("device_type")).toString(), QStringLiteral("lockhart"));
+
+    // another runner brings the saved Series S back
+    m_s->settings.setGameOverride(garden.titleId(), QStringLiteral("runner"), QStringLiteral("kelvaroq"));
+    QApplication::processEvents();
+    // the saved Series S now shows as the default console, and every segment is choosable again
+    QCOMPARE(console->currentIndex(), 0);
+    QVERIFY(console->isItemEnabled(1));
+    QVERIFY(console->isItemEnabled(2));
+    QCOMPARE(LaunchConfig::chosenDeviceType(m_s->settings, garden.titleId()), QStringLiteral("lockhart"));
+}
+
+// The action bar has one line and a fixed height: a long runner name must not push the pre-cache
+// button's text out of its frame or the runs-with picker under its own chevron.
+void TestInGame::actionBarFitsTheSmallestWindow()
+{
+    const Game garden = fixtureGame(QStringLiteral("Signal Garden"));
+    QTRY_VERIFY_WITH_TIMEOUT(m_s->library.game(garden.titleId()).isValid(), 10000);
+    m_s->settings.setGameOverride(garden.titleId(), QStringLiteral("runner"), QStringLiteral("victory-dexnom"));
+    m_w->showGameDetails(garden);
+    QApplication::processEvents();
+
+    Button* precache = nullptr;
+    for (Button* b : m_w->gameDetailsPage()->findChildren<Button*>()) {
+        if (b->isVisible() && b->text() == QStringLiteral("Pre-cache"))
+            precache = b;
+    }
+    QVERIFY2(precache, "the runner's pre-cache button says Pre-cache, not the runner's whole name");
+    QVERIFY2(precache->toolTip().contains(QStringLiteral("VIctory (DexNom)")), qPrintable(precache->toolTip()));
+    RunsWithSelector* picker = m_w->gameDetailsPage()->runsWith();
+    QVERIFY(picker);
+    QVERIFY2(picker->minimumSizeHint().width() < picker->sizeHint().width(), "the picker can give up room to its name");
+
+    // the smallest window the launcher allows: every bar control still fits inside its own frame
+    m_w->resize(960, 700);
+    QApplication::processEvents();
+    QVERIFY2(precache->width() >= precache->sizeHint().width(), qPrintable(QStringLiteral("%1 of %2").arg(precache->width()).arg(precache->sizeHint().width())));
+    QVERIFY2(precache->mapTo(m_w.get(), QPoint(precache->width(), 0)).x() <= m_w->width(), "the pre-cache button stays inside the window");
+    QVERIFY2(picker->width() >= picker->minimumSizeHint().width(), qPrintable(QStringLiteral("%1 of %2").arg(picker->width()).arg(picker->minimumSizeHint().width())));
+    QVERIFY2(picker->mapTo(m_w.get(), QPoint(picker->width(), 0)).x() <= m_w->width(), "the runs-with picker stays inside the window");
+}
+
 void TestInGame::qualityPresetsShowAndApply()
 {
     qputenv("XSEMU_QUALITY_PRESETS", "1"); // the test stands in for a Core that reads the switches

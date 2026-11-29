@@ -21,7 +21,7 @@ public:
     void openPicker();
 
     QSize sizeHint() const override;
-    QSize minimumSizeHint() const override { return sizeHint(); }
+    QSize minimumSizeHint() const override;
 
 signals:
     void manageRunners();

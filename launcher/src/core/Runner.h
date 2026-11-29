@@ -36,6 +36,9 @@ struct RunnerSpec {
     QString summary;         // one line for the picker
     QString licence;         // SPDX id of the runner's licence
     QString note;            // behaviour the user must know about (licence handling); empty: none
+    // The only console preset the runner can use ("anaconda" or "lockhart"); empty when it accepts
+    // either. A game that runs with it starts as that console whatever the settings say.
+    QString consoleOnly;
     bool custom = false;
     bool windowsOnly = false; // ships for Windows only
 
@@ -106,6 +109,7 @@ struct RunnerSpec {
     bool canOverlay = false;
 
     bool isBuiltIn() const { return install == Install::BuiltIn; }
+    bool pinsConsole() const { return !consoleOnly.isEmpty(); }
 
     bool supportsPrecache() const { return isBuiltIn() || !precache.isEmpty(); }
     // One sentence for the disabled control and the tooltip that say a pre-cache cannot be offered:

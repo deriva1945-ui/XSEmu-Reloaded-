@@ -4,6 +4,7 @@
 #include "app/Services.h"
 #include "core/Format.h"
 #include "core/HardwareInfo.h"
+#include "core/LaunchConfig.h"
 #include "settings/SettingsKit.h"
 #include "shell/LaunchErrors.h"
 #include "theme/Theme.h"
@@ -615,6 +616,12 @@ FirstLaunchPage::RunnerRow FirstLaunchPage::buildRunnerRow(const RunnerSpec& spe
     top->addWidget(pick);
     Badge* vendor = RunnerUi::vendorBadge(spec);
     top->addWidget(vendor ? vendor : new Badge(QStringLiteral("No GPU preference"), Theme::Tone::Neutral, Badge::Kind::Outline));
+    if (spec.pinsConsole()) {
+        auto* console = new Badge(QStringLiteral("%1 only").arg(LaunchConfig::consoleLabel(spec.consoleOnly)),
+                                  Theme::Tone::Neutral, Badge::Kind::Outline);
+        console->setObjectName(QStringLiteral("runnerConsole"));
+        top->addWidget(console);
+    }
     auto* recommended = new Badge(QStringLiteral("Recommended for your GPU"), Theme::Tone::Accent);
     recommended->setIcon(QStringLiteral("check"));
     top->addWidget(recommended);
@@ -734,6 +741,11 @@ void FirstLaunchPage::refreshRunnerAction()
             notice = QStringLiteral("Wait for the current install, or choose an installed runner.");
         else
             notice = spec->precacheNote;
+    }
+    if (spec && spec->pinsConsole()) {
+        const QString pin = QStringLiteral("%1 supports %2 only, so a game that uses it always starts as %2.")
+                                .arg(spec->name, LaunchConfig::consoleLabel(spec->consoleOnly));
+        notice = notice.isEmpty() ? pin : notice + QLatin1Char(' ') + pin;
     }
     m_runnerNotice->setText(notice);
     m_runnerNotice->setVisible(!notice.isEmpty());

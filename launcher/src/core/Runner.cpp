@@ -244,7 +244,9 @@ QList<RunnerSpec> build()
     v2.recommendWhy = QStringLiteral("VIctory (DexNom) is tested on a Radeon RX 7900 XTX");
     v2.recommendMinRamBytes = 0;
     v2.summary = QStringLiteral("VIctory fork tested on a Radeon RX 7900 XTX.");
-    v2.note.clear();
+    // this fork has no Series S mode: its launch always asks the game for the Series X preset
+    v2.consoleOnly = QStringLiteral("anaconda");
+    v2.note = QStringLiteral("Runs as Series X only: this fork has no Series S mode, so games that use it always start as Series X.");
     v2.environment = victoryEnvironment;
     v2.commit = QStringLiteral("64bd58f5fb794216894bc0e33e03a3a64d19c347");
     v2.tree = QStringLiteral("34844940e7b4325f8c7cc5a202b29460d29cfa74");

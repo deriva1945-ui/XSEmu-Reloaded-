@@ -448,16 +448,24 @@ GameDetailsPage::GameDetailsPage(Services& services, QWidget* parent)
     scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     auto* inner = new QWidget;
     inner->setObjectName(QStringLiteral("scrollContents"));
-    auto* cols = new QHBoxLayout(inner);
-    cols->setContentsMargins(32, 20, 32, 24);
-    cols->setSpacing(16);
-    auto* left = new QVBoxLayout;
+    // two columns when the page is wide enough, one under the other when it is not: the cards keep
+    // their own widths instead of being clipped by the window
+    m_columns = new QGridLayout(inner);
+    m_columns->setContentsMargins(32, 20, 32, 24);
+    m_columns->setSpacing(16);
+    m_columns->setColumnStretch(0, 1);
+    m_columns->setColumnStretch(1, 1);
+    m_leftColumn = new QWidget;
+    auto* left = new QVBoxLayout(m_leftColumn);
+    left->setContentsMargins(0, 0, 0, 0);
     left->setSpacing(16);
     left->addWidget(m_gameCard);
     left->addWidget(m_runCard);
     left->addWidget(m_artCard);
     left->addStretch(1);
-    auto* right = new QVBoxLayout;
+    m_rightColumn = new QWidget;
+    auto* right = new QVBoxLayout(m_rightColumn);
+    right->setContentsMargins(0, 0, 0, 0);
     right->setSpacing(16);
     right->addWidget(m_cacheCard);
     m_cacheCard->setTrailing({new Label(QStringLiteral("Shared by all games"), Label::Style::Caption, Theme::Role::Text3)});
@@ -482,8 +490,8 @@ GameDetailsPage::GameDetailsPage(Services& services, QWidget* parent)
     m_profileCard->addRow(QStringLiteral("Custom profile"), own, profileBody);
     right->addWidget(m_profileCard);
     right->addStretch(1);
-    cols->addLayout(left, 1);
-    cols->addLayout(right, 1);
+    m_columns->addWidget(m_leftColumn, 0, 0);
+    m_columns->addWidget(m_rightColumn, 0, 1);
     scroll->setWidget(inner);
     v->addWidget(scroll, 1);
 
@@ -693,12 +701,15 @@ void GameDetailsPage::refresh()
     }
     m_secondary->setVisible(!playingThis && m_s.settings.xsemuWarmup());
     const RunnerSpec& runner = m_s.emulator.runnerFor(g);
+    // the bar has one line: the runner's name lives in the tooltip, not in the button (a long
+    // VIctory (DexNom) label pushed the badge and the runs-with picker out of the window)
     if (!runner.isBuiltIn()) {
-        m_secondary->setText(QStringLiteral("Pre-cache with %1").arg(runner.name));
+        m_secondary->setText(QStringLiteral("Pre-cache"));
         m_secondary->setIconName(QStringLiteral("bolt"));
         m_secondary->setVisible(!playingThis && !runner.precache.isEmpty());
     }
     QString stateText;
+    QString stateDetail; // what the short bar badge means, for its tooltip
     QString cacheState;
     Theme::Tone tone = Theme::Tone::Neutral;
     Theme::Role cacheRole = Theme::Role::Text2;
@@ -744,13 +755,16 @@ void GameDetailsPage::refresh()
             tone = Theme::Tone::Neutral;
             cacheRole = Theme::Role::Text3;
         } else if (pre && pre->result == WarmupRun::Result::Finished && pre->total > 0) {
-            stateText = QStringLiteral("%1 cache ready").arg(runner.name);
+            stateText = QStringLiteral("Cache ready");
+            stateDetail = QStringLiteral("%1 cache ready").arg(runner.name);
             tone = Theme::Tone::Success;
         } else if (pre && pre->result == WarmupRun::Result::Failed) {
-            stateText = QStringLiteral("%1 pre-cache failed").arg(runner.name);
+            stateText = QStringLiteral("Pre-cache failed");
+            stateDetail = QStringLiteral("%1 pre-cache failed").arg(runner.name);
             tone = Theme::Tone::Danger;
         } else {
-            stateText = QStringLiteral("%1 keeps its own cache").arg(runner.name);
+            stateText = QStringLiteral("Not pre-cached");
+            stateDetail = QStringLiteral("%1 keeps its own cache; run Pre-cache to build it.").arg(runner.name);
             tone = Theme::Tone::Neutral;
         }
     }
@@ -770,17 +784,23 @@ void GameDetailsPage::refresh()
         }
     }
     const bool held = !heldReason.isEmpty();
-    for (Button* b : {m_primary, m_secondary}) {
+    for (Button* b : {m_primary, m_secondary})
         b->setEnabled(!held);
-        b->setToolTip(heldReason);
-    }
+    m_primary->setToolTip(held ? heldReason : QString());
+    m_secondary->setToolTip(held ? heldReason
+                          : runner.isBuiltIn() ? QString()
+                                               : QStringLiteral("Pre-cache with %1").arg(runner.name));
     if (held) {
         stateText = tooOld ? QStringLiteral("XSEmu Core build too old") : QStringLiteral("Emulator busy");
         tone = tooOld ? Theme::Tone::Danger : Theme::Tone::Warning;
     }
     m_state->setText(stateText);
-    m_state->setVisible(!stateText.isEmpty());
-    m_state->setToolTip(!held && !runner.isBuiltIn() && !runner.supportsPrecache() ? runner.precacheUnsupportedReason() : heldReason);
+    // below the compact width the bar drops the badge: the Shader cache card says the same thing
+    m_state->setVisible(!stateText.isEmpty() && !m_compactBar);
+    m_state->setToolTip(!heldReason.isEmpty() ? heldReason
+                          : !stateDetail.isEmpty() ? stateDetail
+                          : !runner.isBuiltIn() && !runner.supportsPrecache() ? runner.precacheUnsupportedReason()
+                                                                             : QString());
     m_state->setTone(tone);
 
     // GAME
@@ -859,6 +879,27 @@ void GameDetailsPage::refresh()
 
     refreshOverrides();
     refreshRunProfile();
+}
+
+void GameDetailsPage::resizeEvent(QResizeEvent* event)
+{
+    QWidget::resizeEvent(event);
+    // the two cards' columns need about 940 px together before they read as a row
+    const bool stacked = width() < 1000;
+    if (stacked != m_stackedColumns) {
+        m_stackedColumns = stacked;
+        m_columns->addWidget(m_rightColumn, stacked ? 1 : 0, stacked ? 0 : 1);
+        m_columns->setColumnStretch(1, stacked ? 0 : 1);
+    }
+    // the bar keeps one line: below this width Open folder drops to its icon so the runs-with picker
+    // keeps room for the runner's name
+    const bool compact = width() < 900;
+    if (compact != m_compactBar) {
+        m_compactBar = compact;
+        m_openFolder->setText(compact ? QString() : QStringLiteral("Open folder"));
+        m_openFolder->setToolTip(compact ? QStringLiteral("Open folder") : QString());
+        m_state->setVisible(!compact && !m_state->text().isEmpty());
+    }
 }
 
 void GameDetailsPage::refreshRunProfile()
@@ -952,6 +993,10 @@ void GameDetailsPage::refreshOverrides()
                 note = new Label({}, Label::Style::Caption, Theme::Role::Text3);
                 note->setWordWrap(true);
                 m_presetNote = note;
+            } else if (spec.key == QLatin1String("device_type")) {
+                note = new Label({}, Label::Style::Caption, Theme::Role::Text3);
+                note->setWordWrap(true);
+                m_consoleNote = note;
             }
             const QString tip = spec.launcherSide ? QString() : QStringLiteral("%1 in xcl.toml").arg(spec.key);
             m_overrides->addRow(spec.label, seg, note, {}, Qt::AlignLeft)->setToolTip(tip);
@@ -990,6 +1035,19 @@ void GameDetailsPage::refreshOverrides()
         if (seg->items() != labels)
             seg->setItems(labels);
         seg->setCurrentIndex(current);
+        if (spec.key == QLatin1String("device_type")) {
+            const RunnerSpec& runner = m_s.emulator.runnerFor(m_game);
+            const bool pinned = runner.pinsConsole();
+            const int pinnedIndex = pinned ? spec.values.indexOf(QVariant(runner.consoleOnly)) : -1;
+            for (int v = 0; v < spec.values.size(); ++v)
+                seg->setItemEnabled(v, !pinned || v == pinnedIndex);
+            if (pinned && pinnedIndex > 0)
+                seg->setCurrentIndex(pinnedIndex);
+            m_consoleNote->setText(pinned ? QStringLiteral("%1 supports %2 only, so this game always starts as %2.")
+                                                .arg(runner.name, LaunchConfig::consoleLabel(runner.consoleOnly))
+                                          : QString());
+            m_consoleNote->setVisible(pinned);
+        }
     }
 
     if (m_presetNote) {

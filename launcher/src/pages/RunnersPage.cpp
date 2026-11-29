@@ -6,6 +6,7 @@
 #include "app/Services.h"
 #include "core/Format.h"
 #include "core/HardwareInfo.h"
+#include "core/LaunchConfig.h"
 #include "widgets/Badge.h"
 #include "widgets/Button.h"
 #include "widgets/Card.h"
@@ -150,6 +151,12 @@ public:
         capabilities->setSpacing(8);
         if (Badge* b = RunnerUi::vendorBadge(spec))
             capabilities->addWidget(b);
+        if (spec.pinsConsole()) {
+            auto* console = new Badge(QStringLiteral("%1 only").arg(LaunchConfig::consoleLabel(spec.consoleOnly)),
+                                      Theme::Tone::Neutral, Badge::Kind::Outline);
+            console->setObjectName(QStringLiteral("runnerConsole"));
+            capabilities->addWidget(console);
+        }
         m_precache = new Badge;
         m_precache->setObjectName(QStringLiteral("runnerPrecache"));
         capabilities->addWidget(m_precache);
