@@ -447,7 +447,7 @@ QStringList DevLever::states()
     return {
         QStringLiteral("library"), QStringLiteral("library-empty"), QStringLiteral("library-search"),
         QStringLiteral("library-search-none"), QStringLiteral("library-paused"), QStringLiteral("library-stop-first"),
-        QStringLiteral("saves"), QStringLiteral("saves-exporting"),
+        QStringLiteral("saves"), QStringLiteral("saves-exporting"), QStringLiteral("saves-custom-runner"),
         QStringLiteral("cold-cache"), QStringLiteral("details"), QStringLiteral("details-no-art"),
         QStringLiteral("warmup-idle"), QStringLiteral("warmup-running"), QStringLiteral("warmup-paused-ram"),
         QStringLiteral("warmup-failed"), QStringLiteral("warmup-finished"), QStringLiteral("warmup-blocked"),
@@ -771,17 +771,45 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
             w.settingsPage()->showSection(SettingsPage::Section::Updates);
         }
     } else if (st.startsWith(QLatin1String("saves"))) {
+        // a user-added fork is a save location like the curated runners: show it in the list
+        QString customId;
+        if (st == QLatin1String("saves-custom-runner")) {
+            const QJsonObject source{{QStringLiteral("commit"), QStringLiteral("64bd58f5fb794216894bc0e33e03a3a64d19c347")},
+                                     {QStringLiteral("tree"), QStringLiteral("34844940e7b4325f8c7cc5a202b29460d29cfa74")},
+                                     {QStringLiteral("needsTables"), false},
+                                     {QStringLiteral("precache"), QStringLiteral("warm")}};
+            s.settings.setCustomRunner(QStringLiteral("fixture/victory"), source.toVariantMap());
+            s.runners.setSettings(&s.settings);
+            for (const RunnerSpec* spec : s.runners.specs()) {
+                if (!spec->custom)
+                    continue;
+                customId = spec->id;
+                RunnerManager::Status installed;
+                installed.state = RunnerManager::State::Installed;
+                installed.installedVersion = spec->commit;
+                installed.pinnedVersion = spec->commit;
+                const QString exe = QDir(spec->installDir()).filePath(spec->executable);
+                QDir().mkpath(QFileInfo(exe).absolutePath());
+                QFile placeholder(exe);
+                if (placeholder.open(QIODevice::WriteOnly | QIODevice::Truncate))
+                    placeholder.write("MZ");
+                installed.executable = exe;
+                s.runners.simulateForScreenshot(spec->id, installed);
+            }
+        }
         const auto seed = [](const QString& name, const QString& display, int bytes) {
             return Saves::Snapshot{name, display, QDateTime::currentDateTimeUtc(),
                                    {{QStringLiteral("Save Game Data"), QByteArray(bytes, 'f')},
                                     {QStringLiteral("Save Game Header"), QByteArray(296, 'h')}}};
         };
-        for (const auto& target : SaveTransfer::targets(s.settings)) {
+        for (const auto& target : SaveTransfer::targets(s.settings, s.runners.specs())) {
             QString error;
             if (target.runner == QLatin1String("xsemu")) {
                 SaveStore::write(target.root, *target.format, seed(QStringLiteral("SARC0000"), QStringLiteral("Autosave"), 640 * 1024), &error);
                 SaveStore::write(target.root, *target.format, seed(QStringLiteral("SARC0015"), QStringLiteral("Manual save"), 448 * 1024), &error);
                 SaveTransfer::install(target, seed(QStringLiteral("SARC0015"), QStringLiteral("Manual save"), 512 * 1024), Paths::launcherDataDir(), {}, &error);
+            } else if (!customId.isEmpty() && target.runner == customId) {
+                SaveStore::write(target.root, *target.format, seed(QStringLiteral("SARC0042"), QStringLiteral("Custom runner save"), 300 * 1024), &error);
             } else if (target.runner == QLatin1String("victory-nvidia")) {
                 SaveStore::write(target.root, *target.format, seed(QStringLiteral("SARC0000"), QStringLiteral("Autosave"), 384 * 1024), &error);
             } else if (target.runner == QLatin1String("kelvaroq")) {
