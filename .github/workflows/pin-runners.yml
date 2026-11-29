@@ -23,6 +23,11 @@ on:
   schedule:
     - cron: "17 4 * * *" # daily, 04:17 UTC
   workflow_dispatch:
+    inputs:
+      check_pr_token:
+        description: "Open and close a throwaway pull request, to check that Actions may create one"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -194,3 +199,49 @@ jobs:
           else
             echo "left ${{ steps.pr.outputs.url }} open: the branch refused the merge, so a person merges it" >> "$GITHUB_STEP_SUMMARY"
           fi
+
+  pr-token-check:
+    # Manual only. This repository has to allow GitHub Actions to open pull requests for the pin job to
+    # work, and the only way to know is to try: open one on a throwaway branch that adds a single note,
+    # then close it unmerged and delete the branch. Main never sees the branch.
+    if: github.event_name == 'workflow_dispatch' && inputs.check_pr_token
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Open a throwaway pull request, then close it unmerged
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
+          branch="check/actions-pr-token-$GITHUB_RUN_ID"
+          git checkout -b "$branch"
+          {
+            echo "# Actions pull-request check"
+            echo
+            echo "Run $GITHUB_RUN_ID opened this file to prove that this repository lets GitHub Actions"
+            echo "open a pull request. It exists only on this throwaway branch."
+          } > docs/actions-pr-token-check.md
+          git add docs/actions-pr-token-check.md
+          git commit -m "Check that Actions may open a pull request"
+          git push origin "$branch"
+          if ! url=$(gh pr create --base main --head "$branch" \
+                 --title "Check: Actions can open a pull request" \
+                 --body "Throwaway pull request opened by run $GITHUB_RUN_ID to check that this repository lets GitHub Actions create pull requests. Closed unmerged on purpose; nothing here goes into main."); then
+            echo "**Actions still cannot open a pull request.** The repository setting is the one under Settings -> Actions -> General." >> "$GITHUB_STEP_SUMMARY"
+            # nothing came of it, so leave nothing behind — and say so only when it really went
+            if git push origin --delete "$branch"; then
+              echo "Deleted \`$branch\`; no pull request was opened." >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "**Could not delete \`$branch\`**: it is still on the remote." >> "$GITHUB_STEP_SUMMARY"
+            fi
+            exit 1
+          fi
+          echo "**Actions opened $url.**" >> "$GITHUB_STEP_SUMMARY"
+          gh pr close "$url" --delete-branch --comment "Closed unmerged on purpose: this pull request only checked that Actions may create one."
+          echo "Closed it unmerged and deleted \`$branch\`." >> "$GITHUB_STEP_SUMMARY"
