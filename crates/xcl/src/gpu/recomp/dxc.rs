@@ -344,9 +344,15 @@ fn create_fn() -> Result<CreateInstance, String> {
 /// The DxcCreateInstance of the dxil.dll that was loaded beside dxcompiler.dll, when there is one.
 static VALIDATOR_CREATE: OnceLock<usize> = OnceLock::new();
 
+// The thread's DXC objects. `ManuallyDrop` is deliberate: a thread that compiled and then ended
+// left them to the thread-local destructor, which on Windows runs while the process is ending and
+// dxcompiler.dll / dxil.dll are being detached, and the Release there has killed the test suite
+// with STATUS_ACCESS_VIOLATION after every test passed (ZOR-688). `worker_idle` still releases a
+// pool worker's compiler explicitly - it has to, before that worker's own heap is destroyed - so
+// only a leftover at thread exit is never released. A compiler is per thread and small.
 thread_local! {
-    static COMPILER: RefCell<Option<IDxcCompiler3>> = const { RefCell::new(None) };
-    static VALIDATOR: RefCell<Option<(IDxcValidator, IDxcUtils)>> = const { RefCell::new(None) };
+    static COMPILER: RefCell<std::mem::ManuallyDrop<Option<IDxcCompiler3>>> = const { RefCell::new(std::mem::ManuallyDrop::new(None)) };
+    static VALIDATOR: RefCell<std::mem::ManuallyDrop<Option<(IDxcValidator, IDxcUtils)>>> = const { RefCell::new(std::mem::ManuallyDrop::new(None)) };
 }
 
 fn validator() -> Result<(IDxcValidator, IDxcUtils), String> {
@@ -368,7 +374,7 @@ fn validator() -> Result<(IDxcValidator, IDxcUtils), String> {
             return Err(format!("DxcCreateInstance(DxcUtils): {hr:?}"));
         }
         let x = (validator, unsafe { IDxcUtils::from_raw(pu) });
-        *v.borrow_mut() = Some(x.clone());
+        *v.borrow_mut() = std::mem::ManuallyDrop::new(Some(x.clone()));
         Ok(x)
     })
 }
@@ -514,7 +520,7 @@ fn compiler() -> Result<IDxcCompiler3, String> {
             return Err(format!("DxcCreateInstance: {hr:?}"));
         }
         let x = unsafe { IDxcCompiler3::from_raw(p) };
-        *c.borrow_mut() = Some(x.clone());
+        *c.borrow_mut() = std::mem::ManuallyDrop::new(Some(x.clone()));
         Ok(x)
     })
 }

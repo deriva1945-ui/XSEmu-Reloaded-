@@ -37,8 +37,10 @@ fn validator_create() -> Result<CreateInstance, String> {
     f.clone().map(|f| unsafe { std::mem::transmute::<usize, CreateInstance>(f) })
 }
 
+// `ManuallyDrop` as in `recomp::dxc`: the Release of an object left in a thread's TLS runs during
+// process exit, after dxil.dll has begun to detach, which is the access violation of ZOR-688.
 thread_local! {
-    static VALIDATOR: RefCell<Option<(IDxcValidator, IDxcUtils)>> = const { RefCell::new(None) };
+    static VALIDATOR: RefCell<std::mem::ManuallyDrop<Option<(IDxcValidator, IDxcUtils)>>> = const { RefCell::new(std::mem::ManuallyDrop::new(None)) };
 }
 
 fn validator() -> Result<(IDxcValidator, IDxcUtils), String> {
@@ -59,7 +61,7 @@ fn validator() -> Result<(IDxcValidator, IDxcUtils), String> {
             return Err(format!("DxcCreateInstance(DxcUtils): {hr:?}"));
         }
         let x = (validator, unsafe { IDxcUtils::from_raw(pu) });
-        *v.borrow_mut() = Some(x.clone());
+        *v.borrow_mut() = std::mem::ManuallyDrop::new(Some(x.clone()));
         Ok(x)
     })
 }
