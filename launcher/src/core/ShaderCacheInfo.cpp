@@ -184,8 +184,15 @@ bool ShaderCacheInfo::isCacheEntry(const QFileInfo& entry)
     const QString name = entry.fileName();
     if (entry.isSymLink())
         return false;
+    // Every folder the emulator keeps its caches in, whichever depth they sit at: the pipeline
+    // manifest and its shaders (pipelines/), the driver's blobs and pipeline library
+    // (driver/<adapter>/), the translated shaders (translated/v2/<build>/), DXC's content-addressed
+    // DXIL (content/), CGBJ's translations (cgbj/<build>/) and the giant helper's blobs (helper/).
+    // A name missing here is left on disk and reported as kept, so the folder did not have to be
+    // XCL's own -- but leaving XCL's own cache behind made Clear a no-op for most of the bytes.
     if (entry.isDir())
-        return name == QLatin1String("pipelines") || name == QLatin1String("driver") || name == QLatin1String("translated");
+        return name == QLatin1String("pipelines") || name == QLatin1String("driver") || name == QLatin1String("translated")
+            || name == QLatin1String("content") || name == QLatin1String("cgbj") || name == QLatin1String("helper");
     static const QRegularExpression dxil(QStringLiteral("^[0-9a-fA-F]{16}[.](dxil|tmp[0-9]+)$"));
     return name == QLatin1String("used-pipelines.txt") || name == QLatin1String("skipped-pipelines.txt") || dxil.match(name).hasMatch();
 }

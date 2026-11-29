@@ -61,9 +61,10 @@ struct ShaderCacheInfo {
     static quint64 fnv64(const char* data, qsizetype len);
 
     // An entry at the top of the cache folder that the emulator writes (crates/xcl): the pipelines,
-    // driver and translated folders (pso_manifest.rs, real.rs, gpu/recomp/pso.rs), <16 hex>.dxil
+    // driver, translated, content, cgbj and helper folders (pso_manifest.rs, real.rs,
+    // gpu/recomp/pso.rs, gpu/recomp/dxc.rs, gpu/cgbj/cache.rs, real/giant_helper.rs), <16 hex>.dxil
     // and its <16 hex>.tmp<pid> partial (gpu/recomp/dxc.rs), used-pipelines.txt and
-    // skipped-pipelines.txt (pso_async.rs). Clear deletes these and nothing else.
+    // skipped-pipelines.txt (pso_async.rs). Clear deletes these, each folder whole, and nothing else.
     static bool isCacheEntry(const QFileInfo& entry);
 
     struct Cleared {

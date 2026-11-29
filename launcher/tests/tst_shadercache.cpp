@@ -285,6 +285,11 @@ void TestShaderCache::clearKeepsWhatIsNotTheCaches()
     writeFile(root.filePath(QStringLiteral("00112233aabbccdd.tmp4242")), "partial");
     writeFile(root.filePath(QStringLiteral("used-pipelines.txt")), "x");
     writeFile(root.filePath(QStringLiteral("skipped-pipelines.txt")), "x");
+    // the caches that are not one of the three oldest folders: DXC's content-addressed DXIL,
+    // CGBJ's translations and the giant helper's blobs, each at its own depth
+    writeFile(root.filePath(QStringLiteral("content/00112233aabbccdd-1f4.dxil")), "x");
+    writeFile(root.filePath(QStringLiteral("cgbj/000000000000002a/00112233aabbccdd_0.bin")), "x");
+    writeFile(root.filePath(QStringLiteral("helper/00112233aabbccdd.pso")), "x");
     writeFile(root.filePath(QStringLiteral("notes.txt")), "mine");
     writeFile(root.filePath(QStringLiteral("photos/holiday.jpg")), "mine");
     writeFile(root.filePath(QStringLiteral("cafe.dxil")), "mine");
@@ -295,7 +300,7 @@ void TestShaderCache::clearKeepsWhatIsNotTheCaches()
     QVERIFY(QFile::exists(root.filePath(QStringLiteral("notes.txt"))));
     QVERIFY(QFile::exists(root.filePath(QStringLiteral("photos/holiday.jpg"))));
     QVERIFY(QFile::exists(root.filePath(QStringLiteral("cafe.dxil"))));
-    for (const char* gone : {"driver", "pipelines", "translated", "00112233aabbccdd.dxil", "00112233aabbccdd.tmp4242", "used-pipelines.txt", "skipped-pipelines.txt"})
+    for (const char* gone : {"driver", "pipelines", "translated", "content", "cgbj", "helper", "00112233aabbccdd.dxil", "00112233aabbccdd.tmp4242", "used-pipelines.txt", "skipped-pipelines.txt"})
         QVERIFY2(!QFileInfo::exists(root.filePath(QLatin1String(gone))), gone);
     QVERIFY(root.exists());
 
