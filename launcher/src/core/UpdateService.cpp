@@ -262,10 +262,25 @@ void UpdateService::forgetCoreAnswer() const { EmulatorBuild::forget(m_settings.
 
 QString UpdateService::previousCoreDir() const { return m_coreDir + QLatin1String(".old"); }
 
+QString UpdateService::builtFromSourceNote() const
+{
+    return QStringLiteral("This launcher was built from source (version %1), so its own releases do not replace it; "
+                          "XSEmu Core updates still come through.")
+        .arg(launcherVersion());
+}
+
 void UpdateService::simulateForScreenshot(const Status& status)
 {
     m_simulated = true;
     m_status = status;
+    // the fixtures show what this build would really do: one built from source never offers itself
+    if (!releasedBuild()) {
+        m_status.launcherUpdate = false;
+        m_status.state = m_status.coreUpdate ? State::Available : State::UpToDate;
+        m_status.message = m_status.coreUpdate
+            ? QStringLiteral("XSEmu Core %1 is available. %2").arg(m_status.release.core.version, builtFromSourceNote())
+            : builtFromSourceNote();
+    }
     emit changed();
 }
 
@@ -454,7 +469,7 @@ void UpdateService::runCheck(const CheckInputs& in)
         s.release = info;
         s.launcherVersion = in.launcher;
         s.installedCore = in.core;
-        s.launcherUpdate = info.launcher.valid() && newerThan(info.launcher.version, in.launcher);
+        s.launcherUpdate = releasedBuild() && info.launcher.valid() && newerThan(info.launcher.version, in.launcher);
         // A Core whose version nobody knows (a hand-placed program) is not replaced blindly, and a
         // Core outside the launcher's folder is never replaced at all.
         s.coreUpdate = info.core.valid() && !in.core.isEmpty() && newerThan(info.core.version, in.core);
@@ -482,6 +497,8 @@ void UpdateService::runCheck(const CheckInputs& in)
             if (m_status.coreUpdate)
                 parts << QStringLiteral("XSEmu Core %1").arg(found.release.core.version);
             m_status.message = QStringLiteral("%1 is available.").arg(parts.join(QStringLiteral(" and ")));
+            if (!releasedBuild())
+                m_status.message += QLatin1Char(' ') + builtFromSourceNote();
             if (found.coreUpdate && !m_status.coreBundled)
                 m_status.message += QStringLiteral(" The Core in use is outside the launcher's folder, so only the launcher can be updated.");
         } else {
@@ -489,6 +506,8 @@ void UpdateService::runCheck(const CheckInputs& in)
                 ? QStringLiteral("No newer release than %1 was found.").arg(launcherVersion())
                 : QStringLiteral("XSEmu Launcher %1 and XSEmu Core %2 are up to date.")
                       .arg(launcherVersion(), m_status.installedCore.isEmpty() ? QStringLiteral("(version unknown)") : m_status.installedCore);
+            if (!releasedBuild())
+                m_status.message = builtFromSourceNote();
             if (unreadable)
                 m_status.message += QStringLiteral(" Some newer releases could not be read, so one may still be there.");
         }
@@ -606,7 +625,8 @@ void UpdateService::runInstall(Part part, const ReleasePart& releasePart)
             m_status.state = State::UpToDate;
             refresh();
             m_status.coreUpdate = false;
-            m_status.launcherUpdate = m_status.release.launcher.valid() && newerThan(m_status.release.launcher.version, launcherVersion());
+            m_status.launcherUpdate = releasedBuild() && m_status.release.launcher.valid()
+                                     && newerThan(m_status.release.launcher.version, launcherVersion());
             m_status.state = m_status.updateAvailable() ? State::Available : State::UpToDate;
             m_status.message = QStringLiteral("XSEmu Core %1 is installed. The previous copy stays in core.old until it starts, and can be restored until then.")
                                    .arg(version);

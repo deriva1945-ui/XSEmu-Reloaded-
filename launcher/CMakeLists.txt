@@ -9,6 +9,10 @@ if(NOT XSEMU_LAUNCHER_VERSION MATCHES "^([0-9]+\\.[0-9]+\\.[0-9]+)(-[0-9A-Za-z]+
     message(FATAL_ERROR "XSEMU_LAUNCHER_VERSION '${XSEMU_LAUNCHER_VERSION}' must be major.minor.patch with an optional pre-release suffix")
 endif()
 set(XSEMU_LAUNCHER_FAMILY "${CMAKE_MATCH_1}")
+# Only a build made for a tag may offer to replace itself with a release: a build from source carries
+# a version the releases do not know, so comparing it with the newest tag would both nag forever and
+# install a downgrade. scripts/configure-launcher-release.ps1 turns this on for release builds.
+option(XSEMU_LAUNCHER_RELEASED "Built for a tagged release, so launcher updates apply" OFF)
 
 project(XSEmuLauncher VERSION ${XSEMU_LAUNCHER_FAMILY} DESCRIPTION "XSEmu launcher" LANGUAGES C CXX)
 
@@ -95,6 +99,11 @@ add_library(xsemu_core STATIC
 )
 target_include_directories(xsemu_core PUBLIC src src/core)
 target_compile_definitions(xsemu_core PUBLIC XSEMU_VERSION="${XSEMU_LAUNCHER_VERSION}")
+if(XSEMU_LAUNCHER_RELEASED)
+    target_compile_definitions(xsemu_core PUBLIC XSEMU_RELEASED=1)
+else()
+    target_compile_definitions(xsemu_core PUBLIC XSEMU_RELEASED=0)
+endif()
 if(XSEMU_DEV_BUSY_MARKER)
     target_compile_definitions(xsemu_core PUBLIC XSEMU_DEV_BUSY_MARKER)
 endif()

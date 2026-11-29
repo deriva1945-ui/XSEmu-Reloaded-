@@ -311,6 +311,7 @@ private slots:
         settings.setEmulatorPathOverride(f.coreProgram());
         ProcessGate gate;
         UpdateService updates(settings, gate);
+        updates.setReleasedBuild(true); // a build made for a tag: the launcher updates itself
         updates.setDirectories(f.appDir, f.coreDir);
         fake.attach(updates);
 
@@ -323,6 +324,30 @@ private slots:
         QVERIFY(st.coreBundled);
         QCOMPARE(st.release.core.version, fake.version);
         QVERIFY(!settings.lastUpdateCheck().isNull());
+    }
+
+    void aBuildFromSourceDoesNotOfferAReleaseOfItself()
+    {
+        Fixture f;
+        Fake fake(f);
+        AppSettings settings(f.appSettingsIni);
+        settings.setPrereleaseUpdates(true);
+        settings.setEmulatorPathOverride(f.coreProgram());
+        ProcessGate gate;
+        UpdateService updates(settings, gate);
+        updates.setReleasedBuild(false); // the CI launcher, or one built here: no tag carries its version
+        updates.setDirectories(f.appDir, f.coreDir);
+        fake.attach(updates);
+
+        updates.check(true);
+        QVERIFY(waitFor([&] { return !updates.status().busy(); }));
+        const UpdateService::Status st = updates.status();
+        QVERIFY2(!st.launcherUpdate, qPrintable(st.message));
+        // the Core keeps updating: its version comes from the program, not from this build
+        QVERIFY2(st.coreUpdate, qPrintable(st.message));
+        QCOMPARE(st.state, UpdateService::State::Available);
+        QVERIFY2(st.message.contains(QStringLiteral("built from source")), qPrintable(st.message));
+        QVERIFY2(st.message.contains(updates.launcherVersion()), qPrintable(st.message));
     }
 
     void checkIgnoresPrereleasesWhenOff()
@@ -674,6 +699,7 @@ private slots:
         updates.setDirectories(f.appDir, f.coreDir);
         fake.attach(updates);
 
+        updates.setReleasedBuild(true);
         updates.check(true);
         QVERIFY(waitFor([&] { return !updates.status().busy(); }));
         QVERIFY(updates.status().launcherUpdate);
@@ -716,6 +742,7 @@ private slots:
         settings.setEmulatorPathOverride(f.coreProgram());
         ProcessGate gate;
         UpdateService updates(settings, gate);
+        updates.setReleasedBuild(true); // the lever's whole point is a launcher that replaces itself
         updates.setDirectories(f.appDir, f.coreDir);
         fake.attach(updates);
 

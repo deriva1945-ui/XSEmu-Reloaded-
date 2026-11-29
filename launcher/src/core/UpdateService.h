@@ -84,6 +84,14 @@ public:
 
     Status status() const { return m_status; }
     QString launcherVersion() const;      // XSEMU_VERSION
+    // Whether this build may replace itself with a release. A build from source (the CI launcher, a
+    // local one) carries a version no release knows, so offering the newest tag would nag on every
+    // check and install a downgrade; it says so instead, and still takes Core updates.
+    bool releasedBuild() const { return m_released; }
+    // What a build from source says instead of offering its own release, in one sentence both the
+    // live check and the screenshot fixtures use.
+    QString builtFromSourceNote() const;
+    void setReleasedBuild(bool released) { m_released = released; } // tests, and the screenshot lever
     QString installedCoreVersion() const; // core\version.json, else the emulator's kept --version answer
 
     // Why an install cannot start now (a game or a warm-up running, a part outside the launcher's
@@ -156,4 +164,11 @@ private:
     bool m_testInstalledLauncher = false;
     QThread* m_thread = nullptr;
     std::atomic<bool> m_cancel{false};
+    bool m_released =
+#ifdef XSEMU_RELEASED
+        XSEMU_RELEASED != 0;
+#else
+        false;
+#endif
+
 };
