@@ -228,6 +228,10 @@ public:
         m_location = new Button(QStringLiteral("Change location..."), Button::Variant::Link, Button::Size::Tiny, QStringLiteral("folder"));
         m_location->setObjectName(QStringLiteral("location-") + spec.id);
         right->addWidget(m_location, 0, Qt::AlignRight);
+        m_versions = new Button(QStringLiteral("Versions..."), Button::Variant::Link, Button::Size::Tiny, QStringLiteral("refresh"));
+        m_versions->setObjectName(QStringLiteral("versions-") + spec.id);
+        m_versions->setToolTip(QStringLiteral("Install another release of %1, or an earlier one").arg(spec.name));
+        right->addWidget(m_versions, 0, Qt::AlignRight);
         m_executable = new Button(QStringLiteral("Open executable folder"), Button::Variant::Link, Button::Size::Tiny, QStringLiteral("folder"));
         right->addWidget(m_executable, 0, Qt::AlignRight);
         m_note = new Label({}, Label::Style::Caption, Theme::Role::Danger);
@@ -244,6 +248,8 @@ public:
         m_makeDefault = new Button(QStringLiteral("Make default"), Button::Variant::Ghost, Button::Size::Small);
         m_makeDefault->setObjectName(QStringLiteral("default-") + spec.id);
         m_makeDefault->setToolTip(QStringLiteral("Games without their own choice run with the default runner"));
+        m_rollback = new Button(QStringLiteral("Roll back"), Button::Variant::Ghost, Button::Size::Small, QStringLiteral("refresh"));
+        m_rollback->setObjectName(QStringLiteral("rollback-") + spec.id);
         m_uninstall = new Button(QStringLiteral("Uninstall"), Button::Variant::Ghost, Button::Size::Small);
         m_uninstall->setObjectName(QStringLiteral("uninstall-") + spec.id);
         m_locate = new Button(QStringLiteral("Locate\u2026"), Button::Variant::Ghost, Button::Size::Small, QStringLiteral("folder"));
@@ -252,7 +258,7 @@ public:
         m_remove->setObjectName(QStringLiteral("remove-") + spec.id);
         m_cancel = new Button(QStringLiteral("Cancel"), Button::Variant::Secondary, Button::Size::Small);
         m_install = new Button(QStringLiteral("Install"), Button::Variant::Primary, Button::Size::Small, QStringLiteral("download"));
-        for (Button* b : {m_makeDefault, m_uninstall, m_locate, m_remove, m_cancel, m_install})
+        for (Button* b : {m_makeDefault, m_rollback, m_uninstall, m_locate, m_remove, m_cancel, m_install})
             actions->addWidget(b);
         m_install->setObjectName(QStringLiteral("install-") + spec.id);
         right->addLayout(actions);
@@ -301,6 +307,15 @@ public:
         connect(m_location, &Button::clicked, this, [this] { RunnerUi::changeLocation(window(), m_s, m_spec.id); });
         connect(m_locate, &Button::clicked, this, [this] { RunnerUi::locateCustomRunner(window(), m_s, m_spec.id); });
         connect(m_remove, &Button::clicked, this, [this] { RunnerUi::confirmRemoveCustomRunner(window(), m_s, m_spec.id); });
+        connect(m_versions, &Button::clicked, this, [this] { RunnerUi::openVersionPicker(window(), m_s, m_spec.id); });
+        connect(m_rollback, &Button::clicked, this, [this] {
+            QString error;
+            if (!m_s.runners.rollback(m_spec.id, &error)) {
+                showNote(false, error);
+                return;
+            }
+            showNote(true, QStringLiteral("Put %1 back.").arg(RunnerUi::versionLabel(m_spec, m_s.runners.status(m_spec.id).installedVersion)));
+        });
         connect(m_executable, &Button::clicked, this, [this] {
             const auto state = m_s.runners.status(m_spec.id);
             if (m_s.runners.isRunnable(m_spec.id))
@@ -368,6 +383,15 @@ public:
         m_remove->setEnabled(busy.isEmpty());
         m_remove->setToolTip(busy.isEmpty() ? QStringLiteral("Removes it from XSEmu Launcher only; its files stay on disk.") : busy);
         m_executable->setVisible(m_spec.custom && (st.state == S::Installed || st.state == S::UpdateAvailable));
+        m_versions->setVisible(!m_spec.custom && !st.installedVersion.isEmpty()
+                               && (st.state == S::Installed || st.state == S::UpdateAvailable || leftOver));
+        m_versions->setEnabled(st.state != S::Installing);
+        m_rollback->setVisible(!st.previousVersion.isEmpty()
+                               && (st.state == S::Installed || st.state == S::UpdateAvailable || leftOver));
+        m_rollback->setEnabled(busy.isEmpty());
+        m_rollback->setText(st.previousVersion.isEmpty() ? QStringLiteral("Roll back")
+                                                         : QStringLiteral("Roll back to %1").arg(RunnerUi::versionLabel(m_spec, st.previousVersion)));
+        m_rollback->setToolTip(busy.isEmpty() ? QStringLiteral("Put the copy kept from before the last install back.") : busy);
         m_install->setVisible(st.state == S::NotInstalled || st.state == S::UpdateAvailable || st.state == S::Failed);
         m_install->setEnabled(m_s.runners.busyId().isEmpty());
         m_install->setText(st.state == S::UpdateAvailable ? QStringLiteral("Update")
@@ -441,6 +465,8 @@ private:
     Button* m_cancel;
     Button* m_install;
     Button* m_location;
+    Button* m_versions;
+    Button* m_rollback;
     Button* m_executable;
     Label* m_note;
     Card* m_steps;
