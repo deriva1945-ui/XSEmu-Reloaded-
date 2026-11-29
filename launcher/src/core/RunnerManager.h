@@ -234,6 +234,7 @@ private:
         QString id;
         QString previous;         // the location setting before (empty: the Runners folder)
         QString oldDir;           // the runner's folder before
+        QString oldInstallDir;    // its program folder before (...\bin or ...\app), where a placed runtime lives
         QString installedVersion; // what the copy being rebuilt is, so the rebuild does not fall back to the pin
     };
     std::optional<Rebuild> m_rebuild;

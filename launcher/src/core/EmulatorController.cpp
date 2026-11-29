@@ -98,6 +98,13 @@ EmulatorController::LaunchCheck EmulatorController::checkLaunch(const Game& game
             c.reason = QStringLiteral("%1 runs with %2, which is not installed. Install it on the Runners page, or pick another runner for this game.").arg(game.title(), spec.name);
             return c;
         }
+        // a runner that needs a Direct3D 12 runtime Windows 10 does not have beside it is refused here,
+        // not started to fail in its first frame
+        if (const QString why = spec.runtimeProblem(); !why.isEmpty()) {
+            c.problem = LaunchCheck::Problem::RunnerRuntimeMissing;
+            c.reason = QStringLiteral("%1 Nothing was started.").arg(why);
+            return c;
+        }
     } else if (!QFileInfo(emulator).isExecutable()) {
         c.problem = LaunchCheck::Problem::EmulatorMissing;
         c.reason = QStringLiteral("XSEmu Core was not found at %1.").arg(QDir::toNativeSeparators(emulator));

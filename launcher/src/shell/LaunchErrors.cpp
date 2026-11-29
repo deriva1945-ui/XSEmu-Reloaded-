@@ -534,6 +534,19 @@ void LaunchErrors::showLaunchProblem(QWidget* window, Services& s, const Game& g
         d->open();
         return;
     }
+    case P::RunnerRuntimeMissing: {
+        const RunnerSpec& runner = s.emulator.runnerFor(game);
+        auto* d = new Dialog(window, 500);
+        begin(d, QStringLiteral("warning"), Theme::Tone::Warning, QStringLiteral("%1 needs a newer Direct3D 12").arg(runner.name));
+        d->body()->addWidget(paragraph(check.reason));
+        d->body()->addSpacing(12);
+        d->body()->addWidget(pathBox(QDir::toNativeSeparators(QDir(runner.installDir()).filePath(runner.runtimeFile))));
+        d->body()->addSpacing(12);
+        d->body()->addWidget(paragraph(QStringLiteral("Windows 11 needs nothing: its own Direct3D 12 is new enough."), Theme::Role::Text3, Label::Style::Small));
+        d->addButton(closeButton(d, QStringLiteral("Close")));
+        d->open();
+        return;
+    }
     case P::OtherEmulatorRunning: {
         auto* d = new Dialog(window, 500);
         begin(d, QStringLiteral("warning"), Theme::Tone::Warning, QStringLiteral("Emulator busy"));

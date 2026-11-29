@@ -574,6 +574,35 @@ void RunnerInstall::ensureRust()
     });
 }
 
+bool RunnerInstall::copyPlacedRuntime(const RunnerSpec& spec, const QString& oldInstallDir)
+{
+    if (spec.runtimeFile.isEmpty())
+        return true;
+    const QString folder = QFileInfo(spec.runtimeFile).path();
+    const QDir from(QDir(oldInstallDir).filePath(folder));
+    const QDir to(QDir(spec.installDir()).filePath(folder));
+    // a file copy, not a folder rename: the old program folder is kept for a rollback, and the new
+    // Runners folder is usually on another drive, where a directory rename fails
+    if (!from.exists() || to.exists())
+        return true;
+    // assembled under another name and renamed into place, so a copy that fails partway never looks
+    // finished to the next run
+    const QString partial = to.path() + QStringLiteral(".part");
+    QDir(partial).removeRecursively();
+    bool copied = QDir().mkpath(partial);
+    for (const QFileInfo& file : from.entryInfoList(QDir::Files | QDir::Hidden | QDir::System)) {
+        if (!copied || !QFile::copy(file.absoluteFilePath(), QDir(partial).filePath(file.fileName())))
+            copied = false;
+        if (!copied)
+            break;
+    }
+    if (!copied || !QDir().rename(partial, to.path())) {
+        QDir(partial).removeRecursively();
+        return false;
+    }
+    return true;
+}
+
 void RunnerInstall::finishInstall(const QString& stagingDir)
 {
     const QString app = m_spec.installDir();
@@ -625,6 +654,8 @@ void RunnerInstall::finishInstall(const QString& stagingDir)
         fail(QStringLiteral("Cannot move %1 into place.").arg(m_spec.name));
         return;
     }
+    if (!copyPlacedRuntime(m_spec, old))
+        log(QStringLiteral("%1 could not be copied from the previous copy of %2; place it beside the new copy again.").arg(m_spec.runtimeFile, m_spec.name));
     QFile::setPermissions(QDir(app).filePath(executable), QFile::permissions(QDir(app).filePath(executable)) | QFile::ExeOwner);
     // the install record is what makes the runner Installed: a copy without one is not installed
     QSaveFile f(QDir(m_dir).filePath(QStringLiteral("runner.json")));

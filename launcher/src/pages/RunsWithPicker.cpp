@@ -98,7 +98,7 @@ public:
         RunnerUi::updatePrecacheBadge(precache, spec, s.settings.xsemuWarmup());
         mid->addWidget(precache, 0, Qt::AlignLeft);
         if (recommended) {
-            auto* rec = new Badge(QStringLiteral("Recommended for your GPU"), Theme::Tone::Accent);
+            auto* rec = new Badge(RunnerUi::recommendedBadge(RunnerUi::recommendation(s)), Theme::Tone::Accent);
             rec->setIcon(QStringLiteral("check"));
             auto* rl = new QHBoxLayout;
             rl->addWidget(rec);

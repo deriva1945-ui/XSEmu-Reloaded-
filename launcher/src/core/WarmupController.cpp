@@ -98,6 +98,8 @@ QString WarmupController::checkStart(const Game& forGame) const
     if (!spec.isBuiltIn()) {
         if (!m_runners || !m_runners->isRunnable(spec.id))
             return QStringLiteral("%1 is not installed. Install it on the Runners page, or set this game to run with XSEmu Core.").arg(spec.name);
+        if (const QString why = spec.runtimeProblem(); !why.isEmpty())
+            return why;
         if (!spec.supportsPrecache())
             return spec.precacheUnsupportedReason();
         return {};

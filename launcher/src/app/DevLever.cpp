@@ -513,6 +513,7 @@ QStringList DevLever::states()
         QStringLiteral("in-game-boot-error"), QStringLiteral("in-game-back-to-library"),
         QStringLiteral("runners"), QStringLiteral("runners-install-confirm"), QStringLiteral("runners-building"),
         QStringLiteral("runners-options"),
+        QStringLiteral("runners-mandy-victory-lite"), QStringLiteral("details-runs-with-victory-lite"),
         QStringLiteral("runners-install-error"), QStringLiteral("runners-change-location"), QStringLiteral("runners-update-available"),
         QStringLiteral("runners-versions"), QStringLiteral("runners-rollback"),
         QStringLiteral("runners-custom-not-found"), QStringLiteral("runners-custom-remove-confirm"),
@@ -593,7 +594,8 @@ bool DevLever::prepare(const Options& o, QString* error)
     QFile feed(root(QStringLiteral("runner-feed.json")));
     if (feed.open(QIODevice::WriteOnly))
         feed.write(R"({"victory-7900xtx": {"keep": true}, "victory-dexnom": {"keep": true}, "kelvaroq": {"keep": true}, "coolfox": {"keep": true}, )"
-                   R"("percyscarlett": {"keep": true}, "victory-nvidia": {"keep": true}, "xvalkyrie": {"keep": true}, "openscarlett": {"keep": true}})");
+                   R"("percyscarlett": {"keep": true}, "victory-nvidia": {"keep": true}, "xvalkyrie": {"keep": true}, "openscarlett": {"keep": true}, )"
+                   R"("mandy": {"keep": true}, "victory-lite": {"keep": true}})");
     feed.close();
     qputenv("XSEMU_RUNNER_FEED", feed.fileName().toUtf8());
     seedRunners();
@@ -667,6 +669,11 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
         // the fork's own switch for this game: its output size (VICTORY_OUTPUT), chosen for one title
         s.settings.setGameOverride(coast.titleId(), QStringLiteral("runner"), QStringLiteral("victory-7900xtx"));
         s.settings.setGameOverride(coast.titleId(), QStringLiteral("output"), QStringLiteral("2560x1440"));
+        w.showGameDetails(coast);
+    } else if (st == QLatin1String("details-runs-with-victory-lite")) {
+        // the fork's four switches for this game: render scale, display size, texture cap, VRAM pressure
+        s.settings.setGameOverride(coast.titleId(), QStringLiteral("runner"), QStringLiteral("victory-lite"));
+        s.settings.setGameOverride(coast.titleId(), QStringLiteral("renderScale"), QStringLiteral("0.75"));
         w.showGameDetails(coast);
     } else if (st == QLatin1String("details-runs-with-picker"))
         w.showGameDetails(coast);
@@ -924,6 +931,21 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
     } else if (st.startsWith(QLatin1String("runners"))) {
         w.showPage(Page::Runners);
         const QString xtx = QStringLiteral("victory-7900xtx");
+        if (st == QLatin1String("runners-mandy-victory-lite")) {
+            // the two newest cards sit at the end of the list: scroll so that both are in the picture
+            QTimer::singleShot(0, &w, [&w] {
+                QWidget* card = w.findChild<QWidget*>(QStringLiteral("runner-mandy"));
+                if (!card)
+                    return;
+                for (QScrollArea* area : w.findChildren<QScrollArea*>()) {
+                    if (!area->isAncestorOf(card))
+                        continue;
+                    if (QScrollBar* bar = area->verticalScrollBar())
+                        bar->setValue(card->mapTo(area->widget(), QPoint(0, 0)).y() - 88);
+                    break;
+                }
+            });
+        }
         if (st == QLatin1String("runners-options")) {
             // its card's own switch, scrolled into view: the fork's light estimate, off as the fork has it
             if (QWidget* toggle = w.findChild<QWidget*>(QStringLiteral("option-victory-7900xtx-ambient"))) {
@@ -1034,7 +1056,7 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
             if (auto* picker = w.findChild<RunsWithSelector*>(QStringLiteral("warmupRunner")))
                 picker->openPicker();
         });
-    if (st == QLatin1String("details-runs-with-victory"))
+    if (st == QLatin1String("details-runs-with-victory") || st == QLatin1String("details-runs-with-victory-lite"))
         QTimer::singleShot(0, &w, [&w] {
             // the runner's card sits below the overrides: the grab shows it, not the top of the page
             if (QWidget* card = w.gameDetailsPage()->findChild<QWidget*>(QStringLiteral("runnerSettingsCard")))

@@ -703,6 +703,7 @@ void FirstLaunchPage::refreshRunners()
         row.pick->setChecked(active);
         row.pick->setEnabled(hasGame && !pending && status.state != State::Unavailable && status.state != State::Uninstalling && status.state != State::Moving);
         row.card->setSelected(active);
+        row.recommended->setText(RunnerUi::recommendedBadge(rec));
         row.recommended->setVisible(m_s.hardware.ready() && spec->id == rec.runnerId);
         RunnerUi::updateStatusBadge(row.status, status);
         if (status.state == State::UpdateAvailable)

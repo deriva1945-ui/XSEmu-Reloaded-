@@ -221,7 +221,9 @@ bool RunnerManager::relocate(const QString& id, const QString& folder, Relocatio
                                     .arg(spec->name, installed, spec->pinnedVersion().left(7))
                               : QStringLiteral("%1 is installed at %2, which this launcher can no longer install. Check for updates, or move it instead of rebuilding.").arg(spec->name, installed));
         }
-        m_rebuild = Rebuild{id, m_settings->runnerLocations().value(id), from, installed};
+        // the program folder before the switch, where the Direct3D 12 runtime a user placed beside the
+        // program lives; it has to be read now, while the spec still resolves to the old location
+        m_rebuild = Rebuild{id, m_settings->runnerLocations().value(id), from, spec->installDir(), installed};
         setLocation(id, target);
         if (!installVersion(id, installed, error)) {
             m_settings->setRunnerLocation(id, m_rebuild->previous);
@@ -765,7 +767,12 @@ bool RunnerManager::startInstall(const QString& id, const RunnerSpec& chosen, QS
             const Rebuild rebuild = *m_rebuild;
             m_rebuild.reset();
             if (ok) {
-                QThreadPool::globalInstance()->start([dir = rebuild.oldDir] { QDir(dir).removeRecursively(); });
+                bool carried = true;
+                if (const RunnerSpec* now = this->spec(id))
+                    carried = RunnerInstall::copyPlacedRuntime(*now, rebuild.oldInstallDir);
+                // a copy that did not land leaves the old folder alone: it still has the only copy
+                if (carried)
+                    QThreadPool::globalInstance()->start([dir = rebuild.oldDir] { QDir(dir).removeRecursively(); });
             } else {
                 // the old copy still works: keep running it from where it was
                 m_settings->setRunnerLocation(id, rebuild.previous);

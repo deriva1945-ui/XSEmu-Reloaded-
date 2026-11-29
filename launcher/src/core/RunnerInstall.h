@@ -49,6 +49,12 @@ public:
     // <runner>\install.log (the last run) and <runner>\install-failed.json (the last run failed).
     static QString logPath(const QString& id);
     static QString failurePath(const QString& id);
+    // Copies the Direct3D 12 runtime the user placed beside the program (the spec's runtimeFile) from
+    // an old program folder into the spec's current one, unless the new copy ships it already: the
+    // file is theirs, and neither a reinstall nor a rebuild elsewhere should take it away. The old
+    // folder keeps its copy, because the replaced program is kept for a rollback. False when a copy
+    // failed, so the caller can leave the old folder alone rather than delete the only copy.
+    static bool copyPlacedRuntime(const RunnerSpec& spec, const QString& oldInstallDir);
 
 signals:
     void progressChanged();

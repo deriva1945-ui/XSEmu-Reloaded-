@@ -62,6 +62,8 @@ private slots:
     void oneProcessAtATime();
     void emulatorTooOldIsNeverStarted();
     void aRunnerWithoutPrecacheSaysSo();
+    void warmupRefusesWithoutTheRuntime();
+    void launchRefusalForTheMissingRuntimeReadsOnce();
     void nvidiaRunnerPrecachesRecordedPipelines();
     void busyMarkerBlocksPlayAndWarmup();
     void runningEmulatorProcessBlocks();
@@ -1069,6 +1071,58 @@ void TestControllers::aRunnerWithoutPrecacheSaysSo()
     QString error;
     QVERIFY(!w.start(false, game, &error));
     QCOMPARE(error, spec->precacheUnsupportedReason());
+    QVERIFY(m_gate->isFree());
+}
+
+// The Windows 10 Direct3D 12 gate covers the warm-up too: a pre-cache runs the same program and would
+// fail in its first pipeline compile, so it refuses with the launch refusal's own sentence.
+void TestControllers::warmupRefusesWithoutTheRuntime()
+{
+    const QString id = QStringLiteral("victory-lite");
+    const RunnerSpec* spec = Runners::find(id);
+    QVERIFY(spec);
+    QCOMPARE(spec->runtimeFile, QStringLiteral("D3D12/D3D12Core.dll"));
+    installFakeRunner(id);
+    const Game game = fixtureGame(QStringLiteral("Signal Garden"));
+    m_settings->setGameOverride(game.titleId(), QStringLiteral("runner"), id);
+    RunnerManager runners;
+    WarmupController w(*m_settings, *m_gate);
+    w.setRunners(&runners);
+    QVERIFY2(w.checkStart(game).isEmpty(), qPrintable(w.checkStart(game)));
+
+    qputenv("XSEMU_WINDOWS_BUILD", "19045");
+    const auto unset = qScopeGuard([] { qunsetenv("XSEMU_WINDOWS_BUILD"); });
+    const QString why = w.checkStart(game);
+    QVERIFY2(why.contains(QStringLiteral("Windows 10")) && why.contains(QStringLiteral("D3D12Core.dll")), qPrintable(why));
+    QString error;
+    QVERIFY(!w.start(false, game, &error));
+    QCOMPARE(error, why);
+    QVERIFY(m_gate->isFree());
+}
+
+// The refusal's sentence is the runtime problem plus one closing line; the problem's own hint already
+// ends in a period, so the joined text must not show two.
+void TestControllers::launchRefusalForTheMissingRuntimeReadsOnce()
+{
+    const QString id = QStringLiteral("mandy");
+    const RunnerSpec* spec = Runners::find(id);
+    QVERIFY(spec);
+    installFakeRunner(id);
+    const Game game = fixtureGame(QStringLiteral("Signal Garden"));
+    m_settings->setGameOverride(game.titleId(), QStringLiteral("runner"), id);
+    RunnerManager runners;
+    EmulatorController emu(*m_settings, *m_gate);
+    emu.setRunners(&runners);
+
+    qputenv("XSEMU_WINDOWS_BUILD", "19045");
+    const auto unset = qScopeGuard([] { qunsetenv("XSEMU_WINDOWS_BUILD"); });
+    const auto check = emu.checkLaunch(game);
+    QCOMPARE(check.problem, EmulatorController::LaunchCheck::Problem::RunnerRuntimeMissing);
+    QCOMPARE(check.reason, spec->runtimeProblem() + QStringLiteral(" Nothing was started."));
+    QVERIFY2(!check.reason.contains(QStringLiteral("..")), qPrintable(check.reason));
+    QString error;
+    QVERIFY(!emu.start(game, 0, &error));
+    QCOMPARE(error, check.reason);
     QVERIFY(m_gate->isFree());
 }
 

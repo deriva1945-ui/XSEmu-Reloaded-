@@ -164,7 +164,22 @@ QString statusDetail(Services& s, const RunnerSpec& spec, const RunnerManager::S
 Runners::Recommendation recommendation(Services& s)
 {
     const HardwareInfo& hw = s.hardware.info();
-    return Runners::recommend(hw.gpuVendorId, hw.gpuName, hw.totalRamBytes, [&s](const QString& id) { return s.runners.isInstallable(id); });
+    return Runners::recommend(hw.gpuVendorId, hw.gpuName, hw.dedicatedVramBytes, hw.totalRamBytes,
+                              [&s](const QString& id) { return s.runners.isInstallable(id); });
+}
+
+QString runtimeWarning(const RunnerSpec& spec)
+{
+    if (spec.runtimeProblem().isEmpty())
+        return {};
+    return QStringLiteral("Windows 10 needs %1").arg(QFileInfo(spec.runtimeFile).fileName());
+}
+
+QString runtimeWarningDetail(const RunnerSpec& spec) { return spec.runtimeProblem(); }
+
+QString recommendedBadge(const Runners::Recommendation& rec)
+{
+    return rec.lowVram ? QStringLiteral("Recommended for low-VRAM GPUs") : QStringLiteral("Recommended for your GPU");
 }
 
 QList<const RunnerSpec*> displayOrder(Services& s, const QString& first)

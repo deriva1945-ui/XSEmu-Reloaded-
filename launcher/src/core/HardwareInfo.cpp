@@ -102,11 +102,15 @@ HardwareInfo HardwareInfo::read()
         break;
     }
 #endif
-    // XSEMU_GPU="10de:NVIDIA GPU (sample)" stands in for this PC's GPU (screenshot fixtures, tests).
+    // XSEMU_GPU="10de:NVIDIA GPU (sample)" stands in for this PC's GPU (screenshot fixtures, tests);
+    // a third field in GB says how much VRAM it has ("10de:NVIDIA GeForce GTX 1650:4").
     const QString stand = qEnvironmentVariable("XSEMU_GPU");
     if (!stand.isEmpty()) {
         hw.gpuVendorId = stand.section(QLatin1Char(':'), 0, 0).toUInt(nullptr, 16);
-        hw.gpuName = stand.section(QLatin1Char(':'), 1);
+        hw.gpuName = stand.section(QLatin1Char(':'), 1, 1);
+        const QString vramGb = stand.section(QLatin1Char(':'), 2);
+        if (!vramGb.isEmpty())
+            hw.dedicatedVramBytes = vramGb.toULongLong() * 1024ULL * 1024 * 1024;
     }
     return hw;
 }
