@@ -148,6 +148,24 @@ pub fn write(level: Level, site: &'static str, console: bool, args: std::fmt::Ar
     let _ = std::io::stderr().write_all(format!("xcl: {text}{more}\n").as_bytes());
 }
 
+/// `flush` that gives up after `wait`: the exit paths call it, and the thread holding the log may
+/// itself be stuck in a write (play-229: the shutdown stopped on the line before this for minutes).
+pub fn flush_within(wait: Duration) {
+    let end = Instant::now() + wait;
+    loop {
+        match FILE.try_lock() {
+            Ok(mut g) => {
+                if let Some(f) = g.as_mut() {
+                    let _ = f.flush();
+                }
+                return;
+            }
+            Err(std::sync::TryLockError::WouldBlock) if Instant::now() < end => std::thread::sleep(Duration::from_millis(20)),
+            Err(_) => return,
+        }
+    }
+}
+
 pub fn flush() {
     if let Ok(mut g) = FILE.lock() {
         if let Some(f) = g.as_mut() {

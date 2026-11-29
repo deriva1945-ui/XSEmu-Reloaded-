@@ -424,13 +424,32 @@ pub fn missing_console_cpu_features() -> Vec<&'static str> {
     })
 }
 
+/// How long the child gets, after it says its shutdown has started, before this process ends it.
+///
+/// The child cannot end itself from inside: `TerminateProcess(GetCurrentProcess())` there waits for
+/// every thread it cannot preempt, and a play-234 run sat through a forced stall with the call made
+/// and never returning. A process killed from *outside* dies at once (play-229: the same run, killed
+/// by hand), so the guarantee lives here, in the parent.
+const CHILD_EXIT_GRACE: u32 = 20_000;
+
 fn spawn_host(cmdline: &str, cwd: &Path, boot_path: &Path) -> Result<u32, String> {
-    use windows_sys::Win32::Foundation::{CloseHandle, GetLastError};
+    use windows_sys::Win32::Foundation::{CloseHandle, GetLastError, WAIT_OBJECT_0, WAIT_TIMEOUT};
+    use windows_sys::Win32::Security::SECURITY_ATTRIBUTES;
     use windows_sys::Win32::System::Threading::{
-        CreateProcessW, GetExitCodeProcess, WaitForSingleObject, INFINITE, PROCESS_INFORMATION, STARTUPINFOW,
+        CreateEventW, CreateProcessW, GetExitCodeProcess, TerminateProcess, WaitForMultipleObjects, WaitForSingleObject, INFINITE, PROCESS_INFORMATION,
+        STARTUPINFOW,
     };
     let me = std::env::current_exe().map_err(|e| e.to_string())?;
     std::env::set_var("XCL_HOST", boot_path);
+    // the child raises this when its shutdown starts: inherited, so its handle value means the same
+    // event there. Without it (a build started some other way) nothing changes.
+    let mut sa: SECURITY_ATTRIBUTES = unsafe { std::mem::zeroed() };
+    sa.nLength = std::mem::size_of::<SECURITY_ATTRIBUTES>() as u32;
+    sa.bInheritHandle = 1;
+    let exit_event = unsafe { CreateEventW(&sa, 1, 0, std::ptr::null()) };
+    if !exit_event.is_null() {
+        std::env::set_var("XCL_EXIT_EVENT", (exit_event as usize).to_string());
+    }
     let app = wide(&me.to_string_lossy());
     let mut cmd = wide(cmdline);
     let dir = wide(&cwd.to_string_lossy());
@@ -451,14 +470,35 @@ fn spawn_host(cmdline: &str, cwd: &Path, boot_path: &Path) -> Result<u32, String
             &mut pi,
         );
         std::env::remove_var("XCL_HOST");
+        std::env::remove_var("XCL_EXIT_EVENT");
         if ok == 0 {
             return Err(format!("CreateProcessW: error {}", GetLastError()));
         }
-        WaitForSingleObject(pi.hProcess, INFINITE);
+        // the child, or its shutdown's start: once that event is up, the child has CHILD_EXIT_GRACE
+        // to end by itself, and this process ends it otherwise
+        let handles = [pi.hProcess, exit_event];
+        let count = if !exit_event.is_null() { 2 } else { 1 };
+        match WaitForMultipleObjects(count, handles.as_ptr(), 0, INFINITE) {
+            WAIT_OBJECT_0 => {}
+            w if !exit_event.is_null() && w == WAIT_OBJECT_0 + 1 => {
+                if WaitForSingleObject(pi.hProcess, CHILD_EXIT_GRACE) == WAIT_TIMEOUT {
+                    println!(
+                        "xcl: the game did not end {} s after its shutdown started; ending it here",
+                        CHILD_EXIT_GRACE / 1000
+                    );
+                    TerminateProcess(pi.hProcess, 0x7C1_0009);
+                    WaitForSingleObject(pi.hProcess, 5_000);
+                }
+            }
+            _ => {}
+        }
         let mut code = 0u32;
         GetExitCodeProcess(pi.hProcess, &mut code);
         CloseHandle(pi.hThread);
         CloseHandle(pi.hProcess);
+        if !exit_event.is_null() {
+            CloseHandle(exit_event);
+        }
         Ok(code)
     }
 }

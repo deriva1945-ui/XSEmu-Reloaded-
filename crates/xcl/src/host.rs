@@ -44,6 +44,9 @@ pub fn host_main(boot_path: &Path) -> i32 {
             return 0x7C1_0001;
         }
     };
+    // the thread that ends a shutdown that cannot: made here, at process start, because a thread
+    // made *during* a shutdown may never run (play-229 outlived its deadline by minutes)
+    crate::control::watch_shutdown();
     crate::log::init(
         Some(&boot.logs_dir().join("xcl.log")),
         crate::log::Level::parse(&boot.config.log_level),

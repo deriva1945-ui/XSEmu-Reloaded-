@@ -491,25 +491,79 @@ pub fn exit(code: u32, reason: &str, message: &str) {
 
 /// How long a shutdown may spend in its steps before the process is ended regardless.
 const SHUTDOWN_DEADLINE: Duration = Duration::from_secs(20);
+/// How long the steps before the GPU teardown may take before the teardown is skipped: a window's
+/// close should not wait out a drain for a window that is already gone.
+const SHUTDOWN_TEARDOWN_BUDGET: Duration = Duration::from_secs(10);
 
-/// Ends the process within `SHUTDOWN_DEADLINE` whatever the shutdown is waiting on. Armed once, so
-/// it covers whichever trigger came first – the run timer, the title's own exit, the window's
-/// close, a crash, a removed device – including a shutdown that never reaches `end_title`, where
-/// XCL's other backstop lives.
-///
-/// It writes with `eprintln!` and takes no lock: the lock a shutdown is waiting on may be the log's.
-pub fn arm_shutdown_deadline(code: u32) {
-    static ARMED: OnceLock<()> = OnceLock::new();
-    ARMED.get_or_init(|| {
-        let secs = SHUTDOWN_DEADLINE.as_secs();
+/// The deadline thread's arm: `(code, seconds)` sent once, when a shutdown starts.
+static DEADLINE_TX: OnceLock<Sender<(u32, u64)>> = OnceLock::new();
+
+/// Starts the thread that ends the process when a shutdown does not. **Called at process start**,
+/// before any shutdown can begin: a thread made *during* a shutdown may never run at all — the
+/// loader lock stops a new thread until it is released, and the shutdown that holds it never
+/// releases it. A play-229 run passed its deadline by minutes with no line from the deadline thread
+/// to show for it, which is a thread that never started rather than a terminate that failed.
+pub fn watch_shutdown() {
+    DEADLINE_TX.get_or_init(|| {
+        let (tx, rx) = mpsc::channel::<(u32, u64)>();
         let _ = std::thread::Builder::new().name("xcl-exit-deadline".into()).spawn(move || {
-            std::thread::sleep(SHUTDOWN_DEADLINE);
-            eprintln!("xcl: the shutdown did not finish in {secs} s – ending the process now");
+            let Ok((code, secs)) = rx.recv() else { return };
+            std::thread::sleep(Duration::from_secs(secs));
+            // The end first, and nothing here that a write can hold up: a notice is worth less
+            // than the exit (the `shutdown:` lines already name the step the shutdown stopped in).
+            // It may not return: a thread this process cannot preempt holds it up (play-234), which
+            // is why `xcl.exe run` ends the child from outside - see `arm_shutdown_deadline`.
             unsafe {
                 windows_sys::Win32::System::Threading::TerminateProcess(windows_sys::Win32::System::Threading::GetCurrentProcess(), code);
             }
+            // only when that failed
+            say_now("xcl: the shutdown did not finish in time and TerminateProcess failed");
         });
+        tx
     });
+}
+
+/// Starts the clock on `watch_shutdown`'s thread, and tells the parent. Armed once, so it covers
+/// whichever trigger came first – the run timer, the title's own exit, the window's close, a crash,
+/// a removed device – including a shutdown that never reaches `end_title`.
+///
+/// **This is best effort, and it is not the guarantee.** `TerminateProcess` of this process, called
+/// from inside it, waits for every thread it cannot preempt: the play-234 run made that call and
+/// then lived through a forced 45 s stall, and the process only went when the stall ended. What
+/// ends a wedged child is the parent: `xcl.exe run` holds an event, this raises it, and
+/// `spawn_host` ends the child `CHILD_EXIT_GRACE` later if it is still there. A kill from outside
+/// is immediate (play-229 was only ended that way).
+pub fn arm_shutdown_deadline(code: u32) {
+    static ARMED: OnceLock<()> = OnceLock::new();
+    ARMED.get_or_init(|| {
+        note_shutdown_to_parent();
+        if let Some(tx) = DEADLINE_TX.get() {
+            let _ = tx.send((code, SHUTDOWN_DEADLINE.as_secs()));
+        }
+    });
+}
+
+/// Raises the event `xcl.exe run` created for this process (`XCL_EXIT_EVENT`, inherited), which is
+/// how the parent learns that a shutdown has started.
+fn note_shutdown_to_parent() {
+    let Ok(handle) = std::env::var("XCL_EXIT_EVENT") else { return };
+    let Ok(handle) = handle.trim().parse::<usize>() else { return };
+    if handle == 0 {
+        return;
+    }
+    unsafe {
+        windows_sys::Win32::System::Threading::SetEvent(handle as _);
+    }
+}
+
+/// A line to the standard error handle with `WriteFile`: no stdio lock.
+fn say_now(msg: &str) {
+    use windows_sys::Win32::System::Console::{GetStdHandle, STD_ERROR_HANDLE};
+    use windows_sys::Win32::Storage::FileSystem::WriteFile;
+    let text = format!("{msg}\n");
+    unsafe {
+        let _ = WriteFile(GetStdHandle(STD_ERROR_HANDLE), text.as_ptr(), text.len() as u32, std::ptr::null_mut(), std::ptr::null_mut());
+    }
 }
 
 /// The one way out: the frame dumps, the report, the saves, the log, then `end_title`, which ends
@@ -517,6 +571,7 @@ pub fn arm_shutdown_deadline(code: u32) {
 /// shutdown that stopped with nothing after it left nothing to go on (ZOR-693: nine minutes
 /// between the run timer's line and `end_title`, and it had to be killed by hand).
 pub fn shutdown(code: u32) -> ! {
+    let started = Instant::now();
     arm_shutdown_deadline(code);
     crate::xlog_info!("shutdown: the frame dumps");
     crate::hle::d3d12x::present::flush_frame_dumps();
@@ -524,7 +579,18 @@ pub fn shutdown(code: u32) -> ! {
     crate::report::write_final(None);
     crate::xlog_info!("shutdown: the saves and the log");
     crate::hle::xgameruntime::gamesave::settle_for_exit();
-    crate::log::flush();
+    // the log is best effort here: a shutdown that holds the log's lock for a stuck write must not
+    // hold the exit with it (play-229 stopped on this line and never ended)
+    crate::log::flush_within(Duration::from_secs(2));
+    if started.elapsed() > SHUTDOWN_TEARDOWN_BUDGET {
+        // The steps before the GPU teardown already took longer than a shutdown should: a channel
+        // close, or a report stuck 8 s, then spending another 10 s draining a GPU nobody will see is
+        // time the user waits for a window that is already gone. End here instead.
+        unsafe {
+            windows_sys::Win32::System::Threading::TerminateProcess(windows_sys::Win32::System::Threading::GetCurrentProcess(), code);
+        }
+        std::process::abort()
+    }
     crate::hle::d3d12x::real::end_title(code)
 }
 

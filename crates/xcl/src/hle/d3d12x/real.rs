@@ -4883,7 +4883,8 @@ pub fn end_title(code: u32) -> ! {
         });
         let watchdog = rx.recv_timeout(std::time::Duration::from_secs(5)).unwrap_or(0);
         crate::hle::xgameruntime::gamesave::settle_for_exit();
-        crate::log::flush();
+        // the log is best effort at exit: a stuck write holding it must not hold the process open
+        crate::log::flush_within(std::time::Duration::from_secs(2));
         if watchdog == 0 {
             // the watchdog did not name itself in time. Suspending every other thread now would
             // suspend it too (`suspend_other_threads(0)` keeps no thread), and nothing would be
@@ -4903,7 +4904,7 @@ pub fn end_title(code: u32) -> ! {
             }
         }
         drain_gpu();
-        crate::log::flush();
+        crate::log::flush_within(std::time::Duration::from_secs(2));
         windows_sys::Win32::System::Threading::TerminateProcess(windows_sys::Win32::System::Threading::GetCurrentProcess(), code);
     }
     std::process::abort()
