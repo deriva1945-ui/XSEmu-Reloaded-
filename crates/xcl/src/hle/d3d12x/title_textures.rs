@@ -1129,7 +1129,7 @@ unsafe fn refresh_once(queue: *mut c_void, lists: &[*mut c_void], mut parts: Opt
             p.entries = by_res.len();
             p.pending = PENDING.load(Ordering::Relaxed);
         }
-        let need = |e: &Entry| e.pending || (!e.gpu_written && runs_touch(&runs, e.src, e.tex.size() as usize));
+        let need = |e: &Entry| e.pending || (!e.gpu_written && runs_touch(&runs, page as usize, e.src, e.tex.size() as usize));
         let keys = indexed.then(|| {
             let named = named.into_iter().filter(|r| by_res.get(r).is_some_and(&need)).collect();
             refresh_index.candidates(&dirty, page as usize, by_res.len(), named)
@@ -1392,10 +1392,15 @@ fn dirty_runs(dirty: &[usize], page: usize, out: &mut Vec<(usize, usize)>) {
     }
 }
 
-/// Whether a page of `runs` is in `[src, src + size)`: what `written` answers.
-fn runs_touch(runs: &[(usize, usize)], src: usize, size: usize) -> bool {
+/// Whether a page of `runs` (`page` bytes a page) is in `[src, src + size)`: what `written`
+/// answers, for every `src`, `size` and run. The page that answers is the run's first one ending
+/// past `src` - at `src` itself when `src` is a page boundary, else the page it falls in - and it
+/// has to start below `src + size` (a span of no bytes starting on a page boundary is in no page).
+fn runs_touch(runs: &[(usize, usize)], page: usize, src: usize, size: usize) -> bool {
     let i = runs.partition_point(|&(_, end)| end <= src);
-    runs.get(i).is_some_and(|&(start, _)| start < src.saturating_add(size))
+    let Some(&(start, _)) = runs.get(i) else { return false };
+    let first = start.max(src / page * page);
+    first < src.saturating_add(size)
 }
 
 /// `pages` with its first `sorted` entries ascending and the entries appended since: one
@@ -2253,12 +2258,25 @@ mod tests {
             assert!(runs.windows(2).all(|w| w[0].1 < w[1].0), "runs do not overlap: {runs:?}");
             assert_eq!(runs.iter().map(|&(start, end)| (end - start) / page).sum::<usize>(), pages.len(), "the runs hold every page once");
             for _ in 0..64 {
-                let src = 0x1_0000 + (next() as usize % 0x4_0000) & !(page - 1);
-                for size in [page, 2 * page, 0x10_000, 0, 3] {
-                    assert_eq!(runs_touch(&runs, src, size), written(&pages, page, src, size), "src {src:#x} size {size:#x} over {runs:?}");
+                // on a page boundary and off one: a span starting inside a page answers for that page
+                let at = 0x1_0000 + (next() as usize % 0x4_0000);
+                for src in [at & !(page - 1), at] {
+                    for size in [page, 2 * page, 0x10_000, 0, 3] {
+                        assert_eq!(runs_touch(&runs, page, src, size), written(&pages, page, src, size), "src {src:#x} size {size:#x} over {runs:?}");
+                    }
                 }
             }
         }
+        // the case the rule turns on: two pages make one run, and a span of no bytes at the second
+        // page's boundary is in no page (the run's first page ends where that span starts)
+        let two = [0x1000, 0x2000];
+        let mut runs = Vec::new();
+        dirty_runs(&two, page, &mut runs);
+        assert_eq!(runs, [(0x1000, 0x3000)]);
+        assert!(!runs_touch(&runs, page, 0x2000, 0));
+        assert_eq!(runs_touch(&runs, page, 0x2000, 0), written(&two, page, 0x2000, 0));
+        assert_eq!(runs_touch(&runs, page, 0x2800, 0), written(&two, page, 0x2800, 0));
+        assert_eq!(runs_touch(&runs, page, 0x1000, 0), written(&two, page, 0x1000, 0));
     }
 
     /// Merging what `after_look` and `sync_dirty` appended leaves the list sorted and each address
