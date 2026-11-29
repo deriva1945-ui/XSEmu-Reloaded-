@@ -108,6 +108,8 @@ unsafe extern "system" fn unhandled_filter(info: *const EXCEPTION_POINTERS) -> i
         );
         crate::xlog_error!("{msg}");
         crate::control::exit_now(rec.ExceptionCode as u32, "crash", &format!("exception {:#010x} in {}", rec.ExceptionCode as u32, modules::describe_address(addr)));
+        // the dump work below can wait on title state: the process ends regardless
+        crate::control::arm_shutdown_deadline(rec.ExceptionCode as u32);
         if !ctx.is_null() {
             log_register_memory(&*ctx);
         }

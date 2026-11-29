@@ -167,6 +167,9 @@ fn lock_within<T>(m: &Mutex<T>, wait: Duration) -> Option<MutexGuard<'_, T>> {
     }
 }
 
+/// How long a shutdown waits for `build()` before it leaves the report unwritten.
+const REPORT_WAIT: Duration = Duration::from_secs(8);
+
 /// Write `report.json` (host side). `crash` is remembered for later writes.
 pub fn write_final(crash: Option<String>) {
     // the process ends: a cursor held in the XCL window is let go
@@ -174,6 +177,7 @@ pub fn write_final(crash: Option<String>) {
     // a crash is kept even while another thread writes the report, and is written once that
     // thread is done – the process ends right after (#106); other calls give way at once
     let wait = if crash.is_some() { Duration::from_secs(2) } else { Duration::ZERO };
+    let crashed = crash.is_some();
     if let Some(c) = crash {
         if let Some(mut g) = lock_within(&CRASH, wait) {
             g.get_or_insert(c);
@@ -181,9 +185,40 @@ pub fn write_final(crash: Option<String>) {
     }
     let Some(_g) = lock_within(&WRITE_LOCK, wait) else { return };
     let Some(boot) = crate::state::boot() else { return };
+    // The report reads title state – pipeline, texture, present and heap tables – that a title
+    // thread may hold while it is stuck in the driver, and a shutdown that waits for that never
+    // ends: a probe run sat nine minutes between the run timer's line and `end_title` (ZOR-693).
+    // A crash still writes where it is (the process is ending either way); a shutdown waits
+    // `REPORT_WAIT` for a thread and gives the report up rather than the exit.
+    if crashed {
+        write_report(boot);
+    } else {
+        write_report_within(boot, REPORT_WAIT);
+    }
+}
+
+fn write_report(boot: &crate::config::Boot) {
     let r = build();
     if let Ok(s) = serde_json::to_string_pretty(&r) {
         let _ = std::fs::write(boot.report_path(), s);
+    }
+}
+
+/// `write_report` on a thread of its own, waited for at most `wait`.
+fn write_report_within(boot: &'static crate::config::Boot, wait: Duration) {
+    let (done, finished) = std::sync::mpsc::sync_channel(1);
+    let spawned = std::thread::Builder::new().name("xcl-report".into()).spawn(move || {
+        write_report(boot);
+        let _ = done.send(());
+    });
+    match spawned {
+        Ok(thread) => {
+            if finished.recv_timeout(wait).is_err() {
+                crate::xlog_warn!("report: building it did not finish in {} s; the shutdown leaves it unwritten and the exit deadline ends the process", wait.as_secs());
+                drop(thread);
+            }
+        }
+        Err(_) => write_report(boot),
     }
 }
 

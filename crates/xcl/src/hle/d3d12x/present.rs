@@ -708,11 +708,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
         WM_CLOSE => {
             crate::xlog_info!("XCL window closed – ending the game process");
             crate::control::exit(0, "stopped", "");
-            flush_frame_dumps();
-            crate::report::write_final(None);
-            crate::hle::xgameruntime::gamesave::settle_for_exit();
-            crate::log::flush();
-            windows::Win32::System::Threading::ExitProcess(0);
+            crate::control::shutdown(0);
         }
         WM_DESTROY => {
             super::live_status::stop();

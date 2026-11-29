@@ -13600,6 +13600,8 @@ pub fn stop_if_device_removed() {
         let msg = format!("the D3D12 device was removed ({:#x}: {}) – the title is stopped", e.code().0 as u32, e.message());
         crate::xlog_error!("{msg}");
         crate::control::exit(e.code().0 as u32, "device_removed", &msg);
+        // no `end_title` here (its fences are the removed device's): the deadline is the backstop
+        crate::control::arm_shutdown_deadline(e.code().0 as u32);
         crate::report::write_final(Some(msg));
         crate::log::flush();
         unsafe {

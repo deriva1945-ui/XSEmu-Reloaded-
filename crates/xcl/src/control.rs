@@ -489,6 +489,45 @@ pub fn exit(code: u32, reason: &str, message: &str) {
     let _ = flushed.recv_timeout(Duration::from_secs(1));
 }
 
+/// How long a shutdown may spend in its steps before the process is ended regardless.
+const SHUTDOWN_DEADLINE: Duration = Duration::from_secs(20);
+
+/// Ends the process within `SHUTDOWN_DEADLINE` whatever the shutdown is waiting on. Armed once, so
+/// it covers whichever trigger came first – the run timer, the title's own exit, the window's
+/// close, a crash, a removed device – including a shutdown that never reaches `end_title`, where
+/// XCL's other backstop lives.
+///
+/// It writes with `eprintln!` and takes no lock: the lock a shutdown is waiting on may be the log's.
+pub fn arm_shutdown_deadline(code: u32) {
+    static ARMED: OnceLock<()> = OnceLock::new();
+    ARMED.get_or_init(|| {
+        let secs = SHUTDOWN_DEADLINE.as_secs();
+        let _ = std::thread::Builder::new().name("xcl-exit-deadline".into()).spawn(move || {
+            std::thread::sleep(SHUTDOWN_DEADLINE);
+            eprintln!("xcl: the shutdown did not finish in {secs} s – ending the process now");
+            unsafe {
+                windows_sys::Win32::System::Threading::TerminateProcess(windows_sys::Win32::System::Threading::GetCurrentProcess(), code);
+            }
+        });
+    });
+}
+
+/// The one way out: the frame dumps, the report, the saves, the log, then `end_title`, which ends
+/// the process. The deadline is armed before the first step, and every step says so in the log: a
+/// shutdown that stopped with nothing after it left nothing to go on (ZOR-693: nine minutes
+/// between the run timer's line and `end_title`, and it had to be killed by hand).
+pub fn shutdown(code: u32) -> ! {
+    arm_shutdown_deadline(code);
+    crate::xlog_info!("shutdown: the frame dumps");
+    crate::hle::d3d12x::present::flush_frame_dumps();
+    crate::xlog_info!("shutdown: the report");
+    crate::report::write_final(None);
+    crate::xlog_info!("shutdown: the saves and the log");
+    crate::hle::xgameruntime::gamesave::settle_for_exit();
+    crate::log::flush();
+    crate::hle::d3d12x::real::end_title(code)
+}
+
 /// `exit` written by this thread itself, for where the writer thread may be gone or stuck: the
 /// crash handler and the process ending (ExitProcess has ended every other thread). The line
 /// starts with a line break, so a line the writer had under way ends there.
