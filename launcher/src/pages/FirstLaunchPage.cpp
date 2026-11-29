@@ -780,18 +780,14 @@ void FirstLaunchPage::applyRunner()
         finish();
         return;
     }
+    // the dialog starts the install through installConfirmed(), which runs this as it starts: the page
+    // is pending before the first step, so a failure inside that call still clears it
     RunnerUi::confirmInstall(window(), m_s, id, [this, id, titleId] {
-        if (m_step != RunnerStep || m_s.settings.firstLaunchDone() || !m_installRunner.isEmpty() || !m_s.library.game(titleId).isValid())
-            return;
         m_runnerChoice = id;
         m_runnerPicked = true;
         m_installRunner = id;
         m_installGame = titleId;
         m_runnerMessage.clear();
-        if (!m_s.runners.install(id, &m_runnerMessage)) {
-            m_installRunner.clear();
-            m_installGame.clear();
-        }
         refreshRunners();
     });
 }

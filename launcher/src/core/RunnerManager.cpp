@@ -4,6 +4,7 @@
 #include "CustomRunner.h"
 #include "Paths.h"
 #include "RunnerInstall.h"
+#include "RunnerUpdate.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -58,7 +59,9 @@ Tree measure(const QString& dir)
 
 RunnerManager::RunnerManager(QObject* parent)
     : QObject(parent)
+    , m_updates(new RunnerUpdate(this))
 {
+    connect(m_updates, &RunnerUpdate::changed, this, &RunnerManager::updatesChanged);
 }
 
 RunnerManager::~RunnerManager()
@@ -208,9 +211,18 @@ bool RunnerManager::relocate(const QString& id, const QString& folder, Relocatio
 
     const QJsonObject rec = installRecord(id);
     if (how == Relocation::Rebuild && !rec.isEmpty()) {
-        m_rebuild = Rebuild{id, m_settings->runnerLocations().value(id), from};
+        const QString installed = rec.value(QLatin1String("version")).toString();
+        RunnerSpec same;
+        if (!installed.isEmpty() && !specForVersion(*spec, installed, &same)) {
+            // a custom runner is never checked for updates, so that advice would lead nowhere
+            return refuse(spec->custom
+                              ? QStringLiteral("%1 is installed at %2, which is not the commit you imported. Move it instead of rebuilding; a rebuild installs %3.")
+                                    .arg(spec->name, installed, spec->pinnedVersion().left(7))
+                              : QStringLiteral("%1 is installed at %2, which this launcher can no longer install. Check for updates, or move it instead of rebuilding.").arg(spec->name, installed));
+        }
+        m_rebuild = Rebuild{id, m_settings->runnerLocations().value(id), from, installed};
         setLocation(id, target);
-        if (!install(id, error)) {
+        if (!installVersion(id, installed, error)) {
             m_settings->setRunnerLocation(id, m_rebuild->previous);
             m_rebuild.reset();
             return false;
@@ -397,13 +409,29 @@ RunnerManager::Status RunnerManager::status(const QString& id) const
     s.error = m_errors.value(id);
     if (s.error.isEmpty())
         s.error = readJson(RunnerInstall::failurePath(id)).value(QLatin1String("error")).toString();
+    s.updateCheckedAt = m_updates->checkedAt();
+    s.updateCheckFailed = m_updates->failed();
+    if (!rec.isEmpty()) {
+        // also for a copy whose program is missing: the dialog that repairs it shows what install()
+        // will take, and installConfirmed() can then compare against exactly that
+        const Target want = target(*spec, s.installedVersion);
+        s.updateVersion = want.version;
+        s.updateFromUpstream = want.upstream;
+        s.updateVerified = want.verified;
+        const RunnerUpdate::Entry entry = m_updates->entry(spec->id);
+        if (want.version.isEmpty() && !s.installedVersion.isEmpty()
+            && s.installedVersion.compare(spec->pinnedVersion(), Qt::CaseInsensitive) != 0 && isKnownVersion(*spec, s.installedVersion)) {
+            s.repairVersion = s.installedVersion;
+            s.repairVerified = entry.version().compare(s.installedVersion, Qt::CaseInsensitive) == 0 ? entry.verified() : true;
+        }
+    }
     if (!rec.isEmpty() && !QFileInfo::exists(s.executable)) {
         s.state = State::Failed;
         s.error = m_errors.value(id, QStringLiteral("Some files of %1 were left in %2. Install it again over them, or uninstall to delete them.")
                                          .arg(spec->name, QDir::toNativeSeparators(Paths::runnerDir(id))));
-    } else if (!rec.isEmpty())
-        s.state = spec->isPinned() && s.installedVersion != s.pinnedVersion ? State::UpdateAvailable : State::Installed;
-    else if (!s.error.isEmpty())
+    } else if (!rec.isEmpty()) {
+        s.state = s.updateVersion.isEmpty() ? State::Installed : State::UpdateAvailable;
+    } else if (!s.error.isEmpty())
         s.state = State::Failed;
     else if (spec->custom && m_installedCustom.contains(id))
         s.state = State::Missing; // it was installed once and its folder is not there any more
@@ -411,6 +439,116 @@ RunnerManager::Status RunnerManager::status(const QString& id) const
         s.state = spec->isPinned() ? State::NotInstalled : State::Unavailable;
     return s;
 }
+
+RunnerManager::Target RunnerManager::target(const RunnerSpec& spec, const QString& installed) const
+{
+    Target want;
+    if (spec.isBuiltIn() || !spec.isPinned())
+        return want; // nothing on this PC to install: no update can be offered either
+    const QString pin = spec.pinnedVersion();
+    if (installed.isEmpty()) {
+        // a record without a version (an old or hand-edited install): the pin is the only version known
+        want.version = pin;
+        return want;
+    }
+    if (spec.custom) {
+        // a runner the user added only ever installs the commit it was imported at: a copy that says
+        // anything else is offered that commit, never an upstream one
+        if (installed.compare(pin, Qt::CaseInsensitive) != 0)
+            want.version = pin;
+        return want;
+    }
+    const RunnerUpdate::Entry entry = m_updates->entry(spec.id);
+    if (spec.install == RunnerSpec::Install::BuildFromSource) {
+        if (entry.kind == RunnerUpdate::Kind::Commit && !entry.commit.isEmpty()) {
+            const bool current = entry.commit.startsWith(installed, Qt::CaseInsensitive) || installed.startsWith(entry.commit, Qt::CaseInsensitive);
+            if (current)
+                return want; // the installed commit is what upstream has, even if the pin is an older one
+            want.upstream = true;
+            want.version = entry.version();
+            return want;
+        }
+        const bool current = !pin.isEmpty() && (pin.startsWith(installed, Qt::CaseInsensitive) || installed.startsWith(pin, Qt::CaseInsensitive));
+        if (!current)
+            want.version = pin;
+        return want;
+    }
+    const QString upstream = entry.version();
+    const bool upstreamNewer = !upstream.isEmpty() && RunnerUpdate::isNewerTag(upstream, installed);
+    const bool pinNewer = RunnerUpdate::isNewerTag(pin, installed);
+    if (upstreamNewer && (!pinNewer || RunnerUpdate::isNewerTag(upstream, pin))) {
+        want.upstream = true;
+        want.version = upstream;
+        want.verified = entry.verified();
+    } else if (pinNewer) {
+        want.version = pin;
+    }
+    return want;
+}
+
+RunnerSpec RunnerManager::updateSpec(const RunnerSpec& spec) const
+{
+    const RunnerUpdate::Entry entry = m_updates->entry(spec.id);
+    RunnerSpec update = spec;
+    if (entry.kind == RunnerUpdate::Kind::Commit) {
+        update.commit = entry.commit;
+        // the tree of a commit upstream has moved to is not pinned here; the commit id itself is checked
+        update.tree.clear();
+        return update;
+    }
+    update.releaseTag = entry.tag;
+    update.assetName = entry.assetName;
+    update.assetUrl = entry.assetUrl;
+    // empty when the release published no digest: the card says Unverified and the install unpacks
+    // and checks the program before it replaces anything
+    update.assetSha256 = entry.sha256;
+    // the pinned release's per-file hashes belong to that release, not to another one
+    update.fileSha256.clear();
+    return update;
+}
+
+bool RunnerManager::hasInstall(const QString& id) const { return !installRecord(id).isEmpty(); }
+
+bool RunnerManager::isKnownVersion(const RunnerSpec& spec, const QString& version) const
+{
+    if (version.isEmpty())
+        return false;
+    if (spec.pinnedVersion().compare(version, Qt::CaseInsensitive) == 0)
+        return true;
+    // A custom runner only ever installs the commit it was imported at: an answer an earlier launcher
+    // cached for it must not make a repair or a rebuild pick that commit with the tree pin cleared.
+    if (spec.custom)
+        return false;
+    const RunnerUpdate::Entry entry = m_updates->entry(spec.id);
+    if (spec.install == RunnerSpec::Install::BuildFromSource)
+        return entry.kind == RunnerUpdate::Kind::Commit && !entry.commit.isEmpty()
+               && (entry.commit.startsWith(version, Qt::CaseInsensitive) || version.startsWith(entry.commit, Qt::CaseInsensitive));
+    return !entry.version().isEmpty() && entry.version().compare(version, Qt::CaseInsensitive) == 0;
+}
+
+bool RunnerManager::specForVersion(const RunnerSpec& spec, const QString& version, RunnerSpec* out) const
+{
+    if (!isKnownVersion(spec, version))
+        return false;
+    *out = spec.pinnedVersion().compare(version, Qt::CaseInsensitive) == 0 ? spec : updateSpec(spec);
+    return true;
+}
+
+bool RunnerManager::checkForUpdates()
+{
+    QList<const RunnerSpec*> installed;
+    for (const RunnerSpec* runner : specs()) {
+        // A runner the user added is the exact commit they imported: its build scripts, pre-cache
+        // commands and CLI contract were read from that commit, so a newer upstream commit is never
+        // offered for it (target() refuses one too, for a cache written before this rule).
+        if (runner->isBuiltIn() || runner->custom || runner->repo.isEmpty() || !hasInstall(runner->id))
+            continue;
+        installed << runner;
+    }
+    return m_updates->check(installed);
+}
+
+RunnerUpdate& RunnerManager::updates() const { return *m_updates; }
 
 bool RunnerManager::isRunnable(const QString& id) const
 {
@@ -431,7 +569,25 @@ QString RunnerManager::busyId() const
     return m_task ? m_taskId : QString();
 }
 
-bool RunnerManager::install(const QString& id, QString* error)
+bool RunnerManager::install(const QString& id, QString* error, std::function<void()> starting)
+{
+    return installVersion(id, installRecord(id).value(QLatin1String("version")).toString(), error, std::move(starting));
+}
+
+bool RunnerManager::installConfirmed(const QString& id, const Status& confirmed, QString* error, std::function<void()> starting)
+{
+    const Status now = status(id);
+    if (now.updateVersion != confirmed.updateVersion || now.updateFromUpstream != confirmed.updateFromUpstream
+        || now.updateVerified != confirmed.updateVerified || now.repairVersion != confirmed.repairVersion
+        || now.repairVerified != confirmed.repairVerified) {
+        if (error)
+            *error = QStringLiteral("The update changed since this window opened. Close it and choose Update again to see what will be installed.");
+        return false;
+    }
+    return install(id, error, std::move(starting));
+}
+
+bool RunnerManager::installVersion(const QString& id, const QString& installedVersion, QString* error, std::function<void()> starting)
 {
     auto refuse = [error](const QString& why) {
         if (error)
@@ -441,7 +597,8 @@ bool RunnerManager::install(const QString& id, QString* error)
     const RunnerSpec* spec = this->spec(id);
     if (!spec || spec->isBuiltIn())
         return refuse(QStringLiteral("XSEmu Core comes with the launcher and has nothing to install."));
-    if (!spec->isPinned())
+    const Target want = target(*spec, installedVersion);
+    if (!spec->isPinned() && !want.upstream)
         return refuse(QStringLiteral("%1 is not available yet: no release is pinned for this launcher version.").arg(spec->name));
     if (spec->custom && m_inUse) {
         if (const QString busy = m_inUse(id); !busy.isEmpty())
@@ -454,8 +611,17 @@ bool RunnerManager::install(const QString& id, QString* error)
     if (m_move || m_removing.contains(id))
         return refuse(busyReason(id));
     m_errors.remove(id);
+    RunnerSpec chosen;
+    if (want.upstream) {
+        chosen = updateSpec(*spec);
+    } else if (!installedVersion.isEmpty() && specForVersion(*spec, installedVersion, &chosen)) {
+        // a repair or a rebuild keeps the version the copy has when this launcher can make it again,
+        // so a copy newer than the pin is not silently replaced by it
+    } else {
+        chosen = *spec;
+    }
     m_taskId = id;
-    m_task = new RunnerInstall(*spec, this);
+    m_task = new RunnerInstall(chosen, this);
     connect(m_task, &RunnerInstall::progressChanged, this, [this, id] { emit changed(id); });
     connect(m_task, &RunnerInstall::finished, this, [this, id](bool ok, const QString& why) {
         // stopping it ourselves is not a failure: nothing to remember, and the status that follows is
@@ -492,6 +658,8 @@ bool RunnerManager::install(const QString& id, QString* error)
         emit stateChanged(id);
         emit installFinished(id, ok, why);
     });
+    if (starting)
+        starting();
     m_task->start();
     emit changed(id);
     emit stateChanged(id);

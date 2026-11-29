@@ -13,6 +13,7 @@
 #include "core/Paths.h"
 #include "core/Runner.h"
 #include "core/RunnerManager.h"
+#include "core/RunnerUpdate.h"
 #include "core/SaveTransfer.h"
 #include "pages/RunnerUi.h"
 #include "core/TitleConfig.h"
@@ -500,7 +501,7 @@ QStringList DevLever::states()
         QStringLiteral("in-game-boot-error"), QStringLiteral("in-game-back-to-library"),
         QStringLiteral("runners"), QStringLiteral("runners-install-confirm"), QStringLiteral("runners-building"),
         QStringLiteral("runners-options"),
-        QStringLiteral("runners-install-error"), QStringLiteral("runners-change-location"),
+        QStringLiteral("runners-install-error"), QStringLiteral("runners-change-location"), QStringLiteral("runners-update-available"),
         QStringLiteral("runners-custom-not-found"), QStringLiteral("runners-custom-remove-confirm"),
         QStringLiteral("details-runs-with-kelvaroq"),
         QStringLiteral("details-runs-with-picker"), QStringLiteral("details-run-profile"), QStringLiteral("details-artwork"), QStringLiteral("details-artwork-match"),
@@ -940,6 +941,25 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
             f.pinnedVersion = Runners::find(xtx)->pinnedVersion();
             f.error = QStringLiteral("The build stopped: cargo exited with code 101 (linker link.exe not found). Nothing was installed.");
             s.runners.simulateForScreenshot(xtx, f);
+        } else if (st == QLatin1String("runners-update-available")) {
+            // a newer release whose digest is published, and one that publishes none (unverified)
+            RunnerUpdate::Entry verified;
+            verified.kind = RunnerUpdate::Kind::Release;
+            verified.tag = QStringLiteral("v0.2.1");
+            verified.assetName = QStringLiteral("Kelvaroq-0.2.1-windows-x64.zip");
+            verified.assetUrl = QStringLiteral("https://github.com/stellarr-studio/kelvaroq/releases/download/v0.2.1/Kelvaroq-0.2.1-windows-x64.zip");
+            verified.sha256 = QStringLiteral("b7d1f0a4c9e2775d3f6b8a0c1d2e3f405162738495a6b7c8d9e0f1a2b3c4d5e6");
+            verified.publishedAt = QDateTime::currentDateTime().addDays(-3);
+            RunnerUpdate::Entry unverified;
+            unverified.kind = RunnerUpdate::Kind::Release;
+            unverified.tag = QStringLiteral("v1.1.0");
+            unverified.assetName = QStringLiteral("PercyScarlett_v1.1.0_runtime_Win64.zip");
+            unverified.assetUrl = QStringLiteral("https://github.com/rpatty-dev/PercyScarlett/releases/download/v1.1.0/PercyScarlett_v1.1.0_runtime_Win64.zip");
+            unverified.publishedAt = QDateTime::currentDateTime().addDays(-1);
+            QHash<QString, RunnerUpdate::Entry> found;
+            found.insert(QStringLiteral("kelvaroq"), verified);
+            found.insert(QStringLiteral("percyscarlett"), unverified);
+            s.runners.updates().simulateForScreenshot(found, QDateTime::currentDateTime().addSecs(-7 * 60));
         }
     } else if (st == QLatin1String("first-launch-network"))
         w.firstLaunchPage()->setStep(1);
@@ -1025,6 +1045,18 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
         // an installed runner moving to another drive with little room left on it (the free space is invented)
         DiskSpace::setFreeBytesFunction([](const QString&) { return 14LL * 1024 * 1024 * 1024; });
         QTimer::singleShot(0, &w, [&w, &s] { RunnerUi::changeLocation(&w, s, QStringLiteral("victory-dexnom"), root(QStringLiteral("Games/Runners"))); });
+    }
+    if (st == QLatin1String("runners-update-available")) {
+        // bring the unverified second update into the same view as the verified one
+        QTimer::singleShot(0, &w, [&w] {
+            QWidget* card = w.findChild<QWidget*>(QStringLiteral("runner-percyscarlett"));
+            for (QWidget* parent = card ? card->parentWidget() : nullptr; parent; parent = parent->parentWidget()) {
+                if (auto* scroll = qobject_cast<QScrollArea*>(parent)) {
+                    scroll->ensureWidgetVisible(card, 0, 24);
+                    break;
+                }
+            }
+        });
     }
     if (st == QLatin1String("settings-runners-folder")) {
         QWidget* page = w.settingsPage()->sectionPage(SettingsPage::Section::GameFolders);

@@ -7,6 +7,7 @@
 #include "core/Format.h"
 #include "core/HardwareInfo.h"
 #include "core/LaunchConfig.h"
+#include "core/RunnerUpdate.h"
 #include "widgets/Badge.h"
 #include "widgets/Button.h"
 #include "widgets/Card.h"
@@ -210,6 +211,9 @@ public:
         auto* badges = new QHBoxLayout;
         badges->setSpacing(6);
         badges->addStretch(1);
+        m_verify = new Badge;
+        m_verify->setObjectName(QStringLiteral("runnerUpdateVerify"));
+        badges->addWidget(m_verify);
         m_status = new Badge;
         badges->addWidget(m_status);
         m_default = new Badge(QStringLiteral("Default"), Theme::Tone::Neutral);
@@ -328,6 +332,16 @@ public:
         using S = RunnerManager::State;
         const RunnerManager::Status st = m_s.runners.status(m_spec.id);
         RunnerUi::updateStatusBadge(m_status, st);
+        const bool update = st.state == S::UpdateAvailable;
+        m_verify->setVisible(update);
+        if (update) {
+            m_verify->setText(st.updateVerified ? QStringLiteral("Verified") : QStringLiteral("Unverified"));
+            m_verify->setTone(st.updateVerified ? Theme::Tone::Success : Theme::Tone::Warning);
+            m_verify->setToolTip(st.updateVerified
+                                     ? (st.updateFromUpstream ? QStringLiteral("The release publishes its SHA-256, and the download must match it before it is installed.")
+                                                              : QStringLiteral("The pinned release's SHA-256 is compiled into the launcher."))
+                                     : QStringLiteral("This release publishes no SHA-256, so the download cannot be checked against the publisher's hash."));
+        }
         RunnerUi::updatePrecacheBadge(m_precache, m_spec, m_s.settings.xsemuWarmup());
         m_default->setVisible(m_s.settings.defaultRunner() == m_spec.id);
         m_recommended->setVisible(!m_spec.isBuiltIn() && RunnerUi::recommendation(m_s).runnerId == m_spec.id);
@@ -416,6 +430,7 @@ private:
     RunnerSpec m_spec;
     Badge* m_recommended;
     Badge* m_precache;
+    Badge* m_verify;
     Badge* m_status;
     Badge* m_default;
     Label* m_detail;
@@ -447,6 +462,12 @@ RunnersPage::RunnersPage(Services& services, QWidget* parent)
     add->setObjectName(QStringLiteral("addCustomRunner"));
     connect(add, &Button::clicked, this, [this] { openCustomRunnerDialog(window(), m_s); });
     page.header->addAction(add);
+    // The installed runners' own repositories, asked on a click (and once at start): the results are
+    // cached, and each card offers what is newer than the copy it has.
+    auto* check = new Button(QStringLiteral("Check for updates"), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("refresh"));
+    check->setObjectName(QStringLiteral("checkRunnerUpdates"));
+    check->setToolTip(QStringLiteral("Asks each installed runner's GitHub repository for its newest release or commit. Nothing is installed without a click."));
+    page.header->addAction(check);
     auto* gpu = new Card(Card::Kind::Surface, Metrics::RadiusLg);
     gpu->setObjectName(QStringLiteral("detectedGpu"));
     auto* gl = new QHBoxLayout(gpu);
@@ -458,6 +479,14 @@ RunnersPage::RunnersPage(Services& services, QWidget* parent)
     gl->addWidget(gpuName);
     page.header->addAction(gpu);
 
+    // how old the cached answers are, small and right-aligned above the cards
+    auto* checked = new Label({}, Label::Style::Caption, Theme::Role::Text3);
+    checked->setObjectName(QStringLiteral("runnerUpdateChecked"));
+    checked->setAlignment(Qt::AlignRight);
+    auto* checkedRow = new QHBoxLayout;
+    checkedRow->addStretch(1);
+    checkedRow->addWidget(checked, 0, Qt::AlignRight | Qt::AlignVCenter);
+    page.content->addLayout(checkedRow);
     m_list = new QVBoxLayout;
     m_list->setSpacing(12);
     page.content->addLayout(m_list);
@@ -471,13 +500,50 @@ RunnersPage::RunnersPage(Services& services, QWidget* parent)
     why->setWordWrap(true);
     page.content->addSpacing(12);
     page.content->addWidget(why);
-    auto* foot = new Label(QStringLiteral("Pick a runner per game in its details. Community runners are projects by their authors, run as separate programs; XSEmu Launcher installs the pinned version and never updates past it."),
+    auto* foot = new Label(QStringLiteral("Pick a runner per game in its details. Community runners are projects by their authors, run as separate programs. "
+                                          "XSEmu Launcher installs the pinned version; when the runner's own repository has a newer release or commit, its card offers that update as a click."),
                            Label::Style::Caption, Theme::Role::Text3);
     foot->setWordWrap(true);
     page.content->addSpacing(4);
     page.content->addWidget(foot);
     page.content->addStretch(1);
     reorder();
+
+    const auto refreshChecked = [this, check, checked] {
+        RunnerUpdate& updates = m_s.runners.updates();
+        bool installed = false;
+        for (const RunnerSpec* runner : m_s.runners.specs())
+            installed = installed || (!runner->isBuiltIn() && m_s.runners.hasInstall(runner->id));
+        const bool checking = updates.checking();
+        check->setEnabled(!checking && installed);
+        check->setText(checking ? QStringLiteral("Checking...") : QStringLiteral("Check for updates"));
+        const QDateTime at = updates.checkedAt().toLocalTime();
+        if (updates.failed()) {
+            const QString ago = at.isValid() ? Format::ago(at) : QString();
+            checked->setText(ago.isEmpty() ? QStringLiteral("Couldn't check runner updates")
+                                           : QStringLiteral("Couldn't check runner updates \u00B7 last check %1").arg(ago));
+        } else if (checking) {
+            checked->setText(QStringLiteral("Asking GitHub for the newest runner releases and commits..."));
+        } else if (at.isValid()) {
+            const QString ago = Format::ago(at);
+            checked->setText(ago == QLatin1String("Just now") ? QStringLiteral("Runner updates checked just now")
+                                                              : QStringLiteral("Runner updates checked %1").arg(ago));
+        } else {
+            checked->setText(installed ? QStringLiteral("Runner updates not checked yet") : QStringLiteral("No runners installed yet"));
+        }
+        checked->setRole(updates.failed() ? Theme::Role::Text2 : Theme::Role::Text3);
+        checked->setToolTip(updates.failed() ? updates.quietError() : QString());
+    };
+    refreshChecked();
+    connect(check, &Button::clicked, this, [this] { m_s.runners.checkForUpdates(); });
+    connect(&m_s.runners, &RunnerManager::updatesChanged, this, [this, refreshChecked] {
+        refreshChecked();
+        for (RunnerCard* c : std::as_const(m_cards))
+            c->refresh();
+    });
+    // the first install makes the button usable, and an uninstall can take the last one away
+    connect(&m_s.runners, &RunnerManager::stateChanged, this, [refreshChecked](const QString&) { refreshChecked(); });
+    connect(&m_s.runners, &RunnerManager::catalogChanged, this, [refreshChecked](const QString&) { refreshChecked(); });
 
     connect(&m_s.runners, &RunnerManager::catalogChanged, this, [this](const QString& id) {
         // removed from the catalogue, or changed enough to need a new card: reorder() builds the one

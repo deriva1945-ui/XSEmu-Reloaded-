@@ -9,8 +9,9 @@
 
 // A runner is a program that can run a game for the launcher: XSEmu itself, or a third-party port that
 // we start as a separate program (we never link or copy their code). The list is curated and compiled
-// in: every third-party runner is pinned to one release asset (with its SHA-256) or one commit, and
-// "update available" only ever means the pin in this list changed.
+// in: every third-party runner is pinned to one release asset (with its SHA-256) or one commit, which
+// is what a fresh install takes. "Update available" is either a pin this launcher moved or a newer
+// release or commit the runner's own repository has (RunnerUpdate); a check never offers a downgrade.
 //
 //   const RunnerSpec* r = Runners::find(QStringLiteral("victory-dexnom"));
 //   QStringList args = r->expand(r->launchArgs, {{"gameDir", game.folder()}});
