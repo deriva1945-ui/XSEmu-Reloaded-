@@ -4878,9 +4878,17 @@ pub fn end_title(code: u32) -> ! {
             std::thread::sleep(std::time::Duration::from_secs(15));
             windows_sys::Win32::System::Threading::TerminateProcess(windows_sys::Win32::System::Threading::GetCurrentProcess(), code);
         });
-        let watchdog = rx.recv_timeout(std::time::Duration::from_secs(1)).unwrap_or(0);
+        let watchdog = rx.recv_timeout(std::time::Duration::from_secs(5)).unwrap_or(0);
         crate::hle::xgameruntime::gamesave::settle_for_exit();
         crate::log::flush();
+        if watchdog == 0 {
+            // the watchdog did not name itself in time. Suspending every other thread now would
+            // suspend it too (`suspend_other_threads(0)` keeps no thread), and nothing would be
+            // left to end the process: the title's exit hung here for ever. The saves settled and
+            // the log is out, so the process ends now instead.
+            windows_sys::Win32::System::Threading::TerminateProcess(windows_sys::Win32::System::Threading::GetCurrentProcess(), code);
+            std::process::abort()
+        }
         // the title's threads stop first: with its fences at the maximum a running title thinks
         // the GPU is done and resets command allocators the GPU still runs (Fortnite: a device
         // hang at the end of a run)
