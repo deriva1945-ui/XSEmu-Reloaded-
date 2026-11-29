@@ -136,6 +136,7 @@ void seedRunners()
     seedRunner(QStringLiteral("kelvaroq"), Runners::find(QStringLiteral("kelvaroq"))->pinnedVersion(), 26 * 3600);
     seedRunner(QStringLiteral("victory-dexnom"), QStringLiteral("2e01ab4"), 9 * 24 * 3600);
     seedRunner(QStringLiteral("percyscarlett"), Runners::find(QStringLiteral("percyscarlett"))->pinnedVersion(), 2 * 3600);
+    seedRunner(QStringLiteral("victory-7900xtx"), Runners::find(QStringLiteral("victory-7900xtx"))->pinnedVersion(), 5 * 3600);
 }
 
 // A user-added runner as the Runners page keeps it after the Add custom runner flow: its settings
@@ -498,13 +499,14 @@ QStringList DevLever::states()
         QStringLiteral("in-game-fullscreen"), QStringLiteral("in-game-crashed"), QStringLiteral("in-game-device-removed"),
         QStringLiteral("in-game-boot-error"), QStringLiteral("in-game-back-to-library"),
         QStringLiteral("runners"), QStringLiteral("runners-install-confirm"), QStringLiteral("runners-building"),
+        QStringLiteral("runners-options"),
         QStringLiteral("runners-install-error"), QStringLiteral("runners-change-location"),
         QStringLiteral("runners-custom-not-found"), QStringLiteral("runners-custom-remove-confirm"),
         QStringLiteral("details-runs-with-kelvaroq"),
         QStringLiteral("details-runs-with-picker"), QStringLiteral("details-run-profile"), QStringLiteral("details-artwork"), QStringLiteral("details-artwork-match"),
         QStringLiteral("details-runs-with-dexnom"),
         QStringLiteral("warmup-runner"), QStringLiteral("warmup-custom-runner"), QStringLiteral("warmup-unsupported"), QStringLiteral("details-precache-unsupported"), QStringLiteral("library-runner-own-window"), QStringLiteral("library-runner-floating-bar"),
-        QStringLiteral("warmup-runner-picker"),
+        QStringLiteral("warmup-runner-picker"), QStringLiteral("details-runs-with-victory"),
         QStringLiteral("share-settings"), QStringLiteral("share-defaults"), QStringLiteral("import-preview"), QStringLiteral("import-error"),
     };
 }
@@ -646,6 +648,11 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
         w.showGameDetails(coast);
     } else if (st == QLatin1String("details-runs-with-kelvaroq")) {
         s.settings.setGameOverride(coast.titleId(), QStringLiteral("runner"), QStringLiteral("kelvaroq"));
+        w.showGameDetails(coast);
+    } else if (st == QLatin1String("details-runs-with-victory")) {
+        // the fork's own switch for this game: its output size (VICTORY_OUTPUT), chosen for one title
+        s.settings.setGameOverride(coast.titleId(), QStringLiteral("runner"), QStringLiteral("victory-7900xtx"));
+        s.settings.setGameOverride(coast.titleId(), QStringLiteral("output"), QStringLiteral("2560x1440"));
         w.showGameDetails(coast);
     } else if (st == QLatin1String("details-runs-with-picker"))
         w.showGameDetails(coast);
@@ -903,6 +910,17 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
     } else if (st.startsWith(QLatin1String("runners"))) {
         w.showPage(Page::Runners);
         const QString xtx = QStringLiteral("victory-7900xtx");
+        if (st == QLatin1String("runners-options")) {
+            // its card's own switch, scrolled into view: the fork's light estimate, off as the fork has it
+            if (QWidget* toggle = w.findChild<QWidget*>(QStringLiteral("option-victory-7900xtx-ambient"))) {
+                for (QScrollArea* area : w.findChildren<QScrollArea*>()) {
+                    if (area->isAncestorOf(toggle)) {
+                        area->ensureWidgetVisible(toggle, 0, 240);
+                        break;
+                    }
+                }
+            }
+        }
         if (st == QLatin1String("runners-building")) {
             RunnerManager::Status b;
             b.state = RunnerManager::State::Installing;
@@ -956,6 +974,12 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
                 s.runners.simulateForScreenshot(QString::fromLatin1(id), missing);
             if (auto* picker = w.findChild<RunsWithSelector*>(QStringLiteral("warmupRunner")))
                 picker->openPicker();
+        });
+    if (st == QLatin1String("details-runs-with-victory"))
+        QTimer::singleShot(0, &w, [&w] {
+            // the runner's card sits below the overrides: the grab shows it, not the top of the page
+            if (QWidget* card = w.gameDetailsPage()->findChild<QWidget*>(QStringLiteral("runnerSettingsCard")))
+                w.gameDetailsPage()->findChild<QScrollArea*>()->ensureWidgetVisible(card, 0, 280);
         });
     if (st == QLatin1String("details-run-profile"))
         QTimer::singleShot(0, &w, [&w] {

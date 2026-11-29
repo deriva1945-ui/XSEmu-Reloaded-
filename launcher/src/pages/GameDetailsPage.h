@@ -21,8 +21,9 @@ class Toggle;
 // Game details (Game details page): the hero band with cover, title (or the game's logo) and play
 // record; the action bar (Play / Warm up, shader state, Open folder, more); and six cards: the game's
 // facts, the shader cache as far as the launcher can tell, the last run, its artwork (ArtworkCard),
-// per-game overrides that write the title's own xcl.toml (or the launcher's per-game settings), and
-// the game's own run profile when it has one.
+// per-game overrides that write the title's own xcl.toml (or the launcher's per-game settings), the
+// choices the game's third-party runner takes for this game only (RunnerSpec::settings), and the
+// game's own run profile when it has one.
 // Reached from a cover tile; Back returns.
 class GameDetailsPage : public QWidget {
     Q_OBJECT
@@ -44,6 +45,7 @@ protected:
 private:
     void refresh();
     void refreshOverrides();
+    void refreshRunnerSettings(const RunnerSpec& runner);
     void refreshRunProfile();
     void requestPlay();
     void onStats();
@@ -64,6 +66,9 @@ private:
     ArtworkCard* m_artCard;
     InfoCard* m_overrides;
     Label* m_overridesNote;
+    InfoCard* m_runnerCard;                  // the runner's own choices for this game; hidden when it has none
+    QList<SegmentedControl*> m_runnerSegs;   // one per row, rebuilt when the game's runner changes
+    QString m_runnerCardId;                  // the runner the rows were built for
     InfoCard* m_profileCard;
     Toggle* m_ownProfile;
     RunProfileEditor* m_profileEditor;

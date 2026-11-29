@@ -52,6 +52,7 @@ private slots:
     void actionBarFitsTheSmallestWindow();
     void qualityPresetsShowAndApply();
     void qualityPresetsOffWithoutCore();
+    void runnerChoicesArePerGame();
 
 private:
     QAbstractButton* button(const char* name) const;
@@ -585,6 +586,42 @@ void TestInGame::qualityPresetsOffWithoutCore()
     QVERIFY(!LaunchConfig::qualityPreset(m_s->settings, id));
     QVERIFY(!LaunchConfig::runEnvironment(QProcessEnvironment(), m_s->settings, id).contains(QStringLiteral("XCL_UPSCALER")));
     QVERIFY(!LaunchConfig::titleValues(m_s->settings, id).contains(QStringLiteral("title_memory_mb")));
+}
+
+// The runner's own choices for this game (RunnerSpec::settings) get a row each on Game details, for
+// the runner the game runs with only; the choice is stored in the game's overrides, Default clears
+// it, and a runner that takes none leaves the card away. XSEmu Core's own keys stay where they are.
+void TestInGame::runnerChoicesArePerGame()
+{
+    const Game garden = fixtureGame(QStringLiteral("Signal Garden"));
+    QTRY_VERIFY_WITH_TIMEOUT(m_s->library.game(garden.titleId()).isValid(), 10000);
+    m_w->showGameDetails(garden);
+    QApplication::processEvents();
+    const QString id = garden.titleId();
+    GameDetailsPage* page = m_w->gameDetailsPage();
+    QVERIFY2(!page->findChild<SegmentedControl*>(QStringLiteral("runnerSetting-fps")), "Core takes no runner choices");
+
+    // VIctory-NVIDIA takes a frame cap for one game, and nothing is chosen until the player chooses
+    m_s->settings.setGameOverride(id, QStringLiteral("runner"), QStringLiteral("victory-nvidia"));
+    QTRY_VERIFY_WITH_TIMEOUT(page->findChild<SegmentedControl*>(QStringLiteral("runnerSetting-fps")), 5000);
+    SegmentedControl* fps = page->findChild<SegmentedControl*>(QStringLiteral("runnerSetting-fps"));
+    QVERIFY2(fps->isVisibleTo(page), "the runner's card is shown with its row");
+    QCOMPARE(fps->currentIndex(), 0);
+    QVERIFY2(fps->items().first().startsWith(QStringLiteral("Default")), qPrintable(fps->items().join(QLatin1Char('|'))));
+    const int sixty = fps->items().indexOf(QStringLiteral("60"));
+    QVERIFY(sixty > 0);
+    fps->setCurrentIndex(sixty);
+    QTRY_COMPARE(m_s->settings.gameOverrides(id).value(QStringLiteral("fps")).toString(), QStringLiteral("16667"));
+    QTRY_COMPARE(fps->currentIndex(), sixty);
+
+    // its Default takes the choice out of the game's overrides
+    fps->setCurrentIndex(0);
+    QTRY_VERIFY(!m_s->settings.gameOverrides(id).contains(QStringLiteral("fps")));
+
+    // a runner whose pin offers no switch of its own leaves the card empty again
+    m_s->settings.setGameOverride(id, QStringLiteral("runner"), QStringLiteral("kelvaroq"));
+    QTRY_VERIFY_WITH_TIMEOUT(!page->findChild<SegmentedControl*>(QStringLiteral("runnerSetting-fps")), 5000);
+    QVERIFY2(!m_s->settings.gameOverrides(id).contains(QStringLiteral("fps")), "another runner's choice is left as it was");
 }
 
 int main(int argc, char** argv)

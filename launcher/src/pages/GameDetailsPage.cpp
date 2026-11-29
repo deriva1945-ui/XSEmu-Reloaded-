@@ -413,6 +413,7 @@ GameDetailsPage::GameDetailsPage(Services& services, QWidget* parent)
     , m_artCard(new ArtworkCard(services))
     , m_overrides(new InfoCard(QStringLiteral("Per-game overrides")))
     , m_overridesNote(new Label({}, Label::Style::Caption, Theme::Role::Text3))
+    , m_runnerCard(new InfoCard(QStringLiteral("For this game, in its runner")))
     , m_profileCard(new InfoCard(QStringLiteral("Run profile")))
     , m_ownProfile(new Toggle)
     , m_profileEditor(new RunProfileEditor(12))
@@ -472,6 +473,9 @@ GameDetailsPage::GameDetailsPage(Services& services, QWidget* parent)
     right->addWidget(m_overrides);
     m_overridesNote->setWordWrap(true);
     right->addWidget(m_overridesNote);
+    m_runnerCard->setObjectName(QStringLiteral("runnerSettingsCard"));
+    m_runnerCard->hide();
+    right->addWidget(m_runnerCard);
     auto* own = new QWidget;
     auto* oh = new QHBoxLayout(own);
     oh->setContentsMargins(0, 0, 0, 0);
@@ -956,7 +960,10 @@ void GameDetailsPage::refreshOverrides()
          {QVariant(), QStringLiteral("warn"), QStringLiteral("debug"), QStringLiteral("trace")}, QStringLiteral("info")},
     };
     // every per-game choice lives in AppSettings::gameOverrides: LaunchConfig::prepareTitle writes the
-    // xcl.toml keys from there into the title's xcl.toml when the game starts
+    // xcl.toml keys from there into the title's xcl.toml when the game starts, and the runner the game
+    // runs with reads its own choices from the same map
+    const RunnerSpec& gameRunner = m_s.emulator.runnerFor(m_game);
+    refreshRunnerSettings(gameRunner);
     const QString tomlPath = Paths::xclToml(id);
     const QVariantMap chosen = m_s.settings.gameOverrides(id);
 
@@ -1080,10 +1087,49 @@ void GameDetailsPage::refreshOverrides()
     m_overrideReset->setVisible(count > 0);
 
     const bool playingThis = m_s.emulator.isActive() && m_s.emulator.game().titleId() == id;
-    const RunnerSpec& runner = m_s.emulator.runnerFor(m_game);
     m_overridesNote->setText(playingThis ? QStringLiteral("Changes apply the next time %1 starts.").arg(m_game.title())
-                                         : runner.isBuiltIn()
+                                         : gameRunner.isBuiltIn()
                                          ? QStringLiteral("These choices apply when the game starts. Console, display mode, raytracing, keyboard and mouse and log level go into %1; the quality preset also sets the launch environment.%2")
                                                .arg(QDir::toNativeSeparators(tomlPath), profileWins(m_s.settings, id))
-                                         : QStringLiteral("%1 gets the console when the game starts; the other choices apply when it runs with XSEmu Core.").arg(runner.name));
+                                         : QStringLiteral("%1 gets the console when the game starts; the other choices above apply when it runs with XSEmu Core.").arg(gameRunner.name));
+}
+
+// The choices the game's runner takes for one game (RunnerSpec::settings): it reads them from its
+// environment or command line at every run of this game, and from nowhere else. Stored in
+// AppSettings::gameOverrides under the setting's key; Default clears it. The rows belong to the
+// runner the game runs with, so they are rebuilt when that changes, and a runner with none of its
+// own leaves the card hidden.
+void GameDetailsPage::refreshRunnerSettings(const RunnerSpec& runner)
+{
+    if (m_runnerCardId != runner.id) {
+        m_runnerCardId = runner.id;
+        m_runnerSegs.clear();
+        m_runnerCard->begin();
+        for (const RunnerSpec::Setting& setting : runner.settings) {
+            auto* seg = new SegmentedControl(setting.labels);
+            seg->setObjectName(QStringLiteral("runnerSetting-") + setting.key);
+            seg->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+            seg->setToolTip(setting.description);
+            m_runnerCard->addRow(setting.label, seg, nullptr, setting.key, Qt::AlignLeft)->setToolTip(setting.description);
+            m_runnerSegs << seg;
+            const QString key = setting.key;
+            const QStringList values = setting.values;
+            connect(seg, &SegmentedControl::currentChanged, this, [this, key, values](int index) {
+                if (index <= 0 || index >= values.size())
+                    m_s.settings.clearGameOverride(m_game.titleId(), key);
+                else
+                    m_s.settings.setGameOverride(m_game.titleId(), key, values[index]);
+                QTimer::singleShot(0, this, &GameDetailsPage::refreshOverrides);
+            });
+        }
+        m_runnerCard->end();
+    }
+    m_runnerCard->setVisible(!runner.settings.isEmpty());
+    const QVariantMap chosen = m_s.settings.gameOverrides(m_game.titleId());
+    for (int i = 0; i < runner.settings.size() && i < m_runnerSegs.size(); ++i) {
+        const RunnerSpec::Setting& setting = runner.settings[i];
+        SegmentedControl* seg = m_runnerSegs[i];
+        const QSignalBlocker quiet(seg);
+        seg->setCurrentIndex(qMax(0, setting.values.indexOf(RunnerSpec::settingValue(setting, chosen))));
+    }
 }
