@@ -1180,6 +1180,9 @@ pub unsafe fn close(obj: *mut c_void) -> Result<Translation, String> {
                         super::residency::note_list_untracked(st.pc);
                         super::gpu_timing::op_grid(raw_list, super::gpu_timing::Kind::Dispatch, || title_pso, [x, y, z], || list.Dispatch(x, y, z));
                         super::markers::after_op(raw_list, "dispatch", title_pso);
+                        if let Some(layout) = layout.as_ref() {
+                            super::bind::note_ran_writes(title_pso, layout, &table);
+                        }
                         if super::bind::dispatch_snapshot_enabled() {
                             if let Some(layout) = layout.clone() {
                                 super::bind::note_dispatch_snapshot(st.pc, title_pso, Some([x, y, z]), layout, table.clone(), (io[..16].to_vec(), user_sgprs, inline as u32));

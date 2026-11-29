@@ -2557,6 +2557,19 @@ fn note_built_writes(this: *mut c_void, title_pso: usize) {
     super::indirect::written(&ranges);
 }
 
+/// A dispatch of the title's pipeline ran with `layout` over `args` (the console-list path too):
+/// what its UAVs cover is written again, whichever skip kept it (`indirect::written`).
+/// (The unwritten records exist for the frames a skipped writer leaves stale; a writer that runs
+/// must clear them or its readers are refused for the rest of the run.)
+pub(super) fn note_ran_writes(title_pso: usize, layout: &Layout, args: &[u8]) {
+    if super::indirect::nothing_unwritten() {
+        return;
+    }
+    super::indirect::produced(title_pso);
+    let writes = uav_writes(layout, args, console_descriptor);
+    super::indirect::written(&write_ranges(&writes));
+}
+
 /// The console words of the descriptor at `addr` and the PC resource behind it (0: none known).
 fn console_descriptor(addr: u32) -> Option<([u32; 8], usize)> {
     let words = super::console_heap::words_at(addr)?;
