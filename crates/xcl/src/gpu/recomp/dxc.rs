@@ -355,6 +355,16 @@ thread_local! {
     static VALIDATOR: RefCell<std::mem::ManuallyDrop<Option<(IDxcValidator, IDxcUtils)>>> = const { RefCell::new(std::mem::ManuallyDrop::new(None)) };
 }
 
+/// Give this thread's DXC objects back now. The threads the crate makes for one compile (`xcl-dxil`
+/// in `submit`) end straight after it, and there are as many of them as there are shaders: without
+/// this, `ManuallyDrop` would keep a validator for every one of them. The wrapper stays for the
+/// threads that end without calling this - a title's own - where the release must not happen
+/// (ZOR-688).
+pub fn release_thread_objects() {
+    COMPILER.with(|c| drop(c.borrow_mut().take()));
+    VALIDATOR.with(|v| drop(v.borrow_mut().take()));
+}
+
 fn validator() -> Result<(IDxcValidator, IDxcUtils), String> {
     VALIDATOR.with(|v| {
         if let Some(x) = v.borrow().as_ref() {
@@ -470,7 +480,7 @@ fn worker_wait() -> Option<std::time::Duration> {
 /// this worker's further compiles.
 fn worker_idle() {
     static ENDED: AtomicU64 = AtomicU64::new(0);
-    COMPILER.with(|c| c.borrow_mut().take());
+    release_thread_objects();
     let Some(heap) = HEAP.with(|h| h.borrow_mut().take()) else { return };
     match heap.end() {
         Ok(peak) => {
@@ -765,7 +775,11 @@ fn submit(src: &str, entry: &str, profile: &str, extra: &[&str], dxc_only: bool)
     if backend() != Backend::Dxc && extra.is_empty() && !dxc_only && !outlined {
         let direct = {
             let _slot = wait_for_memory();
-            std::thread::scope(|s| match std::thread::Builder::new().name("xcl-dxil".into()).stack_size(DXC_STACK).spawn_scoped(s, || compile_direct(src, entry, profile)) {
+            std::thread::scope(|s| match std::thread::Builder::new().name("xcl-dxil".into()).stack_size(DXC_STACK).spawn_scoped(s, || {
+                let made = compile_direct(src, entry, profile);
+                release_thread_objects();
+                made
+            }) {
                 Ok(t) => t.join().unwrap_or_else(|_| Err("error: panic in the backend thread".into())),
                 Err(e) => Err(format!("error: no thread for the backend ({e})")),
             })
