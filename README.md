@@ -19,7 +19,7 @@ folders, browse your library, and pick which runner to use for each game. The
 launcher installs supported community runners on request, shows which ones offer
 shader warm-up, and manages updates for the launcher and Core separately.
 
-![XSEmu Launcher Library design with fictional game titles and abstract covers](assets/readme/launcher-library.png)
+![XSEmu Launcher Library page with the Jump back in banner and the game grid](assets/readme/launcher-library.png)
 
 <details>
 <summary>Runner picker design preview</summary>
