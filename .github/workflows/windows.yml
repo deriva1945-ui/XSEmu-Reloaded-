@@ -29,7 +29,12 @@ jobs:
           name: XSEmu-debug
           path: target/debug/xcl.exe
           if-no-files-found: error
+      # One thread: the lib suite drives one process-wide WARP device from every thread, and at
+      # four threads it dies about half the time - STATUS_ACCESS_VIOLATION after whichever tests
+      # were in flight, or the device removed with DXGI_ERROR_DRIVER_INTERNAL_ERROR (0x887a0020),
+      # with no test named in either case. ZOR-688 has the runs: at four threads three full runs
+      # crashed and one passed; at one thread four full runs passed, 1949 of 1949 each, in ~630 s.
       - name: Test APIs and software-adapter graphics
-        run: cargo +1.99.0-x86_64-pc-windows-msvc test --locked -p xcl --lib --test disasm_e2e --test rpf_e2e -- --test-threads=4 --show-output
+        run: cargo +1.99.0-x86_64-pc-windows-msvc test --locked -p xcl --lib --test disasm_e2e --test rpf_e2e -- --test-threads=1 --show-output
       - name: Test title selection
         run: cargo +1.99.0-x86_64-pc-windows-msvc test --locked -p xcl --test e2e launcher_uses_configured_exe_in_an_ambiguous_folder -- --exact
