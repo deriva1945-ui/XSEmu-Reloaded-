@@ -17,12 +17,15 @@
 #include "pages/WarmupPage.h"
 #include "theme/Theme.h"
 #include "widgets/Icon.h"
+#include "widgets/Motion.h"
+#include "widgets/SearchBox.h"
 
 #include <QApplication>
 #include <QFileDialog>
 #include <QHBoxLayout>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QShortcut>
 #include <QStackedWidget>
 #include <QVBoxLayout>
 #include <QWindow>
@@ -83,6 +86,13 @@ MainWindow::MainWindow(Services& services, QWidget* parent)
 
     connect(m_sidebar, &Sidebar::navigate, this, &MainWindow::showPage);
     connect(m_sidebar, &Sidebar::nowPlayingClicked, this, &MainWindow::enterInGame);
+    const auto search = [this] {
+        showPage(Page::Library);
+        m_library->searchBox()->lineEdit()->setFocus(Qt::ShortcutFocusReason);
+        m_library->searchBox()->lineEdit()->selectAll();
+    };
+    connect(m_sidebar, &Sidebar::searchRequested, this, search);
+    connect(new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_K), m_shell), &QShortcut::activated, this, search);
     connect(m_library, &LibraryPage::playRequested, this, &MainWindow::play);
     connect(m_library, &LibraryPage::detailsRequested, this, &MainWindow::showGameDetails);
     connect(m_library, &LibraryPage::addGamesRequested, this, &MainWindow::addGameFolder);
@@ -159,12 +169,12 @@ void MainWindow::syncMode()
 void MainWindow::showPage(Page page)
 {
     switch (page) {
-    case Page::Library: m_pages->setCurrentWidget(m_library); break;
-    case Page::Warmup: m_pages->setCurrentWidget(m_warmup); break;
-    case Page::Runners: m_pages->setCurrentWidget(m_runners); break;
-    case Page::Saves: m_pages->setCurrentWidget(m_saves); break;
-    case Page::Settings: m_pages->setCurrentWidget(m_settings); break;
-    case Page::GameDetails: m_pages->setCurrentWidget(m_details); break;
+    case Page::Library: Motion::switchTo(m_pages, m_library); break;
+    case Page::Warmup: Motion::switchTo(m_pages, m_warmup); break;
+    case Page::Runners: Motion::switchTo(m_pages, m_runners); break;
+    case Page::Saves: Motion::switchTo(m_pages, m_saves); break;
+    case Page::Settings: Motion::switchTo(m_pages, m_settings); break;
+    case Page::GameDetails: Motion::switchTo(m_pages, m_details); break;
     }
     m_sidebar->setCurrent(page);
     if (m_inGameMode)

@@ -41,6 +41,8 @@
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QDir>
+#include <QFile>
+#include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLineEdit>
@@ -61,6 +63,60 @@ namespace {
 std::unique_ptr<QTemporaryDir> g_root;
 
 QString root(const QString& sub) { return QDir(g_root->path()).filePath(sub); }
+
+// XSEMU_DEMO_GAMES names a folder outside the repository with real games for recordings: games/
+// laid out like the fixtures, art/<title>/{grid,hero,logo}.{png,jpg} and order.txt naming the game
+// played last, the one with a part-way warm-up and a third. Without it the invented fixtures are used.
+QString demoDir() { return qEnvironmentVariable("XSEMU_DEMO_GAMES"); }
+
+// The three games the states feature, in the roles above.
+QStringList g_featured{QStringLiteral("Coastline Drive"), QStringLiteral("The Long Quiet Between Lighthouses"), QStringLiteral("Signal Garden")};
+
+// The demo folder's file for one kind of a title's art; empty without one.
+QString demoArt(const QString& title, const QString& kind)
+{
+    if (demoDir().isEmpty())
+        return {};
+    for (const QString& ext : {QStringLiteral("png"), QStringLiteral("jpg"), QStringLiteral("jpeg"), QStringLiteral("webp")}) {
+        const QString file = QDir(demoDir()).filePath(QStringLiteral("art/%1/%2.%3").arg(title, kind, ext));
+        if (QFileInfo::exists(file))
+            return file;
+    }
+    return {};
+}
+
+bool hasDemoArt(const QString& title)
+{
+    return !demoArt(title, QStringLiteral("grid")).isEmpty() || !demoArt(title, QStringLiteral("hero")).isEmpty() || !demoArt(title, QStringLiteral("logo")).isEmpty();
+}
+
+// The demo folder's games in the three roles: order.txt's titles that the scan found, then the
+// other games it found. A title the scan did not find is skipped with a warning.
+void resolveFeatured(const Services& s)
+{
+    if (demoDir().isEmpty() || s.library.games().isEmpty())
+        return;
+    QStringList found;
+    for (const Game& g : s.library.games())
+        found << g.title();
+    QStringList featured;
+    QFile order(QDir(demoDir()).filePath(QStringLiteral("order.txt")));
+    if (order.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        for (const QString& line : QString::fromUtf8(order.readAll()).split(QLatin1Char('\n'), Qt::SkipEmptyParts)) {
+            const QString title = line.trimmed();
+            if (found.contains(title) && !featured.contains(title))
+                featured << title;
+            else if (!title.isEmpty() && !found.contains(title))
+                qWarning("XSEMU_DEMO_GAMES: order.txt names %s, which is not in games/", qPrintable(title));
+        }
+    }
+    for (const QString& title : found) {
+        if (!featured.contains(title))
+            featured << title;
+    }
+    for (int i = 0; i < qMin(featured.size(), int(g_featured.size())); ++i)
+        g_featured[i] = featured[i];
+}
 
 Game findGame(const Services& s, const QString& title)
 {
@@ -86,14 +142,14 @@ void seedWarmups(Services& s)
         r.finishedAt = now.addSecs(-agoS);
         return r;
     };
-    WarmupRun stopped = run(QStringLiteral("Signal Garden"), 9874, 39552, 125, WarmupRun::Result::StoppedPartWay, 3 * 86400);
+    WarmupRun stopped = run(g_featured[2], 9874, 39552, 125, WarmupRun::Result::StoppedPartWay, 3 * 86400);
     stopped.stoppedForRam = true;
-    WarmupRun failed = run(QStringLiteral("Signal Garden"), 31044, 41906, 160, WarmupRun::Result::Failed, 2 * 86400);
+    WarmupRun failed = run(g_featured[2], 31044, 41906, 160, WarmupRun::Result::Failed, 2 * 86400);
     failed.exitCode = 3;
     s.settings.addRecentWarmup(stopped);
     s.settings.addRecentWarmup(failed);
-    s.settings.addRecentWarmup(run(QStringLiteral("Coastline Drive"), 1240, 3120, 22, WarmupRun::Result::Cancelled, 30 * 3600));
-    s.settings.addRecentWarmup(run(QStringLiteral("Signal Garden"), 41906, 41906, 192, WarmupRun::Result::Finished, 2 * 3600));
+    s.settings.addRecentWarmup(run(g_featured[0], 1240, 3120, 22, WarmupRun::Result::Cancelled, 30 * 3600));
+    s.settings.addRecentWarmup(run(g_featured[2], 41906, 41906, 192, WarmupRun::Result::Finished, 2 * 3600));
 }
 
 WarmupController::Progress runningProgress()
@@ -210,6 +266,23 @@ void seedCrashDump(const Game& game)
     QFile dump(QDir(dir).filePath(QStringLiteral("xcl-small-4242.dmp")));
     if (dump.open(QIODevice::WriteOnly))
         dump.write(QByteArray(3 * 1024 * 1024 + 123456, '\0'));
+}
+
+// The log a run of the game left: xcl.log with the boot lines and a few hundred KB of frames.
+void seedLog(const Game& game, qint64 agoS)
+{
+    const QString file = QDir(root(QStringLiteral("xcl"))).filePath(game.titleId() + QStringLiteral("/logs/xcl.log"));
+    QDir().mkpath(QFileInfo(file).absolutePath());
+    QFile log(file);
+    if (!log.open(QIODevice::WriteOnly | QIODevice::Text))
+        return;
+    QByteArray text = QStringLiteral("[boot] %1 on XSEmu Core, lockhart, 8 GB title memory\n").arg(game.title()).toUtf8();
+    for (int i = 0; text.size() < 420 * 1024; ++i)
+        text += QByteArrayLiteral("[gpu] frame ") + QByteArray::number(i) + QByteArrayLiteral(" presented, 16.6 ms, 0 compiles waiting\n");
+    log.write(text);
+    log.close();
+    log.open(QIODevice::ReadWrite);
+    log.setFileTime(QDateTime::currentDateTime().addSecs(-agoS), QFileDevice::FileModificationTime);
 }
 
 EmulatorController::Stats pausedStats()
@@ -425,6 +498,21 @@ void seedArt(Services& s, const Game& g, const QString& kind, bool hero)
     e.name = g.title();
     e.fetchedAt = QDateTime::currentDateTime();
     e.gameId = kind == QLatin1String("coast") ? 1001 : 1002;
+    if (hasDemoArt(g.title())) {
+        for (const auto& [k, name] : {std::pair{CoverCache::Kind::Grid, QStringLiteral("grid")}, std::pair{CoverCache::Kind::Hero, QStringLiteral("hero")},
+                                      std::pair{CoverCache::Kind::Logo, QStringLiteral("logo")}}) {
+            const QString file = demoArt(g.title(), name);
+            if (file.isEmpty())
+                continue;
+            QString& stored = e.file(k);
+            stored = CoverCache::fileName(g.titleId(), k, QFileInfo(file).suffix());
+            QFile::remove(QDir(dir).filePath(stored));
+            QFile::copy(file, QDir(dir).filePath(stored));
+        }
+        s.covers.cache().put(g.titleId(), e);
+        emit s.covers.artChanged(g.titleId());
+        return;
+    }
     QString& grid = e.file(CoverCache::Kind::Grid);
     grid = CoverCache::fileName(g.titleId(), CoverCache::Kind::Grid, QStringLiteral("png"));
     paintArt(kind, QSize(600, 900)).save(QDir(dir).filePath(grid));
@@ -445,14 +533,19 @@ void seedArt(Services& s, const Game& g, const QString& kind, bool hero)
 void seedLibrary(Services& s)
 {
     const QDateTime now = QDateTime::currentDateTime();
-    const Game coast = findGame(s, QStringLiteral("Coastline Drive"));
-    const Game quiet = findGame(s, QStringLiteral("The Long Quiet Between Lighthouses"));
+    const Game coast = findGame(s, g_featured[0]);
+    const Game quiet = findGame(s, g_featured[1]);
+    const Game third = findGame(s, g_featured[2]);
     seedArt(s, coast, QStringLiteral("coast"), true);
     seedArt(s, quiet, QStringLiteral("quiet"), false);
-    CoverCache::Entry notFound;
-    notFound.notFound = true;
-    notFound.fetchedAt = QDateTime::currentDateTimeUtc();
-    s.covers.cache().put(findGame(s, QStringLiteral("Signal Garden")).titleId(), notFound);
+    if (hasDemoArt(third.title())) {
+        seedArt(s, third, QStringLiteral("quiet"), false);
+    } else {
+        CoverCache::Entry notFound;
+        notFound.notFound = true;
+        notFound.fetchedAt = QDateTime::currentDateTimeUtc();
+        s.covers.cache().put(third.titleId(), notFound);
+    }
     s.settings.addPlayTime(coast.titleId(), 41 * 3600 + 20 * 60, now.addSecs(-3 * 3600));
     s.settings.addPlayTime(quiet.titleId(), 6 * 3600, now.addDays(-2));
     WarmupRun cancelled;
@@ -577,7 +670,8 @@ bool DevLever::prepare(const Options& o, QString* error)
         return false;
     }
     const QString fixtures = QStringLiteral(XSEMU_FIXTURES_DIR);
-    if (!DevFixtures::materialize(QDir(fixtures).filePath(QStringLiteral("games")), root(QStringLiteral("games")))
+    const QString games = demoDir().isEmpty() ? QDir(fixtures).filePath(QStringLiteral("games")) : QDir(demoDir()).filePath(QStringLiteral("games"));
+    if (!DevFixtures::materialize(games, root(QStringLiteral("games")))
         || !DevFixtures::materialize(QDir(fixtures).filePath(QStringLiteral("xcl-data")), root(QStringLiteral("xcl")))) {
         *error = QStringLiteral("cannot copy the fixtures from %1").arg(fixtures);
         return false;
@@ -598,6 +692,10 @@ bool DevLever::prepare(const Options& o, QString* error)
                    R"("mandy": {"keep": true}, "victory-lite": {"keep": true}})");
     feed.close();
     qputenv("XSEMU_RUNNER_FEED", feed.fileName().toUtf8());
+    // the state stands in for a Windows 10 PC without Microsoft's D3D12 runtime, so its cards show the
+    // gate line they show there (the host here is Linux, where the line is never needed)
+    if (o.state == QLatin1String("runners-mandy-victory-lite"))
+        qputenv("XSEMU_WINDOWS_BUILD", "19045");
     seedRunners();
     // a user-added runner stranded by a deleted or moved folder, and one still installed whose Remove
     // asks first; they share the custom runner's id shape and take part in every runner surface
@@ -620,9 +718,11 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
     const bool libraryState = isLibraryState(o.state) && o.state != QLatin1String("library-empty");
     const QString games = root(QStringLiteral("games"));
     if (libraryState) {
-        s.settings.setGameFolders({QDir(games).filePath(QStringLiteral("Coastline Drive")), QDir(games).filePath(QStringLiteral("Archive")),
-                                   QDir(games).filePath(QStringLiteral("SignalGarden"))});
+        s.settings.setGameFolders(!demoDir().isEmpty() ? QStringList{games}
+                                                       : QStringList{QDir(games).filePath(QStringLiteral("Coastline Drive")), QDir(games).filePath(QStringLiteral("Archive")),
+                                                                     QDir(games).filePath(QStringLiteral("SignalGarden"))});
         s.library.rescanNow();
+        resolveFeatured(s);
         seedLibrary(s);
     } else {
         s.settings.setGameFolders(o.state == QLatin1String("library-empty") || o.state == QLatin1String("first-launch")
@@ -630,23 +730,30 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
                                       ? QStringList()
                                       : QStringList{games});
         s.library.rescanNow();
+        resolveFeatured(s);
     }
     if (o.state == QLatin1String("first-launch-folders-found")) {
-        seedArt(s, findGame(s, QStringLiteral("Coastline Drive")), QStringLiteral("coast"), true);
-        seedArt(s, findGame(s, QStringLiteral("The Long Quiet Between Lighthouses")), QStringLiteral("quiet"), false);
+        seedArt(s, findGame(s, g_featured[0]), QStringLiteral("coast"), true);
+        seedArt(s, findGame(s, g_featured[1]), QStringLiteral("quiet"), false);
+    }
+    seedLog(findGame(s, g_featured[0]), 3 * 3600);
+    seedLog(findGame(s, g_featured[1]), 2 * 86400);
+    if (!demoDir().isEmpty() && !libraryState) {
+        for (const Game& g : s.library.games())
+            seedArt(s, g, QStringLiteral("quiet"), false);
     }
     s.settings.setArtLookups(true);
     s.settings.setFirstLaunchDone(!firstLaunch);
     if (!firstLaunch && !isLibraryState(o.state))
         seedWarmups(s);
 
-    const Game signal = findGame(s, QStringLiteral("Signal Garden"));
-    const Game coast = findGame(s, QStringLiteral("Coastline Drive"));
+    const Game signal = findGame(s, g_featured[2]);
+    const Game coast = findGame(s, g_featured[0]);
     const QString& st = o.state;
 
-    const Game quiet = findGame(s, QStringLiteral("The Long Quiet Between Lighthouses"));
+    const Game quiet = findGame(s, g_featured[1]);
     if (st == QLatin1String("library-search"))
-        w.libraryPage()->searchBox()->setText(QStringLiteral("coast"));
+        w.libraryPage()->searchBox()->setText(coast.title());
     else if (st == QLatin1String("library-search-none"))
         w.libraryPage()->searchBox()->setText(QStringLiteral("racing"));
     else if (st == QLatin1String("library-runner-own-window") || st == QLatin1String("library-runner-floating-bar")) {
@@ -715,7 +822,8 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
             // a user-added VIctory fork, installed: its pre-cache steps come from the source-build spec
             const QJsonObject source{{QStringLiteral("commit"), QStringLiteral("64bd58f5fb794216894bc0e33e03a3a64d19c347")},
                                      {QStringLiteral("tree"), QStringLiteral("34844940e7b4325f8c7cc5a202b29460d29cfa74")},
-                                     {QStringLiteral("needsTables"), false}};
+                                     {QStringLiteral("needsTables"), false},
+                                     {QStringLiteral("precache"), QStringLiteral("warm")}};
             s.settings.setCustomRunner(QStringLiteral("fixture/VIctory"), source.toVariantMap());
             s.runners.setSettings(&s.settings);
             // the id is derived from the repository: take the one custom spec the list gained
@@ -948,14 +1056,15 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
         }
         if (st == QLatin1String("runners-options")) {
             // its card's own switch, scrolled into view: the fork's light estimate, off as the fork has it
-            if (QWidget* toggle = w.findChild<QWidget*>(QStringLiteral("option-victory-7900xtx-ambient"))) {
-                for (QScrollArea* area : w.findChildren<QScrollArea*>()) {
+            QTimer::singleShot(350, &w, [&w] {
+                QWidget* toggle = w.findChild<QWidget*>(QStringLiteral("option-victory-7900xtx-ambient"));
+                for (QScrollArea* area : toggle ? w.findChildren<QScrollArea*>() : QList<QScrollArea*>()) {
                     if (area->isAncestorOf(toggle)) {
-                        area->ensureWidgetVisible(toggle, 0, 240);
+                        area->ensureWidgetVisible(toggle, 0, 180);
                         break;
                     }
                 }
-            }
+            });
         }
         if (st == QLatin1String("runners-building")) {
             RunnerManager::Status b;
@@ -1056,6 +1165,19 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
             if (auto* picker = w.findChild<RunsWithSelector*>(QStringLiteral("warmupRunner")))
                 picker->openPicker();
         });
+    if (st == QLatin1String("saves-custom-runner")) {
+        // the custom runner's card sorts after the curated ones: bring it, and its slot, into view
+        QTimer::singleShot(350, &w, [&w] {
+            auto* page = w.findChild<SavesPage*>();
+            auto* scroll = page ? page->findChild<QScrollArea*>() : nullptr;
+            if (!scroll)
+                return;
+            for (QWidget* card : page->findChildren<QWidget*>()) {
+                if (card->objectName().startsWith(QLatin1String("saveRunner-custom-")))
+                    scroll->ensureWidgetVisible(card, 0, 32);
+            }
+        });
+    }
     if (st == QLatin1String("details-runs-with-victory") || st == QLatin1String("details-runs-with-victory-lite"))
         QTimer::singleShot(0, &w, [&w] {
             // the runner's card sits below the overrides: the grab shows it, not the top of the page
@@ -1163,7 +1285,7 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
         const QByteArray shared = QJsonDocument(QJsonObject{
             {QStringLiteral("schema"), QStringLiteral("xsemu-settings")},
             {QStringLiteral("version"), 1},
-            {QStringLiteral("name"), QStringLiteral("Coastline Drive · 1440p 120 Hz")},
+            {QStringLiteral("name"), g_featured[0] + QStringLiteral(" · 1440p 120 Hz")},
             {QStringLiteral("note"), QStringLiteral("Smooth in the city at 120 Hz. Series X needs 32 GB of RAM.")},
             {QStringLiteral("madeWith"), QJsonObject{{QStringLiteral("launcher"), QStringLiteral("0.1.0")}, {QStringLiteral("gpuVendor"), QStringLiteral("AMD")},
                                                      {QStringLiteral("gpu"), QStringLiteral("AMD Radeon RX 7900 XTX")}}},

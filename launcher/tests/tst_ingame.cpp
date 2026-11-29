@@ -11,11 +11,14 @@
 #include "app/Services.h"
 #include "shell/FloatingBar.h"
 #include "shell/InGameView.h"
+#include "pages/FirstLaunchPage.h"
 #include "pages/GameDetailsPage.h"
 #include "pages/RunsWithPicker.h"
 #include "shell/LaunchErrors.h"
 #include "shell/MainWindow.h"
 #include "theme/Theme.h"
+#include "widgets/Badge.h"
+#include "widgets/GameHero.h"
 #include "widgets/Button.h"
 #include "widgets/SegmentedControl.h"
 #include "widgets/Text.h"
@@ -28,6 +31,8 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QPixmap>
+#include <QVBoxLayout>
 #include <QLabel>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -51,6 +56,8 @@ private slots:
     void consolePresetPinnedForDexNom();
     void actionBarFitsTheSmallestWindow();
     void qualityPresetsShowAndApply();
+    void shippedDesignSurfaces();
+    void longHeroNameKeepsItsActionsInside();
     void qualityPresetsOffWithoutCore();
     void runnerChoicesArePerGame();
 
@@ -497,11 +504,77 @@ void TestInGame::actionBarFitsTheSmallestWindow()
 
     // the smallest window the launcher allows: every bar control still fits inside its own frame
     m_w->resize(960, 700);
-    QApplication::processEvents();
+    // the details page's scroll area re-lays its contents out on the pass after the window's own resize
+    QWidget* contents = m_w->gameDetailsPage()->findChild<QWidget*>(QStringLiteral("scrollContents"));
+    QVERIFY(contents);
+    QTRY_VERIFY_WITH_TIMEOUT(contents->width() <= m_w->gameDetailsPage()->width(), 2000);
     QVERIFY2(precache->width() >= precache->sizeHint().width(), qPrintable(QStringLiteral("%1 of %2").arg(precache->width()).arg(precache->sizeHint().width())));
     QVERIFY2(precache->mapTo(m_w.get(), QPoint(precache->width(), 0)).x() <= m_w->width(), "the pre-cache button stays inside the window");
     QVERIFY2(picker->width() >= picker->minimumSizeHint().width(), qPrintable(QStringLiteral("%1 of %2").arg(picker->width()).arg(picker->minimumSizeHint().width())));
     QVERIFY2(picker->mapTo(m_w.get(), QPoint(picker->width(), 0)).x() <= m_w->width(), "the runs-with picker stays inside the window");
+
+    // the cards stack under the bar at this width, and sit in two columns again on a wide window
+    auto* gameCard = m_w->gameDetailsPage()->findChild<QWidget*>(QStringLiteral("gameCard"));
+    auto* cacheCard = m_w->gameDetailsPage()->findChild<QWidget*>(QStringLiteral("cacheCard"));
+    QVERIFY(gameCard && cacheCard);
+    QCOMPARE(gameCard->mapTo(m_w->gameDetailsPage(), QPoint()).x(), cacheCard->mapTo(m_w->gameDetailsPage(), QPoint()).x());
+    m_w->resize(1900, 900);
+    QTRY_VERIFY_WITH_TIMEOUT(contents->width() <= m_w->gameDetailsPage()->width(), 2000);
+    QTRY_VERIFY2_WITH_TIMEOUT(cacheCard->mapTo(m_w->gameDetailsPage(), QPoint()).x() > gameCard->mapTo(m_w->gameDetailsPage(), QPoint()).x(),
+                              "two columns on a wide window", 2000);
+    QVERIFY2(picker->mapTo(m_w.get(), QPoint(picker->width(), 0)).x() <= m_w->width(), "the bar still fits at 1900");
+    m_w->resize(1280, 800);
+}
+
+// Every shipped page feature has a surface in the redesigned pages: the DexNom pin on the runner
+// card, the picker line and the first-run list; the runner's own per-game option card; the update
+// check and last-check line on Runners, the update badge and Versions control on each card; the
+// save location cards on Saves.
+void TestInGame::shippedDesignSurfaces()
+{
+    const Game garden = fixtureGame(QStringLiteral("Signal Garden"));
+    QTRY_VERIFY_WITH_TIMEOUT(m_s->library.game(garden.titleId()).isValid(), 10000);
+    m_s->settings.setGameOverride(garden.titleId(), QStringLiteral("runner"), QStringLiteral("victory-dexnom"));
+    m_w->showPage(Page::Runners);
+    QApplication::processEvents();
+
+    QWidget* dexnom = m_w->findChild<QWidget*>(QStringLiteral("runner-victory-dexnom"));
+    QVERIFY(dexnom);
+    auto* console = dexnom->findChild<Badge*>(QStringLiteral("runnerConsole"));
+    QVERIFY2(console && console->isVisibleTo(dexnom), "the IX Series X pin is on the runner card");
+    QCOMPARE(console->text(), QStringLiteral("Series X only"));
+    QVERIFY2(m_w->findChild<QAbstractButton*>(QStringLiteral("checkRunnerUpdates")), "Check for updates is on Runners");
+    QVERIFY2(m_w->findChild<QLabel*>(QStringLiteral("runnerUpdateChecked")), "the last-check line is on Runners");
+    QVERIFY2(dexnom->findChild<QWidget*>(QStringLiteral("runnerUpdateVerify")), "each card can show an update badge");
+    QVERIFY2(dexnom->findChild<QWidget*>(QStringLiteral("versions-") + QStringLiteral("victory-dexnom")), "each card has a Versions control");
+    auto* options = m_w->findChild<QWidget*>(QStringLiteral("option-coolfox-ambient"));
+    QVERIFY2(options, "a fork's own switches are on its card");
+
+    // the first-run runner list carries the same pin
+    FirstLaunchPage quick(*m_s);
+    quick.setStep(FirstLaunchPage::RunnerStep);
+    quick.resize(1100, 760);
+    quick.show();
+    auto* quickConsole = quick.findChild<Badge*>(QStringLiteral("runnerConsole"));
+    QVERIFY2(quickConsole && quickConsole->isVisibleTo(&quick), "the first-run list says Series X only");
+
+    // and so does the runs-with line on the game's details
+    m_w->showGameDetails(garden);
+    QApplication::processEvents();
+    RunsWithSelector* picker = m_w->gameDetailsPage()->runsWith();
+    picker->openPicker();
+    QWidget* row = m_w->findChild<QWidget*>(QStringLiteral("runsWith-victory-dexnom"));
+    QVERIFY(row && row->isVisible());
+    bool pinnedLine = false;
+    for (QLabel* label : row->findChildren<QLabel*>())
+        pinnedLine = pinnedLine || (label->isVisible() && label->text().contains(QStringLiteral("Series X only")));
+    QVERIFY2(pinnedLine, "the picker line says Series X only");
+    QTest::keyClick(m_w.get(), Qt::Key_Escape);
+
+    // the runner's own per-game choices are a card on Game details (#85)
+    m_s->settings.setGameOverride(garden.titleId(), QStringLiteral("runner"), QStringLiteral("victory-nvidia"));
+    QTRY_VERIFY_WITH_TIMEOUT(m_w->gameDetailsPage()->findChild<QWidget*>(QStringLiteral("runnerSettingsCard"))->isVisibleTo(m_w->gameDetailsPage()), 5000);
+    QVERIFY(m_w->gameDetailsPage()->findChild<SegmentedControl*>(QStringLiteral("runnerSetting-fps")));
 }
 
 void TestInGame::qualityPresetsShowAndApply()
@@ -622,6 +695,28 @@ void TestInGame::runnerChoicesArePerGame()
     m_s->settings.setGameOverride(id, QStringLiteral("runner"), QStringLiteral("kelvaroq"));
     QTRY_VERIFY_WITH_TIMEOUT(!page->findChild<SegmentedControl*>(QStringLiteral("runnerSetting-fps")), 5000);
     QVERIFY2(!m_s->settings.gameOverrides(id).contains(QStringLiteral("fps")), "another runner's choice is left as it was");
+}
+
+// A long display name must not impose its whole width on the Library hero: its actions sit in the
+// same row, and the page's horizontal scrollbar is off.
+void TestInGame::longHeroNameKeepsItsActionsInside()
+{
+    QWidget host;
+    auto* column = new QVBoxLayout(&host);
+    column->setContentsMargins(0, 0, 0, 0);
+    auto* hero = new GameHero(QSize(56, 70), &host);
+    column->addWidget(hero);
+    auto* play = new Button(QStringLiteral("Play"), Button::Variant::Primary, Button::Size::Small);
+    hero->addAction(play);
+    hero->setGame(QStringLiteral("The Long Quiet Between Lighthouses And The Coastline Drive At Night With A Very Long Name"),
+                  QPixmap(56, 70), {});
+    host.resize(520, 220);
+    host.show();
+    QApplication::processEvents();
+    QVERIFY(play->isVisible());
+    QVERIFY2(play->mapTo(&host, QPoint(play->width(), 0)).x() <= host.width(), "the action stays inside the row");
+    // the page can be 520 wide: the hero must not force the scroll content wider than that
+    QVERIFY2(hero->minimumSizeHint().width() <= 520, qPrintable(QString::number(hero->minimumSizeHint().width())));
 }
 
 int main(int argc, char** argv)

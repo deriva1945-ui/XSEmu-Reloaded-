@@ -10,8 +10,9 @@ class Badge;
 class Button;
 class DetailsHero;
 class InfoCard;
-class QGridLayout;
 class Label;
+class ElidedLabel;
+class QScrollArea;
 class RunProfileEditor;
 class RunsWithSelector;
 class SegmentedControl;
@@ -53,6 +54,7 @@ private:
 
     Services& m_s;
     Game m_game;
+    QScrollArea* m_scroll = nullptr;
     DetailsHero* m_hero;
     Button* m_primary;
     Button* m_secondary;
@@ -76,15 +78,11 @@ private:
     QList<SegmentedControl*> m_overrideSegs; // one per override row, built on the first refresh
     Label* m_presetNote = nullptr;           // what the active quality preset sets
     Label* m_consoleNote = nullptr;          // why the console row is pinned, when the runner has one preset
-    QGridLayout* m_columns = nullptr;        // the two card columns, side by side or stacked
-    QWidget* m_leftColumn = nullptr;
-    QWidget* m_rightColumn = nullptr;
-    bool m_stackedColumns = false;
     bool m_compactBar = false;
     Label* m_overrideCount = nullptr;
     Button* m_overrideReset = nullptr;
     QString m_runLog; // the log the Last run card links to; empty when none
-    Label* m_folderPath = nullptr; // the Game card's folder row
+    ElidedLabel* m_folderPath = nullptr; // the Game card's folder row
 
     // the run in flight, for the last-run record
     QString m_runId;

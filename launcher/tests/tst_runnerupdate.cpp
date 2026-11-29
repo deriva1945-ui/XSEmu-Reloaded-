@@ -839,7 +839,9 @@ void TestRunnerUpdate::theCardPicksAVersionAndRollsBack()
     QApplication::processEvents();
     QPointer<Dialog> picker = w.findChild<Dialog*>(QStringLiteral("versionPicker"));
     QVERIFY(picker && picker->isVisible());
-    QTRY_VERIFY(picker->findChild<QWidget*>(QStringLiteral("version-%1-v0.2.1").arg(installId())));
+    // the redesigned dialog reveals its body: wait for the row to be seen, not just created
+    QWidget* first = nullptr;
+    QTRY_VERIFY((first = picker->findChild<QWidget*>(QStringLiteral("version-%1-v0.2.1").arg(installId()))) && first->isVisibleTo(picker));
     const QStringList texts = shown(picker);
     QVERIFY2(anyContains(texts, QStringLiteral("v0.2.1")), qPrintable(texts.join(QLatin1Char('|'))));
     QVERIFY2(anyContains(texts, QStringLiteral("Pinned")), qPrintable(texts.join(QLatin1Char('|'))));
