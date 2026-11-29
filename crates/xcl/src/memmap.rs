@@ -367,6 +367,20 @@ unsafe fn copy_title_now(at: usize, out: &mut [u8]) {
     out[pos..].fill(0);
 }
 
+/// The title's `out.len()` bytes at `at` into `out`, all of them or none (false: some are not
+/// there now). `title_bytes` into a buffer the caller keeps, so a comparison makes no allocation.
+pub fn read_exact(at: usize, out: &mut [u8]) -> bool {
+    use windows_sys::Win32::System::Diagnostics::Debug::ReadProcessMemory;
+    use windows_sys::Win32::System::Threading::GetCurrentProcess;
+    let len = out.len();
+    if at.checked_add(len).is_none() {
+        return false;
+    }
+    let mut read = 0;
+    // SAFETY: Windows writes `out` only, and reads the title's memory for itself
+    len == 0 || unsafe { ReadProcessMemory(GetCurrentProcess(), at as *const c_void, out.as_mut_ptr().cast(), len, &mut read) } != 0 && read == len
+}
+
 /// `len` bytes of the title's at `at`, all of them or none (None: some are not there – now).
 pub fn title_bytes(at: usize, len: usize) -> Option<Vec<u8>> {
     use windows_sys::Win32::System::Diagnostics::Debug::ReadProcessMemory;

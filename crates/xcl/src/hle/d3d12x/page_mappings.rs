@@ -215,23 +215,58 @@ fn readable(a: usize) -> bool {
     crate::gpu::shader::readable(a, PAGE)
 }
 
+thread_local! {
+    /// The pages `same` compares and `copy_to` moves: a look compares and copies thousands of the
+    /// title's 64 KiB pages, and a fresh buffer for each was most of what the look spent in the
+    /// copied views (play-1xx: 67 ms of a submission's look).
+    static PAGE_A: std::cell::RefCell<Vec<u8>> = const { std::cell::RefCell::new(Vec::new()) };
+    static PAGE_B: std::cell::RefCell<Vec<u8>> = const { std::cell::RefCell::new(Vec::new()) };
+    static PAGE_MOVE: std::cell::RefCell<Vec<u8>> = const { std::cell::RefCell::new(Vec::new()) };
+    static PAGE_HASH: std::cell::RefCell<Vec<u8>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// `buf` grown to one page, then the title's 64 KiB at `at` in it (None: not all of it is there).
+fn page_at<'a>(buf: &'a mut Vec<u8>, at: usize) -> Option<&'a [u8]> {
+    if buf.len() < PAGE {
+        buf.resize(PAGE, 0);
+    }
+    crate::memmap::read_exact(at, &mut buf[..PAGE]).then(|| &buf[..PAGE])
+}
+
 /// Whether the 64 KiB at `a` and at `b` hold the same, read as copies (None: one of them is
 /// not there any more – a page compared where it is can be unmapped under the comparison).
 fn same(a: usize, b: usize) -> Option<bool> {
-    Some(crate::memmap::title_bytes(a, PAGE)? == crate::memmap::title_bytes(b, PAGE)?)
+    PAGE_A.with(|x| {
+        PAGE_B.with(|y| {
+            let (mut x, mut y) = (x.borrow_mut(), y.borrow_mut());
+            let first = page_at(&mut x, a)?;
+            let second = page_at(&mut y, b)?;
+            Some(first == second)
+        })
+    })
+}
+
+/// Whether the 64 KiB at `a` holds anything (None read as nothing there: no bytes at all).
+fn nonzero_page(a: usize) -> bool {
+    PAGE_A.with(|x| page_at(&mut x.borrow_mut(), a).is_none_or(|page| page != &ZERO[..]))
 }
 
 /// A hash of the 64 KiB at `a` (readable; read as a copy, what goes meanwhile as zeros).
 unsafe fn hash(a: usize) -> u64 {
-    let mut words = vec![0u64; PAGE / 8];
-    crate::memmap::copy_title(a, std::slice::from_raw_parts_mut(words.as_mut_ptr().cast::<u8>(), PAGE));
-    let mut h = [0x243F_6A88_85A3_08D3u64, 0x1319_8A2E_0370_7344, 0xA409_3822_299F_31D0, 0x082E_FA98_EC4E_6C89];
-    for c in words.chunks_exact(4) {
-        for i in 0..4 {
-            h[i] = (h[i] ^ c[i]).wrapping_mul(0x9E37_79B9_7F4A_7C15).rotate_left(29);
+    PAGE_HASH.with(|page| {
+        let mut page = page.borrow_mut();
+        if page.len() < PAGE {
+            page.resize(PAGE, 0);
         }
-    }
-    h[0] ^ h[1].rotate_left(16) ^ h[2].rotate_left(32) ^ h[3].rotate_left(48)
+        crate::memmap::copy_title(a, &mut page[..PAGE]);
+        let mut h = [0x243F_6A88_85A3_08D3u64, 0x1319_8A2E_0370_7344, 0xA409_3822_299F_31D0, 0x082E_FA98_EC4E_6C89];
+        for c in page[..PAGE].chunks_exact(32) {
+            for (i, w) in c.chunks_exact(8).enumerate() {
+                h[i] = (h[i] ^ u64::from_le_bytes(w.try_into().unwrap())).wrapping_mul(0x9E37_79B9_7F4A_7C15).rotate_left(29);
+            }
+        }
+        h[0] ^ h[1].rotate_left(16) ^ h[2].rotate_left(32) ^ h[3].rotate_left(48)
+    })
 }
 
 fn zero_hash() -> u64 {
@@ -256,11 +291,14 @@ unsafe fn copy_to(at: usize, from: Option<usize>) {
     }
     // (read as a copy and written by Windows: the title can unmap either page meanwhile)
     match from.filter(|&a| readable(a)) {
-        Some(a) if a != at => {
-            let mut page = vec![0u8; PAGE];
-            crate::memmap::copy_title(a, &mut page);
-            crate::memmap::write_title(at, &page);
-        }
+        Some(a) if a != at => PAGE_MOVE.with(|page| {
+            let mut page = page.borrow_mut();
+            if page.len() < PAGE {
+                page.resize(PAGE, 0);
+            }
+            crate::memmap::copy_title(a, &mut page[..PAGE]);
+            crate::memmap::write_title(at, &page[..PAGE]);
+        }),
         Some(_) => {}
         None => {
             crate::memmap::write_title(at, &ZERO);
@@ -611,7 +649,7 @@ pub(super) unsafe fn after_look(dirty: &mut Vec<usize>, watched: &[(usize, usize
                             }
                             (None, Some(&first)) if readable(first) => {
                                 compared += 1;
-                                crate::memmap::title_bytes(first, PAGE).is_none_or(|page| page[..] != ZERO[..])
+                                nonzero_page(first)
                             }
                             _ => true,
                         }

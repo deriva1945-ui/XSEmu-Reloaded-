@@ -343,6 +343,9 @@ impl Backing {
     }
 }
 
+/// The mirror pages of the dirty pages in `pages` (`pages[..original]` ascending, `granularity`
+/// bytes a page) are copied to their mirrors and added to `pages`; the caller merges the list
+/// again (`title_textures::merge_appended`), so no pass over the whole of it is made here.
 pub(super) unsafe fn sync_dirty(pages: &mut Vec<usize>, granularity: usize) {
     let g = BUFFERS.lock().unwrap();
     let Some(t) = g.as_ref() else { return };
@@ -355,9 +358,6 @@ pub(super) unsafe fn sync_dirty(pages: &mut Vec<usize>, granularity: usize) {
                 pages.extend(((dst.start & !(PAGE - 1))..dst.end).step_by(PAGE));
             }
         }
-    }
-    if pages.len() != original {
-        pages.sort_unstable();
     }
 }
 

@@ -876,6 +876,10 @@ thread_local! {
     static WATCH_BUF: std::cell::RefCell<Vec<*mut c_void>> = const { std::cell::RefCell::new(Vec::new()) };
     /// Reusable dirty page list for `refresh_once`.
     static DIRTY_BUF: std::cell::RefCell<Vec<usize>> = const { std::cell::RefCell::new(Vec::new()) };
+    /// The look's dirty pages as merged runs (`dirty_runs`), for the selection.
+    static RUNS_BUF: std::cell::RefCell<Vec<(usize, usize)>> = const { std::cell::RefCell::new(Vec::new()) };
+    /// The merge of a list with what was appended to it (`merge_appended`).
+    static MERGE_BUF: std::cell::RefCell<Vec<usize>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 fn cached_watch_ranges(u: &crate::gpu::uma::Uma) -> Arc<Vec<(usize, usize)>> {
@@ -1048,11 +1052,12 @@ unsafe fn refresh_once(queue: *mut c_void, lists: &[*mut c_void], mut parts: Opt
         dirty.sort_unstable();
         let sorted_len = dirty.len();
         super::page_mappings::after_look(&mut dirty, &ranges);
-        if dirty.len() != sorted_len {
-            dirty.sort_unstable();
-        }
+        merge_appended(&mut dirty, sorted_len);
+        let merged_len = dirty.len();
         super::external_buffers::sync_dirty(&mut dirty, page as usize);
+        merge_appended(&mut dirty, merged_len);
         dirty.dedup();
+        RUNS_BUF.with(|runs| dirty_runs(&dirty, page as usize, &mut runs.borrow_mut()));
         dirty.len()
     });
     let watch_elapsed = watch_t0.elapsed();
@@ -1115,7 +1120,8 @@ unsafe fn refresh_once(queue: *mut c_void, lists: &[*mut c_void], mut parts: Opt
     let select_t0 = parts.is_some().then(std::time::Instant::now);
     let indexed = list_refresh_enabled();
     let named = if indexed { super::residency::recorded_list_resources(lists) } else { BTreeSet::new() };
-    let todo: Vec<(ID3D12Resource, Upload)> = DIRTY_BUF.with(|dcell| {
+    let todo: Vec<(ID3D12Resource, Upload)> = RUNS_BUF.with(|rc| DIRTY_BUF.with(|dcell| {
+        let runs = rc.borrow();
         let dirty = dcell.borrow();
         let mut t = TEXTURES.lock().unwrap();
         let Table { by_res, refresh_index, .. } = &mut *t;
@@ -1123,7 +1129,7 @@ unsafe fn refresh_once(queue: *mut c_void, lists: &[*mut c_void], mut parts: Opt
             p.entries = by_res.len();
             p.pending = PENDING.load(Ordering::Relaxed);
         }
-        let need = |e: &Entry| e.pending || (!e.gpu_written && written(&dirty, page as usize, e.src, e.tex.size() as usize));
+        let need = |e: &Entry| e.pending || (!e.gpu_written && runs_touch(&runs, e.src, e.tex.size() as usize));
         let keys = indexed.then(|| {
             let named = named.into_iter().filter(|r| by_res.get(r).is_some_and(&need)).collect();
             refresh_index.candidates(&dirty, page as usize, by_res.len(), named)
@@ -1175,7 +1181,7 @@ unsafe fn refresh_once(queue: *mut c_void, lists: &[*mut c_void], mut parts: Opt
             for (&res, e) in by_res.iter_mut() { take(res, e); }
         }
         todo
-    });
+    }));
     if let (Some(p), Some(select_t0)) = (parts.as_deref_mut(), select_t0) {
         p.select = select_t0.elapsed().as_nanos() as u64;
         p.uploads = todo.len();
@@ -1369,6 +1375,69 @@ fn refusal(f: &Facts, now: Instant, frame: u64, cold: super::free_policy::Wait) 
 fn written(dirty: &[usize], page: usize, src: usize, size: usize) -> bool {
     let i = dirty.partition_point(|&p| p + page <= src);
     dirty.get(i).is_some_and(|&p| p < src + size)
+}
+
+/// `dirty` (page addresses, ascending, `page` bytes each) as ascending, non-overlapping runs.
+/// The selection asks about the dirty pages of every texture the title holds (tens of thousands
+/// at its world), and each of those was a binary search in the page list – up to eight megabytes
+/// of it, a cache miss per step. A look that wrote a streaming run of a million pages is a
+/// handful of runs here, so the same questions are a few comparisons in a few kilobytes.
+fn dirty_runs(dirty: &[usize], page: usize, out: &mut Vec<(usize, usize)>) {
+    out.clear();
+    for &p in dirty {
+        match out.last_mut() {
+            Some(last) if last.1 >= p => last.1 = p.saturating_add(page),
+            _ => out.push((p, p.saturating_add(page))),
+        }
+    }
+}
+
+/// Whether a page of `runs` is in `[src, src + size)`: what `written` answers.
+fn runs_touch(runs: &[(usize, usize)], src: usize, size: usize) -> bool {
+    let i = runs.partition_point(|&(_, end)| end <= src);
+    runs.get(i).is_some_and(|&(start, _)| start < src.saturating_add(size))
+}
+
+/// `pages` with its first `sorted` entries ascending and the entries appended since: one
+/// ascending list again, each address once. (`after_look` and `sync_dirty` append to the look's
+/// list of up to millions of pages; sorting the whole list again for each of them was two more
+/// passes over all of it per submission.)
+fn merge_appended(pages: &mut Vec<usize>, sorted: usize) {
+    if pages.len() <= sorted {
+        return;
+    }
+    pages[sorted..].sort_unstable();
+    MERGE_BUF.with(|m| {
+        let mut m = m.borrow_mut();
+        m.clear();
+        m.reserve(pages.len());
+        let (a, b) = pages.split_at(sorted);
+        let (mut i, mut j) = (0, 0);
+        while i < a.len() || j < b.len() {
+            let next = match (a.get(i), b.get(j)) {
+                (Some(&x), Some(&y)) if x <= y => {
+                    if x == y {
+                        j += 1;
+                    }
+                    i += 1;
+                    x
+                }
+                (Some(&x), None) => {
+                    i += 1;
+                    x
+                }
+                (_, Some(&y)) => {
+                    j += 1;
+                    y
+                }
+                (None, None) => break,
+            };
+            if m.last() != Some(&next) {
+                m.push(next);
+            }
+        }
+        std::mem::swap(pages, &mut m);
+    });
 }
 
 /// Whether `want` more bytes fit under `cap` with `out` already given back.
@@ -2162,6 +2231,50 @@ unsafe fn subresources(va: usize, tex: &xg::Texture) -> Vec<Subresource> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The run index answers exactly what the page list answers, for addresses on and off a page
+    /// and for spans that begin, end or pass through a run.
+    #[test]
+    fn the_run_index_answers_what_the_page_list_does() {
+        let page = 0x1000;
+        let mut seed = 0x1234_5678u64;
+        let mut next = move || {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            seed
+        };
+        for _ in 0..64 {
+            let mut pages: Vec<usize> = (0..(next() % 512) as usize).map(|_| 0x1_0000 + (next() as usize % 0x4_0000) & !(page - 1)).collect();
+            pages.sort_unstable();
+            pages.dedup();
+            let mut runs = Vec::new();
+            dirty_runs(&pages, page, &mut runs);
+            assert!(runs.windows(2).all(|w| w[0].1 < w[1].0), "runs do not overlap: {runs:?}");
+            assert_eq!(runs.iter().map(|&(start, end)| (end - start) / page).sum::<usize>(), pages.len(), "the runs hold every page once");
+            for _ in 0..64 {
+                let src = 0x1_0000 + (next() as usize % 0x4_0000) & !(page - 1);
+                for size in [page, 2 * page, 0x10_000, 0, 3] {
+                    assert_eq!(runs_touch(&runs, src, size), written(&pages, page, src, size), "src {src:#x} size {size:#x} over {runs:?}");
+                }
+            }
+        }
+    }
+
+    /// Merging what `after_look` and `sync_dirty` appended leaves the list sorted and each address
+    /// once, and the list itself when nothing was appended.
+    #[test]
+    fn merging_appended_pages_keeps_the_list_sorted_and_unique() {
+        let mut pages = vec![0x1000, 0x2000, 0x5000];
+        merge_appended(&mut pages, 3);
+        assert_eq!(pages, [0x1000, 0x2000, 0x5000], "nothing appended, nothing to do");
+        pages.extend([0x9000, 0x3000, 0x2000, 0x3000]);
+        merge_appended(&mut pages, 3);
+        assert_eq!(pages, [0x1000, 0x2000, 0x3000, 0x5000, 0x9000]);
+        pages.extend([0x4000, 0x1000]);
+        merge_appended(&mut pages, 5);
+        assert_eq!(pages, [0x1000, 0x2000, 0x3000, 0x4000, 0x5000, 0x9000]);
+    }
 
     #[test]
     fn list_refresh_finds_real_cpu_writes_after_resetting_the_watch() {
