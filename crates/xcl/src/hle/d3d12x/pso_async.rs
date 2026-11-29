@@ -2247,11 +2247,16 @@ thread_local! {
     pub(super) static BUILD_ON_DRAW: Cell<Option<bool>> = const { Cell::new(None) };
 }
 
-/// Only the pipelines an earlier run drew with are queued for the preload workers
-/// (`XCL_BUILD_ON_DRAW=1`): every other one is built at its first bind, as a bind's own build
-/// (`resolve_wait`). Behaviour of dmtr-emulator (commit 47c9318,
-/// `src/render/src/pipeline/make.rs`, `early`): at creation only the pipelines an earlier run
-/// drew with are started, and every other one is built on first use.
+/// Pipelines are built when the title binds them, not when it creates them: the preload workers
+/// start only the ones an earlier run drew with, and every other one is built at its first bind, as
+/// a bind's own build (`resolve_wait`). Behaviour of dmtr-emulator (commit 47c9318,
+/// `src/render/src/pipeline/make.rs`, `early`).
+///
+/// On by default: a title creates its whole pipeline library at startup. play-239 (everything
+/// created is built) against play-240 (this mode), same script, 150 s: 51,645 pipelines built
+/// against 3,091, `xcl-pso-pre-*` CPU 268 s against 44 s, process CPU 590 s against 320 s, frames
+/// 530 against 528, the same 53 failures, nothing skipped that used to draw, peak working set
+/// 14.7 GB against 10.8 GB. `XCL_BUILD_ON_DRAW=0` builds everything created, as before.
 fn build_on_draw() -> bool {
     #[cfg(test)]
     if let Some(on) = BUILD_ON_DRAW.with(Cell::get) {
@@ -2259,10 +2264,22 @@ fn build_on_draw() -> bool {
     }
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| {
-        let on = std::env::var("XCL_BUILD_ON_DRAW").is_ok_and(|v| v.trim() == "1");
-        if on {
-            crate::xlog_info!("D3D12.X: only the pipelines an earlier run drew with are built ahead; every other one is built at its first bind (XCL_BUILD_ON_DRAW=1)");
-        }
+        let on = match std::env::var("XCL_BUILD_ON_DRAW").ok().map(|v| v.trim().to_string()).as_deref() {
+            Some("0") => false,
+            Some("1") => true,
+            // a title creates its whole pipeline library at startup: building what it creates cost
+            // 268 s of preload CPU for 3.1k of 51.6k actually bound (play-239 against play-240)
+            _ => true,
+        };
+        crate::xlog_info!(
+            "D3D12.X: {} (XCL_BUILD_ON_DRAW={})",
+            if on {
+                "only the pipelines an earlier run drew with are built ahead; every other one is built at its first bind"
+            } else {
+                "every pipeline the title creates is built ahead"
+            },
+            if on { "1" } else { "0" }
+        );
         on
     })
 }
@@ -4376,7 +4393,9 @@ pub fn live() -> (usize, usize, usize) {
 pub fn diag_builds() -> (usize, usize, usize) {
     let all: Vec<Arc<Pending>> = PENDING.lock().unwrap().as_ref().map_or_else(Vec::new, |m| m.values().cloned().collect());
     let kept = all.iter().filter(|p| job_of(p).is_some()).count();
-    let bound = all.iter().filter(|p| p.bound.load(Ordering::SeqCst) && p.real.load(Ordering::Acquire) != 0).count();
+    // (ever bound: `real` is cleared when a pipeline is released after its last use, so a run's
+    // total "used" count would read 0 at the end - play-239 and play-240 both printed 0)
+    let bound = all.iter().filter(|p| p.bound.load(Ordering::SeqCst)).count();
     (all.len(), kept, bound)
 }
 
