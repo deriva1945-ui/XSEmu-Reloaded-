@@ -131,7 +131,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # checkout was made without persisted credentials, so the push carries this step's token
           git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
-          branch="pin/runners-$(date -u +%Y%m%d)"
+          # one branch per run: a day's second run must not collide with the first run's branch, and a
+          # PR from an older run keeps the branch it was reviewed on
+          branch="pin/runners-$(date -u +%Y%m%d)-$GITHUB_RUN_ID"
           git checkout -b "$branch"
           git commit -am "Launcher: pin runners to their latest releases"
           git push origin "$branch"
