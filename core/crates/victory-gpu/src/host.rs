@@ -10530,6 +10530,15 @@ impl HostList {
         if twins.is_empty() && uploads.is_empty() && states.is_empty() && detiles.is_empty() {
             return None;
         }
+        // Every host copy this list names is on the card before it runs: one the card-memory pass
+        // paged out (`crate::vram`) is asked back here, since a copy a list holds past a frame is
+        // never taken back through `resource::hosted`, and a submission cannot name a paged-out
+        // resource safely.
+        if crate::vram::any_evicted() {
+            for (_, _, copy) in states.values() {
+                crate::vram::ensure_resident(&copy.texture);
+            }
+        }
         // The copies (depth texture, twin, whether into the twin); the
         // sides are then as this list leaves them.
         let mut syncs = Vec::new();

@@ -63,15 +63,13 @@ const EVERY: Duration = Duration::from_secs(1);
 
 /// `VICTORY_RAM_LADDER=1`: the ladder runs.
 pub(crate) fn ladder_on() -> bool {
-    static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| std::env::var_os("VICTORY_RAM_LADDER").is_some_and(|v| v == "1"))
+    crate::asked_for!("VICTORY_RAM_LADDER")
 }
 
 /// `VICTORY_RAM_TRIM=1`: the files mapped into the process are taken out of its working set while
 /// the PC is short of memory.
 fn trim_on() -> bool {
-    static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| std::env::var_os("VICTORY_RAM_TRIM").is_some_and(|v| v == "1"))
+    crate::asked_for!("VICTORY_RAM_TRIM")
 }
 
 /// `VICTORY_WORKING_SET_TRIM_S` (0, unset: off): how often Windows is asked to trim this
@@ -198,9 +196,10 @@ fn trim_mapped_files(trimmed: &mut Trimmed) -> u64 {
         return 0;
     }
     // A walk that found nothing is not repeated every second: a title's address space is tens of
-    // GB of regions, and walking it costs more than it frees.
-    let quiet = trimmed.mapped.filter(|(_, quiet)| *quiet > Duration::ZERO).map_or(Duration::ZERO, |(at, _)| at.elapsed());
-    if trimmed.mapped.is_some_and(|(at, _)| at.elapsed() < EVERY.max(quiet)) {
+    // GB of regions, and walking it costs more than it frees. A walk that freed little waits that
+    // long after it ran; one that freed much may run again next second.
+    let wait = trimmed.mapped.map_or(EVERY, |(_, quiet)| EVERY.max(quiet));
+    if trimmed.mapped.is_some_and(|(at, _)| at.elapsed() < wait) {
         return 0;
     }
     let before = free;

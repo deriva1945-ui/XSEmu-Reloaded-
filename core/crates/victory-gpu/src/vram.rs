@@ -68,15 +68,13 @@ const FITS_PCT: u64 = 90;
 /// the card will not take. Off: nothing evicts under pressure.
 #[inline]
 pub(crate) fn eviction_on() -> bool {
-    static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| std::env::var_os("VICTORY_VRAM_EVICT").is_some_and(|v| v == "1"))
+    crate::asked_for!("VICTORY_VRAM_EVICT")
 }
 
 /// `VICTORY_VRAM_BUDGET=1`: the once-a-second pass of [`start_pass`]. Off: no pass.
 #[inline]
 pub(crate) fn pass_on() -> bool {
-    static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| std::env::var_os("VICTORY_VRAM_BUDGET").is_some_and(|v| v == "1"))
+    crate::asked_for!("VICTORY_VRAM_BUDGET")
 }
 
 #[inline]
@@ -231,6 +229,39 @@ pub(crate) fn restore(device: &ID3D12Device, object: &ID3D12Resource) {
     EVICTED.fetch_sub(1, Relaxed);
     EVICTED_BYTES.fetch_sub(bytes, Relaxed);
     STATS[2].fetch_add(1, Relaxed);
+}
+
+/// How many references `object` has, less the one this registry holds: what the tree's own
+/// reclamation tests ask before a host copy is let go (`host::references(…) == 1` meant "only the
+/// resource holds it", and the registry's own reference must not be read as a holder).
+pub(crate) fn references(object: &ID3D12Resource) -> u32 {
+    let held = crate::host::references(object);
+    if on() && lock().contains_key(&(object.as_raw() as usize)) { held.saturating_sub(1) } else { held }
+}
+
+/// `object`'s host copy is on the card before a submission that names it runs: what
+/// [`restore`] does, asked where a list of the submission holds it (`HostList::prelude`), and
+/// retried, since a submission cannot proceed with it paged out.
+pub(crate) fn ensure_resident(object: &ID3D12Resource) {
+    if !any_evicted() {
+        return;
+    }
+    let Some(device) = crate::host::host().map(|h| &h.device) else { return };
+    for attempt in 0..3 {
+        restore(device, object);
+        if !is_evicted(object) {
+            return;
+        }
+        if attempt == 2 {
+            STATS[7].fetch_add(1, Relaxed);
+            tracing::warn!("card memory: a host copy a submission names could not be paged back on the card; the driver pages it in on its first use");
+        }
+    }
+}
+
+/// Whether `object` is paged out by this module now.
+fn is_evicted(object: &ID3D12Resource) -> bool {
+    lock().get(&(object.as_raw() as usize)).is_some_and(|e| !e.resident)
 }
 
 /// What one eviction round asks for: the water marks, and how cold a host copy must be.
@@ -393,6 +424,9 @@ fn evict(device: &ID3D12Device, relief: Relief) -> u64 {
     }
     EVICTED.fetch_add(objects.len() as u64, Relaxed);
     EVICTED_BYTES.fetch_add(bytes, Relaxed);
+    // The reading this pass decided on is the reading before it: what it paged out is not in use
+    // any more, and a burst of allocations would otherwise evict a batch for a usage that is gone.
+    READING[1].store(READING[1].load(Relaxed).saturating_sub(bytes), Relaxed);
     STATS[0].fetch_add(objects.len() as u64, Relaxed);
     STATS[1].fetch_add(bytes, Relaxed);
     if relief.pass {

@@ -1922,7 +1922,7 @@ fn hosted(this: This, make: bool) -> Option<Made> {
                 && (!crate::texture::committed(r.data().cast_const(), bytes as usize)
                     || crate::descriptor::host::next_start(start, start.saturating_add(bytes)).is_some()
                     || crate::descriptor::host::first_viewed(start).is_some_and(|first| first > 0));
-            let reserved = if partly { host_texture_as(&r.desc, r.host.state, clear, true, None).map(|(t, _)| t) } else { None };
+            let reserved = if partly { host_texture_as(&r.desc, r.host.state, clear, true, None).map(|(t, _, _)| t) } else { None };
             let cut = reserved
                 .as_ref()
                 .zip(crate::host::host())
@@ -1946,10 +1946,14 @@ fn hosted(this: This, make: bool) -> Option<Made> {
             }
         }
         let alias = (!fills(&r.desc)).then(|| (r.data() as usize, footprint(&r.desc).map_or(0, |f| f.size)));
+        let mut placed = false;
         let (texture, aliased_rt) = match texture {
             Some(texture) => (Some(texture), None),
             None => match host_texture_as(&r.desc.levels_from(base), r.host.state, clear, false, alias) {
-                Some((t, aliased_rt)) => (Some(t), aliased_rt),
+                Some((t, aliased_rt, in_block)) => {
+                    placed = in_block;
+                    (Some(t), aliased_rt)
+                }
                 None => (None, None),
             },
         };
@@ -1987,7 +1991,9 @@ fn hosted(this: This, make: bool) -> Option<Made> {
         const TARGET: u32 = 1;
         const DEPTH: u32 = 2;
         const UNORDERED: u32 = 4;
-        crate::vram::track(&host.texture, host.bytes, r.desc.flags & (TARGET | DEPTH | UNORDERED) != 0, &r.host.used);
+        if !placed {
+            crate::vram::track(&host.texture, host.bytes, r.desc.flags & (TARGET | DEPTH | UNORDERED) != 0, &r.host.used);
+        }
         *made = Some((host, None));
         // Slots the title wrote with views of it while it had no host copy
         // are made before the next submission runs.
@@ -3054,7 +3060,7 @@ pub(crate) fn let_go_idle() {
                 let free = made.as_ref().is_some_and(|(host, _)| {
                     crate::host::long_ago(r.host.used.load(Relaxed), STREAMED_OUT_IDLE_MS, IDLE_FRAMES)
                         && std::sync::Arc::strong_count(host) == 1
-                        && crate::host::references(&host.texture) == 1
+                        && crate::vram::references(&host.texture) == 1
                 });
                 if free {
                     crate::texture::unstage(at as This);
@@ -3151,7 +3157,7 @@ pub(crate) fn let_go_idle() {
             let idle = made.as_ref().is_some_and(|(host, _)| {
                 crate::host::long_ago(r.host.used.load(Relaxed), idle_ms, IDLE_FRAMES)
                     && std::sync::Arc::strong_count(host) == 1
-                    && crate::host::references(&host.texture) == 1
+                    && crate::vram::references(&host.texture) == 1
             });
             if idle {
                 let pressure_gone = if host_idle.is_some() {
@@ -3233,7 +3239,7 @@ pub(crate) fn let_go_idle() {
                 let idle = made.as_ref().is_some_and(|(host, _)| {
                     crate::host::long_ago(r.host.used.load(Relaxed), 30_000, 60)
                         && std::sync::Arc::strong_count(host) == 1
-                        && crate::host::references(&host.texture) == 1
+                        && crate::vram::references(&host.texture) == 1
                 });
                 if idle {
                     r.host.used.store(0, Relaxed);
@@ -3753,7 +3759,7 @@ pub(crate) fn unmapped_holders() -> [u64; 16] {
         let used = r.host.used.load(Relaxed);
         let which = if std::sync::Arc::strong_count(host) > 1 {
             1
-        } else if crate::host::references(&host.texture) > 1 {
+        } else if crate::vram::references(&host.texture) > 1 {
             2
         } else if used == 0 {
             3
@@ -3819,7 +3825,7 @@ pub(crate) fn targets_census() -> [u64; 16] {
         let unmapped = placed && !crate::texture::committed(r.data().cast_const(), 1);
         let idle = crate::host::long_ago(r.host.used.load(Relaxed), 30_000, 60)
             && std::sync::Arc::strong_count(host) == 1
-            && crate::host::references(&host.texture) == 1;
+            && crate::vram::references(&host.texture) == 1;
         if unmapped {
             add(2);
         }
@@ -3890,7 +3896,7 @@ pub(crate) fn census() -> [u64; 10] {
                     // and are mapped first and unmapped last.
                     if placed_filled.is_multiple_of(EVERY) && !crate::texture::committed(r.data().cast_const(), 1) {
                         count[8] += host.bytes * EVERY;
-                        if crate::host::references(&host.texture) > 1 {
+                        if crate::vram::references(&host.texture) > 1 {
                             count[9] += host.bytes * EVERY;
                         }
                     }
@@ -4095,7 +4101,7 @@ fn host_texture(
     state: u32,
     clear: *const c_void,
 ) -> Option<windows::Win32::Graphics::Direct3D12::ID3D12Resource> {
-    host_texture_as(desc, state, clear, false, None).map(|(t, _)| t)
+    host_texture_as(desc, state, clear, false, None).map(|(t, _, _)| t)
 }
 
 /// [`host_texture`]; `reserved`: without memory of its own, to be given
@@ -4107,7 +4113,7 @@ fn host_texture_as(
     clear: *const c_void,
     reserved: bool,
     alias: Option<(usize, u64)>,
-) -> Option<(windows::Win32::Graphics::Direct3D12::ID3D12Resource, Option<crate::alias_rt::AliasFootprint>)> {
+) -> Option<(windows::Win32::Graphics::Direct3D12::ID3D12Resource, Option<crate::alias_rt::AliasFootprint>, bool)> {
     use windows::Win32::Graphics::Direct3D12::*;
     const PC_FLAGS: u32 = 0xf; // render target, depth, UAV, no shader access
     if desc.dimension == BUFFER {
@@ -4181,7 +4187,8 @@ fn host_texture_as(
         crate::host::name(&t, || {
             format!("texture {}x{} f{} flags {:#x} (in a block)", d.width, d.height, d.format, d.flags)
         });
-        return Some((t, None));
+        // In a block: a placed resource, whose residency belongs to the block's heap, not to it.
+        return Some((t, None, true));
     }
     // Physical-page transient RT/DS/UAV aliasing (`crate::alias_rt`): mirror
     // the title's XMemMapPhysicalPages aliasing onto shared Tier-2 heap tiles.
@@ -4203,7 +4210,7 @@ fn host_texture_as(
             crate::host::name(&t, || {
                 format!("aliased RT {}x{} f{} flags {:#x}", d.width, d.height, d.format, d.flags)
             });
-            return Some((t, Some(fp)));
+            return Some((t, Some(fp), false));
         }
     }
     let mut texture: Option<ID3D12Resource> = None;
@@ -4281,7 +4288,7 @@ fn host_texture_as(
             crate::host::hot(&host.device, t);
         }
     }
-    texture.map(|t| (t, None))
+    texture.map(|t| (t, None, false))
 }
 
 /// The host copy of title texture `this` if it is made and was made
