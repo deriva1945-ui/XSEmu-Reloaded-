@@ -36,8 +36,8 @@ A trim frees nothing: every page stays mapped and committed. What changes is wha
 `GlobalMemoryStatusEx` counts as available, which is what the title's own admission and the
 ladder look at.
 
-What is paged out is a host copy of a title texture that nothing asked for in a frame and a
-quarter of a second (an allocation asking for room) or four frames and one and a half seconds (the
+What is paged out is a host copy of a title texture that nothing asked for in three frames and
+a second (an allocation asking for room) or four frames and one and a half seconds (the
 pass), plain textures before render targets, depth textures and unordered-access ones, the bigger
 before the smaller. Heaps and buffers the layer makes for itself are not tracked, so a run under
 pressure relieves the texture half.

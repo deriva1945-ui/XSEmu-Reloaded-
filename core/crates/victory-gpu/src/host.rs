@@ -10534,7 +10534,7 @@ impl HostList {
         // paged out (`crate::vram`) is asked back here, since a copy a list holds past a frame is
         // never taken back through `resource::hosted`, and a submission cannot name a paged-out
         // resource safely.
-        if crate::vram::any_evicted() {
+        if crate::vram::eviction_active() {
             for (_, _, copy) in states.values() {
                 crate::vram::ensure_resident(&copy.texture);
             }

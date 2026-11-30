@@ -52,11 +52,12 @@ const POLL_EVERY: Duration = Duration::from_millis(200);
 const PASS_EVERY: Duration = Duration::from_secs(1);
 /// How long a pass that keeps being undone stands down.
 const BACKOFF: Duration = Duration::from_secs(15);
-/// How cold a host copy must be to be paged out for an allocation that needs room now: a frame
-/// that has begun since nothing asked for it, and a quarter of a second (at 60 frames a second a
-/// frame is 16 ms; at two frames a second, `long_ago` wants both).
-const PRESSURE_IDLE_MS: u64 = 250;
-const PRESSURE_IDLE_FRAMES: u64 = 1;
+/// How cold a host copy must be to be paged out for an allocation that needs room now: three
+/// frames begun and a second since a submission last named it (`ensure_resident` marks it then),
+/// so a submission still running on the card behind a queued frame or two is not paged out from
+/// under it (`long_ago` wants both).
+const PRESSURE_IDLE_MS: u64 = 1000;
+const PRESSURE_IDLE_FRAMES: u64 = 3;
 /// How cold one must be for the pass, which can afford to wait for memory genuinely moved on from.
 const PASS_IDLE_MS: u64 = 1500;
 const PASS_IDLE_FRAMES: u64 = 4;
@@ -80,6 +81,12 @@ pub(crate) fn pass_on() -> bool {
 #[inline]
 fn on() -> bool {
     eviction_on() || pass_on()
+}
+
+/// Whether anything may page host copies out: a submission then makes sure of what it names.
+#[inline]
+pub(crate) fn eviction_active() -> bool {
+    on()
 }
 
 /// `VICTORY_VRAM_HIGH_PCT` (90) and `VICTORY_VRAM_LOW_PCT` (85): where a pass starts and stops,
@@ -201,34 +208,28 @@ pub(crate) fn restore(device: &ID3D12Device, object: &ID3D12Resource) {
     if !any_evicted() {
         return;
     }
-    let key = object.as_raw() as usize;
-    let (object, bytes) = {
-        let mut g = lock();
-        match g.get_mut(&key) {
-            Some(entry) if !entry.resident => {
-                entry.resident = true;
-                (entry.object.clone(), entry.bytes)
-            }
-            _ => return,
-        }
-    };
-    let Ok(pageable) = object.cast::<ID3D12Pageable>() else {
-        return;
-    };
-    // SAFETY: a live resource of the device's, one pageable object.
-    let made = unsafe { device.MakeResident(&[Some(pageable)]) };
-    if made.is_err() {
-        // The card will not have it back now: it stays paged out, and is asked for again at its
-        // next use (or faulted in by the driver, which is what an eviction means to D3D12).
-        STATS[7].fetch_add(1, Relaxed);
-        if let Some(entry) = lock().get_mut(&key) {
-            entry.resident = false;
-        }
-        return;
+    let mut g = lock();
+    back_on_card(device, &mut g, object.as_raw() as usize);
+}
+
+/// Pages `key`'s host copy back in if this module paged it out, under the registry's lock, so no
+/// round can take it between the check and the `MakeResident`. Answers whether it is on the card.
+fn back_on_card(device: &ID3D12Device, g: &mut HashMap<usize, Entry>, key: usize) -> bool {
+    let Some(entry) = g.get_mut(&key) else { return true };
+    if entry.resident {
+        return true;
     }
+    let Ok(pageable) = entry.object.cast::<ID3D12Pageable>() else { return false };
+    // SAFETY: a live resource of the device's, one pageable object.
+    if unsafe { device.MakeResident(&[Some(pageable)]) }.is_err() {
+        STATS[7].fetch_add(1, Relaxed);
+        return false;
+    }
+    entry.resident = true;
     EVICTED.fetch_sub(1, Relaxed);
-    EVICTED_BYTES.fetch_sub(bytes, Relaxed);
+    EVICTED_BYTES.fetch_sub(entry.bytes, Relaxed);
     STATS[2].fetch_add(1, Relaxed);
+    true
 }
 
 /// How many references `object` has, less the one this registry holds: what the tree's own
@@ -239,29 +240,26 @@ pub(crate) fn references(object: &ID3D12Resource) -> u32 {
     if on() && lock().contains_key(&(object.as_raw() as usize)) { held.saturating_sub(1) } else { held }
 }
 
-/// `object`'s host copy is on the card before a submission that names it runs: what
-/// [`restore`] does, asked where a list of the submission holds it (`HostList::prelude`), and
-/// retried, since a submission cannot proceed with it paged out.
+/// `object`'s host copy is on the card before a submission that names it runs, and stays there
+/// until it has: asked where a list of the submission names it (`HostList::prelude`), which is
+/// the only way a host copy reaches the GPU. Under the registry's lock, the copy is marked used
+/// now (no round picks a copy used this frame) and paged back in if a round took it, so a round
+/// either ran before this and its eviction is undone here, or runs after and finds the copy hot.
 pub(crate) fn ensure_resident(object: &ID3D12Resource) {
-    if !any_evicted() {
+    if !on() {
         return;
     }
     let Some(device) = crate::host::host().map(|h| &h.device) else { return };
-    for attempt in 0..3 {
-        restore(device, object);
-        if !is_evicted(object) {
+    let key = object.as_raw() as usize;
+    let mut g = lock();
+    let Some(entry) = g.get(&key) else { return };
+    entry.used.store(crate::host::moment(), Relaxed);
+    for _ in 0..3 {
+        if back_on_card(device, &mut g, key) {
             return;
         }
-        if attempt == 2 {
-            STATS[7].fetch_add(1, Relaxed);
-            tracing::warn!("card memory: a host copy a submission names could not be paged back on the card; the driver pages it in on its first use");
-        }
     }
-}
-
-/// Whether `object` is paged out by this module now.
-fn is_evicted(object: &ID3D12Resource) -> bool {
-    lock().get(&(object.as_raw() as usize)).is_some_and(|e| !e.resident)
+    tracing::warn!("card memory: a host copy a submission names could not be paged back on the card; the driver pages it in on its first use");
 }
 
 /// What one eviction round asks for: the water marks, and how cold a host copy must be.
@@ -275,7 +273,7 @@ struct Relief {
 }
 
 impl Relief {
-    /// Making room for an allocation now: 90% down to 80%, one frame and a quarter of a second
+    /// Making room for an allocation now: 90% down to 80%, three frames and a second
     /// idle. The submission that follows makes resident what it uses, so this is not where
     /// coldness matters — only that nothing is taken that a list of this frame already names.
     fn pressure() -> Self {
@@ -377,28 +375,29 @@ fn evict(device: &ID3D12Device, relief: Relief) -> u64 {
     if budget == 0 || usage <= percent(budget, relief.high_pct) {
         return 0;
     }
-    let keys = {
-        let g = lock();
-        let mut cold: Vec<Candidate> = g
-            .values()
-            .filter(|e| e.resident && e.cold(relief.idle_ms, relief.idle_frames))
-            .map(|e| Candidate { key: e.object.as_raw() as usize, used: e.used.load(Relaxed), high: e.high, bytes: e.bytes })
-            .collect();
-        if cold.is_empty() {
-            return 0;
-        }
-        pick(&mut cold, usage, budget, relief.low_pct)
-    };
+    // The pick, the `Evict` and the mark are one step under the registry's lock: a submission
+    // that names a copy (`ensure_resident`) takes the same lock, so it sees either the copy still
+    // hot or the copy marked paged out, never one paged out and marked resident.
+    let mut g = lock();
+    // Only a copy nothing else holds: no list not yet reset names it and no descriptor slot views
+    // it (the tree's own test, `references`), so nothing can reach the GPU with it except through
+    // a list recorded after this, whose prelude pages it back in.
+    let mut cold: Vec<Candidate> = g
+        .values()
+        .filter(|e| e.resident && e.cold(relief.idle_ms, relief.idle_frames))
+        .filter(|e| crate::host::references(&e.object) <= 2)
+        .map(|e| Candidate { key: e.object.as_raw() as usize, used: e.used.load(Relaxed), high: e.high, bytes: e.bytes })
+        .collect();
+    if cold.is_empty() {
+        return 0;
+    }
+    let keys = pick(&mut cold, usage, budget, relief.low_pct);
     if keys.is_empty() {
         return 0;
     }
-    let objects: Vec<Option<ID3D12Pageable>> = {
-        let g = lock();
-        keys.iter().filter_map(|key| g.get(key)?.object.cast::<ID3D12Pageable>().ok()).map(Some).collect()
-    };
+    let objects: Vec<Option<ID3D12Pageable>> =
+        keys.iter().filter_map(|key| g.get(key)?.object.cast::<ID3D12Pageable>().ok()).map(Some).collect();
     if objects.len() != keys.len() {
-        // A host copy went between the two passes over the map: nothing is evicted this round,
-        // rather than a mix of what a list may name and what it may not.
         return 0;
     }
     // SAFETY: live resources of the device's, each of them its own pageable object.
@@ -406,26 +405,18 @@ fn evict(device: &ID3D12Device, relief: Relief) -> u64 {
         tracing::warn!(error = %e, count = objects.len(), "card memory: the card would not page out host copies");
         return 0;
     }
-    // Only what this round itself took from resident to paged out is counted: a round running
-    // beside it (the pass and an allocation) may have picked and marked some of the same copies.
-    let mut g = lock();
     let (mut moved, mut count) = (0u64, 0u64);
-    for key in keys {
-        if let Some(entry) = g.get_mut(&key)
-            && entry.resident
-        {
+    for key in &keys {
+        if let Some(entry) = g.get_mut(key) {
             entry.resident = false;
             moved += entry.bytes;
             count += 1;
         }
     }
-    drop(g);
-    if moved == 0 {
-        return 0;
-    }
     EVICTED.fetch_add(count, Relaxed);
     EVICTED_BYTES.fetch_add(moved, Relaxed);
-    // The reading this pass decided on is the reading before it: what it paged out is not in use
+    drop(g);
+    // The reading this round decided on is the reading before it: what it paged out is not in use
     // any more, and a burst of allocations would otherwise evict a batch for a usage that is gone.
     READING[1].store(READING[1].load(Relaxed).saturating_sub(moved), Relaxed);
     STATS[0].fetch_add(count, Relaxed);
