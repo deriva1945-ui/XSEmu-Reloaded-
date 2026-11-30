@@ -168,6 +168,10 @@ mod facewatch;
 mod watch;
 #[cfg(windows)]
 mod texback;
+#[cfg(windows)]
+mod vram;
+#[cfg(windows)]
+mod ram;
 
 #[cfg(windows)]
 pub use host::on_failure;

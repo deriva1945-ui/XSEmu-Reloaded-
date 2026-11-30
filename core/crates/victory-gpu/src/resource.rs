@@ -1390,8 +1390,9 @@ struct Hosted {
     state: u32,
     clear: Option<[u32; 5]>,
     /// When the host copy was last asked for (`crate::host::moment`),
-    /// written under `made`'s lock.
-    used: std::sync::atomic::AtomicU64,
+    /// written under `made`'s lock, and shared with the card-memory
+    /// registry (`crate::vram`), which pages out what nothing asked for.
+    used: std::sync::Arc<std::sync::atomic::AtomicU64>,
     /// The host refused to make it: not tried again.
     refused: std::sync::atomic::AtomicBool,
     /// Its host copy was let go as idle once.
@@ -1921,7 +1922,7 @@ fn hosted(this: This, make: bool) -> Option<Made> {
                 && (!crate::texture::committed(r.data().cast_const(), bytes as usize)
                     || crate::descriptor::host::next_start(start, start.saturating_add(bytes)).is_some()
                     || crate::descriptor::host::first_viewed(start).is_some_and(|first| first > 0));
-            let reserved = if partly { host_texture_as(&r.desc, r.host.state, clear, true, None).map(|(t, _)| t) } else { None };
+            let reserved = if partly { host_texture_as(&r.desc, r.host.state, clear, true, None).map(|(t, _, _)| t) } else { None };
             let cut = reserved
                 .as_ref()
                 .zip(crate::host::host())
@@ -1945,10 +1946,14 @@ fn hosted(this: This, make: bool) -> Option<Made> {
             }
         }
         let alias = (!fills(&r.desc)).then(|| (r.data() as usize, footprint(&r.desc).map_or(0, |f| f.size)));
+        let mut placed = false;
         let (texture, aliased_rt) = match texture {
             Some(texture) => (Some(texture), None),
             None => match host_texture_as(&r.desc.levels_from(base), r.host.state, clear, false, alias) {
-                Some((t, aliased_rt)) => (Some(t), aliased_rt),
+                Some((t, aliased_rt, in_block)) => {
+                    placed = in_block;
+                    (Some(t), aliased_rt)
+                }
                 None => (None, None),
             },
         };
@@ -1980,7 +1985,16 @@ fn hosted(this: This, make: bool) -> Option<Made> {
             KINDS[5].fetch_add(host.bytes, Relaxed);
         }
         KINDS[6].fetch_add(1, Relaxed);
-        *made = Some((std::sync::Arc::new(host), None));
+        let host = std::sync::Arc::new(host);
+        // Memory the layer may page out when the card is short (`crate::vram`): its contents stay
+        // in D3D12's hands, so what comes back costs no upload.
+        const TARGET: u32 = 1;
+        const DEPTH: u32 = 2;
+        const UNORDERED: u32 = 4;
+        if !placed {
+            crate::vram::track(&host.texture, host.bytes, r.desc.flags & (TARGET | DEPTH | UNORDERED) != 0, &r.host.used);
+        }
+        *made = Some((host, None));
         // Slots the title wrote with views of it while it had no host copy
         // are made before the next submission runs.
         crate::descriptor::texture_made(this as usize);
@@ -2000,7 +2014,14 @@ fn hosted(this: This, make: bool) -> Option<Made> {
     if r.host.used.load(Relaxed) != now {
         r.host.used.store(now, Relaxed);
     }
-    made.clone()
+    let made = made.clone();
+    if let Some((host, _)) = &made
+        && crate::vram::any_evicted()
+        && let Some(device) = crate::host::host().map(|h| &h.device)
+    {
+        crate::vram::restore(device, &host.texture);
+    }
+    made
 }
 
 /// The host copy of title texture `this` if it is made, without making it
@@ -2965,7 +2986,18 @@ pub(crate) fn let_go_idle() {
     // is already pressured, keep VRAM eviction active instead of letting host
     // pressure short-circuit it.
     // (A flush also takes copies whose title memory is still mapped.)
-    let host_idle = if flush != 0 { None } else { crate::residency::host_texture_idle_ms() };
+    // The free-RAM ladder (`VICTORY_RAM_LADDER`, `crate::ram`) shortens that bound while the PC
+    // is short of memory: whichever is shorter, the commit-based one or the ladder's rung.
+    let ladder = crate::ram::idle_ms();
+    let host_idle = if flush != 0 {
+        None
+    } else {
+        match (crate::residency::host_texture_idle_ms(), ladder) {
+            (Some(own), Some(ladder)) => Some(own.min(ladder)),
+            (own, None) => own,
+            (None, ladder) => ladder,
+        }
+    };
     let card_rule = match memory {
         // A flush takes every copy idle that long, whatever the line says.
         _ if flush != 0 => (flush_idle_ms(flush).0, u64::MAX),
@@ -3028,7 +3060,7 @@ pub(crate) fn let_go_idle() {
                 let free = made.as_ref().is_some_and(|(host, _)| {
                     crate::host::long_ago(r.host.used.load(Relaxed), STREAMED_OUT_IDLE_MS, IDLE_FRAMES)
                         && std::sync::Arc::strong_count(host) == 1
-                        && crate::host::references(&host.texture) == 1
+                        && crate::vram::references(&host.texture) == 1
                 });
                 if free {
                     crate::texture::unstage(at as This);
@@ -3125,7 +3157,7 @@ pub(crate) fn let_go_idle() {
             let idle = made.as_ref().is_some_and(|(host, _)| {
                 crate::host::long_ago(r.host.used.load(Relaxed), idle_ms, IDLE_FRAMES)
                     && std::sync::Arc::strong_count(host) == 1
-                    && crate::host::references(&host.texture) == 1
+                    && crate::vram::references(&host.texture) == 1
             });
             if idle {
                 let pressure_gone = if host_idle.is_some() {
@@ -3207,7 +3239,7 @@ pub(crate) fn let_go_idle() {
                 let idle = made.as_ref().is_some_and(|(host, _)| {
                     crate::host::long_ago(r.host.used.load(Relaxed), 30_000, 60)
                         && std::sync::Arc::strong_count(host) == 1
-                        && crate::host::references(&host.texture) == 1
+                        && crate::vram::references(&host.texture) == 1
                 });
                 if idle {
                     r.host.used.store(0, Relaxed);
@@ -3727,7 +3759,7 @@ pub(crate) fn unmapped_holders() -> [u64; 16] {
         let used = r.host.used.load(Relaxed);
         let which = if std::sync::Arc::strong_count(host) > 1 {
             1
-        } else if crate::host::references(&host.texture) > 1 {
+        } else if crate::vram::references(&host.texture) > 1 {
             2
         } else if used == 0 {
             3
@@ -3793,7 +3825,7 @@ pub(crate) fn targets_census() -> [u64; 16] {
         let unmapped = placed && !crate::texture::committed(r.data().cast_const(), 1);
         let idle = crate::host::long_ago(r.host.used.load(Relaxed), 30_000, 60)
             && std::sync::Arc::strong_count(host) == 1
-            && crate::host::references(&host.texture) == 1;
+            && crate::vram::references(&host.texture) == 1;
         if unmapped {
             add(2);
         }
@@ -3864,7 +3896,7 @@ pub(crate) fn census() -> [u64; 10] {
                     // and are mapped first and unmapped last.
                     if placed_filled.is_multiple_of(EVERY) && !crate::texture::committed(r.data().cast_const(), 1) {
                         count[8] += host.bytes * EVERY;
-                        if crate::host::references(&host.texture) > 1 {
+                        if crate::vram::references(&host.texture) > 1 {
                             count[9] += host.bytes * EVERY;
                         }
                     }
@@ -3991,6 +4023,8 @@ impl Drop for HostTexture {
             KINDS[0].fetch_sub(1, Relaxed);
             KINDS[1].fetch_sub(self.bytes, Relaxed);
         }
+        // What the card holds for it is not memory to page out any more.
+        crate::vram::forget(&self.texture);
     }
 }
 
@@ -4067,7 +4101,7 @@ fn host_texture(
     state: u32,
     clear: *const c_void,
 ) -> Option<windows::Win32::Graphics::Direct3D12::ID3D12Resource> {
-    host_texture_as(desc, state, clear, false, None).map(|(t, _)| t)
+    host_texture_as(desc, state, clear, false, None).map(|(t, _, _)| t)
 }
 
 /// [`host_texture`]; `reserved`: without memory of its own, to be given
@@ -4079,7 +4113,7 @@ fn host_texture_as(
     clear: *const c_void,
     reserved: bool,
     alias: Option<(usize, u64)>,
-) -> Option<(windows::Win32::Graphics::Direct3D12::ID3D12Resource, Option<crate::alias_rt::AliasFootprint>)> {
+) -> Option<(windows::Win32::Graphics::Direct3D12::ID3D12Resource, Option<crate::alias_rt::AliasFootprint>, bool)> {
     use windows::Win32::Graphics::Direct3D12::*;
     const PC_FLAGS: u32 = 0xf; // render target, depth, UAV, no shader access
     if desc.dimension == BUFFER {
@@ -4153,7 +4187,8 @@ fn host_texture_as(
         crate::host::name(&t, || {
             format!("texture {}x{} f{} flags {:#x} (in a block)", d.width, d.height, d.format, d.flags)
         });
-        return Some((t, None));
+        // In a block: a placed resource, whose residency belongs to the block's heap, not to it.
+        return Some((t, None, true));
     }
     // Physical-page transient RT/DS/UAV aliasing (`crate::alias_rt`): mirror
     // the title's XMemMapPhysicalPages aliasing onto shared Tier-2 heap tiles.
@@ -4175,7 +4210,7 @@ fn host_texture_as(
             crate::host::name(&t, || {
                 format!("aliased RT {}x{} f{} flags {:#x}", d.width, d.height, d.format, d.flags)
             });
-            return Some((t, Some(fp)));
+            return Some((t, Some(fp), false));
         }
     }
     let mut texture: Option<ID3D12Resource> = None;
@@ -4203,20 +4238,34 @@ fn host_texture_as(
         } else {
             0
         };
-        // SAFETY: the description has the host layout (checked size, same
-        // fields); the out pointer is ours.
-        unsafe {
-            host.device.CreateCommittedResource(
-                &heap,
-                crate::host::fresh(level),
-                (&raw const d).cast(),
-                D3D12_RESOURCE_STATES(
-                    crate::host::legal_for(d.flags, crate::host::texture_state(state)) as i32,
-                ),
-                // The same layout: format, then color or depth and stencil.
-                clear_value.as_ref().map(|v| std::ptr::from_ref(v).cast()),
-                &mut texture,
-            )
+        // A host texture of the card's own: room is made for it when the card is short, and one
+        // the card will not take after that is made in the PC's shared memory (`crate::vram`).
+        let bytes = footprint(&d).map_or(0, |f| f.size);
+        let (made, _spilled) = crate::vram::create(&host.device, &heap, bytes, |heap| {
+            let mut made: Option<ID3D12Resource> = None;
+            // SAFETY: the description has the host layout (checked size, same fields); the out
+            // pointer is ours.
+            let result = unsafe {
+                host.device.CreateCommittedResource(
+                    heap,
+                    crate::host::fresh(level),
+                    (&raw const d).cast(),
+                    D3D12_RESOURCE_STATES(
+                        crate::host::legal_for(d.flags, crate::host::texture_state(state)) as i32,
+                    ),
+                    // The same layout: format, then color or depth and stencil.
+                    clear_value.as_ref().map(|v| std::ptr::from_ref(v).cast()),
+                    &mut made,
+                )
+            };
+            result.map(|()| made)
+        });
+        match made {
+            Ok(made) => {
+                texture = made;
+                Ok(())
+            }
+            Err(e) => Err(e),
         }
     };
     if let Err(e) = &made {
@@ -4239,7 +4288,7 @@ fn host_texture_as(
             crate::host::hot(&host.device, t);
         }
     }
-    texture.map(|t| (t, None))
+    texture.map(|t| (t, None, false))
 }
 
 /// The host copy of title texture `this` if it is made and was made
@@ -4385,7 +4434,7 @@ fn hand_out_resource(
             // SAFETY: the title passes a whole clear value (the format,
             // then color or depth and stencil: 5 words) or null.
             clear: (!clear.is_null()).then(|| unsafe { clear.cast::<[u32; 5]>().read_unaligned() }),
-            used: std::sync::atomic::AtomicU64::new(0),
+            used: std::sync::Arc::new(std::sync::atomic::AtomicU64::new(0)),
             refused: std::sync::atomic::AtomicBool::new(false),
             gone: std::sync::atomic::AtomicBool::new(false),
             placed: std::sync::atomic::AtomicBool::new(false),

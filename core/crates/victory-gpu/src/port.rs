@@ -107,6 +107,10 @@ pub(crate) fn on() -> bool {
     // Read once, here: the switch of renderer port #1.
     *ON.get_or_init(|| {
         let raw = std::env::var("VICTORY_PORT_CONSTANTS").ok();
+        // `VICTORY_GUEST_IN_PLACE` asks for it on every adapter, unless it is set on its own.
+        if raw.is_none() && crate::inplace::guest_in_place() {
+            return true;
+        }
         let adapter_name = victory_shader::emit::host::hardware_adapter().map(|(_, name, _)| name);
         resolve_port_mode(raw.as_deref(), adapter_name.as_deref())
     })
@@ -139,7 +143,13 @@ static STATS: [AtomicU64; 13] = [const { AtomicU64::new(0) }; 13];
 /// Whether `[at, at + len)` may be ported: in the title's 32-bit graphics
 /// memory.
 pub(crate) fn wanted(at: u64, len: u64) -> bool {
-    on() && at.checked_add(len).is_some_and(|end| end <= LOW && len > 0)
+    on() && len > 0 && at.checked_add(len).is_some_and(|end| end <= LOW || beyond(len))
+}
+
+/// `VICTORY_GUEST_IN_PLACE`: view memory above the 32-bit graphics heap is ported too, within
+/// `VICTORY_INPLACE_MB` of everything in place.
+fn beyond(len: u64) -> bool {
+    crate::inplace::guest_in_place() && crate::inplace::room_for(len)
 }
 
 /// Title memory `[start, start + len)` in place, if [`wanted`] and the
@@ -147,6 +157,12 @@ pub(crate) fn wanted(at: u64, len: u64) -> bool {
 /// heap. `None` leaves the caller to do what it did before.
 pub(crate) fn place_for(start: u64, len: u64, window: bool) -> Option<Placed> {
     if !wanted(start, len) {
+        return None;
+    }
+    // Above the 32-bit graphics heap (`VICTORY_GUEST_IN_PLACE`'s own ground) a title buffer is not
+    // put in place while late wait is on, as `crate::inplace::level` keeps level 2 off then:
+    // windows only.
+    if !window && start.saturating_add(len) > LOW && crate::host::late() {
         return None;
     }
     let host = crate::host::host()?;
@@ -221,6 +237,16 @@ fn open_region(device: &ID3D12Device, at: u64, end: u64) -> Result<Region, (usiz
     if bytes > MOST {
         return Err((3, format!("{bytes:#x} bytes, over the most of a region")));
     }
+    // Above the 32-bit graphics heap (`VICTORY_GUEST_IN_PLACE`) the region's whole stretch is
+    // what the cap counts, not the buffer: it is what the heap locks into the PC's memory.
+    if first + bytes > LOW && !crate::inplace::room_for(bytes) {
+        if bytes > end - at && crate::inplace::room_for(end - at) {
+            offset += at - first;
+            (first, bytes) = (at, end - at);
+        } else {
+            return Err((6, format!("{bytes:#x} bytes would pass VICTORY_INPLACE_MB")));
+        }
+    }
     if first > at || first + bytes < end || offset % K64 != 0 {
         return Err((3, format!("the stretch {first:#x}+{bytes:#x} does not hold it")));
     }
@@ -274,7 +300,17 @@ fn committed(at: usize, len: usize) -> bool {
     true
 }
 
+/// The bytes of the regions open now: every page of them is locked into the PC's memory while
+/// its heap stands, whatever is placed in it (`crate::inplace::room_for` counts them).
+static OPEN_BYTES: AtomicU64 = AtomicU64::new(0);
+
+/// [`OPEN_BYTES`].
+pub(crate) fn open_bytes() -> u64 {
+    OPEN_BYTES.load(Ordering::Relaxed)
+}
+
 fn bounds(regions: &[Region]) {
+    OPEN_BYTES.store(regions.iter().map(|r| r.end - r.start).sum(), Ordering::Relaxed);
     let lo = regions.iter().map(|r| r.start).min().unwrap_or(0);
     let hi = regions.iter().map(|r| r.end).max().unwrap_or(0);
     BOUNDS[0].store(lo, Ordering::Relaxed);

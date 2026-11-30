@@ -570,6 +570,10 @@ pub(crate) fn resident_soon(device: &ID3D12Device, object: &impl Interface, map:
     if !wait_resident() {
         return Ok(());
     }
+    // Memory is about to go on the card: when it is short, what nothing asked for makes room
+    // (`VICTORY_VRAM_EVICT`, `crate::vram`), and the pass over the budget runs if it was asked for.
+    crate::vram::start_pass();
+    crate::vram::make_room(device);
     if resident_later()
         && let Some((asker, fence)) = LATER
             .get_or_init(|| {
@@ -1310,6 +1314,8 @@ pub(crate) fn made_aside<T: Send + Sync>(
 }
 
 fn create() -> anyhow::Result<Host> {
+    // The PC's own memory (`VICTORY_RAM_LADDER`): the thread starts with the device.
+    crate::ram::start();
     // SAFETY: plain D3D12 object creation with valid descriptions.
     unsafe {
         // The debug layer only in builds with diagnostics.
@@ -3317,6 +3323,13 @@ fn free_all_spares() -> u64 {
     drop(chunks);
     drop(uploads);
     bytes
+}
+
+/// Lets go of the scratch a frame keeps ([`free_all_spares`]) for the free-RAM ladder
+/// (`VICTORY_RAM_LADDER`, `crate::ram`): upload chunks and pooled copy sources, which are made
+/// again when one is needed. The bytes freed.
+pub(crate) fn free_spares() -> u64 {
+    free_all_spares()
 }
 
 /// What `make` gives, and when it failed for want of memory (`E_OUTOFMEMORY`)
@@ -10506,6 +10519,24 @@ impl HostList {
         if twins.is_empty() && uploads.is_empty() && states.is_empty() && detiles.is_empty() {
             return None;
         }
+        // Every host copy this list names is on the card before it runs: one the card-memory pass
+        // paged out (`crate::vram`) is asked back here, since a copy a list holds past a frame is
+        // never taken back through `resource::hosted`, and a submission cannot name a paged-out
+        // resource safely.
+        if crate::vram::eviction_active() {
+            for (_, _, copy) in states.values() {
+                crate::vram::ensure_resident(&copy.texture, submission);
+            }
+            // Uploads copy into their host copies here, and a depth texture syncs with its twin:
+            // neither is in `states`, and both write the copy before the list runs.
+            for (upload, _) in uploads {
+                crate::vram::ensure_resident(&upload.copy.texture, submission);
+            }
+            for u in twins.values() {
+                crate::vram::ensure_resident(&u.depth.texture, submission);
+                crate::vram::ensure_resident(&u.twin.colour.texture, submission);
+            }
+        }
         // The copies (depth texture, twin, whether into the twin); the
         // sides are then as this list leaves them.
         let mut syncs = Vec::new();
@@ -13955,6 +13986,9 @@ impl Meter {
         crate::queue::behind_line(frames);
         crate::streamline::line(frames);
         crate::resource::slot_evict_line();
+        crate::vram::line();
+        crate::ram::line();
+        crate::inplace::guest_line(frames);
         card_clock_line(frames, ms);
         crate::cardmeter::line(frames);
         two_queues::line(frames);
