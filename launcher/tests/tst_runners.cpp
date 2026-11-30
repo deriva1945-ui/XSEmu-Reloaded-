@@ -833,12 +833,12 @@ void TestRunners::bundledCoreContract()
     qputenv("VICTORY_CONFIG", "C:/somewhere/victory.toml");
     qputenv("VICTORY_KEYS", "C:/somewhere/keys.ini");
     const QProcessEnvironment env = core->processEnvironment(tokens, {}, false, {});
-    QCOMPARE(env.value(QStringLiteral("VICTORY_HOME")), QDir::toNativeSeparators(Paths::runnerDir(Runners::XSEmuCore)));
+    // {runnerDir} is native; the spec's "/cache" stays as written, as it does for the VIctory forks
+    const QString runnerDir = QDir::toNativeSeparators(Paths::runnerDir(Runners::XSEmuCore));
+    QCOMPARE(env.value(QStringLiteral("VICTORY_HOME")), runnerDir);
     QCOMPARE(env.value(QStringLiteral("VICTORY_GAME_DIR")), QDir::toNativeSeparators(QFileInfo(game).absolutePath()));
-    QCOMPARE(env.value(QStringLiteral("VICTORY_CACHE_DIR")),
-             QDir::toNativeSeparators(QDir(Paths::runnerDir(Runners::XSEmuCore)).filePath(QStringLiteral("cache"))));
-    QCOMPARE(env.value(QStringLiteral("VICTORY_DATA_DIR")),
-             QDir::toNativeSeparators(QDir(Paths::runnerDir(Runners::XSEmuCore)).filePath(QStringLiteral("data"))));
+    QCOMPARE(env.value(QStringLiteral("VICTORY_CACHE_DIR")), runnerDir + QStringLiteral("/cache"));
+    QCOMPARE(env.value(QStringLiteral("VICTORY_DATA_DIR")), runnerDir + QStringLiteral("/data"));
     QCOMPARE(env.value(QStringLiteral("VICTORY_PIPELINE_BOOK")), QStringLiteral("1"));
     QCOMPARE(env.value(QStringLiteral("VICTORY_HOST_WAVE")), QStringLiteral("32"));
     // play refuses keys it was not given and stops on a config file that is not there: neither is passed on
