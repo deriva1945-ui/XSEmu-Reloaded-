@@ -35,7 +35,11 @@ jobs:
       - uses: actions/checkout@v4
         if: env.UNRELATED_LABEL != 'true'
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          # The base branch as it is now, not `base.sha`: that is the base commit the
+          # PR's merge ref was built against, so it stays where the base was when the
+          # PR last synced. A fix to the checker never reached a PR opened before it
+          # (ZOR-714: #131 kept failing on base.sha ad56730 after the fix landed on main).
+          ref: ${{ github.event.pull_request.base.ref }}
           sparse-checkout: scripts/pr_check.py
           sparse-checkout-cone-mode: false
       - name: Check the description and files
