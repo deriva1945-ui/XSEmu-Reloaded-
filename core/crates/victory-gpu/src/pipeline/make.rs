@@ -1264,10 +1264,19 @@ fn keep_free() -> usize {
 const QUIET: Duration = Duration::from_secs(2);
 
 /// [`slow_limit`] while the title queues nothing else
-/// (`VICTORY_PIPELINE_SLOW_QUIET`). `=all`: every worker; `=3/4`: three
-/// quarters of them; unset or `=0`: a quarter at all times, as before. Once
-/// the early list runs out, a quarter of the workers can sit on hundreds of
-/// slow ones while the rest idle, and a drive later asks for them all at once.
+/// (`VICTORY_PIPELINE_SLOW_QUIET`). `all` or unset: every worker; `=3/4`:
+/// three quarters of them; `=0`: a quarter at all times, as before. Once the
+/// early list runs out, a quarter of the workers can sit on hundreds of slow
+/// ones while the rest idle, and a drive later asks for them all at once.
+///
+/// Every worker is the default because of what those hundreds are: the list
+/// is a record of what took over a second *once*, and a pipeline on it is
+/// usually in the library by now, so the work is a load of milliseconds and
+/// not a compile. VIctory's own note measures the quarter: 651 listed
+/// pipelines loaded two at a time kept the world's first minute at 12-20 fps
+/// on an RTX 3060; taken in the title's order the queue was empty 17 s after
+/// the world's first frame. What keeps the giants off the frames is the
+/// memory permit and the giant line, not the width of this gate.
 fn quiet_slow_limit() -> usize {
     static LIMIT: OnceLock<usize> = OnceLock::new();
     *LIMIT.get_or_init(|| {
@@ -1278,9 +1287,9 @@ fn quiet_slow_limit() -> usize {
 
 fn quiet_limit(asked: Option<&str>, workers: usize, slow: usize) -> usize {
     match asked.map(str::trim) {
-        Some("all") => workers.max(slow),
         Some("3/4") => (workers * 3 / 4).max(slow),
-        _ => slow,
+        Some("0") => slow,
+        _ => workers.max(slow),
     }
 }
 
@@ -2296,7 +2305,10 @@ mod tests {
 
     #[test]
     fn the_quiet_slow_limit_follows_its_switch() {
-        assert_eq!(quiet_limit(None, 24, 6), 6);
+        // Unset: every worker, so that a list of pipelines the library has
+        // by now is drained at the speed of loads, not of compiles.
+        assert_eq!(quiet_limit(None, 24, 6), 24);
+        assert_eq!(quiet_limit(None, 1, 1), 1);
         assert_eq!(quiet_limit(Some("0"), 24, 6), 6);
         assert_eq!(quiet_limit(Some("3/4"), 24, 6), 18);
         assert_eq!(quiet_limit(Some("3/4"), 4, 2), 3);
