@@ -13,8 +13,12 @@
 //! `VICTORY_VRAM_EVICT=1`: before memory is made resident, and again when the card refused one
 //! (`E_OUTOFMEMORY`), the coldest host copies are paged out (`ID3D12Device::Evict`) while the
 //! card's own usage is above `VICTORY_VRAM_HIGH_PCT` (90) of its budget, down to
-//! `VICTORY_VRAM_LOW_PCT` (80). A creation that still does not fit is made in shared memory
-//! instead (`D3D12_HEAP_TYPE_CUSTOM`, `D3D12_MEMORY_POOL_L0`) and said so.
+//! `VICTORY_VRAM_LOW_PCT` (80). A creation the card still refuses is made in shared memory
+//! instead (`D3D12_HEAP_TYPE_CUSTOM`, `D3D12_MEMORY_POOL_L0`) and said so. The card is always asked
+//! first: Windows then keeps what the card uses on it and pages out what it does not, where a
+//! creation sent to shared memory by a reading of the budget stays there however hot it is (a run
+//! that did so put 246 textures, render targets among them, in shared memory, and the passes that
+//! wrote them took 8-9 ms each).
 //!
 //! `VICTORY_VRAM_BUDGET=1`: a pass over the budget once a second, whether or not anything is
 //! allocated: above `VICTORY_VRAM_HIGH_PCT` (90) down to `VICTORY_VRAM_LOW_PCT` (85), least
@@ -61,8 +65,8 @@ const PRESSURE_IDLE_FRAMES: u64 = 3;
 /// How cold one must be for the pass, which can afford to wait for memory genuinely moved on from.
 const PASS_IDLE_MS: u64 = 1500;
 const PASS_IDLE_FRAMES: u64 = 4;
-/// Above this share of the budget an allocation is not made on the card at all when the card
-/// cannot take it after a pass (`VICTORY_VRAM_EVICT`'s spill).
+/// Above this share of the budget an allocation first pages out what is cold
+/// (`VICTORY_VRAM_EVICT`).
 const FITS_PCT: u64 = 90;
 
 /// `VICTORY_VRAM_EVICT=1`: page out host copies for an allocation that needs room, and spill one
@@ -365,13 +369,6 @@ fn pressed() -> bool {
     budget != 0 && used > percent(budget, FITS_PCT)
 }
 
-/// Whether `bytes` fit on the card after a pass at [`FITS_PCT`] of the budget. True when there is
-/// no reading: a card that does not say is not one to spill on.
-fn fits(reading: Option<[u64; 4]>, bytes: u64) -> bool {
-    let Some([budget, used, ..]) = reading else { return true };
-    budget == 0 || used.saturating_add(bytes) <= percent(budget, FITS_PCT)
-}
-
 /// Pages out the coldest host copies, if the card's own memory is above `relief`'s high water
 /// mark, down to its low one. Answers the bytes moved.
 fn evict(device: &ID3D12Device, relief: Relief) -> u64 {
@@ -472,7 +469,7 @@ pub(crate) fn make_room(device: &ID3D12Device) {
 }
 
 /// Makes `bytes` on `heap` (the card's own memory): once there is room, and in shared memory when
-/// the card will not take it (`VICTORY_VRAM_EVICT`). `make` is given the heap properties to create
+/// the card refuses it (`E_OUTOFMEMORY`, `VICTORY_VRAM_EVICT`). `make` is given the heap properties to create
 /// on. Answers what it made and whether it went to shared memory.
 pub(crate) fn create<T>(
     device: &ID3D12Device,
@@ -487,18 +484,11 @@ pub(crate) fn create<T>(
     let Some(spill) = spill_properties(heap) else {
         return (make(heap), false);
     };
-    // Under the mark, the card first and shared memory only when it refuses: memory the GPU reads
-    // from the PC's side is slower, and worth it only when the alternative is failing.
-    let made = if fits(reading(), bytes) {
-        match make(heap) {
-            Err(e) if e.code() == E_OUTOFMEMORY => make(&spill).map(|v| (v, true)),
-            other => other.map(|v| (v, false)),
-        }
-    } else {
-        match make(&spill) {
-            Ok(v) => Ok((v, true)),
-            Err(_) => make(heap).map(|v| (v, false)),
-        }
+    // The card first and shared memory only when it refuses: memory the GPU reads from the PC's
+    // side is slower, and worth it only when the alternative is failing.
+    let made = match make(heap) {
+        Err(e) if e.code() == E_OUTOFMEMORY => make(&spill).map(|v| (v, true)),
+        other => other.map(|v| (v, false)),
     };
     let made = made.map(|(what, spilled)| {
         if spilled {
@@ -677,15 +667,6 @@ mod tests {
         assert!(undone(79, 100));
         assert!(!undone(80, 100));
         assert!(!undone(0, 0));
-    }
-
-    #[test]
-    fn room_is_what_sits_under_the_mark_of_the_budget() {
-        let reading = Some([10_000 * MIB, 8_000 * MIB, 0, 0]);
-        assert!(fits(reading, 900 * MIB));
-        assert!(!fits(reading, 1_100 * MIB));
-        assert!(fits(None, u64::MAX / 2));
-        assert!(fits(Some([0, 0, 0, 0]), u64::MAX / 2));
     }
 
     #[test]

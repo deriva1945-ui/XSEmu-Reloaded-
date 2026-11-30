@@ -16,7 +16,7 @@ Off by default; both are read once, at the first host texture.
 
 | Variable | What it does |
 |---|---|
-| `VICTORY_VRAM_EVICT=1` | Pages out the coldest host copies for an allocation that needs room, and again when the card refuses one (`E_OUTOFMEMORY`). A creation that still does not fit is made in the PC's shared memory instead (`D3D12_HEAP_TYPE_CUSTOM`, `D3D12_MEMORY_POOL_L0`). |
+| `VICTORY_VRAM_EVICT=1` | Pages out the coldest host copies for an allocation that needs room, and again when the card refuses one (`E_OUTOFMEMORY`). The card is always asked first; only a creation it refuses (`E_OUTOFMEMORY`) is made in the PC's shared memory instead (`D3D12_HEAP_TYPE_CUSTOM`, `D3D12_MEMORY_POOL_L0`). |
 | `VICTORY_VRAM_BUDGET=1` | A pass over the card's budget once a second, whether or not anything is allocated. Three passes in a row that are undone stand it down for 15 s. |
 | `VICTORY_VRAM_HIGH_PCT` (90) | Where a pass starts, as a whole percent of the card's budget. Also the share above which an allocation is not made on the card when the card cannot take it. |
 | `VICTORY_VRAM_LOW_PCT` | Where a pass stops: 85 for the once-a-second pass, 80 for the pass an allocation asks for. A value that is not 1 to 100, or a low that is not below the high, is refused and the defaults are used. |
@@ -29,8 +29,6 @@ Off by default; both are read once, at the first host texture.
 | Variable | What it does |
 |---|---|
 | `VICTORY_RAM_LADDER=1` | Shortens the idle bound the texture sweep uses, by free physical RAM: memory unused for 300 s may go with 12 GiB or more free, 10 s from 4 GiB, 5 s from 2 GiB, 2 s below. Upload chunks and pooled copy sources (scratch that is made again when needed) are let go under 4 GiB free, at most once per rung's bound. |
-| `VICTORY_RAM_TRIM=1` | Takes the files mapped into the process (the driver's shader cache above all) out of its working set while the PC has less than 6 GiB available, every second. A walk that frees less than 128 MiB is not repeated for 10 s. |
-| `VICTORY_WORKING_SET_TRIM_S=<seconds>` | Every that many seconds, asks Windows to trim this process's working set (`SetProcessWorkingSetSizeEx(…, MAX, MAX, 0)`). Unset or 0: off. What it costs is the fault when a trimmed page is touched again. |
 
 A trim frees nothing: every page stays mapped and committed. What changes is what
 `GlobalMemoryStatusEx` counts as available, which is what the title's own admission and the
@@ -57,13 +55,13 @@ Every line a run needs is already in its log; these are this module's:
   makes resident what it uses); no pass for a while` — the pass is not helping; it stands down 15 s.
 - `memory ladder (VICTORY_RAM_LADDER): N MB of scratch upload buffers let go; M MB of RAM free, so
   memory unused for S s may go` — a rung that freed scratch (first, then every tenth).
-- `memory trim (VICTORY_RAM_TRIM): N MB of files mapped into the process taken out of its working
-  set (V mapped views, …)` — a walk that took at least 128 MiB out.
-- `memory trim (VICTORY_WORKING_SET_TRIM_S): working set A MB -> B MB, available C MB -> D MB` —
-  a working-set trim (first, then every thirtieth).
-- `memory ladder and trims (…), since the start: F scratch frees (N MB), W walks of the mapped
-  files that took M MB out of the working set, T working-set trims; memory unused for S s may go
-  now` — with the rest of the run's memory line.
+- `memory ladder (VICTORY_RAM_LADDER), since the start: F scratch frees (N MB); memory unused for
+  S s may go now` — with the rest of the run's memory line.
+
+`VICTORY_RAM_TRIM` and `VICTORY_WORKING_SET_TRIM_S` were removed. Neither could tell a page in use
+from one that was not: in the PC run of `1369b913` the working set went from 1,638 MB to 146 MB,
+came back through page faults with 1-2 s stalls, and available memory did not rise. Windows trims a
+short process's working set by age on its own.
 - `card memory under the layer's own budget (VICTORY_VRAM_EVICT, VICTORY_VRAM_BUDGET), since the
   start: N host copies paged out (X MB), M paged in, S creations in shared memory (Y MB), P passes
   that moved memory, U undone, R refused back on the card` — with the rest of the run's memory

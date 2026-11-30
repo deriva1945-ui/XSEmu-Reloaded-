@@ -1,5 +1,4 @@
-//! The PC's own memory on a ladder: the layer's caches go back by age as it gets short, and the
-//! files mapped into the process are taken out of its working set.
+//! The PC's own memory on a ladder: the layer's caches go back by age as it gets short.
 //!
 //! The Core's caches are kept for speed, not because anything needs them: upload chunks and copy
 //! sources it did not have to make again (`host::free_spares`), and the host copies of title
@@ -21,27 +20,20 @@
 //! copies by the sweep's own test, which also wants frames (four, and the copy held by nothing),
 //! and to the scratch caches by `EVERY` alone, which nothing else refers to.
 //!
-//! The trims are the other half of the same story, and free nothing: every page stays mapped and
-//! committed.
+//! There were two trims beside the ladder, `VICTORY_RAM_TRIM` (the files mapped into the process
+//! taken out of its working set) and `VICTORY_WORKING_SET_TRIM_S` (the whole working set, on a
+//! clock). Both are gone: neither can tell a page in use from one that is not, so both took the
+//! pages the next frame touches. A run with both on took the working set from 1,638 MB to 146 MB
+//! and then paged it back in through 1-2 s stalls, and memory available did not rise, as the
+//! trimmed private pages waited on the modified list. Windows trims a process's working set by
+//! age on its own when it is short, which is the trim that keeps what is in use.
 //!
-//! * `VICTORY_RAM_TRIM=1`: the files mapped into the process (the driver's shader cache above all)
-//!   are taken out of its working set (`VirtualUnlock` over every mapped file region) every second
-//!   while the PC has less than 6 GiB available. Those pages count as available memory until
-//!   they are trimmed out, so a process holding gigabytes of them reads as a machine with that
-//!   much less RAM; walking the address space costs more than it frees when there is nothing to
-//!   take, so a walk that frees less than 128 MiB is not repeated for 10 s.
-//! * `VICTORY_WORKING_SET_TRIM_S=<seconds>` (unset or 0: off): every that many seconds Windows is
-//!   asked to trim this process's working set (`SetProcessWorkingSetSizeEx(…, usize::MAX,
-//!   usize::MAX, 0)`). What it costs is the fault when a trimmed page is touched again; that is
-//!   why the interval is not shorter, and why a run with it on is read for frames as well as for
-//!   the RAM floor.
-//!
-//! `VICTORY_RAM_LADDER=1` turns the ladder on. Every switch here is read once, and all are off by
-//! default: a run that does not set them behaves exactly as it did.
+//! `VICTORY_RAM_LADDER=1` turns the ladder on. The switch is read once and is off by default: a run
+//! that does not set it behaves exactly as it did.
 
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
-use std::sync::{Once, OnceLock};
-use std::time::{Duration, Instant};
+use std::sync::Once;
+use std::time::Duration;
 
 const GIB: u64 = 1 << 30;
 
@@ -51,13 +43,6 @@ const NORMAL_MS: u64 = 10_000;
 const MODERATE_MS: u64 = 5_000;
 const HIGH_MS: u64 = 2_000;
 
-/// Below this much available the files mapped into the process are trimmed.
-const TRIM_BELOW: u64 = 6 * GIB;
-/// A walk of the address space that frees less than this is not repeated every step: a title's
-/// address space is tens of GB of regions, and walking it costs more than it frees.
-const TRIM_QUIET_MOST: u64 = 128 << 20;
-/// How long such a walk is not repeated for.
-const TRIM_QUIET: Duration = Duration::from_secs(10);
 /// How often the thread steps.
 const EVERY: Duration = Duration::from_secs(1);
 
@@ -66,30 +51,8 @@ pub(crate) fn ladder_on() -> bool {
     crate::asked_for!("VICTORY_RAM_LADDER")
 }
 
-/// `VICTORY_RAM_TRIM=1`: the files mapped into the process are taken out of its working set while
-/// the PC is short of memory.
-fn trim_on() -> bool {
-    crate::asked_for!("VICTORY_RAM_TRIM")
-}
-
-/// `VICTORY_WORKING_SET_TRIM_S` (0, unset: off): how often Windows is asked to trim this
-/// process's working set. A value that is not a number reads as off, so a typo trims nothing
-/// rather than everything.
-fn working_set_every() -> Option<Duration> {
-    static EVERY_S: OnceLock<Option<u64>> = OnceLock::new();
-    (*EVERY_S.get_or_init(|| {
-        std::env::var("VICTORY_WORKING_SET_TRIM_S").ok().and_then(|v| v.trim().parse().ok()).filter(|&s| s != 0)
-    }))
-    .map(Duration::from_secs)
-}
-
-fn on() -> bool {
-    ladder_on() || trim_on() || working_set_every().is_some()
-}
-
-/// What this run freed and trimmed (`[scratch frees, scratch bytes, mapped-file trims, bytes the
-/// mapped-file trims took out of the working set, working-set trims, the rung of the last look]`).
-pub(crate) static STATS: [AtomicU64; 6] = [const { AtomicU64::new(0) }; 6];
+/// What this run freed (`[scratch frees, scratch bytes, the rung of the last look]`).
+static STATS: [AtomicU64; 3] = [const { AtomicU64::new(0) }; 3];
 
 /// The ladder's rung: how long memory may go unused, with `free` bytes of physical RAM available.
 fn rung_ms(free: u64) -> u64 {
@@ -112,48 +75,26 @@ pub(crate) fn idle_ms() -> Option<u64> {
     }
     let free = crate::host::available_physical_ram()?;
     let rung = rung_ms(free);
-    STATS[5].store(rung, Relaxed);
+    STATS[2].store(rung, Relaxed);
     Some(rung)
 }
 
-/// Starts this module's thread (`victory-ram`): the ladder's scratch frees, the mapped-file trims
-/// and the working-set trims, once a second. A no-op when no switch is set, and started once.
+/// Starts this module's thread (`victory-ram`): the ladder's scratch frees, once a second. A no-op
+/// without `VICTORY_RAM_LADDER`, and started once.
 pub(crate) fn start() {
     static STARTED: Once = Once::new();
-    if !on() {
+    if !ladder_on() {
         return;
     }
     STARTED.call_once(|| {
-        let spawned = std::thread::Builder::new().name("victory-ram".into()).spawn(|| {
-            let mut trimmed = Trimmed::default();
-            loop {
-                std::thread::sleep(EVERY);
-                step(&mut trimmed);
-            }
+        let spawned = std::thread::Builder::new().name("victory-ram".into()).spawn(|| loop {
+            std::thread::sleep(EVERY);
+            ladder_step();
         });
         if let Err(e) = spawned {
-            tracing::warn!(error = %e, "no thread for the memory ladder and trims (VICTORY_RAM_LADDER, VICTORY_RAM_TRIM)");
+            tracing::warn!(error = %e, "no thread for the memory ladder (VICTORY_RAM_LADDER)");
         }
     });
-}
-
-/// What the trims have done so far, for their own clocks.
-#[derive(Default)]
-struct Trimmed {
-    mapped: Option<(Instant, Duration)>,
-    working_set: Option<Instant>,
-}
-
-fn step(trimmed: &mut Trimmed) {
-    if ladder_on() {
-        ladder_step();
-    }
-    if trim_on() {
-        trim_mapped_files(trimmed);
-    }
-    if let Some(every) = working_set_every() {
-        trim_working_set(trimmed, every);
-    }
 }
 
 /// One step of the ladder: short of RAM, the scratch caches go. Host copies are the sweep's own
@@ -162,7 +103,7 @@ fn step(trimmed: &mut Trimmed) {
 fn ladder_step() {
     let Some(free) = crate::host::available_physical_ram() else { return };
     let rung = rung_ms(free);
-    STATS[5].store(rung, Relaxed);
+    STATS[2].store(rung, Relaxed);
     // Scratch that is let go is made again by the next frame that needs it: freeing it every
     // second only churns (a run freed 4 GB in two minutes and made it all again). It goes once
     // per rung's bound, and only once the PC is under 4 GiB free.
@@ -191,122 +132,21 @@ fn ladder_step() {
     }
 }
 
-/// Takes the files mapped into the process out of its working set while the PC has less than
-/// [`TRIM_BELOW`] available. Answers what the trim took out of it.
-fn trim_mapped_files(trimmed: &mut Trimmed) -> u64 {
-    use windows_sys::Win32::System::Memory::{MEM_COMMIT, MEM_MAPPED, MEMORY_BASIC_INFORMATION, VirtualQuery, VirtualUnlock};
-    use windows_sys::Win32::System::ProcessStatus::K32GetMappedFileNameW;
-    use windows_sys::Win32::System::Threading::GetCurrentProcess;
-    let Some(free) = crate::host::available_physical_ram() else { return 0 };
-    if free >= TRIM_BELOW {
-        return 0;
-    }
-    // A walk that found nothing is not repeated every second: a title's address space is tens of
-    // GB of regions, and walking it costs more than it frees. A walk that freed little waits that
-    // long after it ran; one that freed much may run again next second.
-    let wait = trimmed.mapped.map_or(EVERY, |(_, quiet)| EVERY.max(quiet));
-    if trimmed.mapped.is_some_and(|(at, _)| at.elapsed() < wait) {
-        return 0;
-    }
-    let before = free;
-    let (mut at, mut regions) = (0usize, 0u64);
-    loop {
-        // SAFETY: a plain query that fills our structure; the region is the process's own.
-        let mut m: MEMORY_BASIC_INFORMATION = unsafe { std::mem::zeroed() };
-        // SAFETY: as above.
-        if unsafe { VirtualQuery(at as *const core::ffi::c_void, &mut m, std::mem::size_of_val(&m)) } == 0 {
-            break;
-        }
-        let mut name = [0u16; 8];
-        // SAFETY: the region is committed and mapped, and the buffer is ours.
-        if m.State == MEM_COMMIT
-            && m.Type == MEM_MAPPED
-            && unsafe { K32GetMappedFileNameW(GetCurrentProcess(), m.BaseAddress, name.as_mut_ptr(), name.len() as u32) } != 0
-        {
-            // SAFETY: taking a mapped file's pages out of the working set: nothing is unmapped,
-            // nothing is freed, and the pages fault back in from the file.
-            unsafe { VirtualUnlock(m.BaseAddress, m.RegionSize) };
-            regions += 1;
-        }
-        let next = (m.BaseAddress as usize).saturating_add(m.RegionSize);
-        if next <= at {
-            break;
-        }
-        at = next;
-    }
-    let freed = crate::host::available_physical_ram().unwrap_or(before).saturating_sub(before);
-    let quiet = if freed < TRIM_QUIET_MOST { TRIM_QUIET } else { Duration::ZERO };
-    trimmed.mapped = Some((Instant::now(), quiet));
-    STATS[2].fetch_add(1, Relaxed);
-    STATS[3].fetch_add(freed, Relaxed);
-    if freed >= TRIM_QUIET_MOST {
-        tracing::info!(
-            freed_mb = freed >> 20,
-            views = regions,
-            free_mb = crate::host::available_physical_ram().unwrap_or(before) >> 20,
-            "memory trim (VICTORY_RAM_TRIM): {} MB of files mapped into the process taken out of its working set ({regions} mapped views, the driver's shader cache among them); {} MB available",
-            freed >> 20,
-            crate::host::available_physical_ram().unwrap_or(before) >> 20
-        );
-    }
-    freed
-}
-
-/// Asks Windows to trim this process's working set, every `every`. Frees nothing: every page stays
-/// mapped and committed, and the ones not in use go to the standby list or the page file.
-fn trim_working_set(trimmed: &mut Trimmed, every: Duration) {
-    if trimmed.working_set.is_some_and(|at| at.elapsed() < every) {
-        return;
-    }
-    trimmed.working_set = Some(Instant::now());
-    let before = crate::host::working_set_bytes();
-    let free_before = crate::host::available_physical_ram().unwrap_or(0);
-    // SAFETY: trimming the current process's working set is always safe. Nothing is freed, every
-    // page stays mapped and faults back in; `usize::MAX` for both sizes with flags 0 is the
-    // documented form that trims as much as it can now. The result is ignored: a process under a
-    // hard working-set limit fails here and has nothing to give.
-    unsafe {
-        use windows_sys::Win32::System::Memory::SetProcessWorkingSetSizeEx;
-        use windows_sys::Win32::System::Threading::GetCurrentProcess;
-        SetProcessWorkingSetSizeEx(GetCurrentProcess(), usize::MAX, usize::MAX, 0);
-    }
-    let after = crate::host::working_set_bytes();
-    let free_after = crate::host::available_physical_ram().unwrap_or(0);
-    let trims = STATS[4].fetch_add(1, Relaxed) + 1;
-    if trims == 1 || trims.is_multiple_of(30) {
-        tracing::info!(
-            working_set_mb = after >> 20,
-            working_set_before_mb = before >> 20,
-            free_mb = free_after >> 20,
-            free_before_mb = free_before >> 20,
-            "memory trim (VICTORY_WORKING_SET_TRIM_S): working set {} MB -> {} MB, available {} MB -> {} MB",
-            before >> 20,
-            after >> 20,
-            free_before >> 20,
-            free_after >> 20
-        );
-    }
-}
-
 /// What [`STATS`] holds, said with the rest of the run's memory (the frame-rate line).
 pub(crate) fn line() {
-    if !on() {
+    if !ladder_on() {
         return;
     }
-    let [frees, freed, walks, taken, trims, rung] = STATS.each_ref().map(|a| a.load(Relaxed));
-    if frees == 0 && walks == 0 && trims == 0 {
+    let [frees, freed, rung] = STATS.each_ref().map(|a| a.load(Relaxed));
+    if frees == 0 {
         return;
     }
     tracing::info!(
         scratch_frees = frees,
         scratch_mb = freed >> 20,
-        mapped_walks = walks,
-        mapped_taken_mb = taken >> 20,
-        working_set_trims = trims,
         idle_bound_s = rung / 1000,
-        "memory ladder and trims (VICTORY_RAM_LADDER, VICTORY_RAM_TRIM, VICTORY_WORKING_SET_TRIM_S), since the start: {frees} scratch frees ({} MB), {walks} walks of the mapped files that took {} MB out of the working set, {trims} working-set trims; memory unused for {} s may go now",
+        "memory ladder (VICTORY_RAM_LADDER), since the start: {frees} scratch frees ({} MB); memory unused for {} s may go now",
         freed >> 20,
-        taken >> 20,
         rung / 1000
     );
 }
