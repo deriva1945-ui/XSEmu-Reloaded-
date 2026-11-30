@@ -58,15 +58,22 @@ Every line a run needs is already in its log; these are this module's:
 - `memory ladder (VICTORY_RAM_LADDER), since the start: F scratch frees (N MB); memory unused for
   S s may go now` — with the rest of the run's memory line.
 
-`VICTORY_RAM_TRIM` and `VICTORY_WORKING_SET_TRIM_S` were removed. Neither could tell a page in use
-from one that was not: in the PC run of `1369b913` the working set went from 1,638 MB to 146 MB,
-came back through page faults with 1-2 s stalls, and available memory did not rise. Windows trims a
-short process's working set by age on its own.
 - `card memory under the layer's own budget (VICTORY_VRAM_EVICT, VICTORY_VRAM_BUDGET), since the
   start: N host copies paged out (X MB), M paged in, S creations in shared memory (Y MB), P passes
   that moved memory, U undone, R refused back on the card` — with the rest of the run's memory
   line (`memory now: committed … MB, the card's own … MB in use of a budget of … MB, the PC's
   shared with the card … MB in use`).
+- `upload memory: W MB write-combined, by allocation …(B MB in N of exactly a pool block)… | the
+  pools' blocks: upload …, shared …, texture staging … | kept with no list holding them: scratch
+  chunks …, copy sources … | … | write-combined outside the upload blocks: R MB` — every five
+  seconds, after `process memory:`, in every build. It sets the census's write-combined memory (the
+  driver's upload heaps) beside what the layer's pools and spares say they hold; R is what no pool
+  of ours accounts for.
+
+`VICTORY_RAM_TRIM` and `VICTORY_WORKING_SET_TRIM_S` were removed. Neither could tell a page in use
+from one that was not: in the PC run of `1369b913` the working set went from 1,638 MB to 146 MB,
+came back through page faults with 1-2 s stalls, and available memory did not rise. Windows trims a
+short process's working set by age on its own.
 
 ## What to compare
 

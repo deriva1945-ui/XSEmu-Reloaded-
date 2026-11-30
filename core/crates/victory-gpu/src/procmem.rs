@@ -94,7 +94,14 @@ pub(crate) struct Census {
     /// Private bytes at host addresses by the size of the allocation they are part of: 256 MiB and
     /// more, 16 to 256 MiB, 1 to 16 MiB, under 1 MiB; and how many allocations of each.
     pub(crate) by_allocation: [(u64, u64); 4],
+    /// The same of the write-combined bytes alone.
+    pub(crate) write_combined_by_allocation: [(u64, u64); 4],
+    /// Write-combined allocations of exactly one block of `crate::pool` (64 MiB), and their bytes.
+    pub(crate) write_combined_blocks: (u64, u64),
 }
+
+/// The size of a block of `crate::pool`.
+const POOL_BLOCK: u64 = 64 << 20;
 
 /// Which of [`Census::by_allocation`]'s sizes `bytes` is.
 fn size_class(bytes: u64) -> usize {
@@ -110,12 +117,14 @@ fn size_class(bytes: u64) -> usize {
 /// is the title's (a console address).
 pub(crate) fn tally(regions: impl IntoIterator<Item = Region>, in_title: impl Fn(usize) -> bool) -> Census {
     let mut c = Census::default();
-    let mut allocations: std::collections::HashMap<usize, u64> = std::collections::HashMap::new();
+    let mut allocations: std::collections::HashMap<usize, (u64, u64)> = std::collections::HashMap::new();
     for r in regions {
         c.regions += 1;
         if r.kind == Kind::Private && !in_title(r.base) {
-            *allocations.entry(r.allocation).or_default() += r.size;
+            let a = allocations.entry(r.allocation).or_default();
+            a.0 += r.size;
             if r.write_combined {
+                a.1 += r.size;
                 c.write_combined += r.size;
             }
         }
@@ -135,10 +144,19 @@ pub(crate) fn tally(regions: impl IntoIterator<Item = Region>, in_title: impl Fn
             }
         }
     }
-    for bytes in allocations.into_values() {
+    for (bytes, combined) in allocations.into_values() {
         let class = &mut c.by_allocation[size_class(bytes)];
         class.0 += bytes;
         class.1 += 1;
+        if combined != 0 {
+            let class = &mut c.write_combined_by_allocation[size_class(bytes)];
+            class.0 += combined;
+            class.1 += 1;
+            if bytes == POOL_BLOCK {
+                c.write_combined_blocks.0 += 1;
+                c.write_combined_blocks.1 += combined;
+            }
+        }
     }
     c
 }
@@ -361,6 +379,67 @@ fn log() {
         census.by_allocation[3].1,
         mb(census.write_combined),
     );
+    upload_line(&census);
+}
+
+/// The `upload memory:` line: the write-combined memory of the census beside what the layer's
+/// own pools and spares say they hold, so the part no counter names stands out.
+fn upload_line(census: &Census) {
+    let mb = |b: u64| b >> 20;
+    let [uploads, shared, staging] = crate::pool::cpu_blocks();
+    let [scratch_upload, scratch_shared, sources_upload, sources_shared] = crate::host::spare_bytes();
+    let alive = |i: usize| crate::host::ALIVE[i].load(Relaxed);
+    let made = |i: usize| crate::host::MADE[i].load(Relaxed);
+    let cut = |i: usize| crate::pool::CUT_BUFFERS[i].load(Relaxed);
+    let wc = &census.write_combined_by_allocation;
+    let in_blocks = uploads.0 * POOL_BLOCK;
+    tracing::info!(
+        write_combined_mb = mb(census.write_combined),
+        outside_upload_blocks_mb = mb(census.write_combined.saturating_sub(in_blocks)),
+        "upload memory: {} MB write-combined, by allocation {} MB in {} of 256 MB or more, {} MB in {} of 16 to 256 MB \
+         ({} MB in {} of exactly a pool block), {} MB in {} of 1 to 16 MB, {} MB in {} smaller | the pools' blocks: upload \
+         {} ({} MB, {} MB free in them), shared {} ({} MB, {} MB free), texture staging {} ({} MB, {} MB free) | kept with \
+         no list holding them: scratch chunks {} MB upload and {} MB shared, copy sources {} MB upload and {} MB shared; \
+         scratch chunks alive {} ({} MB), other upload buffers held by lists {} ({} MB), texture staging {} MB | made \
+         since the start: upload buffers {} ({} MB) and shared buffers {} ({} MB) of their own, {} and {} cut from \
+         blocks | write-combined outside the upload blocks: {} MB",
+        mb(census.write_combined),
+        mb(wc[0].0),
+        wc[0].1,
+        mb(wc[1].0),
+        wc[1].1,
+        mb(census.write_combined_blocks.1),
+        census.write_combined_blocks.0,
+        mb(wc[2].0),
+        wc[2].1,
+        mb(wc[3].0),
+        wc[3].1,
+        uploads.0,
+        mb(in_blocks),
+        mb(uploads.1),
+        shared.0,
+        mb(shared.0 * POOL_BLOCK),
+        mb(shared.1),
+        staging.0,
+        mb(staging.0 * POOL_BLOCK),
+        mb(staging.1),
+        mb(scratch_upload),
+        mb(scratch_shared),
+        mb(sources_upload),
+        mb(sources_shared),
+        alive(1),
+        mb(alive(2)),
+        alive(6),
+        mb(alive(7)),
+        mb(crate::texture::live_staging_bytes()),
+        made(0),
+        mb(made(1)),
+        made(2),
+        mb(made(3)),
+        cut(0),
+        cut(1),
+        mb(census.write_combined.saturating_sub(in_blocks)),
+    );
 }
 
 #[cfg(test)]
@@ -387,6 +466,24 @@ mod tests {
         );
         assert_eq!(c.by_allocation, [(300 << 20, 1), (20 << 20, 1), (2 << 20, 1), (4096, 1)]);
         assert_eq!(c.write_combined, 100 << 20);
+    }
+
+    #[test]
+    fn write_combined_is_sorted_by_allocation_and_pool_blocks_are_told_apart() {
+        let part = |base, allocation, size, write_combined| Region { base, size, kind: Kind::Private, allocation, write_combined };
+        let c = tally(
+            [
+                part(0x1000_0000, 0x1000_0000, POOL_BLOCK, true),
+                part(0x2000_0000, 0x2000_0000, POOL_BLOCK, true),
+                part(0x3000_0000, 0x3000_0000, 32 << 20, true),
+                part(0x4000_0000, 0x4000_0000, 2 << 20, true),
+                part(0x5000_0000, 0x5000_0000, 2 << 20, false),
+            ],
+            |_| false,
+        );
+        assert_eq!(c.write_combined, (2 * POOL_BLOCK) + (34 << 20));
+        assert_eq!(c.write_combined_by_allocation, [(0, 0), (2 * POOL_BLOCK + (32 << 20), 3), (2 << 20, 1), (0, 0)]);
+        assert_eq!(c.write_combined_blocks, (2, 2 * POOL_BLOCK));
     }
 
     #[test]
