@@ -631,6 +631,13 @@ fn note_built_ahead() {
 fn start_idle_release() {
     static STARTED: std::sync::Once = std::sync::Once::new();
     let Some(limit) = idle_limit() else { return };
+    // A test binary is not a title run: tests submit pipelines whose real pipeline is a number of
+    // their own, and this thread releases a built, unbound one by calling Release() on it. A test
+    // that fails before it releases its own leaves that number here, and the release then aborts
+    // the process in some later test with no test named - 187e4f8's red was one such leftover.
+    if cfg!(test) {
+        return;
+    }
     STARTED.call_once(|| {
         let _ = std::thread::Builder::new().name("xcl-pso-idle".into()).spawn(move || loop {
             {
