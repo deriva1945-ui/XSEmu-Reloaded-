@@ -3167,6 +3167,14 @@ fn spare_what_fits(chunks: Vec<(Chunk, u64)>) -> Vec<(Chunk, u64)> {
 /// since the start.
 pub(crate) static SPARE_TRIMMED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
+/// For the upload memory line (`crate::procmem`): the bytes kept with no list holding them, of
+/// scratch chunks in upload memory and in shared memory, and of copy sources in upload memory and
+/// in shared memory.
+pub(crate) fn spare_bytes() -> [u64; 4] {
+    let bytes = |s: &Mutex<Spare<Chunk>>| s.lock().unwrap_or_else(|e| e.into_inner()).bytes;
+    [bytes(&SPARE), bytes(&SPARE_SHARED), bytes(&UPLOAD_SPARE[0]), bytes(&UPLOAD_SPARE[1])]
+}
+
 /// Copy sources of [`HostList::upload`] no list holds: upload buffers,
 /// then shared buffers, by size class.
 static UPLOAD_SPARE: [Mutex<Spare<Chunk>>; 2] = [const { Mutex::new(Spare::new()) }; 2];

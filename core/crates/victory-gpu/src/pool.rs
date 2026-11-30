@@ -501,7 +501,6 @@ impl<B: Clone> Pool<B> {
         }
     }
 
-    #[cfg(any(test, feature = "diagnostics"))]
     fn blocks(&self) -> usize {
         self.blocks.iter().flatten().count()
     }
@@ -728,6 +727,16 @@ pub(crate) fn memory() -> [u64; 2] {
         (lock(&TEXTURES).blocks() + lock(&SMALL).blocks()) as u64 * (BLOCK >> 20),
         lock(&STAGING).blocks() as u64 * (BLOCK >> 20),
     ]
+}
+
+/// For the upload memory line (`crate::procmem`): blocks of upload buffers, of shared buffers and
+/// of texture staging, each as (blocks, bytes free in them).
+pub(crate) fn cpu_blocks() -> [(u64, u64); 3] {
+    let of = |p: &Pool<_>| (p.blocks() as u64, p.free_bytes);
+    [of(&lock(&UPLOADS)), of(&lock(&SHARED)), {
+        let p = lock(&STAGING);
+        (p.blocks() as u64, p.free_bytes)
+    }]
 }
 
 /// Whether the texture blocks are counted in the log every five seconds
