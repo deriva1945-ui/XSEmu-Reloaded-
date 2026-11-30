@@ -392,17 +392,17 @@ fn upload_line(census: &Census) {
     let made = |i: usize| crate::host::MADE[i].load(Relaxed);
     let cut = |i: usize| crate::pool::CUT_BUFFERS[i].load(Relaxed);
     let wc = &census.write_combined_by_allocation;
-    let in_blocks = uploads.0 * POOL_BLOCK;
+    let in_blocks = (uploads.0 + staging.0) * POOL_BLOCK;
     tracing::info!(
         write_combined_mb = mb(census.write_combined),
-        outside_upload_blocks_mb = mb(census.write_combined.saturating_sub(in_blocks)),
+        outside_pool_blocks_mb = mb(census.write_combined.saturating_sub(in_blocks)),
         "upload memory: {} MB write-combined, by allocation {} MB in {} of 256 MB or more, {} MB in {} of 16 to 256 MB \
          ({} MB in {} of exactly a pool block), {} MB in {} of 1 to 16 MB, {} MB in {} smaller | the pools' blocks: upload \
          {} ({} MB, {} MB free in them), shared {} ({} MB, {} MB free), texture staging {} ({} MB, {} MB free) | kept with \
          no list holding them: scratch chunks {} MB upload and {} MB shared, copy sources {} MB upload and {} MB shared; \
          scratch chunks alive {} ({} MB), other upload buffers held by lists {} ({} MB), texture staging {} MB | made \
          since the start: upload buffers {} ({} MB) and shared buffers {} ({} MB) of their own, {} and {} cut from \
-         blocks | write-combined outside the upload blocks: {} MB",
+         blocks | write-combined outside the upload and staging blocks: {} MB",
         mb(census.write_combined),
         mb(wc[0].0),
         wc[0].1,
@@ -415,7 +415,7 @@ fn upload_line(census: &Census) {
         mb(wc[3].0),
         wc[3].1,
         uploads.0,
-        mb(in_blocks),
+        mb(uploads.0 * POOL_BLOCK),
         mb(uploads.1),
         shared.0,
         mb(shared.0 * POOL_BLOCK),
