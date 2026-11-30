@@ -4822,9 +4822,12 @@ void main(uint t : SV_GroupIndex) {
         let lines = describe_dispatch(slot, 7, 1);
         assert!(lines.iter().any(|s| s.contains("p1 table 0x40 slot 5 image D3 8x4x2") && s.contains("SRV index 10, companion UAV index 11, resource 0x1234")), "{lines:?}");
         assert!(lines[0].contains("thread groups 8 x 4 x 1"), "{lines:?}");
-        assert!(lines[1].contains("io words 0-15 as bound: 5000 7 0 0 deadbeef 0 0 0; the shader has 8 user registers, 16 of the 16 argument bytes are in registers"), "{lines:?}");
-        assert!(lines[2].contains("root signature layout: p0 4 constants, bytes 0..16 in s4"), "{lines:?}");
-        assert!(lines[3].contains("p0 constants: deadbeef 0 0 0"), "{lines:?}");
+        // by content, not by index: a dispatch described while another test has a device up also
+        // carries the DXGI budget line, which shifts everything after the first line
+        let line = |want: &str| lines.iter().find(|l| l.starts_with(want));
+        assert!(line("io words 0-15 as bound:").is_some_and(|l| l.contains("io words 0-15 as bound: 5000 7 0 0 deadbeef 0 0 0; the shader has 8 user registers, 16 of the 16 argument bytes are in registers")), "{lines:?}");
+        assert!(line("root signature layout:").is_some_and(|l| l.contains("root signature layout: p0 4 constants, bytes 0..16 in s4")), "{lines:?}");
+        assert!(line("p0 constants:").is_some_and(|l| l.contains("p0 constants: deadbeef 0 0 0")), "{lines:?}");
         let of = |base: u64| lines.iter().find(|l| l.contains(&format!("{base:#x}+0x100"))).unwrap_or_else(|| panic!("{lines:?}"));
         assert!(of(a).contains("bound before by") && of(a).contains("1 dispatches earlier (op 1 of slot 990001)") && !of(a).contains("NEVER WRITTEN"), "{}", of(a));
         assert!(of(b).contains("NEVER WRITTEN? a skipped dispatch was bound to") && of(b).contains("no dispatch kept before"), "{}", of(b));
