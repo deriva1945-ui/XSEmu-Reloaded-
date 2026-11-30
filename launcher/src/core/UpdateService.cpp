@@ -162,13 +162,23 @@ bool extract(const QString& zip, const QString& dir, QString* error)
     for (const QStringList& args : attempts) {
         QProcess p;
         p.setProcessChannelMode(QProcess::MergedChannels);
+        // Nothing here reads input: a tool that inherits the launcher's stdin can wait for a
+        // close that never comes, which is what a test runner's stdin looks like.
+        p.setStandardInputFile(QProcess::nullDevice());
+        QElapsedTimer took;
+        took.start();
         p.start(args.value(0), args.mid(1));
         if (!p.waitForStarted(5000)) {
             reasons << QStringLiteral("%1 did not start").arg(args.value(0));
+            qWarning("core update: %s did not start after %lld ms", qPrintable(args.value(0)), took.elapsed());
             continue;
         }
-        if (!p.waitForFinished(300000) || p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {
+        // A tool that stops answering is not allowed to hold the update open: 30 s is many times
+        // what any of these needs for a launcher zip, and the next attempt gets its own turn.
+        if (!p.waitForFinished(30000) || p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {
             reasons << QStringLiteral("%1: %2").arg(args.value(0), QString::fromLocal8Bit(p.readAll()).trimmed().section(QLatin1Char('\n'), 0, 0));
+            qWarning("core update: %s failed after %lld ms (exit %d): %s", qPrintable(args.value(0)), took.elapsed(), p.exitCode(),
+                     qPrintable(reasons.last()));
             continue;
         }
         return true;
@@ -607,6 +617,10 @@ void UpdateService::runInstall(Part part, const ReleasePart& releasePart)
         return;
     }
     const QString unpacked = join(updateDir, part == Part::Launcher ? QStringLiteral("launcher") : QStringLiteral("core"));
+    post([this, name = releasePart.asset] {
+        m_status.message = QStringLiteral("Unpacking %1...").arg(name);
+        emit changed();
+    });
     if (!extract(asset, unpacked, &error)) {
         fail(error);
         return;
@@ -694,6 +708,10 @@ bool UpdateService::applyCore(const QString& staged, const ReleasePart& part, co
         if (fileSha256(file).compare(f.sha256, Qt::CaseInsensitive) != 0)
             return fail(QStringLiteral("%1 in the Core's archive does not have the SHA-256 its release says.").arg(f.name));
     }
+    post([this] {
+        m_status.message = QStringLiteral("Checking the new XSEmu Core...");
+        emit changed();
+    });
     const EmulatorBuild probe = EmulatorBuild::probe(join(staged, program));
     if (!probe.found || !probe.version.startsWith(QLatin1String("XSEmu ")))
         return fail(QStringLiteral("The new XSEmu Core does not answer --version, so it was not installed."));

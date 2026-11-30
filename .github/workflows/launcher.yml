@@ -126,11 +126,21 @@ jobs:
           exit $code
       - name: Test
         id: test
-        continue-on-error: true
         working-directory: build
         run: ctest --output-on-failure --timeout 120
+      - name: Show the failed tests' own logs
+        if: failure() && steps.test.outcome == 'failure'
+        working-directory: build/tests
+        shell: pwsh
+        run: |
+          $failed = Get-Content ../Testing/Temporary/LastTestsFailed.log -ErrorAction SilentlyContinue |
+            ForEach-Object { ($_ -split ':', 2)[1].Trim() }
+          foreach ($name in $failed) {
+            $log = "./$name.log"
+            if (Test-Path $log) { "===== $name.log ====="; Get-Content $log } else { "===== $name.log is missing =====" }
+          }
       - name: Run each test directly when ctest failed
-        if: steps.test.outcome == 'failure'
+        if: failure() && steps.test.outcome == 'failure'
         working-directory: build
         shell: pwsh
         env:
@@ -138,11 +148,25 @@ jobs:
         run: |
           Get-ChildItem tests -Filter 'tst_*.exe' | ForEach-Object {
             $log = "$($_.BaseName).log"
-            & $_.FullName -o "$log,txt" -v2 | Out-Null
+            if (Test-Path $log) { Remove-Item $log }
+            $out = & $_.FullName -o "$log,txt" -v2 2>&1 | Out-String
             $code = $LASTEXITCODE
             '{0}: exit 0x{1:X8}' -f $_.Name, $code
-            if ($code -ne 0 -and (Test-Path $log)) { Get-Content $log -Tail 60 }
+            if ($out.Trim()) { $out.Trim() -split "`n" | ForEach-Object { "  out: $_" } }
+            if (Test-Path $log) { "  log {0} bytes" -f (Get-Item $log).Length; Get-Content $log -Tail 80 }
+            else { '  wrote no log file' }
           }
+      - name: Upload test logs when ctest failed
+        if: failure() && steps.test.outcome == 'failure'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: launcher-test-logs-windows
+          path: |
+            build/*.log
+            build/tests/*.log
+            build/Testing/Temporary/LastTest.log
+            build/Testing/Temporary/LastTestsFailed.log
+          if-no-files-found: warn
       - name: Test redirected update downloads
         working-directory: build
         shell: pwsh

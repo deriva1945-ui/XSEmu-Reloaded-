@@ -63,19 +63,33 @@ QWidget* SettingsSections::about(Services& s)
     auto refreshFn = std::make_shared<std::function<void()>>();
     const std::weak_ptr<std::function<void()>> again = refreshFn;
     auto asking = std::make_shared<bool>(false);
-    *refreshFn = [&s, emu, copy, again, asking, held] {
+    // The file a question already finished on. Asking again on every refresh would spin: a program
+    // that never answers --version is a finished answer, not a reason to start another worker.
+    auto asked = std::make_shared<QString>();
+    *refreshFn = [&s, emu, copy, again, asking, asked, held] {
         const QString exe = s.settings.emulatorPath();
         const ProcessGate::External& other = s.gate.lastExternal();
         const EmulatorBuild answer = EmulatorBuild::cached(exe);
-        const bool executable = QFileInfo(exe).isExecutable();
-        if (executable && !answer.found && !other.busy() && s.gate.isFree() && !*asking) {
+        const QFileInfo file(exe);
+        const bool executable = file.isExecutable();
+        const QString key = QStringLiteral("%1|%2|%3").arg(exe).arg(file.size()).arg(file.lastModified().toMSecsSinceEpoch());
+        if (executable && !answer.found && key != *asked && !other.busy() && s.gate.isFree() && !*asking) {
             *asking = true;
             const QPointer<QWidget> row = emu;
-            QThreadPool::globalInstance()->start([exe, marker = s.gate.busyMarker(), row, again, asking, held] {
-                if (!*held && !ProcessGate::externalFor(marker).busy())
+            QThreadPool::globalInstance()->start([exe, key, marker = s.gate.busyMarker(), row, again, asking, asked, held] {
+                // Only a question that was really asked and not abandoned may be remembered: the
+                // gate can turn busy between the refresh's check and this one, and then this worker
+                // learned nothing about the file.
+                bool probed = false;
+                if (!*held && !ProcessGate::externalFor(marker).busy()) {
                     EmulatorBuild::probe(exe, [held] { return held->load(); });
-                QMetaObject::invokeMethod(qApp, [row, again, asking] {
+                    probed = true;
+                }
+                const bool finished = probed && !held->load();
+                QMetaObject::invokeMethod(qApp, [row, again, asking, asked, key, finished] {
                     *asking = false;
+                    if (finished)
+                        *asked = key;
                     if (const auto f = again.lock(); f && row)
                         (*f)();
                 });
@@ -86,6 +100,8 @@ QWidget* SettingsSections::about(Services& s)
             lines << QStringLiteral("Not found.");
         else if (!answer.found && *asking)
             lines << QStringLiteral("Asking the emulator for its version...");
+        else if (!answer.found && key == *asked)
+            lines << QStringLiteral("It did not say which version it is, so the launcher will not start it.");
         else if (!answer.found)
             lines << QStringLiteral("Version not asked yet: the emulator is busy.");
         else

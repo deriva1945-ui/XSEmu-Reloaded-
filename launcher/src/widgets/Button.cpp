@@ -77,12 +77,31 @@ int Button::padRight() const
 QSize Button::sizeHint() const
 {
     const QFontMetrics fm(textFont());
-    int w = padLeft() + padRight() + fm.horizontalAdvance(text());
+    const QString text = label();
+    int w = padLeft() + padRight() + fm.horizontalAdvance(text);
     if (!m_icon.isEmpty())
-        w += iconSize() + (text().isEmpty() ? 0 : 7);
-    if (text().isEmpty() && !m_icon.isEmpty())
+        w += iconSize() + (text.isEmpty() ? 0 : 7);
+    if (text.isEmpty() && !m_icon.isEmpty())
         w = int(m_size);
     return {w, int(m_size)};
+}
+
+void Button::setCompact(bool compact)
+{
+    if (compact != m_compact) {
+        m_compact = compact;
+        updateGeometry();
+        update();
+    }
+    // The label is the only thing that says what an icon-only button does, and a refresh may have
+    // replaced the tooltip since the last stage change, so the fallback follows the button's state
+    // every time this is called.
+    if (m_compact) {
+        if (toolTip().isEmpty())
+            setToolTip(text());
+    } else if (toolTip() == text()) {
+        setToolTip({});
+    }
 }
 
 void Button::enterEvent(QEnterEvent* e)
@@ -195,19 +214,20 @@ void Button::paintEvent(QPaintEvent*)
 
     const QFont f = textFont();
     const QFontMetrics fm(f);
-    const int textW = fm.horizontalAdvance(text());
-    const int contentW = (m_icon.isEmpty() ? 0 : iconSize() + (text().isEmpty() ? 0 : 7)) + textW;
-    int x = text().isEmpty() ? (width() - contentW) / 2 : padLeft();
+    const QString label = this->label();
+    const int textW = fm.horizontalAdvance(label);
+    const int contentW = (m_icon.isEmpty() ? 0 : iconSize() + (label.isEmpty() ? 0 : 7)) + textW;
+    int x = label.isEmpty() ? (width() - contentW) / 2 : padLeft();
     if (sizePolicy().horizontalPolicy() != QSizePolicy::Fixed)
         x = (width() - contentW) / 2;
     if (!m_icon.isEmpty()) {
         Icon::paint(p, QRectF(x, 0, iconSize(), height()), m_icon, fg, iconSize());
         x += iconSize() + 7;
     }
-    if (!text().isEmpty()) {
+    if (!label.isEmpty()) {
         p.setFont(f);
         p.setPen(fg);
-        p.drawText(QRect(x, 0, textW + 2, height()), Qt::AlignVCenter | Qt::AlignLeft, text());
+        p.drawText(QRect(x, 0, textW + 2, height()), Qt::AlignVCenter | Qt::AlignLeft, label);
     }
 }
 

@@ -681,7 +681,7 @@ private slots:
         updates.check(true);
         QVERIFY(waitFor([&] { return !updates.status().busy(); }));
         updates.install(UpdateService::Part::Core);
-        QVERIFY(waitFor([&] { return !updates.status().busy(); }, 60000));
+        QVERIFY2(waitFor([&] { return !updates.status().busy(); }, 60000), qPrintable(updates.status().message));
         QCOMPARE(updates.status().state, UpdateService::State::Failed);
         QCOMPARE(shaOf(bytesOf(f.coreProgram())), shaOf(oldProgram));
         QVERIFY(!QFileInfo::exists(QDir(f.appDir).filePath(QStringLiteral("core.old"))));

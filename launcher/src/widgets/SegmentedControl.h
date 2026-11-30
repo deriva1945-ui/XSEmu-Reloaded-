@@ -22,7 +22,9 @@ public:
     bool isItemEnabled(int index) const { return m_enabled.value(index, true); }
 
     QSize sizeHint() const override;
-    QSize minimumSizeHint() const override { return sizeHint(); }
+    // One segment per item at 12 px is the least this control can be and still be tap areas, not
+    // text: the labels elide into that when the card is too narrow for them.
+    QSize minimumSizeHint() const override { return {4 + 12 * int(m_items.size()), 28}; }
 
 signals:
     void currentChanged(int index);

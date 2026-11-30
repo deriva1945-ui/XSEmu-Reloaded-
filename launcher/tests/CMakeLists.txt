@@ -7,8 +7,13 @@ function(xsemu_test name)
         XSEMU_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures"
         XSEMU_PROTOCOL_DOC="${CMAKE_CURRENT_SOURCE_DIR}/../../docs/launcher-protocol.md")
     xsemu_warnings(${name})
-    # -o -,txt: the plain-text log on stdout, so ctest --output-on-failure shows it on Windows too
-    add_test(NAME ${name} COMMAND ${name} -o -,txt)
+    # The plain-text log. On Windows `-o -,txt` leaves ctest's capture empty, so the test writes its
+    # own file there and the workflow prints it; on the other platforms stdout keeps its old shape.
+    if(WIN32)
+        add_test(NAME ${name} COMMAND ${name} -o ${name}.log,txt)
+    else()
+        add_test(NAME ${name} COMMAND ${name} -o -,txt)
+    endif()
     # no test reaches the real art proxy: lookups for fixture games fail fast on a closed port
     set_tests_properties(${name} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XSEMU_SGDB_PROXY=http://127.0.0.1:9/api/v2")
 endfunction()

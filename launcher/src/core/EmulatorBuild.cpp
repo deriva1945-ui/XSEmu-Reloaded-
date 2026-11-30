@@ -5,6 +5,7 @@
 #include <QDateTime>
 #include <QDir>
 #include <QElapsedTimer>
+#include <QFile>
 #include <QFileInfo>
 #include <QHash>
 #include <QMutex>
@@ -31,6 +32,30 @@ QHash<QString, EmulatorBuild>& answers()
     static QHash<QString, EmulatorBuild> kept;
     return kept;
 }
+
+// Whether the file is a Windows program at all. CreateProcess spends close to a minute deciding that
+// a file it cannot load is not one, so a corrupt download is refused from its header instead: the
+// probe must answer "does not run" quickly, not block the update for a minute.
+#ifdef Q_OS_WIN
+bool looksLikeProgram(const QString& path)
+{
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly) || f.size() < 0x40)
+        return false;
+    if (f.read(2) != QByteArrayLiteral("MZ"))
+        return false;
+    if (!f.seek(0x3C))
+        return false;
+    const QByteArray at = f.read(4);
+    if (at.size() != 4)
+        return false;
+    const quint32 pe = quint32(static_cast<quint8>(at[0])) | (quint32(static_cast<quint8>(at[1])) << 8)
+        | (quint32(static_cast<quint8>(at[2])) << 16) | (quint32(static_cast<quint8>(at[3])) << 24);
+    if (pe == 0 || qint64(pe) + 4 > f.size() || !f.seek(pe))
+        return false;
+    return f.read(4) == QByteArrayLiteral("PE\0\0");
+}
+#endif
 
 // The answer, or nullopt when abandon() turned true before or while it ran.
 std::optional<QString> ask(const QString& path, const QString& option, const std::function<bool()>& abandon)
@@ -115,6 +140,17 @@ EmulatorBuild EmulatorBuild::probe(const QString& path, const std::function<bool
     if (!fi.isFile() || !fi.isExecutable())
         return b;
     const QString key = keyFor(fi);
+    const auto keep = [&key](const EmulatorBuild& answer) {
+        const QMutexLocker lock(&answersLock);
+        answers().insert(key, answer);
+        return answer;
+    };
+#ifdef Q_OS_WIN
+    // A file that cannot be a program is a finished answer, not a transient one: keeping it means the
+    // About page's retry finds it cached instead of starting another worker every refresh.
+    if (!looksLikeProgram(path))
+        return keep(b);
+#endif
     {
         const QMutexLocker lock(&answersLock);
         if (const auto it = answers().constFind(key); it != answers().constEnd())
@@ -131,7 +167,5 @@ EmulatorBuild EmulatorBuild::probe(const QString& path, const std::function<bool
         b.capable = speaksProtocol(b.version, *help);
     }
     b.found = true;
-    const QMutexLocker lock(&answersLock);
-    answers().insert(key, b);
-    return b;
+    return keep(b);
 }

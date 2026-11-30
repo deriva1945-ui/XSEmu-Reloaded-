@@ -32,6 +32,10 @@ public:
     void setVariant(Variant v);
     void setButtonSize(Size s);
     void setIconName(const QString& icon);
+    // Icon only, without losing the text: a bar that has to stay on one line gives up its labels for
+    // their icons and gets them back when there is room. The label becomes the tooltip while hidden.
+    void setCompact(bool compact);
+    bool isCompact() const { return m_compact; }
     Variant variant() const { return m_variant; }
 
     QSize sizeHint() const override;
@@ -46,6 +50,7 @@ protected:
     void focusOutEvent(QFocusEvent*) override;
 
 private:
+    QString label() const { return m_compact ? QString() : text(); }
     QFont textFont() const;
     int iconSize() const { return m_size == Size::Large ? 16 : 15; }
     int padLeft() const;
@@ -54,6 +59,7 @@ private:
     Variant m_variant;
     Size m_size;
     QString m_icon;
+    bool m_compact = false;
     bool m_hover = false;
     Tween* m_hoverT;
     Tween* m_pressT;

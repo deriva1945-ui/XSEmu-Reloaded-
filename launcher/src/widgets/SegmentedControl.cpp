@@ -14,7 +14,9 @@ SegmentedControl::SegmentedControl(const QStringList& items, QWidget* parent)
 {
     setFocusPolicy(Qt::StrongFocus);
     setMouseTracking(true);
-    setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+    // Horizontal Preferred, not Fixed: the card this sits in must be able to narrow it (the labels
+    // elide), or one wide row sets the whole page's minimum layout width.
+    setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
     setCursor(Qt::PointingHandCursor);
     setItems(items);
     connect(&Theme::instance(), &Theme::changed, this, [this] { updateGeometry(); update(); });
@@ -53,11 +55,22 @@ void SegmentedControl::setItemEnabled(int index, bool enabled)
 
 QList<QRect> SegmentedControl::segmentRects() const
 {
+    // Natural widths first, then one squeeze if the card a control sits in is narrower than its
+    // labels: a settings card must be free to shrink, or it takes the whole page's layout with it.
+    const QFontMetrics fm(Theme::font(12, 600));
+    QList<int> widths;
+    int natural = 4;
+    for (const QString& item : m_items) {
+        widths << fm.horizontalAdvance(item) + 20;
+        natural += widths.last();
+    }
+    if (natural > width() && !m_items.isEmpty()) {
+        const int each = qMax(12, (width() - 4) / m_items.size());
+        widths.fill(each);
+    }
     QList<QRect> out;
     int x = 2;
-    for (int i = 0; i < m_items.size(); ++i) {
-        const QFontMetrics fm(Theme::font(12, 600));
-        const int w = fm.horizontalAdvance(m_items[i]) + 20;
+    for (int w : widths) {
         out << QRect(x, 2, w, 24);
         x += w;
     }
@@ -105,7 +118,7 @@ void SegmentedControl::paintEvent(QPaintEvent*)
         if (!m_enabled.value(i, true))
             fg = c.text3;
         p.setPen(fg);
-        p.drawText(r, Qt::AlignCenter, m_items[i]);
+        p.drawText(r, Qt::AlignCenter, QFontMetrics(p.font()).elidedText(m_items[i], Qt::ElideRight, int(r.width()) - 8));
     }
     if (hasFocus() && m_keyboardFocus) {
         p.setPen(QPen(c.accent, 1));

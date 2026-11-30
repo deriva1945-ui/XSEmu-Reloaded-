@@ -551,21 +551,23 @@ GameDetailsPage::GameDetailsPage(Services& services, QWidget* parent)
     col->setSpacing(0);
     col->addWidget(m_hero);
 
-    auto* bar = new QWidget;
+    auto* bar = m_bar = new QWidget;
     bar->setFixedHeight(76);
     auto* bh = new QHBoxLayout(bar);
     bh->setContentsMargins(0, 0, 0, 0);
     bh->setSpacing(8);
     bh->addWidget(m_primary);
     bh->addWidget(m_secondary);
-    bh->addSpacing(12);
+    m_gapAfterActions = new QSpacerItem(12, 0, QSizePolicy::Fixed, QSizePolicy::Minimum);
+    bh->addItem(m_gapAfterActions);
     m_gameCard->setObjectName(QStringLiteral("gameCard"));
     m_cacheCard->setObjectName(QStringLiteral("cacheCard"));
     m_state->setObjectName(QStringLiteral("stateBadge"));
     bh->addWidget(m_state);
     bh->addStretch(1);
     bh->addWidget(m_runsWith);
-    bh->addSpacing(4);
+    m_gapBeforeFolder = new QSpacerItem(4, 0, QSizePolicy::Fixed, QSizePolicy::Minimum);
+    bh->addItem(m_gapBeforeFolder);
     bh->addWidget(m_openFolder);
     connect(m_runsWith, &RunsWithSelector::manageRunners, this, &GameDetailsPage::manageRunners);
     m_more->setToolTip(QStringLiteral("More"));
@@ -573,6 +575,7 @@ GameDetailsPage::GameDetailsPage(Services& services, QWidget* parent)
     col->addWidget(bar);
 
     auto* cols = new TwoColumns;
+    cols->setObjectName(QStringLiteral("detailsColumns"));
     col->addWidget(cols);
     col->addStretch(1);
     QVBoxLayout* left = cols->left();
@@ -596,8 +599,9 @@ GameDetailsPage::GameDetailsPage(Services& services, QWidget* parent)
     oh->setSpacing(10);
     m_ownProfile->setObjectName(QStringLiteral("ownRunProfile"));
     oh->addWidget(m_ownProfile);
-    oh->addWidget(new Label(QStringLiteral("Use a custom run profile for this game"), Label::Style::Small));
-    oh->addStretch(1);
+    auto* ownCaption = new Label(QStringLiteral("Use a custom run profile for this game"), Label::Style::Small);
+    ownCaption->setWordWrap(true);
+    oh->addWidget(ownCaption, 1);
     auto* profileBody = new QWidget;
     auto* pv = new QVBoxLayout(profileBody);
     pv->setContentsMargins(0, 0, 0, 0);
@@ -913,7 +917,7 @@ void GameDetailsPage::refresh()
     }
     m_state->setText(stateText);
     // below the compact width the bar drops the badge: the Shader cache card says the same thing
-    m_state->setVisible(!stateText.isEmpty() && !m_compactBar);
+    applyBarStage(m_barStage); // the badge's text just changed, so its room did too
     m_state->setToolTip(!heldReason.isEmpty() ? heldReason
                           : !stateDetail.isEmpty() ? stateDetail
                           : !runner.isBuiltIn() && !runner.supportsPrecache() ? runner.precacheUnsupportedReason()
@@ -997,15 +1001,29 @@ void GameDetailsPage::refresh()
 void GameDetailsPage::resizeEvent(QResizeEvent* event)
 {
     QWidget::resizeEvent(event);
-    // the bar keeps one line: below this width Open folder drops to its icon so the runs-with picker
-    // keeps room for the runner's name
-    const bool compact = width() < 900;
-    if (compact != m_compactBar) {
-        m_compactBar = compact;
-        m_openFolder->setText(compact ? QString() : QStringLiteral("Open folder"));
-        m_openFolder->setToolTip(compact ? QStringLiteral("Open folder") : QString());
-        m_state->setVisible(!compact && !m_state->text().isEmpty());
-    }
+    // The bar keeps one line and nothing clips, whatever the font metrics: each control on it gives
+    // up its label for its icon in turn until the bar's own minimum fits the width the page has, and
+    // gets the labels back when there is room. The runs-with picker is the thing that needs the room.
+    const int budget = qMin(width() - 2 * Metrics::PagePadding, Metrics::PageColumnWide);
+    int stage = 0;
+    applyBarStage(0);
+    while (stage < 4 && m_bar->layout()->minimumSize().width() > budget)
+        applyBarStage(++stage);
+}
+
+void GameDetailsPage::applyBarStage(int stage)
+{
+    m_barStage = stage;
+    m_openFolder->setCompact(stage >= 1);
+    m_secondary->setCompact(stage >= 2);
+    m_bar->layout()->setSpacing(stage >= 3 ? 4 : 8);
+    m_gapAfterActions->changeSize(stage >= 4 ? 0 : 12, 0, QSizePolicy::Fixed, QSizePolicy::Minimum);
+    m_gapBeforeFolder->changeSize(stage >= 4 ? 0 : 4, 0, QSizePolicy::Fixed, QSizePolicy::Minimum);
+    // The state badge is the page's summary of the game, so it goes only on a page narrow enough
+    // that the bar cannot hold it — its own rule, not one of the stages above.
+    m_state->setVisible(!m_state->text().isEmpty() && width() >= 900);
+    m_bar->layout()->invalidate();
+    m_bar->layout()->activate();
 }
 
 void GameDetailsPage::refreshRunProfile()
@@ -1093,7 +1111,6 @@ void GameDetailsPage::refreshOverrides()
         }
         if (build) {
             auto* seg = new SegmentedControl(labels);
-            seg->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
             Label* note = nullptr;
             if (!spec.backed) {
                 seg->setEnabled(false);
@@ -1210,7 +1227,6 @@ void GameDetailsPage::refreshRunnerSettings(const RunnerSpec& runner)
         for (const RunnerSpec::Setting& setting : runner.settings) {
             auto* seg = new SegmentedControl(setting.labels);
             seg->setObjectName(QStringLiteral("runnerSetting-") + setting.key);
-            seg->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
             seg->setToolTip(setting.description);
             m_runnerCard->addRow(setting.label, seg, nullptr, setting.key, Qt::AlignLeft)->setToolTip(setting.description);
             m_runnerSegs << seg;

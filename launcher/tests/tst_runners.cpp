@@ -282,16 +282,24 @@ void TestRunners::percyScarlett()
     QCOMPARE(p->executable, QStringLiteral("victory.exe"));
     QVERIFY(p->isPinned()); // the feed stands it in on any OS, as it does for the other Windows-only runners
     QVERIFY(!p->supportsPrecache());
-    const auto tokens = p->tokens(QStringLiteral("/g"), QStringLiteral("/g/Game.exe"), QStringLiteral("T"), QStringLiteral("anaconda"), 0);
+    // a folder with a drive on Windows: {gameExeDir} is absolutePath(gameExe), and a path rooted at
+    // "/" alone means "the root of the current drive" there, which the assertion would then miss
+#ifdef Q_OS_WIN
+    const QString gameDir = QStringLiteral("C:/Games/g");
+#else
+    const QString gameDir = QStringLiteral("/g");
+#endif
+    const QString gameExe = gameDir + QStringLiteral("/Game.exe");
+    const auto tokens = p->tokens(gameDir, gameExe, QStringLiteral("T"), QStringLiteral("anaconda"), 0);
     QCOMPARE(RunnerSpec::expand(p->launchArgs, tokens),
-             (QStringList{QStringLiteral("run"), QDir::toNativeSeparators(QStringLiteral("/g/Game.exe")), QStringLiteral("--execute"), QStringLiteral("--console"),
+             (QStringList{QStringLiteral("run"), QDir::toNativeSeparators(gameExe), QStringLiteral("--execute"), QStringLiteral("--console"),
                           QStringLiteral("series-s")}));
     // every data folder it writes goes into the runner's own directory, so moving the runner moves them
     QStringList env;
     for (const auto& [key, value] : p->environment)
         env << key + QLatin1Char('=') + QDir::fromNativeSeparators(RunnerSpec::expand(value, tokens));
     QVERIFY2(env.contains(QStringLiteral("VICTORY_LEVELS_ON_DEMAND=1")), qPrintable(env.join(QLatin1Char(' '))));
-    QVERIFY2(env.contains(QStringLiteral("VICTORY_GAME_DIR=/g")), qPrintable(env.join(QLatin1Char(' '))));
+    QVERIFY2(env.contains(QStringLiteral("VICTORY_GAME_DIR=") + gameDir), qPrintable(env.join(QLatin1Char(' '))));
     const QString runnerDir = QDir::fromNativeSeparators(Paths::runnerDir(p->id));
     QVERIFY2(env.contains(QStringLiteral("VICTORY_CACHE_DIR=") + runnerDir + QStringLiteral("/cache")), qPrintable(env.join(QLatin1Char(' '))));
     QVERIFY2(env.contains(QStringLiteral("VICTORY_DATA_DIR=") + runnerDir + QStringLiteral("/data")), qPrintable(env.join(QLatin1Char(' '))));
