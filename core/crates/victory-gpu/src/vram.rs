@@ -137,6 +137,9 @@ struct Entry {
     high: bool,
     /// On the card now.
     resident: bool,
+    /// The last submission that named it (`crate::host::submissions` numbering; 0: none): it is
+    /// not paged out until that submission has finished on the card, whatever its age.
+    last_submission: u64,
 }
 
 impl Entry {
@@ -179,10 +182,10 @@ pub(crate) fn track(object: &ID3D12Resource, bytes: u64, high: bool, used: &Arc<
     }
     let key = object.as_raw() as usize;
     let mut g = lock();
-    let resident = g.get(&key).is_none_or(|e| e.resident);
+    let (resident, last_submission) = g.get(&key).map_or((true, 0), |e| (e.resident, e.last_submission));
     g.insert(
         key,
-        Entry { object: object.clone(), bytes, used: Arc::clone(used), high, resident },
+        Entry { object: object.clone(), bytes, used: Arc::clone(used), high, resident, last_submission },
     );
 }
 
@@ -245,15 +248,16 @@ pub(crate) fn references(object: &ID3D12Resource) -> u32 {
 /// the only way a host copy reaches the GPU. Under the registry's lock, the copy is marked used
 /// now (no round picks a copy used this frame) and paged back in if a round took it, so a round
 /// either ran before this and its eviction is undone here, or runs after and finds the copy hot.
-pub(crate) fn ensure_resident(object: &ID3D12Resource) {
+pub(crate) fn ensure_resident(object: &ID3D12Resource, submission: u64) {
     if !on() {
         return;
     }
     let Some(device) = crate::host::host().map(|h| &h.device) else { return };
     let key = object.as_raw() as usize;
     let mut g = lock();
-    let Some(entry) = g.get(&key) else { return };
+    let Some(entry) = g.get_mut(&key) else { return };
     entry.used.store(crate::host::moment(), Relaxed);
+    entry.last_submission = entry.last_submission.max(submission);
     for _ in 0..3 {
         if back_on_card(device, &mut g, key) {
             return;
@@ -379,12 +383,14 @@ fn evict(device: &ID3D12Device, relief: Relief) -> u64 {
     // that names a copy (`ensure_resident`) takes the same lock, so it sees either the copy still
     // hot or the copy marked paged out, never one paged out and marked resident.
     let mut g = lock();
+    // Only a copy no submission still running names: the last one that did has finished.
+    let finished = crate::host::submissions().1;
     // Only a copy nothing else holds: no list not yet reset names it and no descriptor slot views
     // it (the tree's own test, `references`), so nothing can reach the GPU with it except through
     // a list recorded after this, whose prelude pages it back in.
     let mut cold: Vec<Candidate> = g
         .values()
-        .filter(|e| e.resident && e.cold(relief.idle_ms, relief.idle_frames))
+        .filter(|e| e.resident && e.last_submission <= finished && e.cold(relief.idle_ms, relief.idle_frames))
         .filter(|e| crate::host::references(&e.object) <= 2)
         .map(|e| Candidate { key: e.object.as_raw() as usize, used: e.used.load(Relaxed), high: e.high, bytes: e.bytes })
         .collect();

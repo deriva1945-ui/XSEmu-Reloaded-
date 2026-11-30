@@ -10536,16 +10536,16 @@ impl HostList {
         // resource safely.
         if crate::vram::eviction_active() {
             for (_, _, copy) in states.values() {
-                crate::vram::ensure_resident(&copy.texture);
+                crate::vram::ensure_resident(&copy.texture, submission);
             }
             // Uploads copy into their host copies here, and a depth texture syncs with its twin:
             // neither is in `states`, and both write the copy before the list runs.
             for (upload, _) in uploads {
-                crate::vram::ensure_resident(&upload.copy.texture);
+                crate::vram::ensure_resident(&upload.copy.texture, submission);
             }
             for u in twins.values() {
-                crate::vram::ensure_resident(&u.depth.texture);
-                crate::vram::ensure_resident(&u.twin.colour.texture);
+                crate::vram::ensure_resident(&u.depth.texture, submission);
+                crate::vram::ensure_resident(&u.twin.colour.texture, submission);
             }
         }
         // The copies (depth texture, twin, whether into the twin); the
