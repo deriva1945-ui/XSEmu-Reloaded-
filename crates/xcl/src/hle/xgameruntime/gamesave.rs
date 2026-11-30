@@ -61,14 +61,19 @@ pub fn settle_for_exit() {
         return;
     }
     let start = Instant::now();
-    let held = settle(&SAVE_FILES, &QUEUED, wait);
+    // With nothing queued there is no save to finish - a commit or a delete holds a `Queued` for
+    // as long as it runs - so a guard still on the lock belongs to a title thread parked in a save
+    // call, and waiting on it costs the whole wait for nothing: every plain exit paid the 5,000 ms
+    // and then ended with the same truncation it would have had. One look, then end.
+    let held = if QUEUED.load(Ordering::Acquire) == 0 { try_once(&SAVE_FILES) } else { settle(&SAVE_FILES, &QUEUED, wait) };
     let queued = QUEUED.load(Ordering::Acquire);
-    if held.is_none() || queued > 0 {
+    if queued > 0 {
         crate::xlog_warn!(
-            "XGameSave: the process ends with a save {} after {} ms ({queued} async commits or deletes not run)",
-            if held.is_some() { "queued" } else { "commit or delete under way" },
+            "XGameSave: the process ends with a save commit or delete under way after {} ms ({queued} async commits or deletes not run)",
             start.elapsed().as_millis()
         );
+    } else if held.is_none() {
+        crate::xlog_info!("XGameSave: the process ends with the save files held by a title thread after {} ms; nothing was queued, so nothing was waited for", start.elapsed().as_millis());
     } else if start.elapsed() >= Duration::from_millis(5) {
         crate::xlog_info!("XGameSave: the process ends after the title's saves finished ({} ms)", start.elapsed().as_millis());
     }
@@ -82,16 +87,23 @@ fn settle<'a>(files: &'a RwLock<()>, queued: &AtomicUsize, wait: Duration) -> Op
     loop {
         let timed_out = start.elapsed() >= wait;
         if queued.load(Ordering::Acquire) == 0 || timed_out {
-            match files.try_write() {
-                Ok(g) => return Some(g),
-                Err(TryLockError::Poisoned(e)) => return Some(e.into_inner()),
-                Err(TryLockError::WouldBlock) => {}
+            if let Some(held) = try_once(files) {
+                return Some(held);
             }
         }
         if timed_out {
             return None;
         }
         std::thread::sleep(Duration::from_millis(5));
+    }
+}
+
+/// The save lock for writing if it is free this instant.
+fn try_once<'a>(files: &'a RwLock<()>) -> Option<RwLockWriteGuard<'a, ()>> {
+    match files.try_write() {
+        Ok(held) => Some(held),
+        Err(TryLockError::Poisoned(e)) => Some(e.into_inner()),
+        Err(TryLockError::WouldBlock) => None,
     }
 }
 
@@ -452,6 +464,9 @@ fn delete_container(dir: &Path) {
 pub unsafe extern "system" fn XGameSaveDeleteContainer(p: *mut Provider, name: *const u8) -> HRESULT {
     match delete_path(p, name) {
         Ok(dir) => {
+            // counted like the async paths, so the exit can tell a delete that is running from a
+            // title thread parked on the same lock: only the async ones made a `Queued` before
+            let _queued = Queued::new();
             delete_container(&dir);
             S_OK
         }
@@ -943,6 +958,9 @@ fn apply(root: &Path, dir: &Path, display: Option<&str>, ops: &[(String, Option<
 
 pub unsafe extern "system" fn XGameSaveSubmitUpdate(u: *mut Update) -> HRESULT {
     let Some(u) = update(u) else { return E_INVALIDARG };
+    // counted like the async one: this is the other path that writes a snapshot, and the exit has
+    // to see it to wait for it
+    let _queued = Queued::new();
     apply(&u.root, &u.dir, u.display.as_deref(), &u.ops)
 }
 
