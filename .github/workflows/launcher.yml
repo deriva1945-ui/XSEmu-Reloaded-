@@ -68,6 +68,17 @@ jobs:
           exit $code
       - name: Install and deploy Qt
         run: cmake --install build --prefix dist
+      - name: Test cover art
+        working-directory: build
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
+          XSEMU_SGDB_PROXY: http://127.0.0.1:9/api/v2
+        run: |
+          & ./tests/tst_coverart.exe -o 'coverart.log,txt' | Out-Null
+          $code = $LASTEXITCODE
+          Get-Content coverart.log
+          exit $code
       - name: Test native save import
         working-directory: build
         shell: pwsh

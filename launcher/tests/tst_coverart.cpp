@@ -10,6 +10,8 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+#include <utility>
+
 namespace {
 
 // A stand-in for the proxy: answers each GET path from a table and records what it was asked.
@@ -102,6 +104,10 @@ private slots:
     void turningDownloadsOffStopsTheQueue();
     void failedImageDownloadKeepsTheOldArt();
     void replacingACustomImageIsSafe();
+    void migrationFetchesOnlyTheMissingKinds();
+    void reusesTheAnswersOnDisk();
+    void fallsBackWhenTheNewHostFails();
+    void migrationRefetchesAFileThatIsGone();
 };
 
 void TestCoverArt::urls()
@@ -459,6 +465,173 @@ void TestCoverArt::replacingACustomImageIsSafe()
     QCOMPARE(now.readAll(), QByteArray("second"));
     QVERIFY(!covers.setCustomImage(id, CoverCache::Kind::Hero, dir.filePath(QStringLiteral("gone.png"))));
     QVERIFY(QFile::exists(covers.artPath(id, CoverCache::Kind::Hero)));
+}
+
+void TestCoverArt::migrationFetchesOnlyTheMissingKinds()
+{
+    FakeApi api;
+    qputenv("XSEMU_SGDB_PROXY", api.base().toUtf8());
+    api.routes[QStringLiteral("/api/v2/logos/game/38?types=static")] = {{200, "application/json", images(api.imageUrl(QStringLiteral("l.png")), QStringLiteral("Lo")), {}}};
+    api.routes[QStringLiteral("/api/v2/icons/game/38?types=static")] = {{200, "application/json", images(api.imageUrl(QStringLiteral("i.png")), QString()), {}}};
+    for (const QString& f : {QStringLiteral("l.png"), QStringLiteral("i.png")})
+        api.routes[QStringLiteral("/img/") + f] = {{200, "image/png", "bytes-of-" + f.toLatin1(), {}}};
+
+    QTemporaryDir dir;
+    AppSettings settings(dir.filePath(QStringLiteral("settings.ini")));
+    const QString cacheDir = dir.filePath(QStringLiteral("covers"));
+    const Game g = makeGame(dir.path(), QStringLiteral("T.Old"), QStringLiteral("Old Game"));
+    {
+        CoverArtService seed(settings, cacheDir);
+        CoverCache::Entry e;
+        e.version = 1; // from before logos and icons
+        e.gameId = 38;
+        e.name = QStringLiteral("Old Game");
+        e.fetchedAt = QDateTime::currentDateTimeUtc();
+        e.file(CoverCache::Kind::Grid) = QStringLiteral("T.Old-grid.png");
+        e.file(CoverCache::Kind::Hero) = QStringLiteral("T.Old-hero.jpg");
+        QDir().mkpath(cacheDir);
+        for (const auto& [name, bytes] : {std::pair<QString, QByteArray>{e.file(CoverCache::Kind::Grid), "old-grid"},
+                                          std::pair<QString, QByteArray>{e.file(CoverCache::Kind::Hero), "old-hero"}}) {
+            QFile f(QDir(cacheDir).filePath(name));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(bytes);
+        }
+        seed.cache().put(g.titleId(), e);
+    }
+
+    CoverArtService covers(settings, cacheDir);
+    QSignalSpy changed(&covers, &CoverArtService::artChanged);
+    covers.request(g);
+    QTRY_COMPARE_WITH_TIMEOUT(changed.size(), 1, 10000);
+    QVERIFY(!covers.isPending(g.titleId()));
+
+    // No search: the match was already known. Only the two kinds this entry never had.
+    QStringList askedApi;
+    for (const QString& path : std::as_const(api.asked)) {
+        if (!path.startsWith(QStringLiteral("/img/")))
+            askedApi << path;
+    }
+    QCOMPARE(askedApi, (QStringList{QStringLiteral("/api/v2/logos/game/38?types=static"), QStringLiteral("/api/v2/icons/game/38?types=static")}));
+    const CoverCache::Entry e = covers.cache().entry(g.titleId());
+    QCOMPARE(e.version, CoverCache::kVersion);
+    QCOMPARE(e.gameId, 38);
+    QCOMPARE(e.file(CoverCache::Kind::Grid), QStringLiteral("T.Old-grid.png"));
+    QFile kept(covers.artPath(g.titleId(), CoverCache::Kind::Grid));
+    QVERIFY(kept.open(QIODevice::ReadOnly));
+    QCOMPARE(kept.readAll(), QByteArray("old-grid"));
+    QVERIFY(!covers.artPath(g.titleId(), CoverCache::Kind::Icon).isEmpty());
+    QVERIFY(covers.lastError(g.titleId()).isEmpty());
+}
+
+void TestCoverArt::reusesTheAnswersOnDisk()
+{
+    FakeApi api;
+    qputenv("XSEMU_SGDB_PROXY", api.base().toUtf8());
+    api.routes[QStringLiteral("/api/v2/search/autocomplete/Cached")] = {{200, "application/json", "{\"success\":true,\"data\":[{\"id\":9,\"name\":\"Cached\"}]}", {}}};
+    api.routes[QStringLiteral("/api/v2/grids/game/9?dimensions=600x900&types=static")] = {{200, "application/json", images(api.imageUrl(QStringLiteral("c.png")), QStringLiteral("Ce")), {}}};
+    for (const char* kind : {"heroes", "logos", "icons"})
+        api.routes[QStringLiteral("/api/v2/%1/game/9?types=static").arg(QLatin1String(kind))] = {{404, "application/json", "{\"success\":false,\"errors\":[\"none\"]}", {}}};
+    api.routes[QStringLiteral("/img/c.png")] = {{200, "image/png", "cached-cover", {}}};
+
+    QTemporaryDir dir;
+    AppSettings settings(dir.filePath(QStringLiteral("settings.ini")));
+    const QString cacheDir = dir.filePath(QStringLiteral("covers"));
+    const Game g = makeGame(dir.path(), QStringLiteral("T.Cached"), QStringLiteral("Cached"));
+    {
+        CoverArtService first(settings, cacheDir);
+        QSignalSpy changed(&first, &CoverArtService::artChanged);
+        first.request(g);
+        QTRY_COMPARE_WITH_TIMEOUT(changed.size(), 1, 10000);
+        QVERIFY(api.asked.contains(QStringLiteral("/api/v2/search/autocomplete/Cached")));
+    }
+
+    // The index is gone (a reinstall, a lost cache folder) but the answers it fetched are not.
+    QVERIFY(QFile::remove(QDir(cacheDir).filePath(QStringLiteral("index.json"))));
+    api.asked.clear();
+
+    CoverArtService second(settings, cacheDir);
+    QSignalSpy changed(&second, &CoverArtService::artChanged);
+    second.request(g);
+    QTRY_COMPARE_WITH_TIMEOUT(changed.size(), 1, 10000);
+    QCOMPARE(second.cache().entry(g.titleId()).gameId, 9);
+    QVERIFY(!second.artPath(g.titleId(), CoverCache::Kind::Grid).isEmpty());
+    for (const QString& path : api.asked)
+        QVERIFY2(path.startsWith(QStringLiteral("/img/")), qPrintable(QStringLiteral("asked the proxy again: ") + path));
+    QVERIFY(second.lastError(g.titleId()).isEmpty());
+}
+
+void TestCoverArt::fallsBackWhenTheNewHostFails()
+{
+    FakeApi api;
+    api.routes[QStringLiteral("/api/v2/search/autocomplete/Falling")] = {{200, "application/json", "{\"success\":true,\"data\":[{\"id\":5,\"name\":\"Falling\"}]}", {}}};
+    api.routes[QStringLiteral("/api/v2/grids/game/5?dimensions=600x900&types=static")] = {{200, "application/json", images(api.imageUrl(QStringLiteral("f.png")), QString()), {}}};
+    for (const char* kind : {"heroes", "logos", "icons"})
+        api.routes[QStringLiteral("/api/v2/%1/game/5?types=static").arg(QLatin1String(kind))] = {{404, "application/json", "{\"success\":false,\"errors\":[\"none\"]}", {}}};
+    api.routes[QStringLiteral("/img/f.png")] = {{200, "image/png", "fallen-cover", {}}};
+
+    QTemporaryDir dir;
+    AppSettings settings(dir.filePath(QStringLiteral("settings.ini")));
+    CoverArtService covers(settings, dir.filePath(QStringLiteral("covers")),
+                           {QUrl(QStringLiteral("http://127.0.0.1:9/api/v2")), QUrl(api.base())});
+    QVERIFY(!covers.onFallback());
+    QSignalSpy failed(&covers, &CoverArtService::lookupFailed);
+    QSignalSpy changed(&covers, &CoverArtService::artChanged);
+    const Game g = makeGame(dir.path(), QStringLiteral("T.Falling"), QStringLiteral("Falling"));
+    covers.request(g);
+    QTRY_COMPARE_WITH_TIMEOUT(changed.size(), 1, 10000);
+    QCOMPARE(failed.size(), 0);
+    QVERIFY(covers.onFallback());
+    QCOMPARE(covers.cache().entry(g.titleId()).gameId, 5);
+    QVERIFY(!covers.artPath(g.titleId(), CoverCache::Kind::Grid).isEmpty());
+    QVERIFY(api.asked.contains(QStringLiteral("/api/v2/search/autocomplete/Falling")));
+
+    // The switch is sticky: the next game goes straight to the fallback.
+    api.routes[QStringLiteral("/api/v2/search/autocomplete/Second")] = {{200, "application/json", "{\"success\":true,\"data\":[{\"id\":6,\"name\":\"Second\"}]}", {}}};
+    for (const char* kind : {"grids", "heroes", "logos", "icons"})
+        api.routes[QStringLiteral("/api/v2/%1/game/6?types=static").arg(QLatin1String(kind))] = {{404, "application/json", "{\"success\":false,\"errors\":[\"none\"]}", {}}};
+    const Game second = makeGame(dir.path(), QStringLiteral("T.Second"), QStringLiteral("Second"));
+    covers.request(second);
+    QTRY_VERIFY_WITH_TIMEOUT(!covers.isPending(second.titleId()), 10000);
+    QCOMPARE(covers.cache().entry(second.titleId()).gameId, 6);
+    QCOMPARE(failed.size(), 0);
+}
+
+void TestCoverArt::migrationRefetchesAFileThatIsGone()
+{
+    FakeApi api;
+    qputenv("XSEMU_SGDB_PROXY", api.base().toUtf8());
+    api.routes[QStringLiteral("/api/v2/grids/game/38?dimensions=600x900&types=static")] = {{200, "application/json", images(api.imageUrl(QStringLiteral("g38.png")), QStringLiteral("Gr")), {}}};
+    api.routes[QStringLiteral("/api/v2/heroes/game/38?types=static")] = {{404, "application/json", "{\"success\":false,\"errors\":[\"none\"]}", {}}};
+    api.routes[QStringLiteral("/api/v2/logos/game/38?types=static")] = {{404, "application/json", "{\"success\":false,\"errors\":[\"none\"]}", {}}};
+    api.routes[QStringLiteral("/api/v2/icons/game/38?types=static")] = {{404, "application/json", "{\"success\":false,\"errors\":[\"none\"]}", {}}};
+    api.routes[QStringLiteral("/img/g38.png")] = {{200, "image/png", "recovered-cover", {}}};
+
+    QTemporaryDir dir;
+    AppSettings settings(dir.filePath(QStringLiteral("settings.ini")));
+    const QString cacheDir = dir.filePath(QStringLiteral("covers"));
+    const Game g = makeGame(dir.path(), QStringLiteral("T.Gone"), QStringLiteral("Gone"));
+    {
+        CoverArtService seed(settings, cacheDir);
+        CoverCache::Entry e;
+        e.version = 1;
+        e.gameId = 38;
+        e.name = QStringLiteral("Gone");
+        e.fetchedAt = QDateTime::currentDateTimeUtc();
+        e.file(CoverCache::Kind::Grid) = QStringLiteral("T.Gone-grid.png"); // recorded, never written
+        seed.cache().put(g.titleId(), e);
+    }
+
+    CoverArtService covers(settings, cacheDir);
+    QSignalSpy changed(&covers, &CoverArtService::artChanged);
+    covers.request(g);
+    QTRY_COMPARE_WITH_TIMEOUT(changed.size(), 1, 10000);
+
+    // The index remembered the grid, but the file was not there, so it is fetched again.
+    QVERIFY(api.asked.contains(QStringLiteral("/api/v2/grids/game/38?dimensions=600x900&types=static")));
+    QVERIFY(!api.asked.contains(QStringLiteral("/api/v2/search/autocomplete/Gone")));
+    QFile grid(covers.artPath(g.titleId(), CoverCache::Kind::Grid));
+    QVERIFY(grid.open(QIODevice::ReadOnly));
+    QCOMPARE(grid.readAll(), QByteArray("recovered-cover"));
 }
 
 QTEST_GUILESS_MAIN(TestCoverArt)

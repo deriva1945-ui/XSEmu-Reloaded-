@@ -1,3 +1,9 @@
+# The SteamGridDB proxy runs as a container on Unkey Compute: Unkey builds tools/sgdb-proxy from
+# this repository (Dockerfile, root directory tools/sgdb-proxy) on every push to main. This workflow
+# checks the code and proves the image starts and answers before that build runs.
+#
+# The old Cloudflare Worker (wrangler) is still deployed for launcher builds up to v0.2.3; its
+# wrangler configuration is gone from this directory. See the README.
 name: SteamGridDB proxy
 
 on:
@@ -18,7 +24,7 @@ permissions:
 jobs:
   sgdb-proxy:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: tools/sgdb-proxy
@@ -34,5 +40,40 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      - name: Bundle (no deploy)
-        run: npx wrangler deploy --dry-run --outdir dist
+      - name: Build the image
+        run: docker build -t xsemu-sgdb:ci .
+      - name: Start it and check the routes it serves without a key
+        run: |
+          set -euo pipefail
+          docker run -d --name sgdb-ci -p 18080:8080 -e SGDB_API_KEY=ci-placeholder xsemu-sgdb:ci
+          trap 'docker logs sgdb-ci; docker rm -f sgdb-ci >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18080/healthz >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:18080/healthz | tee healthz.json
+          grep -q '"ok":true' healthz.json
+          grep -q '"key":"configured"' healthz.json
+          curl -fsS http://127.0.0.1:18080/ | tee root.json
+          grep -q 'XSEmu SteamGridDB proxy' root.json
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/api/v2/games/id/1)" = 404
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:18080/)" = 405
+          refused=$(curl -s -o body.json -w '%{http_code}' http://127.0.0.1:18080/api/v2/grids/game/1)
+          echo "bogus key -> $refused $(cat body.json)"
+          case "$refused" in 502|503) ;; *) echo 'a bogus key was not refused'; exit 1;; esac
+          case "$(cat body.json)" in *ci-placeholder*) echo 'the key came back in the body'; exit 1;; esac
+      - name: Run it without a key and check the refusal
+        run: |
+          set -euo pipefail
+          docker rm -f sgdb-ci >/dev/null 2>&1 || true
+          docker run -d --name sgdb-ci-nokey -p 18081:8080 xsemu-sgdb:ci
+          trap 'docker logs sgdb-ci-nokey; docker rm -f sgdb-ci-nokey >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18081/healthz >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:18081/healthz | grep -q '"key":"missing"'
+          body=$(curl -sS http://127.0.0.1:18081/api/v2/grids/game/1)
+          echo "$body"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18081/api/v2/grids/game/1)" = 503
+          case "$body" in *"no SteamGridDB key"*) ;; *) echo 'the refusal lost its message'; exit 1;; esac

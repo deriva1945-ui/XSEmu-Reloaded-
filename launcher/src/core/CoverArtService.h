@@ -71,8 +71,32 @@ private:
     QHash<QString, Entry> m_entries;
 };
 
+// The answers SteamGridDB gave, kept on disk beside the images so a lookup that is already cached
+// costs no request: <cover cache>\api\<sha1 of the request path>.json holds {expiresAt, status, body}.
+// The TTLs are the proxy's (search 7 days, art 3 days, a not-found 1 day), so a cached answer is
+// never older than the proxy's own.
+class ArtApiCache {
+public:
+    struct Answer {
+        int status = 0; // 0: nothing cached
+        QByteArray body;
+        bool valid() const { return status != 0; }
+    };
+
+    explicit ArtApiCache(QString dir);
+
+    Answer get(const QString& key) const;
+    void put(const QString& key, int status, const QByteArray& body, int ttlSeconds);
+    void clear();
+
+private:
+    QString file(const QString& key) const;
+
+    QString m_dir;
+};
+
 // Cover, banner, logo and icon art from SteamGridDB (API v2). Without a key of the user's own it
-// goes through XSEmu's proxy (tools/sgdb-proxy), which holds a SteamGridDB key as a Worker secret, so
+// goes through XSEmu's proxy (tools/sgdb-proxy), which holds a SteamGridDB key as a secret, so
 // nobody has to enter one; with a personal key it calls SteamGridDB directly. Art downloads are on by
 // default and the user can turn them off (AppSettings::artLookups). The offline setting is for the
 // title, not the launcher, so it does not block them.
@@ -81,12 +105,15 @@ private:
 //   connect(&covers, &CoverArtService::artChanged, this, [&](const QString& titleId) { ... });
 //   QString file = covers.artPath(game.titleId(), CoverCache::Kind::Grid);   // empty: no art
 //
-// Lookups run one game at a time; a 429 from the proxy pauses the queue for its Retry-After.
+// Lookups run one game at a time; a 429 from the proxy pauses the queue for its Retry-After. When
+// the proxy cannot be reached at all (a connection error or a 5xx), the run falls back to the old
+// host for the rest of it, so a bad deploy of the new one does not leave everyone without art.
 class CoverArtService : public QObject {
     Q_OBJECT
 public:
     static constexpr const char* kApiBase = "https://www.steamgriddb.com/api/v2";
-    static constexpr const char* kProxyBase = "https://xsemu-sgdb.zortosgames293.workers.dev/api/v2";
+    static constexpr const char* kProxyBase = "https://xsemu-sgdb-zortos.unkey.app/api/v2";
+    static constexpr const char* kProxyFallback = "https://xsemu-sgdb.zortosgames293.workers.dev/api/v2";
     static constexpr int kRetryAfterFailureS = 600; // a failed lookup is not retried on its own sooner
 
     struct Match {
@@ -98,9 +125,16 @@ public:
         QUrl url;
         QString author;
     };
+    // Fixed hosts for the tests and for a caller that brings its own; empty means the constants
+    // above, XSEMU_SGDB_PROXY and a personal key decide.
+    struct ProxyBases {
+        QUrl primary;
+        QUrl fallback;
+    };
 
     explicit CoverArtService(AppSettings& settings, QObject* parent = nullptr);
     CoverArtService(AppSettings& settings, const QString& cacheDir, QObject* parent = nullptr);
+    CoverArtService(AppSettings& settings, const QString& cacheDir, ProxyBases bases, QObject* parent = nullptr);
     ~CoverArtService() override;
 
     bool canLookUp() const;
@@ -108,6 +142,10 @@ public:
     bool usesPersonalKey() const;
     // The API base used: SteamGridDB with a personal key, else XSEMU_SGDB_PROXY, else kProxyBase.
     QUrl apiBase() const;
+    // The host used when apiBase() cannot be reached; empty when there is none.
+    QUrl fallbackBase() const;
+    // Whether this run has switched to fallbackBase() after a failure.
+    bool onFallback() const { return m_fallbackActive; }
 
     QString artPath(const QString& titleId, CoverCache::Kind kind) const;
     bool isPending(const QString& titleId) const { return m_pending.contains(titleId); }
@@ -146,29 +184,45 @@ signals:
 private:
     struct Job {
         Game game;
-        Match forced; // id 0: search by name
+        Match forced;         // id 0: search by name
+        bool search = true;   // false: use the match this job carries, spend no search request
+        bool pinned = false;  // the user chose this match
+        bool missingOnly = false; // fetch only the kinds this title has no file for
+        bool bypassCache = false; // the user asked for fresh answers (Refresh artwork)
     };
 
     void enqueue(const Job& job);
     void pump();
     void startSearch();
+    void onSearch(int status, const QByteArray& body, const QString& transportError);
     void fetchKind(size_t index);
+    void onArt(size_t index, const QUrl& base, int status, const QByteArray& body, const QString& transportError);
     void downloadImage(CoverCache::Kind kind, const Image& image, std::function<void()> next);
     bool holdOnRateLimit(QNetworkReply* reply);
+    // Switches to fallbackBase() and runs again when the reply is a connection error or a 5xx.
+    bool retryOnFallback(QNetworkReply* reply, std::function<void()> again);
+    bool cachedAnswer(const QUrl& url, QObject* context, std::function<void(int, const QByteArray&)> done);
+    void rememberAnswer(const QUrl& url, int status, const QByteArray& body, int ttlSeconds);
     void finishCurrent();
     void dropStaged();
     void failCurrent(const QString& message);
     QNetworkReply* apiGet(const QUrl& url);
+    QUrl base() const; // the host this run is using now
+    static QString cacheKey(const QUrl& url);
     QNetworkAccessManager* net();
 
     AppSettings& m_settings;
     CoverCache m_cache;
+    ArtApiCache m_apiCache;
+    ProxyBases m_bases; // empty: the constants, XSEMU_SGDB_PROXY and a personal key decide
+    bool m_fallbackActive = false;
     QNetworkAccessManager* m_net = nullptr;
     QTimer* m_resume = nullptr;
     QList<Job> m_queue;
     bool m_busy = false;
     Job m_job;
     CoverCache::Entry m_found; // what the current job found so far; its files are staged as <name>.part until it finishes
+    std::array<bool, 4> m_staged{}; // the kinds this job wrote a staged file for (the rest keep what they had)
     struct Failure {
         QDateTime at;
         QString message;

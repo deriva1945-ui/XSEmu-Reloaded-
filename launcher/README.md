@@ -205,8 +205,14 @@ with a `.fixture` suffix. `DevFixtures::materialize` copies them to their real n
   VIctory-NVIDIA on NVIDIA systems where it's available. You can choose another runner, install it
   with confirmation, or skip. The choice applies only to the selected game and doesn't start it.
 - Cover, banner, logo and icon art from SteamGridDB for every game, through XSEmu's proxy
-  (`tools/sgdb-proxy`, no key needed) or with a personal key; cached under `<launcher data>\covers`,
-  fetched again only on Refresh artwork, with a per-game match and per-kind local images.
+  (`tools/sgdb-proxy`, no key needed; hosted on Unkey Compute at
+  `https://xsemu-sgdb-zortos.unkey.app`) or with a personal key; cached under
+  `<launcher data>\covers`, with the SteamGridDB answers beside the images in `covers\api`, and
+  fetched again only on Refresh artwork, with a per-game match and per-kind local images. A game
+  whose art is cached makes no request at all; a game whose match is known but lacks a kind asks
+  for that kind alone. `XSEMU_SGDB_PROXY` overrides the proxy host. If the proxy cannot be
+  reached (a connection error or a 5xx), the run falls back to the old Workers host
+  (`xsemu-sgdb.zortosgames293.workers.dev`) for the rest of it.
 
 Not done yet: the game window is not docked into the in-game view (the launcher starts XSEmu
 without `--host-hwnd`, so the game opens its own window), and there is no in-game overlay control,
