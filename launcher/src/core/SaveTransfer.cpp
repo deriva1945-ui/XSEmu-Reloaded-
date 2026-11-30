@@ -66,7 +66,7 @@ QList<SaveTransfer::Target> SaveTransfer::targets(const AppSettings& settings, c
     for (const RunnerSpec* spec : runners) {
         if (!spec)
             continue;
-        if (spec->isBuiltIn()) {
+        if (spec->speaksCoreProtocol()) {
             result.append(Target{spec->id, QDir(coreData).filePath(titleId() + QStringLiteral("/gamesave/") + scid), SaveStore::Format::Core});
             continue;
         }

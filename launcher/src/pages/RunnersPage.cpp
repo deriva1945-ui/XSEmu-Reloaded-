@@ -78,7 +78,7 @@ public:
     {
         setObjectName(QStringLiteral("runner-") + spec.id);
         // the strip: the runner, who makes it and its state
-        addHeaderLeading(spec.isBuiltIn() ? static_cast<QWidget*>(new BrandMark(16)) : new IconView(QStringLiteral("runner-bold"), Theme::Role::Text2, 16));
+        addHeaderLeading(spec.shipsWithLauncher() ? static_cast<QWidget*>(new BrandMark(16)) : new IconView(QStringLiteral("runner-bold"), Theme::Role::Text2, 16));
         addHeaderAfterTitle(new Label(RunnerUi::owner(spec), Label::Style::Small, Theme::Role::Text3));
         m_recommended = new Badge(QStringLiteral("Recommended for your GPU"), Theme::Tone::Accent, Badge::Kind::Chip);
         m_recommended->setIcon(QStringLiteral("tick-circle-bold"));
@@ -190,7 +190,7 @@ public:
         m_repo->setObjectName(QStringLiteral("runnerSource-") + spec.id);
         m_repo->setWordWrap(true);
         fact(QStringLiteral("Source"), m_repo);
-        if (!spec.isBuiltIn()) {
+        if (!spec.shipsWithLauncher()) {
             auto* made = new Label(RunnerUi::provenance(spec), Label::Style::Small, Theme::Role::Text2);
             made->setWordWrap(true);
             fact(QStringLiteral("Build"), made);
@@ -365,7 +365,7 @@ public:
         m_default->setVisible(m_s.settings.defaultRunner() == m_spec.id);
         const Runners::Recommendation rec = RunnerUi::recommendation(m_s);
         m_recommended->setText(RunnerUi::recommendedBadge(rec));
-        m_recommended->setVisible(!m_spec.isBuiltIn() && rec.runnerId == m_spec.id);
+        m_recommended->setVisible(!m_spec.shipsWithLauncher() && rec.runnerId == m_spec.id);
         // a runner Windows 10 cannot start yet says so here, where its install state is, until the file is there
         const QString runtime = RunnerUi::runtimeWarning(m_spec);
         m_detail->setText(runtime.isEmpty() ? RunnerUi::statusDetail(m_s, m_spec, st) : runtime);
@@ -382,7 +382,7 @@ public:
         m_uninstall->setToolTip(busy);
         m_makeDefault->setVisible(m_s.runners.isRunnable(m_spec.id) && m_s.settings.defaultRunner() != m_spec.id);
         m_cancel->setVisible(st.state == S::Installing);
-        m_location->setVisible(!m_spec.isBuiltIn() && !missing
+        m_location->setVisible(!m_spec.shipsWithLauncher() && !missing
                                && (st.state == S::NotInstalled || st.state == S::Failed || st.state == S::Installed || st.state == S::UpdateAvailable));
         if (m_path)
             m_path->setFullText(QDir::toNativeSeparators(m_spec.dataDir()));
@@ -609,7 +609,7 @@ RunnersPage::RunnersPage(Services& services, QWidget* parent)
         RunnerUpdate& updates = m_s.runners.updates();
         bool installed = false;
         for (const RunnerSpec* runner : m_s.runners.specs())
-            installed = installed || (!runner->isBuiltIn() && m_s.runners.hasInstall(runner->id));
+            installed = installed || (!runner->shipsWithLauncher() && m_s.runners.hasInstall(runner->id));
         const bool checking = updates.checking();
         check->setEnabled(!checking && installed);
         check->setText(checking ? QStringLiteral("Checking...") : QStringLiteral("Check for updates"));
@@ -778,7 +778,7 @@ QSet<QString> RunnersPage::onPc() const
     QSet<QString> out;
     for (const RunnerSpec* r : m_s.runners.specs()) {
         const S state = m_s.runners.status(r->id).state;
-        if (r->isBuiltIn() || state == S::Installed || state == S::UpdateAvailable || state == S::Installing)
+        if (r->shipsWithLauncher() || state == S::Installed || state == S::UpdateAvailable || state == S::Installing)
             out.insert(r->id);
     }
     return out;

@@ -66,13 +66,13 @@ qint64 EmulatorController::launchNeedMb() const
 const RunnerSpec& EmulatorController::runnerFor(const Game& game) const
 {
     const RunnerSpec* spec = m_runners ? m_runners->spec(m_settings.runnerFor(game.titleId())) : nullptr;
-    return spec ? *spec : Runners::xsemu();
+    return spec ? *spec : Runners::defaultSpec();
 }
 
 const RunnerSpec& EmulatorController::runner() const
 {
     const RunnerSpec* spec = m_runners ? m_runners->spec(m_runnerId) : nullptr;
-    return spec ? *spec : Runners::xsemu();
+    return spec ? *spec : Runners::defaultSpec();
 }
 
 EmulatorController::LaunchCheck EmulatorController::checkLaunch(const Game& game) const
@@ -92,26 +92,34 @@ EmulatorController::LaunchCheck EmulatorController::checkLaunch(const Game& game
     }
     const RunnerSpec& spec = runnerFor(game);
     const QString emulator = m_settings.emulatorPath();
-    if (!spec.isBuiltIn()) {
-        if (!m_runners->isRunnable(spec.id)) {
-            c.problem = LaunchCheck::Problem::RunnerNotInstalled;
-            c.reason = QStringLiteral("%1 runs with %2, which is not installed. Install it on the Runners page, or pick another runner for this game.").arg(game.title(), spec.name);
+    if (spec.speaksCoreProtocol()) {
+        // The legacy Core: the launcher's own protocol, found through the emulator path in Settings.
+        if (!QFileInfo(emulator).isExecutable()) {
+            c.problem = LaunchCheck::Problem::EmulatorMissing;
+            c.reason = QStringLiteral("%1 was not found at %2.").arg(spec.name, QDir::toNativeSeparators(emulator));
             return c;
         }
+        if (const EmulatorBuild build = EmulatorBuild::probe(emulator); !build.capable) {
+            c.problem = LaunchCheck::Problem::EmulatorTooOld;
+            c.reason = build.problem();
+            return c;
+        }
+    } else if (!m_runners->isRunnable(spec.id)) {
+        c.problem = LaunchCheck::Problem::RunnerNotInstalled;
+        c.reason = QStringLiteral("%1 runs with %2, which is not installed. Install it on the Runners page, or pick another runner for this game.").arg(game.title(), spec.name);
+        return c;
+    } else if (spec.isBundled() && !QFileInfo::exists(m_runners->status(spec.id).executable)) {
+        // a program that comes with the launcher is not installed by anything: it is either beside
+        // the launcher or missing from the bundle
+        c.problem = LaunchCheck::Problem::EmulatorMissing;
+        c.reason = QStringLiteral("%1 was not found at %2. Update the launcher and its Core, or pick the legacy Core for this game.")
+                       .arg(spec.name, QDir::toNativeSeparators(m_runners->status(spec.id).executable));
+        return c;
+    } else if (const QString why = spec.runtimeProblem(); !why.isEmpty()) {
         // a runner that needs a Direct3D 12 runtime Windows 10 does not have beside it is refused here,
         // not started to fail in its first frame
-        if (const QString why = spec.runtimeProblem(); !why.isEmpty()) {
-            c.problem = LaunchCheck::Problem::RunnerRuntimeMissing;
-            c.reason = QStringLiteral("%1 Nothing was started.").arg(why);
-            return c;
-        }
-    } else if (!QFileInfo(emulator).isExecutable()) {
-        c.problem = LaunchCheck::Problem::EmulatorMissing;
-        c.reason = QStringLiteral("XSEmu Core was not found at %1.").arg(QDir::toNativeSeparators(emulator));
-        return c;
-    } else if (const EmulatorBuild build = EmulatorBuild::probe(emulator); !build.capable) {
-        c.problem = LaunchCheck::Problem::EmulatorTooOld;
-        c.reason = build.problem();
+        c.problem = LaunchCheck::Problem::RunnerRuntimeMissing;
+        c.reason = QStringLiteral("%1 Nothing was started.").arg(why);
         return c;
     }
     if (!QFileInfo(game.folder).isDir() || GameManifestMissing(game)) {
@@ -197,7 +205,7 @@ bool EmulatorController::start(const Game& game, quintptr hostWindow, QString* e
     m_playedMs = 0;
     m_playClock.invalidate();
     m_overlay = spec.canOverlay && m_settings.gameOverrides(game.titleId()).value(QStringLiteral("overlay"), m_settings.overlayDefault()).toBool();
-    if (!spec.isBuiltIn())
+    if (!spec.speaksCoreProtocol())
         return startRunner(spec, game, error);
     LaunchConfig::prepareTitle(m_settings, game.titleId());
 
@@ -423,7 +431,7 @@ void EmulatorController::pollMemory()
     const qint64 held = m_process->heldBytes();
     bool changed = held != m_stats.heldBytes;
     m_stats.heldBytes = held;
-    if (!runner().isBuiltIn()) {
+    if (!runner().speaksCoreProtocol()) {
         // a runner reports nothing to us: show the free RAM we measure ourselves
         const qint64 freeMb = static_cast<qint64>(HardwareInfo::availableRam() / (1024 * 1024));
         changed = changed || m_stats.ramFreeMb != freeMb;
@@ -473,7 +481,7 @@ void EmulatorController::onFinished(int exitCode, int exitStatus)
             info.exitCode = m_exitLine->code;
     } else if (m_stopRequested) {
         info.kind = ExitInfo::Kind::Stopped;
-    } else if (!runner().isBuiltIn() && exitStatus == static_cast<int>(QProcess::NormalExit)) {
+    } else if (!runner().speaksCoreProtocol() && exitStatus == static_cast<int>(QProcess::NormalExit)) {
         // third-party runners: 0 normal, 1 a setup error, DXGI_ERROR_DEVICE_REMOVED, anything else a crash
         const quint32 code = static_cast<quint32>(exitCode);
         QString error;

@@ -1,10 +1,21 @@
 # XSEmu Launcher
 
-`XSEmuLauncher` is the desktop front end for **XSEmu Core**, the emulator bundled next to it as
-`XSEmu.exe`: a game library, the shader warm-up, settings, and the in-game window. It is a Qt 6
-Widgets app in C++17. XSEmu Core stays a separate process: the launcher starts it, talks to it over
-the pipe described in [docs/launcher-protocol.md](../docs/launcher-protocol.md), and runs only one
-XSEmu Core process tree at a time: one game or one warm-up.
+`XSEmuLauncher` is the desktop front end for **XSEmu Core**, the emulator bundled next to it: a game
+library, the shader warm-up, settings, and the in-game window. It is a Qt 6 Widgets app in C++17.
+
+Two Cores ship beside it, and a game runs with one of them (its own choice, else the Core the bundle
+carries):
+
+- **XSEmu Core** — `core\XSEmuCore.exe`, built from [`core/`](../UPSTREAM.md#the-xsemu-core) (the
+  VIctory-NVIDIA tree at its pinned tag). It runs as a program of its own: the launcher starts it with
+  its own command line (`play <game> --series-s`, the paths in `VICTORY_*`), and docks its bar beside
+  its window. The game's window and its input belong to that program.
+- **XSEmu Core (legacy)** — `core\XSEmu.exe`, the XCL-based emulator in [`crates/xcl`](../crates/).
+  It is the Core the launcher has always run: it speaks the pipe and the protocol in
+  [docs/launcher-protocol.md](../docs/launcher-protocol.md), and the game runs in the launcher's own
+  view.
+
+Only one emulator process tree runs at a time: one game or one warm-up.
 
 The design is the Paper file "XSEmu Launcher · Direction C, Cover grid". Its tokens (colours, type
 scale, radii, spacing, control heights) are in `src/theme/Theme.h` and `Theme.cpp`.
@@ -22,11 +33,16 @@ cmake --build build
 cmake --install build --prefix dist   # runs windeployqt into dist/bin
 ```
 
-A release puts XSEmu Core in the launcher's own folder, `<launcher dir>\core\XSEmu.exe`, with the
-shader compiler it loads (`dxcompiler.dll`, `dxil.dll`) beside it, and the launcher finds it there.
-For a build from source, put `XSEmu.exe` in `core\` next to `XSEmuLauncher.exe`, or leave it beside
-the launcher, or set its path in Settings: the launcher looks for `core\XSEmu.exe` first, then
-`XSEmu.exe` next to itself, and a path chosen in Settings or `XSEMU_EMULATOR` wins over both.
+A release puts both Cores in the launcher's own folder: `<launcher dir>\core\XSEmuCore.exe` (the
+XSEmu Core built from `core/`) and `<launcher dir>\core\XSEmu.exe` (the legacy Core), with the shader
+compiler the legacy one loads (`dxcompiler.dll`, `dxil.dll`) beside them, and the launcher finds them
+there.
+The legacy Core is found where it always was. For a build from source, put `XSEmu.exe` in `core\`
+next to `XSEmuLauncher.exe`, or leave it beside the launcher, or set its path in Settings: the
+launcher looks for `core\XSEmu.exe` first, then `XSEmu.exe` next to itself, and a path chosen in
+Settings or `XSEMU_EMULATOR` wins over both. The XSEmu Core is always `core\XSEmuCore.exe` beside
+the launcher, and a bundle that has that file runs games with it unless a game picks the legacy Core
+(UPSTREAM.md, "The XSEmu Core").
 
 Linux (Ubuntu 24.04, development only):
 

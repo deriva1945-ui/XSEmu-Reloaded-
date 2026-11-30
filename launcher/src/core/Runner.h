@@ -17,7 +17,13 @@
 //   QStringList args = r->expand(r->launchArgs, {{"gameDir", game.folder()}});
 struct RunnerSpec {
     enum class Vendor { Any, Amd, Nvidia };
-    enum class Install { BuiltIn, ReleaseAsset, BuildFromSource };
+    // How a runner gets onto the PC. `BuiltIn` and `Bundled` both ship inside the launcher's own
+    // folder and are never installed, pinned, updated or moved; the difference is the program.
+    // `BuiltIn` is the Core the launcher talks to: it answers --version/--control-pipe/--progress-json
+    // and runs the game inside the launcher's own view (the legacy Core). `Bundled` is a program of
+    // its own in core\ (`executable`), started with its own command line and its own window (the
+    // XSEmu Core built from core/).
+    enum class Install { BuiltIn, Bundled, ReleaseAsset, BuildFromSource };
     // How a run is asked to stop before the tree is killed: our control pipe, WM_CLOSE to its
     // top-level window, WM_SYSCOMMAND SC_CLOSE to it (for programs that ignore WM_CLOSE), or nothing.
     // On X11 both window requests are WM_DELETE_WINDOW.
@@ -66,7 +72,7 @@ struct RunnerSpec {
     QList<Fetch> fetches;    //   files the build needs that the repository does not carry
     QList<QStringList> buildSteps; // commands run in the checkout, each {program, args...}
     QList<QPair<QString, QString>> artifacts; // {built file relative to the target dir, file in bin}
-    QString executable;      // the runner's program, relative to its install dir
+    QString executable;      // the runner's program, relative to its install dir (a Bundled one: in core\)
     QString buildNote;       // shown before a source build starts
     // A file the program needs beside its executable on Windows 10 and older, where Windows' own
     // Direct3D 12 stops at shader model 6.5 (relative to its install dir), and where to get it.
@@ -144,11 +150,17 @@ struct RunnerSpec {
     bool canPause = false;
     bool canOverlay = false;
 
-    bool isBuiltIn() const { return install == Install::BuiltIn; }
+    // The Core the launcher talks to, as the legacy Core does: its own protocol (run,
+    // --control-pipe, --progress-json), the in-game view, the built-in warm-up. Nothing else is.
+    bool speaksCoreProtocol() const { return install == Install::BuiltIn; }
+    // Ships inside the launcher's folder: nothing to install, pin, update, move or uninstall. Both
+    // Cores do; they differ in whether the launcher speaks to them (speaksCoreProtocol).
+    bool shipsWithLauncher() const { return install == Install::BuiltIn || install == Install::Bundled; }
+    bool isBundled() const { return install == Install::Bundled; }
     bool buildsFromArchive() const { return install == Install::BuildFromSource && commit.isEmpty(); }
     bool pinsConsole() const { return !consoleOnly.isEmpty(); }
 
-    bool supportsPrecache() const { return isBuiltIn() || !precache.isEmpty(); }
+    bool supportsPrecache() const { return speaksCoreProtocol() || !precache.isEmpty(); }
     // One sentence for the disabled control and the tooltip that say a pre-cache cannot be offered:
     // why this runner has none and what it does instead.
     QString precacheUnsupportedReason() const;
@@ -171,6 +183,9 @@ struct RunnerSpec {
     QString installDir() const;  // runners\<id>\app (release) or runners\<id>\bin (built)
     QString checkoutDir() const; // runners\<id>\s: the source checkout (short: deep paths break some builds)
     QString targetDir() const;   // runners\<id>\t: CARGO_TARGET_DIR
+    // A bundled program's file: <launcher dir>\core\<executable> (Paths::coreDir). Empty for a runner
+    // that is not Bundled.
+    QString bundledProgram() const;
     // Values for every token, for one game (gameExe may be empty for runner-wide commands).
     QList<QPair<QString, QString>> tokens(const QString& gameDir, const QString& gameExe, const QString& titleId,
                                           const QString& deviceType, quintptr hostHwnd) const;
@@ -200,11 +215,21 @@ struct RunnerSpec {
 
 namespace Runners {
 
-inline constexpr const char* XSEmu = "xsemu";
+// The two Cores. The ids stay as they are: "xsemu" is the Core the launcher has always run, now
+// called XSEmu Core (legacy), so a choice saved before the XSEmu Core moved onto core/ still names a
+// Core that runs.
+inline constexpr const char* XSEmuCore = "xsemu-core";
+inline constexpr const char* XSEmuLegacy = "xsemu";
+// The VIctory-NVIDIA tag the bundled Core is built from; UPSTREAM.md says how to move it.
+inline constexpr const char* kCoreBaseTag = "v2026.11.29.04";
+// The runner a game uses when its own choice says nothing about it: the XSEmu Core when its program
+// is beside the launcher, the legacy Core otherwise (see Runner.cpp).
+const char* defaultRunnerId();
 
 const QList<RunnerSpec>& curated();
 const RunnerSpec* find(const QString& id);
-const RunnerSpec& xsemu();
+// The runner defaultRunnerId() names; the list always holds it.
+const RunnerSpec& defaultSpec();
 
 // PCI vendor ids as DXGI and Linux report them.
 inline constexpr quint32 kVendorNvidia = 0x10DE;
@@ -257,11 +282,11 @@ Recommendation recommend(quint32 gpuVendorId, const QString& gpuName, quint64 vr
             if (r.recommendFor == want && ramBytes >= r.recommendMinRamBytes && installable(r.id))
                 return {r.id, QStringLiteral("Recommended for %1: %2.").arg(gpu, r.recommendWhy)};
         }
-        return {QLatin1String(XSEmu), QStringLiteral("No runner for %1 GPUs can be installed on this PC yet, so XSEmu Core runs games on %2.").arg(vendorName(gpuVendorId), gpu)};
+        return {QLatin1String(defaultRunnerId()), QStringLiteral("No runner for %1 GPUs can be installed on this PC yet, so XSEmu Core runs games on %2.").arg(vendorName(gpuVendorId), gpu)};
     }
     if (gpuVendorId == 0)
-        return {QLatin1String(XSEmu), QStringLiteral("The GPU could not be identified, so XSEmu Core is the safe choice.")};
-    return {QLatin1String(XSEmu), QStringLiteral("XSEmu Core supports %1; the other runners are tuned for AMD or NVIDIA GPUs.").arg(gpu)};
+        return {QLatin1String(defaultRunnerId()), QStringLiteral("The GPU could not be identified, so XSEmu Core is the safe choice.")};
+    return {QLatin1String(defaultRunnerId()), QStringLiteral("XSEmu Core supports %1; the other runners are tuned for AMD or NVIDIA GPUs.").arg(gpu)};
 }
 
 }

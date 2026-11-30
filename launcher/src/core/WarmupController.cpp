@@ -83,21 +83,27 @@ const RunnerSpec& WarmupController::runnerFor(const Game& game) const
 {
     const QString id = game.isValid() ? m_settings.runnerFor(game.titleId()) : QString();
     const RunnerSpec* spec = m_runners ? m_runners->spec(id) : Runners::find(id);
-    return spec ? *spec : Runners::xsemu();
+    return spec ? *spec : Runners::defaultSpec();
 }
 
 QString WarmupController::checkStart(const Game& forGame) const
 {
     const RunnerSpec& spec = runnerFor(forGame);
-    if (spec.isBuiltIn() && !m_settings.xsemuWarmup())
+    if (spec.speaksCoreProtocol() && !m_settings.xsemuWarmup())
         return QStringLiteral("The XSEmu Core warm-up is turned off in this build.");
     if (!m_gate.isFree())
         return m_gate.blockedReason(ProcessGate::Action::StartWarmup);
     if (const ProcessGate::External other = m_gate.external(); other.busy())
         return other.reason();
-    if (!spec.isBuiltIn()) {
+    if (!spec.speaksCoreProtocol()) {
+        // a program of its own: the pre-cache is its own steps, and nothing runs if it has none
         if (!m_runners || !m_runners->isRunnable(spec.id))
             return QStringLiteral("%1 is not installed. Install it on the Runners page, or set this game to run with XSEmu Core.").arg(spec.name);
+        // a program that ships with the launcher is installed by nothing: say where it should be
+        if (spec.isBundled()) {
+            if (const QString program = m_runners->status(spec.id).executable; !QFileInfo::exists(program))
+                return QStringLiteral("%1 was not found at %2.").arg(spec.name, QDir::toNativeSeparators(program));
+        }
         if (const QString why = spec.runtimeProblem(); !why.isEmpty())
             return why;
         if (!spec.supportsPrecache())
@@ -106,7 +112,7 @@ QString WarmupController::checkStart(const Game& forGame) const
     }
     const QString emulator = m_settings.emulatorPath();
     if (!QFileInfo(emulator).isExecutable())
-        return QStringLiteral("XSEmu Core was not found at %1.").arg(QDir::toNativeSeparators(emulator));
+        return QStringLiteral("%1 was not found at %2.").arg(spec.name, QDir::toNativeSeparators(emulator));
     return EmulatorBuild::probe(emulator).problem();
 }
 
@@ -133,7 +139,7 @@ bool WarmupController::start(bool full, const Game& forGame, QString* error)
     QFile(logPath()).open(QIODevice::WriteOnly | QIODevice::Truncate);
 
     const RunnerSpec& spec = runnerFor(forGame);
-    m_spec = spec.isBuiltIn() ? nullptr : &spec;
+    m_spec = spec.speaksCoreProtocol() ? nullptr : &spec;
     m_profile = m_spec ? QString() : LaunchConfig::profileIdentity(m_settings, forGame.titleId());
     writeCheckpoint();
     if (m_spec) {

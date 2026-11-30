@@ -4,19 +4,26 @@
 The launcher and the emulator update separately (launcher/src/core/UpdateService.cpp), so a release
 publishes two archives and a manifest that names, per part, one asset with its SHA-256:
 
-  XSEmuLauncher-windows.zip   XSEmuLauncher/bin/**  the launcher, its Qt runtime and core/XSEmu.exe
-  XSEmuCore-windows.zip       XSEmu.exe, version.json   the Core alone, for a Core update
-  XSEmu.exe                   the emulator alone (for someone who copies it by hand)
+  XSEmuLauncher-windows.zip   XSEmuLauncher/bin/**  the launcher, its Qt runtime and core/ (both Cores)
+  XSEmuCore-windows.zip       core/ alone: XSEmuCore.exe, XSEmu.exe, version.json, for a Core update
+  XSEmuCore.exe               the XSEmu Core alone (built from core/, VIctory-NVIDIA's base)
+  XSEmu.exe                   the legacy Core alone (crates/xcl, for someone who copies it by hand)
   xsemu-manifest.json         schema 1: the tag and one entry per part
+
+Two Cores ship, and the launcher runs one of them (UPSTREAM.md, "The XSEmu Core"): `core/XSEmuCore.exe`
+is the XSEmu Core, built from core/, and `core/XSEmu.exe` is the XCL-based Core, kept as the fallback
+under its old name. A Core update replaces the files of `core/`, so both are in the Core's archive.
 
 The script only assembles files; .github/workflows/release.yml builds them, then hands the result to
 `gh release create`. Run it by hand the same way:
 
   cargo build --release -p xcl
+  python3 scripts/fetch-core-assets.py
+  (cd core && cargo build --release -p victory --bin victory)
   cmake -S launcher -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DXSEMU_LAUNCHER_VERSION=0.1.0-pre.2
   cmake --build build && cmake --install build --prefix dist
-  python3 scripts/package_release.py --dist dist/bin --core target/release/xcl.exe \
-      --out out --version 0.1.0-pre.2 --tag v0.1.0-pre.2
+  python3 scripts/package_release.py --dist dist/bin --core core/target/release/victory.exe \
+      --legacy-core target/release/xcl.exe --out out --version 0.1.0-pre.2 --tag v0.1.0-pre.2
 
 Nothing here touches game data, keys or saves: the inputs are the launcher's install tree, the
 emulator program and optionally Microsoft's VC++ runtime installer.
@@ -34,11 +41,13 @@ from pathlib import Path
 
 LAUNCHER_ASSET = "XSEmuLauncher-windows.zip"
 CORE_ASSET = "XSEmuCore-windows.zip"
+CORE_PROGRAM_ASSET = "XSEmuCore.exe"
 PROGRAM_ASSET = "XSEmu.exe"
 MANIFEST_ASSET = "xsemu-manifest.json"
 BUNDLE_DIR = "XSEmuLauncher"
 CORE_DIR = "core"
-PROGRAM = "XSEmu.exe"
+CORE_PROGRAM = "XSEmuCore.exe"  # the XSEmu Core built from core/: what the launcher runs by default
+PROGRAM = "XSEmu.exe"           # the XCL-based Core, which keeps the file name it has always had
 VERSION_FILE = "version.json"
 # A zip entry from before 1980 upsets some unpackers; a fixed stamp also keeps the archive
 # byte-identical between runs, so the SHA-256 in the manifest is reproducible.
@@ -67,7 +76,8 @@ def tree_files(root: Path) -> list[Path]:
     return sorted(p for p in root.rglob("*") if p.is_file())
 
 
-def assemble(bundle: Path, dist: Path, core: Path, version: str, tag: str, vc_redist: Path | None) -> None:
+def assemble(bundle: Path, dist: Path, core: Path, legacy_core: Path, version: str, tag: str,
+             vc_redist: Path | None) -> None:
     bin_dir = bundle / "bin"
     if bin_dir.exists():
         shutil.rmtree(bin_dir)
@@ -76,21 +86,23 @@ def assemble(bundle: Path, dist: Path, core: Path, version: str, tag: str, vc_re
         raise SystemExit(f"{dist} has no XSEmuLauncher.exe; run cmake --install first")
     core_dir = bin_dir / CORE_DIR
     core_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(core, core_dir / PROGRAM)
+    shutil.copy2(core, core_dir / CORE_PROGRAM)
+    shutil.copy2(legacy_core, core_dir / PROGRAM)
     (core_dir / VERSION_FILE).write_text(
         json.dumps({"version": version, "tag": tag}, indent=2) + "\n", encoding="utf-8")
     if vc_redist is not None:
         shutil.copy2(vc_redist, bin_dir / vc_redist.name)
 
 
-def build(version: str, tag: str, dist: Path, core: Path, out: Path, vc_redist: Path | None,
-          notes: Path | None) -> dict:
-    if not core.is_file():
-        raise SystemExit(f"no emulator program at {core}")
+def build(version: str, tag: str, dist: Path, core: Path, legacy_core: Path, out: Path,
+          vc_redist: Path | None, notes: Path | None) -> dict:
+    for program, name in ((core, "the XSEmu Core"), (legacy_core, "the legacy Core")):
+        if not program.is_file():
+            raise SystemExit(f"no {name} program at {program}")
     if out.exists():
         shutil.rmtree(out)
     bundle = out / BUNDLE_DIR
-    assemble(bundle, dist, core, version, tag, vc_redist)
+    assemble(bundle, dist, core, legacy_core, version, tag, vc_redist)
 
     launcher_zip = out / LAUNCHER_ASSET
     write_zip(launcher_zip, [(str(p.relative_to(out)).replace("\\", "/"), p) for p in tree_files(bundle)])
@@ -99,8 +111,8 @@ def build(version: str, tag: str, dist: Path, core: Path, out: Path, vc_redist: 
     core_files = tree_files(core_dir)
     core_zip = out / CORE_ASSET
     write_zip(core_zip, [(p.relative_to(core_dir).as_posix(), p) for p in core_files])
-    program = out / PROGRAM_ASSET
-    shutil.copy2(core, program)
+    shutil.copy2(core, out / CORE_PROGRAM_ASSET)
+    shutil.copy2(legacy_core, out / PROGRAM_ASSET)
 
     manifest = {
         "schema": 1,
@@ -136,8 +148,9 @@ def release_notes(manifest: dict, with_redist: bool) -> str:
         "2. Start `%s/bin/XSEmuLauncher.exe`." % BUNDLE_DIR,
         "3. Add your game folder in the launcher and press Play.",
         "",
-        "XSEmu Core is inside the launcher: `%s/bin/core/%s`. There is no separate download to place, "
-        "and the launcher finds it there." % (BUNDLE_DIR, PROGRAM),
+        "XSEmu Core is inside the launcher: `%s/bin/core/%s`, with the XCL-based Core beside it as "
+        "`%s/bin/core/%s`. There is no separate download to place, and the launcher finds them there." % (
+            BUNDLE_DIR, CORE_PROGRAM, BUNDLE_DIR, PROGRAM),
     ]
     if with_redist:
         install.append("")
@@ -145,8 +158,10 @@ def release_notes(manifest: dict, with_redist: bool) -> str:
     table = [
         "| File | What it is | SHA-256 |",
         "| --- | --- | --- |",
-        "| %s | The launcher, Qt 6 / MSVC x64, with XSEmu Core in `core/` | `%s` |" % (launcher["asset"], launcher["sha256"]),
-        "| %s | XSEmu Core alone, for a Core update | `%s` |" % (core["asset"], core["sha256"]),
+        "| %s | The launcher, Qt 6 / MSVC x64, with both Cores in `core/` | `%s` |" % (launcher["asset"], launcher["sha256"]),
+        "| %s | Both Cores alone, for a Core update | `%s` |" % (core["asset"], core["sha256"]),
+        "| %s | The XSEmu Core alone (built on VIctory-NVIDIA, `core/`) | - |" % CORE_PROGRAM_ASSET,
+        "| %s | The XCL-based Core alone, kept as the fallback (`crates/xcl`) | - |" % PROGRAM_ASSET,
     ]
     return "\n".join([
         "# XSEmu %s" % version,
@@ -188,12 +203,15 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--version", required=True, help="the release's version, e.g. 0.1.0-pre.2")
     parser.add_argument("--tag", required=True, help="the release's git tag, e.g. v0.1.0-pre.2")
     parser.add_argument("--dist", required=True, type=Path, help="the launcher's install tree (…/bin)")
-    parser.add_argument("--core", required=True, type=Path, help="built xcl.exe, packaged as XSEmu.exe")
+    parser.add_argument("--core", required=True, type=Path,
+                        help="the XSEmu Core built from core/ (victory.exe), packaged as core/XSEmuCore.exe")
+    parser.add_argument("--legacy-core", required=True, type=Path,
+                        help="the legacy Core built from crates/xcl (xcl.exe), packaged as core/XSEmu.exe")
     parser.add_argument("--out", required=True, type=Path, help="where the assets are written")
     parser.add_argument("--vc-redist", type=Path, default=None, help="Microsoft's VC++ runtime installer")
     parser.add_argument("--notes", type=Path, default=None, help="write the release body here")
     args = parser.parse_args(argv)
-    manifest = build(args.version, args.tag, args.dist, args.core, args.out, args.vc_redist, args.notes)
+    manifest = build(args.version, args.tag, args.dist, args.core, args.legacy_core, args.out, args.vc_redist, args.notes)
     for part in ("launcher", "core"):
         entry = manifest[part]
         print("%-48s %8d bytes  %s" % (entry["asset"], entry["size"], entry["sha256"]))

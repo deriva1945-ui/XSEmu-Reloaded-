@@ -50,8 +50,9 @@ private slots:
             if (target.format)
                 ++usable;
         }
-        QCOMPARE(usable, 12);
-        QCOMPARE(targets.size(), 14);
+        // the legacy Core keeps the XCL layout; the bundled XSEmu Core is a VIctory-lineage profile
+        QCOMPARE(usable, 13);
+        QCOMPARE(targets.size(), 15);
         QVERIFY(!QDir(temp.filePath(QStringLiteral("runners"))).exists());
     }
 

@@ -125,7 +125,7 @@ void FloatingBar::sync()
 {
     using S = EmulatorController::State;
     const S st = m_s.emulator.state();
-    const bool ownWindow = st != S::Idle && !m_s.emulator.runner().isBuiltIn();
+    const bool ownWindow = st != S::Idle && !m_s.emulator.runner().speaksCoreProtocol();
     const quintptr game = m_s.emulator.gameWindow();
     if (!ownWindow) {
         m_userHidden = false;

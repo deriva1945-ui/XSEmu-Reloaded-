@@ -31,7 +31,7 @@ QString pickerLine(Services& s, const RunnerSpec& spec)
 {
     using S = RunnerManager::State;
     const RunnerManager::Status st = s.runners.status(spec.id);
-    const QString shows = spec.isBuiltIn() ? QStringLiteral("embeds the game in this window") : QStringLiteral("opens its own window");
+    const QString shows = spec.speaksCoreProtocol() ? QStringLiteral("embeds the game in this window") : QStringLiteral("opens its own window");
     QString line;
     switch (st.state) {
     case S::BuiltIn: line = QStringLiteral("Built in \u00B7 %1").arg(shows); break;
@@ -55,7 +55,7 @@ QString pickerLine(Services& s, const RunnerSpec& spec)
 
 QWidget* runnerIcon(const RunnerSpec& spec, int size)
 {
-    if (spec.isBuiltIn())
+    if (spec.shipsWithLauncher())
         return new BrandMark(size);
     auto* tile = new Card(Card::Kind::Sunken, Metrics::RadiusMd);
     tile->setShadow(false);
@@ -260,7 +260,7 @@ void RunsWithSelector::setGame(const Game& game)
 QString RunsWithSelector::runnerId() const
 {
     const QString id = m_s.settings.runnerFor(m_game.titleId());
-    return m_s.runners.spec(id) ? id : QString::fromLatin1(Runners::XSEmu);
+    return m_s.runners.spec(id) ? id : QString::fromLatin1(Runners::defaultRunnerId());
 }
 
 QString RunsWithSelector::trailing() const
@@ -321,7 +321,7 @@ void RunsWithSelector::paintEvent(QPaintEvent*)
 
     int x = int(box.left()) + 8;
     const QRect icon(x, (height() - 16) / 2, 16, 16);
-    if (spec->isBuiltIn())
+    if (spec->shipsWithLauncher())
         p.drawPixmap(icon, Icon::appMark(16, devicePixelRatioF()));
     else
         Icon::paint(p, QRectF(icon), QStringLiteral("runner-bold"), vendorColor(*spec), 15);
@@ -417,7 +417,7 @@ void RunsWithSelector::openPicker()
             pop->close();
             RunnerUi::confirmInstall(win, m_s, id);
         };
-        rows->addWidget(new RunnerRow(m_s, spec, id == chosen, id == def, !spec.isBuiltIn() && id == recommended, pick, install));
+        rows->addWidget(new RunnerRow(m_s, spec, id == chosen, id == def, !spec.shipsWithLauncher() && id == recommended, pick, install));
     }
 
     auto* rule = new QFrame;

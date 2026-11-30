@@ -824,7 +824,7 @@ void GameDetailsPage::refresh()
     const RunnerSpec& runner = m_s.emulator.runnerFor(g);
     // the bar has one line: the runner's name lives in the tooltip, not in the button (a long
     // VIctory (DexNom) label pushed the badge and the runs-with picker out of the window)
-    if (!runner.isBuiltIn()) {
+    if (!runner.speaksCoreProtocol()) {
         m_secondary->setText(QStringLiteral("Pre-cache"));
         m_secondary->setIconName(QStringLiteral("bolt"));
         m_secondary->setVisible(!playingThis && !runner.precache.isEmpty());
@@ -849,7 +849,7 @@ void GameDetailsPage::refresh()
         }
         break;
     }
-    if (!runner.isBuiltIn()) {
+    if (!runner.speaksCoreProtocol()) {
         std::optional<WarmupRun> pre;
         for (const WarmupRun& r : recent) {
             if (r.titleId == id && r.runnerId == runner.id) {
@@ -897,7 +897,7 @@ void GameDetailsPage::refresh()
     if (!playingThis && m_s.gate.isFree()) {
         if (const ProcessGate::External& other = m_s.gate.lastExternal(); other.busy()) {
             heldReason = other.reason();
-        } else if (runner.isBuiltIn()) {
+        } else if (runner.speaksCoreProtocol()) {
             const EmulatorBuild build = EmulatorBuild::cached(m_s.settings.emulatorPath());
             tooOld = build.found && !build.capable;
             if (tooOld)
@@ -909,8 +909,8 @@ void GameDetailsPage::refresh()
         b->setEnabled(!held);
     m_primary->setToolTip(held ? heldReason : QString());
     m_secondary->setToolTip(held ? heldReason
-                          : runner.isBuiltIn() ? QString()
-                                               : QStringLiteral("Pre-cache with %1").arg(runner.name));
+                          : runner.speaksCoreProtocol() ? QString()
+                                                        : QStringLiteral("Pre-cache with %1").arg(runner.name));
     if (held) {
         stateText = tooOld ? QStringLiteral("XSEmu Core build too old") : QStringLiteral("Emulator busy");
         tone = tooOld ? Theme::Tone::Danger : Theme::Tone::Warning;
@@ -920,7 +920,7 @@ void GameDetailsPage::refresh()
     applyBarStage(m_barStage); // the badge's text just changed, so its room did too
     m_state->setToolTip(!heldReason.isEmpty() ? heldReason
                           : !stateDetail.isEmpty() ? stateDetail
-                          : !runner.isBuiltIn() && !runner.supportsPrecache() ? runner.precacheUnsupportedReason()
+                          : !runner.speaksCoreProtocol() && !runner.supportsPrecache() ? runner.precacheUnsupportedReason()
                                                                              : QString());
     m_state->setTone(tone);
 
@@ -1043,7 +1043,7 @@ void GameDetailsPage::refreshRunProfile()
     const QString applies = own ? QStringLiteral("Play and Warm-up for %1 use this profile instead of the one in Settings.").arg(m_game.title())
                                 : QStringLiteral("Play and Warm-up use the profile in Settings, Run profile (%1).")
                                       .arg(global == 1 ? QStringLiteral("1 variable") : QStringLiteral("%1 variables").arg(global));
-    m_profileNote->setText(runner.isBuiltIn() ? applies : applies + QStringLiteral(" It applies when the game runs with XSEmu Core; %1 keeps its own environment.").arg(runner.name));
+    m_profileNote->setText(runner.speaksCoreProtocol() ? applies : applies + QStringLiteral(" It applies when the game runs with %1; the other cores keep their own environment.").arg(Runners::find(Runners::XSEmuLegacy)->name));
 }
 
 void GameDetailsPage::refreshOverrides()
@@ -1206,11 +1206,20 @@ void GameDetailsPage::refreshOverrides()
     m_overrideReset->setVisible(count > 0);
 
     const bool playingThis = m_s.emulator.isActive() && m_s.emulator.game().titleId() == id;
-    m_overridesNote->setText(playingThis ? QStringLiteral("Changes apply the next time %1 starts.").arg(m_game.title())
-                                         : gameRunner.isBuiltIn()
-                                         ? QStringLiteral("These choices apply when the game starts. Console, display mode, raytracing, keyboard and mouse and log level go into %1; the quality preset also sets the launch environment.%2")
-                                               .arg(QDir::toNativeSeparators(tomlPath), profileWins(m_s.settings, id))
-                                         : QStringLiteral("%1 gets the console when the game starts; the other choices above apply when it runs with XSEmu Core.").arg(gameRunner.name));
+    const QString legacyName = Runners::find(Runners::XSEmuLegacy)->name;
+    QString note;
+    if (playingThis)
+        note = QStringLiteral("Changes apply the next time %1 starts.").arg(m_game.title());
+    else if (gameRunner.speaksCoreProtocol())
+        note = QStringLiteral("These choices apply when the game starts. Console, display mode, raytracing, keyboard and mouse and log level go into %1; the quality preset also sets the launch environment.%2")
+                   .arg(QDir::toNativeSeparators(tomlPath), profileWins(m_s.settings, id));
+    else if (gameRunner.isBundled())
+        // its console and everything below it come from its own command line and its F1 menu
+        note = QStringLiteral("%1 starts this game as %2 and keeps its own settings. The choices above apply when the game runs with %3.")
+                   .arg(gameRunner.name, LaunchConfig::consoleLabel(LaunchConfig::deviceType(m_s.settings, id)), legacyName);
+    else
+        note = QStringLiteral("%1 gets the console when the game starts; the other choices above apply when it runs with %2.").arg(gameRunner.name, legacyName);
+    m_overridesNote->setText(note);
 }
 
 // The choices the game's runner takes for one game (RunnerSpec::settings): it reads them from its

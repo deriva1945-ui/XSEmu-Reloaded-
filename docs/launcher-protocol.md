@@ -1,5 +1,9 @@
 # XSEmu launcher ↔ emulator protocol (v1)
 
+This is the legacy Core's protocol: `XSEmu.exe`, crate `xcl`, which the launcher still runs as
+"XSEmu Core (legacy)". The XSEmu Core built from `core/` is a program of its own with its own command
+line (UPSTREAM.md, "The XSEmu Core") and speaks none of this.
+
 The launcher (`launcher/`, Qt 6) and the emulator (`XSEmu.exe`, crate `xcl`) are separate
 processes. XSEmu.exe keeps every behaviour it has today when none of the options below are given.
 In a tree where the binary is still `xcl` the exe is `xcl.exe`; the options and messages are the same.

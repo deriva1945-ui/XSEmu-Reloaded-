@@ -67,7 +67,8 @@ QString RunnerSpec::runtimeProblem() const
 {
     if (runtimeFile.isEmpty() || !Runners::onWindows10())
         return {};
-    const QString path = QDir(installDir()).filePath(runtimeFile);
+    const QString beside = isBundled() ? QFileInfo(bundledProgram()).absolutePath() : installDir();
+    const QString path = QDir(beside).filePath(runtimeFile);
     if (QFileInfo::exists(path))
         return {};
     return QStringLiteral("%1 cannot start on Windows 10 without %2 beside it, and that file is not there. %3")
@@ -82,6 +83,7 @@ bool RunnerSpec::isPinned() const
 #endif
     switch (install) {
     case Install::BuiltIn: return true;
+    case Install::Bundled: return false; // it ships with the launcher: there is nothing to install
     case Install::ReleaseAsset: return !releaseTag.isEmpty() && !assetName.isEmpty() && assetSha256.size() == 64;
     case Install::BuildFromSource:
         return buildsFromArchive() ? !releaseTag.isEmpty() && !assetName.isEmpty() && !assetUrl.isEmpty() && assetSha256.size() == 64
@@ -112,6 +114,12 @@ QString RunnerSpec::installDir() const
 }
 
 QString RunnerSpec::checkoutDir() const { return QDir(dataDir()).filePath(QStringLiteral("s")); }
+QString RunnerSpec::bundledProgram() const
+{
+    if (!isBundled() || executable.isEmpty())
+        return {};
+    return QDir(Paths::coreDir()).filePath(executable);
+}
 QString RunnerSpec::targetDir() const { return QDir(dataDir()).filePath(QStringLiteral("t")); }
 
 QList<QPair<QString, QString>> RunnerSpec::tokens(const QString& gameDir, const QString& gameExe, const QString& titleId,
@@ -259,19 +267,69 @@ QList<RunnerSpec> build()
 {
     QList<RunnerSpec> list;
 
+    // The XSEmu Core: the launcher's own emulator, built from core/ (the VIctory-NVIDIA tree at the
+    // tag named here and in UPSTREAM.md) and shipped beside the launcher as core\XSEmuCore.exe. It runs
+    // as a program of its own, so it is started the way VIctory-NVIDIA is: `play <game> --series-s`,
+    // its paths in VICTORY_*, an own window we dock beside (it may never be reparented: its game
+    // window lives on its own thread and its keyboard input is gated on that window being in front).
     RunnerSpec x;
-    x.id = QLatin1String(XSEmu);
+    x.id = QLatin1String(XSEmuCore);
     x.name = QStringLiteral("XSEmu Core");
-    x.summary = QStringLiteral("Built in. Embeds the game in this window.");
+    x.summary = QStringLiteral("Built in. VIctory-NVIDIA %1, with XSEmu's own work on top.").arg(QString::fromLatin1(Runners::kCoreBaseTag));
     x.repo = QStringLiteral("zortos293/xsemu");
+    x.author = QStringLiteral("XSEmu, on VIctory-NVIDIA");
     x.licence = QStringLiteral("GPL-3.0-or-later");
-    x.install = RunnerSpec::Install::BuiltIn;
-    x.precacheMethod = QStringLiteral("Built-in warm-up");
-    x.stop = RunnerSpec::Stop::ControlPipe;
-    x.embed = RunnerSpec::Embed::HostHandle;
-    x.canPause = true;
-    x.canOverlay = true;
+    x.note = QStringLiteral("Its base is VIctory-NVIDIA %1, unmodified (UPSTREAM.md, \"The XSEmu Core\"). "
+                            "Starts as Series S. On Windows 10 its first start offers Microsoft's newer Direct3D 12 runtime; "
+                            "DLSS, frame generation and the other switches are in its own F1 menu.").arg(QString::fromLatin1(Runners::kCoreBaseTag));
+    x.windowsOnly = true;
+    x.install = RunnerSpec::Install::Bundled;
+    x.executable = QStringLiteral("XSEmuCore.exe");
+    // `victory play` takes the console as an argument, and every VICTORY_* variable it was started
+    // with is cleared before the game starts: what is not read by `play` itself has to be a switch.
+    x.consoleOnly = QStringLiteral("lockhart");
+    x.launchArgs = {QStringLiteral("play"), QStringLiteral("{gameExe}"), QStringLiteral("--series-s")};
+    x.environment = {{QStringLiteral("VICTORY_HOME"), QStringLiteral("{runnerDir}")},
+                     {QStringLiteral("VICTORY_GAME_DIR"), QStringLiteral("{gameExeDir}")},
+                     {QStringLiteral("VICTORY_CACHE_DIR"), QStringLiteral("{runnerDir}/cache")},
+                     {QStringLiteral("VICTORY_DATA_DIR"), QStringLiteral("{runnerDir}/data")},
+                     {QStringLiteral("VICTORY_PIPELINE_BOOK"), QStringLiteral("1")},
+                     {QStringLiteral("VICTORY_HOST_WAVE"), QStringLiteral("32")}};
+    x.clearEnvironment = {QStringLiteral("VICTORY_CONFIG"), QStringLiteral("VICTORY_KEYS")};
+    x.settings = {{QStringLiteral("fps"), QStringLiteral("Frame rate cap"),
+                   QStringLiteral("VICTORY_FRAME_INTERVAL_US: the rate frames begin at, over whatever the F1 menu saved. 30 is the title's own rate."),
+                   {QStringLiteral("Default (no cap)"), QStringLiteral("30"), QStringLiteral("60"), QStringLiteral("120")},
+                   {QString(), QStringLiteral("33333"), QStringLiteral("16667"), QStringLiteral("8333")},
+                   {}, {QStringLiteral("--set"), QStringLiteral("VICTORY_FRAME_INTERVAL_US={value}")}}};
+    x.cacheDir = QStringLiteral("{runnerDir}/cache");
+    x.precache = {{{QStringLiteral("warm")}, QStringLiteral("victory-warm"), false,
+                   RunnerSpec::PrecacheCancel::Kill, QStringLiteral("Building pipelines"),
+                   {QStringLiteral("{cacheDir}/pipelines/known-pipelines.bin")},
+                   QStringLiteral("Play once with XSEmu Core to record pipelines, then warm up.")}};
+    x.precacheNote = QStringLiteral("Builds pipelines recorded while playing with XSEmu Core. Play once before starting a pre-cache.");
+    x.precacheMethod = QStringLiteral("XSEmuCore.exe warm");
+    x.stop = RunnerSpec::Stop::CloseWindow;
+    x.stopGraceMs = 10000;
+    x.embed = RunnerSpec::Embed::Docked;
     list << x;
+
+    // The legacy Core: the XCL-based emulator in crates/xcl, the one the launcher has always run. It
+    // speaks the launcher's own protocol (run, --control-pipe, --progress-json), so it keeps the
+    // in-game view, the control pipe and the built-in warm-up. Kept permanently as the fallback.
+    RunnerSpec legacy;
+    legacy.id = QLatin1String(XSEmuLegacy);
+    legacy.name = QStringLiteral("XSEmu Core (legacy)");
+    legacy.summary = QStringLiteral("Built in. The XCL-based Core, kept as the fallback.");
+    legacy.repo = QStringLiteral("zortos293/xsemu");
+    legacy.licence = QStringLiteral("GPL-3.0-or-later");
+    legacy.note = QStringLiteral("The XCL-based Core (crates/xcl), which the launcher has always run. Its saves, its xcl.toml and the XCL_* variables belong to it; XSEmu Core keeps its own.");
+    legacy.install = RunnerSpec::Install::BuiltIn;
+    legacy.precacheMethod = QStringLiteral("Built-in warm-up");
+    legacy.stop = RunnerSpec::Stop::ControlPipe;
+    legacy.embed = RunnerSpec::Embed::HostHandle;
+    legacy.canPause = true;
+    legacy.canOverlay = true;
+    list << legacy;
 
     // Third-party runners, read from each repository at the pinned commit or release. Both VIctory
     // forks publish no releases: they are built on this PC from the pinned commit (we never
@@ -1185,7 +1243,7 @@ static void applyFeed(QList<RunnerSpec>& list)
     };
     for (RunnerSpec& r : list) {
         const QJsonObject o = feed.value(r.id).toObject();
-        if (o.isEmpty() || r.isBuiltIn())
+        if (o.isEmpty() || r.shipsWithLauncher())
             continue;
         r.windowsOnly = false;
         // The pre-cache is a capability, not part of the pin: a feed may correct it on a platform
@@ -1260,8 +1318,20 @@ const RunnerSpec* find(const QString& id)
     return nullptr;
 }
 
-const RunnerSpec& xsemu()
+const char* defaultRunnerId()
 {
+    // The Core the launcher carries: the XSEmu Core built from core/ when its program is there, and
+    // the legacy Core otherwise (an older bundle, a build with no Core beside it, and every Linux
+    // build: the bundled Core is a Windows program). A player's stored choice always wins over this.
+    if (const RunnerSpec* bundled = find(QString::fromLatin1(XSEmuCore)); bundled && QFileInfo::exists(bundled->bundledProgram()))
+        return XSEmuCore;
+    return XSEmuLegacy;
+}
+
+const RunnerSpec& defaultSpec()
+{
+    if (const RunnerSpec* found = find(QString::fromLatin1(defaultRunnerId())))
+        return *found;
     return curated().first();
 }
 

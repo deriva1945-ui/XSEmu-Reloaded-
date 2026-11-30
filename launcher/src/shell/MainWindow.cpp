@@ -210,7 +210,7 @@ void MainWindow::play(const Game& game)
         LaunchErrors::showExit(this, info, [this, game] { play(game); });
         return;
     }
-    if (!m_s.emulator.runner().isBuiltIn()) {
+    if (!m_s.emulator.runner().speaksCoreProtocol()) {
         showPage(Page::Library); // it opens its own window; the library says so and the floating bar follows it
         return;
     }
@@ -219,7 +219,7 @@ void MainWindow::play(const Game& game)
 
 void MainWindow::enterInGame()
 {
-    if (m_s.emulator.isActive() && !m_s.emulator.runner().isBuiltIn()) {
+    if (m_s.emulator.isActive() && !m_s.emulator.runner().speaksCoreProtocol()) {
         NativeWindow::activate(m_s.emulator.gameWindow());
         return;
     }

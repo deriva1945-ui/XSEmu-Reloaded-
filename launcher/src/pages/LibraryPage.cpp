@@ -519,7 +519,7 @@ void LibraryPage::refreshState()
             switch (st) {
             case EmulatorController::State::Booting: status = {QStringLiteral("Starting"), Theme::Tone::Accent}; break;
             case EmulatorController::State::Running:
-                status = m_s.emulator.runner().isBuiltIn() ? TileStatus{QStringLiteral("Playing · in Now playing"), Theme::Tone::Success}
+                status = m_s.emulator.runner().speaksCoreProtocol() ? TileStatus{QStringLiteral("Playing · in Now playing"), Theme::Tone::Success}
                                                            : TileStatus{QStringLiteral("Running · own window"), Theme::Tone::Accent};
                 break;
             case EmulatorController::State::Paused: status = {QStringLiteral("Paused · in Now playing"), Theme::Tone::Warning}; break;
@@ -573,7 +573,7 @@ void LibraryPage::refreshState()
         m_resume->setVisible(st != EmulatorController::State::Stopping);
         m_stop->setEnabled(st != EmulatorController::State::Stopping);
         const RunnerSpec& runner = m_s.emulator.runner();
-        if (!runner.isBuiltIn()) {
+        if (!runner.speaksCoreProtocol()) {
             if (st == EmulatorController::State::Running)
                 m_bannerState->setText(QStringLiteral("Own window"));
             m_bannerHeld->setTone(Theme::Tone::Accent);
