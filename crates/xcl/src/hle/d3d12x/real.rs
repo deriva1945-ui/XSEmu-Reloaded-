@@ -11437,7 +11437,15 @@ unsafe fn finish_two_pass(this: *mut c_void, stream: &StreamOut, tp: crate::gpu:
             Err(e) => { crate::xlog_warn!("mesh record probe: keeping ordinary MS PSO: {e}"); None }
         }
     };
-    TWO_PASS.lock().unwrap().get_or_insert_with(HashMap::new).insert(*ppv as usize, std::sync::Arc::new(TwoPassPso { record_variant, prepass_fixed, compute: compute as usize, compute_rs: rs as usize, mesh_rs: mesh_rs as usize, record: tp.record, mesh_groups_per_record: tp.mesh_groups_per_record, kind }));
+    // The entry this replaces goes after the map's lock is let go: `Drop for TwoPassPso` releases
+    // the compute pipeline, which takes locks of its own, and a preload worker holding one of them
+    // while it asked for this map deadlocked against a title thread doing this - sixteen threads
+    // queued on `TWO_PASS` at 90 s, the run never presenting again (play-241)
+    let replaced = {
+        let mut map = TWO_PASS.lock().unwrap();
+        map.get_or_insert_with(HashMap::new).insert(*ppv as usize, std::sync::Arc::new(TwoPassPso { record_variant, prepass_fixed, compute: compute as usize, compute_rs: rs as usize, mesh_rs: mesh_rs as usize, record: tp.record, mesh_groups_per_record: tp.mesh_groups_per_record, kind }))
+    };
+    drop(replaced);
     note_built_pipeline();
     let n = TRANSLATED_PSO.fetch_add(1, Ordering::Relaxed);
     if n < 5 || n % 1000 == 0 {
