@@ -267,6 +267,12 @@ pub(crate) fn ms(d: Duration) -> u32 {
     d.as_millis().min(u128::from(u32::MAX)) as u32
 }
 
+/// What the driver last took to compile the pipeline with this key, in ms
+/// (0: never compiled here, or unknown).
+pub(crate) fn make_ms(key: &str) -> u32 {
+    costs().as_ref().and_then(|map| map.get(key)).map_or(0, |cost| cost.make_ms)
+}
+
 /// A title thread waited `d` for a pipeline, in a frame.
 pub(crate) fn waited(d: Duration) {
     WAITED_MS.fetch_add(d.as_millis() as u64, Ordering::Relaxed);

@@ -389,6 +389,11 @@ impl Pending {
     }
 
     fn make(&self) {
+        // One giant at a time: the record says which ones took seconds, and
+        // the driver's compiler is multithreaded with gigabytes of its own.
+        // Only a worker waits its turn: a title thread must never wait for a
+        // giant to finish, and one of those can take half a minute.
+        let _giant = (on_worker() && self.giant()).then(giant_turn);
         self.make_with(|| {
             let began = Instant::now();
             super::cost::begin_build();
@@ -449,6 +454,14 @@ fn settle<T>(slot: &OnceLock<Option<T>>, built: Option<T>, deferred: bool) -> bo
 }
 
 impl Pending {
+    /// Whether this pipeline's last compile took long enough to be a giant
+    /// ([`giant_ms`]), by the record of what each key cost and by the slow
+    /// list. Unknown keys are not giants.
+    fn giant(&self) -> bool {
+        let predicted = super::library::slow_ms(&self.key).max(u64::from(super::cost::make_ms(&self.key)));
+        predicted >= giant_ms()
+    }
+
     /// Whether a compile the memory guard put off waits for its time to be
     /// tried again.
     fn retry_waits(&self) -> bool {
@@ -511,32 +524,167 @@ pub(crate) fn hashes(p: &Pending) -> String {
 /// Signalled whenever a worker has made a pipeline.
 static DONE: (Mutex<()>, Condvar) = (Mutex::new(()), Condvar::new());
 
-/// Waiting allowed per title frame, over all threads.
-fn wait_budget() -> Duration {
-    static BUDGET: OnceLock<Duration> = OnceLock::new();
-    *BUDGET.get_or_init(|| {
-        let millis = std::env::var("VICTORY_PIPELINE_WAIT_MS")
-            .ok()
-            .and_then(|value| value.trim().parse::<u64>().ok())
-            .unwrap_or(500);
-        tracing::info!(millis, "host pipeline wait budget per frame");
-        Duration::from_millis(millis)
+/// A compile that took this long once is a giant: it holds the driver's
+/// compiler for seconds, and that compiler is itself multithreaded and takes
+/// gigabytes, so one at a time still uses the machine while sixteen at once
+/// each wait for the others (`VICTORY_PIPELINE_GIANT_MS`, 5000).
+fn giant_ms() -> u64 {
+    static MS: OnceLock<u64> = OnceLock::new();
+    *MS.get_or_init(|| {
+        let ms = switch_ms("VICTORY_PIPELINE_GIANT_MS", 5_000);
+        tracing::info!(ms, "a pipeline that took this long once is compiled one at a time");
+        ms
     })
 }
 
-/// As [`wait_budget`], for passes over the screen (`VICTORY_SCREEN_WAIT_MS`,
-/// 10 s; 0: like the others). Below the title's 30 s watchdog.
-fn screen_budget() -> Duration {
-    static BUDGET: OnceLock<Duration> = OnceLock::new();
-    *BUDGET.get_or_init(|| {
-        let millis = std::env::var("VICTORY_SCREEN_WAIT_MS").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(10_000);
-        Duration::from_millis(millis)
+/// How many giants may be compiled at once (`VICTORY_PIPELINE_GIANTS`, 1).
+fn giant_limit() -> usize {
+    static LIMIT: OnceLock<usize> = OnceLock::new();
+    *LIMIT.get_or_init(|| {
+        let limit = std::env::var("VICTORY_PIPELINE_GIANTS")
+            .ok()
+            .and_then(|v| v.trim().parse().ok())
+            .filter(|n| *n > 0)
+            .unwrap_or(1);
+        if limit > 1 {
+            tracing::info!(limit, "giant pipelines compiled at once (VICTORY_PIPELINE_GIANTS)");
+        }
+        limit
     })
+}
+
+/// Draws dropped for a pipeline not made yet, by why: its shaders do not
+/// translate, the memory guard put its build off, or a worker is still
+/// making it ([`dropped`]). The overlay's note names the cause.
+static DROPPED_WHY: [AtomicU64; 3] = [const { AtomicU64::new(0) }; 3];
+
+/// [`DROPPED_WHY`] since the start.
+pub(crate) fn dropped_why() -> [u64; 3] {
+    [0, 1, 2].map(|i| DROPPED_WHY[i].load(Ordering::Relaxed))
+}
+
+/// The draws dropped for a pipeline left out on purpose since the start
+/// ([`LEFT_OUT`]).
+pub(crate) fn left_out_all() -> u64 {
+    LEFT_OUT.load(Ordering::Relaxed)
+}
+
+/// Giants being compiled, and the workers waiting for their turn.
+static GIANTS: (Mutex<usize>, Condvar) = (Mutex::new(0), Condvar::new());
+
+/// Giants that found their turn taken, for the one line that says so.
+static GIANTS_TOLD: AtomicU64 = AtomicU64::new(0);
+
+/// A turn to compile a giant; dropped when the build ends.
+struct GiantTurn;
+
+impl Drop for GiantTurn {
+    fn drop(&mut self) {
+        let (at, free) = &GIANTS;
+        *at.lock().unwrap_or_else(|e| e.into_inner()) -= 1;
+        free.notify_one();
+    }
+}
+
+/// Whether this is one of the pipeline workers (`[`workers`]` names them
+/// `victory-pipelines-<n>`), rather than the title's own thread.
+fn on_worker() -> bool {
+    std::thread::current().name().is_some_and(|n| n.starts_with("victory-pipelines-"))
+}
+
+/// Waits for a turn to compile a giant. A worker waiting here is a worker
+/// not starting another compile for a moment, which is what keeps the
+/// machine from running sixteen multithreaded back ends at once.
+fn giant_turn() -> GiantTurn {
+    let (at, free) = &GIANTS;
+    let mut at = at.lock().unwrap_or_else(|e| e.into_inner());
+    if *at >= giant_limit() && GIANTS_TOLD.fetch_add(1, Ordering::Relaxed) == 0 {
+        tracing::info!(
+            limit = giant_limit(),
+            "a giant pipeline waits its turn: one is being compiled (VICTORY_PIPELINE_GIANTS)"
+        );
+    }
+    while *at >= giant_limit() {
+        at = free.wait(at).unwrap_or_else(|e| e.into_inner());
+    }
+    *at += 1;
+    GiantTurn
+}
+
+/// Milliseconds asked of a switch, or `default`.
+fn switch_ms(name: &str, default: u64) -> u64 {
+    std::env::var(name)
+        .ok()
+        .and_then(|value| value.trim().parse::<u64>().ok())
+        .unwrap_or(default)
+}
+
+/// Whether the title has presented a frame: before the first one it is
+/// loading, and a compile paid on a title thread costs load seconds rather
+/// than a frame the player watches stall; after it, every frame a title
+/// thread stalls is one of those.
+fn playing() -> bool {
+    static SAID: std::sync::Once = std::sync::Once::new();
+    let played = PRESENTED_US.load(Ordering::Relaxed) != 0;
+    if played {
+        SAID.call_once(|| {
+            tracing::info!(
+                wait_playing_ms = switch_ms("VICTORY_PIPELINE_WAIT_PLAYING_MS", 50),
+                screen_wait_playing_ms = switch_ms("VICTORY_SCREEN_WAIT_PLAYING_MS", 100),
+                "a frame was presented: no frame waits for a pipeline to be compiled from now on, only for one to be loaded"
+            );
+        });
+    }
+    played
+}
+
+/// Waiting allowed per title frame, over all threads, while the title loads
+/// (`VICTORY_PIPELINE_WAIT_MS`, 500 ms) and once it presents
+/// (`VICTORY_PIPELINE_WAIT_PLAYING_MS`, 50 ms: a library load fits in it, a
+/// driver compile never does, so a presented frame never waits one out).
+fn wait_budget() -> Duration {
+    static BUDGET: OnceLock<(Duration, Duration)> = OnceLock::new();
+    let (loading, in_play) = *BUDGET.get_or_init(|| {
+        let pair = (
+            Duration::from_millis(switch_ms("VICTORY_PIPELINE_WAIT_MS", 500)),
+            Duration::from_millis(switch_ms("VICTORY_PIPELINE_WAIT_PLAYING_MS", 50)),
+        );
+        tracing::info!(
+            loading_ms = pair.0.as_millis() as u64,
+            playing_ms = pair.1.as_millis() as u64,
+            "host pipeline wait budget per frame"
+        );
+        pair
+    });
+    if playing() { in_play } else { loading }
+}
+
+/// As [`wait_budget`], for passes over the screen: 10 s while the title
+/// loads (`VICTORY_SCREEN_WAIT_MS`) and 100 ms once it presents
+/// (`VICTORY_SCREEN_WAIT_PLAYING_MS`; 0: like the others). Below the
+/// title's 30 s watchdog.
+fn screen_budget() -> Duration {
+    static BUDGET: OnceLock<(Duration, Duration)> = OnceLock::new();
+    let (loading, in_play) = *BUDGET.get_or_init(|| {
+        let pair = (
+            Duration::from_millis(switch_ms("VICTORY_SCREEN_WAIT_MS", 10_000)),
+            Duration::from_millis(switch_ms("VICTORY_SCREEN_WAIT_PLAYING_MS", 100)),
+        );
+        tracing::info!(
+            loading_ms = pair.0.as_millis() as u64,
+            playing_ms = pair.1.as_millis() as u64,
+            "passes over the screen: their wait budget per frame"
+        );
+        pair
+    });
+    if playing() { in_play } else { loading }
 }
 
 /// Whether passes over the screen go before the others.
 fn screens_first() -> bool {
-    !screen_budget().is_zero()
+    // Anywhere: while either phase gives them a budget, they keep their own
+    // workers, and [`wait`] then uses the budget of the phase it is in.
+    !screen_budget().is_zero() || !playing()
 }
 
 /// `VICTORY_CHARACTER_WAIT=1`: draws of skinned meshes wait for their
@@ -599,7 +747,12 @@ pub(crate) fn ready(p: &Arc<Pending>) -> Option<&HostPipeline> {
         // (A compile put off for memory is not waited for: nothing makes it
         // until its pause is over.)
         if !p.retry_waits() {
-            if p.graphics.is_none() && compute_waits() && compute_room(frame) {
+            // Made here, or waited for, only while the title loads or for a
+            // pipeline the picture must not lose (`scene_input`): a presented
+            // frame hands its dispatches to the workers and drops them until
+            // their pipelines are there ([`presented`]).
+            let mine = !playing() || p.scene_input;
+            if mine && p.graphics.is_none() && compute_waits() && compute_room(frame) {
                 // Made here, or waited for while a worker makes it.
                 let began = Instant::now();
                 p.make();
@@ -661,6 +814,16 @@ struct Dropped {
 
 fn dropped(p: &Arc<Pending>, frame: u64) {
     super::cost::dropped();
+    // Why, so that the overlay names the cause instead of blaming the
+    // shaders: one that does not translate cannot be waited for, one the
+    // memory guard put off is not a bad shader, and one still being made is
+    // a scene's first seconds.
+    match p.made.get() {
+        Some(None) => DROPPED_WHY[0].fetch_add(1, Ordering::Relaxed),
+        None if p.retry_waits() => DROPPED_WHY[1].fetch_add(1, Ordering::Relaxed),
+        None => DROPPED_WHY[2].fetch_add(1, Ordering::Relaxed),
+        Some(Some(_)) => 0,
+    };
     static ON: OnceLock<bool> = OnceLock::new();
     if !*ON.get_or_init(|| std::env::var_os("VICTORY_PIPELINE_DROP_LOG").is_none_or(|v| v != "0")) {
         return;
@@ -937,9 +1100,10 @@ fn since_epoch_us() -> u64 {
 
 /// A frame reached our window.
 pub(crate) fn presented() {
-    if held_limit().is_some() {
-        PRESENTED_US.store(since_epoch_us() + 1, Ordering::Relaxed);
-    }
+    // Always: a frame that was presented is what tells the wait budgets that
+    // the title is past its loading (`playing`); the held-frame limit alone
+    // does not.
+    PRESENTED_US.store(since_epoch_us() + 1, Ordering::Relaxed);
 }
 
 /// How long the title may go without a present before pipeline waits stop
@@ -1011,7 +1175,11 @@ fn wait(p: &Pending, frame: u64) {
     if screen && p.ran_out.load(Ordering::Relaxed) {
         return;
     }
-    let budget = if screen { screen_budget() } else { wait_budget() };
+    // A phase with no screen budget of its own (`VICTORY_SCREEN_WAIT_MS=0`
+    // or `VICTORY_SCREEN_WAIT_PLAYING_MS=0`): passes over the screen wait as
+    // other draws do.
+    let own = if screen { screen_budget() } else { Duration::ZERO };
+    let budget = if own.is_zero() { wait_budget() } else { own };
     let room = held_room();
     if budget.is_zero() || room.is_some_and(|r| r.is_zero()) {
         return;
@@ -1206,10 +1374,19 @@ fn keep_free() -> usize {
 const QUIET: Duration = Duration::from_secs(2);
 
 /// [`slow_limit`] while the title queues nothing else
-/// (`VICTORY_PIPELINE_SLOW_QUIET`). `=all`: every worker; `=3/4`: three
-/// quarters of them; unset or `=0`: a quarter at all times, as before. Once
-/// the early list runs out, a quarter of the workers can sit on hundreds of
-/// slow ones while the rest idle, and a drive later asks for them all at once.
+/// (`VICTORY_PIPELINE_SLOW_QUIET`). `all` or unset: every worker; `=3/4`:
+/// three quarters of them; `=0`: a quarter at all times, as before. Once the
+/// early list runs out, a quarter of the workers can sit on hundreds of slow
+/// ones while the rest idle, and a drive later asks for them all at once.
+///
+/// Every worker is the default because of what those hundreds are: the list
+/// is a record of what took over a second *once*, and a pipeline on it is
+/// usually in the library by now, so the work is a load of milliseconds and
+/// not a compile. VIctory's own note measures the quarter: 651 listed
+/// pipelines loaded two at a time kept the world's first minute at 12-20 fps
+/// on an RTX 3060; taken in the title's order the queue was empty 17 s after
+/// the world's first frame. What keeps the giants off the frames is the
+/// memory permit and the giant line, not the width of this gate.
 fn quiet_slow_limit() -> usize {
     static LIMIT: OnceLock<usize> = OnceLock::new();
     *LIMIT.get_or_init(|| {
@@ -1220,9 +1397,9 @@ fn quiet_slow_limit() -> usize {
 
 fn quiet_limit(asked: Option<&str>, workers: usize, slow: usize) -> usize {
     match asked.map(str::trim) {
-        Some("all") => workers.max(slow),
         Some("3/4") => (workers * 3 / 4).max(slow),
-        _ => slow,
+        Some("0") => slow,
+        _ => workers.max(slow),
     }
 }
 
@@ -2238,7 +2415,10 @@ mod tests {
 
     #[test]
     fn the_quiet_slow_limit_follows_its_switch() {
-        assert_eq!(quiet_limit(None, 24, 6), 6);
+        // Unset: every worker, so that a list of pipelines the library has
+        // by now is drained at the speed of loads, not of compiles.
+        assert_eq!(quiet_limit(None, 24, 6), 24);
+        assert_eq!(quiet_limit(None, 1, 1), 1);
         assert_eq!(quiet_limit(Some("0"), 24, 6), 6);
         assert_eq!(quiet_limit(Some("3/4"), 24, 6), 18);
         assert_eq!(quiet_limit(Some("3/4"), 4, 2), 3);
