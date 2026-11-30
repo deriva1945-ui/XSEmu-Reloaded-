@@ -553,6 +553,22 @@ fn giant_limit() -> usize {
     })
 }
 
+/// Draws dropped for a pipeline not made yet, by why: its shaders do not
+/// translate, the memory guard put its build off, or a worker is still
+/// making it ([`dropped`]). The overlay's note names the cause.
+static DROPPED_WHY: [AtomicU64; 3] = [const { AtomicU64::new(0) }; 3];
+
+/// [`DROPPED_WHY`] since the start.
+pub(crate) fn dropped_why() -> [u64; 3] {
+    [0, 1, 2].map(|i| DROPPED_WHY[i].load(Ordering::Relaxed))
+}
+
+/// The draws dropped for a pipeline left out on purpose since the start
+/// ([`LEFT_OUT`]).
+pub(crate) fn left_out_all() -> u64 {
+    LEFT_OUT.load(Ordering::Relaxed)
+}
+
 /// Giants being compiled, and the workers waiting for their turn.
 static GIANTS: (Mutex<usize>, Condvar) = (Mutex::new(0), Condvar::new());
 
@@ -798,6 +814,16 @@ struct Dropped {
 
 fn dropped(p: &Arc<Pending>, frame: u64) {
     super::cost::dropped();
+    // Why, so that the overlay names the cause instead of blaming the
+    // shaders: one that does not translate cannot be waited for, one the
+    // memory guard put off is not a bad shader, and one still being made is
+    // a scene's first seconds.
+    match p.made.get() {
+        Some(None) => DROPPED_WHY[0].fetch_add(1, Ordering::Relaxed),
+        None if p.retry_waits() => DROPPED_WHY[1].fetch_add(1, Ordering::Relaxed),
+        None => DROPPED_WHY[2].fetch_add(1, Ordering::Relaxed),
+        Some(Some(_)) => 0,
+    };
     static ON: OnceLock<bool> = OnceLock::new();
     if !*ON.get_or_init(|| std::env::var_os("VICTORY_PIPELINE_DROP_LOG").is_none_or(|v| v != "0")) {
         return;

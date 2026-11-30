@@ -186,7 +186,7 @@ fn painted(lines: &[String], graphs: &[Vec<f32>], shape: Shape, scale: u32, colo
 #[derive(Clone, Copy, Default)]
 struct Counters([u64; COUNTERS]);
 
-const COUNTERS: usize = 11;
+const COUNTERS: usize = 15;
 
 impl Counters {
     fn now() -> Counters {
@@ -196,6 +196,7 @@ impl Counters {
         #[cfg(not(feature = "diagnostics"))]
         let recording = 0;
         let get = |a: &std::sync::atomic::AtomicU64| a.load(Ordering::Relaxed);
+        let why = crate::pipeline::dropped_why();
         Counters([
             super::worked(),
             get(&CARD_CLOCK_US[0]),
@@ -208,6 +209,10 @@ impl Counters {
             crate::draw::dropped_now(),
             recording,
             crate::draw::drawn(),
+            why[0],
+            why[1],
+            why[2],
+            crate::pipeline::left_out_all(),
         ])
     }
 
@@ -726,6 +731,13 @@ struct Sample {
     /// Pipelines being made, and draws a frame skipped for want of one.
     making: u64,
     dropped: f64,
+    /// Of those, why: their shaders do not translate, their build was put off
+    /// for memory, a worker is still making them, or they are left out on
+    /// purpose.
+    untranslated: f64,
+    deferred: f64,
+    building: f64,
+    aside: f64,
     /// Video memory in use and the budget, in GB.
     vram: f64,
     budget: f64,
@@ -786,10 +798,22 @@ fn advice(s: &Sample) -> Vec<String> {
         );
     }
     if s.making == 0 && s.dropped >= 1.0 {
-        add(
-            format!("NOTE: {:.0} DRAWS SKIPPED, THEIR SHADERS CANNOT BE CONVERTED YET", s.dropped),
-            "NOTHING ON YOUR SIDE. A LATER BUILD FIXES THESE",
-        );
+        // The cause, not a guess: a pipeline whose shaders do not translate
+        // is the only one a later build can fix, and saying so of a compile
+        // in flight sent a reader looking for untranslatable shaders that a
+        // run with 0 of them did not have.
+        let (what, help) = if s.untranslated >= s.dropped * 0.5 {
+            (format!("NOTE: {:.0} DRAWS SKIPPED, THEIR SHADERS DO NOT TRANSLATE", s.untranslated), "NOTHING ON YOUR SIDE. A LATER BUILD FIXES THESE")
+        } else if s.deferred >= s.dropped * 0.5 {
+            (format!("NOTE: {:.0} DRAWS SKIPPED, THEIR BUILDS WERE PUT OFF FOR MEMORY", s.deferred), "CLOSE BACKGROUND APPS TO FREE MEMORY")
+        } else if s.building >= s.dropped * 0.5 {
+            (format!("NOTE: {:.0} DRAWS SKIPPED WHILE THEIR PIPELINES WERE BEING MADE", s.building), "A SCENE'S FIRST SECONDS; A LATER RUN HAS THEM READY")
+        } else if s.aside >= s.dropped * 0.5 {
+            (format!("NOTE: {:.0} DRAWS SKIPPED ON PURPOSE (PASSES THE EMULATOR HOLDS BACK)", s.aside), "NOTHING ON YOUR SIDE; A SWITCH IN THE EMULATOR'S LOG NAMES THEM")
+        } else {
+            (format!("NOTE: {:.0} DRAWS SKIPPED, THEIR PIPELINES ARE NOT READY", s.dropped), "A LATER RUN HAS THEM READY")
+        };
+        add(what, help);
     }
     out
 }
@@ -877,6 +901,10 @@ impl Advisor {
             wait_ms: c[3] / 1e3,
             making: crate::pipeline::making(),
             dropped: c[8],
+            untranslated: c[11],
+            deferred: c[12],
+            building: c[13],
+            aside: c[14],
             vram: gb(used),
             budget: gb(budget),
             cap: cap.unwrap_or(0.0),
@@ -1080,8 +1108,14 @@ mod tests {
         let busy = advice(&Sample { making: 40, dropped: 12.0, vram: 10.0, ..base });
         assert!(busy[1].starts_with("LIMIT: 40 SHADERS") && busy[3].starts_with("ALSO: YOUR GPU") && busy[5].starts_with("ALSO: VIDEO MEMORY"), "{busy:?}");
         assert_eq!(busy.len(), ADVICE_LINES);
-        let skipped = advice(&Sample { dropped: 47.0, ..base });
-        assert!(skipped[3].starts_with("NOTE: 47 DRAWS SKIPPED"), "{skipped:?}");
+        let skipped = advice(&Sample { dropped: 47.0, building: 47.0, ..base });
+        assert!(skipped[3].starts_with("NOTE: 47 DRAWS SKIPPED WHILE THEIR PIPELINES WERE BEING MADE"), "{skipped:?}");
+        let refused = advice(&Sample { dropped: 9.0, untranslated: 9.0, ..base });
+        assert!(refused[3].starts_with("NOTE: 9 DRAWS SKIPPED, THEIR SHADERS DO NOT TRANSLATE"), "{refused:?}");
+        let deferred = advice(&Sample { dropped: 5.0, deferred: 4.0, building: 1.0, ..base });
+        assert!(deferred[3].starts_with("NOTE: 4 DRAWS SKIPPED, THEIR BUILDS WERE PUT OFF FOR MEMORY"), "{deferred:?}");
+        let aside = advice(&Sample { dropped: 306.0, aside: 306.0, ..base });
+        assert!(aside[3].starts_with("NOTE: 306 DRAWS SKIPPED ON PURPOSE"), "{aside:?}");
         let capped = advice(&Sample { fps: 60.0, ms: 16.7, cap: 60.0, ..base });
         assert!(capped[1].contains("CAP"), "{capped:?}");
         let compiling = advice(&Sample { making: 247, gpu_ms: 39.0, ..base });
