@@ -377,7 +377,7 @@ fn evict(device: &ID3D12Device, relief: Relief) -> u64 {
     if budget == 0 || usage <= percent(budget, relief.high_pct) {
         return 0;
     }
-    let (keys, bytes) = {
+    let keys = {
         let g = lock();
         let mut cold: Vec<Candidate> = g
             .values()
@@ -387,9 +387,7 @@ fn evict(device: &ID3D12Device, relief: Relief) -> u64 {
         if cold.is_empty() {
             return 0;
         }
-        let keys = pick(&mut cold, usage, budget, relief.low_pct);
-        let bytes = keys.iter().map(|key| g[key].bytes).sum::<u64>();
-        (keys, bytes)
+        pick(&mut cold, usage, budget, relief.low_pct)
     };
     if keys.is_empty() {
         return 0;
@@ -408,31 +406,34 @@ fn evict(device: &ID3D12Device, relief: Relief) -> u64 {
         tracing::warn!(error = %e, count = objects.len(), "card memory: the card would not page out host copies");
         return 0;
     }
+    // Only what this round itself took from resident to paged out is counted: a round running
+    // beside it (the pass and an allocation) may have picked and marked some of the same copies.
     let mut g = lock();
-    let mut moved = 0;
+    let (mut moved, mut count) = (0u64, 0u64);
     for key in keys {
         if let Some(entry) = g.get_mut(&key)
             && entry.resident
         {
             entry.resident = false;
             moved += entry.bytes;
+            count += 1;
         }
     }
     drop(g);
     if moved == 0 {
         return 0;
     }
-    EVICTED.fetch_add(objects.len() as u64, Relaxed);
-    EVICTED_BYTES.fetch_add(bytes, Relaxed);
+    EVICTED.fetch_add(count, Relaxed);
+    EVICTED_BYTES.fetch_add(moved, Relaxed);
     // The reading this pass decided on is the reading before it: what it paged out is not in use
     // any more, and a burst of allocations would otherwise evict a batch for a usage that is gone.
-    READING[1].store(READING[1].load(Relaxed).saturating_sub(bytes), Relaxed);
-    STATS[0].fetch_add(objects.len() as u64, Relaxed);
-    STATS[1].fetch_add(bytes, Relaxed);
+    READING[1].store(READING[1].load(Relaxed).saturating_sub(moved), Relaxed);
+    STATS[0].fetch_add(count, Relaxed);
+    STATS[1].fetch_add(moved, Relaxed);
     if relief.pass {
         STATS[5].fetch_add(1, Relaxed);
     }
-    bytes
+    moved
 }
 
 /// Says what a round moved, at most every [`SAID_EVERY`], and the first one at once.

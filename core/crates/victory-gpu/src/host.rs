@@ -10538,6 +10538,15 @@ impl HostList {
             for (_, _, copy) in states.values() {
                 crate::vram::ensure_resident(&copy.texture);
             }
+            // Uploads copy into their host copies here, and a depth texture syncs with its twin:
+            // neither is in `states`, and both write the copy before the list runs.
+            for (upload, _) in uploads {
+                crate::vram::ensure_resident(&upload.copy.texture);
+            }
+            for u in twins.values() {
+                crate::vram::ensure_resident(&u.depth.texture);
+                crate::vram::ensure_resident(&u.twin.colour.texture);
+            }
         }
         // The copies (depth texture, twin, whether into the twin); the
         // sides are then as this list leaves them.
