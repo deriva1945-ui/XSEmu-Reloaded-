@@ -168,7 +168,7 @@ private:
     qint64 m_helloAfterMs = -1;
     qint64 m_playedMs = 0;
     RunnerManager* m_runners = nullptr;
-    QString m_runnerId = QStringLiteral("xsemu");
+    QString m_runnerId = QString::fromLatin1(Runners::defaultRunnerId());
     quintptr m_gameWindow = 0;
     bool m_windowReady = false;
     QTimer m_windowTimer;

@@ -183,7 +183,11 @@ void AppSettings::setSteamGridDbKey(const QString& key) { write(Key::SteamGridDb
 bool AppSettings::artLookups() const { return read(Key::ArtLookups, true).toBool(); }
 void AppSettings::setArtLookups(bool on) { write(Key::ArtLookups, on); }
 
-QString AppSettings::defaultRunner() const { return read(Key::DefaultRunner, QStringLiteral("xsemu")).toString(); }
+QString AppSettings::defaultRunner() const
+{
+    // nothing stored: the Core the launcher carries (see Runners::defaultRunnerId), not a fixed id
+    return read(Key::DefaultRunner, QString::fromLatin1(Runners::defaultRunnerId())).toString();
+}
 void AppSettings::setDefaultRunner(const QString& id) { write(Key::DefaultRunner, id); }
 
 QString AppSettings::runnerFor(const QString& titleId) const

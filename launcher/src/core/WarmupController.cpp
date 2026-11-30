@@ -99,8 +99,11 @@ QString WarmupController::checkStart(const Game& forGame) const
         // a program of its own: the pre-cache is its own steps, and nothing runs if it has none
         if (!m_runners || !m_runners->isRunnable(spec.id))
             return QStringLiteral("%1 is not installed. Install it on the Runners page, or set this game to run with XSEmu Core.").arg(spec.name);
-        if (const QString program = m_runners->status(spec.id).executable; !QFileInfo::exists(program))
-            return QStringLiteral("%1 was not found at %2.").arg(spec.name, QDir::toNativeSeparators(program));
+        // a program that ships with the launcher is installed by nothing: say where it should be
+        if (spec.isBundled()) {
+            if (const QString program = m_runners->status(spec.id).executable; !QFileInfo::exists(program))
+                return QStringLiteral("%1 was not found at %2.").arg(spec.name, QDir::toNativeSeparators(program));
+        }
         if (const QString why = spec.runtimeProblem(); !why.isEmpty())
             return why;
         if (!spec.supportsPrecache())

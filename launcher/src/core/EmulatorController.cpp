@@ -108,11 +108,12 @@ EmulatorController::LaunchCheck EmulatorController::checkLaunch(const Game& game
         c.problem = LaunchCheck::Problem::RunnerNotInstalled;
         c.reason = QStringLiteral("%1 runs with %2, which is not installed. Install it on the Runners page, or pick another runner for this game.").arg(game.title(), spec.name);
         return c;
-    } else if (const QString program = m_runners->status(spec.id).executable; !QFileInfo::exists(program)) {
+    } else if (spec.isBundled() && !QFileInfo::exists(m_runners->status(spec.id).executable)) {
         // a program that comes with the launcher is not installed by anything: it is either beside
         // the launcher or missing from the bundle
         c.problem = LaunchCheck::Problem::EmulatorMissing;
-        c.reason = QStringLiteral("%1 was not found at %2. Update the launcher and its Core, or pick the legacy Core for this game.").arg(spec.name, QDir::toNativeSeparators(program));
+        c.reason = QStringLiteral("%1 was not found at %2. Update the launcher and its Core, or pick the legacy Core for this game.")
+                       .arg(spec.name, QDir::toNativeSeparators(m_runners->status(spec.id).executable));
         return c;
     } else if (const QString why = spec.runtimeProblem(); !why.isEmpty()) {
         // a runner that needs a Direct3D 12 runtime Windows 10 does not have beside it is refused here,
