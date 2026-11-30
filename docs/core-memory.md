@@ -88,9 +88,14 @@ show it (`passes undone`, `refused back on the card`), and the switches can be t
 keeps it, as the legacy Core does (`crates/xcl/src/gpu/uma.rs`), instead of through host copies.
 It turns on the base's own in-place paths, each of which still wins when set on its own:
 
-- `VICTORY_INPLACE=2`: windows of title memory and title buffers in private memory (level 1,
-  windows only, while late wait is on: the relay turns it on by default, and level 2 must not be
-  combined with it);
+- `VICTORY_INPLACE=2`: windows of title memory and title buffers in private memory. Under late
+  wait (the relay turns it on by default) `VICTORY_GUEST_IN_PLACE` alone takes level 1, windows
+  only; set `VICTORY_INPLACE=2` to place title buffers there too. A list whose shaders write
+  title memory in place then declares those ranges to the flights, as a copy declares its writes,
+  so a step of the layer that reads them waits for the flight. The port's 32-bit graphics heap
+  keeps its own rule and declares nothing. A title buffer is placed instead of copied when its copy
+  would have only the PC's side: below `VICTORY_CARD_BUFFERS_MIN_KB`, or once the card sides fill
+  their room (`VICTORY_CARD_BUFFERS_MB`, 18% of the budget on a 10 GB card).
 - renderer port 1 (`VICTORY_PORT_CONSTANTS=1`) on every adapter (it is off by default on Ampere,
   the RTX 30 series), and for view memory at every address instead of the 32-bit graphics heap
   alone.
