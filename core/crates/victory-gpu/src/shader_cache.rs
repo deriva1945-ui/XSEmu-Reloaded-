@@ -333,6 +333,10 @@ fn shader_variant_as(container: &[u8], link: Option<MeshLink<'_>>, masked: bool)
     use victory_shader::emit;
     // (The container's name as run logs give it, for the settings that name programs.)
     let translate = |c: &[u8]| {
+        // A translation is made here, and only here: a cache hit above never
+        // reaches it, and a linked variant does.
+        #[cfg(windows)]
+        let began = std::time::Instant::now();
         let _turn = worker_turn();
         let hash = blake3::hash(c).to_hex();
         let run = || match &link {
@@ -340,7 +344,7 @@ fn shader_variant_as(container: &[u8], link: Option<MeshLink<'_>>, masked: bool)
             Some(MeshLink::Pixel { .. }) => emit::link_pixel(c),
             Some(MeshLink::Mesh(pixel)) => emit::link_mesh(c, *pixel),
         };
-        emit::with_program(&hash[..16], || {
+        let translated = emit::with_program(&hash[..16], || {
             let out = if masked { emit::with_pixel_mask(run) } else { run() };
             // (The programs still held to their header's LDS size, to find the face ones
             // missing from the exempt list.)
@@ -355,7 +359,10 @@ fn shader_variant_as(container: &[u8], link: Option<MeshLink<'_>>, masked: bool)
             }
             out
         })
-        .map_err(|e| e.to_string())
+        .map_err(|e| e.to_string());
+        #[cfg(windows)]
+        crate::pipeline::cost::translated(crate::pipeline::cost::ms(began.elapsed()));
+        translated
     };
     let key = variant_key(build(), link.as_ref(), masked);
     let shader = match CACHE.get() {

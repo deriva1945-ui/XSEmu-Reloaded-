@@ -391,8 +391,18 @@ impl Pending {
     fn make(&self) {
         self.make_with(|| {
             let began = Instant::now();
+            super::cost::begin_build();
             let made = HostPipeline::new(&self.shaders, self.graphics.as_deref());
             super::library::note_time(&self.key, began.elapsed().as_millis() as u64);
+            // (The OnceLock's value only: asking starts a translation the
+            // build may have deliberately not made.)
+            let dxil = self
+                .shaders
+                .iter()
+                .filter_map(|s| s.translated.get().and_then(Option::as_ref))
+                .map(|t| t.host.dxil.len() as u64)
+                .sum();
+            super::cost::note(&self.key, dxil, made.is_some());
             made
         });
     }
@@ -593,7 +603,10 @@ pub(crate) fn ready(p: &Arc<Pending>) -> Option<&HostPipeline> {
                 // Made here, or waited for while a worker makes it.
                 let began = Instant::now();
                 p.make();
-                compute_spent(frame, began.elapsed());
+                let took = began.elapsed();
+                compute_spent(frame, took);
+                // A worker may have held the build: the dispatch waited too.
+                super::cost::waited(took);
             } else {
                 let frame = crate::frame::current();
                 wait(p, frame);
@@ -647,6 +660,7 @@ struct Dropped {
 }
 
 fn dropped(p: &Arc<Pending>, frame: u64) {
+    super::cost::dropped();
     static ON: OnceLock<bool> = OnceLock::new();
     if !*ON.get_or_init(|| std::env::var_os("VICTORY_PIPELINE_DROP_LOG").is_none_or(|v| v != "0")) {
         return;
@@ -1051,6 +1065,7 @@ fn wait(p: &Pending, frame: u64) {
         boost(p, false);
     }
     let waited = started.elapsed().min(left);
+    super::cost::waited(waited);
     if screen
         && screen_wait_once()
         && p.made.get().is_none()

@@ -199,6 +199,7 @@ impl Shader {
                         hash = %self.hash,
                         user_data = t.host.user_data.len(),
                         samplers = t.host.samplers.len(),
+                        dxil = t.host.dxil.len(),
                         ms,
                         "shader translated"
                     ),
@@ -1235,6 +1236,8 @@ static FUNCTIONS: Table<24> = {
 };
 const _: () = assert!(object::slots(&FUNCTIONS) >= object::console_slots::PIPELINE);
 
+#[cfg(windows)]
+pub(crate) mod cost;
 #[cfg(windows)]
 pub(crate) mod host;
 #[cfg(windows)]
