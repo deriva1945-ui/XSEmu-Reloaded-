@@ -1293,6 +1293,31 @@ enum Entry {
     #[cfg(test)]
     /// Test-only barrier to hold the worker deterministically while testing submitted-batch cancellation.
     Gate(Arc<std::sync::Barrier>),
+    #[cfg(test)]
+    /// Test-only turn the worker says it entered and then waits in until a test lets it go. Unlike
+    /// `Gate`, neither side needs the other to arrive first: the worker's wait is bounded and the
+    /// test's release cannot block, so a queue that closes before the worker reaches the turn
+    /// cannot leave a test thread waiting on it (ZOR-688: the test sat in `t.join()` while its
+    /// helper was in `Barrier::wait()` for a party that had been dropped).
+    Hold(Arc<HoldGate>),
+}
+
+#[cfg(test)]
+struct HoldGate {
+    arrived: std::sync::Mutex<std::sync::mpsc::Sender<()>>,
+    open: std::sync::Mutex<std::sync::mpsc::Receiver<()>>,
+}
+
+#[cfg(test)]
+impl HoldGate {
+    fn hold(&self) {
+        if let Ok(arrived) = self.arrived.lock() {
+            let _ = arrived.send(());
+        }
+        if let Ok(open) = self.open.lock() {
+            let _ = open.recv_timeout(std::time::Duration::from_secs(5));
+        }
+    }
 }
 
 struct Pending {
@@ -1458,6 +1483,10 @@ impl QueueInner {
             #[cfg(test)]
             Entry::Gate(b) => {
                 b.wait();
+            }
+            #[cfg(test)]
+            Entry::Hold(g) => {
+                g.hold();
             }
         }
         since
@@ -3171,11 +3200,15 @@ mod tests {
             let weak = Arc::downgrade(queue(q));
 
             let entered = Arc::new(std::sync::Barrier::new(2));
-            let hold = Arc::new(std::sync::Barrier::new(2));
+            let (held_tx, held_rx) = std::sync::mpsc::channel::<()>();
+            let (open_tx, open_rx) = std::sync::mpsc::channel::<()>();
             let src = [0x5Au8; 64];
             let mut dst_submitted = [0xCDu8; 64];
             queue(q).enqueue(Entry::Gate(Arc::clone(&entered)));
-            queue(q).enqueue(Entry::Gate(Arc::clone(&hold)));
+            queue(q).enqueue(Entry::Hold(Arc::new(HoldGate {
+                arrived: std::sync::Mutex::new(held_tx),
+                open: std::sync::Mutex::new(open_rx),
+            })));
             let req = request(SOURCE_MEMORY_BIT, dst_submitted.as_mut_ptr() as u64, dst_submitted.len() as u32, src.as_ptr() as u64, 0, src.len() as u32);
             queue_enqueue_request(q, req.as_ptr());
             queue_enqueue_status(q, s, 0);
@@ -3186,13 +3219,16 @@ mod tests {
             queue_enqueue_status(q, s, 1);
             assert!(!status_is_complete(s, 1));
 
+            assert!(
+                held_rx.recv_timeout(std::time::Duration::from_secs(5)).is_ok(),
+                "the worker never entered the held turn"
+            );
             let unblocked = Arc::new(AtomicBool::new(false));
             let u2 = Arc::clone(&unblocked);
-            let h2 = Arc::clone(&hold);
             let t = std::thread::spawn(move || {
                 std::thread::sleep(std::time::Duration::from_millis(30));
                 u2.store(true, Ordering::Release);
-                h2.wait();
+                let _ = open_tx.send(());
             });
 
             assert_eq!(queue_release(q), 0);
