@@ -570,6 +570,10 @@ pub(crate) fn resident_soon(device: &ID3D12Device, object: &impl Interface, map:
     if !wait_resident() {
         return Ok(());
     }
+    // Memory is about to go on the card: when it is short, what nothing asked for makes room
+    // (`VICTORY_VRAM_EVICT`, `crate::vram`), and the pass over the budget runs if it was asked for.
+    crate::vram::start_pass();
+    crate::vram::make_room(device);
     if resident_later()
         && let Some((asker, fence)) = LATER
             .get_or_init(|| {
@@ -13955,6 +13959,7 @@ impl Meter {
         crate::queue::behind_line(frames);
         crate::streamline::line(frames);
         crate::resource::slot_evict_line();
+        crate::vram::line();
         card_clock_line(frames, ms);
         crate::cardmeter::line(frames);
         two_queues::line(frames);

@@ -1390,8 +1390,9 @@ struct Hosted {
     state: u32,
     clear: Option<[u32; 5]>,
     /// When the host copy was last asked for (`crate::host::moment`),
-    /// written under `made`'s lock.
-    used: std::sync::atomic::AtomicU64,
+    /// written under `made`'s lock, and shared with the card-memory
+    /// registry (`crate::vram`), which pages out what nothing asked for.
+    used: std::sync::Arc<std::sync::atomic::AtomicU64>,
     /// The host refused to make it: not tried again.
     refused: std::sync::atomic::AtomicBool,
     /// Its host copy was let go as idle once.
@@ -1980,7 +1981,14 @@ fn hosted(this: This, make: bool) -> Option<Made> {
             KINDS[5].fetch_add(host.bytes, Relaxed);
         }
         KINDS[6].fetch_add(1, Relaxed);
-        *made = Some((std::sync::Arc::new(host), None));
+        let host = std::sync::Arc::new(host);
+        // Memory the layer may page out when the card is short (`crate::vram`): its contents stay
+        // in D3D12's hands, so what comes back costs no upload.
+        const TARGET: u32 = 1;
+        const DEPTH: u32 = 2;
+        const UNORDERED: u32 = 4;
+        crate::vram::track(&host.texture, host.bytes, r.desc.flags & (TARGET | DEPTH | UNORDERED) != 0, &r.host.used);
+        *made = Some((host, None));
         // Slots the title wrote with views of it while it had no host copy
         // are made before the next submission runs.
         crate::descriptor::texture_made(this as usize);
@@ -2000,7 +2008,14 @@ fn hosted(this: This, make: bool) -> Option<Made> {
     if r.host.used.load(Relaxed) != now {
         r.host.used.store(now, Relaxed);
     }
-    made.clone()
+    let made = made.clone();
+    if let Some((host, _)) = &made
+        && crate::vram::any_evicted()
+        && let Some(device) = crate::host::host().map(|h| &h.device)
+    {
+        crate::vram::restore(device, &host.texture);
+    }
+    made
 }
 
 /// The host copy of title texture `this` if it is made, without making it
@@ -3991,6 +4006,8 @@ impl Drop for HostTexture {
             KINDS[0].fetch_sub(1, Relaxed);
             KINDS[1].fetch_sub(self.bytes, Relaxed);
         }
+        // What the card holds for it is not memory to page out any more.
+        crate::vram::forget(&self.texture);
     }
 }
 
@@ -4203,20 +4220,34 @@ fn host_texture_as(
         } else {
             0
         };
-        // SAFETY: the description has the host layout (checked size, same
-        // fields); the out pointer is ours.
-        unsafe {
-            host.device.CreateCommittedResource(
-                &heap,
-                crate::host::fresh(level),
-                (&raw const d).cast(),
-                D3D12_RESOURCE_STATES(
-                    crate::host::legal_for(d.flags, crate::host::texture_state(state)) as i32,
-                ),
-                // The same layout: format, then color or depth and stencil.
-                clear_value.as_ref().map(|v| std::ptr::from_ref(v).cast()),
-                &mut texture,
-            )
+        // A host texture of the card's own: room is made for it when the card is short, and one
+        // the card will not take after that is made in the PC's shared memory (`crate::vram`).
+        let bytes = footprint(&d).map_or(0, |f| f.size);
+        let (made, _spilled) = crate::vram::create(&host.device, &heap, bytes, |heap| {
+            let mut made: Option<ID3D12Resource> = None;
+            // SAFETY: the description has the host layout (checked size, same fields); the out
+            // pointer is ours.
+            let result = unsafe {
+                host.device.CreateCommittedResource(
+                    heap,
+                    crate::host::fresh(level),
+                    (&raw const d).cast(),
+                    D3D12_RESOURCE_STATES(
+                        crate::host::legal_for(d.flags, crate::host::texture_state(state)) as i32,
+                    ),
+                    // The same layout: format, then color or depth and stencil.
+                    clear_value.as_ref().map(|v| std::ptr::from_ref(v).cast()),
+                    &mut made,
+                )
+            };
+            result.map(|()| made)
+        });
+        match made {
+            Ok(made) => {
+                texture = made;
+                Ok(())
+            }
+            Err(e) => Err(e),
         }
     };
     if let Err(e) = &made {
@@ -4385,7 +4416,7 @@ fn hand_out_resource(
             // SAFETY: the title passes a whole clear value (the format,
             // then color or depth and stencil: 5 words) or null.
             clear: (!clear.is_null()).then(|| unsafe { clear.cast::<[u32; 5]>().read_unaligned() }),
-            used: std::sync::atomic::AtomicU64::new(0),
+            used: std::sync::Arc::new(std::sync::atomic::AtomicU64::new(0)),
             refused: std::sync::atomic::AtomicBool::new(false),
             gone: std::sync::atomic::AtomicBool::new(false),
             placed: std::sync::atomic::AtomicBool::new(false),
