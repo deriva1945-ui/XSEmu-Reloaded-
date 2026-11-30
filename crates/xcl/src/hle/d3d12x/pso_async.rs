@@ -2259,29 +2259,35 @@ thread_local! {
 /// 14.7 GB against 10.8 GB. `XCL_BUILD_ON_DRAW=0` builds everything created, as before.
 fn build_on_draw() -> bool {
     #[cfg(test)]
-    if let Some(on) = BUILD_ON_DRAW.with(Cell::get) {
-        return on;
+    {
+        // A test says which mode it exercises; one that does not is a test of creation-time
+        // building, which `XCL_BUILD_ON_DRAW=0` still gives (and which these tests predate). The
+        // mode a run gets when nothing is set is on-draw - play-241 measured it.
+        BUILD_ON_DRAW.with(Cell::get).unwrap_or(false)
     }
-    static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| {
-        let on = match std::env::var("XCL_BUILD_ON_DRAW").ok().map(|v| v.trim().to_string()).as_deref() {
-            Some("0") => false,
-            Some("1") => true,
-            // a title creates its whole pipeline library at startup: building what it creates cost
-            // 268 s of preload CPU for 3.1k of 51.6k actually bound (play-239 against play-240)
-            _ => true,
-        };
-        crate::xlog_info!(
-            "D3D12.X: {} (XCL_BUILD_ON_DRAW={})",
-            if on {
-                "only the pipelines an earlier run drew with are built ahead; every other one is built at its first bind"
-            } else {
-                "every pipeline the title creates is built ahead"
-            },
-            if on { "1" } else { "0" }
-        );
-        on
-    })
+    #[cfg(not(test))]
+    {
+        static ON: OnceLock<bool> = OnceLock::new();
+        *ON.get_or_init(|| {
+            let on = match std::env::var("XCL_BUILD_ON_DRAW").ok().map(|v| v.trim().to_string()).as_deref() {
+                Some("0") => false,
+                Some("1") => true,
+                // a title creates its whole pipeline library at startup: building what it creates cost
+                // 268 s of preload CPU for 3.1k of 51.6k actually bound (play-239 against play-240)
+                _ => true,
+            };
+            crate::xlog_info!(
+                "D3D12.X: {} (XCL_BUILD_ON_DRAW={})",
+                if on {
+                    "only the pipelines an earlier run drew with are built ahead; every other one is built at its first bind"
+                } else {
+                    "every pipeline the title creates is built ahead"
+                },
+                if on { "1" } else { "0" }
+            );
+            on
+        })
+    }
 }
 
 /// How many preload workers there are (`XCL_PSO_PRELOAD_THREADS`; `pso_sched::background_workers`
