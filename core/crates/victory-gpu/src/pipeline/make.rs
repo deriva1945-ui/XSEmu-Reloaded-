@@ -511,32 +511,80 @@ pub(crate) fn hashes(p: &Pending) -> String {
 /// Signalled whenever a worker has made a pipeline.
 static DONE: (Mutex<()>, Condvar) = (Mutex::new(()), Condvar::new());
 
-/// Waiting allowed per title frame, over all threads.
-fn wait_budget() -> Duration {
-    static BUDGET: OnceLock<Duration> = OnceLock::new();
-    *BUDGET.get_or_init(|| {
-        let millis = std::env::var("VICTORY_PIPELINE_WAIT_MS")
-            .ok()
-            .and_then(|value| value.trim().parse::<u64>().ok())
-            .unwrap_or(500);
-        tracing::info!(millis, "host pipeline wait budget per frame");
-        Duration::from_millis(millis)
-    })
+/// Milliseconds asked of a switch, or `default`.
+fn switch_ms(name: &str, default: u64) -> u64 {
+    std::env::var(name)
+        .ok()
+        .and_then(|value| value.trim().parse::<u64>().ok())
+        .unwrap_or(default)
 }
 
-/// As [`wait_budget`], for passes over the screen (`VICTORY_SCREEN_WAIT_MS`,
-/// 10 s; 0: like the others). Below the title's 30 s watchdog.
+/// Whether the title has presented a frame: before the first one it is
+/// loading, and a compile paid on a title thread costs load seconds rather
+/// than a frame the player watches stall; after it, every frame a title
+/// thread stalls is one of those.
+fn playing() -> bool {
+    static SAID: std::sync::Once = std::sync::Once::new();
+    let played = PRESENTED_US.load(Ordering::Relaxed) != 0;
+    if played {
+        SAID.call_once(|| {
+            tracing::info!(
+                wait_playing_ms = switch_ms("VICTORY_PIPELINE_WAIT_PLAYING_MS", 50),
+                screen_wait_playing_ms = switch_ms("VICTORY_SCREEN_WAIT_PLAYING_MS", 100),
+                "a frame was presented: no frame waits for a pipeline to be compiled from now on, only for one to be loaded"
+            );
+        });
+    }
+    played
+}
+
+/// Waiting allowed per title frame, over all threads, while the title loads
+/// (`VICTORY_PIPELINE_WAIT_MS`, 500 ms) and once it presents
+/// (`VICTORY_PIPELINE_WAIT_PLAYING_MS`, 50 ms: a library load fits in it, a
+/// driver compile never does, so a presented frame never waits one out).
+fn wait_budget() -> Duration {
+    static BUDGET: OnceLock<(Duration, Duration)> = OnceLock::new();
+    let (loading, in_play) = *BUDGET.get_or_init(|| {
+        let pair = (
+            Duration::from_millis(switch_ms("VICTORY_PIPELINE_WAIT_MS", 500)),
+            Duration::from_millis(switch_ms("VICTORY_PIPELINE_WAIT_PLAYING_MS", 50)),
+        );
+        tracing::info!(
+            loading_ms = pair.0.as_millis() as u64,
+            playing_ms = pair.1.as_millis() as u64,
+            "host pipeline wait budget per frame"
+        );
+        pair
+    });
+    if playing() { in_play } else { loading }
+}
+
+/// As [`wait_budget`], for passes over the screen: 10 s while the title
+/// loads (`VICTORY_SCREEN_WAIT_MS`) and 100 ms once it presents
+/// (`VICTORY_SCREEN_WAIT_PLAYING_MS`; 0: like the others). Below the
+/// title's 30 s watchdog.
 fn screen_budget() -> Duration {
-    static BUDGET: OnceLock<Duration> = OnceLock::new();
-    *BUDGET.get_or_init(|| {
-        let millis = std::env::var("VICTORY_SCREEN_WAIT_MS").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(10_000);
-        Duration::from_millis(millis)
-    })
+    static BUDGET: OnceLock<(Duration, Duration)> = OnceLock::new();
+    let (loading, in_play) = *BUDGET.get_or_init(|| {
+        let pair = (
+            Duration::from_millis(switch_ms("VICTORY_SCREEN_WAIT_MS", 10_000)),
+            Duration::from_millis(switch_ms("VICTORY_SCREEN_WAIT_PLAYING_MS", 100)),
+        );
+        tracing::info!(
+            loading_ms = pair.0.as_millis() as u64,
+            playing_ms = pair.1.as_millis() as u64,
+            "passes over the screen: their wait budget per frame"
+        );
+        pair
+    });
+    if playing() { in_play } else { loading }
 }
 
 /// Whether passes over the screen go before the others.
 fn screens_first() -> bool {
-    !screen_budget().is_zero()
+    // Anywhere: while either phase gives them a budget, they keep their own
+    // workers, and [`wait`] then uses the budget of the phase it is in.
+    !screen_budget().is_zero() || !playing()
 }
 
 /// `VICTORY_CHARACTER_WAIT=1`: draws of skinned meshes wait for their
@@ -599,7 +647,12 @@ pub(crate) fn ready(p: &Arc<Pending>) -> Option<&HostPipeline> {
         // (A compile put off for memory is not waited for: nothing makes it
         // until its pause is over.)
         if !p.retry_waits() {
-            if p.graphics.is_none() && compute_waits() && compute_room(frame) {
+            // Made here, or waited for, only while the title loads or for a
+            // pipeline the picture must not lose (`scene_input`): a presented
+            // frame hands its dispatches to the workers and drops them until
+            // their pipelines are there ([`presented`]).
+            let mine = !playing() || p.scene_input;
+            if mine && p.graphics.is_none() && compute_waits() && compute_room(frame) {
                 // Made here, or waited for while a worker makes it.
                 let began = Instant::now();
                 p.make();
@@ -937,9 +990,10 @@ fn since_epoch_us() -> u64 {
 
 /// A frame reached our window.
 pub(crate) fn presented() {
-    if held_limit().is_some() {
-        PRESENTED_US.store(since_epoch_us() + 1, Ordering::Relaxed);
-    }
+    // Always: a frame that was presented is what tells the wait budgets that
+    // the title is past its loading (`playing`); the held-frame limit alone
+    // does not.
+    PRESENTED_US.store(since_epoch_us() + 1, Ordering::Relaxed);
 }
 
 /// How long the title may go without a present before pipeline waits stop
@@ -1011,7 +1065,11 @@ fn wait(p: &Pending, frame: u64) {
     if screen && p.ran_out.load(Ordering::Relaxed) {
         return;
     }
-    let budget = if screen { screen_budget() } else { wait_budget() };
+    // A phase with no screen budget of its own (`VICTORY_SCREEN_WAIT_MS=0`
+    // or `VICTORY_SCREEN_WAIT_PLAYING_MS=0`): passes over the screen wait as
+    // other draws do.
+    let own = if screen { screen_budget() } else { Duration::ZERO };
+    let budget = if own.is_zero() { wait_budget() } else { own };
     let room = held_room();
     if budget.is_zero() || room.is_some_and(|r| r.is_zero()) {
         return;
