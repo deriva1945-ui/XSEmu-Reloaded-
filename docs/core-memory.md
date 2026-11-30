@@ -28,7 +28,7 @@ Off by default; both are read once, at the first host texture.
 
 | Variable | What it does |
 |---|---|
-| `VICTORY_RAM_LADDER=1` | Shortens the idle bound the texture sweep uses, by free physical RAM: memory unused for 300 s may go with 12 GiB or more free, 10 s from 4 GiB, 5 s from 2 GiB, 2 s below. Upload chunks and pooled copy sources (scratch that is made again when needed) are let go at the 10 s rung and below. |
+| `VICTORY_RAM_LADDER=1` | Shortens the idle bound the texture sweep uses, by free physical RAM: memory unused for 300 s may go with 12 GiB or more free, 10 s from 4 GiB, 5 s from 2 GiB, 2 s below. Upload chunks and pooled copy sources (scratch that is made again when needed) are let go under 4 GiB free, at most once per rung's bound. |
 | `VICTORY_RAM_TRIM=1` | Takes the files mapped into the process (the driver's shader cache above all) out of its working set while the PC has less than 6 GiB available, every second. A walk that frees less than 128 MiB is not repeated for 10 s. |
 | `VICTORY_WORKING_SET_TRIM_S=<seconds>` | Every that many seconds, asks Windows to trim this process's working set (`SetProcessWorkingSetSizeEx(…, MAX, MAX, 0)`). Unset or 0: off. What it costs is the fault when a trimmed page is touched again. |
 

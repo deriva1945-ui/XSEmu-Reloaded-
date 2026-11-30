@@ -71,6 +71,11 @@ pub(crate) struct Region {
     pub(crate) base: usize,
     pub(crate) size: u64,
     pub(crate) kind: Kind,
+    /// The allocation the region is part of (`AllocationBase`): one `VirtualAlloc` or one view.
+    pub(crate) allocation: usize,
+    /// Write-combined pages (`PAGE_WRITECOMBINE`): what the card's driver maps for upload heaps
+    /// and the PC's memory it shares with the card, never the layer's own heap.
+    pub(crate) write_combined: bool,
 }
 
 /// The committed bytes of the address space by owner.
@@ -84,14 +89,36 @@ pub(crate) struct Census {
     pub(crate) image: u64,
     /// The largest regions at host addresses: address, bytes, kind.
     pub(crate) biggest: Vec<(usize, u64, Kind)>,
+    /// Private bytes at host addresses that are write-combined: the card driver's upload memory.
+    pub(crate) write_combined: u64,
+    /// Private bytes at host addresses by the size of the allocation they are part of: 256 MiB and
+    /// more, 16 to 256 MiB, 1 to 16 MiB, under 1 MiB; and how many allocations of each.
+    pub(crate) by_allocation: [(u64, u64); 4],
+}
+
+/// Which of [`Census::by_allocation`]'s sizes `bytes` is.
+fn size_class(bytes: u64) -> usize {
+    match bytes {
+        b if b >= 256 << 20 => 0,
+        b if b >= 16 << 20 => 1,
+        b if b >= 1 << 20 => 2,
+        _ => 3,
+    }
 }
 
 /// Sorts committed `regions` by owner; `in_title` says whether an address
 /// is the title's (a console address).
 pub(crate) fn tally(regions: impl IntoIterator<Item = Region>, in_title: impl Fn(usize) -> bool) -> Census {
     let mut c = Census::default();
+    let mut allocations: std::collections::HashMap<usize, u64> = std::collections::HashMap::new();
     for r in regions {
         c.regions += 1;
+        if r.kind == Kind::Private && !in_title(r.base) {
+            *allocations.entry(r.allocation).or_default() += r.size;
+            if r.write_combined {
+                c.write_combined += r.size;
+            }
+        }
         let title = r.kind != Kind::Image && in_title(r.base);
         match (r.kind, title) {
             (Kind::Private, true) => c.private[0] += r.size,
@@ -108,7 +135,27 @@ pub(crate) fn tally(regions: impl IntoIterator<Item = Region>, in_title: impl Fn
             }
         }
     }
+    for bytes in allocations.into_values() {
+        let class = &mut c.by_allocation[size_class(bytes)];
+        class.0 += bytes;
+        class.1 += 1;
+    }
     c
+}
+
+/// What a region at `at` maps: the file's name (its last part), or "a section of the pagefile"
+/// when it maps no file (memory shared between processes, or with the card's driver).
+fn mapped_name(at: usize) -> String {
+    use windows_sys::Win32::System::ProcessStatus::K32GetMappedFileNameW;
+    use windows_sys::Win32::System::Threading::GetCurrentProcess;
+    let mut name = [0u16; 512];
+    // SAFETY: our own process, an address in it, and a buffer of ours.
+    let n = unsafe { K32GetMappedFileNameW(GetCurrentProcess(), at as *const _, name.as_mut_ptr(), name.len() as u32) } as usize;
+    if n == 0 {
+        return "a section of the pagefile".to_owned();
+    }
+    let full = String::from_utf16_lossy(&name[..n]);
+    full.rsplit('\\').next().unwrap_or(&full).to_owned()
 }
 
 /// The committed regions of this process, by a walk over the address space.
@@ -134,7 +181,14 @@ fn committed_regions() -> Vec<Region> {
                 _ => None,
             };
             if let Some(kind) = kind {
-                out.push(Region { base: info.BaseAddress as usize, size: info.RegionSize as u64, kind });
+                const PAGE_WRITECOMBINE: u32 = 0x400;
+                out.push(Region {
+                    base: info.BaseAddress as usize,
+                    size: info.RegionSize as u64,
+                    kind,
+                    allocation: info.AllocationBase as usize,
+                    write_combined: info.Protect & PAGE_WRITECOMBINE != 0,
+                });
             }
         }
         match (info.BaseAddress as usize).checked_add(info.RegionSize) {
@@ -249,7 +303,10 @@ fn log() {
     let biggest: Vec<String> = census
         .biggest
         .iter()
-        .map(|&(at, b, k)| format!("{at:#x} {} MB {}", mb(b), if k == Kind::Private { "private" } else { "mapped" }))
+        .map(|&(at, b, k)| match k {
+            Kind::Private => format!("{at:#x} {} MB private", mb(b)),
+            _ => format!("{at:#x} {} MB mapped ({})", mb(b), mapped_name(at)),
+        })
         .collect();
     tracing::info!(
         n = N.fetch_add(1, Relaxed) + 1,
@@ -260,7 +317,9 @@ fn log() {
          containers {} ({} MB), translated shaders {} ({} MB host code), host copies of title memory {} ({} MB), XMem \
          heap blocks {} ({} MB); the pipeline library file {} MB, last save {} MB, {} MB let go from memory | in the \
          PC's memory shared with the card: staging of textures {} MB, upload buffers held by lists {} ({} MB) | named \
-         {} MB, unnamed {} MB of the private bytes; largest at host addresses: {}{heaps}",
+         {} MB, unnamed {} MB of the private bytes; largest at host addresses: {} | private at host addresses by \
+         allocation: {} MB in {} of 256 MB or more, {} MB in {} of 16 to 256 MB, {} MB in {} of 1 to 16 MB, {} MB in \
+         {} smaller; {} MB of it write-combined (the card driver's upload memory){heaps}",
         mb(private),
         mb(working),
         mb(seen),
@@ -292,6 +351,15 @@ fn log() {
         mb(found),
         mb(private.saturating_sub(found)),
         if biggest.is_empty() { "none".to_owned() } else { biggest.join(", ") },
+        mb(census.by_allocation[0].0),
+        census.by_allocation[0].1,
+        mb(census.by_allocation[1].0),
+        census.by_allocation[1].1,
+        mb(census.by_allocation[2].0),
+        census.by_allocation[2].1,
+        mb(census.by_allocation[3].0),
+        census.by_allocation[3].1,
+        mb(census.write_combined),
     );
 }
 
@@ -300,7 +368,25 @@ mod tests {
     use super::*;
 
     fn region(base: usize, size: u64, kind: Kind) -> Region {
-        Region { base, size, kind }
+        Region { base, size, kind, allocation: base, write_combined: false }
+    }
+
+    #[test]
+    fn host_private_is_sorted_by_the_allocation_it_is_part_of() {
+        let part = |base, allocation, size, write_combined| Region { base, size, kind: Kind::Private, allocation, write_combined };
+        let c = tally(
+            [
+                part(0x10_0000, 0x10_0000, 200 << 20, false),
+                part(0x20_0000, 0x10_0000, 100 << 20, true),
+                part(0x30_0000, 0x30_0000, 20 << 20, false),
+                part(0x40_0000, 0x40_0000, 2 << 20, false),
+                part(0x50_0000, 0x50_0000, 4096, false),
+                part(0x10, 0x10, 1 << 30, false),
+            ],
+            |at| at < 0x1000,
+        );
+        assert_eq!(c.by_allocation, [(300 << 20, 1), (20 << 20, 1), (2 << 20, 1), (4096, 1)]);
+        assert_eq!(c.write_combined, 100 << 20);
     }
 
     #[test]

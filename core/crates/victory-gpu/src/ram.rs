@@ -163,9 +163,15 @@ fn ladder_step() {
     let Some(free) = crate::host::available_physical_ram() else { return };
     let rung = rung_ms(free);
     STATS[5].store(rung, Relaxed);
-    if rung > NORMAL_MS {
+    // Scratch that is let go is made again by the next frame that needs it: freeing it every
+    // second only churns (a run freed 4 GB in two minutes and made it all again). It goes once
+    // per rung's bound, and only once the PC is under 4 GiB free.
+    static LAST_MS: AtomicU64 = AtomicU64::new(0);
+    let now = crate::host::coarse_ms();
+    if rung > MODERATE_MS || now.saturating_sub(LAST_MS.load(Relaxed)) < rung {
         return;
     }
+    LAST_MS.store(now, Relaxed);
     let freed = crate::host::free_spares();
     if freed == 0 {
         return;
