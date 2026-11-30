@@ -199,6 +199,7 @@ impl Shader {
                         hash = %self.hash,
                         user_data = t.host.user_data.len(),
                         samplers = t.host.samplers.len(),
+                        dxil = t.host.dxil.len(),
                         ms,
                         "shader translated"
                     ),
@@ -608,6 +609,20 @@ pub(crate) fn presented() {
 #[cfg(windows)]
 pub(crate) fn making() -> u64 {
     make::waiting()
+}
+
+/// Draws dropped for a pipeline not made yet since the start, by why: its
+/// shaders do not translate, its build was put off for memory, or a worker
+/// is still making it (`make::dropped_why`).
+#[cfg(windows)]
+pub(crate) fn dropped_why() -> [u64; 3] {
+    make::dropped_why()
+}
+
+/// Draws dropped for a pipeline left out on purpose since the start.
+#[cfg(windows)]
+pub(crate) fn left_out_all() -> u64 {
+    make::left_out_all()
 }
 
 /// Draws and dispatches asked of pipelines left out on purpose since the last
@@ -1235,6 +1250,8 @@ static FUNCTIONS: Table<24> = {
 };
 const _: () = assert!(object::slots(&FUNCTIONS) >= object::console_slots::PIPELINE);
 
+#[cfg(windows)]
+pub(crate) mod cost;
 #[cfg(windows)]
 pub(crate) mod host;
 #[cfg(windows)]

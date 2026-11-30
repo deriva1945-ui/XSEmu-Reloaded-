@@ -59,6 +59,7 @@ static DIR: OnceLock<PathBuf> = OnceLock::new();
 
 /// Keeps the pipeline library and the early list in `dir` from now on.
 pub fn use_pipeline_cache(dir: PathBuf) {
+    super::cost::use_folder(dir.clone());
     let _ = DIR.set(dir);
 }
 
@@ -604,6 +605,7 @@ fn library() -> Option<&'static Library> {
     LIBRARY
         .get_or_init(|| {
             let device = crate::host::host()?.device.cast::<ID3D12Device1>().ok()?;
+            super::cost::start();
             let blob = library_dir().map_or(Blob::None, |d| Blob::of(&d));
             let library = open(&device, blob);
             if library.is_none() {
@@ -831,7 +833,10 @@ pub(crate) fn pipeline(
             return Err(crate::memguard::refusal());
         };
         MADE.fetch_add(1, Ordering::Relaxed);
-        return create();
+        let began = std::time::Instant::now();
+        let made = create();
+        super::cost::made_in(0, super::cost::ms(began.elapsed()));
+        return made;
     };
     let began = std::time::Instant::now();
     let (loaded, named, held, during_save) = if never_load() {
@@ -879,6 +884,7 @@ pub(crate) fn pipeline(
             LOADED.fetch_add(1, Ordering::Relaxed);
             note_live(&wide, &pso);
             LOAD_US.fetch_add(began.elapsed().as_micros() as u64, Ordering::Relaxed);
+            super::cost::loaded_in(super::cost::ms(load_took));
             crate::host::trail(|| {
                 let label = LABEL.with(|l| l.borrow().clone());
                 format!("pipeline library: loaded {label} in {:.1} ms", began.elapsed().as_secs_f64() * 1e3)
@@ -892,8 +898,12 @@ pub(crate) fn pipeline(
         let Some(_permit) = crate::compilemem::begin(name) else {
             return Err(crate::memguard::refusal());
         };
+        // After the permit: waiting for memory is not the driver's compiler.
+        let compiled = std::time::Instant::now();
         let _call = call("make", name);
-        create()?
+        let made = create();
+        super::cost::made_in(super::cost::ms(load_took), super::cost::ms(compiled.elapsed()));
+        made?
     };
     MADE.fetch_add(1, Ordering::Relaxed);
     MAKE_US.fetch_add(began.elapsed().as_micros() as u64, Ordering::Relaxed);
@@ -1125,6 +1135,8 @@ pub(crate) fn save(now: bool) {
             )
         });
     }
+    super::cost::save();
+    super::cost::log(false);
     let slow: Vec<String> = slow_ones().iter().flatten().map(|(key, ms)| format!("{key} {ms}")).collect();
     let written = library_written
         .and_then(|()| write_atomically(&dir.join(SLOW_FILE), slow.join("\n").as_bytes()))
@@ -1276,6 +1288,7 @@ fn compact() {
 pub(crate) fn finish() {
     compact();
     save(true);
+    super::cost::finish();
 }
 
 /// How long a save waits after the last one while a run goes on, for a
@@ -1343,7 +1356,7 @@ fn replace_library(dir: &std::path::Path, tmp: &std::path::Path) -> std::io::Res
 /// Writes `bytes` to a temporary file beside `path`, then renames it over
 /// `path`: a reader never sees a part. Serialised so concurrent worker and
 /// shutdown saves do not race on the same staging file or target rename.
-fn write_atomically(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
+pub(super) fn write_atomically(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
     use std::sync::atomic::AtomicU64;
     static WRITING: Mutex<()> = Mutex::new(());
     static NEXT: AtomicU64 = AtomicU64::new(0);
