@@ -90,13 +90,15 @@ show it (`passes undone`, `refused back on the card`), and the switches can be t
 keeps it, as the legacy Core does (`crates/xcl/src/gpu/uma.rs`), instead of through host copies.
 It turns on the base's own in-place paths, each of which still wins when set on its own:
 
-- `VICTORY_INPLACE=2`: windows of title memory and title buffers in private memory;
+- `VICTORY_INPLACE=2`: windows of title memory and title buffers in private memory (level 1,
+  windows only, while late wait is on: the relay turns it on by default, and level 2 must not be
+  combined with it);
 - renderer port 1 (`VICTORY_PORT_CONSTANTS=1`) on every adapter (it is off by default on Ampere,
   the RTX 30 series), and for view memory at every address instead of the 32-bit graphics heap
   alone.
 
-Everything in place together stays within `VICTORY_INPLACE_MB` (4096): opening memory as a heap
-locks its pages into the PC's memory.
+Everything in place together stays within `VICTORY_INPLACE_MB` (4096), counting every region the
+port opens whole: opening memory as a heap locks its pages into the PC's memory.
 
 What it costs: the card reads that memory across the bus. The legacy Core measured imported pages
 8-22x slower for GPU loads and atomics on NVIDIA. So a run is read for both:

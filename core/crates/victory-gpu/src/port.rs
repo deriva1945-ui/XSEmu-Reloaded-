@@ -231,6 +231,16 @@ fn open_region(device: &ID3D12Device, at: u64, end: u64) -> Result<Region, (usiz
     if bytes > MOST {
         return Err((3, format!("{bytes:#x} bytes, over the most of a region")));
     }
+    // Above the 32-bit graphics heap (`VICTORY_GUEST_IN_PLACE`) the region's whole stretch is
+    // what the cap counts, not the buffer: it is what the heap locks into the PC's memory.
+    if first + bytes > LOW && !crate::inplace::room_for(bytes) {
+        if bytes > end - at && crate::inplace::room_for(end - at) {
+            offset += at - first;
+            (first, bytes) = (at, end - at);
+        } else {
+            return Err((6, format!("{bytes:#x} bytes would pass VICTORY_INPLACE_MB")));
+        }
+    }
     if first > at || first + bytes < end || offset % K64 != 0 {
         return Err((3, format!("the stretch {first:#x}+{bytes:#x} does not hold it")));
     }
@@ -284,7 +294,17 @@ fn committed(at: usize, len: usize) -> bool {
     true
 }
 
+/// The bytes of the regions open now: every page of them is locked into the PC's memory while
+/// its heap stands, whatever is placed in it (`crate::inplace::room_for` counts them).
+static OPEN_BYTES: AtomicU64 = AtomicU64::new(0);
+
+/// [`OPEN_BYTES`].
+pub(crate) fn open_bytes() -> u64 {
+    OPEN_BYTES.load(Ordering::Relaxed)
+}
+
 fn bounds(regions: &[Region]) {
+    OPEN_BYTES.store(regions.iter().map(|r| r.end - r.start).sum(), Ordering::Relaxed);
     let lo = regions.iter().map(|r| r.start).min().unwrap_or(0);
     let hi = regions.iter().map(|r| r.end).max().unwrap_or(0);
     BOUNDS[0].store(lo, Ordering::Relaxed);

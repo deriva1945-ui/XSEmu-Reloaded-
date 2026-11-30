@@ -88,7 +88,13 @@ pub(crate) fn level() -> u8 {
     static LEVEL: std::sync::OnceLock<u8> = std::sync::OnceLock::new();
     *LEVEL.get_or_init(|| {
         let asked = std::env::var("VICTORY_INPLACE").ok().and_then(|v| v.trim().parse().ok());
-        asked.unwrap_or(if guest_in_place() { 2 } else { 0 })
+        // Level 2 is not for late wait (on by default with the relay): `VICTORY_GUEST_IN_PLACE`
+        // takes level 1 then, windows outside buffers only.
+        asked.unwrap_or(match guest_in_place() {
+            true if crate::host::late() => 1,
+            true => 2,
+            false => 0,
+        })
     })
 }
 
@@ -98,7 +104,8 @@ pub(crate) fn level() -> u8 {
 /// compare or fetch back. It turns on, unless each is set on its own:
 ///
 /// - [`level`] 2: windows of title memory outside buffers and title buffers in private memory
-///   (`VICTORY_INPLACE=2`), up to `VICTORY_INPLACE_MB` (4096) at once;
+///   (`VICTORY_INPLACE=2`), up to `VICTORY_INPLACE_MB` (4096) at once; level 1 (windows only)
+///   while late wait is on, which level 2 must not be combined with;
 /// - renderer port 1 (`crate::port`, `VICTORY_PORT_CONSTANTS=1`), on this adapter too (it is off
 ///   by default on Ampere cards), and for view memory at every address, not only the title's
 ///   32-bit graphics heap: every stretch of a section the title maps is opened through a view
@@ -119,7 +126,7 @@ pub(crate) fn guest_in_place() -> bool {
 /// Whether `len` more bytes may be put in place under [`most`], counting both kinds and the
 /// port's.
 pub(crate) fn room_for(len: u64) -> bool {
-    STATS[1].load(Ordering::Relaxed) + STATS[3].load(Ordering::Relaxed) + len <= most()
+    STATS[1].load(Ordering::Relaxed) + STATS[3].load(Ordering::Relaxed) + crate::port::open_bytes() + len <= most()
 }
 
 /// What is in place now: windows, their bytes, title buffers, their bytes.
