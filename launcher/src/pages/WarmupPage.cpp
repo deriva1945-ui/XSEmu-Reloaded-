@@ -480,11 +480,11 @@ void WarmupPage::refresh()
     const RunnerSpec& pickedRunner = m_s.warmup.runnerFor(picked);
     const QString previousRunner = m_s.warmup.lastRun().value_or(WarmupRun{}).runnerId;
     const bool showResult = !active && st != State::Idle && !m_dismissed
-                            && (previousRunner == pickedRunner.id || (previousRunner.isEmpty() && pickedRunner.isBuiltIn()));
+                            && (previousRunner == pickedRunner.id || (previousRunner.isEmpty() && pickedRunner.speaksCoreProtocol()));
     // Keep showing the running runner; otherwise follow the current selection.
     const QString runnerId = active ? pr.runnerId : pickedRunner.id;
     const RunnerSpec* runner = m_s.runners.spec(runnerId);
-    if (runner && runner->isBuiltIn())
+    if (runner && runner->speaksCoreProtocol())
         runner = nullptr;
 
     // XSEmu's own warm-up turned off: one line instead of its buttons, banner and states
@@ -957,7 +957,7 @@ void WarmupPage::refreshRuns()
     m_runs->setVisible(!runs.isEmpty() || active);
     m_noRuns->setVisible(runs.isEmpty() && !active);
     const auto runnerName = [this](const QString& id) {
-        const RunnerSpec* spec = m_s.runners.spec(id.isEmpty() ? QString::fromLatin1(Runners::XSEmu) : id);
+        const RunnerSpec* spec = m_s.runners.spec(id.isEmpty() ? QString::fromLatin1(Runners::defaultRunnerId()) : id);
         return spec ? spec->name : QString();
     };
     QList<RunsTable::Row> rows;

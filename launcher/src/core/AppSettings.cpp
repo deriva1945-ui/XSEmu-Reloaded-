@@ -243,7 +243,7 @@ void AppSettings::removeCustomRunner(const QString& repo, const QString& runnerI
     }
 
     if (defaultRunner() == runnerId)
-        setDefaultRunner(fallbackRunner.isEmpty() || fallbackRunner == runnerId ? QString::fromLatin1(Runners::XSEmu) : fallbackRunner);
+        setDefaultRunner(fallbackRunner.isEmpty() || fallbackRunner == runnerId ? QString::fromLatin1(Runners::defaultRunnerId()) : fallbackRunner);
 
     QVariantMap games = readMap(Key::GameOverrides);
     bool touched = false;

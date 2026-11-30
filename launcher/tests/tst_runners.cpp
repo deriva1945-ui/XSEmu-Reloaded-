@@ -62,6 +62,7 @@ private slots:
     void runnerRuntimeOnWindows10();
     void meshShaderFamilies();
     void portWatchLaunchContracts();
+    void bundledCoreContract();
     void recommendation();
     void parsers_data();
     void parsers();
@@ -227,13 +228,16 @@ void TestRunners::initTestCase()
 void TestRunners::curatedList()
 {
     const QList<RunnerSpec>& list = Runners::curated();
-    QCOMPARE(list.size(), 14);
-    QCOMPARE(list.first().id, QStringLiteral("xsemu"));
-    QVERIFY(Runners::xsemu().isBuiltIn());
+    QCOMPARE(list.size(), 15);
+    // the XSEmu Core first, its legacy Core second: both ship with the launcher
+    QCOMPARE(list.first().id, QString::fromLatin1(Runners::XSEmuCore));
+    QCOMPARE(list.at(1).id, QString::fromLatin1(Runners::XSEmuLegacy));
+    QVERIFY(list.first().isBundled());
+    QVERIFY(list.at(1).speaksCoreProtocol());
     for (const RunnerSpec& r : list) {
         QVERIFY2(Runners::find(r.id) == &r, qPrintable(r.id));
-        QVERIFY2(r.isPinned(), qPrintable(r.id)); // the feed re-pins the Windows-only ones here
-        if (!r.isBuiltIn()) {
+        QVERIFY2(r.isPinned() || r.shipsWithLauncher(), qPrintable(r.id)); // the feed re-pins the Windows-only ones here
+        if (!r.speaksCoreProtocol()) {
             QVERIFY(!r.canPause && !r.canOverlay);
             QCOMPARE(r.embed, RunnerSpec::Embed::Docked);
         }
@@ -245,10 +249,12 @@ void TestRunners::curatedList()
             QCOMPARE(r.consoleOnly, QStringLiteral("anaconda"));
         else if (r.id == QLatin1String("victory-lite"))
             QCOMPARE(r.consoleOnly, QStringLiteral("lockhart"));
+        else if (r.id == QLatin1String(Runners::XSEmuCore))
+            QCOMPARE(r.consoleOnly, QStringLiteral("lockhart")); // its command line always asks for a Series S
         else
             QVERIFY2(r.consoleOnly.isEmpty(), qPrintable(r.id));
     }
-    QVERIFY(!Runners::xsemu().pinsConsole());
+    QVERIFY(!Runners::find(Runners::XSEmuLegacy)->pinsConsole());
     QVERIFY(Runners::find(QStringLiteral("victory-dexnom"))->pinsConsole());
     QVERIFY(Runners::find(QStringLiteral("victory-lite"))->pinsConsole());
 
@@ -790,6 +796,63 @@ void TestRunners::meshShaderFamilies()
     QCOMPARE(rec(Runners::kVendorIntel, QStringLiteral("Intel Iris Xe Graphics"), 6), QStringLiteral("xsemu"));
 }
 
+// The bundled XSEmu Core is the launcher's own emulator, built from core/: it ships beside the
+// launcher, runs as a program of its own, and is started with VIctory-NVIDIA's command line.
+void TestRunners::bundledCoreContract()
+{
+    const RunnerSpec* core = Runners::find(Runners::XSEmuCore);
+    QVERIFY(core);
+    QCOMPARE(core->install, RunnerSpec::Install::Bundled);
+    QVERIFY(core->isBundled());
+    QVERIFY(core->shipsWithLauncher());
+    QVERIFY(!core->speaksCoreProtocol());
+    QCOMPARE(core->executable, QStringLiteral("XSEmuCore.exe"));
+    QCOMPARE(core->repo, QStringLiteral("zortos293/xsemu"));
+    QVERIFY(core->windowsOnly);
+    // its command line always asks for a Series S, so the launcher says so and writes no console choice
+    QCOMPARE(core->consoleOnly, QStringLiteral("lockhart"));
+    QCOMPARE(core->stop, RunnerSpec::Stop::CloseWindow);
+    QCOMPARE(core->embed, RunnerSpec::Embed::Docked);
+    QVERIFY(!core->canPause && !core->canOverlay);
+    QCOMPARE(core->precache.size(), 1);
+    QCOMPARE(core->precache.first().args, QStringList{QStringLiteral("warm")});
+
+    // it is a file in the launcher's own folder, not something that is installed
+    QCOMPARE(core->bundledProgram(), QDir(Paths::coreDir()).filePath(QStringLiteral("XSEmuCore.exe")));
+    QCOMPARE(core->pinnedVersion(), QString());
+    QVERIFY(!core->isPinned());
+
+    const QString game = QDir::toNativeSeparators(QStringLiteral("C:/Games/My Dump/game_scarlett_master.exe"));
+    const auto tokens = core->tokens(QStringLiteral("C:/Games/My Dump"), game, QStringLiteral("7952987A"), QStringLiteral("lockhart"), 0);
+    QCOMPARE(core->runArguments(tokens, {}, {}), (QStringList{QStringLiteral("play"), game, QStringLiteral("--series-s")}));
+    // its frame cap is an argument: `victory play` clears the VICTORY_* variables it was started with
+    QCOMPARE(core->runArguments(tokens, {}, {{QStringLiteral("fps"), QStringLiteral("16667")}}),
+             (QStringList{QStringLiteral("play"), game, QStringLiteral("--series-s"), QStringLiteral("--set"),
+                          QStringLiteral("VICTORY_FRAME_INTERVAL_US=16667")}));
+
+    qputenv("VICTORY_CONFIG", "C:/somewhere/victory.toml");
+    qputenv("VICTORY_KEYS", "C:/somewhere/keys.ini");
+    const QProcessEnvironment env = core->processEnvironment(tokens, {}, false, {});
+    QCOMPARE(env.value(QStringLiteral("VICTORY_HOME")), QDir::toNativeSeparators(Paths::runnerDir(Runners::XSEmuCore)));
+    QCOMPARE(env.value(QStringLiteral("VICTORY_GAME_DIR")), QDir::toNativeSeparators(QFileInfo(game).absolutePath()));
+    QCOMPARE(env.value(QStringLiteral("VICTORY_CACHE_DIR")),
+             QDir::toNativeSeparators(QDir(Paths::runnerDir(Runners::XSEmuCore)).filePath(QStringLiteral("cache"))));
+    QCOMPARE(env.value(QStringLiteral("VICTORY_DATA_DIR")),
+             QDir::toNativeSeparators(QDir(Paths::runnerDir(Runners::XSEmuCore)).filePath(QStringLiteral("data"))));
+    QCOMPARE(env.value(QStringLiteral("VICTORY_PIPELINE_BOOK")), QStringLiteral("1"));
+    QCOMPARE(env.value(QStringLiteral("VICTORY_HOST_WAVE")), QStringLiteral("32"));
+    // play refuses keys it was not given and stops on a config file that is not there: neither is passed on
+    QVERIFY(!env.contains(QStringLiteral("VICTORY_CONFIG")));
+    QVERIFY(!env.contains(QStringLiteral("VICTORY_KEYS")));
+    qunsetenv("VICTORY_CONFIG");
+    qunsetenv("VICTORY_KEYS");
+
+    // a game runs with the Core the launcher carries: here that is the legacy Core (no core/XSEmuCore.exe
+    // beside this test binary), which is what a bundle that has not been updated to the new Core has too
+    QVERIFY(!QFileInfo::exists(core->bundledProgram()));
+    QCOMPARE(QString::fromLatin1(Runners::defaultRunnerId()), QString::fromLatin1(Runners::XSEmuLegacy));
+}
+
 void TestRunners::portWatchLaunchContracts()
 {
     const QString path = QStringLiteral("C:/Games/My Dump/game_scarlett_master.exe");
@@ -816,7 +879,8 @@ void TestRunners::portWatchLaunchContracts()
 void TestRunners::recommendation()
 {
     auto all = [](const QString&) { return true; };
-    auto none = [](const QString& id) { return id == QLatin1String(Runners::XSEmu); };
+    const QString core = QString::fromLatin1(Runners::defaultRunnerId());
+    auto none = [core](const QString& id) { return id == core; };
     const auto vram = [](int gigabytes) { return quint64(gigabytes) * kGb; };
     QCOMPARE(Runners::recommend(Runners::kVendorAmd, QStringLiteral("Radeon RX 7900 XTX"), vram(24), 64 * kGb, all).runnerId, QStringLiteral("victory-7900xtx"));
     QCOMPARE(Runners::recommend(Runners::kVendorAmd, QStringLiteral("Radeon RX 7800 XT"), vram(16), 32 * kGb, all).runnerId, QStringLiteral("victory-dexnom"));
@@ -826,8 +890,8 @@ void TestRunners::recommendation()
     QVERIFY(nv.reason.contains(QStringLiteral("NVIDIA GPU (sample)")));
     auto withoutVictoryNvidia = [](const QString& id) { return id != QLatin1String("victory-nvidia"); };
     QCOMPARE(Runners::recommend(Runners::kVendorNvidia, {}, vram(12), 32 * kGb, withoutVictoryNvidia).runnerId, QStringLiteral("kelvaroq"));
-    QCOMPARE(Runners::recommend(Runners::kVendorNvidia, {}, vram(12), 32 * kGb, none).runnerId, QStringLiteral("xsemu"));
-    QCOMPARE(Runners::recommend(Runners::kVendorIntel, QStringLiteral("Arc A770"), vram(8), 32 * kGb, all).runnerId, QStringLiteral("xsemu"));
+    QCOMPARE(Runners::recommend(Runners::kVendorNvidia, {}, vram(12), 32 * kGb, none).runnerId, core);
+    QCOMPARE(Runners::recommend(Runners::kVendorIntel, QStringLiteral("Arc A770"), vram(8), 32 * kGb, all).runnerId, core);
     QCOMPARE(Runners::recommend(0, {}, 0, 32 * kGb, all).runnerId, QStringLiteral("xsemu"));
     const auto blocked = Runners::recommend(Runners::kVendorAmd, QStringLiteral("Radeon"), vram(16), 64 * kGb, none);
     QCOMPARE(blocked.runnerId, QStringLiteral("xsemu"));

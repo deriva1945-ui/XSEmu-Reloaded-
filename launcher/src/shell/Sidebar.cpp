@@ -411,8 +411,8 @@ void Sidebar::refresh()
             tone = Theme::Tone::Accent;
             break;
         case EmulatorController::State::Running:
-            status = m_s.emulator.runner().isBuiltIn() ? QStringLiteral("Playing") : QStringLiteral("Running · own window");
-            if (!m_s.emulator.runner().isBuiltIn())
+            status = m_s.emulator.runner().speaksCoreProtocol() ? QStringLiteral("Playing") : QStringLiteral("Running · own window");
+            if (!m_s.emulator.runner().speaksCoreProtocol())
                 tone = Theme::Tone::Accent;
             break;
         case EmulatorController::State::Paused:

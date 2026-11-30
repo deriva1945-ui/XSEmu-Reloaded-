@@ -336,7 +336,7 @@ QString TestRunnerUpdate::runnerJson(const QString& id) const { return QDir(Path
 void TestRunnerUpdate::clearInstalledRecords()
 {
     for (const RunnerSpec& spec : Runners::curated()) {
-        if (!spec.isBuiltIn())
+        if (!spec.shipsWithLauncher())
             QFile::remove(runnerJson(spec.id));
     }
 }

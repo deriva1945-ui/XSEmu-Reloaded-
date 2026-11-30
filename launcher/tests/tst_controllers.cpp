@@ -620,8 +620,9 @@ void TestControllers::eachRunnerTakesItsOwnGameSettings()
     QVERIFY(f.settings.isEmpty());
     QCOMPARE(f.options.size(), 1);
     QCOMPARE(f.options.first().key, QStringLiteral("ambient"));
-    QVERIFY(Runners::xsemu().settings.isEmpty());
-    QVERIFY(Runners::xsemu().options.isEmpty());
+    const RunnerSpec& legacy = *Runners::find(Runners::XSEmuLegacy);
+    QVERIFY(legacy.settings.isEmpty());
+    QVERIFY(legacy.options.isEmpty());
 
     const Game game = fixtureGame(QStringLiteral("Signal Garden"));
     const QString record = m_dir->filePath(QStringLiteral("record-settings.jsonl"));

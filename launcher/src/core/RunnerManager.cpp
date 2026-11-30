@@ -153,7 +153,7 @@ void RunnerManager::applyLocations()
     Paths::setRunnerLocations(m_settings->runnerLocations());
     m_sizes.clear();
     for (const RunnerSpec* r : specs()) {
-        if (r->isBuiltIn())
+        if (r->shipsWithLauncher())
             continue;
         emit changed(r->id);
         emit stateChanged(r->id);
@@ -192,8 +192,8 @@ bool RunnerManager::relocate(const QString& id, const QString& folder, Relocatio
         return false;
     };
     const RunnerSpec* spec = this->spec(id);
-    if (!spec || spec->isBuiltIn())
-        return refuse(QStringLiteral("XSEmu Core comes with the launcher; it has no folder of its own to move."));
+    if (!spec || spec->shipsWithLauncher())
+        return refuse(QStringLiteral("%1 comes with the launcher; it has no folder of its own to move.").arg(spec ? spec->name : QStringLiteral("The Core")));
     if (!m_settings)
         return refuse(QStringLiteral("Runner locations need the launcher settings."));
     if (const QString busy = busyReason(id); !busy.isEmpty())
@@ -361,7 +361,7 @@ bool RunnerManager::setRunnersFolder(const QString& folder, QString* error)
     if (next != current) {
         const QHash<QString, QString> locations = m_settings->runnerLocations();
         for (const RunnerSpec* r : specs()) {
-            if (!r->isBuiltIn() && !locations.contains(r->id) && QFileInfo::exists(Paths::runnerDir(r->id)))
+            if (!r->shipsWithLauncher() && !locations.contains(r->id) && QFileInfo::exists(Paths::runnerDir(r->id)))
                 m_settings->setRunnerLocation(r->id, current);
         }
     }
@@ -380,8 +380,13 @@ RunnerManager::Status RunnerManager::status(const QString& id) const
         return s;
     }
     s.pinnedVersion = spec->pinnedVersion();
-    if (spec->isBuiltIn()) {
+    if (spec->shipsWithLauncher()) {
+        // It comes with the launcher, so there is nothing to install. A bundled one says where its
+        // own program is; the legacy Core is found through the emulator path in Settings
+        // (Paths::defaultEmulatorPath), which a player may have pointed somewhere else.
         s.state = State::BuiltIn;
+        if (spec->isBundled())
+            s.executable = spec->bundledProgram();
         return s;
     }
     const QJsonObject rec = installRecord(id);
@@ -448,7 +453,7 @@ RunnerManager::Status RunnerManager::status(const QString& id) const
 RunnerManager::Target RunnerManager::target(const RunnerSpec& spec, const QString& installed) const
 {
     Target want;
-    if (spec.isBuiltIn() || !spec.isPinned())
+    if (spec.shipsWithLauncher() || !spec.isPinned())
         return want; // nothing on this PC to install: no update can be offered either
     const QString pin = spec.pinnedVersion();
     if (installed.isEmpty()) {
@@ -525,8 +530,8 @@ bool RunnerManager::rollback(const QString& id, QString* error)
         return false;
     };
     const RunnerSpec* spec = this->spec(id);
-    if (!spec || spec->isBuiltIn())
-        return refuse(QStringLiteral("XSEmu Core comes with the launcher and cannot be rolled back here."));
+    if (!spec || spec->shipsWithLauncher())
+        return refuse(QStringLiteral("%1 comes with the launcher and cannot be rolled back here.").arg(spec ? spec->name : QStringLiteral("The Core")));
     if (const QString busy = busyReason(id); !busy.isEmpty())
         return refuse(busy);
     const QJsonObject rec = installRecord(id);
@@ -614,7 +619,7 @@ bool RunnerManager::checkForUpdates()
         // A runner the user added is the exact commit they imported: its build scripts, pre-cache
         // commands and CLI contract were read from that commit, so a newer upstream commit is never
         // offered for it (target() refuses one too, for a cache written before this rule).
-        if (runner->isBuiltIn() || runner->custom || runner->repo.isEmpty() || !hasInstall(runner->id))
+        if (runner->shipsWithLauncher() || runner->custom || runner->repo.isEmpty() || !hasInstall(runner->id))
             continue;
         installed << runner;
     }
@@ -668,8 +673,8 @@ bool RunnerManager::installVersion(const QString& id, const QString& installedVe
         return false;
     };
     const RunnerSpec* spec = this->spec(id);
-    if (!spec || spec->isBuiltIn())
-        return refuse(QStringLiteral("XSEmu Core comes with the launcher and has nothing to install."));
+    if (!spec || spec->shipsWithLauncher())
+        return refuse(QStringLiteral("%1 comes with the launcher and has nothing to install.").arg(spec ? spec->name : QStringLiteral("The Core")));
     const Target want = target(*spec, installedVersion);
     if (!spec->isPinned() && !want.upstream)
         return refuse(QStringLiteral("%1 is not available yet: no release is pinned for this launcher version.").arg(spec->name));
@@ -693,8 +698,8 @@ bool RunnerManager::installChosen(const QString& id, const RunnerUpdate::Entry& 
         return false;
     };
     const RunnerSpec* spec = this->spec(id);
-    if (!spec || spec->isBuiltIn())
-        return refuse(QStringLiteral("XSEmu Core comes with the launcher and has nothing to install."));
+    if (!spec || spec->shipsWithLauncher())
+        return refuse(QStringLiteral("%1 comes with the launcher and has nothing to install.").arg(spec ? spec->name : QStringLiteral("The Core")));
     if (spec->custom)
         return refuse(QStringLiteral("%1 is a runner you added, so it stays at the commit you imported.").arg(spec->name));
     if (version.version().isEmpty())
@@ -730,8 +735,8 @@ bool RunnerManager::startInstall(const QString& id, const RunnerSpec& chosen, QS
         return false;
     };
     const RunnerSpec* spec = this->spec(id);
-    if (!spec || spec->isBuiltIn())
-        return refuse(QStringLiteral("XSEmu Core comes with the launcher and has nothing to install."));
+    if (!spec || spec->shipsWithLauncher())
+        return refuse(QStringLiteral("%1 comes with the launcher and has nothing to install.").arg(spec ? spec->name : QStringLiteral("The Core")));
     if (spec->custom && m_inUse) {
         if (const QString busy = m_inUse(id); !busy.isEmpty())
             return refuse(busy);
@@ -803,9 +808,9 @@ void RunnerManager::cancel()
 bool RunnerManager::uninstall(const QString& id, QString* error)
 {
     const RunnerSpec* spec = this->spec(id);
-    if (!spec || spec->isBuiltIn()) {
+    if (!spec || spec->shipsWithLauncher()) {
         if (error)
-            *error = QStringLiteral("XSEmu Core comes with the launcher and cannot be uninstalled here.");
+            *error = QStringLiteral("%1 comes with the launcher and cannot be uninstalled here.").arg(spec ? spec->name : QStringLiteral("The Core"));
         return false;
     }
     if (const QString busy = busyReason(id); !busy.isEmpty()) {
@@ -865,7 +870,7 @@ bool RunnerManager::removeCustomRunner(QString id, const QString& fallbackRunner
     if (const QString busy = busyReason(id); !busy.isEmpty())
         return refuse(busy);
     const QString fallback = fallbackRunner.isEmpty() || fallbackRunner == id || !this->spec(fallbackRunner)
-                                 ? QString::fromLatin1(Runners::XSEmu)
+                                 ? QString::fromLatin1(Runners::defaultRunnerId())
                                  : fallbackRunner;
     // the settings go first: each write reaches the pages through applyLocations() while the runner is
     // still known, and the catalogue signal that follows a moment later takes the card away
@@ -950,7 +955,7 @@ void RunnerManager::simulateForScreenshot(const QString& id, const Status& statu
 qint64 RunnerManager::installedBytes(const QString& id)
 {
     const RunnerSpec* spec = this->spec(id);
-    if (!spec || spec->isBuiltIn())
+    if (!spec || spec->shipsWithLauncher())
         return 0;
     if (const auto it = m_sizes.constFind(id); it != m_sizes.constEnd())
         return *it;
@@ -986,7 +991,7 @@ QString RunnerManager::cachePath(const QString& id) const
     const RunnerSpec* spec = this->spec(id);
     if (!spec)
         return {};
-    if (spec->isBuiltIn())
+    if (spec->speaksCoreProtocol())
         return Paths::dxilCacheDir();
     return spec->resolvedCacheDir();
 }

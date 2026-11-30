@@ -383,8 +383,8 @@ void showNotEnoughRam(QWidget* window, const Game& game, const EmulatorControlle
 
 bool LaunchErrors::shadersCold(Services& s, const Game& game)
 {
-    if (!s.emulator.runnerFor(game).isBuiltIn())
-        return false; // a third-party runner keeps its own cache; its pre-cache is optional
+    if (!s.emulator.runnerFor(game).speaksCoreProtocol())
+        return false; // the cores built on VIctory keep their own cache; their pre-cache is optional
     switch (shownShaderState(s.settings, game.titleId(), s.settings.recentWarmups(), s.shaderCache.snapshot())) {
     case TitleShaderState::NeverWarmed:
     case TitleShaderState::LastRunIncomplete:
@@ -527,7 +527,7 @@ void LaunchErrors::showLaunchProblem(QWidget* window, Services& s, const Game& g
         begin(d, QStringLiteral("download"), Theme::Tone::Accent, QStringLiteral("%1 is not installed").arg(runner.name));
         d->body()->addWidget(paragraph(check.reason));
         d->addButton(actionButton(d, QStringLiteral("Play with XSEmu Core"), [&s, game, retry] {
-            s.settings.setGameOverride(game.titleId(), QStringLiteral("runner"), QString::fromLatin1(Runners::XSEmu));
+            s.settings.setGameOverride(game.titleId(), QStringLiteral("runner"), QString::fromLatin1(Runners::defaultRunnerId()));
             retry();
         }, Button::Variant::Secondary));
         d->addButton(actionButton(d, QStringLiteral("Install %1").arg(runner.name), [&s, id = runner.id] { s.runners.install(id); }, Button::Variant::Primary, QStringLiteral("download")));

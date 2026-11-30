@@ -28,7 +28,7 @@ namespace RunnerUi {
 
 QString owner(const RunnerSpec& spec)
 {
-    if (spec.isBuiltIn())
+    if (spec.shipsWithLauncher())
         return QStringLiteral("built in");
     return QStringLiteral("by %1").arg(spec.author.isEmpty() ? spec.repo.section(QLatin1Char('/'), 0, 0) : spec.author);
 }
@@ -36,7 +36,7 @@ QString owner(const RunnerSpec& spec)
 QString repoLine(const RunnerSpec& spec, const QString& latest)
 {
     QStringList parts{spec.sourceLabel()};
-    if (spec.isBuiltIn())
+    if (spec.shipsWithLauncher())
         parts << QStringLiteral("launcher %1").arg(QStringLiteral(XSEMU_VERSION));
     else if (!spec.pinnedVersion().isEmpty()) {
         const QString pinned = spec.custom ? spec.pinnedVersion().left(7) : spec.pinnedVersion();
@@ -72,7 +72,7 @@ Badge* vendorBadge(const RunnerSpec& spec)
 void updatePrecacheBadge(Badge* badge, const RunnerSpec& spec, bool coreWarmupEnabled)
 {
     const bool supported = spec.supportsPrecache();
-    const bool coreDisabled = spec.isBuiltIn() && !coreWarmupEnabled;
+    const bool coreDisabled = spec.speaksCoreProtocol() && !coreWarmupEnabled;
     QString text = supported ? QStringLiteral("Precaching supported") : QStringLiteral("Precaching unsupported");
     if (supported && !spec.precacheMethod.isEmpty())
         text += QStringLiteral(" · ") + spec.precacheMethod;
@@ -197,7 +197,7 @@ QList<const RunnerSpec*> displayOrder(Services& s, const QString& first)
     auto rank = [&](const RunnerSpec* r) {
         if (!first.isEmpty() && r->id == first)
             return 0;
-        if (r->isBuiltIn())
+        if (r->shipsWithLauncher())
             return 1;
         if (r->id == recommended)
             return 2;
@@ -383,7 +383,7 @@ QWidget* versionRow(Services& s, const RunnerSpec& spec, const RunnerUpdate::Ent
 void openVersionPicker(QWidget* window, Services& s, const QString& runnerId)
 {
     const RunnerSpec* found = s.runners.spec(runnerId);
-    if (!found || found->isBuiltIn() || found->custom)
+    if (!found || found->shipsWithLauncher() || found->custom)
         return; // a custom runner stays at the commit it was imported at
     const RunnerSpec spec = *found;
     const bool build = spec.install == RunnerSpec::Install::BuildFromSource;
@@ -549,7 +549,7 @@ void confirmVersion(QWidget* window, Services& s, const QString& runnerId, const
 void changeLocation(QWidget* window, Services& s, const QString& runnerId, const QString& proposed)
 {
     const RunnerSpec* spec = s.runners.spec(runnerId);
-    if (!spec || spec->isBuiltIn())
+    if (!spec || spec->shipsWithLauncher())
         return;
     const RunnerManager::State state = s.runners.status(runnerId).state;
     const bool installed = state == RunnerManager::State::Installed || state == RunnerManager::State::UpdateAvailable;
