@@ -174,11 +174,17 @@ pub fn flush() {
     }
 }
 
-pub(crate) fn access_violation_notice(tid: u32, unhandled: bool) {
+pub(crate) fn access_violation_notice(tid: u32, unhandled: bool, detail: &[String]) {
     if let Ok(mut g) = FILE.try_lock() {
         if let Some(f) = g.as_mut() {
+            let at = uptime();
             let kind = if unhandled { "unhandled exception" } else { "title dump requested for exception" };
-            let _ = writeln!(f, "[{:9.3}][{tid:5}][ERROR] {kind} 0xc0000005; raw diagnostics are local only", uptime());
+            let _ = writeln!(f, "[{at:9.3}][{tid:5}][ERROR] {kind} 0xc0000005; raw diagnostics are local only");
+            // the record has all of this; the log gets it too, and under the same try_lock: a crash
+            // cannot wait for the log's lock, which the faulting thread may be holding
+            for line in detail {
+                let _ = writeln!(f, "[{at:9.3}][{tid:5}][ERROR] {line}");
+            }
         }
     }
 }

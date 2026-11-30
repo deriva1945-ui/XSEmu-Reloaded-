@@ -199,8 +199,38 @@ pub fn write_final(crash: Option<String>) {
 
 fn write_report(boot: &crate::config::Boot) {
     let r = build();
-    if let Ok(s) = serde_json::to_string_pretty(&r) {
-        let _ = std::fs::write(boot.report_path(), s);
+    let Ok(s) = serde_json::to_string_pretty(&r) else { return };
+    let _ = std::fs::write(boot.report_path(), &s);
+    keep_this_runs(&s, boot);
+}
+
+/// How many per-run reports are kept beside `report.json`.
+const KEPT_REPORTS: usize = 8;
+
+/// `report.json` is written again by every run, so the report of a run that crashed is gone as soon
+/// as the next one starts - and a crash is exactly when the report is worth keeping. This keeps a
+/// copy named by the run's time and the newest `KEPT_REPORTS` of them, beside `report.json`.
+fn keep_this_runs(report: &str, boot: &crate::config::Boot) {
+    let dir = boot.logs_dir();
+    let secs = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs());
+    let path = dir.join(format!("report-{secs}.json"));
+    if std::fs::write(&path, report).is_err() {
+        return;
+    }
+    let Ok(entries) = std::fs::read_dir(&dir) else { return };
+    let mut kept: Vec<(u64, std::path::PathBuf)> = entries
+        .flatten()
+        .filter_map(|e| {
+            let name = e.file_name().to_str()?.to_string();
+            let secs = name.strip_prefix("report-")?.strip_suffix(".json")?.parse::<u64>().ok()?;
+            Some((secs, e.path()))
+        })
+        .collect();
+    kept.sort_unstable_by(|a, b| b.0.cmp(&a.0));
+    for (_, old) in kept.into_iter().skip(KEPT_REPORTS) {
+        let _ = std::fs::remove_file(old);
     }
 }
 

@@ -705,7 +705,8 @@ unsafe fn report(
         None
     };
     if summary {
-        crate::log::access_violation_notice(tid, title.is_none());
+        let detail = describe_fault(&rec, ctx.as_ref().map(|c| &c.0));
+        crate::log::access_violation_notice(tid, title.is_none(), &detail);
     }
     if let Some(file) = file.as_ref().filter(|_| rec.NumberParameters >= 2) {
         let details = crate::alias::crash_ownership(rec.ExceptionInformation[1])
@@ -766,6 +767,35 @@ unsafe fn report(
         }
     }
     result.is_ok()
+}
+
+/// What the crash line could not say: where the code was, and for an access violation what it
+/// tried to touch, then the calls that led there. This runs on the reporter thread, which holds the
+/// faulting thread's frozen context while that thread is parked in the handler, so its stack is
+/// still there to walk. play-242's fault address resolved to read-only data, so the module of the
+/// address and the target, not the instruction pointer alone, are what name the crash.
+unsafe fn describe_fault(rec: &EXCEPTION_RECORD, ctx: Option<&CONTEXT>) -> Vec<String> {
+    let mut first = format!(
+        "crash: {:#010x} in {}",
+        rec.ExceptionCode as u32,
+        crate::modules::describe_address(rec.ExceptionAddress as usize)
+    );
+    if rec.NumberParameters >= 2 {
+        let touched = rec.ExceptionInformation[1] as usize;
+        first.push_str(&format!(
+            "; a {} of {touched:#x} ({})",
+            access_type(rec.ExceptionInformation[0]),
+            crate::modules::describe_address(touched)
+        ));
+    }
+    let mut out = vec![first];
+    if let Some(c) = ctx {
+        let stack = super::stack_callers_n(c.Rsp as usize, 16);
+        if !stack.is_empty() {
+            out.push(format!("crash: the stack: {stack}"));
+        }
+    }
+    out
 }
 
 fn access_type(value: usize) -> &'static str {
