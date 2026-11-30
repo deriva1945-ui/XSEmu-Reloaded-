@@ -159,6 +159,12 @@ pub(crate) fn place_for(start: u64, len: u64, window: bool) -> Option<Placed> {
     if !wanted(start, len) {
         return None;
     }
+    // Above the 32-bit graphics heap (`VICTORY_GUEST_IN_PLACE`'s own ground) a title buffer is not
+    // put in place while late wait is on, as `crate::inplace::level` keeps level 2 off then:
+    // windows only.
+    if !window && start.saturating_add(len) > LOW && crate::host::late() {
+        return None;
+    }
     let host = crate::host::host()?;
     match place_in(&host.device, start, len) {
         Ok(placed) => {

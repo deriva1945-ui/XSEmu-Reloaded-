@@ -219,7 +219,7 @@ pub(crate) fn place_for(start: u64, len: u64, window: bool) -> Option<Placed> {
         STATS[4].fetch_add(1, Ordering::Relaxed);
         return None;
     }
-    if STATS[1].load(Ordering::Relaxed) + STATS[3].load(Ordering::Relaxed) + len > most() {
+    if !room_for(len) {
         STATS[6].fetch_add(1, Ordering::Relaxed);
         return None;
     }
