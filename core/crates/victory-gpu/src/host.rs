@@ -1314,6 +1314,9 @@ pub(crate) fn made_aside<T: Send + Sync>(
 }
 
 fn create() -> anyhow::Result<Host> {
+    // The PC's own memory (`VICTORY_RAM_LADDER`, `VICTORY_RAM_TRIM`, `VICTORY_WORKING_SET_TRIM_S`):
+    // the thread starts here, before the driver maps its shader cache while it makes the device.
+    crate::ram::start();
     // SAFETY: plain D3D12 object creation with valid descriptions.
     unsafe {
         // The debug layer only in builds with diagnostics.
@@ -3321,6 +3324,23 @@ fn free_all_spares() -> u64 {
     drop(chunks);
     drop(uploads);
     bytes
+}
+
+/// Lets go of the scratch a frame keeps ([`free_all_spares`]) for the free-RAM ladder
+/// (`VICTORY_RAM_LADDER`, `crate::ram`): upload chunks and pooled copy sources, which are made
+/// again when one is needed. The bytes freed.
+pub(crate) fn free_spares() -> u64 {
+    free_all_spares()
+}
+
+/// The process's working set in bytes (0: not read), for the working-set trim's line.
+pub(crate) fn working_set_bytes() -> u64 {
+    use windows_sys::Win32::System::ProcessStatus::{K32GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS};
+    use windows_sys::Win32::System::Threading::GetCurrentProcess;
+    let mut c = PROCESS_MEMORY_COUNTERS { cb: size_of::<PROCESS_MEMORY_COUNTERS>() as u32, ..Default::default() };
+    // SAFETY: our own process and a sized structure.
+    unsafe { K32GetProcessMemoryInfo(GetCurrentProcess(), &mut c, c.cb) };
+    c.WorkingSetSize as u64
 }
 
 /// What `make` gives, and when it failed for want of memory (`E_OUTOFMEMORY`)
@@ -13960,6 +13980,7 @@ impl Meter {
         crate::streamline::line(frames);
         crate::resource::slot_evict_line();
         crate::vram::line();
+        crate::ram::line();
         card_clock_line(frames, ms);
         crate::cardmeter::line(frames);
         two_queues::line(frames);

@@ -22,6 +22,20 @@ Off by default; both are read once, at the first host texture.
 | `VICTORY_VRAM_LOW_PCT` | Where a pass stops: 85 for the once-a-second pass, 80 for the pass an allocation asks for. A value that is not 1 to 100, or a low that is not below the high, is refused and the defaults are used. |
 | `VICTORY_VRAM_BUDGET_MB` | Caps the budget both measure against, as before (it was already read by `Host::video_memory`). |
 
+## The PC's own memory: the ladder and the trims
+
+`core/crates/victory-gpu/src/ram.rs`, off by default, each behind its own switch.
+
+| Variable | What it does |
+|---|---|
+| `VICTORY_RAM_LADDER=1` | Shortens the idle bound the texture sweep uses, by free physical RAM: memory unused for 300 s may go with 12 GiB or more free, 10 s from 4 GiB, 5 s from 2 GiB, 2 s below. Upload chunks and pooled copy sources (scratch that is made again when needed) are let go at the 10 s rung and below. |
+| `VICTORY_RAM_TRIM=1` | Takes the files mapped into the process (the driver's shader cache above all) out of its working set while the PC has less than 6 GiB available, every second. A walk that frees less than 128 MiB is not repeated for 10 s. |
+| `VICTORY_WORKING_SET_TRIM_S=<seconds>` | Every that many seconds, asks Windows to trim this process's working set (`SetProcessWorkingSetSizeEx(…, MAX, MAX, 0)`). Unset or 0: off. What it costs is the fault when a trimmed page is touched again. |
+
+A trim frees nothing: every page stays mapped and committed. What changes is what
+`GlobalMemoryStatusEx` counts as available, which is what the title's own admission and the
+ladder look at.
+
 What is paged out is a host copy of a title texture that nothing asked for in a frame and a
 quarter of a second (an allocation asking for room) or four frames and one and a half seconds (the
 pass), plain textures before render targets, depth textures and unordered-access ones, the bigger
@@ -41,6 +55,15 @@ Every line a run needs is already in its log; these are this module's:
   to page out` — the pass is pressed and has nothing to take (at most one every 15 s).
 - `card memory pass: less than 80% of what the last pass paged out is still out (a submission
   makes resident what it uses); no pass for a while` — the pass is not helping; it stands down 15 s.
+- `memory ladder (VICTORY_RAM_LADDER): N MB of scratch upload buffers let go; M MB of RAM free, so
+  memory unused for S s may go` — a rung that freed scratch (first, then every tenth).
+- `memory trim (VICTORY_RAM_TRIM): N MB of files mapped into the process taken out of its working
+  set (V mapped views, …)` — a walk that took at least 128 MiB out.
+- `memory trim (VICTORY_WORKING_SET_TRIM_S): working set A MB -> B MB, available C MB -> D MB` —
+  a working-set trim (first, then every thirtieth).
+- `memory ladder and trims (…), since the start: F scratch frees (N MB), W walks of the mapped
+  files that took M MB out of the working set, T working-set trims; memory unused for S s may go
+  now` — with the rest of the run's memory line.
 - `card memory under the layer's own budget (VICTORY_VRAM_EVICT, VICTORY_VRAM_BUDGET), since the
   start: N host copies paged out (X MB), M paged in, S creations in shared memory (Y MB), P passes
   that moved memory, U undone, R refused back on the card` — with the rest of the run's memory

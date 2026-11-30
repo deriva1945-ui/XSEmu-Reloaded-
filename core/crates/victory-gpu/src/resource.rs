@@ -2980,7 +2980,18 @@ pub(crate) fn let_go_idle() {
     // is already pressured, keep VRAM eviction active instead of letting host
     // pressure short-circuit it.
     // (A flush also takes copies whose title memory is still mapped.)
-    let host_idle = if flush != 0 { None } else { crate::residency::host_texture_idle_ms() };
+    // The free-RAM ladder (`VICTORY_RAM_LADDER`, `crate::ram`) shortens that bound while the PC
+    // is short of memory: whichever is shorter, the commit-based one or the ladder's rung.
+    let ladder = crate::ram::idle_ms();
+    let host_idle = if flush != 0 {
+        None
+    } else {
+        match (crate::residency::host_texture_idle_ms(), ladder) {
+            (Some(own), Some(ladder)) => Some(own.min(ladder)),
+            (own, None) => own,
+            (None, ladder) => ladder,
+        }
+    };
     let card_rule = match memory {
         // A flush takes every copy idle that long, whatever the line says.
         _ if flush != 0 => (flush_idle_ms(flush).0, u64::MAX),
