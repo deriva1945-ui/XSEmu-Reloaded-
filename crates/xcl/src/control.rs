@@ -577,6 +577,15 @@ pub fn shutdown(code: u32) -> ! {
     crate::hle::d3d12x::present::flush_frame_dumps();
     crate::xlog_info!("shutdown: the report");
     crate::report::write_final(None);
+    // the run's cache numbers, once: translations from disk against made, DXC hits against
+    // compiles, the driver's builds, the pipeline library's hits against misses. A plain run used
+    // to print none of it (the caches line is behind XCL_ACTIVITY), so "should be warm" could not
+    // be checked - and this prints after the giants finish, which the 30 s line never reaches
+    crate::xlog_info!(
+        "caches at the end: {}; {}",
+        crate::gpu::recomp::dxc::stage_summary(),
+        crate::hle::d3d12x::real::driver_compiles_summary()
+    );
     crate::xlog_info!("shutdown: the saves and the log");
     crate::hle::xgameruntime::gamesave::settle_for_exit();
     // the log is best effort here: a shutdown that holds the log's lock for a stuck write must not

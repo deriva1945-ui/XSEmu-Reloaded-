@@ -83,12 +83,13 @@ pub fn host_main(boot_path: &Path) -> i32 {
                 if tick % 15 == 0 {
                     let (live, idle, again) = crate::hle::d3d12x::pso_async::live();
                     crate::xlog_info!(
-                        "caches: {}; {}; pipelines live {live} (released unbound {idle}, built again {again}), commit {} MB; {}{}{}",
+                        "caches: {}; {}; pipelines live {live} (released unbound {idle}, built again {again}), commit {} MB; {}{}",
                         crate::gpu::recomp::dxc::stage_summary(),
                         crate::hle::d3d12x::real::driver_compiles_summary(),
                         crate::util::process_commit_bytes() >> 20,
                         crate::hle::d3d12x::bind::indirect_calls(),
-                        crate::hle::d3d12x::real::pipeline_library_summary().map_or_else(String::new, |s| format!("; {s}")),
+                        // (the pipeline library's counters are already part of the driver compiles
+                        // summary above: appending them here printed that block twice)
                         crate::gpu::cgbj::summary().map_or_else(String::new, |s| format!("; {s}"))
                     );
                     crate::xlog_info!("commit: {}", commit_breakdown());
