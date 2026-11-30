@@ -12,8 +12,41 @@
 #include <QComboBox>
 #include <QDir>
 #include <QJsonObject>
+#include <QScrollArea>
 #include <QTemporaryDir>
 #include <QTest>
+
+namespace {
+
+// A click is hit-tested where the widget sits on screen, so a button that exists but is not laid out
+// yet (height 0), or one laid out below its list's fold, is never clicked: the press lands on the
+// page, the signal does not fire, and what the test looks for next is never built. The page also
+// rebuilds its rows after every job, so the button is looked up again on each poll instead of held.
+// Waits until the named button is laid out, scrolls it into its list's view, and clicks it; false
+// when it never got there.
+bool clickInView(QWidget* root, const QString& name)
+{
+    const auto ready = [root, &name]() -> QAbstractButton* {
+        auto* button = root->findChild<QAbstractButton*>(name);
+        if (!button || !button->isVisibleTo(root) || button->height() <= 0)
+            return nullptr;
+        for (QWidget* parent = button->parentWidget(); parent; parent = parent->parentWidget()) {
+            if (auto* area = qobject_cast<QScrollArea*>(parent)) {
+                area->ensureWidgetVisible(button, 0, 0);
+                if (!area->viewport()->rect().contains(QRect(button->mapTo(area->viewport(), QPoint()), button->size())))
+                    return nullptr;
+                break;
+            }
+        }
+        return button;
+    };
+    if (!QTest::qWaitFor([&] { return ready() != nullptr; }, 5000))
+        return false;
+    QTest::mouseClick(ready(), Qt::LeftButton);
+    return true;
+}
+
+}
 
 class TestSavesPage : public QObject {
     Q_OBJECT
@@ -57,19 +90,14 @@ void TestSavesPage::savesPageTransfersAndRestoresASlot()
     w.show();
     QVERIFY(QTest::qWaitForWindowExposed(&w));
     w.showPage(Page::Saves);
-    QTRY_VERIFY(w.findChild<QAbstractButton*>(QStringLiteral("transferSave-xsemu-") + slot));
-    auto* transfer = w.findChild<QAbstractButton*>(QStringLiteral("transferSave-xsemu-") + slot);
-    // the page is filled by a scan and laid out a moment after the row exists; a click on a row that is
-    // visible but not yet laid out (height 0) is not a click on the button at all
-    QTRY_VERIFY(transfer->isVisibleTo(&w) && transfer->height() > 0);
-    QTest::mouseClick(transfer, Qt::LeftButton);
+    QVERIFY2(clickInView(&w, QStringLiteral("transferSave-xsemu-") + slot), "the Core's slot has a Transfer button to click");
     auto* destination = w.findChild<QComboBox*>(QStringLiteral("saveDestination"));
     auto* proceed = w.findChild<QAbstractButton*>(QStringLiteral("continueSaveOperation"));
     QVERIFY(destination && proceed);
     const int targetIndex = destination->findData(victory.runner);
     QVERIFY(targetIndex >= 0);
     destination->setCurrentIndex(targetIndex);
-    QTest::mouseClick(proceed, Qt::LeftButton);
+    QVERIFY2(clickInView(&w, QStringLiteral("continueSaveOperation")), "the transfer dialog's Continue can be clicked");
     const auto* progress = w.findChild<ProgressBlock*>(QStringLiteral("saveOperation"));
     QVERIFY(progress);
     QTRY_COMPARE(progress->state(), ProgressBlock::State::Finished);
@@ -77,8 +105,7 @@ void TestSavesPage::savesPageTransfersAndRestoresASlot()
     QVERIFY2(copied, qPrintable(error));
     QCOMPARE(copied->blobs, incoming.blobs);
 
-    QTRY_VERIFY(w.findChild<QAbstractButton*>(QStringLiteral("restoreSave-victory-nvidia")));
-    QTest::mouseClick(w.findChild<QAbstractButton*>(QStringLiteral("restoreSave-victory-nvidia")), Qt::LeftButton);
+    QVERIFY2(clickInView(&w, QStringLiteral("restoreSave-victory-nvidia")), "the backup the transfer made has a Restore button to click");
     QCOMPARE(progress->state(), ProgressBlock::State::Running);
     QTRY_COMPARE(progress->state(), ProgressBlock::State::Finished);
     const auto restored = SaveStore::read(victory.root, *victory.format, slot, &error);
@@ -129,9 +156,7 @@ void TestSavesPage::customRunnerIsASaveSourceAndTarget()
     QVERIFY(QTest::qWaitForWindowExposed(&w));
     w.showPage(Page::Saves);
     QTRY_VERIFY(w.findChild<QWidget*>(QStringLiteral("saveRunner-") + custom->id));
-    auto* transfer = w.findChild<QAbstractButton*>(QStringLiteral("transferSave-") + custom->id + QLatin1Char('-') + slot);
-    QTRY_VERIFY2(transfer && transfer->isVisibleTo(&w) && transfer->height() > 0, "the custom runner's slot is a transfer source");
-    QTest::mouseClick(transfer, Qt::LeftButton);
+    QVERIFY2(clickInView(&w, QStringLiteral("transferSave-") + custom->id + QLatin1Char('-') + slot), "the custom runner's slot is a transfer source");
     auto* destination = w.findChild<QComboBox*>(QStringLiteral("saveDestination"));
     QVERIFY(destination);
     QVERIFY2(destination->findData(custom->id) < 0, "a slot is not offered to its own runner");
