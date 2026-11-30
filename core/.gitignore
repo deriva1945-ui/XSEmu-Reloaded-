@@ -88,3 +88,8 @@ Thumbs.db
 /victory-settings.*.txt
 # A mod's overlay settings (DLSS Enabler writes it into the folder the launcher runs from)
 /imgui.ini
+
+# XSEmu: the exception above is not ours. This repository keeps no binaries outside tests/data/
+# (CONTRIBUTING.md), so the file is fetched by scripts/fetch-core-assets.py instead and never
+# committed; this rule comes after the exception, so it wins.
+/crates/victory-formats/src/bcpack-tables.bin

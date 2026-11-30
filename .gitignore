@@ -65,3 +65,7 @@ bcpack-tables.bin
 
 # Python bytecode of the scripts
 __pycache__/
+
+# The imported XSEmu Core's compiled-in BCPack format tables: fetched by
+# scripts/fetch-core-assets.py, never committed (CONTRIBUTING.md: no binaries outside tests/data/).
+core/crates/victory-formats/src/bcpack-tables.bin
