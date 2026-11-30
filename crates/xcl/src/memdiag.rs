@@ -404,7 +404,7 @@ fn report(seen: Option<&[Seen; 4]>) {
     let (copies, copy_bytes) = crate::hle::d3d12x::real::diag_shader_copies();
     let (standins, kept, bound) = crate::hle::d3d12x::pso_async::diag_builds();
     crate::xlog_info!(
-        "memdiag: driver compiles running {running} ({giants} giants, {} MiB reserved){by_running}; Rust heap by allocation size: {}; console shader copies {copies}/{} MB; pipeline stand-ins {standins} ({kept} with their build kept, {bound} built and bound)",
+        "memdiag: driver compiles running {running} ({giants} giants, {} MiB reserved){by_running}; Rust heap by allocation size: {}; console shader copies {copies}/{} MB; pipeline stand-ins {standins} ({kept} with their build kept, {bound} built)",
         reserved >> 20,
         sizes.join(", "),
         mb(copy_bytes)

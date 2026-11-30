@@ -4406,10 +4406,10 @@ pub fn live() -> (usize, usize, usize) {
 pub fn diag_builds() -> (usize, usize, usize) {
     let all: Vec<Arc<Pending>> = PENDING.lock().unwrap().as_ref().map_or_else(Vec::new, |m| m.values().cloned().collect());
     let kept = all.iter().filter(|p| job_of(p).is_some()).count();
-    // (ever bound: `real` is cleared when a pipeline is released after its last use, so a run's
-    // total "used" count would read 0 at the end - play-239 and play-240 both printed 0)
-    let bound = all.iter().filter(|p| p.bound.load(Ordering::SeqCst)).count();
-    (all.len(), kept, bound)
+    // (this run's builds against the stand-ins the title created: 53.5k created and 3.1k built is
+    // what build-on-draw saves. The bind flag cannot answer it: a bind of an already built pipeline
+    // is a bind of the real object, which is not in this map, so it read 0 in every mode.)
+    (all.len(), kept, BUILT.load(Ordering::Relaxed))
 }
 
 /// (built in the background, failed, still building): lazy pipelines count as building once
