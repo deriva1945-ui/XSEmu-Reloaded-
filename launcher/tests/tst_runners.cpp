@@ -54,6 +54,7 @@ private slots:
     void precacheCapability();
     void percyScarlett();
     void mandyAndVictoryLite();
+    void foxhound();
     void runnerRuntimeOnWindows10();
     void meshShaderFamilies();
     void portWatchLaunchContracts();
@@ -172,7 +173,7 @@ void TestRunners::initTestCase()
                                                                 {QStringLiteral("url"), QUrl::fromLocalFile(m_zip).toString()},
                                                                 {QStringLiteral("executable"), QStringLiteral("native/engine")}});
     feed.insert(QStringLiteral("percyscarlett"), QJsonObject{{QStringLiteral("keep"), true}});
-    for (const char* id : {"victory-nvidia", "xvalkyrie", "openscarlett", "mandy", "victory-lite"})
+    for (const char* id : {"victory-nvidia", "xvalkyrie", "openscarlett", "mandy", "victory-lite", "foxhound"})
         feed.insert(QLatin1String(id), QJsonObject{{QStringLiteral("keep"), true}});
     feed.insert(QStringLiteral("victory-dexnom"), QJsonObject{{QStringLiteral("commit"), m_commit.isEmpty() ? QString(40, QLatin1Char('0')) : m_commit},
                                                                {QStringLiteral("repo"), QUrl::fromLocalFile(repo).toString()},
@@ -198,7 +199,7 @@ void TestRunners::initTestCase()
 void TestRunners::curatedList()
 {
     const QList<RunnerSpec>& list = Runners::curated();
-    QCOMPARE(list.size(), 11);
+    QCOMPARE(list.size(), 12);
     QCOMPARE(list.first().id, QStringLiteral("xsemu"));
     QVERIFY(Runners::xsemu().isBuiltIn());
     for (const RunnerSpec& r : list) {
@@ -428,6 +429,92 @@ void TestRunners::mandyAndVictoryLite()
     QCOMPARE(lite->recommendMinRamBytes, 14 * kGb);
 }
 
+// Foxhound: a cool_fox fork that publishes tested Windows builds, so it is pinned to one release asset
+// and its digest, with the switch set its own launcher tests. DLSS needs NVIDIA's Streamline, which
+// the launcher leaves in the runner's own folder; Windows 10 needs Microsoft's runtime in D3D12/.
+void TestRunners::foxhound()
+{
+    const QString gameExe = QStringLiteral("C:/Games/My Dump/game_scarlett_master.exe");
+    const RunnerSpec* f = Runners::find(QStringLiteral("foxhound"));
+    QVERIFY(f);
+    QCOMPARE(f->name, QStringLiteral("Foxhound"));
+    QCOMPARE(f->repo, QStringLiteral("readmet3xt-lab/foxhound"));
+    QCOMPARE(f->licence, QStringLiteral("GPL-3.0"));
+    QCOMPARE(f->install, RunnerSpec::Install::ReleaseAsset);
+    QCOMPARE(f->releaseTag, QStringLiteral("v0.8.2"));
+    QCOMPARE(f->assetName, QStringLiteral("foxhound-windows-x64.zip"));
+    QCOMPARE(f->assetSha256, QStringLiteral("cef02b7ced6347a59dde0e3088c14bb6e6255034d0451a3121804261908b72ee"));
+    QCOMPARE(f->executable, QStringLiteral("victory.exe"));
+    QVERIFY(f->isPinned()); // the feed stands it in on any OS, as it does for the other Windows-only runners
+    QVERIFY(f->toolchains.isEmpty()); // a release: nothing to build, and no tool notice blocks it
+    QCOMPARE(f->runtimeFile, QStringLiteral("D3D12/D3D12Core.dll")); // Windows 10 needs Microsoft's runtime beside it
+    QVERIFY(f->runtimeHint.contains(QStringLiteral("get-d3d12")));
+    QVERIFY(f->note.contains(QStringLiteral("your own dump")));
+    QVERIFY(f->note.contains(QStringLiteral("never bundles")));
+    QVERIFY(f->note.contains(QStringLiteral("Windows 10")));
+    QVERIFY(f->note.contains(QStringLiteral("get-d3d12")));
+    QVERIFY(f->note.contains(QStringLiteral("unsigned")));
+    QVERIFY(f->note.contains(QStringLiteral("Streamline")));
+    QCOMPARE(f->recommendFor, RunnerSpec::Vendor::Nvidia);
+    QVERIFY(f->recommendNeedsMeshShaders);
+    QCOMPARE(f->recommendMinRamBytes, 30 * kGb);
+    // the game's console setting reaches the runner's own console switch
+    const auto tokens = f->tokens(QStringLiteral("/g"), gameExe, QStringLiteral("T"), QStringLiteral("lockhart"), 0);
+    QCOMPARE(RunnerSpec::expand(f->launchArgs, tokens),
+             (QStringList{QStringLiteral("run"), QDir::toNativeSeparators(gameExe), QStringLiteral("--execute"), QStringLiteral("--console"),
+                          QStringLiteral("series-s")}));
+    QCOMPARE(RunnerSpec::expand(f->launchArgs, f->tokens(QStringLiteral("/g"), gameExe, QStringLiteral("T"), QStringLiteral("anaconda"), 0)).last(),
+             QStringLiteral("series-x"));
+    // every folder it writes is the runner's own, so moving the runner moves them
+    QStringList env;
+    for (const auto& [key, value] : f->environment)
+        env << key + QLatin1Char('=') + QDir::fromNativeSeparators(RunnerSpec::expand(value, tokens));
+    const QString runnerDir = QDir::fromNativeSeparators(Paths::runnerDir(f->id));
+    QVERIFY2(env.contains(QStringLiteral("VICTORY_GAME_DIR=") + QDir::fromNativeSeparators(QStringLiteral("/g"))), qPrintable(env.join(QLatin1Char(' '))));
+    QVERIFY2(env.contains(QStringLiteral("VICTORY_CACHE_DIR=") + runnerDir + QStringLiteral("/cache")), qPrintable(env.join(QLatin1Char(' '))));
+    QVERIFY2(env.contains(QStringLiteral("VICTORY_DATA_DIR=") + runnerDir + QStringLiteral("/data")), qPrintable(env.join(QLatin1Char(' '))));
+    QVERIFY2(env.contains(QStringLiteral("VICTORY_STREAMLINE_DIR=") + runnerDir + QStringLiteral("/streamline/bin/x64")), qPrintable(env.join(QLatin1Char(' '))));
+    QVERIFY2(env.contains(QStringLiteral("VICTORY_LEAVE_OUT=02384a60fda6f2d0,731a39171b568298")), qPrintable(env.join(QLatin1Char(' '))));
+    QVERIFY2(env.contains(QStringLiteral("VICTORY_PIPELINE_BOOK=1")), qPrintable(env.join(QLatin1Char(' '))));
+    QVERIFY2(f->clearEnvironment.contains(QStringLiteral("VICTORY_CONFIG")), "a stray config file must not win over the paths here");
+    QVERIFY2(f->clearEnvironment.contains(QStringLiteral("VICTORY_KEYS")), "the game's own scripted keys are not this launcher's");
+    // DLSS is a card switch, on by default; the mode and the rest are per-game choices
+    QCOMPARE(f->options.size(), 1);
+    QCOMPARE(f->options.first().key, QStringLiteral("dlss"));
+    QVERIFY(f->options.first().on);
+    QCOMPARE(f->options.first().environment, (QList<QPair<QString, QString>>{{QStringLiteral("VICTORY_DLSS"), QStringLiteral("1")}}));
+    QCOMPARE(f->settings.size(), 6);
+    QStringList declared;
+    for (const RunnerSpec::Setting& setting : f->settings) {
+        QCOMPARE(setting.values.first(), QString()); // Default: nothing set, the profile's value stays
+        QCOMPARE(setting.labels.size(), setting.values.size());
+        QVERIFY(setting.arguments.isEmpty());
+        QVERIFY(!setting.description.isEmpty());
+        declared << setting.variable;
+    }
+    QCOMPARE(declared, (QStringList{QStringLiteral("VICTORY_NATIVE_1440P"), QStringLiteral("VICTORY_DLSS_MODE"), QStringLiteral("VICTORY_FRAMEGEN"),
+                                    QStringLiteral("VICTORY_FRAME_INTERVAL_MS"), QStringLiteral("VICTORY_VRAM_BUDGET_MB"), QStringLiteral("VICTORY_LEVELS_ON_DEMAND")}));
+    QVERIFY(f->settingEnvironment({}).isEmpty());
+    const auto chosen = f->settingEnvironment({{QStringLiteral("native1440"), QStringLiteral("1")},
+                                               {QStringLiteral("dlssMode"), QStringLiteral("balanced")},
+                                               {QStringLiteral("framegen"), QStringLiteral("1")},
+                                               {QStringLiteral("fps"), QStringLiteral("16.667")},
+                                               {QStringLiteral("vram"), QStringLiteral("12288")},
+                                               {QStringLiteral("textures"), QStringLiteral("1")}});
+    QCOMPARE(chosen.size(), 6);
+    QVERIFY2(chosen.contains(qMakePair(QStringLiteral("VICTORY_NATIVE_1440P"), QStringLiteral("1"))), qPrintable(f->settings.first().variable));
+    QVERIFY2(chosen.contains(qMakePair(QStringLiteral("VICTORY_FRAME_INTERVAL_MS"), QStringLiteral("16.667"))), qPrintable(f->settings.at(3).variable));
+    // the same two steps cool_fox carries: shaders, then the pipelines earlier runs drew with
+    QCOMPARE(f->precache.size(), 2);
+    QCOMPARE(f->precache.first().parser, QStringLiteral("coolfox-shaders"));
+    QCOMPARE(RunnerSpec::expand(f->precache.first().args, tokens).mid(0, 2), (QStringList{QStringLiteral("shaders"), QStringLiteral("--jobs")}));
+    QCOMPARE(f->precache.last().parser, QStringLiteral("victory-warm"));
+    QCOMPARE(RunnerSpec::expand(f->precache.last().args, tokens).mid(0, 2), (QStringList{QStringLiteral("warm"), QStringLiteral("--used")}));
+    QCOMPARE(f->precache.last().needs, QStringList{QStringLiteral("{cacheDir}/pipelines/known-pipelines.bin")});
+    QCOMPARE(f->stop, RunnerSpec::Stop::SysCommandClose);
+    QCOMPARE(f->embed, RunnerSpec::Embed::Docked);
+}
+
 // The Direct3D 12 runtime Windows 10 does not have: the gate that refuses to start a runner until the
 // file its program needs is beside it. The OS is faked here, as the screenshot lever does.
 void TestRunners::runnerRuntimeOnWindows10()
@@ -460,8 +547,20 @@ void TestRunners::runnerRuntimeOnWindows10()
     dll.close();
     QVERIFY(lite->runtimeProblem().isEmpty());
     QVERIFY(!m->runtimeProblem().isEmpty()); // Mandy's own folder still has none
+    const RunnerSpec* fh = Runners::find(QStringLiteral("foxhound"));
+    QVERIFY(fh);
+    QCOMPARE(fh->runtimeFile, QStringLiteral("D3D12/D3D12Core.dll"));
+    QVERIFY2(fh->runtimeProblem().contains(QStringLiteral("get-d3d12")), qPrintable(fh->runtimeProblem()));
+    const QString fhDir = QDir(fh->installDir()).filePath(QStringLiteral("D3D12"));
+    QVERIFY(QDir().mkpath(fhDir));
+    QFile fhDll(QDir(fhDir).filePath(QStringLiteral("D3D12Core.dll")));
+    QVERIFY(fhDll.open(QIODevice::WriteOnly));
+    fhDll.write("a stand-in, not Microsoft's file");
+    fhDll.close();
+    QVERIFY(fh->runtimeProblem().isEmpty());
     qunsetenv("XSEMU_WINDOWS_BUILD");
     QDir(QDir(lite->dataDir())).removeRecursively();
+    QDir(QDir(fh->dataDir())).removeRecursively();
 }
 
 // Which GPUs can draw the world at all with the VIctory forks: mesh shaders and shader model 6.6.

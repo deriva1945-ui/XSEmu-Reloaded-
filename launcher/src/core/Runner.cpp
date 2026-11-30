@@ -808,6 +808,150 @@ QList<RunnerSpec> build()
     lite.embed = RunnerSpec::Embed::Docked;
     list << lite;
 
+    // readmet3xt-lab/foxhound at v0.8.2: a fork of codec_d's cool_fox (whose GitHub repository is
+    // gone) with DLSS Super Resolution and Frame Generation through NVIDIA's Streamline, a native
+    // 1440p output and speed work of its own and of VIctory-NVIDIA, tested on one RTX 4070 SUPER
+    // 12 GB and 32 GB PC. It publishes tested Windows builds, so this pins the release asset and its
+    // SHA-256; the daily pin run moves it. On Windows 10 the fork needs Microsoft's Direct3D 12 runtime
+    // in a D3D12 folder beside victory.exe: `victory get-d3d12` fetches and signature-checks it. Its environment is the switch set its own
+    // launcher and play script test; the game's console reaches --console, and the 1440p output is
+    // the per-game choice. The programs are unsigned, which the card says.
+    const QList<QPair<QString, QString>> foxhoundProfile = {
+        {QStringLiteral("VICTORY_THIN"), QStringLiteral("1")},
+        {QStringLiteral("VICTORY_JOIN_PARTS"), QStringLiteral("8")},
+        {QStringLiteral("VICTORY_RELAY"), QStringLiteral("2")},
+        {QStringLiteral("VICTORY_RELAY_COPY"), QStringLiteral("1")},
+        {QStringLiteral("VICTORY_WIDE_BACK"), QStringLiteral("1")},
+        {QStringLiteral("VICTORY_CARD_REHASH_RUNS"), QStringLiteral("1")},
+        {QStringLiteral("VICTORY_JOIN_COPIES"), QStringLiteral("1")},
+        {QStringLiteral("VICTORY_CARD_STEPS"), QStringLiteral("2")},
+        {QStringLiteral("VICTORY_CARD_AWAKE"), QStringLiteral("1")},
+        {QStringLiteral("VICTORY_CARD_BUFFERS_MIN_KB"), QStringLiteral("64")},
+        {QStringLiteral("VICTORY_INDIRECT_WINDOW"), QStringLiteral("1")},
+        {QStringLiteral("VICTORY_INDIRECT_BATCH"), QStringLiteral("2")},
+        {QStringLiteral("VICTORY_UPLOAD_AHEAD"), QStringLiteral("1")},
+        {QStringLiteral("VICTORY_SHOW_AFTER"), QStringLiteral("1")},
+        {QStringLiteral("VICTORY_MAP_THREADS"), QStringLiteral("1")},
+        {QStringLiteral("VICTORY_WC_NO_BACK"), QStringLiteral("1")},
+        {QStringLiteral("VICTORY_WC_NO_BACK_MIN_KB"), QStringLiteral("1024")},
+        {QStringLiteral("VICTORY_SOFT_VIEWS"), QStringLiteral("copies")},
+        {QStringLiteral("VICTORY_TEXTURE_POOL"), QStringLiteral("1")},
+        {QStringLiteral("VICTORY_RIPE_BLOCKS"), QStringLiteral("0")},
+        {QStringLiteral("VICTORY_TEXTURE_NO_WAIT"), QStringLiteral("1")},
+        {QStringLiteral("VICTORY_TEXTURE_CATCHUP"), QStringLiteral("0")},
+        {QStringLiteral("VICTORY_TEXTURE_STAGE_MS"), QStringLiteral("16")},
+        {QStringLiteral("VICTORY_LEVELS_ON_DEMAND"), QStringLiteral("0")},
+        {QStringLiteral("VICTORY_PRELUDE_UPLOADS"), QStringLiteral("1")},
+        {QStringLiteral("VICTORY_SHOW_NEW_LATER"), QStringLiteral("1")},
+        {QStringLiteral("VICTORY_POOL_SMALL"), QStringLiteral("0")},
+        {QStringLiteral("VICTORY_TABLED_REREAD"), QStringLiteral("1")},
+        {QStringLiteral("VICTORY_QUEUE_HOST_TEXTURES"), QStringLiteral("0")},
+        {QStringLiteral("VICTORY_TEXSPK_PASS_MS"), QStringLiteral("8")},
+        {QStringLiteral("VICTORY_PASSES_HOT"), QStringLiteral("1")},
+        {QStringLiteral("VICTORY_FAULT_UNLOCKED"), QStringLiteral("1")},
+        {QStringLiteral("VICTORY_STORE_BESIDE"), QStringLiteral("1")},
+        {QStringLiteral("VICTORY_GUARD_HOT"), QStringLiteral("50")},
+        {QStringLiteral("VICTORY_HEAP_SYNC_FIRST"), QStringLiteral("1")},
+        {QStringLiteral("VICTORY_SYNC_IN_PLACE"), QStringLiteral("1")},
+        {QStringLiteral("VICTORY_SPANS_QUICK"), QStringLiteral("1")},
+        {QStringLiteral("VICTORY_SYNC_FINE"), QStringLiteral("1")},
+        {QStringLiteral("VICTORY_HEAP_SYNC_AT_SUBMIT"), QStringLiteral("1")},
+        {QStringLiteral("VICTORY_HELPER_PRIORITY"), QStringLiteral("1")},
+        {QStringLiteral("VICTORY_AMBIENT"), QStringLiteral("0.8")},
+        {QStringLiteral("VICTORY_AMBIENT_AIR"), QStringLiteral("1.5")},
+        {QStringLiteral("VICTORY_AMBIENT_SPECULAR"), QStringLiteral("1")},
+        {QStringLiteral("VICTORY_EARLY_DEPTH"), QStringLiteral("1")},
+        // the decal heap's defragmentation and the heat-haze pass, left out
+        {QStringLiteral("VICTORY_LEAVE_OUT"), QStringLiteral("02384a60fda6f2d0,731a39171b568298")},
+    };
+    RunnerSpec fh;
+    fh.id = QStringLiteral("foxhound");
+    fh.name = QStringLiteral("Foxhound");
+    fh.repo = QStringLiteral("readmet3xt-lab/foxhound");
+    fh.badge = QStringLiteral("NVIDIA RTX \u00B7 DLSS");
+    fh.recommendFor = RunnerSpec::Vendor::Nvidia;
+    fh.recommendMinVramBytes = 8ULL * 1024 * 1024 * 1024;
+    fh.recommendMinRamBytes = 30ULL * 1024 * 1024 * 1024;
+    fh.recommendNeedsMeshShaders = true;
+    fh.recommendWhy = QStringLiteral("Foxhound is tuned on an NVIDIA RTX 4070 SUPER with DLSS and needs an RTX 20xx or later for mesh shaders");
+    fh.summary = QStringLiteral("VIctory fork (from cool_fox) tuned for NVIDIA RTX: DLSS, frame generation and a 1440p output.");
+    fh.licence = QStringLiteral("GPL-3.0");
+    fh.note = QStringLiteral("Plays your own dump of the Xbox Series package (1.0.2.1); it never bundles, downloads or points at game files, and nothing goes online. "
+                             "Reports the game's licence as active; ray tracing is off (an estimate stands in). The programs are unsigned, so SmartScreen warns "
+                             "once; official downloads are this repository's releases only. DLSS and Frame Generation need NVIDIA's Streamline SDK, which is not shipped: "
+                             "unpack it so that runners\\foxhound\\streamline\\bin\\x64\\sl.interposer.dll exists. On Windows 10 run victory.exe get-d3d12 once first (the card says how). "
+                             "The first start translates the game's shaders (minutes) unless "
+                             "you warm up first. Needs an RTX 20xx or later (mesh shaders and shader model 6.6) and 32 GB of RAM; the 1440p output and DLSS need the unchanged "
+                             "retail executable.");
+    fh.windowsOnly = true;
+    fh.install = RunnerSpec::Install::ReleaseAsset;
+    fh.runtimeFile = QStringLiteral("D3D12/D3D12Core.dll");
+    fh.runtimeHint = QStringLiteral("On Windows 10, run victory.exe get-d3d12 once from the install folder (it fetches Microsoft's runtime from nuget.org and keeps it only when Microsoft signed it), "
+                                    "or copy the D3D12 folder from a PC that has one.");
+    fh.releaseTag = QStringLiteral("v0.8.2");
+    fh.assetName = QStringLiteral("foxhound-windows-x64.zip");
+    fh.assetSha256 = QStringLiteral("cef02b7ced6347a59dde0e3088c14bb6e6255034d0451a3121804261908b72ee");
+    fh.executable = QStringLiteral("victory.exe");
+    fh.launchArgs = {QStringLiteral("run"), QStringLiteral("{gameExe}"), QStringLiteral("--execute"), QStringLiteral("--console"), QStringLiteral("{console}")};
+    fh.environment = QList<QPair<QString, QString>>{{QStringLiteral("VICTORY_GAME_DIR"), QStringLiteral("{gameDir}")},
+                                                    {QStringLiteral("VICTORY_CACHE_DIR"), QStringLiteral("{runnerDir}/cache")},
+                                                    {QStringLiteral("VICTORY_DATA_DIR"), QStringLiteral("{runnerDir}/data")},
+                                                    {QStringLiteral("VICTORY_STREAMLINE_DIR"), QStringLiteral("{runnerDir}/streamline/bin/x64")},
+                                                    {QStringLiteral("VICTORY_DLSS_MODE"), QStringLiteral("quality")},
+                                                    {QStringLiteral("VICTORY_LOG"), QStringLiteral("warn")},
+                                                    {QStringLiteral("VICTORY_HOST_WAVE"), QStringLiteral("32")},
+                                                    {QStringLiteral("VICTORY_PIPELINE_BOOK"), QStringLiteral("1")}} + foxhoundProfile;
+    fh.clearEnvironment = {QStringLiteral("VICTORY_CONFIG"), QStringLiteral("VICTORY_KEYS"),
+                           QStringLiteral("VICTORY_AMBIENT"), QStringLiteral("VICTORY_AMBIENT_AIR")};
+    fh.options = {{QStringLiteral("dlss"), QStringLiteral("DLSS"),
+                   QStringLiteral("DLSS Super Resolution in place of the title's upscaling, through NVIDIA's Streamline: needs the SDK folder the card describes, and an RTX card."),
+                   true, {{QStringLiteral("VICTORY_DLSS"), QStringLiteral("1")}}}};
+    fh.settings = {
+        {QStringLiteral("native1440"), QStringLiteral("1440p output"),
+         QStringLiteral("VICTORY_NATIVE_1440P: presents at 2560x1440 instead of the Series X's 4K, lighter on the card. Series X profile only; it stops a Series S run. Needs the unchanged retail executable."),
+         {QStringLiteral("Default (the title's own output)"), QStringLiteral("2560x1440 (Series X)")},
+         {QString(), QStringLiteral("1")},
+         QStringLiteral("VICTORY_NATIVE_1440P"), {}},
+        {QStringLiteral("dlssMode"), QStringLiteral("DLSS mode"),
+         QStringLiteral("VICTORY_DLSS_MODE: the scene size DLSS renders at. Quality is the tested one; a smaller scene is faster and softer. Needs DLSS on."),
+         {QStringLiteral("Default (Quality)"), QStringLiteral("DLAA (scene at full size)"), QStringLiteral("Balanced (scene at 58%)"), QStringLiteral("Performance (scene at 50%)")},
+         {QString(), QStringLiteral("dlaa"), QStringLiteral("balanced"), QStringLiteral("performance")},
+         QStringLiteral("VICTORY_DLSS_MODE"), {}},
+        {QStringLiteral("framegen"), QStringLiteral("Frame Generation"),
+         QStringLiteral("VICTORY_FRAMEGEN: frames between the title's made by the card (RTX 40 or later, needs DLSS on and hardware GPU scheduling). Smoother, not more responsive."),
+         {QStringLiteral("Default (off)"), QStringLiteral("On")},
+         {QString(), QStringLiteral("1")},
+         QStringLiteral("VICTORY_FRAMEGEN"), {}},
+        {QStringLiteral("fps"), QStringLiteral("Frame rate"),
+         QStringLiteral("VICTORY_FRAME_INTERVAL_MS: the interval frames begin at, whatever the title asks (its own is 30). 30 is the stable choice."),
+         {QStringLiteral("Default (the title's 30)"), QStringLiteral("40"), QStringLiteral("60")},
+         {QString(), QStringLiteral("25"), QStringLiteral("16.667")},
+         QStringLiteral("VICTORY_FRAME_INTERVAL_MS"), {}},
+        {QStringLiteral("vram"), QStringLiteral("VRAM limit"),
+         QStringLiteral("VICTORY_VRAM_BUDGET_MB: the most video memory the layer plans with; Auto is what Windows reports for the card."),
+         {QStringLiteral("Auto"), QStringLiteral("6 GB"), QStringLiteral("8 GB"), QStringLiteral("10 GB"), QStringLiteral("12 GB"), QStringLiteral("16 GB"), QStringLiteral("20 GB"), QStringLiteral("24 GB")},
+         {QString(), QStringLiteral("6144"), QStringLiteral("8192"), QStringLiteral("10240"), QStringLiteral("12288"), QStringLiteral("16384"), QStringLiteral("20480"), QStringLiteral("24576")},
+         QStringLiteral("VICTORY_VRAM_BUDGET_MB"), {}},
+        {QStringLiteral("textures"), QStringLiteral("Texture loading"),
+         QStringLiteral("VICTORY_LEVELS_ON_DEMAND: detail levels fetched as they are shown, for a card short of memory; the default loads every level (sharp)."),
+         {QStringLiteral("Default (all detail)"), QStringLiteral("On demand (less VRAM)")},
+         {QString(), QStringLiteral("1")},
+         QStringLiteral("VICTORY_LEVELS_ON_DEMAND"), {}}};
+    fh.precache = {{{QStringLiteral("shaders"), QStringLiteral("--jobs"), QStringLiteral("{jobs}"), QStringLiteral("{gameDir}")}, QStringLiteral("coolfox-shaders"), false,
+                    RunnerSpec::PrecacheCancel::Kill, QStringLiteral("Translating shaders")},
+                   {{QStringLiteral("warm"), QStringLiteral("--used"), QStringLiteral("--jobs"), QStringLiteral("{jobs}")}, QStringLiteral("victory-warm"), false,
+                    RunnerSpec::PrecacheCancel::Kill, QStringLiteral("Building pipelines"),
+                    {QStringLiteral("{cacheDir}/pipelines/known-pipelines.bin")},
+                    QStringLiteral("Play once with Foxhound to record pipelines; the next warm-up builds them.")}};
+    fh.precacheMethod = QStringLiteral("Shaders + warm --used");
+    fh.precacheNote = QStringLiteral("Translates every shader in the game, then builds the pipelines earlier runs drew with, so the title starts seconds after instead of minutes.");
+    fh.cacheDir = QStringLiteral("{runnerDir}/cache");
+    // its base, cool_fox, ignores a close request: the window's own close command ends it
+    fh.stop = RunnerSpec::Stop::SysCommandClose;
+    fh.stopGraceMs = 5000;
+    fh.embed = RunnerSpec::Embed::Docked;
+    list << fh;
+
     return list;
 }
 
