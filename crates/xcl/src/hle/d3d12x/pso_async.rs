@@ -3220,8 +3220,21 @@ mod used_tests {
         *p.job.lock().unwrap() = Some(build());
         assert_eq!(p.real.load(Ordering::SeqCst), 0, "taken away: the caller keeps it until its lists are through");
         assert!(!p.skipped.load(Ordering::Acquire) && !p.submit_gave_up.load(Ordering::Acquire), "its next bind waits for it and queues its build as a first bind does");
-        assert!(is_pending(draw), "waiting for a bind again");
-        let second = resolve_wait(draw);
+        // (a build-ahead worker may take the build this test put back before the assert: the rule
+        // this test is about is that the next bind builds it again, so a straggler's build is
+        // taken away again and the look repeated, the same bound the other waits here use)
+        let start = std::time::Instant::now();
+        let second = loop {
+            if is_pending(draw) {
+                break resolve_wait(draw);
+            }
+            assert!(start.elapsed() < std::time::Duration::from_secs(10), "the pipeline never waited for a bind again");
+            let built = p.real.load(Ordering::SeqCst);
+            assert!(built != 0, "not pending and not built: the test's own state is gone");
+            *p.job.lock().unwrap() = Some(build());
+            let _ = release_used(&p, built, true);
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        };
         assert!(second >= 0x7E57_9000 && second != first, "a bind builds it again: {second:#x}");
         assert!(p.rebuild.load(Ordering::Acquire), "logged as a rebuild");
         let real = resolve_wait(compute);
