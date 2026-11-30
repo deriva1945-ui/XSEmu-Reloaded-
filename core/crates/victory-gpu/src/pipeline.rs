@@ -611,6 +611,20 @@ pub(crate) fn making() -> u64 {
     make::waiting()
 }
 
+/// Draws dropped for a pipeline not made yet since the start, by why: its
+/// shaders do not translate, its build was put off for memory, or a worker
+/// is still making it (`make::dropped_why`).
+#[cfg(windows)]
+pub(crate) fn dropped_why() -> [u64; 3] {
+    make::dropped_why()
+}
+
+/// Draws dropped for a pipeline left out on purpose since the start.
+#[cfg(windows)]
+pub(crate) fn left_out_all() -> u64 {
+    make::left_out_all()
+}
+
 /// Draws and dispatches asked of pipelines left out on purpose since the last
 /// call (ray-tracing passes without the structure builder).
 #[cfg(windows)]
