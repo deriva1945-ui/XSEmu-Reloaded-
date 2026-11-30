@@ -4873,6 +4873,9 @@ unsafe extern "system" fn dev_create_fence(this: *mut c_void, value: usize, flag
 /// later complete), the queues drain, and the process ends without running DLL detach code.
 pub fn end_title(code: u32) -> ! {
     unsafe {
+        // the window goes first: ending the process can wait 12-16 s in the kernel, and a frozen
+        // window on screen for that long reads as a hang
+        super::present::hide_window();
         // a last resort: the process ends within 15 s whatever happens below (a suspended
         // thread may hold a lock the drain needs)
         let (tx, rx) = std::sync::mpsc::channel();

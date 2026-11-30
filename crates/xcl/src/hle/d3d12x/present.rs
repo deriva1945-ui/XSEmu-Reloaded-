@@ -723,6 +723,19 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
     }
 }
 
+/// The game's window, hidden now. `end_title` calls this before its first step: the last call of
+/// the shutdown, ending this process, can spend a dozen seconds or more inside `TerminateProcess`
+/// and the kernel's teardown of several GB, and a frozen window on screen for that long reads as a
+/// hang even though everything that matters is already done.
+pub(super) fn hide_window() {
+    let raw = HWND_RAW.load(Ordering::Acquire);
+    if raw != 0 {
+        unsafe {
+            let _ = ShowWindow(HWND(raw as *mut c_void), SW_HIDE);
+        }
+    }
+}
+
 /// The game's name in the XCL window's title: its display name from MicrosoftGame.config,
 /// else its package identity.
 fn window_name() -> String {
