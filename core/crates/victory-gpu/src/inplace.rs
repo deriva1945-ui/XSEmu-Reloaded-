@@ -75,9 +75,12 @@ pub(crate) fn probe_level() -> u8 {
 ///
 /// What it assumes, for 2: nothing reads title memory that a submission
 /// not yet run writes through such a buffer. With every submission waited
-/// for (the default) that holds; with `VICTORY_LATE_WAIT` it does not,
-/// since the flights' rules know shader writes only by the ranges copies
-/// declare. Do not combine 2 with late wait.
+/// for that holds. With `VICTORY_LATE_WAIT` the flights' rules know shader
+/// writes by the ranges declared to them, so a list that writes title
+/// memory in place declares those ranges too
+/// (`HostList::note_in_place_write`): a step of ours that reads them waits
+/// for the flight, as it does for a copy's. Late wait keeps level 1 unless
+/// `VICTORY_INPLACE=2` is set.
 ///
 /// shortcut: while a window is in place the title cannot decommit, free
 /// or protect its pages (the call fails with error 87; the probe shows
@@ -88,8 +91,8 @@ pub(crate) fn level() -> u8 {
     static LEVEL: std::sync::OnceLock<u8> = std::sync::OnceLock::new();
     *LEVEL.get_or_init(|| {
         let asked = std::env::var("VICTORY_INPLACE").ok().and_then(|v| v.trim().parse().ok());
-        // Level 2 is not for late wait (on by default with the relay): `VICTORY_GUEST_IN_PLACE`
-        // takes level 1 then, windows outside buffers only.
+        // Under late wait (on by default with the relay) `VICTORY_GUEST_IN_PLACE` takes level 1,
+        // windows outside buffers only; `VICTORY_INPLACE=2` asks for title buffers too.
         asked.unwrap_or(match guest_in_place() {
             true if crate::host::late() => 1,
             true => 2,
@@ -105,7 +108,7 @@ pub(crate) fn level() -> u8 {
 ///
 /// - [`level`] 2: windows of title memory outside buffers and title buffers in private memory
 ///   (`VICTORY_INPLACE=2`), up to `VICTORY_INPLACE_MB` (4096) at once; level 1 (windows only)
-///   while late wait is on, which level 2 must not be combined with;
+///   while late wait is on, unless `VICTORY_INPLACE=2` asks for 2 there too;
 /// - renderer port 1 (`crate::port`, `VICTORY_PORT_CONSTANTS=1`), on this adapter too (it is off
 ///   by default on Ampere cards), and for view memory at every address, not only the title's
 ///   32-bit graphics heap: every stretch of a section the title maps is opened through a view
@@ -117,8 +120,9 @@ pub(crate) fn level() -> u8 {
 /// The line [`guest_line`] says what is in place, what is still copied and what memory and
 /// card time the run has, so one run says both whether the RAM drops and what the frames pay.
 ///
-/// What it assumes is what `VICTORY_INPLACE=2` and the port already assume: the layer's CPU
-/// steps read what the title's CPU wrote, not what a flight's shaders write there.
+/// What it assumes is what `VICTORY_INPLACE=2` assumes; under late wait, what shaders write in
+/// place above the 32-bit graphics heap is told to the flights, and the port's own heap keeps its
+/// rule (the layer's CPU steps read what the title's CPU wrote there).
 pub(crate) fn guest_in_place() -> bool {
     crate::asked_for!("VICTORY_GUEST_IN_PLACE")
 }

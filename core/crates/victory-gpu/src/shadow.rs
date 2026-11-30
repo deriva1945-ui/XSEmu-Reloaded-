@@ -5322,7 +5322,12 @@ impl Shadow {
         // inside this one with a copy of its own, a texture in it) is not
         // told: the card's writes are not seen by write watching.
         if self.place.is_some() {
-            list.note_batch_write(address, len);
+            let len = len.min(self.left(address));
+            if crate::port::own_ground(address, len) {
+                list.note_batch_write(address, len);
+            } else {
+                list.note_in_place_write(address, len);
+            }
             return;
         }
         // Write-combined title memory, which the title's CPU does not read
@@ -5349,6 +5354,12 @@ impl Shadow {
     pub(crate) fn shader_writes(self: &Arc<Self>, list: &HostList, address: u64, len: u64, pipeline: usize) {
         let _ = pipeline;
         if self.place.is_some() {
+            let len = len.min(self.left(address));
+            if crate::port::own_ground(address, len) {
+                list.note_batch_write(address, len);
+            } else {
+                list.note_in_place_write(address, len);
+            }
             return;
         }
         if (self.card.is_some() && wc_no_back() && self.len >= wc_no_back_min() || self.mapped && !self.window)
@@ -7785,9 +7796,13 @@ fn lookup(address: u64, len: u64, any: bool) -> Option<Arc<Shadow>> {
         let size = len.next_multiple_of(1 << 16);
         // In place, if asked for and the memory can be opened
         // (`crate::inplace::place_for`): the buffer is the title's own
-        // memory. Not the big ones `cards` puts in the card's memory: those
-        // are read too often to stay in the PC's.
-        let big = cards() && (size >= card_limits().0 || card_all());
+        // memory. Not the big ones `cards` puts in the card's memory while
+        // the copies there leave room for it: those are read too often to
+        // stay in the PC's. Past that room a copy has only the PC's side,
+        // which the card reads across the bus as it would the title's own.
+        let big = cards()
+            && (size >= card_limits().0 || card_all())
+            && CARD_BYTES[0].load(Ordering::Relaxed) + size <= card_limits().1;
         // Renderer port 1 (`crate::port`, `VICTORY_PORT_CONSTANTS=1`): the
         // title's 32-bit graphics heap in place, big or not.
         if let Some(placed) = crate::port::place_for(key.0, len, false) {

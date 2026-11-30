@@ -3167,6 +3167,14 @@ fn spare_what_fits(chunks: Vec<(Chunk, u64)>) -> Vec<(Chunk, u64)> {
 /// since the start.
 pub(crate) static SPARE_TRIMMED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
+/// For the upload memory line (`crate::procmem`): the bytes kept with no list holding them, of
+/// scratch chunks in upload memory and in shared memory, and of copy sources in upload memory and
+/// in shared memory.
+pub(crate) fn spare_bytes() -> [u64; 4] {
+    let bytes = |s: &Mutex<Spare<Chunk>>| s.lock().unwrap_or_else(|e| e.into_inner()).bytes;
+    [bytes(&SPARE), bytes(&SPARE_SHARED), bytes(&UPLOAD_SPARE[0]), bytes(&UPLOAD_SPARE[1])]
+}
+
 /// Copy sources of [`HostList::upload`] no list holds: upload buffers,
 /// then shared buffers, by size class.
 static UPLOAD_SPARE: [Mutex<Spare<Chunk>>; 2] = [const { Mutex::new(Spare::new()) }; 2];
@@ -3901,6 +3909,10 @@ struct Deferred {
     /// Ranges `[dst, dst + len)` written on the GPU by `Step::Placed` in
     /// this recording, in order, with the destination host copy.
     placed_written: Vec<(usize, usize, std::sync::Arc<crate::shadow::Shadow>)>,
+    /// Ranges `[from, to)` of title memory in place (`crate::inplace`) that shaders of the list
+    /// write: the card writes the title's bytes there, so the flights must know them as they know
+    /// a copy's declared writes ([`late`]).
+    in_place_writes: std::collections::HashSet<(usize, usize)>,
     /// Current per-recording GPU buffer `(buffer, capacity, used)` for
     /// inline placed constant snapshots ([`place`]).
     placed_cbv: Option<(ID3D12Resource, u64, u64)>,
@@ -3961,6 +3973,7 @@ impl Deferred {
         self.framegen_camera = Default::default();
         self.detiles.clear();
         self.placed_written.clear();
+        self.in_place_writes.clear();
         self.placed_cbv = None;
     }
 }
@@ -5259,6 +5272,7 @@ pub(crate) fn joinable<'a>(ahead: impl Iterator<Item = &'a HostList>, next: &[&H
         written.extend(deferred.writes.iter().map(|&(at, _, bytes)| (at, at + bytes)));
         written.extend(deferred.backs.iter().map(|&(_, at, [row, rows, pitch])| (at, at + rows.saturating_sub(1) * pitch + row)));
         written.extend(deferred.texture_backs.iter().map(crate::texback::Back::range));
+        written.extend(deferred.in_place_writes.iter().copied());
     }
     let mut joined = Vec::new();
     join_ranges(&mut joined, written);
@@ -9120,7 +9134,9 @@ impl Host {
             let back = crate::picked::with(declared, &picked.written);
             let mut texture_back_ranges = Vec::new();
             for list in runs {
-                texture_back_ranges.extend(list.deferred().texture_backs.iter().map(crate::texback::Back::range));
+                let deferred = list.deferred();
+                texture_back_ranges.extend(deferred.texture_backs.iter().map(crate::texback::Back::range));
+                texture_back_ranges.extend(deferred.in_place_writes.iter().copied());
             }
             let writes = runs.iter().flat_map(|l| l.deferred().writes.clone()).collect();
             SUBMISSION_US[0].fetch_add(started.elapsed().saturating_sub(settled).as_micros() as u64, Ordering::Relaxed);
@@ -9216,7 +9232,9 @@ impl Host {
             let back = crate::picked::with(declared, &picked.written);
             let mut texture_back_ranges = Vec::new();
             for list in runs {
-                texture_back_ranges.extend(list.deferred().texture_backs.iter().map(crate::texback::Back::range));
+                let deferred = list.deferred();
+                texture_back_ranges.extend(deferred.texture_backs.iter().map(crate::texback::Back::range));
+                texture_back_ranges.extend(deferred.in_place_writes.iter().copied());
             }
             let writes = runs.iter().flat_map(|l| l.deferred().writes.clone()).collect();
             SUBMISSION_US[0].fetch_add((prepared - started).saturating_sub(settled).as_micros() as u64, Ordering::Relaxed);
@@ -10976,6 +10994,19 @@ impl HostList {
     pub(crate) fn note_batch_write(&self, address: u64, len: u64) {
         if let Some(log) = &mut self.deferred().batch_writes {
             log.note(address, len);
+        }
+    }
+
+    /// Shaders of the list write `len` bytes of title memory in place from `address` on: noted for
+    /// the batched clamp, and, under late wait, for the flights, which wait for them before a step
+    /// of ours reads that memory.
+    pub(crate) fn note_in_place_write(&self, address: u64, len: u64) {
+        let mut deferred = self.deferred();
+        if let Some(log) = &mut deferred.batch_writes {
+            log.note(address, len);
+        }
+        if late() && len > 0 {
+            deferred.in_place_writes.insert((address as usize, (address + len) as usize));
         }
     }
 

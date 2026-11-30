@@ -58,15 +58,24 @@ Every line a run needs is already in its log; these are this module's:
 - `memory ladder (VICTORY_RAM_LADDER), since the start: F scratch frees (N MB); memory unused for
   S s may go now` — with the rest of the run's memory line.
 
-`VICTORY_RAM_TRIM` and `VICTORY_WORKING_SET_TRIM_S` were removed. Neither could tell a page in use
-from one that was not: in the PC run of `1369b913` the working set went from 1,638 MB to 146 MB,
-came back through page faults with 1-2 s stalls, and available memory did not rise. Windows trims a
-short process's working set by age on its own.
 - `card memory under the layer's own budget (VICTORY_VRAM_EVICT, VICTORY_VRAM_BUDGET), since the
   start: N host copies paged out (X MB), M paged in, S creations in shared memory (Y MB), P passes
   that moved memory, U undone, R refused back on the card` — with the rest of the run's memory
   line (`memory now: committed … MB, the card's own … MB in use of a budget of … MB, the PC's
   shared with the card … MB in use`).
+- `upload memory: W MB write-combined, by allocation …(B MB in N of exactly a pool block)… | the
+  pools' blocks: upload …, shared …, texture staging … | kept with no list holding them: scratch
+  chunks …, copy sources … | … | write-combined outside the upload and staging blocks: R MB` — every five
+  seconds, after `process memory:`, in every build. It sets the census's write-combined memory (the
+  driver's upload heaps) beside what the layer's pools and spares say they hold. R is what lies
+  outside the upload-buffer and texture-staging pools' blocks: upload buffers of their own (scratch
+  chunks, copy sources, list uploads, which the line counts beside it) and whatever the driver
+  keeps.
+
+`VICTORY_RAM_TRIM` and `VICTORY_WORKING_SET_TRIM_S` were removed. Neither could tell a page in use
+from one that was not: in the PC run of `1369b913` the working set went from 1,638 MB to 146 MB,
+came back through page faults with 1-2 s stalls, and available memory did not rise. Windows trims a
+short process's working set by age on its own.
 
 ## What to compare
 
@@ -88,9 +97,14 @@ show it (`passes undone`, `refused back on the card`), and the switches can be t
 keeps it, as the legacy Core does (`crates/xcl/src/gpu/uma.rs`), instead of through host copies.
 It turns on the base's own in-place paths, each of which still wins when set on its own:
 
-- `VICTORY_INPLACE=2`: windows of title memory and title buffers in private memory (level 1,
-  windows only, while late wait is on: the relay turns it on by default, and level 2 must not be
-  combined with it);
+- `VICTORY_INPLACE=2`: windows of title memory and title buffers in private memory. Under late
+  wait (the relay turns it on by default) `VICTORY_GUEST_IN_PLACE` alone takes level 1, windows
+  only; set `VICTORY_INPLACE=2` to place title buffers there too. A list whose shaders write
+  title memory in place then declares those ranges to the flights, as a copy declares its writes,
+  so a step of the layer that reads them waits for the flight. The port's 32-bit graphics heap
+  keeps its own rule and declares nothing. A title buffer is placed instead of copied when its copy
+  would have only the PC's side: below `VICTORY_CARD_BUFFERS_MIN_KB`, or once the card sides fill
+  their room (`VICTORY_CARD_BUFFERS_MB`, 18% of the budget on a 10 GB card).
 - renderer port 1 (`VICTORY_PORT_CONSTANTS=1`) on every adapter (it is off by default on Ampere,
   the RTX 30 series), and for view memory at every address instead of the 32-bit graphics heap
   alone.
