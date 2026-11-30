@@ -130,6 +130,60 @@ XSEmu rpf D:\data\shaders.rpf --extract NAME --out folder
   `pls\` (the title's `S:\`), `temp\` (`T:\`), `cache\`, `logs\xcl.log`, `logs\report.json` (the
   previous run's: `xcl.prev.log`, `report.prev.json`).
 
+## The XSEmu Core
+
+The launcher runs one of two Cores, both GPL-3.0-or-later:
+
+| Core | Where it comes from | What it is |
+|---|---|---|
+| **XSEmu Core** — `core\XSEmuCore.exe` | [`core/`](core/), the source tree of [VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA) at the tag `v2026.11.29.04`, imported with its history | the base the Core is built on from now on; XSEmu's own work is ported onto it (the memory work first, [ZOR-714](https://github.com/zortos293/XSEmu/issues/714)) |
+| **XSEmu Core (legacy)** — `core\XSEmu.exe` | [`crates/xcl`](crates/) | the XCL-based Core, kept as the fallback; the launcher offers it per game |
+
+`core/` is upstream's tree, unmodified: every file is at `v2026.11.29.04` as it is there, with the
+project's `LICENSE`, `README.md`, `AGENTS.md` and author notices. Do not edit `core/` by hand: a
+change there comes from an upstream tag, or from a commit of ours that says what it changes and why.
+Local changes so far (one):
+
+- `core/.gitignore`, last rule: `crates/victory-formats/src/bcpack-tables.bin` is not committed
+  here (CONTRIBUTING.md keeps binaries out of the repository); upstream keeps that one file, so its
+  own exception for it is followed by this one.
+
+### Building it
+
+The toolchain is the one `core/rust-toolchain.toml` pins (Rust 1.98.1, `x86_64-pc-windows-msvc`).
+The tree needs one file that this repository does not keep in git — `crates/victory-formats/src/
+bcpack-tables.bin`, the constant tables of the BCPack texture format, which `bcpack.rs` compiles in
+with `include_bytes!` (78 KB; no binaries outside `tests/data/`, per CONTRIBUTING.md):
+
+```powershell
+python scripts/fetch-core-assets.py                                  # once, and after an upstream bump
+cd core
+cargo build --release -p victory                                     # target\release\victory.exe
+```
+
+That program is the XSEmu Core; the launcher ships a copy of it as `core\XSEmuCore.exe`, beside the legacy
+Core, which keeps its old name `core\XSEmu.exe` (a Core update replaces that one). CI builds it on
+Windows and publishes the artifact `XSEmuCore-windows-x64` (`.github/workflows/core.yml`); upstream's
+own tests and clippy run on upstream's repository.
+
+### Pulling a later VIctory-NVIDIA tag
+
+`core/` is a subtree with unrelated history: the import commit's second parent is the tag's commit,
+so an upstream bump is a normal merge with the subtree shift turned on.
+
+```powershell
+git fetch https://github.com/trustno1-coder/VIctory-NVIDIA.git tag v2026.12.01.01   # the tag to move to
+git merge -X subtree=core/ v2026.12.01.01
+# expected: every changed path under core/ (git diff --stat), no path outside it that upstream does
+# not own, and no conflict in a file this repository changed (only .gitignore today)
+python scripts/fetch-core-assets.py                                  # the tables may have a new SHA-256
+```
+
+Then update the tag in three places that name it: the `TAG` in `scripts/fetch-core-assets.py` (with
+the new file's SHA-256), the "Core" row in `THIRD_PARTY.md`, and the runner's note in
+`launcher/src/core/Runner.cpp` (`Runners::build()`, the `xsemu-core` spec). Rebuild, and let the
+game run on it before the bump is merged: the tag is what players run.
+
 ## Tests
 
 ```powershell
