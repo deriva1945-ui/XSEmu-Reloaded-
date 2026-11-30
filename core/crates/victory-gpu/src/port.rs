@@ -140,6 +140,12 @@ static BOUNDS: [AtomicU64; 2] = [const { AtomicU64::new(0) }; 2];
 /// touch it, their bytes.
 static STATS: [AtomicU64; 13] = [const { AtomicU64::new(0) }; 13];
 
+/// Whether `[at, at + len)` lies in the title's 32-bit graphics memory, where what shaders write
+/// in place is not told to the flights (the title's constants are its CPU's; see the module).
+pub(crate) fn own_ground(at: u64, len: u64) -> bool {
+    at.checked_add(len).is_some_and(|end| end <= LOW)
+}
+
 /// Whether `[at, at + len)` may be ported: in the title's 32-bit graphics
 /// memory.
 pub(crate) fn wanted(at: u64, len: u64) -> bool {
@@ -159,10 +165,9 @@ pub(crate) fn place_for(start: u64, len: u64, window: bool) -> Option<Placed> {
     if !wanted(start, len) {
         return None;
     }
-    // Above the 32-bit graphics heap (`VICTORY_GUEST_IN_PLACE`'s own ground) a title buffer is not
-    // put in place while late wait is on, as `crate::inplace::level` keeps level 2 off then:
-    // windows only.
-    if !window && start.saturating_add(len) > LOW && crate::host::late() {
+    // Above the 32-bit graphics heap (`VICTORY_GUEST_IN_PLACE`'s own ground) a title buffer is put
+    // in place only at `crate::inplace::level` 2, as there: windows only at level 1.
+    if !window && start.saturating_add(len) > LOW && crate::inplace::level() < 2 {
         return None;
     }
     let host = crate::host::host()?;
