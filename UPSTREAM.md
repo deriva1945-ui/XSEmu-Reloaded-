@@ -161,8 +161,9 @@ cd core
 cargo build --release -p victory                                     # target\release\victory.exe
 ```
 
-That program is the XSEmu Core; the launcher ships a copy of it as `core\XSEmuCore.exe`, beside the legacy
-Core, which keeps its old name `core\XSEmu.exe` (a Core update replaces that one). CI builds it on
+That program is the XSEmu Core; a release ships a copy of it as `core\XSEmuCore.exe`, beside the
+legacy Core, which keeps its old name `core\XSEmu.exe` (`scripts/package_release.py` puts both in the
+bundle and in the Core's archive, so a Core update replaces both). CI builds it on
 Windows and publishes the artifact `XSEmuCore-windows-x64` (`.github/workflows/core.yml`); upstream's
 own tests and clippy run on upstream's repository.
 

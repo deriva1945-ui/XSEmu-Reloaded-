@@ -33,8 +33,10 @@ cmake --build build
 cmake --install build --prefix dist   # runs windeployqt into dist/bin
 ```
 
-A release puts XSEmu Core in the launcher's own folder, `<launcher dir>\core\XSEmu.exe`, with the
-shader compiler it loads (`dxcompiler.dll`, `dxil.dll`) beside it, and the launcher finds it there.
+A release puts both Cores in the launcher's own folder: `<launcher dir>\core\XSEmuCore.exe` (the
+XSEmu Core built from `core/`) and `<launcher dir>\core\XSEmu.exe` (the legacy Core), with the shader
+compiler the legacy one loads (`dxcompiler.dll`, `dxil.dll`) beside them, and the launcher finds them
+there.
 The legacy Core is found where it always was. For a build from source, put `XSEmu.exe` in `core\`
 next to `XSEmuLauncher.exe`, or leave it beside the launcher, or set its path in Settings: the
 launcher looks for `core\XSEmu.exe` first, then `XSEmu.exe` next to itself, and a path chosen in

@@ -1,6 +1,8 @@
-# A tagged release: one zip of the launcher with XSEmu Core inside it, the Core alone, the emulator
+# A tagged release: one zip of the launcher with both Cores inside it, the Cores alone, each program
 # alone, and xsemu-manifest.json (scripts/package_release.py). The launcher updates itself and the Core
-# from these assets, separately (launcher/src/core/UpdateService.cpp).
+# from these assets, separately (launcher/src/core/UpdateService.cpp). Two Cores ship, because the
+# launcher runs one of them: XSEmu Core, built from core/ (VIctory-NVIDIA, UPSTREAM.md), and the
+# XCL-based Core beside it as the fallback.
 #
 #   git tag v0.1.0-pre.2 && git push origin v0.1.0-pre.2
 #
@@ -44,8 +46,16 @@ jobs:
           Write-Host "releasing $version from $tag"
       - name: Install Rust
         run: rustup toolchain install 1.99.0-x86_64-pc-windows-msvc --profile minimal
-      - name: Build XSEmu Core
+      - name: Build the legacy Core
         run: cargo +1.99.0-x86_64-pc-windows-msvc build --release --locked -p xcl
+      - name: Install the toolchain core/ pins
+        working-directory: core
+        run: rustup toolchain install --profile minimal
+      - name: Fetch the XSEmu Core's compiled-in format tables
+        run: python scripts/fetch-core-assets.py
+      - name: Build the XSEmu Core
+        working-directory: core
+        run: cargo build --locked --release -p victory --bin victory
       - name: Install Qt 6.8 (MSVC 2022, x64)
         uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
@@ -92,32 +102,43 @@ jobs:
             Invoke-WebRequest -UseBasicParsing -Uri 'https://aka.ms/vs/17/release/vc_redist.x64.exe' -OutFile "$env:RUNNER_TEMP\vc_redist.x64.exe"
             Write-Host "vc_redist.x64.exe $((Get-Item "$env:RUNNER_TEMP\vc_redist.x64.exe").Length) bytes"
           } catch { Write-Warning "no vc_redist.x64.exe this run: $_" }
-      - name: Check XSEmu Core answers --version
+      - name: Check both Cores answer --version
         shell: pwsh
         run: |
-          $core = 'target\release\xcl.exe'
+          # the legacy Core names itself XSEmu; the Core built from core/ is VIctory-NVIDIA's program,
+          # which answers with its own version line
+          $legacy = 'target\release\xcl.exe'
+          $line = & $legacy --version
+          if ($LASTEXITCODE -ne 0 -or $line -notmatch '^XSEmu \d') { throw "the legacy Core does not answer --version: '$line'" }
+          Write-Host "legacy Core: $line"
+          $core = 'core\target\release\victory.exe'
           $line = & $core --version
-          if ($LASTEXITCODE -ne 0 -or $line -notmatch '^XSEmu \d') { throw "the Core does not answer --version: '$line'" }
-          Write-Host "Core: $line"
+          if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($line)) { throw "the XSEmu Core does not answer --version: '$line'" }
+          Write-Host "XSEmu Core: $line"
       - name: Package the release
         shell: pwsh
         run: |
           $redist = "$env:RUNNER_TEMP\vc_redist.x64.exe"
-          $args = @('--dist', 'dist\bin', '--core', 'target\release\xcl.exe', '--out', 'out',
+          $args = @('--dist', 'dist\bin', '--core', 'core\target\release\victory.exe',
+                    '--legacy-core', 'target\release\xcl.exe', '--out', 'out',
                     '--version', '${{ steps.version.outputs.version }}', '--tag', '${{ steps.version.outputs.tag }}',
                     '--notes', 'out\notes.md')
           if (Test-Path $redist) { $args += @('--vc-redist', $redist) }
           python scripts/package_release.py @args
           if ($LASTEXITCODE -ne 0) { throw 'packaging failed' }
           Get-ChildItem out -File | ForEach-Object { "{0} {1} bytes" -f $_.Name, $_.Length }
-      - name: Check the packaged launcher carries the Core
+      - name: Check the packaged launcher carries both Cores
         shell: pwsh
         run: |
           if (-not (Test-Path 'out\XSEmuLauncher\bin\XSEmuLauncher.exe')) { throw 'the bundle has no launcher' }
-          if (-not (Test-Path 'out\XSEmuLauncher\bin\core\XSEmu.exe')) { throw 'the bundle has no Core' }
+          if (-not (Test-Path 'out\XSEmuLauncher\bin\core\XSEmuCore.exe')) { throw 'the bundle has no XSEmu Core' }
+          if (-not (Test-Path 'out\XSEmuLauncher\bin\core\XSEmu.exe')) { throw 'the bundle has no legacy Core' }
+          $line = & 'out\XSEmuLauncher\bin\core\XSEmuCore.exe' --version
+          if ([string]::IsNullOrWhiteSpace($line)) { throw "the bundled XSEmu Core does not answer --version: '$line'" }
+          Write-Host "bundled XSEmu Core: $line"
           $line = & 'out\XSEmuLauncher\bin\core\XSEmu.exe' --version
-          if ($line -notmatch '^XSEmu \d') { throw "the bundled Core does not answer --version: '$line'" }
-          Write-Host "bundled Core: $line"
+          if ($line -notmatch '^XSEmu \d') { throw "the bundled legacy Core does not answer --version: '$line'" }
+          Write-Host "bundled legacy Core: $line"
       - name: Upload the assets as job artifacts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -125,6 +146,7 @@ jobs:
           path: |
             out/XSEmuLauncher-windows.zip
             out/XSEmuCore-windows.zip
+            out/XSEmuCore.exe
             out/XSEmu.exe
             out/xsemu-manifest.json
             out/notes.md
@@ -137,7 +159,8 @@ jobs:
           PRERELEASE: ${{ steps.version.outputs.prerelease }}
         run: |
           $tag = $env:TAG
-          $assets = @('out\XSEmuLauncher-windows.zip', 'out\XSEmuCore-windows.zip', 'out\XSEmu.exe', 'out\xsemu-manifest.json')
+          $assets = @('out\XSEmuLauncher-windows.zip', 'out\XSEmuCore-windows.zip', 'out\XSEmuCore.exe',
+                      'out\XSEmu.exe', 'out\xsemu-manifest.json')
           # A real array, filled in place: `$flags = if (...) { @('--prerelease') } else { @() }` collapses
           # to the bare string on one branch, and splatting a string passes it one character at a time.
           $flags = @('--repo', $env:GITHUB_REPOSITORY)
