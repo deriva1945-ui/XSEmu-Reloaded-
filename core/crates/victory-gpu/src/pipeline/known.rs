@@ -290,6 +290,32 @@ pub fn fingerprint() -> String {
     h.finalize().to_hex()[..16].to_owned()
 }
 
+/// The card's name, as the driver reports it: what the driver keeps what it
+/// made by, beside the program's path.
+pub fn card_name() -> String {
+    victory_shader::emit::host::hardware_adapter().map(|(_, name, _)| name).unwrap_or_default()
+}
+
+/// What a pipeline the host refuses or hangs on is recorded against in
+/// `warm-bad.txt`: [`fingerprint`] (the translator, the driver, the samplers)
+/// and, as `victory warm` has it, this program's path and the card's name —
+/// the driver keeps what it made by program and card, so a copy of the
+/// program in another folder or the other card of a PC with two is another
+/// build. The run and the tool write and read one list, so one value.
+pub fn run_fingerprint() -> String {
+    let program = std::env::current_exe().map(|p| p.to_string_lossy().to_lowercase()).unwrap_or_default();
+    run_fingerprint_of(&program, &card_name())
+}
+
+/// [`run_fingerprint`] for a program path and a card given.
+pub fn run_fingerprint_of(program: &str, card: &str) -> String {
+    let mut h = blake3::Hasher::new();
+    h.update(fingerprint().as_bytes());
+    h.update(program.as_bytes());
+    h.update(card.as_bytes());
+    h.finalize().to_hex()[..16].to_owned()
+}
+
 /// The translations of earlier runs are in `dir` (the pipeline library is
 /// not used: what is made here is the driver's to keep).
 pub fn use_translations(dir: PathBuf) {
@@ -302,6 +328,20 @@ pub fn use_translations(dir: PathBuf) {
 pub fn use_library(shaders: PathBuf) {
     super::library::use_pipeline_cache(shaders.with_file_name("pipelines"));
     crate::shader_cache::use_shader_cache(shaders);
+}
+
+/// Whether the pipeline `make` just made was stored in the library: the next
+/// run loads it in milliseconds instead of holding it for a loading screen as
+/// a giant. Asked inside the `each` callback, before the next pipeline.
+pub fn took_store() -> bool {
+    super::library::took_store()
+}
+
+/// The library was given the pipeline with `key` (`took_store`): recorded so
+/// that the next run does not hold it for a loading screen as a giant, and
+/// keeps what it once cost to compile in the line.
+pub fn stored(key: &str) {
+    super::cost::stored(key);
 }
 
 /// Writes the library [`use_library`] filled.

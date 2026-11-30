@@ -219,7 +219,7 @@ pub(crate) fn translated(ms: u32) {
 
 /// The build on this thread ended: count it, and keep its split if it was a
 /// compile (or a load worth looking at), `dxil` being what the stages hold.
-pub(crate) fn note(key: &str, dxil: u64, built: bool) {
+pub(crate) fn note(key: &str, dxil: u64, built: bool, stored: bool) {
     let building = BUILDING.with(|b| b.replace(IDLE));
     if !building.active {
         return;
@@ -233,7 +233,10 @@ pub(crate) fn note(key: &str, dxil: u64, built: bool) {
         return;
     }
     let cost = Cost {
-        loaded: building.loaded,
+        // A pipeline the library now holds is a load of milliseconds next time,
+        // even though this build compiled it: `stored` says the driver took the
+        // store, and the compile it cost stays in the line.
+        loaded: building.loaded || stored,
         translate_ms: building.translate_ms,
         load_ms: building.load_ms,
         make_ms: building.make_ms,
@@ -271,6 +274,24 @@ pub(crate) fn ms(d: Duration) -> u32 {
 /// (0: never compiled here, or unknown).
 pub(crate) fn make_ms(key: &str) -> u32 {
     costs().as_ref().and_then(|map| map.get(key)).map_or(0, |cost| cost.make_ms)
+}
+
+/// The library was given the pipeline with this key: recorded as loaded, so
+/// that a run does not take a load of milliseconds for a compile of seconds
+/// because of what the compile once cost. The compile stays in the line (the
+/// warm-up lists and the giant hold read it), only `loaded` changes. The key
+/// is the pipeline's own (`make::Pending`), never the library's name for it.
+pub(crate) fn stored(key: &str) {
+    let mut costs = costs();
+    let Some(map) = costs.as_mut() else { return };
+    map.entry(key.to_owned()).or_default().loaded = true;
+}
+
+/// Whether the library had the pipeline with this key the last time it was
+/// built: the next build is a load of milliseconds, not a compile of seconds,
+/// whatever the slow list says of the compile it once took.
+pub(crate) fn loaded(key: &str) -> bool {
+    costs().as_ref().and_then(|map| map.get(key)).is_some_and(|cost| cost.loaded)
 }
 
 /// A title thread waited `d` for a pipeline, in a frame.
