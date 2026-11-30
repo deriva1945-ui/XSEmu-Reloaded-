@@ -389,6 +389,11 @@ impl Pending {
     }
 
     fn make(&self) {
+        // One giant at a time: the record says which ones took seconds, and
+        // the driver's compiler is multithreaded with gigabytes of its own.
+        // Only a worker waits its turn: a title thread must never wait for a
+        // giant to finish, and one of those can take half a minute.
+        let _giant = (on_worker() && self.giant()).then(giant_turn);
         self.make_with(|| {
             let began = Instant::now();
             super::cost::begin_build();
@@ -449,6 +454,14 @@ fn settle<T>(slot: &OnceLock<Option<T>>, built: Option<T>, deferred: bool) -> bo
 }
 
 impl Pending {
+    /// Whether this pipeline's last compile took long enough to be a giant
+    /// ([`giant_ms`]), by the record of what each key cost and by the slow
+    /// list. Unknown keys are not giants.
+    fn giant(&self) -> bool {
+        let predicted = super::library::slow_ms(&self.key).max(u64::from(super::cost::make_ms(&self.key)));
+        predicted >= giant_ms()
+    }
+
     /// Whether a compile the memory guard put off waits for its time to be
     /// tried again.
     fn retry_waits(&self) -> bool {
@@ -510,6 +523,93 @@ pub(crate) fn hashes(p: &Pending) -> String {
 
 /// Signalled whenever a worker has made a pipeline.
 static DONE: (Mutex<()>, Condvar) = (Mutex::new(()), Condvar::new());
+
+/// A compile that took this long once is a giant: it holds the driver's
+/// compiler for seconds, and that compiler is itself multithreaded and takes
+/// gigabytes, so one at a time still uses the machine while sixteen at once
+/// each wait for the others (`VICTORY_PIPELINE_GIANT_MS`, 5000).
+fn giant_ms() -> u64 {
+    static MS: OnceLock<u64> = OnceLock::new();
+    *MS.get_or_init(|| {
+        let ms = switch_ms("VICTORY_PIPELINE_GIANT_MS", 5_000);
+        tracing::info!(ms, "a pipeline that took this long once is compiled one at a time");
+        ms
+    })
+}
+
+/// How many giants may be compiled at once (`VICTORY_PIPELINE_GIANTS`, 1).
+fn giant_limit() -> usize {
+    static LIMIT: OnceLock<usize> = OnceLock::new();
+    *LIMIT.get_or_init(|| {
+        let limit = std::env::var("VICTORY_PIPELINE_GIANTS")
+            .ok()
+            .and_then(|v| v.trim().parse().ok())
+            .filter(|n| *n > 0)
+            .unwrap_or(1);
+        if limit > 1 {
+            tracing::info!(limit, "giant pipelines compiled at once (VICTORY_PIPELINE_GIANTS)");
+        }
+        limit
+    })
+}
+
+/// Draws dropped for a pipeline not made yet, by why: its shaders do not
+/// translate, the memory guard put its build off, or a worker is still
+/// making it ([`dropped`]). The overlay's note names the cause.
+static DROPPED_WHY: [AtomicU64; 3] = [const { AtomicU64::new(0) }; 3];
+
+/// [`DROPPED_WHY`] since the start.
+pub(crate) fn dropped_why() -> [u64; 3] {
+    [0, 1, 2].map(|i| DROPPED_WHY[i].load(Ordering::Relaxed))
+}
+
+/// The draws dropped for a pipeline left out on purpose since the start
+/// ([`LEFT_OUT`]).
+pub(crate) fn left_out_all() -> u64 {
+    LEFT_OUT.load(Ordering::Relaxed)
+}
+
+/// Giants being compiled, and the workers waiting for their turn.
+static GIANTS: (Mutex<usize>, Condvar) = (Mutex::new(0), Condvar::new());
+
+/// Giants that found their turn taken, for the one line that says so.
+static GIANTS_TOLD: AtomicU64 = AtomicU64::new(0);
+
+/// A turn to compile a giant; dropped when the build ends.
+struct GiantTurn;
+
+impl Drop for GiantTurn {
+    fn drop(&mut self) {
+        let (at, free) = &GIANTS;
+        *at.lock().unwrap_or_else(|e| e.into_inner()) -= 1;
+        free.notify_one();
+    }
+}
+
+/// Whether this is one of the pipeline workers (`[`workers`]` names them
+/// `victory-pipelines-<n>`), rather than the title's own thread.
+fn on_worker() -> bool {
+    std::thread::current().name().is_some_and(|n| n.starts_with("victory-pipelines-"))
+}
+
+/// Waits for a turn to compile a giant. A worker waiting here is a worker
+/// not starting another compile for a moment, which is what keeps the
+/// machine from running sixteen multithreaded back ends at once.
+fn giant_turn() -> GiantTurn {
+    let (at, free) = &GIANTS;
+    let mut at = at.lock().unwrap_or_else(|e| e.into_inner());
+    if *at >= giant_limit() && GIANTS_TOLD.fetch_add(1, Ordering::Relaxed) == 0 {
+        tracing::info!(
+            limit = giant_limit(),
+            "a giant pipeline waits its turn: one is being compiled (VICTORY_PIPELINE_GIANTS)"
+        );
+    }
+    while *at >= giant_limit() {
+        at = free.wait(at).unwrap_or_else(|e| e.into_inner());
+    }
+    *at += 1;
+    GiantTurn
+}
 
 /// Milliseconds asked of a switch, or `default`.
 fn switch_ms(name: &str, default: u64) -> u64 {
@@ -714,6 +814,16 @@ struct Dropped {
 
 fn dropped(p: &Arc<Pending>, frame: u64) {
     super::cost::dropped();
+    // Why, so that the overlay names the cause instead of blaming the
+    // shaders: one that does not translate cannot be waited for, one the
+    // memory guard put off is not a bad shader, and one still being made is
+    // a scene's first seconds.
+    match p.made.get() {
+        Some(None) => DROPPED_WHY[0].fetch_add(1, Ordering::Relaxed),
+        None if p.retry_waits() => DROPPED_WHY[1].fetch_add(1, Ordering::Relaxed),
+        None => DROPPED_WHY[2].fetch_add(1, Ordering::Relaxed),
+        Some(Some(_)) => 0,
+    };
     static ON: OnceLock<bool> = OnceLock::new();
     if !*ON.get_or_init(|| std::env::var_os("VICTORY_PIPELINE_DROP_LOG").is_none_or(|v| v != "0")) {
         return;
