@@ -59,12 +59,27 @@ pub fn install_pc_hook() -> Result<(), String> {
 /// The title's unhandled-exception filter (0: none), called after XCL's report.
 static TITLE_FILTER: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
+/// The thread running `dump_threads`, 0 when none. A fault on that thread is the dump's own
+/// unwinder faulting over a state it was reading, and a report built from that state came out
+/// corrupt - the first dump of play-241 took the process down with an access violation inside
+/// ntdll's unwinder and a stack record that could not be read (ZOR-711).
+static DUMPING: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+
 /// The title sets its filter: kept behind XCL's; returns the title's previous one.
 pub fn set_title_filter(f: usize) -> usize {
     TITLE_FILTER.swap(f, Ordering::AcqRel)
 }
 
 unsafe extern "system" fn unhandled_filter(info: *const EXCEPTION_POINTERS) -> i32 {
+    if DUMPING.load(Ordering::Acquire) == windows_sys::Win32::System::Threading::GetCurrentThreadId() {
+        // the dump is a diagnostic; a report built from the state it was reading is not one
+        crate::xlog_error!("thread dump: the unwinder faulted in the dump, the dump is abandoned and the process ends (ZOR-711)");
+        crate::log::flush();
+        windows_sys::Win32::System::Threading::TerminateProcess(
+            windows_sys::Win32::System::Threading::GetCurrentProcess(),
+            0x7c10_000e,
+        );
+    }
     if let Some(result) = crash::unhandled(info, forward_title_filter) {
         return result;
     }
@@ -710,19 +725,32 @@ unsafe fn unwind(ctx: &mut windows_sys::Win32::System::Diagnostics::Debug::CONTE
             break;
         }
         out.push(rip as usize);
+        // A captured RIP can be anything: a word that was never a return address, or a return into
+        // code no image covers (a driver's generated code, a JIT). The unwinder reads the tables of
+        // whatever image it is handed, and one of those tore the process down while it reported a
+        // dump (ZOR-711) - so a frame is only unwound when its RIP is inside a loaded image and its
+        // stack pointer is readable, and a frame that does not move up the stack ends the walk.
+        if modules::image_base_for_addr(rip as usize).is_none() {
+            break;
+        }
+        let rsp = ctx.Rsp as usize;
+        if !crate::gpu::shader::readable(rsp, 8) {
+            break;
+        }
         let mut base = 0u64;
         let f = RtlLookupFunctionEntry(rip, &mut base, std::ptr::null_mut());
         if f.is_null() {
             // a leaf function: the return address is at RSP
-            if !crate::gpu::shader::readable(ctx.Rsp as usize, 8) {
-                break;
-            }
-            ctx.Rip = (ctx.Rsp as *const u64).read_unaligned();
+            ctx.Rip = (rsp as *const u64).read_unaligned();
             ctx.Rsp += 8;
         } else {
             let mut data = std::ptr::null_mut();
             let mut frame = 0u64;
             RtlVirtualUnwind(UNW_FLAG_NHANDLER, base, rip, f, ctx, &mut data, &mut frame, std::ptr::null_mut());
+            let next = ctx.Rsp as usize;
+            if next <= rsp || next - rsp > 1 << 20 {
+                break;
+            }
         }
     }
     out
@@ -735,8 +763,16 @@ pub fn dump_threads() {
     use windows_sys::Win32::System::Diagnostics::Debug::{GetThreadContext, CONTEXT, CONTEXT_CONTROL_AMD64, CONTEXT_INTEGER_AMD64};
     use windows_sys::Win32::System::Diagnostics::ToolHelp::{CreateToolhelp32Snapshot, Thread32First, Thread32Next, TH32CS_SNAPTHREAD, THREADENTRY32};
     use windows_sys::Win32::System::Threading::{GetCurrentProcessId, GetCurrentThreadId, OpenThread, ResumeThread, SuspendThread, THREAD_GET_CONTEXT, THREAD_QUERY_INFORMATION, THREAD_SUSPEND_RESUME};
+    struct Mark;
+    impl Drop for Mark {
+        fn drop(&mut self) {
+            DUMPING.store(0, Ordering::Release);
+        }
+    }
     unsafe {
         let (pid, me) = (GetCurrentProcessId(), GetCurrentThreadId());
+        DUMPING.store(me, Ordering::Release);
+        let _mark = Mark;
         let snap = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
         if snap == INVALID_HANDLE_VALUE {
             return;
