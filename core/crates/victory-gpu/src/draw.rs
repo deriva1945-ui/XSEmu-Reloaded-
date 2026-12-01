@@ -1420,6 +1420,13 @@ mod slot_outcome {
 
 fn outcome(which: usize) {
     HEAP_TEXTURE_SLOTS[which].fetch_add(1, Ordering::Relaxed);
+    // A slot is taken once and then reaches one outcome: the ledger counts
+    // the takes and, apart, the ones the card had no room for.
+    if which == slot_outcome::TAKEN {
+        crate::stream::taken();
+    } else if which == slot_outcome::HELD {
+        crate::stream::held();
+    }
 }
 
 /// Whether the pass over textures picked by index tells the queue what came

@@ -1050,6 +1050,14 @@ fn once() -> bool {
 /// cryptographic one, which took 0.27 ms a megabyte, four times the detiling
 /// it was to spare; nobody makes up textures to collide.)
 pub(crate) fn digest(bytes: &[u8]) -> Digest {
+    let started = std::time::Instant::now();
+    let digest = digest_inner(bytes);
+    crate::stream::hashed(bytes.len(), started.elapsed());
+    digest
+}
+
+/// The [`digest`] itself ([`crate::stream`] keeps its clock read out of it).
+fn digest_inner(bytes: &[u8]) -> Digest {
     const K: [u64; 8] = [
         0xa076_1d64_78bd_642f,
         0xe703_7ed1_a0b4_28db,
@@ -1438,6 +1446,9 @@ impl PreludeUpload {
     /// Records the copy of the staging buffer into the host texture on
     /// `list` (the prelude), the host texture in the copy destination state.
     pub(crate) fn record(&self, list: &ID3D12GraphicsCommandList) {
+        // The other place an upload is recorded (`record_upload` is the
+        // first): a prelude upload that got here was accepted.
+        crate::stream::uploaded(self.staging.read as usize);
         let texture = &self.copy.texture;
         // The staging buffer lives as long as `self.staging`, which the
         // list's steps hold until it is reset.
@@ -1477,6 +1488,10 @@ fn record_upload(
 ) {
     use std::sync::atomic::Ordering::Relaxed;
     const COPY_DEST: u32 = 0x400;
+    // Here, and only here, is an upload recorded: the skips above (a texture
+    // already on the card and clean, a movie plane, a deferred prelude) are
+    // not uploads and are not counted.
+    crate::stream::uploaded(staging.read as usize);
     // A texture cut from a block may lie where another did: what the card
     // holds of that one is done with before the first upload into this one.
     if !staging.uploaded.load(Relaxed) && crate::pool::is_pooled(texture) {
@@ -2526,7 +2541,7 @@ impl Staging {
         }
         DETILED[1].fetch_add(size as u64, Relaxed);
         DETILED[2].fetch_add(1, Relaxed);
-        let _timed = DetileTimed(started);
+        let _timed = DetileTimed(started, size);
         for (i, (footprint, &rows)) in self.footprints.iter().zip(&self.rows).enumerate() {
             let (mip, slice) = self.part(i);
             let f = footprint.Footprint;
@@ -2558,11 +2573,13 @@ impl Staging {
 
 /// Adds the time since its start to [`DETILED`] when dropped (the PC's
 /// detile returns early on a refused subresource).
-struct DetileTimed(std::time::Instant);
+struct DetileTimed(std::time::Instant, usize);
 
 impl Drop for DetileTimed {
     fn drop(&mut self) {
-        DETILED[0].fetch_add(self.0.elapsed().as_micros() as u64, std::sync::atomic::Ordering::Relaxed);
+        let took = self.0.elapsed();
+        DETILED[0].fetch_add(took.as_micros() as u64, std::sync::atomic::Ordering::Relaxed);
+        crate::stream::detiled(self.1, took);
     }
 }
 
