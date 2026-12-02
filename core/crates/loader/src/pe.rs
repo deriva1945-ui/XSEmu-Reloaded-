@@ -23,6 +23,7 @@ pub enum Error {
     ImageTooSmall { need: u32, have: usize },
     NotRelocatable,
     UnknownRelocation(u16),
+    Os(String),
 }
 
 impl fmt::Display for Error {
@@ -35,6 +36,7 @@ impl fmt::Display for Error {
             Error::ImageTooSmall { need, have } => write!(f, "the image needs 0x{need:x} bytes, the target has 0x{have:x}"),
             Error::NotRelocatable => f.write_str("the image has no relocations and can't move from its preferred base"),
             Error::UnknownRelocation(t) => write!(f, "relocation type {t} isn't one x64 images use"),
+            Error::Os(what) => f.write_str(what),
         }
     }
 }
@@ -157,6 +159,9 @@ impl Pe {
         if pe.image_base.checked_add(u64::from(pe.size_of_image)).is_none_or(|end| end > USER_SPACE_END) {
             return Err(Error::Malformed("the image ends past user address space"));
         }
+        if pe.size_of_headers > pe.size_of_image {
+            return Err(Error::Malformed("the headers are larger than the image"));
+        }
         if pe.entry_rva >= pe.size_of_image {
             return Err(Error::Malformed("the entry point is outside the image"));
         }
@@ -258,6 +263,9 @@ mod tests {
         let mut file = Builder::sample().build();
         file[0xa8..0xac].copy_from_slice(&0x5000u32.to_le_bytes());
         assert_eq!(Pe::parse(&file).unwrap_err(), Error::Malformed("the entry point is outside the image"));
+        let mut file = Builder::sample().build();
+        file[0xd4..0xd8].copy_from_slice(&0x6000u32.to_le_bytes());
+        assert_eq!(Pe::parse(&file).unwrap_err(), Error::Malformed("the headers are larger than the image"));
     }
 
     #[test]
