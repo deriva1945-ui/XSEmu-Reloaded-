@@ -395,6 +395,9 @@ pub extern "system" fn XMemVirtualAlloc(
             );
         }
     }
+    if !at.is_null() && kind & MEM_RESERVE != 0 {
+        victory_gpu::census::title_range(at as usize, size, true);
+    }
     if at.is_null() {
         let error = std::io::Error::last_os_error();
         if kind & MEM_COMMIT != 0 {
@@ -876,6 +879,7 @@ impl Section {
         if handle.is_null() {
             return Err(io::Error::last_os_error());
         }
+        victory_gpu::census::title_section(true, 0);
         Ok(Self {
             handle,
             pages,
@@ -919,7 +923,9 @@ impl Section {
         }
         let base = *self.window.get_or_init(|| {
             // SAFETY: the whole of a section we own.
-            unsafe { MapViewOfFile(self.handle, FILE_MAP_WRITE, 0, 0, self.pages * PAGE) }.Value as usize
+            let at = unsafe { MapViewOfFile(self.handle, FILE_MAP_WRITE, 0, 0, self.pages * PAGE) }.Value as usize;
+            victory_gpu::census::title_view(at, self.pages * PAGE, true);
+            at
         });
         if base == 0 {
             return None;
@@ -938,9 +944,7 @@ impl Section {
             if !self.commit_view(base + page * PAGE, run * PAGE) {
                 return None;
             }
-            for p in page..page + run {
-                self.committed[p / 64].fetch_or(1 << (p % 64), Ordering::AcqRel);
-            }
+            self.mark_committed(page..page + run);
             page += run;
         }
         Some(base + index * PAGE)
@@ -964,11 +968,19 @@ impl Section {
         if self.reserved && !counted(Call::Commit, || commit(base, len)) {
             return false;
         }
-        for p in pages {
-            let (word, bit) = bit(p);
-            word.fetch_or(bit, Ordering::AcqRel);
-        }
+        self.mark_committed(pages);
         true
+    }
+
+    /// Marks `pages` committed, and tells the census how many were not yet.
+    fn mark_committed(&self, pages: std::ops::Range<usize>) {
+        use std::sync::atomic::Ordering;
+        let mut new = 0u64;
+        for p in pages {
+            let bit = 1 << (p % 64);
+            new += u64::from(self.committed[p / 64].fetch_or(bit, Ordering::AcqRel) & bit == 0);
+        }
+        victory_gpu::census::title_pages(new * PAGE as u64);
     }
 }
 
@@ -983,6 +995,7 @@ impl Drop for Section {
         if let Some(&base) = self.window.get()
             && base != 0
         {
+            victory_gpu::census::title_view(base, self.pages * PAGE, false);
             // SAFETY: our view; whoever writes through it holds the section.
             unsafe {
                 UnmapViewOfFile(MEMORY_MAPPED_VIEW_ADDRESS {
@@ -991,6 +1004,8 @@ impl Drop for Section {
             };
         }
         victory_gpu::title_memory_section_gone(self.handle as usize);
+        let committed: u64 = self.committed.iter().map(|w| u64::from(w.load(std::sync::atomic::Ordering::Relaxed).count_ones())).sum();
+        victory_gpu::census::title_section(false, committed * PAGE as u64);
         if trace_sections() {
             tracing::info!(section = self.handle as usize, pages = self.pages, "xmem backing section closing");
         }
@@ -3666,6 +3681,9 @@ extern "system" fn title_virtual_free(address: *mut c_void, size: usize, kind: u
     }
     // SAFETY: the title's own arguments.
     let ok = unsafe { VirtualFree(address, size, kind) };
+    if ok != 0 && kind & MEM_RELEASE != 0 {
+        victory_gpu::census::title_range(address as usize, 0, false);
+    }
     if ok != 0
         && kind & MEM_COALESCE_PLACEHOLDERS != 0
         && let Some((page_at, page_size)) = page_aligned_range(address as usize, size)
