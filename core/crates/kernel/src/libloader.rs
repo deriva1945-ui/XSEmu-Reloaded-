@@ -314,10 +314,12 @@ extern "system" fn free_library(module: u64) -> i32 {
 /// Turns a title image's thread calls off; a host module's go to the host.
 extern "system" fn disable_thread_library_calls(module: u64) -> i32 {
     if let Some(t) = title::get().filter(|t| module_name_is_title(t, module)) {
-        // As on Windows, an image with TLS of its own keeps its thread calls: its TLS needs them.
-        if t.binder.title().images().iter().any(|i| i.base == module && i.tls.is_none()) {
-            crate::start::disable_thread_calls(module);
+        // As on Windows, an image with TLS of its own keeps its thread calls (its TLS needs them),
+        // and the call fails.
+        if t.binder.title().images().iter().any(|i| i.base == module && i.tls.is_some()) {
+            return fail(ERROR_INVALID_PARAMETER);
         }
+        crate::start::disable_thread_calls(module);
         return 1;
     }
     // SAFETY: the host's function, given what the title passed.
@@ -418,7 +420,7 @@ mod tests {
         let quiet = load_library_w(w("quiet.dll").as_ptr());
         assert_ne!(quiet, 0);
         assert_eq!(disable_thread_library_calls(quiet), 1);
-        assert_eq!(disable_thread_library_calls(first), 1, "accepted, but an image with TLS keeps its thread calls");
+        assert_eq!(disable_thread_library_calls(first), 0, "an image with TLS keeps its thread calls");
         let calls = |base: u64, reason: u64| (counter(base, DLL_MAIN_CALLS + reason * 4), counter(base, TLS_CALLBACK_CALLS + reason * 4));
         let (attached, detached, quiet_before) = (calls(first, 2), calls(first, 3), calls(quiet, 2).0);
         let plain = xsemu_telemetry::thread::spawn("test-plain", xsemu_telemetry::thread::Role::Title, move || {

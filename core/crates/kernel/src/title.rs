@@ -2,19 +2,21 @@
 //! Core's own implementations of Windows functions (the loader functions first) answer from here,
 //! since a title calls them as plain functions with no context of ours.
 //!
-//! Loading and starting title DLLs happens under one loader lock, as on Windows. It is reentrant,
-//! because a `DllMain` may load another DLL, and each image's start is recorded before its
-//! `DllMain` runs, so a nested load never starts it twice.
+//! Loading and starting title DLLs happens under the host's own loader lock (ntdll's), as Windows
+//! does for its DLLs. It is reentrant, because a `DllMain` may load another DLL, and each image's
+//! start is recorded before its `DllMain` runs, so a nested load never starts it twice. Being the
+//! host's lock, it also orders the title's starts with the calls for threads starting and ending,
+//! which the host's loader makes under it: a thread a `DllMain` starts waits until that DLL has
+//! started, then gets its thread call.
 
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::{Condvar, Mutex, OnceLock};
-use std::thread::ThreadId;
+use std::sync::{Mutex, OnceLock};
 
 use xsemu_loader::ExportTable;
 
 use crate::Binder;
-use crate::start::{assign_tls, attach, running};
+use crate::start::{LoaderLock, assign_tls, attach, running};
 
 pub struct Title {
     pub binder: Binder,
@@ -36,7 +38,7 @@ static TITLE: OnceLock<Title> = OnceLock::new();
 
 /// Makes `binder` the process's title. A process runs one title; a second call is refused.
 pub fn install(binder: Binder) -> Result<&'static Title, String> {
-    let mut fresh = Some(Title { binder, exe: OnceLock::new(), lock: LoaderLock::default(), started: Mutex::default() });
+    let mut fresh = Some(Title { binder, exe: OnceLock::new(), lock: LoaderLock, started: Mutex::default() });
     let title = TITLE.get_or_init(|| fresh.take().expect("taken once"));
     if fresh.is_some() { Err("a title is already installed".into()) } else { Ok(title) }
 }
@@ -122,54 +124,28 @@ impl Title {
     }
 }
 
-/// A lock one thread may take again while it holds it.
-#[derive(Default)]
-struct LoaderLock {
-    owner: Mutex<(Option<ThreadId>, usize)>,
-    free: Condvar,
-}
-
-struct Held<'a>(&'a LoaderLock);
-
-impl LoaderLock {
-    fn enter(&self) -> Held<'_> {
-        let me = std::thread::current().id();
-        let mut owner = self.owner.lock().unwrap_or_else(|e| e.into_inner());
-        while owner.0.is_some_and(|t| t != me) {
-            owner = self.free.wait(owner).unwrap_or_else(|e| e.into_inner());
-        }
-        *owner = (Some(me), owner.1 + 1);
-        Held(self)
-    }
-}
-
-impl Drop for Held<'_> {
-    fn drop(&mut self) {
-        let mut owner = self.0.owner.lock().unwrap_or_else(|e| e.into_inner());
-        owner.1 -= 1;
-        if owner.1 == 0 {
-            owner.0 = None;
-            self.0.free.notify_one();
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn the_loader_lock_is_reentrant_and_exclusive() {
-        let lock = std::sync::Arc::new(LoaderLock::default());
+        let lock = std::sync::Arc::new(LoaderLock);
         let outer = lock.enter();
         let inner = lock.enter();
         let other = std::sync::Arc::clone(&lock);
+        let (started, start) = std::sync::mpsc::channel();
         let (tx, rx) = std::sync::mpsc::channel();
         let t = xsemu_telemetry::thread::spawn("test-loader-lock", xsemu_telemetry::thread::Role::Other, move || {
+            started.send(()).unwrap();
             let _h = other.enter();
             tx.send(()).unwrap();
         })
         .unwrap();
+        assert!(
+            start.recv_timeout(std::time::Duration::from_millis(100)).is_err(),
+            "a new thread's start calls wait for the lock, as they would for a DllMain running under it"
+        );
         drop(inner);
         assert!(rx.recv_timeout(std::time::Duration::from_millis(100)).is_err(), "still held once");
         drop(outer);

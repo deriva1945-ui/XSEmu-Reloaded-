@@ -16,6 +16,8 @@ use crate::Name;
 static MODULES: Mutex<Option<HashMap<String, Option<usize>>>> = Mutex::new(None);
 
 fn module(name: &str) -> Option<HMODULE> {
+    // The loader lock before the cache's: a thread loading under the loader lock may come here.
+    let _loader = crate::start::LoaderLock.enter();
     let mut guard = MODULES.lock().unwrap_or_else(|e| e.into_inner());
     let map = guard.get_or_insert_with(HashMap::new);
     let handle = *map.entry(name.to_ascii_lowercase()).or_insert_with(|| {

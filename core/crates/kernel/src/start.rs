@@ -21,7 +21,7 @@
 //! order; as it ends, `DLL_THREAD_DETACH` in reverse order, then its title TLS is freed.
 
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use windows::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress};
 use windows::Win32::System::Memory::{
@@ -101,6 +101,8 @@ fn threads() -> std::sync::MutexGuard<'static, Vec<Arc<ThreadTls>>> {
 /// template for the threads to come, and gives every thread already prepared its block.
 pub fn assign_tls(images: &[Image]) -> std::io::Result<()> {
     hook();
+    // The loader lock comes before the lists, always: a thread starting takes them under it.
+    let _loader = LoaderLock.enter();
     LIVE.store(true, Ordering::Release);
     let mut blocks = blocks();
     let threads = threads();
@@ -214,6 +216,7 @@ impl ThreadTls {
 /// with room for every title index. Preparing a thread twice changes nothing.
 pub fn prepare_thread() -> std::io::Result<()> {
     hook();
+    let _loader = LoaderLock.enter();
     let blocks = blocks();
     let mut threads = threads();
     // SAFETY: reads the calling thread's own id and TEB.
@@ -277,6 +280,13 @@ pub fn prepare_thread() -> std::io::Result<()> {
     Ok(())
 }
 
+/// The calling thread has its title TLS.
+fn prepared() -> bool {
+    // SAFETY: reads the calling thread's own id and TEB.
+    let (thread, current) = unsafe { (GetCurrentThreadId(), *teb().add(TEB_TLS_ARRAY).cast::<usize>()) };
+    threads().iter().any(|t| t.thread == thread && t.array == current)
+}
+
 /// Frees the calling thread's title TLS, as it ends.
 fn end_thread() {
     // SAFETY: reads the calling thread's own id.
@@ -284,6 +294,52 @@ fn end_thread() {
     let mut threads = threads();
     if let Some(n) = threads.iter().position(|t| t.thread == thread) {
         threads.swap_remove(n).release(true);
+    }
+}
+
+/// The host's loader lock, which one thread may take again while it holds it.
+pub struct LoaderLock;
+
+type Lock = unsafe extern "system" fn(flags: u32, disposition: *mut u32, cookie: *mut usize) -> i32;
+type Unlock = unsafe extern "system" fn(flags: u32, cookie: usize) -> i32;
+
+/// ntdll's `LdrLockLoaderLock` and `LdrUnlockLoaderLock`.
+fn ldr() -> (Lock, Unlock) {
+    static LDR: OnceLock<(Lock, Unlock)> = OnceLock::new();
+    *LDR.get_or_init(|| {
+        // SAFETY: looks up two exports of ntdll, which every process has loaded, and gives them
+        // the signatures they have had since Windows XP (and in Wine).
+        unsafe {
+            let ntdll = GetModuleHandleW(w!("ntdll.dll")).expect("ntdll is loaded");
+            let lock = GetProcAddress(ntdll, s!("LdrLockLoaderLock")).expect("ntdll exports LdrLockLoaderLock");
+            let unlock = GetProcAddress(ntdll, s!("LdrUnlockLoaderLock")).expect("ntdll exports LdrUnlockLoaderLock");
+            (
+                std::mem::transmute::<unsafe extern "system" fn() -> isize, Lock>(lock),
+                std::mem::transmute::<unsafe extern "system" fn() -> isize, Unlock>(unlock),
+            )
+        }
+    })
+}
+
+/// The loader lock, held by this thread until dropped.
+pub struct Held {
+    cookie: usize,
+    _not_send: std::marker::PhantomData<*const ()>,
+}
+
+impl LoaderLock {
+    pub fn enter(&self) -> Held {
+        let (mut disposition, mut cookie) = (0u32, 0usize);
+        // SAFETY: waits for the loader lock (flags 0), with valid out-parameters.
+        unsafe { (ldr().0)(0, &mut disposition, &mut cookie) };
+        Held { cookie, _not_send: std::marker::PhantomData }
+    }
+}
+
+impl Drop for Held {
+    fn drop(&mut self) {
+        // SAFETY: releases the loader lock this thread took, with its cookie.
+        unsafe { (ldr().1)(0, self.cookie) };
     }
 }
 
@@ -339,7 +395,9 @@ fn on_thread(reason: u32) {
                 return;
             }
         }
-        DLL_THREAD_DETACH => {}
+        // Only a thread that got its title TLS gets the detach calls: one that started before the
+        // title ran has neither, and its title code never ran.
+        DLL_THREAD_DETACH if prepared() => {}
         _ => return,
     }
     let mut images = running_images().clone();
