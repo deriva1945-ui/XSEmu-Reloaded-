@@ -84,9 +84,8 @@ impl TitleDlls {
     /// `name` in the shipped DLL `module`, loading the DLL first if no import needed it yet.
     pub fn find(&self, binder: &Binder, module: &str, name: Name<'_>) -> Found {
         let file = file_name(module);
-        let Some(path) = self.files.get(&file) else { return Found::Missing };
-        if !self.lock().contains_key(&file) {
-            self.load(binder, &file, path);
+        if self.ensure(binder, &file).is_err() {
+            return Found::Missing;
         }
         let modules = self.lock();
         let Some(Ok(m)) = modules.get(&file) else { return Found::Missing };
@@ -113,9 +112,37 @@ impl TitleDlls {
             .iter()
             .map(|(name, m)| {
                 let l = &m.loaded;
-                crate::start::Image { name: name.clone(), base: l.base, entry: l.entry, tls: l.tls.clone(), dll: true }
+                let mut imports: Vec<String> = l.imports.iter().filter(|i| !i.delay).map(|i| file_name(&i.module)).collect();
+                imports.dedup();
+                crate::start::Image { name: name.clone(), base: l.base, entry: l.entry, tls: l.tls.clone(), dll: true, imports }
             })
             .collect()
+    }
+
+    /// Loads the shipped DLL `module` if no import or call loaded it yet; returns its base.
+    pub fn ensure(&self, binder: &Binder, module: &str) -> Result<u64, String> {
+        let file = file_name(module);
+        let Some(path) = self.files.get(&file) else { return Err(format!("{file} isn't shipped with the title")) };
+        if !self.lock().contains_key(&file) {
+            self.load(binder, &file, path);
+        }
+        match self.lock().get(&file) {
+            Some(Ok(m)) => Ok(m.base),
+            Some(Err(e)) => Err(e.clone()),
+            None => Err(format!("{file} wasn't loaded")),
+        }
+    }
+
+    /// The base of the shipped DLL `module`, if it's loaded.
+    pub fn base(&self, module: &str) -> Option<u64> {
+        self.lock().get(&file_name(module)).and_then(|m| m.as_ref().ok()).map(|m| m.base)
+    }
+
+    /// The file name and path of the loaded shipped DLL at `base`.
+    pub fn at(&self, base: u64) -> Option<(String, PathBuf)> {
+        let modules = self.lock();
+        let (file, _) = modules.iter().find(|(_, m)| m.as_ref().is_ok_and(|m| m.base == base))?;
+        Some((file.clone(), self.files.get(file)?.clone()))
     }
 
     /// Every DLL loaded so far, by file name: its base, or why it couldn't be loaded.
@@ -165,6 +192,17 @@ impl TitleDlls {
                 self.held.lock().unwrap_or_else(|e| e.into_inner()).push(held);
             }
         }
+    }
+
+    /// Marks a loaded DLL as refused: it gives out no exports, handle or base from now on. Its
+    /// memory stays mapped, since addresses it gave out before may still be held.
+    pub fn refuse(&self, module: &str, why: &str) {
+        self.settle(&file_name(module), Err(why.to_owned()));
+    }
+
+    /// Why the shipped DLL `module` failed to load or was refused, if it was.
+    pub fn failed(&self, module: &str) -> Option<String> {
+        self.lock().get(&file_name(module)).and_then(|m| m.as_ref().err().cloned())
     }
 
     fn settle(&self, file: &str, module: Result<Module, String>) {
