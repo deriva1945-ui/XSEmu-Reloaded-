@@ -431,4 +431,10 @@ The first Core-owned functions: the library loader (`libloader.rs`), registered 
 
 `VirtualAlloc`, `VirtualFree`, `VirtualQuery` and the heap functions stay the host's: on the console they behave as they do on Windows (the console's own memory types moved to xmem's `XMemVirtualAlloc`), so the title's memory from them is the host's, one copy, at the addresses the host gives.
 
-Next in Phase 3: xmem, threads' affinity and priority (title cores onto host CPU sets, section 3.1), `psm-appnotify`, processor and memory information; then d3d12_xs device creation.
+The title's threads on the host's processors (section 3.1): `cpus.rs` plans, once, which host logical processors each title processor runs on, from the host's cores (`GetLogicalProcessorInformationEx`), in the processor group with the most of them. The fastest cores go first (performance cores on hybrid CPUs), and the group's first core goes last, since the host's own work lands there most. With SMT off each of the title's 7 cores gets a whole host core; with SMT on, title processors 2k and 2k+1 are the two siblings of one host core. The host cores left over are for the Core's threads; with none left, those share the last two title cores, as the console's OS shares them. A PC with fewer than 7 cores gives several title cores the same host core. `threads.rs` answers in those terms:
+- `CreateThread` starts the thread suspended, sets it on all title processors, registers it with telemetry as a title thread, and then resumes it unless the title asked for it suspended.
+- `SetThreadAffinityMask`, `Get`/`SetThreadGroupAffinity` (group 0 only), `GetProcessAffinityMask` (the title's 7 or 14 bits), `SetThreadIdealProcessor` and `GetCurrentProcessorNumber` take and give title masks and numbers. Each thread's title mask and ideal processor are kept as the title set them, because the host's mask can't tell apart title processors that share a host core.
+- Priorities and `SetProcessPriorityBoost` stay the host's: the GDK documents no console difference.
+- The plan uses SMT off until `run` reads the title's `SMTEnabled` (in `VirtualMachine`, MicrosoftGame.config).
+
+Next in Phase 3: xmem, `psm-appnotify`, processor and memory information; then d3d12_xs device creation.
