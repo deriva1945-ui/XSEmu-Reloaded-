@@ -14,7 +14,7 @@ use std::thread::ThreadId;
 use xsemu_loader::ExportTable;
 
 use crate::Binder;
-use crate::start::{assign_tls, attach};
+use crate::start::{assign_tls, attach, running};
 
 pub struct Title {
     pub binder: Binder,
@@ -106,6 +106,8 @@ impl Title {
                 refuse(image, format!("{}: {dependency} failed to load or start", image.name));
             } else if let Err(e) = attach(std::slice::from_ref(image)) {
                 refuse(image, e);
+            } else {
+                running(image);
             }
         }
     }

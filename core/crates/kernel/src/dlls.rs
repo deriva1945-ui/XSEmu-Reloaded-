@@ -234,7 +234,7 @@ mod tests {
         let [(file, Ok(base))] = &b.title().loaded()[..] else { panic!("{:?}", b.title().loaded()) };
         assert_eq!((file.as_str(), route), ("kernel.dll", Route::Title(base + 0x1000)));
         // SAFETY: the sample's entry is mapped and readable.
-        assert_eq!(unsafe { *((base + 0x1000) as *const u8) }, 0xff, "the sample's code is there");
+        assert_eq!(unsafe { *((base + 0x1000) as *const u8) }, 0x89, "the sample's code is there");
         let t = b.tally();
         assert_eq!(t.get(Route::Missing(Source::Title)), 2, "the sample's own imports of kernel.dll looked in itself: {t}");
         assert_eq!(t.get(Route::Missing(Source::Host)), 1, "gfx.dll isn't on the host: {t}");

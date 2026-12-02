@@ -13,13 +13,21 @@
 //! covers the title's indices, only fills a slot in when a host DLL with TLS loads later. It has
 //! room for [`TITLE_SLOTS`] title images, so a title DLL loaded late gets a block on every thread
 //! already running. The title's blocks are charged to `title.heap` and freed as the thread ends.
+//!
+//! Windows calls every DLL it loaded on each thread that starts and ends, whoever created the
+//! thread. The title's images get the same from the Core's own TLS callback, which the host's
+//! loader calls for every thread of the process: once a title runs, a new thread is prepared, then
+//! each started image gets its TLS callbacks and `DllMain` with `DLL_THREAD_ATTACH`, in start
+//! order; as it ends, `DLL_THREAD_DETACH` in reverse order, then its title TLS is freed.
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use windows::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress};
 use windows::Win32::System::Memory::{
     GetProcessHeap, HEAP_ZERO_MEMORY, HeapAlloc, HeapFree, HeapSize, PAGE_PROTECTION_FLAGS, PAGE_READWRITE, VirtualProtect,
 };
+use windows::Win32::System::Threading::GetCurrentThreadId;
 use windows::core::{s, w};
 use xsemu_loader::Tls;
 use xsemu_telemetry::{Charge, Domain, Owner, charge};
@@ -27,6 +35,8 @@ use xsemu_telemetry::{Charge, Domain, Owner, charge};
 /// The first TLS index the kernel gives a title image.
 pub const FIRST_INDEX: u32 = 128;
 const DLL_PROCESS_ATTACH: u32 = 1;
+const DLL_THREAD_ATTACH: u32 = 2;
+const DLL_THREAD_DETACH: u32 = 3;
 /// The offset of `ThreadLocalStoragePointer` in the x64 TEB.
 const TEB_TLS_ARRAY: usize = 0x58;
 
@@ -57,6 +67,27 @@ pub const TITLE_SLOTS: u32 = 64;
 static BLOCKS: Mutex<Vec<Block>> = Mutex::new(Vec::new());
 /// Every prepared thread's TLS, so an image loaded later reaches threads that already run.
 static THREADS: Mutex<Vec<Arc<ThreadTls>>> = Mutex::new(Vec::new());
+/// Set once a title's images get TLS: from then on every new thread is prepared.
+static LIVE: AtomicBool = AtomicBool::new(false);
+/// The started images, in start order, that get the calls for threads starting and ending.
+static RUNNING: Mutex<Vec<Running>> = Mutex::new(Vec::new());
+
+/// A started image as thread start and end need it.
+#[derive(Clone)]
+struct Running {
+    base: u64,
+    callbacks: Vec<u64>,
+    /// `DllMain`, for a DLL.
+    dll_main: Option<u64>,
+}
+
+/// The title DLLs that turned their thread calls off (`DisableThreadLibraryCalls`), by base; a DLL
+/// usually does it from its own `DllMain`, before it counts as started.
+static QUIET: Mutex<Vec<u64>> = Mutex::new(Vec::new());
+
+fn running_images() -> std::sync::MutexGuard<'static, Vec<Running>> {
+    RUNNING.lock().unwrap_or_else(|e| e.into_inner())
+}
 
 fn blocks() -> std::sync::MutexGuard<'static, Vec<Block>> {
     BLOCKS.lock().unwrap_or_else(|e| e.into_inner())
@@ -69,6 +100,8 @@ fn threads() -> std::sync::MutexGuard<'static, Vec<Arc<ThreadTls>>> {
 /// Gives each image with a TLS directory its index, written where the image asks for it, keeps its
 /// template for the threads to come, and gives every thread already prepared its block.
 pub fn assign_tls(images: &[Image]) -> std::io::Result<()> {
+    hook();
+    LIVE.store(true, Ordering::Release);
     let mut blocks = blocks();
     let threads = threads();
     for (base, tls) in images.iter().filter_map(|i| i.tls.as_ref().map(|t| (i.base, t))) {
@@ -130,10 +163,13 @@ fn layout() -> Layout {
     if wine.is_some() { Layout::Bare } else { Layout::Headed }
 }
 
-/// One prepared thread's title TLS: its array and the title's blocks in it, each with its charge.
+/// One prepared thread's title TLS: its thread, its array and the title's blocks in it, each with
+/// its charge.
 struct ThreadTls {
+    thread: u32,
     array: usize,
     blocks: Mutex<Vec<(u32, usize, Charge)>>,
+    _array: Charge,
 }
 
 impl ThreadTls {
@@ -155,53 +191,45 @@ impl ThreadTls {
         Ok(())
     }
 
-    /// Frees the title's blocks and clears their slots, since the host's loader frees what is left
-    /// in the array when the thread ends.
-    fn release(&self) {
+    /// Frees the title's blocks and, while the array is still the thread's, clears their slots,
+    /// since the host's loader frees what is left in the array when the thread ends.
+    fn release(&self, clear: bool) {
         // SAFETY: the process heap's handle, always valid.
         let Ok(heap) = (unsafe { GetProcessHeap() }) else { return };
         for (index, block, _charge) in self.blocks.lock().unwrap_or_else(|e| e.into_inner()).drain(..) {
             // SAFETY: each block came from this heap in `fill` and is freed once, as the thread ends
-            // and no title code runs on it any more; its slot is cleared after.
+            // and no title code runs on it any more; its slot is cleared after, if the array lives.
             unsafe {
                 let _ = HeapFree(heap, Default::default(), Some(block as *const _));
-                *(self.array as *mut u64).add(index as usize) = 0;
+                if clear {
+                    *(self.array as *mut u64).add(index as usize) = 0;
+                }
             }
         }
     }
-}
-
-/// The calling thread's title TLS, released as the thread ends. The array itself belongs to the
-/// host's loader once installed, and it frees it.
-struct Prepared {
-    tls: Arc<ThreadTls>,
-    _array: Charge,
-}
-
-impl Drop for Prepared {
-    fn drop(&mut self) {
-        threads().retain(|t| !Arc::ptr_eq(t, &self.tls));
-        self.tls.release();
-    }
-}
-
-thread_local! {
-    static PREPARED: std::cell::RefCell<Option<Prepared>> = const { std::cell::RefCell::new(None) };
 }
 
 /// Gives the calling thread a TLS block for every title image, keeping the host's own entries. The
 /// new array is laid out the way the host's loader expects, which frees it when the thread ends,
 /// with room for every title index. Preparing a thread twice changes nothing.
 pub fn prepare_thread() -> std::io::Result<()> {
-    if PREPARED.with_borrow(Option::is_some) {
-        return Ok(());
-    }
+    hook();
     let blocks = blocks();
     let mut threads = threads();
+    // SAFETY: reads the calling thread's own id and TEB.
+    let (thread, current) = unsafe { (GetCurrentThreadId(), *teb().add(TEB_TLS_ARRAY).cast::<usize>()) };
+    if let Some(n) = threads.iter().position(|t| t.thread == thread) {
+        if threads[n].array == current {
+            return Ok(());
+        }
+        // A thread that ended without its detach (terminated) and whose id came back: the host
+        // freed its array, its blocks are still ours.
+        threads.swap_remove(n).release(false);
+    }
     let layout = layout();
     // SAFETY: the process heap is this process's; every pointer below comes from it or from the
     // TEB of the calling thread, which only this thread changes.
-    let prepared = unsafe {
+    unsafe {
         let heap = GetProcessHeap()?;
         let slot = teb().add(TEB_TLS_ARRAY).cast::<*mut u64>();
         let host = *slot;
@@ -229,21 +257,34 @@ pub fn prepare_thread() -> std::io::Result<()> {
         if host_len > 0 {
             std::ptr::copy_nonoverlapping(host, array, host_len);
         }
-        let tls = Arc::new(ThreadTls { array: array as usize, blocks: Mutex::default() });
+        let tls = Arc::new(ThreadTls {
+            thread,
+            array: array as usize,
+            blocks: Mutex::default(),
+            _array: charge(Owner::TitleHeap, Domain::Ram, (header + len * 8) as u64),
+        });
         for b in blocks.iter() {
             if let Err(e) = tls.fill(b) {
-                tls.release();
+                tls.release(true);
                 let _ = HeapFree(heap, Default::default(), Some(allocation.cast()));
                 return Err(e);
             }
         }
         // The host's array stays allocated: its loader may still hold it, and it costs a few bytes.
         *slot = array;
-        threads.push(Arc::clone(&tls));
-        Prepared { tls, _array: charge(Owner::TitleHeap, Domain::Ram, (header + len * 8) as u64) }
-    };
-    PREPARED.set(Some(prepared));
+        threads.push(tls);
+    }
     Ok(())
+}
+
+/// Frees the calling thread's title TLS, as it ends.
+fn end_thread() {
+    // SAFETY: reads the calling thread's own id.
+    let thread = unsafe { GetCurrentThreadId() };
+    let mut threads = threads();
+    if let Some(n) = threads.iter().position(|t| t.thread == thread) {
+        threads.swap_remove(n).release(true);
+    }
 }
 
 type Callback = unsafe extern "system" fn(base: u64, reason: u32, reserved: usize) -> i32;
@@ -256,11 +297,11 @@ pub fn attach(images: &[Image]) -> Result<(), String> {
         let callbacks = image.tls.iter().flat_map(|t| &t.callbacks);
         for &rva in callbacks {
             // SAFETY: the address is a TLS callback of a mapped, bound title image.
-            unsafe { call(image.base + u64::from(rva), image.base) };
+            unsafe { call(image.base + u64::from(rva), image.base, DLL_PROCESS_ATTACH) };
         }
         if let (true, Some(entry)) = (image.dll, image.entry) {
             // SAFETY: the entry point of a mapped, bound title DLL, called as DllMain.
-            if unsafe { call(entry, image.base) } == 0 {
+            if unsafe { call(entry, image.base, DLL_PROCESS_ATTACH) } == 0 {
                 return Err(format!("{}: DllMain refused to start (returned FALSE)", image.name));
             }
         }
@@ -268,11 +309,73 @@ pub fn attach(images: &[Image]) -> Result<(), String> {
     Ok(())
 }
 
-unsafe fn call(address: u64, base: u64) -> i32 {
+unsafe fn call(address: u64, base: u64, reason: u32) -> i32 {
     // SAFETY: the caller passes the address of a function with the TLS callback / DllMain shape.
     let f: Callback = unsafe { std::mem::transmute(address as usize) };
     // SAFETY: as above.
-    unsafe { f(base, DLL_PROCESS_ATTACH, 0) }
+    unsafe { f(base, reason, 0) }
+}
+
+/// Records a started image, so threads that start from now on get its calls. An image stays
+/// mapped once started, as a title can't unload one.
+pub fn running(image: &Image) {
+    hook();
+    let callbacks = image.tls.iter().flat_map(|t| &t.callbacks).map(|&rva| image.base + u64::from(rva)).collect();
+    let dll_main = image.entry.filter(|_| image.dll);
+    running_images().push(Running { base: image.base, callbacks, dll_main });
+}
+
+/// `DisableThreadLibraryCalls` for the title image at `base`: its `DllMain` gets no thread calls
+/// from now on.
+pub fn disable_thread_calls(base: u64) {
+    QUIET.lock().unwrap_or_else(|e| e.into_inner()).push(base);
+}
+
+/// The calls for a thread starting or ending, made by the host's loader through [`ON_THREAD`].
+fn on_thread(reason: u32) {
+    match reason {
+        DLL_THREAD_ATTACH if LIVE.load(Ordering::Acquire) => {
+            if prepare_thread().is_err() {
+                return;
+            }
+        }
+        DLL_THREAD_DETACH => {}
+        _ => return,
+    }
+    let mut images = running_images().clone();
+    let quiet = QUIET.lock().unwrap_or_else(|e| e.into_inner()).clone();
+    if reason == DLL_THREAD_DETACH {
+        images.reverse();
+    }
+    for image in &images {
+        for &callback in &image.callbacks {
+            // SAFETY: a TLS callback of a started title image, which stays mapped.
+            unsafe { call(callback, image.base, reason) };
+        }
+        if let Some(dll_main) = image.dll_main.filter(|_| !quiet.contains(&image.base)) {
+            // SAFETY: the DllMain of a started title DLL, which stays mapped.
+            unsafe { call(dll_main, image.base, reason) };
+        }
+    }
+    if reason == DLL_THREAD_DETACH {
+        end_thread();
+    }
+}
+
+unsafe extern "system" fn thread_callback(_module: *mut core::ffi::c_void, reason: u32, _reserved: *mut core::ffi::c_void) {
+    on_thread(reason);
+}
+
+/// The Core's TLS callback: in the executable's TLS directory, so the host's loader calls it for
+/// every thread of the process as it starts and ends.
+#[used]
+#[unsafe(link_section = ".CRT$XLB")]
+static ON_THREAD: unsafe extern "system" fn(*mut core::ffi::c_void, u32, *mut core::ffi::c_void) = thread_callback;
+
+/// Keeps [`ON_THREAD`] in the link: the linker keeps an object file only for what is used from it.
+fn hook() {
+    // SAFETY: reads a static that is always initialised.
+    unsafe { std::ptr::from_ref(&ON_THREAD).read_volatile() };
 }
 
 #[cfg(test)]
@@ -321,6 +424,13 @@ mod tests {
 
         attach(&images).unwrap();
         let counter = |rva: u64| unsafe { *((base + rva) as *const u32) };
-        assert_eq!((counter(0x2108), counter(0x210c)), (1, 1), "one TLS callback and one DllMain call");
+        let process_attach = |rva: u64| counter(rva + 4);
+        assert_eq!(
+            (process_attach(xsemu_loader::testpe::TLS_CALLBACK_CALLS), process_attach(xsemu_loader::testpe::DLL_MAIN_CALLS)),
+            (1, 1),
+            "one TLS callback and one DllMain call"
+        );
+        // Its TLS template stays in use for every thread the process starts, as a title's would.
+        std::mem::forget(b);
     }
 }
