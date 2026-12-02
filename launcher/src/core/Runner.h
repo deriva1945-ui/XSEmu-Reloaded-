@@ -88,7 +88,7 @@ struct RunnerSpec {
     // ("series-s"/"series-x") {consoleType} ("lockhart"/"anaconda", as xcl.toml names them)
     // {consoleModel} ("series_s"/"series_x")
     // {seriesS} ("--series-s" for a Series S, else nothing) {runnerDir} (runners\<id>) {installDir}
-    // {cacheDir} {jobs} {rtFlag} {hostHwnd}. An argument that comes out empty is left out.
+    // {cacheDir} {jobs} {hostHwnd}. An argument that comes out empty is left out.
     QStringList launchArgs;
     QList<QPair<QString, QString>> environment; // set for runs and pre-cache runs
     QStringList clearEnvironment; // never passed on from the launcher's own environment
@@ -215,7 +215,8 @@ struct RunnerSpec {
     // A run's arguments: launchArgs, then each option's (arguments while on, offArguments while off;
     // choices from AppSettings::runnerOptions), then the game's settings', tokens filled in.
     QStringList runArguments(const QList<QPair<QString, QString>>& tokens, const QHash<QString, bool>& choices, const QVariantMap& overrides) const;
-    // The system environment less clearEnvironment, plus the spec's and that of each option on (choices
+    // The system environment less clearEnvironment and less every variable an option or a setting sets,
+    // plus the spec's and that of each option on (choices
     // from AppSettings::runnerOptions, else its default), plus the game's settings (AppSettings::
     // gameOverrides), tokens filled in; creates the *_DIR folders it names.
     QProcessEnvironment processEnvironment(const QList<QPair<QString, QString>>& tokens, const QHash<QString, bool>& choices,
