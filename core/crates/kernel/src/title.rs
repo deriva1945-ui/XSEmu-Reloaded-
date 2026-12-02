@@ -6,8 +6,9 @@
 //! It is reentrant, because a `DllMain` may load another DLL, and each image's start is recorded
 //! before its `DllMain` runs, so a nested load never starts it twice. It is not the host's loader
 //! lock: binding loads host modules, and the host's `LoadLibrary` waits for every thread that is
-//! starting, which waits for the host's lock. A thread that starts while a DLL starts gets that
-//! DLL's thread calls only if the DLL had finished starting.
+//! starting, which waits for the host's lock. A thread that starts while a DLL starts (a
+//! `DllMain` starting a worker, say) gets that DLL's thread calls once it has started, before the
+//! thread's own code runs, when the thread is the title's (`CreateThread`).
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -17,7 +18,7 @@ use std::thread::ThreadId;
 use xsemu_loader::ExportTable;
 
 use crate::Binder;
-use crate::start::{assign_tls, attach, running};
+use crate::start::{assign_tls, attach, started, starting};
 
 pub struct Title {
     pub binder: Binder,
@@ -107,11 +108,23 @@ impl Title {
         for image in &pending {
             if let Some(dependency) = image.imports.iter().find(|m| dlls.failed(m).is_some()) {
                 refuse(image, format!("{}: {dependency} failed to load or start", image.name));
-            } else if let Err(e) = attach(std::slice::from_ref(image)) {
-                refuse(image, e);
             } else {
-                running(image);
+                starting(image.base);
+                let attached = attach(std::slice::from_ref(image));
+                started(image, attached.is_ok());
+                if let Err(e) = attached {
+                    refuse(image, e);
+                }
             }
+        }
+    }
+
+    /// Gives a title thread the thread calls of the images that were starting as it started, once
+    /// they have: such a thread waits for them here, before its own code runs.
+    pub fn thread_started(&self) {
+        if crate::start::missed() {
+            let _held = self.lock.enter();
+            crate::start::catch_up();
         }
     }
 
