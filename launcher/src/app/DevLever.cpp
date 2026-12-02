@@ -697,6 +697,16 @@ bool DevLever::prepare(const Options& o, QString* error)
                    R"("mandy": {"keep": true}, "victory-lite": {"keep": true}, "whiplash-amd": {"keep": true}, "whiplash-nvidia": {"keep": true}})");
     feed.close();
     qputenv("XSEMU_RUNNER_FEED", feed.fileName().toUtf8());
+    // the in-game states embed a protocol Core, which is a runner only while XSEMU_EMULATOR names it:
+    // fake-xsemu plays it (set before the runner list is first read)
+    if (o.state.startsWith(QLatin1String("in-game")) && qEnvironmentVariableIsEmpty("XSEMU_EMULATOR")) {
+#ifdef Q_OS_WIN
+        const QString fake = QStringLiteral("fake-xsemu.exe");
+#else
+        const QString fake = QStringLiteral("fake-xsemu");
+#endif
+        qputenv("XSEMU_EMULATOR", QDir(QCoreApplication::applicationDirPath()).filePath(fake).toUtf8());
+    }
     // the state stands in for a Windows 10 PC without Microsoft's D3D12 runtime, so its cards show the
     // gate line they show there (the host here is Linux, where the line is never needed)
     if (o.state == QLatin1String("runners-mandy-victory-lite"))
@@ -987,21 +997,15 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
             UpdateService::Status shown;
             shown.state = UpdateService::State::Available;
             shown.launcherVersion = QStringLiteral(XSEMU_VERSION);
-            shown.installedCore = QStringLiteral("0.1.0-pre.1");
-            shown.corePath = QDir(s.updates.coreDir()).filePath(QStringLiteral("XSEmu.exe"));
-            shown.coreBundled = true;
-            shown.corePreviousKept = true;
             shown.launcherUpdate = true;
-            shown.coreUpdate = true;
             shown.checkedAt = QDateTime::currentDateTimeUtc();
             ReleaseInfo release;
             release.tag = QStringLiteral("v0.1.0-pre.2");
             release.version = QStringLiteral("0.1.0-pre.2");
             release.prerelease = true;
             release.launcher.version = QStringLiteral("0.1.0-pre.2");
-            release.core.version = QStringLiteral("0.1.0-pre.2");
             shown.release = release;
-            shown.message = QStringLiteral("XSEmu Launcher 0.1.0-pre.2 and XSEmu Core 0.1.0-pre.2 are available.");
+            shown.message = QStringLiteral("XSEmu Launcher 0.1.0-pre.2 is available.");
             s.updates.simulateForScreenshot(shown);
             w.settingsPage()->showSection(SettingsPage::Section::Updates);
         }
@@ -1239,6 +1243,7 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
     if (!s.shaderCache.hasSnapshot() || !s.hardware.ready())
         loop.exec();
     if (st.startsWith(QLatin1String("in-game"))) {
+        s.settings.setGameOverride(signal.titleId(), QStringLiteral("runner"), QString::fromLatin1(Runners::kProtocolCore));
         playForReal(o, s, w, signal);
         return;
     }
