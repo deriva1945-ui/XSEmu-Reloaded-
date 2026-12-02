@@ -73,6 +73,7 @@ private slots:
     void darnerReplacesVictoryNvidia();
     void darnerCarriesVictoryNvidiaSettings();
     void sandbarRunner();
+    void optionAndSettingVariablesAreNeverInherited();
     void sandbarSettingsReachItsRuns();
     void darnerSettingsReachItsRuns();
     void sandbarUploadHeapDetection();
@@ -281,7 +282,7 @@ void TestRunners::curatedList()
     const QStringList args = RunnerSpec::expand(k->launchArgs, k->tokens(QStringLiteral("/g"), QStringLiteral("/g/Game.exe"), QStringLiteral("T"), QStringLiteral("lockhart"), 0));
     QCOMPARE(args, (QStringList{QStringLiteral("run"), QDir::toNativeSeparators(QStringLiteral("/g/Game.exe")), QStringLiteral("--console"), QStringLiteral("series-s"), QStringLiteral("--execute")}));
     QCOMPARE(QDir::fromNativeSeparators(k->resolvedCacheDir()), QDir(Paths::runnerDir(QStringLiteral("kelvaroq"))).filePath(QStringLiteral("cache")));
-    QCOMPARE(RunnerSpec::expand(QStringLiteral("{rtFlag} {unknown}"), k->tokens({}, {}, {}, QStringLiteral("anaconda"), 0)), QStringLiteral("--no-rt {unknown}"));
+    QCOMPARE(RunnerSpec::expand(QStringLiteral("{console} {unknown}"), k->tokens({}, {}, {}, QStringLiteral("anaconda"), 0)), QStringLiteral("series-x {unknown}"));
 
     // cool_fox: always a Series S, whatever the game's console (its environment: tst_controllers)
     const RunnerSpec* f = Runners::find(QStringLiteral("coolfox"));
@@ -491,8 +492,8 @@ void TestRunners::mandyAndVictoryLite()
     const auto liteTokens = lite->tokens(QStringLiteral("/g"), gameExe, QStringLiteral("T"), QStringLiteral("anaconda"), 0);
     QCOMPARE(RunnerSpec::expand(lite->launchArgs, liteTokens),
              (QStringList{QStringLiteral("run"), QDir::toNativeSeparators(gameExe), QStringLiteral("--console"), QStringLiteral("series-s"), QStringLiteral("--execute")}));
-    // the four switches are its own, each read from the environment for this game only
-    QCOMPARE(lite->settings.size(), 4);
+    // the switches are its own, each read from the environment for this game only
+    QCOMPARE(lite->settings.size(), 10);
     QStringList declared;
     for (const RunnerSpec::Setting& setting : lite->settings) {
         QCOMPARE(setting.values.first(), QString()); // Default: nothing set, the profile's value stays
@@ -501,15 +502,17 @@ void TestRunners::mandyAndVictoryLite()
         declared << setting.variable;
     }
     QCOMPARE(declared, (QStringList{QStringLiteral("VICTORY_RENDER_SCALE"), QStringLiteral("VICTORY_DISPLAY_MODE"),
-                                    QStringLiteral("VICTORY_TEXTURE_MAX_DIM"), QStringLiteral("VICTORY_TEXTURE_PRESSURE_CAP")}));
-    QVERIFY(lite->options.isEmpty());
+                                    QStringLiteral("VICTORY_TEXTURE_MAX_DIM"), QStringLiteral("VICTORY_TEXTURE_PRESSURE_CAP"), QStringLiteral("VICTORY_SHARPEN"),
+                                    QStringLiteral("VICTORY_MAX_ANISO"), QStringLiteral("VICTORY_AMBIENT"), QStringLiteral("VICTORY_MOUSE_SENS"),
+                                    QStringLiteral("VICTORY_MOUSE_INVERT_Y"), QStringLiteral("VICTORY_WINDOW_MAX")}));
+    QCOMPARE(lite->options.size(), 2); // its HUD and its 8 GB RAM profile: liteSettingsReachItsRuns
     QVERIFY(lite->settingEnvironment({}).isEmpty());
     const auto chosen = lite->settingEnvironment({{QStringLiteral("renderScale"), QStringLiteral("0.75")},
                                                   {QStringLiteral("texturePressure"), QStringLiteral("0")},
                                                   {QStringLiteral("textureMaxDim"), QStringLiteral("not a value it declares")}});
     QCOMPARE(chosen.size(), 2); // a value the runner does not declare is the runner's own default
     QVERIFY2(chosen.contains(qMakePair(QStringLiteral("VICTORY_RENDER_SCALE"), QStringLiteral("0.75"))), qPrintable(lite->settings.first().variable));
-    QVERIFY2(chosen.contains(qMakePair(QStringLiteral("VICTORY_TEXTURE_PRESSURE_CAP"), QStringLiteral("0"))), qPrintable(lite->settings.last().variable));
+    QVERIFY2(chosen.contains(qMakePair(QStringLiteral("VICTORY_TEXTURE_PRESSURE_CAP"), QStringLiteral("0"))), qPrintable(lite->settings.at(3).variable));
     // its environment is its Play-4GB-VRAM.cmd profile, so an unchanged setting keeps those values
     QStringList liteEnv;
     for (const auto& [key, value] : lite->environment)
@@ -584,7 +587,7 @@ void TestRunners::foxhound()
     QCOMPARE(f->options.first().key, QStringLiteral("dlss"));
     QVERIFY(f->options.first().on);
     QCOMPARE(f->options.first().environment, (QList<QPair<QString, QString>>{{QStringLiteral("VICTORY_DLSS"), QStringLiteral("1")}}));
-    QCOMPARE(f->settings.size(), 6);
+    QCOMPARE(f->settings.size(), 13);
     QStringList declared;
     for (const RunnerSpec::Setting& setting : f->settings) {
         QCOMPARE(setting.values.first(), QString()); // Default: nothing set, the profile's value stays
@@ -594,7 +597,9 @@ void TestRunners::foxhound()
         declared << setting.variable;
     }
     QCOMPARE(declared, (QStringList{QStringLiteral("VICTORY_NATIVE_1440P"), QStringLiteral("VICTORY_DLSS_MODE"), QStringLiteral("VICTORY_FRAMEGEN"),
-                                    QStringLiteral("VICTORY_FRAME_INTERVAL_MS"), QStringLiteral("VICTORY_VRAM_BUDGET_MB"), QStringLiteral("VICTORY_LEVELS_ON_DEMAND")}));
+                                    QStringLiteral("VICTORY_FRAME_INTERVAL_MS"), QStringLiteral("VICTORY_VRAM_BUDGET_MB"), QStringLiteral("VICTORY_LEVELS_ON_DEMAND"),
+                                    QStringLiteral("VICTORY_DISPLAY"), QStringLiteral("VICTORY_AMBIENT"), QStringLiteral("VICTORY_LEAVE_OUT"),
+                                    QStringLiteral("VICTORY_FRAMEGEN_FRAMES"), QStringLiteral("VICTORY_RENDER_1080P"), QStringLiteral("VICTORY_ADAPTER"), QStringLiteral("VICTORY_TEARING")}));
     QVERIFY(f->settingEnvironment({}).isEmpty());
     const auto chosen = f->settingEnvironment({{QStringLiteral("native1440"), QStringLiteral("1")},
                                                {QStringLiteral("dlssMode"), QStringLiteral("balanced")},
@@ -1159,6 +1164,32 @@ void TestRunners::darnerReplacesVictoryNvidia()
     QVERIFY(m.isInstallable(nv->id));
     QVERIFY(QFileInfo::exists(exe));
     QVERIFY(QDir(nv->dataDir()).removeRecursively());
+}
+
+// A variable an option or a setting sets is the launcher's to choose: with the option off, or the setting
+// at its default, one in the launcher's own environment does not reach the runner.
+void TestRunners::optionAndSettingVariablesAreNeverInherited()
+{
+    RunnerSpec spec;
+    spec.id = QStringLiteral("inherit-test");
+    spec.environment = {{QStringLiteral("XSEMU_TEST_FIXED"), QStringLiteral("fixed")}};
+    spec.options = {{QStringLiteral("rt"), QStringLiteral("Ray tracing"), QStringLiteral("t"), false, {{QStringLiteral("XSEMU_TEST_RT"), QStringLiteral("1")}}, {}, {}}};
+    spec.settings = {{QStringLiteral("scale"), QStringLiteral("Scale"), QStringLiteral("t"), {QStringLiteral("Default"), QStringLiteral("Half")},
+                      {QString(), QStringLiteral("0.5")}, QStringLiteral("XSEMU_TEST_SCALE"), {}}};
+    qputenv("XSEMU_TEST_RT", "1");
+    qputenv("XSEMU_TEST_SCALE", "0.75");
+    qputenv("XSEMU_TEST_OTHER", "kept");
+    const QProcessEnvironment off = spec.processEnvironment({}, {}, false);
+    const QProcessEnvironment on = spec.processEnvironment({}, {{QStringLiteral("rt"), true}}, false, {{QStringLiteral("scale"), QStringLiteral("0.5")}});
+    qunsetenv("XSEMU_TEST_RT");
+    qunsetenv("XSEMU_TEST_SCALE");
+    qunsetenv("XSEMU_TEST_OTHER");
+    QVERIFY(!off.contains(QStringLiteral("XSEMU_TEST_RT")));
+    QVERIFY(!off.contains(QStringLiteral("XSEMU_TEST_SCALE")));
+    QCOMPARE(off.value(QStringLiteral("XSEMU_TEST_OTHER")), QStringLiteral("kept"));
+    QCOMPARE(off.value(QStringLiteral("XSEMU_TEST_FIXED")), QStringLiteral("fixed"));
+    QCOMPARE(on.value(QStringLiteral("XSEMU_TEST_RT")), QStringLiteral("1"));
+    QCOMPARE(on.value(QStringLiteral("XSEMU_TEST_SCALE")), QStringLiteral("0.5"));
 }
 
 // VIctory-SandBar: installed from its GitHub release (the zip whose SHA-256 its .sha256 publishes),
