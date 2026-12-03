@@ -10,7 +10,7 @@
 //! the binding contract): upload memory that, like the host allocator's, lives until the title
 //! resets the allocator, which it does once its fence says the GPU is done.
 
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
 use windows::Win32::Graphics::Direct3D12::{
     D3D12_COMMAND_LIST_TYPE, D3D12_COMMAND_LIST_TYPE_COMPUTE, D3D12_COMMAND_LIST_TYPE_COPY, D3D12_COMMAND_LIST_TYPE_DIRECT,
@@ -86,6 +86,8 @@ unsafe impl Sync for Pools {}
 /// drop, closed; a list that won't close is let go instead.
 pub struct Segment {
     list: Option<ID3D12GraphicsCommandList>,
+    /// What the queue waits for in title memory before it runs this segment.
+    pub wait: Option<super::labels::Wait>,
     recording: bool,
     kind: Kind,
     device: ComPtr<Device>,
@@ -109,7 +111,7 @@ impl Segment {
             // SAFETY: a valid device and an allocator of this type; the list starts recording.
             None => unsafe { device.inner.gpu.device.CreateCommandList(0, kind.host(), allocator, None)? },
         };
-        Ok(Segment { list: Some(list), recording: true, kind, device: device.clone() })
+        Ok(Segment { list: Some(list), wait: None, recording: true, kind, device: device.clone() })
     }
 
     /// Ends recording.
@@ -209,13 +211,21 @@ pub struct Allocator {
     pub kind: Kind,
     device: ComPtr<Device>,
     constants: Mutex<Constants>,
+    /// Title memory its lists' commands reach as a heap, open until the title resets it (when the
+    /// GPU is done with them).
+    held: Mutex<Vec<Arc<super::resource::Chunk>>>,
 }
 
 impl Allocator {
+    pub fn hold(&self, chunk: Arc<super::resource::Chunk>) {
+        let _scope = owner_scope(Owner::TitleGraphics);
+        self.held.lock().unwrap_or_else(|e| e.into_inner()).push(chunk);
+    }
+
     pub fn new(device: ComPtr<Device>, kind: Kind) -> windows::core::Result<Allocator> {
         // SAFETY: a valid device and type.
         let host = unsafe { device.inner.gpu.device.CreateCommandAllocator(kind.host())? };
-        Ok(Allocator { host, kind, device, constants: Mutex::default() })
+        Ok(Allocator { host, kind, device, constants: Mutex::default(), held: Mutex::default() })
     }
 
     /// Places each of `parts` in upload memory that lives until the allocator is reset, at a constant buffer's
@@ -258,6 +268,8 @@ unsafe extern "system" fn reset(p: This) -> Hresult {
             Ok(()) => {
                 // SAFETY: as above.
                 unsafe { (*p).inner.constants.lock().unwrap_or_else(|e| e.into_inner()).rewind() };
+                // SAFETY: as above.
+                unsafe { (*p).inner.held.lock().unwrap_or_else(|e| e.into_inner()).clear() };
                 S_OK
             }
             Err(e) => e.code().0,

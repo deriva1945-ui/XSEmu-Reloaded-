@@ -9,10 +9,12 @@ use std::sync::mpsc::{RecvTimeoutError, Sender, channel};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 
+use windows::Win32::Foundation::{CloseHandle, HANDLE};
 use windows::Win32::Graphics::Direct3D12::{
     D3D12_COMMAND_QUEUE_DESC, D3D12_COMMAND_QUEUE_FLAGS, D3D12_COMMAND_QUEUE_PRIORITY_HIGH, D3D12_COMMAND_QUEUE_PRIORITY_NORMAL,
-    D3D12_FENCE_FLAG_NONE, ID3D12CommandList, ID3D12CommandQueue, ID3D12Fence,
+    D3D12_FENCE_FLAG_NONE, ID3D12CommandList, ID3D12CommandQueue, ID3D12Device, ID3D12Fence,
 };
+use windows::Win32::System::Threading::{CreateEventW, WaitForSingleObject};
 use windows::core::Interface;
 use xsemu_telemetry::Owner;
 use xsemu_telemetry::alloc::owner_scope;
@@ -20,12 +22,13 @@ use xsemu_telemetry::thread::{Role, spawn};
 
 use super::abi::{Edition, Iface};
 use super::allocator::{Kind, Segment};
-use super::com::{Class, Com, ComPtr, E_INVALIDARG, Hresult, S_OK, Unknown, downcast};
+use super::com::{Class, Com, ComPtr, E_FAIL, E_INVALIDARG, E_NOTIMPL, Hresult, S_OK, Unknown, downcast};
 use super::device::Device;
 use super::fence::Fence;
 use super::frame::{PlaneParams, ScreenFrame};
 use super::list::{Batch, recorder};
 use super::timing::Timer;
+use super::{failures, labels};
 
 /// The PC-shaped queue description (`CreateCommandQueue`, `GetDesc`).
 #[repr(C)]
@@ -122,12 +125,13 @@ impl Queue {
         let n = QUEUES[kind as usize].fetch_add(1, Ordering::Relaxed);
         let name = format!("{}{n}", kind.label());
         let mut timer = Timer::new(&device.inner.gpu.device, &host, kind, &name);
+        let mut idle = Idle::new(&device.inner.gpu.device)?;
         let thread_name = format!("gpu.submit/{name}");
         let thread = spawn(&thread_name, Role::GpuSubmit, move || {
             let _scope = owner_scope(Owner::TitleGraphics);
             loop {
                 match rx.recv_timeout(HARVEST) {
-                    Ok(op) => run(&submit, &mut timer, op),
+                    Ok(op) => run(&submit, &mut timer, &mut idle, op),
                     Err(RecvTimeoutError::Timeout) => {
                         if let Some(t) = &mut timer {
                             t.harvest();
@@ -177,18 +181,23 @@ impl Drop for Queue {
 }
 
 /// The submit thread's side of one operation.
-fn run(host: &ID3D12CommandQueue, timer: &mut Option<Timer>, op: Op) {
+fn run(host: &ID3D12CommandQueue, timer: &mut Option<Timer>, idle: &mut Idle, op: Op) {
     // SAFETY (whole function): a valid host queue; fences and lists are live while held here.
     match op {
         Op::Execute(batches) => {
             let mut ready: Vec<Arc<Segment>> = Vec::new();
             for b in batches {
                 match b {
-                    Batch::Closed(segments) => ready.extend(segments),
+                    Batch::Closed(segments) => {
+                        for s in segments {
+                            add(host, timer, idle, &mut ready, s);
+                        }
+                    }
                     Batch::Stream(rx) => {
                         execute(host, timer, &mut ready);
                         for s in rx {
-                            execute(host, timer, &mut vec![s]);
+                            add(host, timer, idle, &mut ready, s);
+                            execute(host, timer, &mut ready);
                         }
                     }
                 }
@@ -219,6 +228,82 @@ fn run(host: &ID3D12CommandQueue, timer: &mut Option<Timer>, op: Op) {
 }
 
 /// One host `ExecuteCommandLists` for the segments gathered so far.
+/// A fence of the submit thread's own, to know when the queue's work so far is done.
+struct Idle {
+    fence: ID3D12Fence,
+    event: HANDLE,
+    value: u64,
+}
+
+impl Idle {
+    fn new(device: &ID3D12Device) -> windows::core::Result<Idle> {
+        // SAFETY: a valid device; a plain auto-reset event, closed in the drop.
+        unsafe {
+            Ok(Idle { fence: device.CreateFence(0, D3D12_FENCE_FLAG_NONE)?, event: CreateEventW(None, false, false, None)?, value: 0 })
+        }
+    }
+
+    /// Blocks until the GPU has finished everything submitted to `host` so far, or for at most
+    /// `labels::LIMIT`; false on the latter. The fence's value decides: a drain that timed out
+    /// leaves its registration behind, which may set the event early for a later one.
+    fn wait(&mut self, host: &ID3D12CommandQueue) -> bool {
+        self.value += 1;
+        let end = std::time::Instant::now() + labels::LIMIT;
+        // SAFETY: a valid queue, fence and event.
+        unsafe {
+            if host.Signal(&self.fence, self.value).and_then(|()| self.fence.SetEventOnCompletion(self.value, self.event)).is_err() {
+                return false;
+            }
+            loop {
+                if self.fence.GetCompletedValue() >= self.value {
+                    return true;
+                }
+                let left = end.saturating_duration_since(std::time::Instant::now());
+                if left.is_zero() {
+                    return false;
+                }
+                WaitForSingleObject(self.event, left.as_millis().max(1) as u32);
+            }
+        }
+    }
+}
+
+// SAFETY: a fence is free-threaded and the event is a kernel handle; the submit thread alone uses them.
+unsafe impl Send for Idle {}
+
+impl Drop for Idle {
+    fn drop(&mut self) {
+        // SAFETY: our own event.
+        let _ = unsafe { CloseHandle(self.event) };
+    }
+}
+
+/// Adds a segment to the work about to run. One that waits on title memory first runs the work
+/// before it and lets it finish, as the console's wait comes after it, then waits for the word.
+fn add(host: &ID3D12CommandQueue, timer: &mut Option<Timer>, idle: &mut Idle, ready: &mut Vec<Arc<Segment>>, s: Arc<Segment>) {
+    if let Some(w) = s.wait {
+        execute(host, timer, ready);
+        if !idle.wait(host) {
+            failures::failed(
+                E_FAIL,
+                "ID3D12GraphicsCommandList::Wait*BitValueX (the work before it didn't finish; the queue runs on)",
+                || format!("{w:?}"),
+            );
+        } else if w.gpu_only {
+            failures::failed(
+                E_NOTIMPL,
+                "ID3D12GraphicsCommandList::Wait*BitValueX (a word only the GPU sees: waited for this queue's work only)",
+                || format!("{w:?}"),
+            );
+        } else if !w.until(labels::LIMIT) {
+            failures::failed(E_FAIL, "ID3D12GraphicsCommandList::Wait*BitValueX (the word never passed; the queue runs on)", || {
+                format!("{w:?}")
+            });
+        }
+    }
+    ready.push(s);
+}
+
 fn execute(host: &ID3D12CommandQueue, timer: &mut Option<Timer>, segments: &mut Vec<Arc<Segment>>) {
     if segments.is_empty() {
         return;
@@ -257,6 +342,7 @@ impl Class for Queue {
             ("InsertTimingMarker", insert_timing_marker as *const () as usize),
             ("Signal", signal as *const () as usize),
             ("SignalX", signal_x as *const () as usize),
+            ("Signal2X", signal_2x as *const () as usize),
             ("Wait", wait as *const () as usize),
             ("WaitX", wait_x as *const () as usize),
             ("GetTimestampFrequency", timestamp_frequency as *const () as usize),
@@ -388,6 +474,13 @@ unsafe extern "system" fn signal(p: This, fence: *mut c_void, value: u64) -> Hre
     })();
     // SAFETY: the title's inputs, read only to describe a failure.
     super::failures::failed(hr, "ID3D12CommandQueue::Signal", || format!("p = {:?}, fence = {:?}, value = {:?}", p, fence, value))
+}
+
+/// `Signal2X(fence, value, bottom of pipe, top of pipe)`: the sync parameters name caches to flush
+/// and when; a host signal comes after all the queue's work, its writes visible.
+unsafe extern "system" fn signal_2x(p: This, fence: *mut c_void, value: u64, _bottom: *const c_void, _top: *const c_void) -> Hresult {
+    // SAFETY: Signal's arguments, passed on.
+    unsafe { signal(p, fence, value) }
 }
 
 /// `SignalX(fence, value, flush)`: the console's cache flushes before the signal are what a host
