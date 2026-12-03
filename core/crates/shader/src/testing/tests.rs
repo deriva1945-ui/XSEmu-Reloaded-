@@ -170,6 +170,38 @@ fn the_reference_stores_as_the_console_does() {
 }
 
 #[test]
+fn the_reference_takes_16_bit_halves_and_keeps_the_other_half() {
+    let case = cases().into_iter().find(|c| c.name == "int16-32").unwrap();
+    for t in [0u32, 1, 5, 17, 31, 40, 63] {
+        let (x, y, z) = (t.wrapping_mul(0x9E37_79B9), t.wrapping_mul(0x85EB_CA6B), t.wrapping_mul(0xC2B2_AE35));
+        let (lo, hi) = (|w: u32| w & 0xFFFF, |w: u32| w >> 16);
+        let s16 = |w: u32| i32::from(w as u16 as i16);
+        let d = dump_of(&case, 0, t);
+        assert_eq!(d[0], z & 0xFFFF_0000 | (lo(x) + lo(y)) & 0xFFFF, "a wrapping add into the low half");
+        assert_eq!(d[1], z & 0xFFFF_0000 | (lo(x) + lo(y)).min(0xFFFF), "an unsigned add clamped");
+        assert_eq!(
+            d[2],
+            z & 0xFFFF | ((s16(hi(x)) + s16(hi(y))).clamp(-0x8000, 0x7FFF) as u32 & 0xFFFF) << 16,
+            "a signed add of high halves into the high half"
+        );
+        assert_eq!(d[3], z & 0xFFFF_0000 | (hi(x) as i32 - lo(y) as i32).max(0) as u32, "an unsigned subtraction clamped at 0");
+        assert_eq!(d[8], z & 0xFFFF_0000 | hi(x) >> 3, "a shift of the high half by 19 & 15");
+        assert_eq!(d[23], (hi(x) * hi(y)).wrapping_add(z), "v_mad_u32_u16 writes 32 bits");
+        assert_eq!(d[25], (hi(x).abs_diff(hi(y)) + lo(x).abs_diff(lo(y))).wrapping_add(z), "v_sad_u16 sums both halves");
+        let byte = |w: u32, k: u32| (w >> (8 * k)) & 0xFF;
+        let sad8 = |a: u32, b: u32| (0..4).map(|k| byte(a, k).abs_diff(byte(b, k))).sum::<u32>();
+        assert_eq!(d[26], sad8(x, 5).wrapping_add(u32::MAX), "v_sad_u8 with inline constants");
+        assert_eq!(d[27], (sad8(x, y) << 16).wrapping_add(z), "v_sad_hi_u8");
+        assert_eq!(d[14], z & 0xFFFF_0000 | lo(x).min(hi(0xC000_0000)), "an integer operation reads an inline float as its fp32 bits");
+        let (cmp_vcc, kept) = (d[29], d[28]);
+        assert_eq!(cmp_vcc, if t & 3 == 1 { 9 } else { 0 }, "v_cmp_eq_u16 into VCC");
+        assert_eq!(kept, if t & 3 != 2 { 7 } else { z }, "v_cmpx_ne_u16 into EXEC");
+        assert_eq!(d[30], u32::from(s16(hi(x)) < s16(hi(y))), "v_cmp_lt_i16 of the high halves into an SGPR pair");
+        assert_eq!(d[31], u32::from(lo(x) >= 0x7000), "v_cmp_ge_u16 against a literal");
+    }
+}
+
+#[test]
 fn the_reference_loads_and_stores_bytes_and_shorts_as_the_console_does() {
     let case = cases().into_iter().find(|c| c.name == "sub-dword-64").unwrap();
     let ran = case.reference().unwrap();
