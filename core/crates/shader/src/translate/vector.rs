@@ -1,8 +1,9 @@
 //! Vector ALU instructions (VOP1, VOP2, VOPC, VOP3, and VOP3P's integer dot products). Each host lane computes its own console lane and writes it only
 //! where EXEC enables it; lane masks are ballots of a per-lane bit and EXEC. SDWA reads a byte or word of each source,
 //! zero- or sign-extended, before the source modifiers, and writes the result's low byte or word into a part of the
-//! destination, the rest zeroed, sign-extended from it or kept. The 16-bit integer operations are `half.rs`'s, and the
-//! 16-bit compares read their halves there; `opsel` elsewhere and the other 16-bit operations are refused for now.
+//! destination, the rest zeroed, sign-extended from it or kept. The 16-bit integer operations are `half.rs`'s and the
+//! f16 ones `f16.rs`'s, and the 16-bit compares read their halves there; `opsel` elsewhere and the packed operations
+//! are refused for now.
 //!
 //! Where the host has no exact equivalent the nearest is used: `v_fma_f32` is DXIL's `FMad` (the driver may fuse it).
 
@@ -102,12 +103,15 @@ fn plain(cx: &mut Ctx<'_, '_>, op: Op, v: &Valu) -> Result<()> {
     if super::half::takes(op) {
         return super::half::lower(cx, op, v);
     }
-    let compare16 = name.starts_with("v_cmp") && (name.ends_with("_u16") || name.ends_with("_i16"));
+    if super::f16::takes(op) {
+        return super::f16::lower(cx, op, v);
+    }
+    let compare16 = name.starts_with("v_cmp") && (name.ends_with("_u16") || name.ends_with("_i16") || name.ends_with("_f16"));
     if v.opsel != 0 && !compare16 {
         return Err(Refusal::Form(op, "16-bit halves"));
     }
     let half = name.contains("f16") || name.contains("16_") || name.ends_with("16") || name.starts_with("v_pk_");
-    if half && !compare16 && !matches!(name, "v_cvt_f32_f16" | "v_cvt_f16_f32" | "v_cvt_pkrtz_f16_f32" | "v_sad_u16") {
+    if half && !compare16 && !matches!(name, "v_cvt_pkrtz_f16_f32" | "v_sad_u16") {
         return Err(Refusal::Op(op));
     }
     if let Some(rest) = name.strip_prefix("v_cmpx_").or_else(|| name.strip_prefix("v_cmp_")) {
@@ -193,7 +197,7 @@ fn dot(cx: &mut Ctx<'_, '_>, v: &Valu, width: u32, signed: bool) -> Result<()> {
 
 // Sources and results.
 
-fn source(cx: &Ctx<'_, '_>, v: &Valu, i: usize) -> Result<Operand> {
+pub(super) fn source(cx: &Ctx<'_, '_>, v: &Valu, i: usize) -> Result<Operand> {
     v.src[i].ok_or(Refusal::Form(cx.op, "a missing source"))
 }
 
@@ -242,7 +246,7 @@ fn mask(cx: &mut Ctx<'_, '_>, v: &Valu, i: usize) -> Result<Value> {
     cx.mask_src(o)
 }
 
-fn f(cx: &mut Ctx<'_, '_>, v: &Valu, i: usize) -> Result<Value> {
+pub(super) fn f(cx: &mut Ctx<'_, '_>, v: &Valu, i: usize) -> Result<Value> {
     if cx.sdwa.is_some_and(|s| [s.src0_sext, s.src1_sext].get(i) == Some(&true)) {
         return Err(Refusal::Form(cx.op, "SDWA sign extension of a float source"));
     }
@@ -257,12 +261,17 @@ fn fk(cx: &mut Ctx<'_, '_>, v: &Valu) -> Result<Value> {
 
 /// The old value of the destination VGPR, for accumulating operations.
 fn acc(cx: &mut Ctx<'_, '_>, v: &Valu) -> Value {
-    let x = cx.get(cx.vgpr(v.vdst));
+    let x = acc_bits(cx, v);
     cx.bitcast(x, cx.t.f32)
 }
 
+/// The destination VGPR's bits before the operation.
+pub(super) fn acc_bits(cx: &mut Ctx<'_, '_>, v: &Valu) -> Value {
+    cx.get(cx.vgpr(v.vdst))
+}
+
 /// Writes a float result: output modifier, then clamp to [0, 1].
-fn fout(cx: &mut Ctx<'_, '_>, v: &Valu, mut x: Value) -> Result<()> {
+pub(super) fn fout(cx: &mut Ctx<'_, '_>, v: &Valu, mut x: Value) -> Result<()> {
     let scale = match v.omod {
         1 => Some(2.0),
         2 => Some(4.0),
@@ -498,10 +507,6 @@ fn float(cx: &mut Ctx<'_, '_>, v: &Valu, name: &str) -> Result<bool> {
             let k = cx.f32(1.0 / 16.0);
             cx.b.bin(BinOp::Mul, x, k)
         }
-        "v_cvt_f32_f16" => {
-            let a = int(cx, v, 0)?;
-            cx.op_call("dx.op.legacyF16ToF32", 131, cx.t.f32, &[cx.t.i32], RN, &[a])
-        }
         "v_cvt_i32_f32" | "v_cvt_u32_f32" | "v_cvt_flr_i32_f32" | "v_cvt_rpi_i32_f32" => {
             let mut a = f(cx, v, 0)?;
             if name == "v_cvt_rpi_i32_f32" {
@@ -513,12 +518,6 @@ fn float(cx: &mut Ctx<'_, '_>, v: &Valu, name: &str) -> Result<bool> {
             }
             let r = to_int(cx, a, name == "v_cvt_u32_f32");
             iout(cx, v, r)?;
-            return Ok(true);
-        }
-        "v_cvt_f16_f32" => {
-            let a = f(cx, v, 0)?;
-            let r = cx.op_call("dx.op.legacyF32ToF16", 130, cx.t.i32, &[cx.t.f32], RN, &[a]);
-            super::half::out16(cx, v, r);
             return Ok(true);
         }
         "v_cvt_pkrtz_f16_f32" => {
@@ -1248,26 +1247,16 @@ fn cmp(cx: &mut Ctx<'_, '_>, v: &Valu, rest: &str) -> Result<()> {
                 let m = int(cx, v, 1)?;
                 class(cx, a, m)
             } else {
-                let pred = match cond {
-                    "f" => Pred::FFalse,
-                    "lt" => Pred::FOlt,
-                    "eq" => Pred::FOeq,
-                    "le" => Pred::FOle,
-                    "gt" => Pred::FOgt,
-                    "lg" => Pred::FOne,
-                    "ge" => Pred::FOge,
-                    "o" => Pred::FOrd,
-                    "u" => Pred::FUno,
-                    "nge" => Pred::FUlt,
-                    "nlg" => Pred::FUeq,
-                    "ngt" => Pred::FUle,
-                    "nle" => Pred::FUgt,
-                    "neq" => Pred::FUne,
-                    "nlt" => Pred::FUge,
-                    "tru" => Pred::FTrue,
-                    _ => return Err(Refusal::Op(cx.op)),
-                };
-                cx.b.cmp(pred, a, b)
+                float_compare(cx, cond, a, b)?
+            }
+        }
+        "f16" => {
+            let (a, b) = (super::f16::src(cx, v, 0)?, super::f16::src(cx, v, 1)?);
+            if cond == "class" {
+                let (h, m) = (super::f16::bits(cx, v, 0, true)?, super::f16::bits(cx, v, 1, false)?);
+                super::f16::class(cx, h, m)
+            } else {
+                float_compare(cx, cond, a, b)?
             }
         }
         "i16" | "u16" => {
@@ -1296,6 +1285,30 @@ fn cmp(cx: &mut Ctx<'_, '_>, v: &Valu, rest: &str) -> Result<()> {
         _ => v.sdst.or(Some(Operand::VccLo)),
     };
     mask_out(cx, dst, bit)
+}
+
+/// A float compare's result, by its condition.
+fn float_compare(cx: &mut Ctx<'_, '_>, cond: &str, a: Value, b: Value) -> Result<Value> {
+    let pred = match cond {
+        "f" => Pred::FFalse,
+        "lt" => Pred::FOlt,
+        "eq" => Pred::FOeq,
+        "le" => Pred::FOle,
+        "gt" => Pred::FOgt,
+        "lg" => Pred::FOne,
+        "ge" => Pred::FOge,
+        "o" => Pred::FOrd,
+        "u" => Pred::FUno,
+        "nge" => Pred::FUlt,
+        "nlg" => Pred::FUeq,
+        "ngt" => Pred::FUle,
+        "nle" => Pred::FUgt,
+        "neq" => Pred::FUne,
+        "nlt" => Pred::FUge,
+        "tru" => Pred::FTrue,
+        _ => return Err(Refusal::Op(cx.op)),
+    };
+    Ok(cx.b.cmp(pred, a, b))
 }
 
 /// `v_cmp_class_f32`: whether the value's class is in the mask (bit 0 signalling NaN, 1 quiet NaN, 2 -inf, 3 -normal,
