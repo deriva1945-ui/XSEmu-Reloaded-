@@ -876,7 +876,7 @@ fn vertex_programs_translate_to_valid_dxil() {
     };
     for wave in [Wave::W32, Wave::W64] {
         let native = vs(program(), wave, &[(0, 0), (1, 1), (2, 2)], 0);
-        for (name, t) in [("own", translate(&native)), ("linked", super::translate_vertex(&native, &[(1, 0), (0, 3)]))] {
+        for (name, t) in [("own", translate(&native)), ("linked", super::translate_vertex(&native, &[(1, 0), (0, 3)], &[]))] {
             let t = t.unwrap_or_else(|e| panic!("{name}: {e}"));
             assert_eq!(t.user_sgprs, 2);
             check(&format!("vertex-{name}-{wave:?}"), &t);
@@ -886,7 +886,7 @@ fn vertex_programs_translate_to_valid_dxil() {
         }
     }
     let refused = |native: &NativeProgram| translate(native).map_or_else(|e| e.to_string(), |_| "translated".into());
-    assert_eq!(refused(&vs(program(), Wave::W64, &[], 1)), "s_nop with vertex inputs from the input layout");
+    assert_eq!(refused(&vs(program(), Wave::W64, &[], 1)), "s_swappc_b64 with vertex inputs with no input layout to fetch them from");
     let mut a = crate::testing::Asm::new();
     a.inst(Op::Exp, Fields::Exp(crate::isa::Exp { enable: 0x1, target: 13, compr: false, done: true, valid_mask: false, src: [0; 4] }));
     assert_eq!(refused(&vs(a.finish(), Wave::W64, &[], 0)), "exp with a position export past pos0");
@@ -900,7 +900,7 @@ fn vertex_programs_translate_to_valid_dxil() {
 
 /// A vertex program the console's driver finalized: it fetches its own vertices through the vertex-buffer table in
 /// `s[0:1]` (slot 0's V#, copied and its high half masked as the driver does), adds the base vertex in `s2` and the start
-/// instance in `s3`, and reads a constant in `s4`. Each load from the table reads `b1`'s V#s, and the base vertex is 0.
+/// instance in `s3`, and reads a constant in `s4`. Each load from the table reads `b1`'s V#s, and the base vertex `b1`'s first vertex.
 #[test]
 fn a_vertex_program_with_the_drivers_own_user_sgprs_translates_to_valid_dxil() {
     use crate::container::native::{RootParam, RootType};
@@ -1023,4 +1023,126 @@ fn vertex_parameters_link_to_pixel_inputs_by_semantic() {
     );
     let kept = Signature { elements: vec![masked(element("COLOR", 1, 0), 0x4)] };
     assert_eq!(super::link(&packed, &outputs, &kept, &[input(0)]), Ok(vec![(5, 0)]), "a subset in place");
+}
+
+/// A vertex program that calls its fetch: each input loaded from the input layout's element in its slot, the
+/// per-instance one at the start instance plus the instance over its step rate; the call where its loads can't stand
+/// for it is refused by name, as is a layout that doesn't name an input's semantic or names a format the fetch lacks.
+#[test]
+fn a_vertex_program_that_calls_its_fetch_translates_to_valid_dxil() {
+    use super::{APPEND_ALIGNED, LayoutElement, attributes};
+    use Operand::*;
+    let code = |before: &dyn Fn(&mut crate::testing::Asm)| {
+        let mut a = crate::testing::Asm::new();
+        before(&mut a);
+        a.sop1("s_swappc_b64", Sgpr(4), Sgpr(4));
+        a.inst(
+            Op::Exp,
+            Fields::Exp(crate::isa::Exp { enable: 0xF, target: 12, compr: false, done: true, valid_mask: false, src: [4, 5, 6, 7] }),
+        );
+        for (k, target) in [32u8, 33].into_iter().enumerate() {
+            let v = 8 + 4 * k as u8;
+            let e = crate::isa::Exp { enable: 0xF, target, compr: false, done: false, valid_mask: false, src: [v, v + 1, v + 2, v + 3] };
+            a.inst(Op::Exp, Fields::Exp(e));
+        }
+        a.finish()
+    };
+    let element = |name: &str, index: u32, register: u32| crate::container::signature::Element {
+        stream: 0,
+        name: name.into(),
+        semantic_index: index,
+        system_value: 0,
+        component_type: 3,
+        register,
+        mask: 0xF,
+        rw_mask: 0xF,
+        min_precision: 0,
+    };
+    let signature =
+        crate::container::Signature { elements: vec![element("POSITION", 0, 0), element("COLOR", 0, 1), element("COLOR", 1, 2)] };
+    let layout = |colour1: u32| {
+        let e = |name: &str, index, format, slot, offset, per_instance, step_rate| LayoutElement {
+            name: String::from(name),
+            index,
+            format,
+            slot,
+            offset,
+            per_instance,
+            step_rate,
+        };
+        vec![e("Position", 0, 6, 0, 0, false, 0), e("color", 0, 87, 0, APPEND_ALIGNED, false, 0), e("COLOR", 1, colour1, 3, 8, true, 2)]
+    };
+    let native = vs(code(&|a| a.v3("v_nop", 0, None, &[], 0, 0)), Wave::W64, &[(0, 0), (1, 1)], 3);
+    let StageIo::Vs { inputs, .. } = &native.io else { unreachable!() };
+    let fetched = attributes(&signature, inputs, &layout(35)).unwrap();
+    assert_eq!(
+        fetched.iter().map(|a| (a.slot, a.offset, a.instance_rate)).collect::<Vec<_>>(),
+        [(0, 0, None), (0, 12, None), (3, 8, Some(2))]
+    );
+    assert_eq!(fetched.iter().map(|a| a.select).collect::<Vec<_>>(), [[4, 5, 6, 1], [6, 5, 4, 7], [4, 5, 0, 1]]);
+    assert_eq!(
+        fetched.iter().map(|a| super::formats::format(a.format.into())).collect::<Vec<_>>(),
+        [Some((13, super::formats::FLOAT)), Some((10, super::formats::UNORM)), Some((5, super::formats::UNORM))]
+    );
+    for wave in [Wave::W32, Wave::W64] {
+        let native = NativeProgram { wave, ..native.clone() };
+        let t = super::translate_vertex(&native, &[(0, 0), (1, 1)], &fetched).unwrap_or_else(|e| panic!("{e}"));
+        check(&format!("vertex-fetch-{wave:?}"), &t);
+    }
+    assert_eq!(attributes(&signature, inputs, &layout(29)).unwrap_err(), "COLOR1 has DXGI format 29");
+    let mut packed = layout(35);
+    packed.insert(1, LayoutElement { name: "BLENDWEIGHT".into(), format: 85, offset: 12, ..packed[1].clone() });
+    packed[2].offset = 13;
+    packed.insert(3, LayoutElement { name: "TANGENT".into(), format: 61, offset: APPEND_ALIGNED, slot: 1, ..packed[1].clone() });
+    packed.insert(4, LayoutElement { name: "BINORMAL".into(), format: 41, offset: APPEND_ALIGNED, slot: 1, ..packed[1].clone() });
+    let offsets = |l: &[LayoutElement]| attributes(&signature, inputs, l).map(|a| a.iter().map(|a| a.offset).collect::<Vec<_>>());
+    assert_eq!(offsets(&packed), Ok(vec![0, 13, 8]), "an element of a format the fetch lacks that no input reads is no matter");
+    packed[2].offset = APPEND_ALIGNED;
+    assert_eq!(offsets(&packed).unwrap_err(), "color0 is appended after an element of a format the fetch doesn't take");
+    let slot1 = attributes(
+        &signature,
+        inputs,
+        &[
+            layout(35)[0].clone(),
+            packed[3].clone(),
+            LayoutElement { name: "COLOR".into(), index: 0, ..packed[4].clone() },
+            layout(35)[2].clone(),
+        ],
+    );
+    assert_eq!(slot1.unwrap()[1].offset, 4, "appended after an R8_UNORM, an R32_FLOAT starts 4-byte aligned");
+    assert_eq!(attributes(&signature, inputs, &layout(35)[..2]).unwrap_err(), "the input layout has no COLOR1");
+    let refused = |native: &NativeProgram| {
+        super::translate_vertex(native, &[(0, 0), (1, 1)], &fetched).map_or_else(|e| e.to_string(), |_| "translated".into())
+    };
+    let written = vs(code(&|a| a.v("v_mov_b32", 9, &[Int(1)])), Wave::W64, &[(0, 0), (1, 1)], 3);
+    assert_eq!(refused(&written), "s_swappc_b64 with a fetch call after the program writes a VGPR");
+    let stored = vs(code(&|a| a.buffer("buffer_store_dword", 0, 0, 8, Int(0), 0, true, false)), Wave::W64, &[(0, 0), (1, 1)], 3);
+    assert_eq!(refused(&stored), "s_swappc_b64 with a fetch call after the program writes memory");
+    let looped = vs(
+        code(&|a| {
+            let top = a.label();
+            a.place(top);
+            a.branch("s_cbranch_scc1", top);
+        }),
+        Wave::W64,
+        &[(0, 0), (1, 1)],
+        3,
+    );
+    assert_eq!(refused(&looped), "s_swappc_b64 with a fetch call in a block a branch returns to");
+    let mut a = crate::testing::Asm::new();
+    a.inst(
+        Op::Exp,
+        Fields::Exp(crate::isa::Exp { enable: 0xF, target: 12, compr: false, done: true, valid_mask: false, src: [4, 5, 6, 7] }),
+    );
+    let uncalled = vs(a.finish(), Wave::W64, &[], 3);
+    assert_eq!(refused(&uncalled), "s_swappc_b64 with vertex inputs with no fetch call in the program's first block");
+    let twice = vs(code(&|a| a.sop1("s_swappc_b64", Sgpr(4), Sgpr(4))), Wave::W64, &[(0, 0), (1, 1)], 3);
+    assert_eq!(refused(&twice), "s_swappc_b64 with more than one fetch call");
+    let elsewhere = vs(code(&|a| a.sop1("s_swappc_b64", Sgpr(6), Sgpr(6))), Wave::W64, &[(0, 0), (1, 1)], 3);
+    assert_eq!(refused(&elsewhere), "control flow: s_swappc_b64 jumps to a register");
+    let mut high = vs(code(&|_| {}), Wave::W64, &[(0, 0), (1, 1)], 3);
+    if let StageIo::Vs { inputs, .. } = &mut high.io {
+        inputs[2].vgpr = 253;
+    }
+    assert_eq!(refused(&high), "s_swappc_b64 with vertex inputs past v255");
 }
