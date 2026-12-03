@@ -22,6 +22,8 @@ pub struct Program {
     pub layout: Vec<RootParam>,
     /// The thread-group size.
     pub threads: [u32; 3],
+    /// The program's GFX10 code as stored, which it may read (`s_getpc_b64`).
+    pub code: Vec<u32>,
 }
 
 /// Why a pipeline wasn't made: the result its creation returns and the reason it logs.
@@ -56,12 +58,9 @@ pub fn prepare(container: &[u8]) -> Result<Program, Refused> {
         Ok(t) => t,
         Err(r) => return refuse(E_NOTIMPL, format!("the translator refused the program: {r}")),
     };
-    if translated.code_address {
-        return refuse(E_NOTIMPL, "the program reads its code's address (s_getpc_b64), which dispatches don't give it yet");
-    }
     let mut dxil = translated.container;
     sign(&mut dxil);
-    Ok(Program { dxil, layout: native.layout, threads: io.threads })
+    Ok(Program { dxil, layout: native.layout, threads: io.threads, code: native.code })
 }
 
 /// What a compute pipeline-state stream holds: the console root signature's pointer (0 for none) and the compute
@@ -158,7 +157,7 @@ mod tests {
     use xsemu_shader::container::native::{RootType, build as blob};
     use xsemu_shader::container::program::build as program;
     use xsemu_shader::container::{IndexEntry, Shader};
-    use xsemu_shader::isa::{Fields, Inst, Op, Operand};
+    use xsemu_shader::isa::{Fields, Inst, Op};
     use xsemu_shader::testing::{cases, container};
 
     #[test]
@@ -199,12 +198,6 @@ mod tests {
         let r = refused(&container(&native));
         assert_eq!(r.hr, E_NOTIMPL);
         assert!(r.why.starts_with("the translator refused the program: "), "{}", r.why);
-
-        let getpc = Inst { op: Op::SGetpcB64, words: 0, fields: Fields::Sop1 { sdst: Operand::Sgpr(0), src0: Operand::Null } };
-        native.code = [getpc.encode(), end.encode()].concat();
-        let r = refused(&container(&native));
-        assert_eq!(r.hr, E_NOTIMPL);
-        assert!(r.why.contains("code's address"), "{}", r.why);
     }
 
     #[test]
