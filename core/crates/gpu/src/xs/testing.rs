@@ -2831,6 +2831,34 @@ mod device_family {
         assert_eq!(unsafe { ((region.base() + 0x100) as *const u64).read_volatile() }, 0xabcd_0000_1234);
     }
 
+    /// Title memory an open chunk's allocation holds is found in that chunk, without asking the host
+    /// where the allocation starts; past its end, after the title releases address space until the
+    /// host is asked again, and once it's closed, there's none.
+    #[test]
+    fn an_open_allocation_chunk_answers_for_its_addresses() {
+        let Some(_d) = title_device() else { return };
+        let mut region = xsemu_memory::Region::reserve(None, 0x20000, xsemu_telemetry::Owner::TitleGraphics).unwrap();
+        region.commit(0, 0x20000, xsemu_memory::Protect::ReadWrite).unwrap();
+        let dev = &crate::xs::entry::device().unwrap().inner;
+        let Ok((chunk, into)) = dev.chunks.open(&dev.gpu.device, &dev.bindless, region.base() + 0x100, 8) else {
+            skip("this host's D3D12 cannot open title memory as a heap");
+            return;
+        };
+        assert_eq!(into, 0x100);
+        assert_eq!(dev.chunks.allocation_holding(region.base() + 0x1_8000), Some(region.base()));
+        let (again, at) = dev.chunks.open(&dev.gpu.device, &dev.bindless, region.base() + 0x1_8000, 8).unwrap();
+        assert!(std::sync::Arc::ptr_eq(&chunk, &again), "the same chunk");
+        assert_eq!(at, 0x1_8000);
+        assert_ne!(dev.chunks.allocation_holding(region.base() + 0x20000), Some(region.base()), "past the allocation");
+        xsemu_memory::released();
+        assert_eq!(dev.chunks.allocation_holding(region.base() + 0x100), None, "after a release, until asked again");
+        let (third, _) = dev.chunks.open(&dev.gpu.device, &dev.bindless, region.base() + 0x100, 8).unwrap();
+        assert!(std::sync::Arc::ptr_eq(&chunk, &third), "still the same allocation");
+        assert_eq!(dev.chunks.allocation_holding(region.base() + 0x1_8000), Some(region.base()));
+        drop((chunk, again, third));
+        assert_eq!(dev.chunks.allocation_holding(region.base()), None, "a closed chunk");
+    }
+
     /// The work after a wait runs only once the word passes: 32 bits masked on a direct list, 64 on
     /// a DMA list.
     #[test]
