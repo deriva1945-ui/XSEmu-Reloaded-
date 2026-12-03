@@ -808,6 +808,47 @@ fn samples_beside_stores_filter_the_write_view_in_valid_dxil() {
     }
 }
 
+/// Compared samples at level 0, at a level and from the quad's derivatives beside a store, of each image kind D3D
+/// compares, through a T# the translation tells apart from the store's only as it runs, under every comparison and
+/// address mode, point and bilinear, in a compute program and (all from the quad's derivatives) a pixel program: where
+/// it names the stored image, each of the write view's texels is compared and then filtered in the shader.
+#[test]
+fn compared_samples_beside_stores_filter_the_write_view_in_valid_dxil() {
+    use crate::container::native::{RootParam, RootType};
+    let param = |root, user_data, slot| RootParam { root, table_offset_dwords: 0, sgprs: 1, base_register: 0, user_data, slot };
+    for dim in [0, 1, 4, 5] {
+        for (filtering, filter) in [("point", 0), ("bilinear", 1 << 20 | 1 << 22)] {
+            let code = |names: &[&str]| {
+                let mut a = crate::testing::Asm::new();
+                image_descriptors(&mut a);
+                for k in 0..8u32 {
+                    let words = [k | k << 3 | k << 6 | k << 12, 0xFFF << 12, filter, (k % 3) << 30];
+                    for (n, &x) in words.iter().enumerate() {
+                        a.sop1("s_mov_b32", Operand::Sgpr(48 + 4 * k as u8 + n as u8), Operand::Literal(x));
+                    }
+                }
+                a.image("image_store", 4, 0, 8, 0, 0x1, dim);
+                for k in 0..8u8 {
+                    a.image(names[usize::from(k) % names.len()], 8 + k, 0, 16, 48 + 4 * k, 0x1, dim);
+                }
+                a.finish()
+            };
+            let name = format!("compared-samples-beside-stores-{dim}-{filtering}");
+            let t = translate(&with_images(code(&["image_sample_c_lz", "image_sample_c_l", "image_sample_c"])))
+                .unwrap_or_else(|e| panic!("{name}: {e}"));
+            assert_eq!((t.samplers.len(), t.samples), (8, 8), "{name}");
+            assert!(t.uav_loads, "{name}");
+            check(&name, &t);
+            let mut p = ps(code(&["image_sample_c"]), Wave::W32, 1);
+            p.layout = vec![param(RootType::Table, 4, 1), param(RootType::ResourceHeap, 6, 2)];
+            let name = format!("compared-implicit-samples-beside-stores-ps-{dim}-{filtering}");
+            let t = translate(&p).unwrap_or_else(|e| panic!("{name}: {e}"));
+            assert_eq!((t.samplers.len(), t.samples), (8, 8), "{name}");
+            check(&name, &t);
+        }
+    }
+}
+
 /// Samples with implicit derivatives (plain and biased, of 1D, 2D and 2D array images) beside a store in a pixel
 /// program and in a compute program (its quads shader model 6.6's), through T#s the translation tells apart from the
 /// store's only as it runs: the level they pick from the read view decides between filtering the write view at level 0
@@ -964,11 +1005,16 @@ fn images_that_arent_heap_indexed_or_taken_are_refused_by_name() {
             a.image(name, 8, 0, 16, 48, 0xF, 1);
         })
     };
-    for name in ["image_sample_d", "image_sample_c_lz", "image_sample_c_l", "image_sample_lz_o"] {
+    for name in ["image_sample_d", "image_sample_c_b", "image_sample_c_d", "image_sample_lz_o"] {
         assert_eq!(
             sample_beside(name, [0, 0xFFF << 12, 0, 0]),
-            format!("{name} with a sample other than a plain one at level 0, at a level or from the quad's derivatives {beside}")
+            format!(
+                "{name} with a sample with derivatives the program gives, a compared one with a bias or one with texel offsets {beside}"
+            )
         );
+    }
+    for name in ["image_sample_c_lz", "image_sample_c_l", "image_sample_c"] {
+        assert_eq!(sample_beside(name, [3 << 12, 0xFFF << 12, 0, 0]), "translated", "{name}");
     }
     assert_eq!(
         refusal(&|a| {
@@ -1071,6 +1117,9 @@ fn images_that_arent_heap_indexed_or_taken_are_refused_by_name() {
         refusal(&|a| gather(a, "image_sample_c_d", 8, 0x1, 1)),
         "image_sample_c_d with a compared sample with a bias or derivatives"
     );
+    for name in ["image_sample_c_lz", "image_sample_c_l", "image_sample_c"] {
+        assert_eq!(refusal(&|a| gather(a, name, 8, 0x1, 2)), format!("{name} with a compared sample of a 3D image"));
+    }
     assert_eq!(refusal(&|a| gather(a, "image_sample_l", 8, 0x1, 6)), "image_sample_l with a sample or gather of a multisampled image");
     assert_eq!(refusal(&|a| gather(a, "image_sample_c_cl", 8, 0x1, 1)), "image_sample_c_cl isn't translated yet");
     assert_eq!(refusal(&|a| a.image("image_load", 4, 0, 32, 0, 0xF, 1)), "image_load with a T# not read from a table or a resource heap");
