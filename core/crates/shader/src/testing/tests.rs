@@ -268,6 +268,61 @@ fn the_reference_exports_under_exec_and_keeps_the_valid_mask() {
 }
 
 #[test]
+fn the_reference_reads_and_writes_sdwa_parts_as_rdna2_does() {
+    let part = |x: u32, sel: u32, sext: bool| -> u32 {
+        let (off, w) = match sel {
+            0..=3 => (8 * sel, 8),
+            4 | 5 => (16 * (sel - 4), 16),
+            _ => return x,
+        };
+        let f = (x >> off) & ((1 << w) - 1);
+        if sext && f >> (w - 1) == 1 { f | !((1 << w) - 1) } else { f }
+    };
+    let s0 = 0x8A3C_F1E4u32;
+    for case in suite().into_iter().filter(|c| c.name.starts_with("sdwa-")) {
+        for t in [0u32, 5, 37, 63] {
+            let d = dump_of(&case, 1, t);
+            let (v1, v2) = (t.wrapping_mul(0x9E37_79B9), (t + 7).wrapping_mul(0x85EB_CA6B));
+            assert_eq!(&d[..2], &[v1, v2]);
+            let mut want = Vec::new();
+            for sel in 0..7 {
+                for sext in [false, true] {
+                    want.push((part(v1, sel, sext) as i32 as f32).to_bits());
+                }
+            }
+            want.push((part(s0, 1, false) as f32).to_bits());
+            want.push((part(v2, 5, false) as f32).to_bits());
+            let sum = part(v1, 2, true).wrapping_add(part(v2, 5, false));
+            for sel in 0..7 {
+                for unused in 0..3 {
+                    want.push(match (sel, unused) {
+                        (6, _) => sum,
+                        (0..=3, 0) => (sum & 0xFF) << (8 * sel),
+                        (0..=3, 1) => ((sum as u8 as i8 as i32) << (8 * sel)) as u32,
+                        (0..=3, _) => (sum & 0xFF) << (8 * sel) | v2 & !(0xFF << (8 * sel)),
+                        (_, 0) => (sum & 0xFFFF) << (16 * (sel - 4)),
+                        (_, 1) => ((sum as u16 as i16 as i32) << (16 * (sel - 4))) as u32,
+                        _ => (sum & 0xFFFF) << (16 * (sel - 4)) | v2 & !(0xFFFF << (16 * (sel - 4))),
+                    });
+                }
+            }
+            want.push((s0 & 0xFF).wrapping_sub(part(v1, 3, true)));
+            want.push((((v2 >> 24) as u8 as i8 as i32) << 16) as u32);
+            let halves = 0x3C00_4400 + (t << 17 | t);
+            want.push(f32::from_bits(0x4080_0000 + (t << 13)).to_bits());
+            want.push(f32::from_bits(0x3F80_0000 + ((2 * t) << 13)).to_bits());
+            assert_eq!(halves & 0xFFFF, 0x4400 + t);
+            let neg = -0.75 * t as f32;
+            let h = if t == 0 { 0x8000 } else { 0x8000 | ((neg.abs().to_bits() >> 23) - 112) << 10 | (neg.to_bits() >> 13) & 0x3FF };
+            want.push(h << 16 | v1 & 0xFFFF);
+            want.push(u32::from((v1 & 0xFF) > ((v2 >> 8) & 0xFF)));
+            want.push(u32::from(part(v1, 4, true) != (s0 >> 8) & 0xFF));
+            assert_eq!(&d[2..], &want[..], "{} thread {t}", case.name);
+        }
+    }
+}
+
+#[test]
 fn the_reference_flushes_fp32_denormals_as_the_mode_says() {
     for case in cases().into_iter().filter(|c| c.name.starts_with("mode-")) {
         let flush = case.name.contains("ftz");
@@ -280,6 +335,28 @@ fn the_reference_flushes_fp32_denormals_as_the_mode_says() {
                 vec![0xF0, 3, 3 * denorm, 2 * denorm, half.to_bits(), 0x0120_0000, 0x0120_0000]
             };
             assert_eq!(dump_of(&case, 0, t), want, "{} thread {t}", case.name);
+        }
+    }
+}
+
+#[test]
+fn the_reference_shifts_64_bit_pairs() {
+    for case in suite().into_iter().filter(|c| c.name.starts_with("shift64-")) {
+        for t in [0u32, 1, 31, 32, 63] {
+            let x = u64::from(t.wrapping_mul(0x9E37_79B9)) | u64::from((t + 7).wrapping_mul(0x85EB_CA6B)) << 32;
+            let s = 0x8123_4567_F00D_CAFEu64;
+            let want = [
+                x << t,
+                x >> t,
+                ((x as i64) >> t) as u64,
+                ((x as i64) >> t) as u64,
+                s >> t,
+                (-5i64 as u64) >> t,
+                0x8_0000_0010,
+                0xFFFF_FFFF_F800_0000,
+            ];
+            let got: Vec<u64> = dump_of(&case, 0, t).chunks(2).map(|p| u64::from(p[0]) | u64::from(p[1]) << 32).collect();
+            assert_eq!(got, want, "{} thread {t}", case.name);
         }
     }
 }

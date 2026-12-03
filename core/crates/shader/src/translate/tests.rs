@@ -130,6 +130,33 @@ fn what_isnt_translated_is_refused_by_name() {
     assert_eq!(translate(&p).unwrap_err(), Refusal::Op(Op::SSendmsg));
 }
 
+/// SDWA forms the translator doesn't take are refused by what they are.
+#[test]
+fn sdwa_it_cant_take_is_refused_by_form() {
+    use Op::*;
+    use Operand::*;
+    let sdwa = |op, enc, sdst, src: &[Operand], s: crate::isa::Sdwa| {
+        let mut v = Valu { enc: Some(enc), vdst: 2, sdst, sdwa: Some(s), ..Valu::default() };
+        for (i, o) in src.iter().enumerate() {
+            v.src[i] = Some(*o);
+        }
+        Item::I(inst(op, Fields::Valu(v)))
+    };
+    let s = |src0_sel, src0_sext| crate::isa::Sdwa { dst_sel: 6, dst_unused: 0, src0_sel, src0_sext, src1_sel: 6, src1_sext: false };
+    let cases = [
+        (sdwa(VAddF32, ValuEnc::Vop2, None, &[Vgpr(0), Vgpr(1)], s(1, true)), "SDWA sign extension of a float source"),
+        (sdwa(VCmpxGtU32, ValuEnc::Vopc, Some(Sgpr(4)), &[Vgpr(0), Vgpr(1)], s(0, false)), "SDWA v_cmpx with a scalar destination"),
+        (sdwa(VReadfirstlaneB32, ValuEnc::Vop1, None, &[Vgpr(0)], s(0, false)), "SDWA on a double or a once-per-wave operation"),
+        (sdwa(VMovB32, ValuEnc::Vop1, None, &[Vgpr(0)], s(7, false)), "an SDWA selection past the dword"),
+    ];
+    for (item, why) in cases {
+        let Item::I(i) = &item else { unreachable!() };
+        let op = i.op;
+        let p = cs(assemble(vec![item, Item::I(sopp(SEndpgm, 0))]), 0);
+        assert_eq!(translate(&p).unwrap_err(), Refusal::Form(op, why));
+    }
+}
+
 /// The float mode set in the prologue becomes the function's denormal mode; every write or read the host can't take is
 /// refused with its field and value.
 #[test]
@@ -145,7 +172,7 @@ fn hardware_registers_are_tracked_or_refused_with_their_values() {
         items.push(Item::I(sopp(SEndpgm, 0)));
         let p = cs(assemble(items), 1);
         let program = Program::build(&p.code, p.stage, p.wave).unwrap();
-        hwreg::scan(&program).and_then(|mode| translate(&p).map(|t| (mode, t)))
+        hwreg::scan(&program).map_err(Refusals::from).and_then(|mode| translate(&p).map(|t| (mode, t)))
     };
     let refused = |items, want: &str| match run(items) {
         Err(e) => assert_eq!(e.to_string(), want),
@@ -160,6 +187,8 @@ fn hardware_registers_are_tracked_or_refused_with_their_values() {
     check("hwreg-preserve", &t);
     let (mode, _) = run(vec![k(SSetregB32, Sgpr(0), hw(20, 0, 32)), Item::I(sopp(SRoundMode, 0)), nop()]).unwrap();
     assert_eq!(mode.denorm(), None);
+    let (mode, _) = run(vec![nop(), setreg(hw(1, 2, 2), 0), k(SGetregB32, Sgpr(4), hw(1, 2, 2))]).unwrap();
+    assert_eq!(mode.denorm(), None);
 
     refused(vec![Item::I(sopp(SRoundMode, 1))], "s_round_mode of hwreg 1 [0:4] = 0x1 rounds other than to nearest even");
     refused(vec![setreg(hw(1, 4, 2), 1)], "s_setreg_imm32_b32 of hwreg 1 [4:6] = 0x1 flushes fp32 denormals on input or output alone");
@@ -173,6 +202,27 @@ fn hardware_registers_are_tracked_or_refused_with_their_values() {
     refused(vec![setreg(hw(4, 0, 32), 0)], "s_setreg_imm32_b32 of hwreg 4 [0:32] = 0x0 writes a register the translator doesn't model");
     refused(vec![k(SGetregB32, Sgpr(4), hw(4, 0, 32))], "s_getreg_b32 of hwreg 4 [0:32] reads a register the translator doesn't model");
     refused(vec![k(SGetregB32, Sgpr(4), hw(1, 4, 4))], "s_getreg_b32 of hwreg 1 [4:8] reads float mode bits no write set");
+}
+
+/// The walk goes past what it can't take: one attempt names every refused instruction, with how often each came up.
+#[test]
+fn every_refused_instruction_is_listed_with_its_count() {
+    use Op::*;
+    use Operand::*;
+    let p = cs(
+        assemble(vec![
+            Item::I(sopp(SSendmsg, 0)),
+            vop(VLshlrevB16, ValuEnc::Vop3, 2, &[Int(2), Vgpr(0)]),
+            sop2(SAddU32, Sgpr(4), Sgpr(0), Int(1)),
+            Item::I(sopp(SSendmsg, 0)),
+            vop(VNop, ValuEnc::Vop1, 0, &[]),
+            Item::I(sopp(SEndpgm, 0)),
+        ]),
+        1,
+    );
+    let e = translate(&p).unwrap_err();
+    assert_eq!(e.0, vec![(Refusal::Op(SSendmsg), 2), (Refusal::Op(VLshlrevB16), 1)]);
+    assert_eq!(e.to_string(), "s_sendmsg isn't translated yet (2); v_lshlrev_b16 isn't translated yet");
 }
 
 #[test]
