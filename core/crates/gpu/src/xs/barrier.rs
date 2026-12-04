@@ -18,7 +18,7 @@ use xsemu_telemetry::alloc::owner_scope;
 
 use super::allocator::Kind;
 use super::com::{Com, E_NOTIMPL};
-use super::commands::{Barrier, barriers, buffer_states, enhanced, filled_transitions, legacy_global, rec, resource};
+use super::commands::{Barrier, barriers, buffer_states, enhanced, filled_transitions, for_queue, legacy_global, rec, resource};
 use super::failures;
 use super::list::GraphicsList;
 use super::resource::Resource;
@@ -225,7 +225,8 @@ unsafe extern "system" fn barrier(p: *mut Com<GraphicsList>, count: u32, groups:
             }
         }
     }
-    let compute = rec(p).kind != Kind::Direct;
+    let kind = rec(p).kind;
+    let compute = kind != Kind::Direct;
     let legacy: Vec<Barrier> = textures.iter().flat_map(|t| texture(t, compute)).chain(buffers.iter().flat_map(buffer)).collect();
     let filled = filled_transitions(legacy.len() as u32, legacy.as_ptr());
     let rec = rec(p);
@@ -245,12 +246,13 @@ unsafe extern "system" fn barrier(p: *mut Com<GraphicsList>, count: u32, groups:
                 None => legacy_global(l),
             }
         }
-        let host = barriers(legacy.len() as u32, legacy.as_ptr());
+        let mut host = barriers(legacy.len() as u32, legacy.as_ptr());
+        for_queue(kind, &mut host);
         if !host.is_empty() {
             // SAFETY: barriers on live host resources.
             unsafe { l.ResourceBarrier(&host) };
         }
-        buffer_states(legacy.len() as u32, legacy.as_ptr())
+        buffer_states(kind, legacy.len() as u32, legacy.as_ptr())
     });
     rec.transitions(filled);
     rec.note_buffer_states(noted.unwrap_or_default());

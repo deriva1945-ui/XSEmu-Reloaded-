@@ -13,6 +13,7 @@ use std::ffi::c_void;
 use std::sync::OnceLock;
 
 use super::com::{Com, ComPtr, E_INVALIDARG, E_NOTIMPL, downcast};
+use super::commands::queue_state;
 use super::descriptors::{DSV, RTV, ViewRecord, host_view};
 use super::device::DESCRIPTOR_SIZES;
 use super::failures::failed;
@@ -476,7 +477,7 @@ impl Source {
             let (host, offset, _) = pieces.remove(0);
             return Ok(Plan::Direct(host, offset));
         }
-        let state = rec.buffer_state(raw as u64, r.serial).unwrap_or_else(|| r.host_state_now());
+        let state = rec.buffer_state(raw as u64, r.serial).unwrap_or_else(|| queue_state(rec.kind, r.host_state_now()));
         Ok(Plan::Gather { pieces, state, room: len, flatten })
     }
 
