@@ -30,6 +30,7 @@ use windows::Win32::System::Memory::{
 };
 use windows::Win32::System::Threading::{GetCurrentProcess, GetProcessId};
 use xsemu_memory::console::{ADDRESS_END, ConsoleProtect};
+use xsemu_memory::gpu_visible;
 use xsemu_memory::pages::{Remap, RemapError};
 use xsemu_memory::tracking::Class;
 use xsemu_memory::watch;
@@ -453,6 +454,9 @@ extern "system" fn virtual_protect(address: *const c_void, size: usize, new: u32
     let first = first.unwrap_or_default();
     let was = set_by_title(start).map_or(first, |cpu| cpu | (first & PAGE_GUARD_BIT));
     title_sets(start, end, (graphics.is_some() && host != new).then_some(new & 0xff));
+    if ConsoleProtect::parse(new).is_some_and(|p| p.gpu) {
+        gpu_visible::set(start..end, true);
+    }
     // SAFETY: the title's out-parameter, checked non-null.
     unsafe { old.write(was) };
     1
@@ -482,7 +486,9 @@ fn title_sets(start: u64, end: u64, cpu: Option<u32>) {
 
 /// The title gave `[start, end)` the console protection `protect`: what the host can't show of it.
 fn note(start: u64, end: u64, protect: u32) {
-    let widened = ConsoleProtect::parse(protect).is_some_and(|p| p.host & 0xff != protect & 0xff);
+    let split = ConsoleProtect::parse(protect);
+    gpu_visible::set(start..end, split.is_some_and(|p| p.gpu));
+    let widened = split.is_some_and(|p| p.host & 0xff != protect & 0xff);
     title_sets(start, end, widened.then_some(protect & 0xff));
 }
 
@@ -504,6 +510,7 @@ extern "system" fn virtual_free(address: *mut c_void, size: usize, free_type: u3
     if let Some((base, len, page)) = placeholder {
         if free_type & MEM_RELEASE.0 != 0 && address as u64 == base && size == 0 {
             reservations().remove(&base);
+            gpu_visible::set(base..base + len, false);
             let freed = physical::release(base, len);
             xsemu_memory::released();
             return i32::from(freed);
@@ -517,6 +524,7 @@ extern "system" fn virtual_free(address: *mut c_void, size: usize, free_type: u3
                 (address as u64).checked_add(size as u64).and_then(|e| e.checked_next_multiple_of(page))
             };
             let Some(end) = end.filter(|&e| e <= base + len) else { return fail(ERROR_INVALID_PARAMETER, 0) };
+            gpu_visible::set(start..end, false);
             return match physical::decommit(start, end - start) {
                 Ok(()) => 1,
                 Err(code) => fail(code, 0),
@@ -528,6 +536,9 @@ extern "system" fn virtual_free(address: *mut c_void, size: usize, free_type: u3
     let freed = unsafe { VirtualFree(address, size, VIRTUAL_FREE_TYPE(free_type)) }.is_ok();
     if freed {
         follow_free(address as u64, size as u64, free_type);
+        if free_type & MEM_DECOMMIT.0 != 0 && size != 0 {
+            gpu_visible::set(address as u64..address as u64 + size as u64, false);
+        }
         if free_type & MEM_RELEASE.0 != 0 {
             let len = {
                 let all = reservations();
@@ -535,6 +546,7 @@ extern "system" fn virtual_free(address: *mut c_void, size: usize, free_type: u3
             };
             if let Some(len) = len {
                 title_sets(address as u64, address as u64 + len, None);
+                gpu_visible::set(address as u64..address as u64 + len, false);
             }
             watch::titles_own_log_released(address as u64);
             xsemu_memory::released();
@@ -710,6 +722,7 @@ fn pool(a: &Attributes) -> Option<HANDLE> {
         let (protect, flags) = (a.memory_type.protect(), a.xmem_flags());
         let (Some(flags), Some(split)) = (XFlags::parse(flags), ConsoleProtect::parse(protect)) else { return base as usize };
         let pages = a.pages();
+        gpu_visible::set(base..base + extent(base), split.gpu);
         let pooled = Reservation {
             len: extent(base),
             flags,
@@ -927,6 +940,7 @@ fn mappable(at: u64, len: u64) -> Option<(PageSize, u32)> {
 pub fn remap(batch: &[Remap]) -> Result<(), RemapError> {
     let _scope = owner_scope(Owner::TitleHeap);
     let mut protect = Vec::with_capacity(batch.len());
+    let mut gpu = Vec::with_capacity(batch.len());
     for r in batch {
         if !r.at.is_multiple_of(PAGE) {
             return Err(RemapError::Misaligned { at: r.at });
@@ -940,8 +954,13 @@ pub fn remap(batch: &[Remap]) -> Result<(), RemapError> {
             return Err(RemapError::NotMappable { at: limit });
         }
         protect.push(mapping(reservation.protect).0);
+        gpu.push(reservation.flags.graphics || ConsoleProtect::parse(reservation.protect).is_some_and(|p| p.gpu));
     }
-    physical::remap(batch, &protect)
+    physical::remap(batch, &protect)?;
+    for (r, gpu) in batch.iter().zip(gpu) {
+        gpu_visible::set(r.at..r.at + r.pages * PAGE, gpu);
+    }
+    Ok(())
 }
 
 /// The host protection and cache attribute a mapping in a reservation of console protection
@@ -1654,6 +1673,42 @@ mod tests {
     fn read(at: u64) -> u64 {
         // SAFETY: a page the test mapped readable.
         unsafe { (at as *const u64).read_volatile() }
+    }
+
+    /// What the GPU may reach follows the title's protections: a commit with GPU access, a remap into a graphics
+    /// reservation, a CPU-only protection change keeping the GPU's access, and a release taking it away.
+    #[test]
+    fn the_gpu_reaches_the_memory_the_title_gave_it_access_to() {
+        let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+        use xsemu_memory::pages::Source;
+        gpu_visible::enforce();
+        let both = MEM_RESERVE.0 | MEM_COMMIT.0;
+        let cpu = xmem_virtual_alloc(std::ptr::null_mut(), 0x1_0000, both, XMEM_CPU, RW) as u64;
+        let gpu = xmem_virtual_alloc(std::ptr::null_mut(), 0x1_0000, both, XMEM_GRAPHICS, RW | GPU_RW) as u64;
+        assert!(cpu != 0 && gpu != 0);
+        assert!(!gpu_visible::all(cpu..cpu + 0x1_0000), "CPU memory");
+        assert!(gpu_visible::all(gpu..gpu + 0x1_0000), "graphics memory");
+        let mut was = 0;
+        assert_eq!(virtual_protect(gpu as *const c_void, 0x1000, 0x02, &mut was), 1);
+        assert!(gpu_visible::all(gpu..gpu + 0x1_0000), "a CPU-only protection keeps the GPU's access");
+
+        let mut count = 32usize;
+        let mut cluster = [0u64; 32];
+        assert_eq!(xmem_allocate_physical_pages(0x2000_0000, &mut count, cluster.as_mut_ptr()), 1);
+        let pool = mappable(0x20_0000, MEM_2MB_PAGES, RW | GPU_RW);
+        assert_eq!(xmem_map_physical_pages(pool as *mut c_void, 1, cluster.as_ptr()) as u64, pool);
+        let dest = mappable(0x4_0000, MEM_64K_PAGES, RW | GPU_RW);
+        assert!(!gpu_visible::all(dest..dest + PAGE), "reserved, nothing there yet");
+        assert_eq!(remap(&[Remap { at: dest, pages: 2, from: Source::Run(pool) }]), Ok(()));
+        assert!(gpu_visible::all(dest..dest + 2 * PAGE), "pages remapped into graphics memory");
+        assert!(!gpu_visible::all(dest + 2 * PAGE..dest + 3 * PAGE), "and only those");
+
+        assert_eq!(virtual_free(gpu as *mut c_void, 0, MEM_RELEASE.0), 1);
+        assert!(gpu_visible::within(gpu..gpu + 0x1_0000).is_empty(), "released");
+        assert_eq!(virtual_free(cpu as *mut c_void, 0, MEM_RELEASE.0), 1);
+        assert_eq!(virtual_free(dest as *mut c_void, 0, MEM_RELEASE.0), 1);
+        assert_eq!(virtual_free(pool as *mut c_void, 0, MEM_RELEASE.0), 1);
+        assert_eq!(xmem_free_physical_pages(32, cluster.as_ptr()), 1);
     }
 
     /// A page pool's pages, mapped again elsewhere in a batch: in order, one page many times, a
