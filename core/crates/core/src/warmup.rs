@@ -123,6 +123,35 @@ pub fn done_line(counts: &Counts, total: u64, secs: f64, cancelled: bool) -> Str
     .to_string()
 }
 
+/// The ray settings a warmed mark names: `gpu.raytracing`, and `gpu.ray_misses` only while ray tracing is off, the
+/// only time it changes what a pipeline tracing rays builds to.
+#[cfg(windows)]
+fn rays(on: &impl Fn(&str) -> bool) -> [bool; 2] {
+    let tracing = on("gpu.raytracing");
+    [tracing, !tracing && on("gpu.ray_misses")]
+}
+
+/// What a warmed mark is good for: the adapter and driver `adapter` names (`Gpu::driver_identity`), this build of the
+/// Core, by its executable's size and time, since another build may translate a pipeline differently, and whether
+/// `gpu.raytracing` and `gpu.ray_misses` are on, since with ray tracing off a pipeline tracing rays is built with its
+/// rays missing or skipped.
+#[cfg(windows)]
+fn host(adapter: &[u8], rays: [bool; 2]) -> xsemu_gpu::xs::record::Digest {
+    let build = std::env::current_exe().and_then(std::fs::metadata).map_or_else(
+        |_| Vec::new(),
+        |m| {
+            let at = m.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_nanos() as u64);
+            [m.len().to_le_bytes(), at.to_le_bytes()].concat()
+        },
+    );
+    xsemu_gpu::xs::record::host(&[adapter, &build, &rays.map(u8::from)].concat())
+}
+
+/// `--check`'s line: the recorded pipelines, and those no warm-up has built for this adapter and driver.
+pub fn check_line(pipelines: usize, unwarmed: usize) -> String {
+    json!({"ev": "warmup_check", "pipelines": pipelines, "unwarmed": unwarmed}).to_string()
+}
+
 pub fn error_line(message: &str) -> String {
     json!({"ev": "error", "message": message}).to_string()
 }
@@ -211,13 +240,19 @@ pub fn run(opts: &crate::cli::WarmUpOptions) -> std::process::ExitCode {
         ExitCode::from(code)
     };
     let nothing = |why: &str| {
+        if opts.check {
+            say(json_out, &check_line(0, 0), || why.to_string());
+            return ExitCode::SUCCESS;
+        }
         let counts = Counts::default();
         say(json_out, &start_line(0, opts.full, 0), || why.to_string());
         say(json_out, &done_line(&counts, 0, 0.0, false), String::new);
         ExitCode::SUCCESS
     };
     let Some(game) = &opts.game else { return nothing("no game folder given: nothing to warm up") };
-    if let Some(pid) = other_core() {
+    if !opts.check
+        && let Some(pid) = other_core()
+    {
         return fail(ANOTHER_CORE, format!("another XSEmu Core is running (xsemu-core.exe {pid})"));
     }
     let store = match Store::new(crate::all_settings()) {
@@ -247,9 +282,12 @@ pub fn run(opts: &crate::cli::WarmUpOptions) -> std::process::ExitCode {
     let path = xsemu_gpu::xs::record::path(&sandbox, id);
     // a static sampler first placed here (its pipeline's run stopped before building it) is recorded, so the next run
     // places it where its translation here did
-    if let Err(e) = xsemu_gpu::xs::record::open(Some(path.clone())) {
+    if !opts.check
+        && let Err(e) = xsemu_gpu::xs::record::open(Some(path.clone()))
+    {
         eprintln!("xsemu-core: warm-up: the pipeline record can't be added to: {e}; samplers placed here aren't recorded");
     }
+    let read_started = Instant::now();
     let mut record = match Record::read(&path) {
         Ok(r) => r,
         Err(e) => return fail(1, format!("the pipeline record: {e}")),
@@ -257,6 +295,25 @@ pub fn run(opts: &crate::cli::WarmUpOptions) -> std::process::ExitCode {
     drop(record_scope);
     if record.pipelines.is_empty() {
         return nothing("the title has no pipeline record yet: one run of it records what it builds");
+    }
+    if opts.check {
+        let read_ms = read_started.elapsed().as_secs_f64() * 1e3;
+        let adapter_started = Instant::now();
+        let host = match xsemu_gpu::device::driver_identity(opts.warp) {
+            Ok(identity) => host(&identity, rays(&on)),
+            Err(e) => return fail(NO_DEVICE, format!("no D3D12 adapter: {e}")),
+        };
+        let unwarmed = record.unwarmed(&host);
+        let total = record.keys.len();
+        eprintln!(
+            "xsemu-core: warm-up --check: the record read in {read_ms:.0} ms, the adapter in {:.0} ms, {:.0} ms in all",
+            adapter_started.elapsed().as_secs_f64() * 1e3,
+            started.elapsed().as_secs_f64() * 1e3
+        );
+        say(json_out, &check_line(total, unwarmed), || {
+            format!("{unwarmed} of {total} recorded pipelines not warmed up for this Core, GPU and driver")
+        });
+        return ExitCode::SUCCESS;
     }
     if on("gpu.lazy_pipelines") && on("gpu.specialize_buffers") {
         let _scope = owner_scope(Owner::GpuObjects);
@@ -269,6 +326,7 @@ pub fn run(opts: &crate::cli::WarmUpOptions) -> std::process::ExitCode {
         Ok(g) => g,
         Err(e) => return fail(NO_DEVICE, format!("no D3D12 device: {e}")),
     };
+    let host = host(&gpu.driver_identity(), rays(&on));
     let caches = std::path::absolute(sandbox.join("xsemu-shader-cache"))
         .and_then(|f| xsemu_shader::cache::set_folder(Some(f)))
         .and_then(|()| std::path::absolute(sandbox.join("xsemu-pipeline-cache")))
@@ -300,6 +358,7 @@ pub fn run(opts: &crate::cli::WarmUpOptions) -> std::process::ExitCode {
     xsemu_gpu::xs::compile::set_threads(threads);
     let total = record.pipelines.len() as u64;
     let pipelines = Arc::new(record.pipelines);
+    let pipeline_keys = Arc::new(record.keys);
     say(json_out, &start_line(total, opts.full, threads), || format!("{total} pipelines on {threads} threads"));
     let cancel = Arc::new(AtomicBool::new(false));
     if json_out {
@@ -311,6 +370,7 @@ pub fn run(opts: &crate::cli::WarmUpOptions) -> std::process::ExitCode {
     let keys = Arc::new(Mutex::new(std::collections::HashSet::new()));
     let said = Arc::new(AtomicU64::new(0));
     let waiting: Arc<Mutex<VecDeque<usize>>> = Arc::default();
+    let same_as_another: Arc<Mutex<Vec<usize>>> = Arc::default();
     let phase_started = Instant::now();
     let workers: Vec<_> = (0..threads)
         .filter_map(|k| {
@@ -324,6 +384,7 @@ pub fn run(opts: &crate::cli::WarmUpOptions) -> std::process::ExitCode {
                 said.clone(),
                 waiting.clone(),
             );
+            let (pipeline_keys, same_as_another) = (pipeline_keys.clone(), same_as_another.clone());
             spawn_with_stack(&format!("warm-up-{k}"), Role::ShaderCompile, Some(xsemu_gpu::xs::compile::stack_bytes()), move || {
                 let _scope = owner_scope(Owner::GpuObjects);
                 let compile = |t: Translated, wait: bool| warmer.compile(t, &cancel, wait, |dxil| counts.running(dxil));
@@ -365,6 +426,11 @@ pub fn run(opts: &crate::cli::WarmUpOptions) -> std::process::ExitCode {
                         };
                     }
                     let Some((n, outcome)) = outcome else { continue };
+                    match outcome {
+                        Ok(Some(Built::Cancelled)) => {}
+                        Ok(None) => same_as_another.lock().unwrap_or_else(|e| e.into_inner()).push(n),
+                        _ => xsemu_gpu::xs::record::warmed(&pipeline_keys[n], &host),
+                    }
                     match outcome {
                         Ok(Some(Built::Cancelled)) => break,
                         Ok(None) => counts.same.fetch_add(1, Ordering::Relaxed),
@@ -410,6 +476,13 @@ pub fn run(opts: &crate::cli::WarmUpOptions) -> std::process::ExitCode {
         eprintln!("xsemu-core: {line}");
     }
     let cancelled = cancel.load(Ordering::Relaxed) && get(&counts.done) < total;
+    // a pipeline that came out the same as another is tried once that other one's compile ends, which only a complete
+    // warm-up promises
+    if !cancelled {
+        for n in same_as_another.lock().unwrap_or_else(|e| e.into_inner()).iter() {
+            xsemu_gpu::xs::record::warmed(&pipeline_keys[*n], &host);
+        }
+    }
     say(json_out, &done_line(&counts, total, started.elapsed().as_secs_f64(), cancelled), || summary(&counts, total, secs));
     if cancelled { ExitCode::from(CANCELLED) } else { ExitCode::SUCCESS }
 }
@@ -504,6 +577,12 @@ mod tests {
         assert_eq!((d["complete"].as_bool(), d["cancelled"].as_bool(), d["code"].as_u64()), (Some(true), Some(false), Some(0)));
         assert_eq!(value(&error_line("another \"Core\"\n"))["message"].as_str(), Some("another \"Core\"\n"));
         assert!(summary(&c, 100, 1.0).starts_with("100 of 100 recorded pipelines"));
+    }
+
+    #[test]
+    fn a_check_says_how_many_recorded_pipelines_no_warm_up_has_built() {
+        let v: serde_json::Value = serde_json::from_str(&check_line(1909, 12)).unwrap();
+        assert_eq!((v["ev"].as_str(), v["pipelines"].as_u64(), v["unwarmed"].as_u64()), (Some("warmup_check"), Some(1909), Some(12)));
     }
 
     #[test]
