@@ -85,6 +85,8 @@ pub struct PipelineState {
     name: Arc<Mutex<Option<Vec<u16>>>>,
     /// Whether a draw or dispatch has bound it yet.
     bound_once: AtomicBool,
+    /// Whether its dispatches wait for it rather than being skipped while it is made ([`compile::waits_for_dispatch`]).
+    waits: bool,
     /// Whether a V# a bind read from one of its volatile tables changed before the list ran: its binds read none from then
     /// on.
     pub volatile_changed: AtomicBool,
@@ -330,9 +332,14 @@ pub mod warm;
 
 #[cfg(test)]
 impl PipelineState {
-    /// A graphics pipeline with no stages whose host pipeline is `host`, for the tests of a compile still running.
-    pub(super) fn pending_for_tests(device: ComPtr<Device>, host: Pending<Result<ID3D12PipelineState, Refusal>>) -> PipelineState {
-        PipelineState::ready(device, Built { programs: Programs::Graphics(Arc::new([])), host })
+    /// A graphics pipeline with no stages whose host pipeline is `host`, for the tests of a compile still running; with
+    /// `waits`, one whose binds wait for it as a small dispatch's do.
+    pub(super) fn pending_for_tests(
+        device: ComPtr<Device>,
+        host: Pending<Result<ID3D12PipelineState, Refusal>>,
+        waits: bool,
+    ) -> PipelineState {
+        PipelineState { waits, ..PipelineState::ready(device, Built { programs: Programs::Graphics(Arc::new([])), host }) }
     }
 
     /// A graphics pipeline of host-built `host` whose stages take their root arguments as `stages` lays them out, for
@@ -371,6 +378,7 @@ impl PipelineState {
             root_signature: None,
             name: Arc::default(),
             bound_once: AtomicBool::new(false),
+            waits: false,
             volatile_changed: AtomicBool::new(false),
             named: OnceLock::new(),
             device,
@@ -417,13 +425,15 @@ impl PipelineState {
 
     /// What a draw or dispatch binds: the programs and the host pipeline, built the first time it is asked for under
     /// `gpu.lazy_pipelines`. `Err` when it was refused; while it is built or compiled, `Err` with
-    /// [`compile::COMPILING`], counted, under [`compile::skips`], else it waits.
+    /// [`compile::COMPILING`], counted, under [`compile::skips`], else, or when the bind `must` have it (a draw into a
+    /// presented plane) or the pipeline [`waits`](PipelineState::waits) (a small dispatch), it waits.
     ///
     /// Under `gpu.specialize_buffers`, `read` gives what the bind reads for a program of its root layout whose V#s are
     /// read at those places and whose images make those pairs, and the pipeline is built for those words and whether the
     /// pairs are apart; a bind of a shape past [`VARIANTS`], or that reads nothing, takes the build that reads each V#
     /// and checks each pair as it runs.
-    pub fn bind(&self, read: &Reads) -> Result<(&Programs, &ID3D12PipelineState), Refusal> {
+    pub fn bind(&self, read: &Reads, must: bool) -> Result<(&Programs, &ID3D12PipelineState), Refusal> {
+        let must = must || self.waits;
         let first = !self.bound_once.swap(true, Ordering::Relaxed);
         if first {
             STATS.bound.fetch_add(1, Ordering::Relaxed);
@@ -442,24 +452,25 @@ impl PipelineState {
             }
             return Err((compile::RAYS_OFF, "its programs trace rays, and gpu.raytracing is off".into()));
         }
-        let built = match self.shape(read)? {
+        let built = match self.shape(read, must)? {
             Some(shape) => self.variant(shape),
             None => self.generic(),
         };
-        let built = ready(built, Waits::Translation)?.as_ref().map_err(|(hr, why)| (*hr, why.clone()))?;
-        let host =
-            ready(&built.host, Waits::Compile)?.as_ref().map_err(|(hr, why)| (*hr, format!("the pipeline's compile failed: {why}")))?;
+        let built = ready(built, Waits::Translation, must)?.as_ref().map_err(|(hr, why)| (*hr, why.clone()))?;
+        let host = ready(&built.host, Waits::Compile, must)?
+            .as_ref()
+            .map_err(|(hr, why)| (*hr, format!("the pipeline's compile failed: {why}")))?;
         Ok((&built.programs, host))
     }
 
     /// What a bind reads for each of the pipeline's programs, under `gpu.specialize_buffers`; `None` where it reads no
     /// V# word and finds no images apart, or traces rays while `gpu.raytracing` is off. `Err` with [`compile::COMPILING`] while the places are found,
     /// as [`ready`] says.
-    fn shape(&self, read: &Reads) -> Result<Option<Shape>, Refusal> {
+    fn shape(&self, read: &Reads, must: bool) -> Result<Option<Shape>, Refusal> {
         let Some(recipe) = self.recipe.as_ref().filter(|_| self.specialize) else { return Ok(None) };
         let mut shape = Vec::new();
         for s in recipe.programs() {
-            let found = ready(s.places(), Waits::Analysis)?;
+            let found = ready(s.places(), Waits::Analysis, must)?;
             if found.rays && !self.device.inner.raytracing && !compile::ray_misses() {
                 return Ok(None);
             }
@@ -601,9 +612,10 @@ enum Waits {
 }
 
 /// `pending`'s value: now under [`compile::skips`] or `Err` with [`compile::COMPILING`], counted, while it is made,
-/// saying what it `waits` for and whether that job is still queued; else once it is made.
-fn ready<T: Send + Sync + 'static>(pending: &Pending<T>, waits: Waits) -> Result<&T, Refusal> {
-    if !compile::skips() {
+/// saying what it `waits` for and whether that job is still queued; else, or when the bind `must` have it (a small
+/// dispatch, [`compile::waits_for_dispatch`]), once it is made, its job going first.
+fn ready<T: Send + Sync + 'static>(pending: &Pending<T>, waits: Waits, must: bool) -> Result<&T, Refusal> {
+    if !compile::skips() || must {
         return Ok(pending.get());
     }
     pending.try_get().ok_or_else(|| {
@@ -866,6 +878,7 @@ unsafe fn make(
     if expanded == Expanded::Rectangles && reads_halves(&recipe) {
         return Err((E_NOTIMPL, RECT_HALVES.to_string()));
     }
+    let waits = matches!(&recipe, Recipe::Compute { program, .. } if compile::waits_for_dispatch(program.native.code.len()));
     let built = OnceLock::new();
     if !compile::is_lazy() {
         let made = build(&device, &recipe, compile::is_async(), &[]);
@@ -886,6 +899,7 @@ unsafe fn make(
         root_signature,
         name: Arc::default(),
         bound_once: AtomicBool::new(false),
+        waits,
         volatile_changed: AtomicBool::new(false),
         named: OnceLock::new(),
         device,
