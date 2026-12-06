@@ -163,6 +163,7 @@ impl Snapshot {
                 )
             })
             .chain(crate::sites::line())
+            .chain(crate::spans::line())
             .collect()
     }
 }
