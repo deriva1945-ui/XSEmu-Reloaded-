@@ -65,7 +65,7 @@ struct Recording {
     /// Transitions of textures filled from title memory, applied to their states at each submit.
     transitions: Vec<Transition>,
     /// The predicate set (`SetPredication`), carried to each segment after the first.
-    predication: Option<(ID3D12Resource, u64, D3D12_PREDICATION_OP)>,
+    predication: Option<Predicate>,
     /// The shading rate set (`RSSetShadingRate`), carried the same way.
     shading: Option<ShadingRate>,
     /// The segment's gather buffer for indirect arguments: its own, since states decay between segments.
@@ -97,6 +97,24 @@ pub struct Gathered {
 
 /// Where each gathered range starts in a gather buffer.
 const GATHER_ALIGNMENT: u64 = 256;
+
+/// A predicate (`SetPredication`): the buffer, the offset of its 64-bit value and the op.
+pub type Predicate = (ID3D12Resource, u64, D3D12_PREDICATION_OP);
+
+/// Records `f` on `list` with `predicate`, the title's predicate set on it, lifted, and sets it back after: the
+/// Core's own work that must run whatever the title's predicate says (the indirect guard's copies and pass).
+pub fn lifted<R>(list: &ID3D12GraphicsCommandList, predicate: Option<&Predicate>, f: impl FnOnce() -> R) -> R {
+    if predicate.is_some() {
+        // SAFETY: a recording host list.
+        unsafe { list.SetPredication(None, 0, D3D12_PREDICATION_OP_EQUAL_ZERO) };
+    }
+    let out = f();
+    if let Some((buffer, offset, op)) = predicate {
+        // SAFETY: a recording host list and the title's live predicate buffer.
+        unsafe { list.SetPredication(buffer, *offset, *op) };
+    }
+    out
+}
 
 /// A base shading rate and its two combiners.
 pub type ShadingRate = (D3D12_SHADING_RATE, [D3D12_SHADING_RATE_COMBINER; 2]);
@@ -138,6 +156,7 @@ impl Recorder {
         super::frame_diag::reset(self as *const _ as usize);
         match Segment::open(&self.device, self.kind, &allocator.inner.host) {
             Ok(s) => {
+                allocator.inner.clamps.lock().unwrap_or_else(|e| e.into_inner()).begin();
                 if super::probe::target().is_some() {
                     let gpu = &self.device.inner.gpu.device;
                     allocator.inner.probes.lock().unwrap_or_else(|e| e.into_inner()).read(gpu, s.list(), super::probe::What::Start);
@@ -290,7 +309,7 @@ impl Recorder {
 
     /// `SetPredication` on a list that's recording: on the segment being recorded and every one
     /// after it.
-    pub fn set_predication(&self, predicate: Option<(ID3D12Resource, u64, D3D12_PREDICATION_OP)>) {
+    pub fn set_predication(&self, predicate: Option<Predicate>) {
         let _scope = owner_scope(Owner::GpuObjects);
         let mut r = self.lock();
         let Some(segment) = r.current.as_ref() else { return };
@@ -378,6 +397,12 @@ impl Recorder {
     /// command on a closed list is on the console).
     pub fn record<R>(&self, f: impl FnOnce(&ID3D12GraphicsCommandList) -> R) -> Option<R> {
         self.lock().current.as_ref().map(|s| f(s.list()))
+    }
+
+    /// [`Recorder::record`], with the title's predicate, if one is set, lifted around `f` ([`lifted`]).
+    pub fn record_lifted<R>(&self, f: impl FnOnce(&ID3D12GraphicsCommandList) -> R) -> Option<R> {
+        let r = self.lock();
+        r.current.as_ref().map(|s| lifted(s.list(), r.predication.as_ref(), || f(s.list())))
     }
 
     /// Under `gpu.probe`, records a read of the watched dword after `op`, which the list just recorded.
@@ -616,7 +641,18 @@ impl Recorder {
         &self,
         issue: impl FnOnce(&ID3D12GraphicsCommandList, [u32; 3]) -> super::call_times::Shape,
     ) -> Result<(), (Hresult, String)> {
-        let r = self.dispatch_bound(issue);
+        self.dispatch_prepared(|_, _, _, _, _| {}, issue)
+    }
+
+    /// [`Recorder::dispatch`], with `prepare` recording the Core's own work for it (the indirect guard's pass) once
+    /// the dispatch is sure to issue, before its pipeline is set: given the host list, the list's allocator, the call,
+    /// the program's thread-group size and the predicate set, if any.
+    pub fn dispatch_prepared(
+        &self,
+        prepare: impl FnOnce(&ID3D12GraphicsCommandList, &Allocator, super::call_times::Call, [u32; 3], Option<&Predicate>),
+        issue: impl FnOnce(&ID3D12GraphicsCommandList, [u32; 3]) -> super::call_times::Shape,
+    ) -> Result<(), (Hresult, String)> {
+        let r = self.dispatch_bound(prepare, issue);
         self.note_dropped(super::call_times::Kind::Dispatch, &r);
         self.diag("dispatch", &r);
         r
@@ -649,6 +685,7 @@ impl Recorder {
 
     fn dispatch_bound(
         &self,
+        prepare: impl FnOnce(&ID3D12GraphicsCommandList, &Allocator, super::call_times::Call, [u32; 3], Option<&Predicate>),
         issue: impl FnOnce(&ID3D12GraphicsCommandList, [u32; 3]) -> super::call_times::Shape,
     ) -> Result<(), (Hresult, String)> {
         let pipeline = {
@@ -691,7 +728,9 @@ impl Recorder {
         let root = host_root(&self.device.inner).map_err(|hr| (hr, "the host has no binding contract root signature".to_string()))?;
         let _scope = owner_scope(Owner::GpuObjects);
         let mut r = self.lock();
-        let Recording { current: Some(segment), allocator: Some(allocator), known, words: checked, .. } = &mut *r else { return Ok(()) };
+        let Recording { current: Some(segment), allocator: Some(allocator), known, words: checked, predication, .. } = &mut *r else {
+            return Ok(());
+        };
         hold_words(checked, words.into_inner(), &pipeline);
         let b0 = user_data(&user, program.code.address());
         let no_room = |e: windows::core::Error| (e.code().0, "no upload memory for the root constants".to_string());
@@ -700,6 +739,8 @@ impl Recorder {
         known.extend(checks(cpu, runs, &pipeline));
         let bindless = &self.device.inner.bindless;
         let l = segment.list();
+        let call = super::call_times::Call::new(super::call_times::Kind::Dispatch, [program.code.program]);
+        prepare(l, &allocator.inner, call, *threads, predication.as_ref());
         // SAFETY: a recording host list; every object it is given lives until the GPU is done with it (the device's,
         // the pipeline the title keeps, the constants until the allocator's reset).
         unsafe {
@@ -709,7 +750,6 @@ impl Recorder {
             l.SetComputeRootConstantBufferView(USER_DATA_PARAM, b0);
             l.SetComputeRootConstantBufferView(BINDINGS_PARAM, b1);
         }
-        let call = super::call_times::Call::new(super::call_times::Kind::Dispatch, [program.code.program]);
         let gpu = &self.device.inner.gpu.device;
         allocator.inner.calls.lock().unwrap_or_else(|e| e.into_inner()).around(gpu, l, call, || issue(l, *threads));
         allocator.inner.probes.lock().unwrap_or_else(|e| e.into_inner()).read(gpu, l, super::probe::What::Call(call));
