@@ -26,7 +26,8 @@ static LAZY: AtomicBool = AtomicBool::new(false);
 static SPECIALIZE: AtomicBool = AtomicBool::new(true);
 static ANALYSIS_LANE: AtomicBool = AtomicBool::new(true);
 
-/// Runs the analysis a bind waits on on its own thread from now on (`gpu.analysis_lane`), or on the compile pool.
+/// Runs the analysis and translations a bind waits on on threads of their own from now on (`gpu.analysis_lane`), or on
+/// the compile pool.
 pub fn set_analysis_lane(on: bool) {
     ANALYSIS_LANE.store(on, Ordering::Relaxed);
 }
@@ -287,8 +288,10 @@ impl<T: Send + Sync + 'static> Pending<T> {
         Self::make_with(is_async(), need, make)
     }
 
-    /// `make`'s value as [`Pending::make`] makes it, on the `gpu.analyze` thread under `gpu.analysis_lane`: analysis a
-    /// bind waits on before it can ask for a build.
+    /// `make`'s value as [`Pending::make`] makes it, on the `gpu.analyze` threads under `gpu.analysis_lane`: CPU work a
+    /// bind waits on before its pipeline can compile, the analysis it needs before it asks for a build and the build's
+    /// translation, so neither waits behind the driver compiles. A driver compile the job comes to
+    /// ([`Pending::make_gated_next`]) goes to the compile pool, first among its need.
     pub fn analyze(need: Need, make: impl FnOnce() -> T + Send + 'static) -> Self {
         let lane = if ANALYSIS_LANE.load(Ordering::Relaxed) { Lane::Analysis } else { Lane::Compile };
         Self::make_on(is_async(), lane, need, make)
@@ -310,6 +313,10 @@ impl<T: Send + Sync + 'static> Pending<T> {
     /// the jobs needed as much, so the compile follows its translation as it would in the same job, and a large one memory
     /// can't hold waits in the queue rather than on the thread. Outside a job, as [`Pending::make_gated`] made ahead.
     pub fn make_gated_next(dxil: usize, make: impl FnOnce() -> T + Send + 'static) -> Self {
+        Self::make_gated_next_with(is_async(), dxil, make)
+    }
+
+    fn make_gated_next_with(on_pool: bool, dxil: usize, make: impl FnOnce() -> T + Send + 'static) -> Self {
         match RUNNING_JOB.with(|j| j.borrow().clone()) {
             Some(wanted) if NEED.get() != 0 => {
                 let need = match need_at(NEED.get()) {
@@ -317,9 +324,9 @@ impl<T: Send + Sync + 'static> Pending<T> {
                     n if n == Need::Bound as u8 => Need::Bound,
                     _ => Need::Ahead,
                 };
-                Self::make_queued(is_async(), Lane::Compile, need, dxil, Some(wanted), make)
+                Self::make_queued(on_pool, Lane::Compile, need, dxil, Some(wanted), make)
             }
-            _ => Self::make_gated(Need::Ahead, dxil, make),
+            _ => Self::make_sized(on_pool, Lane::Compile, Need::Ahead, dxil, make),
         }
     }
 
@@ -1675,6 +1682,35 @@ mod tests {
         }
         assert!(found.get().as_deref().is_some_and(|name| name.starts_with("gpu.analyze-")), "{:?}", found.get());
         busy.iter().for_each(|_| go.send(()).unwrap());
+        for b in &busy {
+            b.get();
+        }
+    }
+
+    #[test]
+    fn a_translation_on_the_lane_runs_while_every_compile_thread_is_busy_and_its_compile_queues_on_the_pool() {
+        let (go, gate) = mpsc::channel::<()>();
+        let gate = Arc::new(Mutex::new(gate));
+        let busy: Vec<_> = (0..threads())
+            .map(|_| {
+                let gate = gate.clone();
+                Pending::make_with(true, Need::Blocking, move || gate.lock().unwrap().recv().unwrap())
+            })
+            .collect();
+        let translated = Pending::make_on(true, Lane::Analysis, Need::Bound, || {
+            let here = std::thread::current().name().map(str::to_owned);
+            let compiled = Pending::make_gated_next_with(true, 0, || std::thread::current().name().map(str::to_owned));
+            (here, compiled)
+        });
+        let started = Instant::now();
+        while translated.try_get().is_none() {
+            assert!(started.elapsed().as_secs() < 10, "the translation waited behind the compile threads");
+            std::thread::yield_now();
+        }
+        let (here, compiled) = translated.get();
+        busy.iter().for_each(|_| go.send(()).unwrap());
+        assert!(here.as_deref().is_some_and(|name| name.starts_with("gpu.analyze-")), "{here:?}");
+        assert!(compiled.get().as_deref().is_some_and(|name| name.starts_with("gpu.compile-")), "{:?}", compiled.get());
         for b in &busy {
             b.get();
         }
