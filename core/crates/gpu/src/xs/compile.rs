@@ -136,11 +136,20 @@ struct Slot<T> {
     need: AtomicU8,
     /// When a draw or dispatch was last skipped for it, as [`now_s`]; 0 before any was. The pool's queue reads it.
     wanted: Arc<AtomicU32>,
+    /// Where its job is, as a [`Progress`]: the job reports its memory gate and driver compile through [`job_at`].
+    progress: Arc<AtomicU8>,
 }
 
 impl<T> Slot<T> {
     fn new(value: OnceLock<T>, lane: Lane, need: Need) -> Self {
-        Slot { value, lane, then: Mutex::new(Vec::new()), need: AtomicU8::new(need as u8), wanted: Arc::default() }
+        Slot {
+            value,
+            lane,
+            then: Mutex::new(Vec::new()),
+            need: AtomicU8::new(need as u8),
+            wanted: Arc::default(),
+            progress: Arc::default(),
+        }
     }
 
     /// The job's name in the pool's queue.
@@ -189,6 +198,7 @@ impl<T: Send + Sync + 'static> Pending<T> {
         let job: Job = {
             let slot = slot.clone();
             Box::new(move || {
+                let _in_job = InJob::enter(&slot.progress);
                 let _need = Needed::enter(&slot.need);
                 let _ = slot.value.set(make());
                 let value = slot.value.get().expect("just set");
@@ -202,6 +212,16 @@ impl<T: Send + Sync + 'static> Pending<T> {
             None => job(),
         }
         Pending(slot)
+    }
+
+    /// Where its job is: still in the pool's queue, running, at the memory gate, or in a driver compile.
+    pub fn progress(&self) -> Progress {
+        match self.0.progress.load(Ordering::Relaxed) {
+            0 if self.0.value.get().is_none() => Progress::Queued,
+            2 => Progress::MemoryGate,
+            3 => Progress::DriverCompile,
+            _ => Progress::Running,
+        }
     }
 
     /// The value, waiting for it while it's being made, its job first in the pool's queue; a wait is timed.
@@ -253,6 +273,48 @@ impl<T: Send + Sync + 'static> Pending<T> {
 }
 
 type Job = Box<dyn FnOnce() + Send>;
+
+/// Where a job on the pool is ([`Pending::progress`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u8)]
+pub enum Progress {
+    Queued,
+    Running,
+    /// Running, waiting for the compile memory gate to let its driver compile start ([`admit`]).
+    MemoryGate,
+    /// Running, in a driver compile.
+    DriverCompile,
+}
+
+thread_local! {
+    /// The [`Slot::progress`] of the job this thread runs.
+    static PROGRESS: std::cell::RefCell<Option<Arc<AtomicU8>>> = const { std::cell::RefCell::new(None) };
+}
+
+/// The job a thread runs, for [`job_at`], from when it starts until it ends.
+struct InJob(Option<Arc<AtomicU8>>);
+
+impl InJob {
+    fn enter(progress: &Arc<AtomicU8>) -> InJob {
+        progress.store(Progress::Running as u8, Ordering::Relaxed);
+        InJob(PROGRESS.with(|s| s.replace(Some(progress.clone()))))
+    }
+}
+
+impl Drop for InJob {
+    fn drop(&mut self) {
+        PROGRESS.with(|s| *s.borrow_mut() = self.0.take());
+    }
+}
+
+/// Tells the job this thread runs, if any, that it is at `now`: its memory gate or its driver compile.
+pub fn job_at(now: Progress) {
+    PROGRESS.with(|s| {
+        if let Some(progress) = &*s.borrow() {
+            progress.store(now as u8, Ordering::Relaxed);
+        }
+    });
+}
 
 /// Whole seconds since the first call, from 1.
 fn now_s() -> u32 {
@@ -1095,6 +1157,33 @@ mod tests {
     fn the_setting_names_the_reserve() {
         let def = crate::SETTINGS.iter().find(|d| d.id == "gpu.compile_threads").expect("the setting");
         assert!(def.help.contains(&format!("less {RESERVE} ")), "{}", def.help);
+    }
+
+    #[test]
+    fn a_job_reports_where_it_is_and_its_driver_compile() {
+        let (step, steps) = mpsc::channel::<()>();
+        let (go, gate) = mpsc::channel::<()>();
+        let gate = Mutex::new(gate);
+        let made = Pending::make_with(true, Need::Ahead, move || {
+            step.send(()).unwrap();
+            gate.lock().unwrap().recv().unwrap();
+            job_at(Progress::DriverCompile);
+            step.send(()).unwrap();
+            gate.lock().unwrap().recv().unwrap();
+            7
+        });
+        steps.recv().unwrap();
+        assert_eq!(made.progress(), Progress::Running);
+        go.send(()).unwrap();
+        steps.recv().unwrap();
+        assert_eq!(made.progress(), Progress::DriverCompile);
+        go.send(()).unwrap();
+        while made.try_get().is_none() {
+            std::thread::yield_now();
+        }
+        job_at(Progress::MemoryGate);
+        assert_eq!(made.progress(), Progress::DriverCompile, "a thread outside a job tells no job");
+        assert_eq!(Pending::ready(1).progress(), Progress::Running, "made already");
     }
 
     #[test]
