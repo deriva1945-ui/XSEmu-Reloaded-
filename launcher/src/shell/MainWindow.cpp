@@ -203,7 +203,9 @@ void MainWindow::play(const Game& game)
         LaunchErrors::showLaunchProblem(this, m_s, game, check, [this, game] { play(game); });
         return;
     }
-    LaunchErrors::setupThenPlay(this, m_s, game, [this, game] { start(game); });
+    LaunchErrors::setupThenPlay(this, m_s, game, [this, game] {
+        LaunchErrors::syncSaves(this, m_s, game, [this, game] { start(game); });
+    });
 }
 
 void MainWindow::start(const Game& game)
