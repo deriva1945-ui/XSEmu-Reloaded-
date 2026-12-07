@@ -564,6 +564,8 @@ void TestRunners::larpGimzzyLaunchesAsItsPackage()
         return names;
     };
     qputenv("LARP_MFG_UNLOCKER", "C:/elsewhere/MFGUnlocker.dll");
+    qputenv("LARP_MFG_UNLOCKER_DLL", "C:/elsewhere/MFGUnlocker.dll");
+    qputenv("LARP_OWNED", "ADDON1,ADDON2");
     qputenv("LARP_RAY_TRACING", "off");
     qputenv("LARP_PIPELINE_WAIT", "0");
     const QProcessEnvironment defaults = g->processEnvironment(lockhart, {}, false);
@@ -572,6 +574,8 @@ void TestRunners::larpGimzzyLaunchesAsItsPackage()
                                                              {{QStringLiteral("resolution"), QStringLiteral("3440x1440")}, {QStringLiteral("rayTracing"), QStringLiteral("reduced")},
                                                               {QStringLiteral("recordingThreads"), QStringLiteral("5")}, {QStringLiteral("frameRate"), QStringLiteral("40")}});
     qunsetenv("LARP_MFG_UNLOCKER");
+    qunsetenv("LARP_MFG_UNLOCKER_DLL");
+    qunsetenv("LARP_OWNED");
     qunsetenv("LARP_RAY_TRACING");
     qunsetenv("LARP_PIPELINE_WAIT");
     QCOMPARE(larpNames(defaults), (QStringList{QStringLiteral("LARP_CACHE_DIR"), QStringLiteral("LARP_DATA_DIR"), QStringLiteral("LARP_DLSS_PATH"), QStringLiteral("LARP_FRAME_RATE"),
