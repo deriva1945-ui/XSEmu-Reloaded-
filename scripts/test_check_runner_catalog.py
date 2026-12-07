@@ -191,6 +191,51 @@ class Check(unittest.TestCase):
         self.assertRefused(edited(mirror([{"repo": "a/b", "forge": 123}])), "sandbar", "is not of type")
         self.assertRefused(edited(mirror({"repo": "a/b"})), "sandbar", "is not of type")
 
+    def test_a_linux_block_is_checked(self):
+        def half_pin(c):
+            del runner(c, "larp-community")["linux"]["assetSha256"]
+        self.assertRefused(edited(half_pin), "larp-community", "together, or none of them")
+
+        def no_note(c):
+            del runner(c, "larp")["linux"]["note"]
+        self.assertRefused(edited(no_note), "larp", "needs a note")
+
+        def recommends_experimental(c):
+            runner(c, "larp")["linux"]["recommendFor"] = ["nvidia"]
+        self.assertRefused(edited(recommends_experimental), "larp", "not supported there")
+
+        def skips_unknown(c):
+            runner(c, "larp-community")["linux"]["wine"]["skipSetup"] = ["noSuchStep"]
+        self.assertRefused(edited(skips_unknown), "larp-community", "'noSuchStep'")
+
+        def bad_support(c):
+            runner(c, "darner")["linux"]["support"] = "maybe"
+        self.assertRefused(edited(bad_support), "darner", "linux/support")
+
+        def bad_verb(c):
+            runner(c, "larp")["linux"]["wine"]["winetricks"] = ["d3dcompiler_47; rm"]
+        self.assertRefused(edited(bad_verb), "larp", "linux/wine/winetricks")
+
+        def no_source(c):
+            del runner(c, "larp-community")["repo"]
+        self.assertRefused(edited(no_source), "larp-community", "no repo or assetUrl")
+
+        def escaping_executable(c):
+            runner(c, "larp-community")["linux"]["executable"] = "../larp.exe"
+        self.assertRefused(edited(escaping_executable), "larp-community", "outside the install")
+
+        def escaping_prefix_file(c):
+            runner(c, "larp-community")["linux"]["wine"]["prefixFiles"][0]["to"] = "../outside.dll"
+        self.assertRefused(edited(escaping_prefix_file), "larp-community", "not under the prefix's drive_c")
+
+        def own_variable(c):
+            runner(c, "larp-community")["linux"]["wine"]["environment"] = ["WINEPREFIX=/tmp/elsewhere"]
+        self.assertRefused(edited(own_variable), "larp-community", "sets WINEPREFIX")
+
+        def setup_not_a_list(c):
+            runner(c, "larp-community")["setup"] = None
+        self.assertRefused(edited(setup_not_a_list), "larp-community", "setup")
+
     def test_a_file_that_is_not_json_is_named(self):
         code, out = run("{")
         self.assertEqual(code, 1)
