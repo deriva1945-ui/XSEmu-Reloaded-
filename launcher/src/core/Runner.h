@@ -198,6 +198,7 @@ struct RunnerSpec {
         QList<QPair<QString, QString>> environment;
         QStringList arguments;
         QStringList offArguments;
+        bool advanced = false; // XSEmu Reloaded: listed under the runner's advanced variables
     };
     QList<Option> options;
     // A choice one title needs and the runner reads for that game's runs only, offered on Game
@@ -215,6 +216,7 @@ struct RunnerSpec {
         // arguments for the runner itself, put before any the game gets (from a switch's "--" on)
         // whatever the order; {value} becomes the value. Launchers older than this field ignore it.
         QStringList runnerArguments;
+        bool advanced = false; // XSEmu Reloaded: listed under the runner's advanced variables
     };
     QList<Setting> settings;
     // Something the runner needs on this PC before a game plays as meant, which its own program or

@@ -80,6 +80,9 @@ public:
         static constexpr const char* DefaultDeviceType = "console/defaultDeviceType";
         static constexpr const char* Offline = "network/offline";
         static constexpr const char* OverlayDefault = "overlay/default";
+        static constexpr const char* KeepAwake = "play/keepAwake";               // XSEmu Reloaded
+        static constexpr const char* DiscordPresence = "play/discordPresence";   // XSEmu Reloaded
+        static constexpr const char* DiscordClientId = "play/discordClientId";   // XSEmu Reloaded
         static constexpr const char* LinuxTool = "linux/tool";
         static constexpr const char* LinuxUmuRun = "linux/umuRun";
         static constexpr const char* LinuxProton = "linux/proton";
@@ -160,6 +163,16 @@ public:
 
     bool overlayDefault() const;
     void setOverlayDefault(bool on);
+
+    // XSEmu Reloaded: the screen and the PC stay awake while a game runs (on by default).
+    bool keepAwake() const;
+    void setKeepAwake(bool on);
+    // XSEmu Reloaded: Discord Rich Presence (DiscordPresence), off by default, with the player's own
+    // Discord application ID.
+    bool discordPresence() const;
+    void setDiscordPresence(bool on);
+    QString discordClientId() const;
+    void setDiscordClientId(const QString& id);
 
     // Linux: what runs a runner's Windows program (WineLauncher). The tool is "auto" (the default:
     // umu-run, else Proton, else Wine), "umu", "proton" or "wine"; each path empty means found on

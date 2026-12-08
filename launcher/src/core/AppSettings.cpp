@@ -216,6 +216,12 @@ void AppSettings::setOffline(bool offline) { write(Key::Offline, offline); }
 
 bool AppSettings::overlayDefault() const { return read(Key::OverlayDefault, false).toBool(); }
 void AppSettings::setOverlayDefault(bool on) { write(Key::OverlayDefault, on); }
+bool AppSettings::keepAwake() const { return read(Key::KeepAwake, true).toBool(); }
+void AppSettings::setKeepAwake(bool on) { write(Key::KeepAwake, on); }
+bool AppSettings::discordPresence() const { return read(Key::DiscordPresence, false).toBool(); }
+void AppSettings::setDiscordPresence(bool on) { write(Key::DiscordPresence, on); }
+QString AppSettings::discordClientId() const { return read(Key::DiscordClientId).toString(); }
+void AppSettings::setDiscordClientId(const QString& id) { write(Key::DiscordClientId, id.trimmed()); }
 
 QString AppSettings::linuxTool() const { return read(Key::LinuxTool, QStringLiteral("auto")).toString(); }
 void AppSettings::setLinuxTool(const QString& tool) { write(Key::LinuxTool, tool); }

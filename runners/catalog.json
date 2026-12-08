@@ -274,7 +274,9 @@
         "LARP_XMA_DUMP",
         "LARP_XMA_PRIORITY",
         "LARP_XMA_REFERENCE",
-        "LARP_XMA_STREAMS"
+        "LARP_XMA_STREAMS",
+        "LARP_HEAP_FIRST_LANE",
+        "LARP_NO_LIVE_QUADS"
       ],
       "options": [
         {
@@ -311,6 +313,22 @@
           "description": "Starts at the title's first interactive screen (its own -skipToIIS argument), as the package's launch script does unless asked to keep the intro.",
           "on": true,
           "arguments": ["--", "-skipToIIS"]
+        },
+        {
+          "key": "preload",
+          "label": "Preload the game's data",
+          "description": "LARP_PRELOAD=1: larp reads the title's data ahead at start, for fewer hitches while playing, at the cost of a longer start and more memory.",
+          "on": false,
+          "environment": ["LARP_PRELOAD=1"],
+          "advanced": true
+        },
+        {
+          "key": "keepPipelines",
+          "label": "Keep every graphics pipeline",
+          "description": "LARP_KEEP_GRAPHICS_PIPELINES=1: larp never frees a graphics pipeline it built. Only for PCs with 64 GB of memory or more.",
+          "on": false,
+          "environment": ["LARP_KEEP_GRAPHICS_PIPELINES=1"],
+          "advanced": true
         }
       ],
       "settings": [
@@ -339,6 +357,65 @@
             {"label": "1280x720", "value": "1280x720"}
           ],
           "variable": "LARP_RESOLUTION"
+        },
+        {
+          "key": "keptMips",
+          "label": "Texture memory kept (MB)",
+          "description": "LARP_KEPT_MIPS_MB: how much video memory larp keeps for texture detail. 512 helps cards with 8 to 12 GB whose memory fills (slowdowns to a few frames a second, choppy audio).",
+          "advanced": true,
+          "choices": [
+            {"label": "Default", "value": ""},
+            {"label": "256", "value": "256"},
+            {"label": "512", "value": "512"},
+            {"label": "1024", "value": "1024"}
+          ],
+          "variable": "LARP_KEPT_MIPS_MB"
+        },
+        {
+          "key": "controls",
+          "label": "Controls",
+          "description": "LARP_CONTROLS: the controls larp starts with: auto picks by the last device used, mnk is mouse and keyboard, pad is a gamepad.",
+          "advanced": true,
+          "choices": [
+            {"label": "Default", "value": ""},
+            {"label": "auto", "value": "auto"},
+            {"label": "mnk", "value": "mnk"},
+            {"label": "pad", "value": "pad"}
+          ],
+          "variable": "LARP_CONTROLS"
+        },
+        {
+          "key": "mouseCamera",
+          "label": "Mouse camera",
+          "description": "LARP_MOUSE_CAMERA: stick turns the mouse into the camera stick; off leaves the mouse alone.",
+          "advanced": true,
+          "choices": [
+            {"label": "Default", "value": ""},
+            {"label": "stick", "value": "stick"},
+            {"label": "off", "value": "off"}
+          ],
+          "variable": "LARP_MOUSE_CAMERA"
+        },
+        {
+          "key": "prompts",
+          "label": "Button icons",
+          "description": "LARP_PROMPTS: the button icons the title shows: auto follows the gamepad in use.",
+          "advanced": true,
+          "choices": [
+            {"label": "Default (auto)", "value": ""},
+            {"label": "Xbox", "value": "xbox"},
+            {"label": "PlayStation", "value": "playstation"},
+            {"label": "keys", "value": "keys"}
+          ],
+          "variable": "LARP_PROMPTS"
+        },
+        {
+          "key": "fgBackend",
+          "label": "Frame generation backend",
+          "description": "LARP_FG_BACKEND: streamline uses NVIDIA Streamline for frame generation.",
+          "advanced": true,
+          "choices": [{"label": "Default", "value": ""}, {"label": "streamline", "value": "streamline"}],
+          "variable": "LARP_FG_BACKEND"
         }
       ],
       "setup": [
@@ -616,7 +693,8 @@
         "LARP_XMA_DUMP",
         "LARP_XMA_PRIORITY",
         "LARP_XMA_REFERENCE",
-        "LARP_XMA_STREAMS"
+        "LARP_XMA_STREAMS",
+        "LARP_NO_LIVE_QUADS"
       ],
       "options": [
         {
@@ -652,7 +730,8 @@
           "label": "Shader compiler guard",
           "description": "LARP_COMPILER_GUARD=1: an opt-in guard of LarpCity's AMD build against shader compiler crashes in the AMD driver.",
           "on": false,
-          "environment": ["LARP_COMPILER_GUARD=1"]
+          "environment": ["LARP_COMPILER_GUARD=1"],
+          "advanced": true
         },
         {
           "key": "skipIntro",
@@ -660,6 +739,38 @@
           "description": "Starts at the title's first interactive screen (its own -skipToIIS argument), as the package's launch script does unless asked to keep the intro.",
           "on": true,
           "arguments": ["--", "-skipToIIS"]
+        },
+        {
+          "key": "preload",
+          "label": "Preload the game's data",
+          "description": "LARP_PRELOAD=1: larp reads the title's data ahead at start, for fewer hitches while playing, at the cost of a longer start and more memory.",
+          "on": false,
+          "environment": ["LARP_PRELOAD=1"],
+          "advanced": true
+        },
+        {
+          "key": "keepPipelines",
+          "label": "Keep every graphics pipeline",
+          "description": "LARP_KEEP_GRAPHICS_PIPELINES=1: larp never frees a graphics pipeline it built. Only for PCs with 64 GB of memory or more.",
+          "on": false,
+          "environment": ["LARP_KEEP_GRAPHICS_PIPELINES=1"],
+          "advanced": true
+        },
+        {
+          "key": "heapFirstLane",
+          "label": "Heap first-lane workaround",
+          "description": "LARP_HEAP_FIRST_LANE=1: a workaround of LarpCity's AMD build for shader heap faults on some Radeon drivers.",
+          "on": false,
+          "environment": ["LARP_HEAP_FIRST_LANE=1"],
+          "advanced": true
+        },
+        {
+          "key": "noLiveQuads",
+          "label": "No live quads",
+          "description": "LARP_NO_LIVE_QUADS=1: a workaround of LarpCity's AMD build for rainbow-coloured glass on RDNA 4 cards.",
+          "on": false,
+          "environment": ["LARP_NO_LIVE_QUADS=1"],
+          "advanced": true
         }
       ],
       "settings": [
@@ -688,6 +799,57 @@
             {"label": "1280x720", "value": "1280x720"}
           ],
           "variable": "LARP_RESOLUTION"
+        },
+        {
+          "key": "keptMips",
+          "label": "Texture memory kept (MB)",
+          "description": "LARP_KEPT_MIPS_MB: how much video memory larp keeps for texture detail. 512 helps cards with 8 to 12 GB whose memory fills (slowdowns to a few frames a second, choppy audio).",
+          "advanced": true,
+          "choices": [
+            {"label": "Default", "value": ""},
+            {"label": "256", "value": "256"},
+            {"label": "512", "value": "512"},
+            {"label": "1024", "value": "1024"}
+          ],
+          "variable": "LARP_KEPT_MIPS_MB"
+        },
+        {
+          "key": "controls",
+          "label": "Controls",
+          "description": "LARP_CONTROLS: the controls larp starts with: auto picks by the last device used, mnk is mouse and keyboard, pad is a gamepad.",
+          "advanced": true,
+          "choices": [
+            {"label": "Default", "value": ""},
+            {"label": "auto", "value": "auto"},
+            {"label": "mnk", "value": "mnk"},
+            {"label": "pad", "value": "pad"}
+          ],
+          "variable": "LARP_CONTROLS"
+        },
+        {
+          "key": "mouseCamera",
+          "label": "Mouse camera",
+          "description": "LARP_MOUSE_CAMERA: stick turns the mouse into the camera stick; off leaves the mouse alone.",
+          "advanced": true,
+          "choices": [
+            {"label": "Default", "value": ""},
+            {"label": "stick", "value": "stick"},
+            {"label": "off", "value": "off"}
+          ],
+          "variable": "LARP_MOUSE_CAMERA"
+        },
+        {
+          "key": "prompts",
+          "label": "Button icons",
+          "description": "LARP_PROMPTS: the button icons the title shows: auto follows the gamepad in use.",
+          "advanced": true,
+          "choices": [
+            {"label": "Default (auto)", "value": ""},
+            {"label": "Xbox", "value": "xbox"},
+            {"label": "PlayStation", "value": "playstation"},
+            {"label": "keys", "value": "keys"}
+          ],
+          "variable": "LARP_PROMPTS"
         }
       ],
       "cacheDir": "{runnerDir}/cache",

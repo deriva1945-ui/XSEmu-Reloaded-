@@ -519,6 +519,24 @@ public:
         });
         connect(m_log, &Button::clicked, this, [this] { QDesktopServices::openUrl(QUrl::fromLocalFile(m_s.runners.installLogPath(m_spec.id))); });
         connect(m_uninstall, &Button::clicked, this, [this] {
+            // XSEmu Reloaded: what the runner's setup steps changed on this PC (larp's NVIDIA driver
+            // profile) goes too, unless another installed runner still has the same step set; through
+            // Windows' prompt where it needs administrator rights. The uninstall goes ahead either way.
+            Services& services = m_s;
+            const RunnerSpec runner = m_spec;
+            for (const RunnerSpec::SetupStep& step : runner.setup) {
+                if (!step.undo || services.runnerSetup.state(runner.id, step.key).outcome != RunnerSetup::Outcome::Done)
+                    continue;
+                bool shared = false;
+                for (const RunnerSpec& other : Runners::curated()) {
+                    if (other.id == runner.id || !services.runners.isRunnable(other.id))
+                        continue;
+                    for (const RunnerSpec::SetupStep& theirs : other.setup)
+                        shared = shared || (theirs.key == step.key && services.runnerSetup.state(other.id, theirs.key).outcome == RunnerSetup::Outcome::Done);
+                }
+                if (!shared)
+                    services.runnerSetup.run(runner, step, RunnerSetup::Mode::Undo, true);
+            }
             QString error;
             showNote(m_s.runners.uninstall(m_spec.id, &error), error);
         });

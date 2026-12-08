@@ -57,7 +57,7 @@ SettingsPage::SettingsPage(Services& services, QWidget* parent)
     QStringList names = {XT("Console"), XT("Network"), XT("Shaders"), XT("Run profile"),
                          XT("Overlay"), XT("Game folders"), XT("Input"), XT("Graphics"),
                          XT("Logs & crash reports"), XT("Updates"), XT("About"),
-                         XT("Saves"), XT("Language")};
+                         XT("Saves"), XT("Language"), XT("While playing")};
 #ifdef Q_OS_LINUX
     names << XT("Linux");
 #endif
@@ -70,7 +70,7 @@ SettingsPage::SettingsPage(Services& services, QWidget* parent)
         connect(item, &QAbstractButton::clicked, this, [this, i] { showSection(Section(i)); });
     }
     const QList<QPair<QString, QList<Section>>> groups = {
-        {XT("Play"), {Section::Console, Section::Graphics, Section::Input, Section::Overlay}},
+        {XT("Play"), {Section::Console, Section::Graphics, Section::Input, Section::Overlay, Section::Session}},
 #ifdef Q_OS_LINUX
         {XT("Emulation"), {Section::Shaders, Section::RunProfile, Section::Network, Section::Linux}},
 #else
@@ -99,7 +99,7 @@ SettingsPage::SettingsPage(Services& services, QWidget* parent)
         SettingsSections::runProfile(services), SettingsSections::overlay(services), SettingsSections::gameFolders(services, [this] { emit addGamesRequested(); }),
         SettingsSections::input(services), SettingsSections::graphics(services), SettingsSections::logs(services),
         SettingsSections::updates(services), SettingsSections::about(services), SettingsSections::saves(services),
-        SettingsSections::language(services),
+        SettingsSections::language(services), SettingsSections::session(services),
     };
 #ifdef Q_OS_LINUX
     pages << SettingsSections::linuxCompat(services);

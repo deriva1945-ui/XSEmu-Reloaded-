@@ -25,8 +25,18 @@
 #include <QFileInfo>
 #include <QLocalServer>
 #include <QLocalSocket>
+#include "DiscordPresence.h"
+#include "GameTuning.h"
+#include <QLocale>
 
 #include <atomic>
+
+#ifdef Q_OS_WIN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 
 namespace {
 std::atomic<int> g_pipeCounter{0};
@@ -170,6 +180,16 @@ EmulatorController::LaunchCheck EmulatorController::checkLaunch(const Game& game
             ? XT("MicrosoftGame.config names no executable.")
             : XT("MicrosoftGame.config names %1, but there is no such file in the game folder.").arg(game.executables.join(QStringLiteral(", ")));
         return c;
+    }
+    // XSEmu Reloaded: LarpCity's list of crashes names one game file that must be a given size; a copy
+    // of another size crashes the game at start (0x80000003). A game without the file is not checked.
+    if (!spec.speaksCoreProtocol()) {
+        if (const GameTuning::GraphicsFile f = GameTuning::graphicsFile(game.folder); f.state == GameTuning::GraphicsFile::State::WrongSize) {
+            c.problem = LaunchCheck::Problem::GameFilesMissing;
+            c.reason = XT("%1 is %2 bytes, and it must be exactly %3 bytes: the game would crash at start. Repair the game's files to put it back.")
+                           .arg(QDir::toNativeSeparators(f.path), QLocale::c().toString(f.bytes), QLocale::c().toString(GameTuning::kGraphicsFileBytes));
+            return c;
+        }
     }
     const quint64 avail = HardwareInfo::availableRam();
     c.needMb = launchNeedMb();
@@ -424,7 +444,29 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
     m_memoryTimer.start();
     m_titleTimer.start();
     pollMemory();
+    sessionExtras(true);
     return true;
+}
+
+void EmulatorController::sessionExtras(bool on)
+{
+#ifdef Q_OS_WIN
+    // the display and the PC stay awake while the game runs: a gamepad does not count as input to Windows
+    if (on && m_settings.keepAwake()) {
+        SetThreadExecutionState(ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED);
+        m_keptAwake = true;
+    } else if (!on && m_keptAwake) {
+        SetThreadExecutionState(ES_CONTINUOUS);
+        m_keptAwake = false;
+    }
+#endif
+    if (on && m_settings.discordPresence() && DiscordPresence::validClientId(m_settings.discordClientId())) {
+        if (!m_discord)
+            m_discord = new DiscordPresence(this);
+        m_discord->start(m_settings.discordClientId(), m_game.title(), QDateTime::currentDateTime());
+    } else if (!on && m_discord) {
+        m_discord->stop();
+    }
 }
 
 void EmulatorController::pollTitle()
@@ -632,6 +674,7 @@ void EmulatorController::onFinished(int exitCode, int exitStatus)
     m_memoryTimer.stop();
     m_windowTimer.stop();
     m_titleTimer.stop();
+    sessionExtras(false);
     if (m_gameWindow) {
         m_gameWindow = 0;
         emit gameWindowChanged();

@@ -104,6 +104,7 @@ add_library(xsemu_core STATIC
     src/core/CoverArtService.cpp src/core/CoverArtService.h
     src/core/CustomRunner.cpp src/core/CustomRunner.h
     src/core/DevFixtures.cpp src/core/DevFixtures.h
+    src/core/DiscordPresence.cpp src/core/DiscordPresence.h
     src/core/DiskSpace.cpp src/core/DiskSpace.h
     src/core/EmulatorController.cpp src/core/EmulatorController.h
     src/core/Format.cpp src/core/Format.h
@@ -112,6 +113,7 @@ add_library(xsemu_core STATIC
     src/core/Game.cpp src/core/Game.h
     src/core/GameManifest.cpp src/core/GameManifest.h
     src/core/GameOverrides.cpp src/core/GameOverrides.h
+    src/core/GameTuning.cpp src/core/GameTuning.h
     src/core/GraphicsPreset.cpp src/core/GraphicsPreset.h
     src/core/HardwareInfo.cpp src/core/HardwareInfo.h
     src/core/LaunchConfig.cpp src/core/LaunchConfig.h

@@ -101,6 +101,38 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
   bajones, leídos cada segundo del título de la ventana de larp, y los parones que larp anotó en
   `stalls.log` durante la sesión.
 
+## Funciones del informe, bloque 1
+
+- **Médico de cierres** (ficha del juego → Cierres): con el código de salida de la última partida
+  explica la causa según la tabla de LarpCity y ofrece un remedio que se puede deshacer: dispositivo
+  gráfico perdido (0x887A0005) → perfil NVIDIA y Series S en tarjetas de 12 GB o menos; violación de
+  acceso en AMD (0xC0000005) → larp-amd con su protección del compilador y vaciar la caché (tras copia);
+  GPU equivocada o VRAM agotada (0xC0000409) → presupuesto de streaming 2000 y 512 MB de texturas;
+  falta `ttdb_graphics.ttpf` (0x80000003) → comprueba el archivo. «Aplicar el remedio» cambia los
+  ajustes por juego y apunta lo que había; «Deshacer el remedio» lo devuelve, salvo lo que hayas
+  cambiado tú después. Código: `GameTuning`.
+- **Asistente de memoria** (ficha del juego → Ajustes por juego): según la VRAM propone Series S, 512 MB
+  para texturas (`LARP_KEPT_MIPS_MB`) y, con 8 GB o menos, el presupuesto de streaming bajo; se aplica y
+  se deshace con un botón.
+- **Variables avanzadas de larp** (ficha del juego, sección «larp: variables avanzadas», tras los
+  ajustes normales): precarga (`LARP_PRELOAD`), conservar pipelines (`LARP_KEEP_GRAPHICS_PIPELINES`),
+  memoria de texturas (`LARP_KEPT_MIPS_MB`), controles (`LARP_CONTROLS`), cámara con ratón
+  (`LARP_MOUSE_CAMERA`), iconos de botones (`LARP_PROMPTS`), backend de generación de fotogramas
+  (`LARP_FG_BACKEND`, NVIDIA) y, en larp-amd, `LARP_COMPILER_GUARD`, `LARP_HEAP_FIRST_LANE` y
+  `LARP_NO_LIVE_QUADS`. Salen del catálogo (`"advanced": true` en `runners/catalog.json`), así que una
+  variable nueva es solo una entrada más.
+- **Coste de caché al actualizar larp**: la ventana de actualización lee «Cache: NONE / PARTIAL / FULL»
+  de las notas de la versión y avisa si recompilará los sombreados.
+- **Pantalla despierta** (Ajustes → Mientras juegas, activado por defecto): mientras corre un juego,
+  ni la pantalla se apaga ni el PC se suspende (`SetThreadExecutionState`); se quita al salir.
+- **Comprobación de `ttdb_graphics.ttpf`**: antes de jugar, si el juego tiene ese archivo y no mide
+  exactamente 34.411.776 bytes, Jugar no arranca y explica por qué (un juego sin el archivo no se toca).
+- **Perfil NVIDIA al desinstalar**: desinstalar larp quita también su perfil del driver NVIDIA, salvo
+  que otro runner instalado lo siga usando.
+- **Discord Rich Presence** (Ajustes → Mientras juegas, desactivado por defecto): por la conexión local
+  de la propia aplicación de Discord, sin SDK ni descargas; muestra el juego y el tiempo jugado. Pide
+  el ID de una aplicación de Discord tuya. Código: `DiscordPresence`.
+
 ## Actualizaciones del lanzador
 
 - "Actualizar" abre primero un diálogo con las notas de la versión y el enlace a su página; solo se

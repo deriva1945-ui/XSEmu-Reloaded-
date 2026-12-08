@@ -128,6 +128,24 @@ arreglo del botón Quitar) llegaron en la v0.7.0 y ya están en la base.
   formato del progreso de pipelines es una suposición), la versión del driver leída de DXGI en este PC,
   e importar desde el XSEmu real de este PC (15 GB de caché). En Linux no se pone `ALICUECANOV6_DATOS`.
 
+## Quinta sesión (8 de diciembre de 2026): informe de funciones, bloque 1
+
+- Hecho todo el bloque 1 del informe «Funciones para XSEmu Reloaded» (ver CAMBIOS.md): médico de
+  cierres con remedios reversibles, asistente de memoria, variables avanzadas de larp, aviso de coste
+  de caché, pantalla despierta, comprobación de `ttdb_graphics.ttpf`, perfil NVIDIA al desinstalar y
+  Discord Rich Presence sin SDK.
+- **Errores encontrados por los tests**: la conexión con Discord podía saltarse la tubería buena si la
+  anterior avisaba de error dos veces; corregido en `DiscordPresence.cpp`.
+- **Pruebas nuevas**: `tst_tuning` (13 casos: remedios y su vuelta atrás, códigos de salida, VRAM,
+  archivo gráfico, coste de caché, variables avanzadas del catálogo real y el protocolo de Discord
+  contra una tubería de prueba). ctest 33/34 (solo `tst_perf`), scripts en verde, traducciones al 100 %.
+- **Sin probar**: un cierre real con el remedio aplicado, la ventana de actualización con notas reales
+  de LarpCity, que la pantalla no se apague en una partida real, Discord real (hace falta un ID de
+  aplicación) y quitar el perfil NVIDIA desinstalando (pide permiso de administrador).
+- Los valores de `LARP_CONTROLS`, `LARP_MOUSE_CAMERA`, `LARP_PROMPTS` y `LARP_FG_BACKEND` salen del
+  README de LarpCity según las notas; `LARP_DS_LIGHTBAR`, la exposición y el HDR por nits no se han
+  puesto porque las notas no dicen qué valores aceptan.
+
 ## Aviso
 
 Durante la sesión se instaló el paquete de Python `jsonschema` (con `pip`) para ejecutar el

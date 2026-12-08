@@ -118,20 +118,28 @@ QList<Row> rows(const AppSettings& settings, const QString& titleId, const Runne
 
     if (!runner->speaksCoreProtocol()) {
         const QHash<QString, bool> runnerWide = settings.runnerOptions(runner->id);
-        for (const RunnerSpec::Option& option : runner->options) {
-            Row row = onOffRow(Kind::RunnerOption, AppSettings::gameOptionKey(runner->id, option.key), option.label, option.description,
-                               RunnerSpec::optionOn(option, runnerWide));
-            row.group = runner->name;
-            pick(row, chosen.value(row.key));
-            out << row;
-        }
-        for (const RunnerSpec::Setting& setting : runner->settings) {
-            Row row{Kind::RunnerSetting, setting.key, runner->name, setting.label, setting.description, setting.labels};
-            for (const QString& value : setting.values)
-                row.values << (value.isEmpty() ? QVariant() : QVariant(value));
-            const QString value = RunnerSpec::settingValue(setting, chosen);
-            row.current = value.isEmpty() ? 0 : int(setting.values.indexOf(value));
-            out << row;
+        // XSEmu Reloaded: the runner's advanced variables come last, under their own heading
+        for (const bool advanced : {false, true}) {
+            const QString group = advanced ? XT("%1: advanced variables").arg(runner->name) : runner->name;
+            for (const RunnerSpec::Option& option : runner->options) {
+                if (option.advanced != advanced)
+                    continue;
+                Row row = onOffRow(Kind::RunnerOption, AppSettings::gameOptionKey(runner->id, option.key), option.label, option.description,
+                                   RunnerSpec::optionOn(option, runnerWide));
+                row.group = group;
+                pick(row, chosen.value(row.key));
+                out << row;
+            }
+            for (const RunnerSpec::Setting& setting : runner->settings) {
+                if (setting.advanced != advanced)
+                    continue;
+                Row row{Kind::RunnerSetting, setting.key, group, setting.label, setting.description, setting.labels};
+                for (const QString& value : setting.values)
+                    row.values << (value.isEmpty() ? QVariant() : QVariant(value));
+                const QString value = RunnerSpec::settingValue(setting, chosen);
+                row.current = value.isEmpty() ? 0 : int(setting.values.indexOf(value));
+                out << row;
+            }
         }
         return out;
     }

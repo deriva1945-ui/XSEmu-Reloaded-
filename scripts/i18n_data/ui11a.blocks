@@ -1,0 +1,396 @@
+#1
+es: %1 ocupa %2 bytes y debe ocupar exactamente %3 bytes: el juego se cerraría al arrancar. Repara los archivos del juego para recuperarlo.
+fr: %1 fait %2 octets et doit faire exactement %3 octets : le jeu planterait au démarrage. Réparez les fichiers du jeu pour le remettre.
+de: %1 ist %2 Bytes groß und muss genau %3 Bytes groß sein: Das Spiel würde beim Start abstürzen. Repariere die Dateien des Spiels, um sie wiederherzustellen.
+it: %1 è di %2 byte e deve essere esattamente di %3 byte: il gioco si chiuderebbe all'avvio. Ripara i file del gioco per rimetterlo a posto.
+pt: %1 tem %2 bytes e precisa ter exatamente %3 bytes: o jogo fecharia ao iniciar. Repare os arquivos do jogo para recuperá-lo.
+pl: %1 ma %2 bajtów, a musi mieć dokładnie %3 bajtów: gra zamknęłaby się przy starcie. Napraw pliki gry, aby go przywrócić.
+ru: %1 имеет размер %2 байт, а должен быть ровно %3 байт: игра вылетит при запуске. Восстановите файлы игры, чтобы вернуть его.
+ja: %1 は %2 バイトですが、正確に %3 バイトである必要があります。このままでは起動時にゲームが落ちます。ゲームのファイルを修復して元に戻してください。
+ko: %1의 크기는 %2바이트이지만 정확히 %3바이트여야 합니다. 이대로면 시작할 때 게임이 종료됩니다. 게임 파일을 복구해 되돌리세요.
+zh: %1 为 %2 字节，必须正好为 %3 字节：游戏会在启动时崩溃。请修复游戏文件以恢复它。
+tw: %1 為 %2 位元組，必須剛好是 %3 位元組：遊戲會在啟動時當掉。請修復遊戲檔案以還原它。
+#2
+es: %1: variables avanzadas
+fr: %1 : variables avancées
+de: %1: erweiterte Variablen
+it: %1: variabili avanzate
+pt: %1: variáveis avançadas
+pl: %1: zmienne zaawansowane
+ru: %1: дополнительные переменные
+ja: %1：詳細な変数
+ko: %1: 고급 변수
+zh: %1：高级变量
+tw: %1：進階變數
+#3
+es: Se perdió el dispositivo gráfico
+fr: Le périphérique graphique a été retiré
+de: Das Grafikgerät wurde entfernt
+it: Il dispositivo grafico è stato rimosso
+pt: O dispositivo gráfico foi removido
+pl: Urządzenie graficzne zostało usunięte
+ru: Графическое устройство было удалено
+ja: グラフィックデバイスが失われました
+ko: 그래픽 장치가 제거되었습니다
+zh: 图形设备已被移除
+tw: 圖形裝置已被移除
+#4
+es: El controlador de la GPU detuvo el juego. La lista de cierres de LarpCity da dos remedios: el perfil del controlador NVIDIA con un montón de sombreados más grande, y jugar como Series S en tarjetas de 8 a 12 GB.
+fr: Le pilote du GPU a arrêté le jeu. La liste des plantages de LarpCity donne deux remèdes : le profil du pilote NVIDIA avec un tas de shaders plus grand, et jouer en Series S sur les cartes de 8 à 12 Go.
+de: Der GPU-Treiber hat das Spiel gestoppt. LarpCitys Absturzliste nennt zwei Abhilfen: das NVIDIA-Treiberprofil mit größerem Shader-Heap und das Spielen als Series S auf Karten mit 8 bis 12 GB.
+it: Il driver della GPU ha fermato il gioco. L'elenco dei crash di LarpCity dà due rimedi: il profilo del driver NVIDIA con un heap degli shader più grande, e giocare come Series S sulle schede da 8 a 12 GB.
+pt: O driver da GPU parou o jogo. A lista de travamentos do LarpCity traz dois remédios: o perfil do driver NVIDIA com um heap de shaders maior, e rodar como Series S em placas de 8 a 12 GB.
+pl: Sterownik GPU zatrzymał grę. Lista awarii LarpCity podaje dwa środki: profil sterownika NVIDIA z większą stertą shaderów oraz granie jako Series S na kartach z 8–12 GB.
+ru: Драйвер GPU остановил игру. Список вылетов LarpCity даёт два средства: профиль драйвера NVIDIA с увеличенной кучей шейдеров и запуск как Series S на картах с 8–12 ГБ.
+ja: GPU ドライバーがゲームを停止しました。LarpCity のクラッシュ一覧には 2 つの対処法があります。シェーダーヒープを大きくする NVIDIA ドライバープロファイルと、8〜12 GB のカードで Series S として動かすことです。
+ko: GPU 드라이버가 게임을 중지했습니다. LarpCity의 충돌 목록은 두 가지 해결책을 제시합니다: 셰이더 힙을 늘리는 NVIDIA 드라이버 프로필, 그리고 8~12GB 카드에서 Series S로 실행하기.
+zh: GPU 驱动停止了游戏。LarpCity 的崩溃列表给出两种办法：使用更大着色器堆的 NVIDIA 驱动配置文件，以及在 8 到 12 GB 的显卡上以 Series S 运行。
+tw: GPU 驅動程式停止了遊戲。LarpCity 的當機清單提供兩種解法：使用較大著色器堆積的 NVIDIA 驅動程式設定檔，以及在 8 到 12 GB 的顯示卡上以 Series S 執行。
+#5
+es: Un cierre en el compilador de sombreados de AMD
+fr: Un plantage dans le compilateur de shaders d'AMD
+de: Ein Absturz im Shader-Compiler von AMD
+it: Un crash nel compilatore degli shader di AMD
+pt: Um travamento no compilador de shaders da AMD
+pl: Awaria w kompilatorze shaderów AMD
+ru: Вылет в компиляторе шейдеров AMD
+ja: AMD のシェーダーコンパイラーでのクラッシュ
+ko: AMD 셰이더 컴파일러의 충돌
+zh: AMD 着色器编译器崩溃
+tw: AMD 著色器編譯器當掉
+#6
+es: En tarjetas Radeon este cierre es el compilador de sombreados de AMD (amdxc64.dll). Lo arreglan la versión de LarpCity para AMD, su protección del compilador y una caché vacía: los sombreados creados antes lo siguen provocando.
+fr: Sur les cartes Radeon, ce plantage vient du compilateur de shaders d'AMD (amdxc64.dll). La version AMD de LarpCity, sa protection du compilateur et un cache vidé le corrigent : les shaders construits avant continuent de le provoquer.
+de: Auf Radeon-Karten ist dieser Absturz AMDs Shader-Compiler (amdxc64.dll). LarpCitys AMD-Build, sein Compiler-Schutz und ein geleerter Cache beheben ihn: zuvor erstellte Shader lösen ihn weiter aus.
+it: Sulle schede Radeon questo crash è il compilatore degli shader di AMD (amdxc64.dll). Lo risolvono la build AMD di LarpCity, la sua protezione del compilatore e una cache svuotata: gli shader creati prima continuano a causarlo.
+pt: Em placas Radeon este travamento é o compilador de shaders da AMD (amdxc64.dll). A versão AMD do LarpCity, sua proteção do compilador e um cache limpo resolvem: os shaders criados antes continuam causando o problema.
+pl: Na kartach Radeon ta awaria to kompilator shaderów AMD (amdxc64.dll). Naprawiają ją wersja LarpCity dla AMD, jej ochrona kompilatora i wyczyszczona pamięć podręczna: shadery zbudowane wcześniej nadal ją wywołują.
+ru: На картах Radeon этот вылет вызывает компилятор шейдеров AMD (amdxc64.dll). Помогают сборка LarpCity для AMD, её защита компилятора и очищенный кэш: собранные ранее шейдеры продолжают его вызывать.
+ja: Radeon カードでは、このクラッシュは AMD のシェーダーコンパイラー (amdxc64.dll) が原因です。LarpCity の AMD 向けビルド、そのコンパイラーガード、キャッシュの削除で直ります。以前に作られたシェーダーは引き続き原因になります。
+ko: Radeon 카드에서 이 충돌은 AMD 셰이더 컴파일러(amdxc64.dll) 때문입니다. LarpCity의 AMD용 빌드, 그 컴파일러 보호, 비운 캐시로 해결됩니다. 이전에 만든 셰이더는 계속 충돌을 일으킵니다.
+zh: 在 Radeon 显卡上，这种崩溃来自 AMD 的着色器编译器 (amdxc64.dll)。LarpCity 的 AMD 版本、它的编译器保护以及清空缓存可以解决：之前构建的着色器会继续引发它。
+tw: 在 Radeon 顯示卡上，這種當機來自 AMD 的著色器編譯器 (amdxc64.dll)。LarpCity 的 AMD 版本、它的編譯器保護以及清空快取可以解決：之前建立的著色器會繼續引發它。
+#7
+es: Una violación de acceso
+fr: Une violation d'accès
+de: Eine Zugriffsverletzung
+it: Una violazione di accesso
+pt: Uma violação de acesso
+pl: Naruszenie dostępu
+ru: Нарушение доступа
+ja: アクセス違反
+ko: 액세스 위반
+zh: 访问冲突
+tw: 存取違規
+#8
+es: El juego leyó o escribió memoria que no es suya. La lista de LarpCity no da remedio para esto fuera de las tarjetas AMD: un larp más nuevo, o el registro de cierre del juego en un informe de fallo.
+fr: Le jeu a lu ou écrit une mémoire qui ne lui appartient pas. La liste de LarpCity ne donne pas de remède hors cartes AMD : un larp plus récent, ou le journal de plantage du jeu dans un rapport de bug.
+de: Das Spiel hat Speicher gelesen oder geschrieben, der ihm nicht gehört. LarpCitys Liste nennt dafür außerhalb von AMD-Karten keine Abhilfe: ein neueres larp oder das Absturzprotokoll des Spiels in einem Fehlerbericht.
+it: Il gioco ha letto o scritto memoria che non gli appartiene. L'elenco di LarpCity non dà rimedi fuori dalle schede AMD: un larp più recente, o il log del crash del gioco in una segnalazione di bug.
+pt: O jogo leu ou escreveu memória que não é dele. A lista do LarpCity não traz remédio fora das placas AMD: um larp mais novo, ou o log de travamento do jogo em um relatório de bug.
+pl: Gra odczytała lub zapisała pamięć, która do niej nie należy. Lista LarpCity nie podaje na to środka poza kartami AMD: nowszy larp albo dziennik awarii gry w zgłoszeniu błędu.
+ru: Игра прочитала или записала чужую память. Список LarpCity не даёт средства от этого вне карт AMD: более новый larp или журнал вылета игры в отчёте об ошибке.
+ja: ゲームが自分のものではないメモリを読み書きしました。LarpCity の一覧には AMD カード以外での対処法はありません。新しい larp を使うか、バグ報告にゲームのクラッシュログを添えてください。
+ko: 게임이 자신의 것이 아닌 메모리를 읽거나 썼습니다. LarpCity 목록에는 AMD 카드 외에는 해결책이 없습니다: 더 새 larp를 쓰거나 버그 보고서에 게임의 충돌 로그를 첨부하세요.
+zh: 游戏读写了不属于它的内存。LarpCity 的列表中没有针对非 AMD 显卡的办法：更新的 larp，或在错误报告中附上游戏的崩溃日志。
+tw: 遊戲讀寫了不屬於它的記憶體。LarpCity 的清單中沒有針對非 AMD 顯示卡的解法：較新的 larp，或在錯誤回報中附上遊戲的當機記錄。
+#9
+es: La GPU equivocada, o se agotó la memoria de vídeo
+fr: Le mauvais GPU, ou la mémoire vidéo est épuisée
+de: Die falsche GPU, oder der Videospeicher ist voll
+it: La GPU sbagliata, o la memoria video è finita
+pt: A GPU errada, ou a memória de vídeo acabou
+pl: Niewłaściwe GPU albo zabrakło pamięci wideo
+ru: Не та видеокарта, или закончилась видеопамять
+ja: 違う GPU、またはビデオメモリ不足
+ko: 잘못된 GPU, 또는 비디오 메모리 부족
+zh: GPU 不对，或显存耗尽
+tw: GPU 不對，或視訊記憶體耗盡
+#10
+es: Lo normal es que el juego se ejecutara en la GPU integrada, o que se llenara la memoria de la tarjeta. El remedio baja el presupuesto de streaming a 2000 MB y, en tarjetas de 12 GB o menos, reserva 512 MB para el detalle de texturas.
+fr: Le plus souvent, le jeu a tourné sur le GPU intégré, ou la mémoire de la carte s'est remplie. Le remède abaisse le budget de streaming à 2000 Mo et, sur les cartes de 12 Go ou moins, garde 512 Mo pour le détail des textures.
+de: Meist lief das Spiel auf der integrierten GPU, oder der Speicher der Karte war voll. Die Abhilfe senkt das Streaming-Budget auf 2000 MB und behält auf Karten mit 12 GB oder weniger 512 MB für Texturdetails.
+it: Di solito il gioco è andato sulla GPU integrata, o la memoria della scheda si è riempita. Il rimedio abbassa il budget di streaming a 2000 MB e, sulle schede da 12 GB o meno, tiene 512 MB per il dettaglio delle texture.
+pt: Normalmente o jogo rodou na GPU integrada, ou a memória da placa encheu. O remédio reduz o orçamento de streaming para 2000 MB e, em placas de 12 GB ou menos, reserva 512 MB para o detalhe das texturas.
+pl: Zwykle gra działała na zintegrowanym GPU albo zapełniła się pamięć karty. Środek obniża budżet strumieniowania do 2000 MB, a na kartach z 12 GB lub mniej zachowuje 512 MB na szczegóły tekstur.
+ru: Обычно игра запускалась на встроенной видеокарте, или заполнилась память карты. Средство снижает бюджет потоковой загрузки до 2000 МБ, а на картах с 12 ГБ и меньше оставляет 512 МБ под детализацию текстур.
+ja: 多くの場合、ゲームが内蔵 GPU で動いたか、カードのメモリが一杯になっています。対処法はストリーミング予算を 2000 MB に下げ、12 GB 以下のカードではテクスチャ詳細用に 512 MB を確保します。
+ko: 보통 게임이 내장 GPU에서 실행되었거나 카드 메모리가 가득 찼습니다. 해결책은 스트리밍 예산을 2000MB로 낮추고, 12GB 이하 카드에서는 텍스처 디테일용으로 512MB를 남겨 둡니다.
+zh: 通常是游戏运行在集成 GPU 上，或显卡内存已满。该办法把流式加载预算降到 2000 MB，并在 12 GB 及以下的显卡上为纹理细节保留 512 MB。
+tw: 通常是遊戲在內建 GPU 上執行，或顯示卡記憶體已滿。這個解法把串流預算降到 2000 MB，並在 12 GB 以下的顯示卡上為材質細節保留 512 MB。
+#11
+es: Falta un archivo del juego
+fr: Un fichier du jeu est manquant
+de: Eine Spieldatei fehlt
+it: Manca un file del gioco
+pt: Falta um arquivo do jogo
+pl: Brakuje pliku gry
+ru: Отсутствует файл игры
+ja: ゲームファイルが見つかりません
+ko: 게임 파일이 없습니다
+zh: 缺少一个游戏文件
+tw: 缺少一個遊戲檔案
+#12
+es: El juego no encontró ttdb_graphics.ttpf, que debe ocupar exactamente 34.411.776 bytes. Repara los archivos del juego para recuperarlo.
+fr: Le jeu n'a pas trouvé ttdb_graphics.ttpf, qui doit faire exactement 34 411 776 octets. Réparez les fichiers du jeu pour le remettre.
+de: Das Spiel hat ttdb_graphics.ttpf nicht gefunden, die genau 34.411.776 Bytes groß sein muss. Repariere die Dateien des Spiels, um sie wiederherzustellen.
+it: Il gioco non ha trovato ttdb_graphics.ttpf, che deve essere esattamente di 34.411.776 byte. Ripara i file del gioco per rimetterlo a posto.
+pt: O jogo não encontrou ttdb_graphics.ttpf, que precisa ter exatamente 34.411.776 bytes. Repare os arquivos do jogo para recuperá-lo.
+pl: Gra nie znalazła pliku ttdb_graphics.ttpf, który musi mieć dokładnie 34 411 776 bajtów. Napraw pliki gry, aby go przywrócić.
+ru: Игра не нашла ttdb_graphics.ttpf, размер которого должен быть ровно 34 411 776 байт. Восстановите файлы игры, чтобы вернуть его.
+ja: ゲームが ttdb_graphics.ttpf を見つけられませんでした。このファイルは正確に 34,411,776 バイトである必要があります。ゲームのファイルを修復して元に戻してください。
+ko: 게임이 ttdb_graphics.ttpf를 찾지 못했습니다. 이 파일은 정확히 34,411,776바이트여야 합니다. 게임 파일을 복구해 되돌리세요.
+zh: 游戏找不到 ttdb_graphics.ttpf，该文件必须正好为 34,411,776 字节。请修复游戏文件以恢复它。
+tw: 遊戲找不到 ttdb_graphics.ttpf，這個檔案必須剛好是 34,411,776 位元組。請修復遊戲檔案以還原它。
+#13
+es: %1 GB de memoria de vídeo: Series S, 512 MB para el detalle de texturas y el presupuesto de streaming bajo.
+fr: %1 Go de mémoire vidéo : Series S, 512 Mo pour le détail des textures et le budget de streaming réduit.
+de: %1 GB Videospeicher: Series S, 512 MB für Texturdetails und das niedrigere Streaming-Budget.
+it: %1 GB di memoria video: Series S, 512 MB per il dettaglio delle texture e il budget di streaming ridotto.
+pt: %1 GB de memória de vídeo: Series S, 512 MB para o detalhe das texturas e o orçamento de streaming reduzido.
+pl: %1 GB pamięci wideo: Series S, 512 MB na szczegóły tekstur i niższy budżet strumieniowania.
+ru: %1 ГБ видеопамяти: Series S, 512 МБ под детализацию текстур и сниженный бюджет потоковой загрузки.
+ja: ビデオメモリ %1 GB：Series S、テクスチャ詳細用 512 MB、低いストリーミング予算。
+ko: 비디오 메모리 %1GB: Series S, 텍스처 디테일용 512MB, 낮춘 스트리밍 예산.
+zh: %1 GB 显存：Series S、为纹理细节保留 512 MB、较低的流式加载预算。
+tw: %1 GB 視訊記憶體：Series S、為材質細節保留 512 MB、較低的串流預算。
+#14
+es: %1 GB de memoria de vídeo: Series S y 512 MB para el detalle de texturas.
+fr: %1 Go de mémoire vidéo : Series S et 512 Mo pour le détail des textures.
+de: %1 GB Videospeicher: Series S und 512 MB für Texturdetails.
+it: %1 GB di memoria video: Series S e 512 MB per il dettaglio delle texture.
+pt: %1 GB de memória de vídeo: Series S e 512 MB para o detalhe das texturas.
+pl: %1 GB pamięci wideo: Series S i 512 MB na szczegóły tekstur.
+ru: %1 ГБ видеопамяти: Series S и 512 МБ под детализацию текстур.
+ja: ビデオメモリ %1 GB：Series S とテクスチャ詳細用 512 MB。
+ko: 비디오 메모리 %1GB: Series S와 텍스처 디테일용 512MB.
+zh: %1 GB 显存：Series S 并为纹理细节保留 512 MB。
+tw: %1 GB 視訊記憶體：Series S 並為材質細節保留 512 MB。
+#15
+es: Esta versión conserva la caché de sombreados: no se recompila en el primer arranque.
+fr: Cette version garde le cache de shaders : pas de reconstruction au premier démarrage.
+de: Diese Version behält den Shader-Cache: kein Neuaufbau beim ersten Start.
+it: Questa versione mantiene la cache degli shader: nessuna ricompilazione al primo avvio.
+pt: Esta versão mantém o cache de shaders: nada é recompilado na primeira inicialização.
+pl: Ta wersja zachowuje pamięć podręczną shaderów: bez przebudowy przy pierwszym uruchomieniu.
+ru: Эта версия сохраняет кэш шейдеров: при первом запуске пересборки нет.
+ja: このバージョンはシェーダーキャッシュをそのまま使います。初回起動時の再構築はありません。
+ko: 이 버전은 셰이더 캐시를 유지합니다: 첫 실행 때 다시 빌드하지 않습니다.
+zh: 此版本保留着色器缓存：首次启动不会重新构建。
+tw: 此版本保留著色器快取：首次啟動不會重新建立。
+#16
+es: Esta versión recompila parte de la caché de sombreados: el primer arranque tarda algo más.
+fr: Cette version reconstruit une partie du cache de shaders : le premier démarrage prend un peu plus de temps.
+de: Diese Version baut einen Teil des Shader-Caches neu auf: Der erste Start dauert etwas länger.
+it: Questa versione ricompila parte della cache degli shader: il primo avvio richiede un po' più di tempo.
+pt: Esta versão recompila parte do cache de shaders: a primeira inicialização demora um pouco mais.
+pl: Ta wersja przebudowuje część pamięci podręcznej shaderów: pierwsze uruchomienie potrwa nieco dłużej.
+ru: Эта версия пересобирает часть кэша шейдеров: первый запуск займёт немного больше времени.
+ja: このバージョンはシェーダーキャッシュの一部を再構築します。初回起動は少し長くかかります。
+ko: 이 버전은 셰이더 캐시 일부를 다시 빌드합니다: 첫 실행이 조금 더 걸립니다.
+zh: 此版本会重新构建部分着色器缓存：首次启动会稍久一些。
+tw: 此版本會重新建立部分著色器快取：首次啟動會稍久一些。
+#17
+es: Esta versión recompila toda la caché de sombreados: el primer arranque vuelve a compilar los sombreados, y puede tardar muchos minutos.
+fr: Cette version reconstruit tout le cache de shaders : le premier démarrage recompile les shaders, ce qui peut prendre de nombreuses minutes.
+de: Diese Version baut den ganzen Shader-Cache neu auf: Der erste Start kompiliert die Shader erneut, was viele Minuten dauern kann.
+it: Questa versione ricompila tutta la cache degli shader: il primo avvio compila di nuovo gli shader, e può richiedere molti minuti.
+pt: Esta versão recompila todo o cache de shaders: a primeira inicialização compila os shaders de novo, o que pode levar muitos minutos.
+pl: Ta wersja przebudowuje całą pamięć podręczną shaderów: pierwsze uruchomienie skompiluje shadery od nowa, co może potrwać wiele minut.
+ru: Эта версия пересобирает весь кэш шейдеров: при первом запуске шейдеры компилируются заново, это может занять много минут.
+ja: このバージョンはシェーダーキャッシュ全体を再構築します。初回起動時にシェーダーを再コンパイルするため、何分もかかることがあります。
+ko: 이 버전은 셰이더 캐시 전체를 다시 빌드합니다: 첫 실행 때 셰이더를 다시 컴파일하므로 수 분이 걸릴 수 있습니다.
+zh: 此版本会重新构建全部着色器缓存：首次启动会重新编译着色器，可能需要很多分钟。
+tw: 此版本會重新建立全部著色器快取：首次啟動會重新編譯著色器，可能需要許多分鐘。
+#18
+es: Último cierre
+fr: Dernier plantage
+de: Letzter Absturz
+it: Ultimo crash
+pt: Último travamento
+pl: Ostatnia awaria
+ru: Последний вылет
+ja: 前回のクラッシュ
+ko: 마지막 충돌
+zh: 上次崩溃
+tw: 上次當機
+#19
+es: Causa probable
+fr: Cause probable
+de: Wahrscheinliche Ursache
+it: Causa probabile
+pt: Causa provável
+pl: Prawdopodobna przyczyna
+ru: Вероятная причина
+ja: 考えられる原因
+ko: 가능한 원인
+zh: 可能原因
+tw: 可能原因
+#20
+es: Está, y el tamaño es correcto
+fr: Trouvé, et la taille est correcte
+de: Gefunden, und die Größe stimmt
+it: Trovato, e la dimensione è corretta
+pt: Encontrado, e o tamanho está correto
+pl: Znaleziono, rozmiar jest prawidłowy
+ru: Найден, размер правильный
+ja: 見つかりました。サイズも正しいです
+ko: 찾았으며 크기가 올바릅니다
+zh: 已找到，大小正确
+tw: 已找到，大小正確
+#21
+es: %1 bytes: debe ocupar %2
+fr: %1 octets : il doit faire %2
+de: %1 Bytes: Sie muss %2 groß sein
+it: %1 byte: deve essere di %2
+pt: %1 bytes: precisa ter %2
+pl: %1 bajtów: musi mieć %2
+ru: %1 байт: должно быть %2
+ja: %1 バイト：%2 である必要があります
+ko: %1바이트: %2여야 합니다
+zh: %1 字节：必须为 %2
+tw: %1 位元組：必須是 %2
+#22
+es: No está en la carpeta del juego
+fr: Introuvable dans le dossier du jeu
+de: Nicht im Spielordner gefunden
+it: Non trovato nella cartella del gioco
+pt: Não encontrado na pasta do jogo
+pl: Nie znaleziono w folderze gry
+ru: Не найден в папке игры
+ja: ゲームフォルダーにありません
+ko: 게임 폴더에 없습니다
+zh: 在游戏文件夹中未找到
+tw: 在遊戲資料夾中找不到
+#23
+es: Vacía la caché de %1 en la página Runners: antes se hace una copia, y el siguiente arranque vuelve a crear los sombreados.
+fr: Videz le cache de %1 sur la page Runners : une sauvegarde est faite d'abord, et le prochain démarrage reconstruit les shaders.
+de: Leere den Cache von %1 auf der Seite Runner: Zuerst wird eine Sicherung angelegt, und der nächste Start baut die Shader neu.
+it: Svuota la cache di %1 nella pagina Runner: prima viene fatto un backup, e l'avvio successivo ricrea gli shader.
+pt: Limpe o cache de %1 na página Runners: um backup é feito antes, e a próxima inicialização recria os shaders.
+pl: Wyczyść pamięć podręczną %1 na stronie Runnery: najpierw powstaje kopia zapasowa, a następne uruchomienie zbuduje shadery od nowa.
+ru: Очистите кэш %1 на странице «Раннеры»: сначала создаётся резервная копия, а следующий запуск заново соберёт шейдеры.
+ja: ランナーページで %1 のキャッシュを削除してください。先にバックアップが作られ、次回起動時にシェーダーが作り直されます。
+ko: 러너 페이지에서 %1의 캐시를 비우세요: 먼저 백업이 만들어지고, 다음 실행 때 셰이더를 다시 만듭니다.
+zh: 在“运行器”页面清空 %1 的缓存：会先做备份，下次启动会重新构建着色器。
+tw: 在「執行器」頁面清空 %1 的快取：會先做備份，下次啟動會重新建立著色器。
+#24
+es: Instala %1 en la página Runners: la versión de LarpCity para tarjetas AMD.
+fr: Installez %1 sur la page Runners : la version de LarpCity pour les cartes AMD.
+de: Installiere %1 auf der Seite Runner: LarpCitys Build für AMD-Karten.
+it: Installa %1 nella pagina Runner: la build di LarpCity per le schede AMD.
+pt: Instale %1 na página Runners: a versão do LarpCity para placas AMD.
+pl: Zainstaluj %1 na stronie Runnery: wersję LarpCity dla kart AMD.
+ru: Установите %1 на странице «Раннеры»: сборку LarpCity для карт AMD.
+ja: ランナーページで %1 をインストールしてください。LarpCity の AMD カード向けビルドです。
+ko: 러너 페이지에서 %1을(를) 설치하세요: AMD 카드용 LarpCity 빌드입니다.
+zh: 在“运行器”页面安装 %1：LarpCity 面向 AMD 显卡的版本。
+tw: 在「執行器」頁面安裝 %1：LarpCity 針對 AMD 顯示卡的版本。
+#25
+es: Deshacer el remedio
+fr: Annuler le remède
+de: Abhilfe rückgängig machen
+it: Annulla il rimedio
+pt: Desfazer o remédio
+pl: Cofnij środek
+ru: Отменить исправление
+ja: 対処を元に戻す
+ko: 해결책 되돌리기
+zh: 撤销此办法
+tw: 復原此解法
+#26
+es: Aplicar el remedio
+fr: Appliquer le remède
+de: Abhilfe anwenden
+it: Applica il rimedio
+pt: Aplicar o remédio
+pl: Zastosuj środek
+ru: Применить исправление
+ja: 対処を適用
+ko: 해결책 적용
+zh: 应用此办法
+tw: 套用此解法
+#27
+es: Aplicado: %1
+fr: En vigueur : %1
+de: Aktiv: %1
+it: In vigore: %1
+pt: Em vigor: %1
+pl: Obowiązuje: %1
+ru: Действует: %1
+ja: 適用中：%1
+ko: 적용 중: %1
+zh: 已生效：%1
+tw: 已生效：%1
+#28
+es: Cambios: %1
+fr: Changements : %1
+de: Änderungen: %1
+it: Modifiche: %1
+pt: Alterações: %1
+pl: Zmiany: %1
+ru: Изменения: %1
+ja: 変更：%1
+ko: 변경 사항: %1
+zh: 更改：%1
+tw: 變更：%1
+#29
+es: Remedio
+fr: Remède
+de: Abhilfe
+it: Rimedio
+pt: Remédio
+pl: Środek
+ru: Исправление
+ja: 対処法
+ko: 해결책
+zh: 办法
+tw: 解法
+#30
+es: memoria de texturas reservada %1 MB
+fr: mémoire de textures gardée %1 Mo
+de: Texturspeicher behalten %1 MB
+it: memoria texture mantenuta %1 MB
+pt: memória de texturas reservada %1 MB
+pl: zachowana pamięć tekstur %1 MB
+ru: память под текстуры %1 МБ
+ja: テクスチャ用メモリ確保 %1 MB
+ko: 텍스처 메모리 유지 %1MB
+zh: 保留纹理内存 %1 MB
+tw: 保留材質記憶體 %1 MB
+#31
+es: se ejecuta con %1
+fr: s'exécute avec %1
+de: läuft mit %1
+it: si avvia con %1
+pt: roda com %1
+pl: działa z %1
+ru: запускается через %1
+ja: %1 で実行
+ko: %1(으)로 실행
+zh: 使用 %1 运行
+tw: 使用 %1 執行
+#32
+es: presupuesto de streaming bajo (2000 MB)
+fr: budget de streaming réduit (2000 Mo)
+de: niedrigeres Streaming-Budget (2000 MB)
+it: budget di streaming ridotto (2000 MB)
+pt: orçamento de streaming reduzido (2000 MB)
+pl: niższy budżet strumieniowania (2000 MB)
+ru: сниженный бюджет потоковой загрузки (2000 МБ)
+ja: 低いストリーミング予算 (2000 MB)
+ko: 낮춘 스트리밍 예산 (2000MB)
+zh: 较低的流式加载预算 (2000 MB)
+tw: 較低的串流預算 (2000 MB)
+#33
+es: protección del compilador de sombreados
+fr: protection du compilateur de shaders
+de: Shader-Compiler-Schutz
+it: protezione del compilatore degli shader
+pt: proteção do compilador de shaders
+pl: ochrona kompilatora shaderów
+ru: защита компилятора шейдеров
+ja: シェーダーコンパイラーガード
+ko: 셰이더 컴파일러 보호
+zh: 着色器编译器保护
+tw: 著色器編譯器保護

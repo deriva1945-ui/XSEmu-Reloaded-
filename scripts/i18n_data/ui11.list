@@ -1,0 +1,66 @@
+%1 is %2 bytes, and it must be exactly %3 bytes: the game would crash at start. Repair the game's files to put it back.
+%1: advanced variables
+The graphics device was removed
+The GPU driver stopped the game. LarpCity's list of crashes gives two remedies: the NVIDIA driver profile with a larger shader heap, and running as a Series S on cards with 8 to 12 GB.
+A crash in AMD's shader compiler
+On Radeon cards this crash is AMD's shader compiler (amdxc64.dll). LarpCity's AMD build, its compiler guard and a cleared cache fix it: shaders built before keep causing it.
+An access violation
+The game read or wrote memory it does not own. LarpCity's list gives no remedy for it outside AMD cards: a newer larp, or the game's crash log in a bug report.
+The wrong GPU, or video memory ran out
+Usually the game ran on the integrated GPU, or the card's memory filled up. The remedy lowers the stream budget to 2000 MB, and on cards with 12 GB or less keeps 512 MB for texture detail.
+A game file is missing
+The game could not find ttdb_graphics.ttpf, which must be exactly 34,411,776 bytes. Repair the game's files to put it back.
+%1 GB of video memory: Series S, 512 MB for texture detail and the lower stream budget.
+%1 GB of video memory: Series S and 512 MB for texture detail.
+This version keeps the shader cache: no rebuild at the first start.
+This version rebuilds part of the shader cache: the first start takes a while longer.
+This version rebuilds the whole shader cache: the first start compiles shaders again, which can take many minutes.
+Last crash
+Likely cause
+Found, and the size is right
+%1 bytes: it must be %2
+Not found in the game folder
+Clear %1's cache on the Runners page: a backup is made first, and the next start builds the shaders again.
+Install %1 on the Runners page: LarpCity's build for AMD cards.
+Undo the remedy
+Apply the remedy
+In effect: %1
+Changes: %1
+Remedy
+texture memory kept %1 MB
+runs with %1
+lower stream budget (2000 MB)
+shader compiler guard
+Undo
+Apply
+Memory assistant
+While playing
+What XSEmu Reloaded does while a game runs.
+Screen
+Keep the screen on
+On by default. While a game runs, the screen does not turn off and the PC does not sleep: Windows does not count a gamepad as use. Back to normal when the game ends.
+Discord
+Show what you play on Discord
+Off by default. Discord on this PC shows the game's name and how long you have played, through the Discord app itself: nothing is sent anywhere else, and nothing happens when Discord is closed.
+Application ID
+Discord application ID
+The ID of a Discord application of your own (Discord Developer Portal, New Application): its name is what friends see as "Playing".
+An application ID is a number of 17 to 20 digits.
+Preload the game's data
+LARP_PRELOAD=1: larp reads the title's data ahead at start, for fewer hitches while playing, at the cost of a longer start and more memory.
+Keep every graphics pipeline
+LARP_KEEP_GRAPHICS_PIPELINES=1: larp never frees a graphics pipeline it built. Only for PCs with 64 GB of memory or more.
+Texture memory kept (MB)
+LARP_KEPT_MIPS_MB: how much video memory larp keeps for texture detail. 512 helps cards with 8 to 12 GB whose memory fills (slowdowns to a few frames a second, choppy audio).
+Controls
+LARP_CONTROLS: the controls larp starts with: auto picks by the last device used, mnk is mouse and keyboard, pad is a gamepad.
+Mouse camera
+LARP_MOUSE_CAMERA: stick turns the mouse into the camera stick; off leaves the mouse alone.
+Button icons
+LARP_PROMPTS: the button icons the title shows: auto follows the gamepad in use.
+Frame generation backend
+LARP_FG_BACKEND: streamline uses NVIDIA Streamline for frame generation.
+Heap first-lane workaround
+LARP_HEAP_FIRST_LANE=1: a workaround of LarpCity's AMD build for shader heap faults on some Radeon drivers.
+No live quads
+LARP_NO_LIVE_QUADS=1: a workaround of LarpCity's AMD build for rainbow-coloured glass on RDNA 4 cards.

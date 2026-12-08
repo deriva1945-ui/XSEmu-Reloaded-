@@ -2,6 +2,7 @@
 
 #include "core/EmulatorController.h"
 #include "core/GameOverrides.h"
+#include "core/GameTuning.h"
 #include "core/Game.h"
 
 #include <QSpacerItem>
@@ -50,6 +51,9 @@ private:
     void refresh();
     void refreshOverrides();
     void refreshCrashes();
+    void addCrashDoctor(const GameTuning::Diagnosis& diag, const RunnerSpec& runner, bool applied);
+    void addMemoryAssistant(const RunnerSpec* runner);
+    QString remedyText(const QList<GameTuning::Change>& changes) const;
     void chooseOverride(int index, const QVariant& value);
     void refreshRunProfile();
     void requestPlay();

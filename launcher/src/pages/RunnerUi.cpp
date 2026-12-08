@@ -4,6 +4,7 @@
 #include "app/Services.h"
 #include "core/DiskSpace.h"
 #include "core/Format.h"
+#include "core/GameTuning.h"
 #include "core/HardwareInfo.h"
 #include "core/Paths.h"
 #include "widgets/ChoiceCard.h"
@@ -370,6 +371,15 @@ void confirmInstall(QWidget* window, Services& s, const QString& runnerId, std::
     if (upstream && newer && known.kind == RunnerUpdate::Kind::Release) {
         d->body()->addSpacing(12);
         d->body()->addWidget(ReleaseNotes::make(known.notes, known.pageUrl));
+        // what the release says about the shader cache ("Cache: NONE / PARTIAL / FULL")
+        const GameTuning::CacheCost cost = GameTuning::cacheCost(known.notes);
+        if (cost != GameTuning::CacheCost::Unknown) {
+            d->body()->addSpacing(10);
+            auto* note = new InfoNote(GameTuning::cacheCostText(cost), cost == GameTuning::CacheCost::None ? Theme::Tone::Neutral : Theme::Tone::Warning,
+                                      cost == GameTuning::CacheCost::None ? QStringLiteral("info") : QStringLiteral("warning"));
+            note->setObjectName(QStringLiteral("cacheCost"));
+            d->body()->addWidget(note);
+        }
     }
     if ((upstream && !st.updateVerified) || (repair && !st.repairVerified)) {
         d->body()->addSpacing(10);

@@ -22,6 +22,7 @@ QWidget* updates(Services& s);
 QWidget* about(Services& s);
 QWidget* saves(Services& s);
 QWidget* language(Services& s); // XSEmu Reloaded
+QWidget* session(Services& s);  // XSEmu Reloaded: while a game runs
 QWidget* linuxCompat(Services& s); // Linux builds only
 
 }

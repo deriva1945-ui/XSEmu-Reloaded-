@@ -173,6 +173,7 @@ QString sectionIcon(const QString& title)
         {XT("Logs & crash reports"), QStringLiteral("file")}, {XT("Updates"), QStringLiteral("refresh")},
         {XT("About"), QStringLiteral("info")},          {XT("Saves"), QStringLiteral("save")},
         {XT("Linux"), QStringLiteral("runner")},         {XT("Language"), QStringLiteral("key")},
+        {XT("While playing"), QStringLiteral("gamepad")},
     };
     return icons.value(title);
 }

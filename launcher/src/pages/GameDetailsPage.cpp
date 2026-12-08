@@ -12,6 +12,9 @@
 #include "core/EmulatorBuild.h"
 #include "core/Format.h"
 #include "core/GameOverrides.h"
+#include "core/GameTuning.h"
+#include "core/HardwareInfo.h"
+#include "core/RunnerSetup.h"
 #include "core/GraphicsPreset.h"
 #include "core/LaunchConfig.h"
 #include "core/Paths.h"
@@ -772,6 +775,13 @@ void GameDetailsPage::onExit(const EmulatorController::ExitInfo& info)
     }
     if (info.stalls >= 0)
         run.insert(QStringLiteral("runnerStalls"), info.stalls);
+    // the crash doctor reads the code of the last crash (a removed device counts as its own code)
+    if (info.kind == K::Crash)
+        run.insert(QStringLiteral("exitCode"), info.exitCode);
+    else if (info.kind == K::DeviceRemoved)
+        run.insert(QStringLiteral("exitCode"), int(0x887A0005u));
+    if (info.kind == K::Crash || info.kind == K::DeviceRemoved)
+        run.insert(QStringLiteral("runner"), m_s.emulator.runnerFor(info.game) ? m_s.emulator.runnerFor(info.game)->id : QString());
     m_runId.clear();
     m_s.settings.setLastRun(id, run);
 }
@@ -1163,6 +1173,7 @@ void GameDetailsPage::refreshOverrides()
         m_overrides->addRow(row.label, control, note, rowKey, Qt::AlignLeft)->setToolTip(row.help);
         controls << control;
     }
+    addMemoryAssistant(runner);
     m_overrides->end();
     m_overrideControls = controls;
     m_overrideRows = rows;
@@ -1271,8 +1282,16 @@ void GameDetailsPage::refreshCrashes()
     if (dir.isEmpty())
         return;
     const RunnerReports::CrashReport r = RunnerReports::crashes(dir);
+    // the crash doctor: the last run's exit code, its likely cause and a remedy that can be taken back
+    const QVariantMap lastRun = m_s.settings.lastRun(m_game.titleId());
+    const HardwareInfo& hw = m_s.hardware.info();
+    GameTuning::Diagnosis diag;
+    if (lastRun.contains(QStringLiteral("exitCode")))
+        diag = GameTuning::diagnose(lastRun.value(QStringLiteral("exitCode")).toInt(), lastRun.value(QStringLiteral("runner"), runner->id).toString(),
+                                    hw.gpuVendorId, hw.dedicatedVramBytes);
+    const bool remedyApplied = GameTuning::applied(m_s.settings, m_game.titleId(), QStringLiteral("crash"));
     m_crashCard->begin();
-    if (r.total == 0 && r.gameLogs.isEmpty() && r.dumps.isEmpty()) {
+    if (r.total == 0 && r.gameLogs.isEmpty() && r.dumps.isEmpty() && !diag.known() && !remedyApplied) {
         m_crashCard->addText(XT("Recorded"), XT("None"), Theme::Role::Text3);
         m_crashCard->setTrailing({});
         m_crashCard->end();
@@ -1293,6 +1312,8 @@ void GameDetailsPage::refreshCrashes()
     }
     if (!r.dumps.isEmpty())
         m_crashCard->addText(XT("Crash dumps"), XT("%1 files · %2").arg(r.dumps.size()).arg(Format::bytes(r.dumps.size() > 0 ? r.dumpBytes : 0)));
+    if (diag.known() || remedyApplied)
+        addCrashDoctor(diag, *runner, remedyApplied);
     m_crashCard->end();
 
     QList<QWidget*> trailing;
@@ -1338,4 +1359,137 @@ void GameDetailsPage::refreshCrashes()
         trailing << clean;
     }
     m_crashCard->setTrailing(trailing);
+}
+
+// XSEmu Reloaded: the crash doctor's rows on the Crashes card: the cause of the last crash, what the
+// remedy changes, and its buttons (apply or take back the per-game changes, the NVIDIA driver profile).
+void GameDetailsPage::addCrashDoctor(const GameTuning::Diagnosis& diag, const RunnerSpec& runner, bool applied)
+{
+    const QString id = m_game.titleId();
+    if (diag.known()) {
+        m_crashCard->addText(XT("Last crash"), QStringLiteral("%1 (%2)").arg(diag.title, Format::exitCode(diag.exitCode)));
+        m_crashCard->addText(XT("Likely cause"), diag.explanation, Theme::Role::Text2);
+    }
+    if (diag.checkGraphicsFile) {
+        const GameTuning::GraphicsFile f = GameTuning::graphicsFile(m_game.folder);
+        using S = GameTuning::GraphicsFile::State;
+        m_crashCard->addText(QString::fromLatin1(GameTuning::kGraphicsFileName),
+                             f.state == S::Right       ? XT("Found, and the size is right")
+                             : f.state == S::WrongSize ? XT("%1 bytes: it must be %2").arg(QLocale::c().toString(f.bytes), QLocale::c().toString(GameTuning::kGraphicsFileBytes))
+                                                       : XT("Not found in the game folder"),
+                             f.state == S::Right ? Theme::Role::Text : Theme::Role::Danger);
+    }
+    if (diag.clearCache)
+        m_crashCard->addText(XT("Cache"), XT("Clear %1's cache on the Runners page: a backup is made first, and the next start builds the shaders again.").arg(runner.name),
+                             Theme::Role::Text2);
+
+    QList<GameTuning::Change> changes = diag.changes;
+    if (!diag.otherRunner.isEmpty() && m_s.runners.isRunnable(diag.otherRunner))
+        changes << GameTuning::Change{QStringLiteral("runner"), diag.otherRunner};
+    else if (!diag.otherRunner.isEmpty())
+        m_crashCard->addText(XT("Runner"), XT("Install %1 on the Runners page: LarpCity's build for AMD cards.").arg(Runners::find(diag.otherRunner) ? Runners::find(diag.otherRunner)->name : diag.otherRunner),
+                             Theme::Role::Text2);
+
+    auto* buttons = new QWidget;
+    auto* row = new QHBoxLayout(buttons);
+    row->setContentsMargins(0, 0, 0, 0);
+    row->setSpacing(8);
+    if (applied) {
+        auto* undo = new Button(XT("Undo the remedy"), Button::Variant::Secondary, Button::Size::Small);
+        undo->setObjectName(QStringLiteral("undoRemedy"));
+        connect(undo, &Button::clicked, this, [this, id] {
+            QStringList kept;
+            GameTuning::undo(m_s.settings, id, QStringLiteral("crash"), &kept);
+            QTimer::singleShot(0, this, [this] { refreshCrashes(); refreshOverrides(); });
+        });
+        row->addWidget(undo);
+    } else if (!changes.isEmpty() && !GameTuning::inEffect(m_s.settings, id, changes)) {
+        auto* go = new Button(XT("Apply the remedy"), Button::Variant::Primary, Button::Size::Small);
+        go->setObjectName(QStringLiteral("applyRemedy"));
+        go->setToolTip(remedyText(changes));
+        connect(go, &Button::clicked, this, [this, id, changes] {
+            GameTuning::apply(m_s.settings, id, QStringLiteral("crash"), changes);
+            QTimer::singleShot(0, this, [this] { refreshCrashes(); refreshOverrides(); });
+        });
+        row->addWidget(go);
+    }
+    if (diag.nvidiaProfile) {
+        for (const RunnerSpec::SetupStep& step : runner.setup) {
+            if (step.gpu != RunnerSpec::Vendor::Nvidia || m_s.runnerSetup.state(runner.id, step.key).settled())
+                continue;
+            auto* set = new Button(step.action, Button::Variant::Secondary, Button::Size::Small);
+            set->setObjectName(QStringLiteral("remedySetup"));
+            connect(set, &Button::clicked, this, [this, runner, step] {
+                m_s.runnerSetup.run(runner, step, RunnerSetup::Mode::Apply, true, [this](const RunnerSetup::Result&) { refreshCrashes(); });
+            });
+            row->addWidget(set);
+        }
+    }
+    row->addStretch(1);
+    const QList<GameTuning::Change> shown = applied ? GameTuning::appliedChanges(m_s.settings, id, QStringLiteral("crash")) : changes;
+    auto* what = new Label(shown.isEmpty() ? QString() : (applied ? XT("In effect: %1") : XT("Changes: %1")).arg(remedyText(shown)), Label::Style::Caption, Theme::Role::Text3);
+    what->setWordWrap(true);
+    m_crashCard->addRow(XT("Remedy"), buttons, what, QStringLiteral("#doctor"), Qt::AlignLeft);
+}
+
+// "Series S, lower stream budget, texture memory kept 512 MB"
+QString GameDetailsPage::remedyText(const QList<GameTuning::Change>& changes) const
+{
+    QStringList out;
+    for (const GameTuning::Change& c : changes) {
+        if (c.key == QLatin1String("device_type"))
+            out << (c.value.toString() == QLatin1String("lockhart") ? QStringLiteral("Series S") : XT("Series X"));
+        else if (c.key == QLatin1String("keptMips"))
+            out << XT("texture memory kept %1 MB").arg(c.value.toString());
+        else if (c.key == QLatin1String("runner"))
+            out << XT("runs with %1").arg(Runners::find(c.value.toString()) ? Runners::find(c.value.toString())->name : c.value.toString());
+        else if (c.key.endsWith(QLatin1String("/streamBudget")))
+            out << XT("lower stream budget (2000 MB)");
+        else if (c.key.endsWith(QLatin1String("/compilerGuard")))
+            out << XT("shader compiler guard");
+        else
+            out << c.key;
+    }
+    return out.join(QStringLiteral(", "));
+}
+
+// XSEmu Reloaded: the memory assistant's row at the end of the Per-game overrides card: what the card's
+// video memory suggests, applied as one change that can be taken back.
+void GameDetailsPage::addMemoryAssistant(const RunnerSpec* runner)
+{
+    if (!runner || runner->speaksCoreProtocol() || !m_s.hardware.ready())
+        return;
+    const QString id = m_game.titleId();
+    const GameTuning::VramAdvice advice = GameTuning::vramAdvice(m_s.hardware.info().dedicatedVramBytes, runner->id);
+    const bool applied = GameTuning::applied(m_s.settings, id, QStringLiteral("vram"));
+    if (!advice.any() && !applied)
+        return;
+    auto* box = new QWidget;
+    auto* row = new QHBoxLayout(box);
+    row->setContentsMargins(0, 0, 0, 0);
+    row->setSpacing(8);
+    Button* b = nullptr;
+    if (applied) {
+        b = new Button(XT("Undo"), Button::Variant::Secondary, Button::Size::Small);
+        connect(b, &Button::clicked, this, [this, id] {
+            GameTuning::undo(m_s.settings, id, QStringLiteral("vram"));
+            QTimer::singleShot(0, this, &GameDetailsPage::refreshOverrides);
+        });
+    } else if (!GameTuning::inEffect(m_s.settings, id, advice.changes)) {
+        b = new Button(XT("Apply"), Button::Variant::Secondary, Button::Size::Small);
+        const QList<GameTuning::Change> changes = advice.changes;
+        connect(b, &Button::clicked, this, [this, id, changes] {
+            GameTuning::apply(m_s.settings, id, QStringLiteral("vram"), changes);
+            QTimer::singleShot(0, this, &GameDetailsPage::refreshOverrides);
+        });
+    }
+    if (b) {
+        b->setObjectName(QStringLiteral("memoryAssistant"));
+        row->addWidget(b);
+    }
+    row->addStretch(1);
+    auto* note = new Label(applied ? XT("In effect: %1").arg(remedyText(GameTuning::appliedChanges(m_s.settings, id, QStringLiteral("vram")))) : advice.summary,
+                           Label::Style::Caption, Theme::Role::Text3);
+    note->setWordWrap(true);
+    m_overrides->addRow(XT("Memory assistant"), box, note, QStringLiteral("#vram"), Qt::AlignLeft);
 }

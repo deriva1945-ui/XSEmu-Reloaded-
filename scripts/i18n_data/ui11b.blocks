@@ -1,0 +1,396 @@
+#34
+es: Deshacer
+fr: Annuler
+de: Rückgängig
+it: Annulla
+pt: Desfazer
+pl: Cofnij
+ru: Отменить
+ja: 元に戻す
+ko: 되돌리기
+zh: 撤销
+tw: 復原
+#35
+es: Aplicar
+fr: Appliquer
+de: Anwenden
+it: Applica
+pt: Aplicar
+pl: Zastosuj
+ru: Применить
+ja: 適用
+ko: 적용
+zh: 应用
+tw: 套用
+#36
+es: Asistente de memoria
+fr: Assistant mémoire
+de: Speicherassistent
+it: Assistente memoria
+pt: Assistente de memória
+pl: Asystent pamięci
+ru: Помощник по памяти
+ja: メモリアシスタント
+ko: 메모리 도우미
+zh: 内存助手
+tw: 記憶體助手
+#37
+es: Mientras juegas
+fr: Pendant le jeu
+de: Während des Spielens
+it: Durante il gioco
+pt: Enquanto você joga
+pl: Podczas gry
+ru: Во время игры
+ja: プレイ中
+ko: 플레이 중
+zh: 游戏时
+tw: 遊戲時
+#38
+es: Lo que hace XSEmu Reloaded mientras un juego está en marcha.
+fr: Ce que fait XSEmu Reloaded pendant qu'un jeu tourne.
+de: Was XSEmu Reloaded tut, während ein Spiel läuft.
+it: Cosa fa XSEmu Reloaded mentre un gioco è in esecuzione.
+pt: O que o XSEmu Reloaded faz enquanto um jogo está rodando.
+pl: Co robi XSEmu Reloaded, gdy gra jest uruchomiona.
+ru: Что делает XSEmu Reloaded, пока идёт игра.
+ja: ゲーム実行中に XSEmu Reloaded が行うこと。
+ko: 게임이 실행되는 동안 XSEmu Reloaded가 하는 일.
+zh: 游戏运行时 XSEmu Reloaded 所做的事。
+tw: 遊戲執行時 XSEmu Reloaded 所做的事。
+#39
+es: Pantalla
+fr: Écran
+de: Bildschirm
+it: Schermo
+pt: Tela
+pl: Ekran
+ru: Экран
+ja: 画面
+ko: 화면
+zh: 屏幕
+tw: 螢幕
+#40
+es: Mantener la pantalla encendida
+fr: Garder l'écran allumé
+de: Bildschirm eingeschaltet lassen
+it: Mantieni lo schermo acceso
+pt: Manter a tela ligada
+pl: Nie wyłączaj ekranu
+ru: Не выключать экран
+ja: 画面をオンのままにする
+ko: 화면 켜 두기
+zh: 保持屏幕常亮
+tw: 保持螢幕開啟
+#41
+es: Activado por defecto. Mientras un juego está en marcha, la pantalla no se apaga y el PC no se suspende: Windows no cuenta el mando como uso. Todo vuelve a la normalidad al acabar el juego.
+fr: Activé par défaut. Pendant qu'un jeu tourne, l'écran ne s'éteint pas et le PC ne se met pas en veille : Windows ne compte pas une manette comme une activité. Tout redevient normal à la fin du jeu.
+de: Standardmäßig an. Während ein Spiel läuft, geht der Bildschirm nicht aus und der PC nicht in den Ruhezustand: Windows zählt einen Controller nicht als Nutzung. Nach dem Spiel ist alles wieder wie vorher.
+it: Attivo per impostazione predefinita. Mentre un gioco è in esecuzione, lo schermo non si spegne e il PC non va in sospensione: Windows non considera il controller come attività. Tutto torna normale quando il gioco finisce.
+pt: Ligado por padrão. Enquanto um jogo roda, a tela não desliga e o PC não entra em suspensão: o Windows não conta o controle como uso. Tudo volta ao normal quando o jogo termina.
+pl: Domyślnie włączone. Gdy gra działa, ekran się nie wyłącza, a komputer nie usypia: Windows nie liczy pada jako aktywności. Po zakończeniu gry wszystko wraca do normy.
+ru: Включено по умолчанию. Пока идёт игра, экран не гаснет и ПК не засыпает: Windows не считает геймпад активностью. После окончания игры всё возвращается как было.
+ja: 既定でオン。ゲーム実行中は画面が消えず、PC もスリープしません。Windows はゲームパッドの操作を使用中と見なさないためです。ゲーム終了後は元に戻ります。
+ko: 기본으로 켜져 있습니다. 게임이 실행되는 동안 화면이 꺼지지 않고 PC가 절전 모드로 들어가지 않습니다. Windows는 게임패드를 사용으로 보지 않기 때문입니다. 게임이 끝나면 원래대로 돌아갑니다.
+zh: 默认开启。游戏运行时屏幕不会关闭，电脑也不会睡眠：Windows 不把手柄操作算作使用。游戏结束后恢复正常。
+tw: 預設開啟。遊戲執行時螢幕不會關閉，電腦也不會睡眠：Windows 不把手把操作算作使用。遊戲結束後恢復正常。
+#42
+es: Discord
+fr: Discord
+de: Discord
+it: Discord
+pt: Discord
+pl: Discord
+ru: Discord
+ja: Discord
+ko: Discord
+zh: Discord
+tw: Discord
+#43
+es: Mostrar en Discord a qué juegas
+fr: Afficher sur Discord ce à quoi vous jouez
+de: Auf Discord zeigen, was du spielst
+it: Mostra su Discord a cosa giochi
+pt: Mostrar no Discord o que você joga
+pl: Pokazuj na Discordzie, w co grasz
+ru: Показывать в Discord, во что вы играете
+ja: プレイ中のゲームを Discord に表示
+ko: Discord에 플레이 중인 게임 표시
+zh: 在 Discord 上显示你在玩什么
+tw: 在 Discord 上顯示你在玩什麼
+#44
+es: Desactivado por defecto. Discord en este PC muestra el nombre del juego y cuánto llevas jugando, a través de la propia aplicación de Discord: no se envía nada a ningún otro sitio, y no pasa nada si Discord está cerrado.
+fr: Désactivé par défaut. Discord sur ce PC affiche le nom du jeu et depuis combien de temps vous jouez, via l'application Discord elle-même : rien n'est envoyé ailleurs, et rien ne se passe quand Discord est fermé.
+de: Standardmäßig aus. Discord auf diesem PC zeigt den Namen des Spiels und wie lange du spielst, über die Discord-App selbst: Nichts wird anderswohin gesendet, und bei geschlossenem Discord passiert nichts.
+it: Disattivato per impostazione predefinita. Discord su questo PC mostra il nome del gioco e da quanto giochi, tramite l'app Discord stessa: nulla viene inviato altrove, e se Discord è chiuso non succede nulla.
+pt: Desligado por padrão. O Discord neste PC mostra o nome do jogo e há quanto tempo você joga, pelo próprio app do Discord: nada é enviado para nenhum outro lugar, e nada acontece com o Discord fechado.
+pl: Domyślnie wyłączone. Discord na tym komputerze pokazuje nazwę gry i jak długo grasz, przez samą aplikację Discord: nic nie jest wysyłane nigdzie indziej, a gdy Discord jest zamknięty, nic się nie dzieje.
+ru: Выключено по умолчанию. Discord на этом ПК показывает название игры и сколько вы играете, через само приложение Discord: больше никуда ничего не отправляется, а если Discord закрыт, ничего не происходит.
+ja: 既定でオフ。この PC の Discord アプリ自体を通じて、ゲーム名とプレイ時間を表示します。ほかの場所には何も送信されず、Discord が閉じていれば何も起きません。
+ko: 기본으로 꺼져 있습니다. 이 PC의 Discord 앱 자체를 통해 게임 이름과 플레이 시간을 표시합니다. 다른 곳으로는 아무것도 보내지 않으며, Discord가 닫혀 있으면 아무 일도 일어나지 않습니다.
+zh: 默认关闭。通过本机的 Discord 应用本身显示游戏名称和已玩时长：不会发送到其他任何地方，Discord 关闭时什么也不会发生。
+tw: 預設關閉。透過本機的 Discord 應用程式本身顯示遊戲名稱和已玩時間：不會傳送到其他任何地方，Discord 關閉時什麼也不會發生。
+#45
+es: ID de aplicación
+fr: ID d'application
+de: Anwendungs-ID
+it: ID applicazione
+pt: ID do aplicativo
+pl: ID aplikacji
+ru: ID приложения
+ja: アプリケーション ID
+ko: 애플리케이션 ID
+zh: 应用程序 ID
+tw: 應用程式 ID
+#46
+es: ID de aplicación de Discord
+fr: ID d'application Discord
+de: Discord-Anwendungs-ID
+it: ID applicazione Discord
+pt: ID do aplicativo do Discord
+pl: ID aplikacji Discord
+ru: ID приложения Discord
+ja: Discord アプリケーション ID
+ko: Discord 애플리케이션 ID
+zh: Discord 应用程序 ID
+tw: Discord 應用程式 ID
+#47
+es: El ID de una aplicación de Discord tuya (Discord Developer Portal, New Application): su nombre es lo que tus amigos ven como "Jugando".
+fr: L'ID d'une application Discord à vous (Discord Developer Portal, New Application) : son nom est ce que vos amis voient comme « Joue à ».
+de: Die ID einer eigenen Discord-Anwendung (Discord Developer Portal, New Application): Ihr Name ist das, was Freunde als „Spielt“ sehen.
+it: L'ID di una tua applicazione Discord (Discord Developer Portal, New Application): il suo nome è ciò che gli amici vedono come "Sta giocando a".
+pt: O ID de um aplicativo do Discord seu (Discord Developer Portal, New Application): o nome dele é o que seus amigos veem como "Jogando".
+pl: ID własnej aplikacji Discord (Discord Developer Portal, New Application): jej nazwę znajomi widzą jako „Gra w”.
+ru: ID вашего собственного приложения Discord (Discord Developer Portal, New Application): его название друзья видят как «Играет в».
+ja: ご自身の Discord アプリケーションの ID (Discord Developer Portal、New Application)。その名前がフレンドに「プレイ中」として表示されます。
+ko: 직접 만든 Discord 애플리케이션의 ID (Discord Developer Portal, New Application): 그 이름이 친구들에게 "플레이 중"으로 표시됩니다.
+zh: 你自己的 Discord 应用程序的 ID（Discord Developer Portal，New Application）：它的名称就是好友看到的“正在玩”。
+tw: 你自己的 Discord 應用程式的 ID（Discord Developer Portal，New Application）：它的名稱就是好友看到的「正在玩」。
+#48
+es: Un ID de aplicación es un número de 17 a 20 cifras.
+fr: Un ID d'application est un nombre de 17 à 20 chiffres.
+de: Eine Anwendungs-ID ist eine Zahl mit 17 bis 20 Ziffern.
+it: Un ID applicazione è un numero di 17-20 cifre.
+pt: Um ID de aplicativo é um número de 17 a 20 dígitos.
+pl: ID aplikacji to liczba od 17 do 20 cyfr.
+ru: ID приложения — это число из 17–20 цифр.
+ja: アプリケーション ID は 17〜20 桁の数字です。
+ko: 애플리케이션 ID는 17~20자리 숫자입니다.
+zh: 应用程序 ID 是 17 到 20 位的数字。
+tw: 應用程式 ID 是 17 到 20 位的數字。
+#49
+es: Precargar los datos del juego
+fr: Précharger les données du jeu
+de: Spieldaten vorab laden
+it: Precarica i dati del gioco
+pt: Pré-carregar os dados do jogo
+pl: Wczytaj dane gry z góry
+ru: Предзагрузка данных игры
+ja: ゲームデータを事前に読み込む
+ko: 게임 데이터 미리 불러오기
+zh: 预加载游戏数据
+tw: 預先載入遊戲資料
+#50
+es: LARP_PRELOAD=1: larp lee por adelantado los datos del juego al arrancar, para menos tirones al jugar, a cambio de un arranque más largo y más memoria.
+fr: LARP_PRELOAD=1 : larp lit les données du jeu à l'avance au démarrage, pour moins d'à-coups en jeu, au prix d'un démarrage plus long et de plus de mémoire.
+de: LARP_PRELOAD=1: larp liest die Daten des Spiels beim Start voraus, für weniger Ruckler beim Spielen, auf Kosten eines längeren Starts und mehr Speicher.
+it: LARP_PRELOAD=1: larp legge in anticipo i dati del gioco all'avvio, per meno scatti durante il gioco, al costo di un avvio più lungo e più memoria.
+pt: LARP_PRELOAD=1: o larp lê os dados do jogo antecipadamente ao iniciar, para menos engasgos ao jogar, ao custo de uma inicialização mais longa e mais memória.
+pl: LARP_PRELOAD=1: larp wczytuje dane gry z góry przy starcie, by było mniej przycięć w grze, kosztem dłuższego startu i większego zużycia pamięci.
+ru: LARP_PRELOAD=1: larp заранее читает данные игры при запуске, чтобы было меньше подвисаний, ценой более долгого запуска и большего расхода памяти.
+ja: LARP_PRELOAD=1：larp が起動時にゲームデータを先読みし、プレイ中のカクつきを減らします。代わりに起動が長くなり、メモリも多く使います。
+ko: LARP_PRELOAD=1: larp가 시작할 때 게임 데이터를 미리 읽어 플레이 중 끊김을 줄입니다. 대신 시작이 길어지고 메모리를 더 씁니다.
+zh: LARP_PRELOAD=1：larp 在启动时预读游戏数据，减少游戏中的卡顿，代价是启动更久、占用更多内存。
+tw: LARP_PRELOAD=1：larp 在啟動時預讀遊戲資料，減少遊戲中的卡頓，代價是啟動更久、佔用更多記憶體。
+#51
+es: Conservar todos los pipelines gráficos
+fr: Garder tous les pipelines graphiques
+de: Alle Grafik-Pipelines behalten
+it: Mantieni tutte le pipeline grafiche
+pt: Manter todos os pipelines gráficos
+pl: Zachowuj wszystkie potoki graficzne
+ru: Хранить все графические конвейеры
+ja: すべてのグラフィックパイプラインを保持
+ko: 모든 그래픽 파이프라인 유지
+zh: 保留所有图形管线
+tw: 保留所有圖形管線
+#52
+es: LARP_KEEP_GRAPHICS_PIPELINES=1: larp nunca libera un pipeline gráfico que haya creado. Solo para PC con 64 GB de memoria o más.
+fr: LARP_KEEP_GRAPHICS_PIPELINES=1 : larp ne libère jamais un pipeline graphique qu'il a construit. Uniquement pour les PC avec 64 Go de mémoire ou plus.
+de: LARP_KEEP_GRAPHICS_PIPELINES=1: larp gibt keine Grafik-Pipeline frei, die es erstellt hat. Nur für PCs mit 64 GB Speicher oder mehr.
+it: LARP_KEEP_GRAPHICS_PIPELINES=1: larp non libera mai una pipeline grafica che ha creato. Solo per PC con 64 GB di memoria o più.
+pt: LARP_KEEP_GRAPHICS_PIPELINES=1: o larp nunca libera um pipeline gráfico que criou. Só para PCs com 64 GB de memória ou mais.
+pl: LARP_KEEP_GRAPHICS_PIPELINES=1: larp nigdy nie zwalnia zbudowanego potoku graficznego. Tylko dla komputerów z 64 GB pamięci lub więcej.
+ru: LARP_KEEP_GRAPHICS_PIPELINES=1: larp никогда не освобождает собранный графический конвейер. Только для ПК с 64 ГБ памяти и больше.
+ja: LARP_KEEP_GRAPHICS_PIPELINES=1：larp は作成したグラフィックパイプラインを解放しません。メモリ 64 GB 以上の PC 専用です。
+ko: LARP_KEEP_GRAPHICS_PIPELINES=1: larp가 만든 그래픽 파이프라인을 절대 해제하지 않습니다. 메모리 64GB 이상인 PC 전용입니다.
+zh: LARP_KEEP_GRAPHICS_PIPELINES=1：larp 从不释放已构建的图形管线。仅适用于 64 GB 及以上内存的电脑。
+tw: LARP_KEEP_GRAPHICS_PIPELINES=1：larp 從不釋放已建立的圖形管線。僅適用於 64 GB 以上記憶體的電腦。
+#53
+es: Memoria de texturas reservada (MB)
+fr: Mémoire de textures gardée (Mo)
+de: Behaltener Texturspeicher (MB)
+it: Memoria texture mantenuta (MB)
+pt: Memória de texturas reservada (MB)
+pl: Zachowana pamięć tekstur (MB)
+ru: Память под текстуры (МБ)
+ja: 確保するテクスチャメモリ (MB)
+ko: 유지할 텍스처 메모리 (MB)
+zh: 保留的纹理内存 (MB)
+tw: 保留的材質記憶體 (MB)
+#54
+es: LARP_KEPT_MIPS_MB: cuánta memoria de vídeo reserva larp para el detalle de texturas. 512 ayuda a tarjetas de 8 a 12 GB cuya memoria se llena (bajones a pocos fotogramas por segundo, audio entrecortado).
+fr: LARP_KEPT_MIPS_MB : la mémoire vidéo que larp garde pour le détail des textures. 512 aide les cartes de 8 à 12 Go dont la mémoire se remplit (chutes à quelques images par seconde, son haché).
+de: LARP_KEPT_MIPS_MB: wie viel Videospeicher larp für Texturdetails behält. 512 hilft Karten mit 8 bis 12 GB, deren Speicher volläuft (Einbrüche auf wenige Bilder pro Sekunde, abgehackter Ton).
+it: LARP_KEPT_MIPS_MB: quanta memoria video larp tiene per il dettaglio delle texture. 512 aiuta le schede da 8 a 12 GB la cui memoria si riempie (cali a pochi fotogrammi al secondo, audio a scatti).
+pt: LARP_KEPT_MIPS_MB: quanta memória de vídeo o larp reserva para o detalhe das texturas. 512 ajuda placas de 8 a 12 GB cuja memória enche (quedas para poucos quadros por segundo, áudio picotado).
+pl: LARP_KEPT_MIPS_MB: ile pamięci wideo larp zachowuje na szczegóły tekstur. 512 pomaga kartom z 8–12 GB, których pamięć się zapełnia (spadki do kilku klatek na sekundę, rwący się dźwięk).
+ru: LARP_KEPT_MIPS_MB: сколько видеопамяти larp оставляет под детализацию текстур. 512 помогает картам с 8–12 ГБ, у которых заполняется память (падения до нескольких кадров в секунду, прерывистый звук).
+ja: LARP_KEPT_MIPS_MB：larp がテクスチャ詳細用に確保するビデオメモリ量。512 はメモリが一杯になる 8〜12 GB のカードに効果があります (数 fps への落ち込み、音の途切れ)。
+ko: LARP_KEPT_MIPS_MB: larp가 텍스처 디테일용으로 남겨 두는 비디오 메모리 양. 512는 메모리가 가득 차는 8~12GB 카드에 도움이 됩니다 (초당 몇 프레임으로 떨어짐, 끊기는 오디오).
+zh: LARP_KEPT_MIPS_MB：larp 为纹理细节保留的显存量。512 对显存会被占满的 8 到 12 GB 显卡有帮助（帧率掉到每秒几帧、声音断断续续）。
+tw: LARP_KEPT_MIPS_MB：larp 為材質細節保留的視訊記憶體量。512 對記憶體會被佔滿的 8 到 12 GB 顯示卡有幫助（幀率掉到每秒幾幀、聲音斷斷續續）。
+#55
+es: Controles
+fr: Commandes
+de: Steuerung
+it: Controlli
+pt: Controles
+pl: Sterowanie
+ru: Управление
+ja: 操作
+ko: 조작
+zh: 控制
+tw: 控制
+#56
+es: LARP_CONTROLS: los controles con los que arranca larp: auto elige según el último dispositivo usado, mnk es ratón y teclado, pad es un mando.
+fr: LARP_CONTROLS : les commandes avec lesquelles larp démarre : auto choisit selon le dernier appareil utilisé, mnk est clavier et souris, pad est une manette.
+de: LARP_CONTROLS: die Steuerung, mit der larp startet: auto wählt nach dem zuletzt benutzten Gerät, mnk ist Maus und Tastatur, pad ist ein Controller.
+it: LARP_CONTROLS: i controlli con cui parte larp: auto sceglie in base all'ultimo dispositivo usato, mnk è mouse e tastiera, pad è un controller.
+pt: LARP_CONTROLS: os controles com que o larp começa: auto escolhe pelo último dispositivo usado, mnk é mouse e teclado, pad é um controle.
+pl: LARP_CONTROLS: sterowanie, z jakim startuje larp: auto wybiera według ostatnio użytego urządzenia, mnk to mysz i klawiatura, pad to kontroler.
+ru: LARP_CONTROLS: управление, с которым запускается larp: auto выбирает по последнему использованному устройству, mnk — мышь и клавиатура, pad — геймпад.
+ja: LARP_CONTROLS：larp 起動時の操作方法。auto は最後に使ったデバイスで選び、mnk はマウスとキーボード、pad はゲームパッドです。
+ko: LARP_CONTROLS: larp가 시작할 때의 조작 방식. auto는 마지막으로 쓴 장치에 따라 고르고, mnk는 마우스와 키보드, pad는 게임패드입니다.
+zh: LARP_CONTROLS：larp 启动时使用的控制方式：auto 按最后使用的设备选择，mnk 为鼠标和键盘，pad 为手柄。
+tw: LARP_CONTROLS：larp 啟動時使用的控制方式：auto 依最後使用的裝置選擇，mnk 為滑鼠和鍵盤，pad 為手把。
+#57
+es: Cámara con ratón
+fr: Caméra à la souris
+de: Mauskamera
+it: Telecamera con il mouse
+pt: Câmera com o mouse
+pl: Kamera myszą
+ru: Камера мышью
+ja: マウスカメラ
+ko: 마우스 카메라
+zh: 鼠标控制镜头
+tw: 滑鼠控制鏡頭
+#58
+es: LARP_MOUSE_CAMERA: stick convierte el ratón en el stick de la cámara; off deja el ratón tal cual.
+fr: LARP_MOUSE_CAMERA : stick fait de la souris le stick de la caméra ; off laisse la souris tranquille.
+de: LARP_MOUSE_CAMERA: stick macht die Maus zum Kamerastick; off lässt die Maus in Ruhe.
+it: LARP_MOUSE_CAMERA: stick trasforma il mouse nello stick della telecamera; off lascia il mouse com'è.
+pt: LARP_MOUSE_CAMERA: stick transforma o mouse no analógico da câmera; off deixa o mouse como está.
+pl: LARP_MOUSE_CAMERA: stick zamienia mysz w drążek kamery; off zostawia mysz w spokoju.
+ru: LARP_MOUSE_CAMERA: stick превращает мышь в стик камеры; off оставляет мышь как есть.
+ja: LARP_MOUSE_CAMERA：stick はマウスをカメラ用スティックにします。off はマウスに何もしません。
+ko: LARP_MOUSE_CAMERA: stick은 마우스를 카메라 스틱으로 바꾸고, off는 마우스를 그대로 둡니다.
+zh: LARP_MOUSE_CAMERA：stick 把鼠标变成镜头摇杆；off 不改变鼠标。
+tw: LARP_MOUSE_CAMERA：stick 把滑鼠變成鏡頭搖桿；off 不改變滑鼠。
+#59
+es: Iconos de botones
+fr: Icônes des boutons
+de: Tastensymbole
+it: Icone dei pulsanti
+pt: Ícones dos botões
+pl: Ikony przycisków
+ru: Значки кнопок
+ja: ボタンアイコン
+ko: 버튼 아이콘
+zh: 按键图标
+tw: 按鍵圖示
+#60
+es: LARP_PROMPTS: los iconos de botones que muestra el juego: auto sigue al mando que se esté usando.
+fr: LARP_PROMPTS : les icônes de boutons affichées par le jeu : auto suit la manette utilisée.
+de: LARP_PROMPTS: die Tastensymbole, die das Spiel zeigt: auto folgt dem benutzten Controller.
+it: LARP_PROMPTS: le icone dei pulsanti mostrate dal gioco: auto segue il controller in uso.
+pt: LARP_PROMPTS: os ícones de botões que o jogo mostra: auto acompanha o controle em uso.
+pl: LARP_PROMPTS: ikony przycisków pokazywane przez grę: auto podąża za używanym kontrolerem.
+ru: LARP_PROMPTS: значки кнопок, которые показывает игра: auto следует за используемым геймпадом.
+ja: LARP_PROMPTS：ゲームに表示するボタンアイコン。auto は使用中のゲームパッドに合わせます。
+ko: LARP_PROMPTS: 게임이 표시하는 버튼 아이콘. auto는 사용 중인 게임패드를 따릅니다.
+zh: LARP_PROMPTS：游戏显示的按键图标：auto 跟随正在使用的手柄。
+tw: LARP_PROMPTS：遊戲顯示的按鍵圖示：auto 跟隨正在使用的手把。
+#61
+es: Backend de generación de fotogramas
+fr: Backend de génération d'images
+de: Backend der Bildgenerierung
+it: Backend di generazione dei fotogrammi
+pt: Backend de geração de quadros
+pl: Backend generowania klatek
+ru: Бэкенд генерации кадров
+ja: フレーム生成のバックエンド
+ko: 프레임 생성 백엔드
+zh: 帧生成后端
+tw: 影格生成後端
+#62
+es: LARP_FG_BACKEND: streamline usa NVIDIA Streamline para la generación de fotogramas.
+fr: LARP_FG_BACKEND : streamline utilise NVIDIA Streamline pour la génération d'images.
+de: LARP_FG_BACKEND: streamline nutzt NVIDIA Streamline für die Bildgenerierung.
+it: LARP_FG_BACKEND: streamline usa NVIDIA Streamline per la generazione dei fotogrammi.
+pt: LARP_FG_BACKEND: streamline usa o NVIDIA Streamline para a geração de quadros.
+pl: LARP_FG_BACKEND: streamline używa NVIDIA Streamline do generowania klatek.
+ru: LARP_FG_BACKEND: streamline использует NVIDIA Streamline для генерации кадров.
+ja: LARP_FG_BACKEND：streamline はフレーム生成に NVIDIA Streamline を使います。
+ko: LARP_FG_BACKEND: streamline은 프레임 생성에 NVIDIA Streamline을 사용합니다.
+zh: LARP_FG_BACKEND：streamline 使用 NVIDIA Streamline 进行帧生成。
+tw: LARP_FG_BACKEND：streamline 使用 NVIDIA Streamline 進行影格生成。
+#63
+es: Arreglo del montón por primer carril
+fr: Contournement du tas par première voie
+de: Heap-Workaround für die erste Lane
+it: Correzione dell'heap sulla prima lane
+pt: Contorno do heap pela primeira lane
+pl: Obejście sterty dla pierwszego toru
+ru: Обход кучи по первой линии
+ja: ヒープの先頭レーン回避策
+ko: 힙 첫 레인 우회
+zh: 堆首通道变通方案
+tw: 堆積首通道因應措施
+#64
+es: LARP_HEAP_FIRST_LANE=1: un arreglo de la versión de LarpCity para AMD contra fallos del montón de sombreados en algunos controladores Radeon.
+fr: LARP_HEAP_FIRST_LANE=1 : un contournement de la version AMD de LarpCity contre les erreurs du tas de shaders sur certains pilotes Radeon.
+de: LARP_HEAP_FIRST_LANE=1: ein Workaround von LarpCitys AMD-Build gegen Shader-Heap-Fehler mit manchen Radeon-Treibern.
+it: LARP_HEAP_FIRST_LANE=1: una correzione della build AMD di LarpCity contro gli errori dell'heap degli shader con alcuni driver Radeon.
+pt: LARP_HEAP_FIRST_LANE=1: um contorno da versão AMD do LarpCity contra falhas do heap de shaders em alguns drivers Radeon.
+pl: LARP_HEAP_FIRST_LANE=1: obejście w wersji LarpCity dla AMD na błędy sterty shaderów w niektórych sterownikach Radeon.
+ru: LARP_HEAP_FIRST_LANE=1: обход в сборке LarpCity для AMD против сбоев кучи шейдеров на некоторых драйверах Radeon.
+ja: LARP_HEAP_FIRST_LANE=1：一部の Radeon ドライバーでのシェーダーヒープ障害に対する、LarpCity の AMD 向けビルドの回避策。
+ko: LARP_HEAP_FIRST_LANE=1: 일부 Radeon 드라이버의 셰이더 힙 오류에 대한 LarpCity AMD 빌드의 우회책.
+zh: LARP_HEAP_FIRST_LANE=1：LarpCity AMD 版本针对部分 Radeon 驱动着色器堆错误的变通方案。
+tw: LARP_HEAP_FIRST_LANE=1：LarpCity AMD 版本針對部分 Radeon 驅動程式著色器堆積錯誤的因應措施。
+#65
+es: Sin quads vivos
+fr: Sans quads actifs
+de: Keine Live-Quads
+it: Nessun quad attivo
+pt: Sem quads ativos
+pl: Bez aktywnych quadów
+ru: Без живых квадов
+ja: ライブクアッドなし
+ko: 라이브 쿼드 없음
+zh: 禁用活动四元组
+tw: 停用作用中四元組
+#66
+es: LARP_NO_LIVE_QUADS=1: un arreglo de la versión de LarpCity para AMD contra el cristal con colores de arcoíris en tarjetas RDNA 4.
+fr: LARP_NO_LIVE_QUADS=1 : un contournement de la version AMD de LarpCity contre le verre aux couleurs arc-en-ciel sur les cartes RDNA 4.
+de: LARP_NO_LIVE_QUADS=1: ein Workaround von LarpCitys AMD-Build gegen regenbogenfarbenes Glas auf RDNA-4-Karten.
+it: LARP_NO_LIVE_QUADS=1: una correzione della build AMD di LarpCity contro il vetro con i colori dell'arcobaleno sulle schede RDNA 4.
+pt: LARP_NO_LIVE_QUADS=1: um contorno da versão AMD do LarpCity contra o vidro com cores de arco-íris em placas RDNA 4.
+pl: LARP_NO_LIVE_QUADS=1: obejście w wersji LarpCity dla AMD na tęczowe szkło na kartach RDNA 4.
+ru: LARP_NO_LIVE_QUADS=1: обход в сборке LarpCity для AMD против радужного стекла на картах RDNA 4.
+ja: LARP_NO_LIVE_QUADS=1：RDNA 4 カードでガラスが虹色になる問題への、LarpCity の AMD 向けビルドの回避策。
+ko: LARP_NO_LIVE_QUADS=1: RDNA 4 카드에서 유리가 무지개색으로 보이는 문제에 대한 LarpCity AMD 빌드의 우회책.
+zh: LARP_NO_LIVE_QUADS=1：LarpCity AMD 版本针对 RDNA 4 显卡上彩虹色玻璃的变通方案。
+tw: LARP_NO_LIVE_QUADS=1：LarpCity AMD 版本針對 RDNA 4 顯示卡上彩虹色玻璃的因應措施。

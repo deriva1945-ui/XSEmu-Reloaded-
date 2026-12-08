@@ -491,6 +491,7 @@ QString readRunner(const QJsonObject& o, RunnerSpec* out)
         option.environment = op.environment("environment");
         option.arguments = op.list("arguments");
         option.offArguments = op.list("offArguments");
+        option.advanced = op.flag("advanced");
         r.fail(op.problem());
         s.options << option;
     }
@@ -503,6 +504,7 @@ QString readRunner(const QJsonObject& o, RunnerSpec* out)
         setting.variable = st.str("variable");
         setting.arguments = st.list("arguments");
         setting.runnerArguments = st.list("runnerArguments");
+        setting.advanced = st.flag("advanced");
         const QJsonArray choices = st.array("choices");
         if (choices.size() < 2)
             st.failField(QStringLiteral("choices"), QStringLiteral("needs the default and at least one more"));
