@@ -226,6 +226,17 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
   volver a abrir el lanzador. Nombres accesibles en los controles nuevos. Código: `Theme::setTextScale`,
   `pages/settings/AccessibilitySection`.
 
+## Desinstalar y actualizar runners
+
+- Desinstalar quita solo el programa y conserva las partidas, los ajustes del juego, la caché y los
+  controles; pide confirmación, y borrar también los datos es una opción aparte que antes copia las
+  partidas al historial (`RunnerManager::uninstall`, `UninstallData`).
+- Arreglada la actualización con el archivo UPDATE de LarpCity, que siempre fallaba en Windows.
+- Los interruptores experimentales de larp (desbloqueo de MFG, precarga, conservar todos los
+  pipelines) llevan un aviso; el doctor de cierres los nombra si el juego se cerró enseguida o se
+  colgó con ellos encendidos y ofrece apagarlos para ese juego; el informe de errores los lista
+  (`GameTuning::addRiskyOptions`).
+
 ## Actualizaciones del lanzador
 
 - "Actualizar" abre primero un diálogo con las notas de la versión y el enlace a su página; solo se

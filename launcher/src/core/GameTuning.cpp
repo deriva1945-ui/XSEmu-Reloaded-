@@ -2,6 +2,7 @@
 
 #include "AppSettings.h"
 #include "Language.h"
+#include "Runner.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -159,6 +160,70 @@ Diagnosis diagnose(int exitCode, const QString& runnerId, quint32 vendorId, quin
         break;
     }
     return d;
+}
+
+QString riskyOptionWhy(const QString& runnerId, const QString& key)
+{
+    if (!runnerId.startsWith(QLatin1String("larp")))
+        return {};
+    if (key == QLatin1String("mfgUnlocker"))
+        return XT("Experimental: it forces DLSS multi frame generation past what the card and driver offer, and can close the game at its start.");
+    if (key == QLatin1String("preload"))
+        return XT("Experimental: it reads the game's data ahead and needs much more memory; with memory or video memory short the game can close at its start.");
+    if (key == QLatin1String("keepPipelines"))
+        return XT("Only for PCs with 64 GB of memory or more: below that, memory runs out and the game closes.");
+    return {};
+}
+
+void addRiskyOptions(Diagnosis& d, const RunnerSpec& spec, const QHash<QString, bool>& choices, bool suspicious)
+{
+    if (!suspicious)
+        return;
+    QStringList why;
+    for (const RunnerSpec::Option& option : spec.options) {
+        const QString risk = riskyOptionWhy(spec.id, option.key);
+        if (risk.isEmpty() || !RunnerSpec::optionOn(option, choices))
+            continue;
+        d.riskyOptions << option.label;
+        why << QStringLiteral("%1: %2").arg(option.label, risk);
+        const Change off{AppSettings::gameOptionKey(spec.id, option.key), false};
+        if (!d.changes.contains(off))
+            d.changes << off;
+    }
+    if (d.riskyOptions.isEmpty())
+        return;
+    const QString list = why.join(QLatin1Char(' '));
+    if (d.cause == Cause::Unknown) {
+        d.cause = Cause::RiskyOptions;
+        d.title = XT("Experimental switches were on");
+        d.explanation = XT("The game closed soon after it started while these switches of %1 were on. %2 The remedy turns them off for this game only; Undo turns them back on.")
+                            .arg(spec.name, list);
+    } else {
+        d.explanation += QLatin1Char(' ') + XT("These switches were on too and may be the cause: %1").arg(list);
+    }
+}
+
+QStringList riskyOptionsOn(const RunnerSpec& spec, const QHash<QString, bool>& choices)
+{
+    QStringList out;
+    for (const RunnerSpec::Option& option : spec.options) {
+        if (riskyOptionWhy(spec.id, option.key).isEmpty() || !RunnerSpec::optionOn(option, choices))
+            continue;
+        QStringList how;
+        for (const auto& [name, value] : option.environment)
+            how << name + QLatin1Char('=') + value;
+        how << option.arguments;
+        out << (how.isEmpty() ? option.label : QStringLiteral("%1 (%2)").arg(option.label, how.join(QLatin1Char(' '))));
+    }
+    return out;
+}
+
+bool suspiciousRun(const QVariantMap& lastRun)
+{
+    if (lastRun.contains(QStringLiteral("exitCode")))
+        return true;
+    return lastRun.value(QStringLiteral("ended")).toString() == QLatin1String("byItself")
+           && lastRun.value(QStringLiteral("seconds")).toLongLong() < kShortRunSeconds;
 }
 
 // --- memory assistant -----------------------------------------------------------------------------

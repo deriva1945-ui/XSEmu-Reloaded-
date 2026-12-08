@@ -189,6 +189,37 @@ arreglo del botón Quitar) llegaron en la v0.7.0 y ya están en la base.
   GitHub; un preset firmado entre dos PC. Mientras el menú del juego está abierto, el juego sigue
   recibiendo los botones del mando.
 
+## Octava sesión (9 de diciembre de 2026): desinstalar borraba las partidas, la actualización fallaba
+
+Tres fallos que el jugador vio la misma noche: el juego se cerraba, actualizar larp no funcionaba y,
+tras desinstalarlo, no se podía volver a instalar.
+
+- **Desinstalar borraba las partidas** (causa raíz: `RunnerManager::uninstall` borraba la carpeta
+  entera del runner, con `data\`, `cache\` y `controls.ini`, sin preguntar). Ahora solo quita el
+  programa (`app\`, `app.old\`, lo que deja una instalación a medias y los registros de instalación)
+  y conserva todo lo demás. Desinstalar pide confirmación y dice qué se borra y qué se queda;
+  «Borrar también sus partidas, ajustes del juego y caché» es aparte, desactivado, y antes copia las
+  partidas al historial (marcadas para que no se pierdan con el límite). Si la copia falla, no se
+  borra nada.
+- **Actualizar larp fallaba siempre que había archivo UPDATE** (causa raíz: `RunnerInstall::layUpdate`
+  dejaba abierto `runner.json` mientras seguían los pasos; en Windows eso impide escribir el registro
+  nuevo, «Acceso denegado», y la instalación se deshacía). Reproducido con un test de punta a punta y
+  arreglado cerrando el archivo antes de seguir. La ruta del archivo FULL no tenía el fallo.
+- **El juego que se cierra solo**: la última partida duró 17 s y larp salió con código 0, así que el
+  lanzador la anotó como «El juego se cerró» y el doctor de cierres no la miraba. Ahora una partida que
+  termina sola en menos de 2 minutos, o un cierre con código, con interruptores experimentales
+  encendidos (desbloqueo de MFG, precarga, conservar todos los pipelines) los nombra como causa posible
+  y ofrece apagarlos solo para ese juego (se puede deshacer). Los interruptores llevan un aviso en
+  Runners y en los ajustes por juego, y el informe de errores los lista. No se cambian los ajustes del
+  jugador.
+- **Pruebas nuevas**: `tst_runnerfix` (desinstalar conserva datos, caché y controles y vuelve a
+  ofrecer Instalar; desinstalar tras una actualización fallida; borrar datos copia antes las partidas
+  y se detiene si no puede; actualización con archivo UPDATE en dos formas y sin el programa; el
+  doctor de cierres y el informe con los interruptores experimentales).
+- **Sin probar**: la actualización real desde GitHub con los archivos de LarpCity; el diálogo de
+  desinstalar con clic real; que los interruptores sean de verdad la causa del cierre (no hay registro:
+  la desinstalación borró `crashes.log`).
+
 ## Aviso
 
 Durante la sesión se instaló el paquete de Python `jsonschema` (con `pip`) para ejecutar el

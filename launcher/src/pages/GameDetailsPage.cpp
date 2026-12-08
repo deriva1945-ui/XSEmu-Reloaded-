@@ -807,7 +807,11 @@ void GameDetailsPage::onExit(const EmulatorController::ExitInfo& info)
         run.insert(QStringLiteral("exitCode"), info.exitCode);
     else if (info.kind == K::DeviceRemoved)
         run.insert(QStringLiteral("exitCode"), int(0x887A0005u));
-    if (info.kind == K::Crash || info.kind == K::DeviceRemoved)
+    // XSEmu Reloaded: a run the game ended by itself is told apart, so one that ended at once can be
+    // read like a crash when experimental switches were on (GameTuning::addRiskyOptions)
+    if (info.kind == K::TitleExit)
+        run.insert(QStringLiteral("ended"), QStringLiteral("byItself"));
+    if (info.kind == K::Crash || info.kind == K::DeviceRemoved || info.kind == K::TitleExit)
         run.insert(QStringLiteral("runner"), m_s.emulator.runnerFor(info.game) ? m_s.emulator.runnerFor(info.game)->id : QString());
     m_runId.clear();
     m_s.settings.setLastRun(id, run);
@@ -1316,6 +1320,9 @@ void GameDetailsPage::refreshCrashes()
     if (lastRun.contains(QStringLiteral("exitCode")))
         diag = GameTuning::diagnose(lastRun.value(QStringLiteral("exitCode")).toInt(), lastRun.value(QStringLiteral("runner"), runner->id).toString(),
                                     hw.gpuVendorId, hw.dedicatedVramBytes);
+    // XSEmu Reloaded: experimental switches on during a crash, or a run that ended by itself at once
+    if (lastRun.value(QStringLiteral("runner"), runner->id).toString() == runner->id)
+        GameTuning::addRiskyOptions(diag, *runner, m_s.settings.runnerOptions(runner->id, m_game.titleId()), GameTuning::suspiciousRun(lastRun));
     const bool remedyApplied = GameTuning::applied(m_s.settings, m_game.titleId(), QStringLiteral("crash"));
     m_crashCard->begin();
     if (r.total == 0 && r.gameLogs.isEmpty() && r.dumps.isEmpty() && !diag.known() && !remedyApplied) {
@@ -1454,7 +1461,11 @@ void GameDetailsPage::addCrashDoctor(const GameTuning::Diagnosis& diag, const Ru
 {
     const QString id = m_game.titleId();
     if (diag.known()) {
-        m_crashCard->addText(XT("Last crash"), QStringLiteral("%1 (%2)").arg(diag.title, Format::exitCode(diag.exitCode)));
+        if (diag.cause == GameTuning::Cause::RiskyOptions)
+            m_crashCard->addText(XT("Last run"), diag.exitCode == 0 ? XT("%1: the game closed soon after it started").arg(diag.title)
+                                                                    : QStringLiteral("%1 (%2)").arg(diag.title, Format::exitCode(diag.exitCode)));
+        else
+            m_crashCard->addText(XT("Last crash"), QStringLiteral("%1 (%2)").arg(diag.title, Format::exitCode(diag.exitCode)));
         m_crashCard->addText(XT("Likely cause"), diag.explanation, Theme::Role::Text2);
     }
     if (diag.checkGraphicsFile) {
@@ -1771,6 +1782,10 @@ void GameDetailsPage::reportProblem()
             info.exitCode = run.value(QStringLiteral("exitCode")).toInt();
             info.cause = GameTuning::diagnose(info.exitCode, spec.id, hw.gpuVendorId, hw.dedicatedVramBytes).title;
         }
+        // XSEmu Reloaded: the experimental switches that were on, and a run that ended by itself at once
+        info.experimental = GameTuning::riskyOptionsOn(spec, m_s.settings.runnerOptions(spec.id, titleId));
+        if (run.value(QStringLiteral("ended")).toString() == QLatin1String("byItself"))
+            info.endedBySelfAfter = run.value(QStringLiteral("seconds")).toLongLong();
         QGuiApplication::clipboard()->setText(BugReport::markdown(info));
 
         // the text logs, without dumps, each one's last part

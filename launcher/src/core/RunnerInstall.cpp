@@ -505,8 +505,15 @@ void RunnerInstall::layUpdate(const QString& fullArchive, const QString& staging
                 fallBack(QStringLiteral("unpack"));
                 return;
             }
-            QFile f(QDir(m_dir).filePath(QStringLiteral("runner.json")));
-            const QString executable = f.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(f.readAll()).object().value(QLatin1String("executable")).toString() : QString();
+            // the record is read and closed here: next() runs the remaining steps before this returns,
+            // and on Windows a handle still open on runner.json makes finishInstall's write of the new
+            // record fail with access denied (every update through the UPDATE archive did)
+            QString executable;
+            {
+                QFile f(QDir(m_dir).filePath(QStringLiteral("runner.json")));
+                if (f.open(QIODevice::ReadOnly))
+                    executable = QJsonDocument::fromJson(f.readAll()).object().value(QLatin1String("executable")).toString();
+            }
             const QString target = updateTarget(unpacked, executable);
             if (target.isEmpty()) {
                 fallBack(XT("%1 is not in it").arg(QFileInfo(executable).fileName()));

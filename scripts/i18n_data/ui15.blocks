@@ -1,0 +1,168 @@
+#1
+es: Experimental: fuerza la generación de fotogramas múltiple de DLSS más allá de lo que ofrecen la tarjeta y el controlador, y puede cerrar el juego al iniciarse.
+fr: Expérimental : force la génération d'images multiple de DLSS au-delà de ce que proposent la carte et le pilote, et peut fermer le jeu à son démarrage.
+de: Experimentell: Erzwingt DLSS-Multi-Frame-Generation über das hinaus, was Karte und Treiber bieten, und kann das Spiel beim Start beenden.
+it: Sperimentale: forza la generazione di fotogrammi multipla di DLSS oltre ciò che offrono la scheda e il driver, e può chiudere il gioco all'avvio.
+pt: Experimental: força a geração de quadros múltipla do DLSS além do que a placa e o driver oferecem, e pode fechar o jogo ao iniciar.
+pl: Eksperymentalne: wymusza wieloklatkowe generowanie klatek DLSS ponad to, co oferują karta i sterownik, i może zamknąć grę przy uruchamianiu.
+ru: Экспериментально: принудительно включает многокадровую генерацию DLSS сверх того, что поддерживают видеокарта и драйвер, и может закрыть игру при запуске.
+ja: 実験的：カードとドライバーが対応する範囲を超えて DLSS のマルチフレーム生成を強制し、起動時にゲームが終了することがあります。
+ko: 실험적 기능: 그래픽 카드와 드라이버가 지원하는 범위를 넘어 DLSS 멀티 프레임 생성을 강제하며, 시작할 때 게임이 종료될 수 있습니다.
+zh: 实验性：强制启用超出显卡和驱动支持范围的 DLSS 多帧生成，可能导致游戏在启动时关闭。
+tw: 實驗性：強制啟用超出顯示卡和驅動程式支援範圍的 DLSS 多影格生成，可能導致遊戲在啟動時關閉。
+#2
+es: Experimental: lee por adelantado los datos del juego y necesita mucha más memoria; si falta memoria o memoria de vídeo, el juego puede cerrarse al iniciarse.
+fr: Expérimental : lit à l'avance les données du jeu et demande beaucoup plus de mémoire ; si la mémoire ou la mémoire vidéo manque, le jeu peut se fermer à son démarrage.
+de: Experimentell: Liest die Spieldaten im Voraus und braucht viel mehr Speicher; ist Arbeits- oder Grafikspeicher knapp, kann sich das Spiel beim Start beenden.
+it: Sperimentale: legge in anticipo i dati del gioco e richiede molta più memoria; se la memoria o la memoria video scarseggiano, il gioco può chiudersi all'avvio.
+pt: Experimental: lê os dados do jogo antecipadamente e precisa de muito mais memória; com pouca memória ou memória de vídeo, o jogo pode fechar ao iniciar.
+pl: Eksperymentalne: wczytuje dane gry z wyprzedzeniem i potrzebuje znacznie więcej pamięci; przy braku pamięci lub pamięci wideo gra może się zamknąć przy uruchamianiu.
+ru: Экспериментально: заранее считывает данные игры и требует намного больше памяти; при нехватке памяти или видеопамяти игра может закрыться при запуске.
+ja: 実験的：ゲームのデータを先読みするため、はるかに多くのメモリが必要です。メモリやビデオメモリが不足すると、起動時にゲームが終了することがあります。
+ko: 실험적 기능: 게임 데이터를 미리 읽으므로 훨씬 많은 메모리가 필요합니다. 메모리나 비디오 메모리가 부족하면 시작할 때 게임이 종료될 수 있습니다.
+zh: 实验性：预先读取游戏数据，需要多得多的内存；内存或显存不足时，游戏可能在启动时关闭。
+tw: 實驗性：預先讀取遊戲資料，需要多得多的記憶體；記憶體或顯示記憶體不足時，遊戲可能在啟動時關閉。
+#3
+es: Solo para PC con 64 GB de memoria o más: por debajo, la memoria se agota y el juego se cierra.
+fr: Uniquement pour les PC avec 64 Go de mémoire ou plus : en dessous, la mémoire s'épuise et le jeu se ferme.
+de: Nur für PCs mit 64 GB Arbeitsspeicher oder mehr: darunter geht der Speicher aus und das Spiel beendet sich.
+it: Solo per PC con 64 GB di memoria o più: al di sotto, la memoria si esaurisce e il gioco si chiude.
+pt: Apenas para PCs com 64 GB de memória ou mais: abaixo disso, a memória acaba e o jogo fecha.
+pl: Tylko dla komputerów z 64 GB pamięci lub więcej: poniżej tego pamięć się kończy i gra się zamyka.
+ru: Только для ПК с 64 ГБ памяти и больше: при меньшем объёме память заканчивается и игра закрывается.
+ja: 64 GB 以上のメモリを搭載した PC 専用です。それ未満ではメモリが不足し、ゲームが終了します。
+ko: 메모리가 64GB 이상인 PC 전용입니다. 그보다 적으면 메모리가 부족해 게임이 종료됩니다.
+zh: 仅适用于内存为 64 GB 或以上的电脑：低于此值时内存会耗尽，游戏会关闭。
+tw: 僅適用於記憶體為 64 GB 或以上的電腦：低於此值時記憶體會耗盡，遊戲會關閉。
+#4
+es: Había interruptores experimentales activados
+fr: Des options expérimentales étaient activées
+de: Experimentelle Schalter waren an
+it: Erano attive opzioni sperimentali
+pt: Havia opções experimentais ativadas
+pl: Włączone były opcje eksperymentalne
+ru: Были включены экспериментальные параметры
+ja: 実験的なスイッチがオンになっていました
+ko: 실험적 스위치가 켜져 있었습니다
+zh: 当时开启了实验性开关
+tw: 當時開啟了實驗性開關
+#5
+es: El juego se cerró poco después de iniciarse con estos interruptores de %1 activados. %2 El remedio los desactiva solo para este juego; Deshacer los vuelve a activar.
+fr: Le jeu s'est fermé peu après son démarrage alors que ces options de %1 étaient activées. %2 Le remède les désactive pour ce jeu seulement ; Annuler les réactive.
+de: Das Spiel hat sich kurz nach dem Start beendet, während diese Schalter von %1 an waren. %2 Die Abhilfe schaltet sie nur für dieses Spiel aus; Rückgängig schaltet sie wieder ein.
+it: Il gioco si è chiuso poco dopo l'avvio mentre queste opzioni di %1 erano attive. %2 Il rimedio le disattiva solo per questo gioco; Annulla le riattiva.
+pt: O jogo fechou pouco depois de iniciar enquanto estas opções de %1 estavam ativadas. %2 A solução as desativa só para este jogo; Desfazer as reativa.
+pl: Gra zamknęła się wkrótce po uruchomieniu, gdy te opcje %1 były włączone. %2 Rozwiązanie wyłącza je tylko dla tej gry; Cofnij włącza je ponownie.
+ru: Игра закрылась вскоре после запуска, когда были включены эти параметры %1. %2 Исправление отключает их только для этой игры; «Отменить» включает их снова.
+ja: %1 のこれらのスイッチがオンの状態で、ゲームは起動直後に終了しました。%2 対処ではこのゲームに限りオフにします。元に戻すと再びオンになります。
+ko: %1의 이 스위치들이 켜진 상태에서 게임이 시작 직후 종료되었습니다. %2 해결 방법은 이 게임에서만 끄며, 실행 취소하면 다시 켭니다.
+zh: 在 %1 的这些开关开启时，游戏启动后不久就关闭了。%2 修复方法仅为此游戏关闭它们；撤销会重新开启。
+tw: 在 %1 的這些開關開啟時，遊戲啟動後不久就關閉了。%2 修復方法僅為此遊戲關閉它們；復原會重新開啟。
+#6
+es: Estos interruptores también estaban activados y pueden ser la causa: %1
+fr: Ces options étaient aussi activées et peuvent en être la cause : %1
+de: Diese Schalter waren auch an und könnten die Ursache sein: %1
+it: Anche queste opzioni erano attive e potrebbero esserne la causa: %1
+pt: Estas opções também estavam ativadas e podem ser a causa: %1
+pl: Te opcje też były włączone i mogą być przyczyną: %1
+ru: Эти параметры тоже были включены и могут быть причиной: %1
+ja: 次のスイッチもオンになっており、原因の可能性があります：%1
+ko: 다음 스위치도 켜져 있었으며 원인일 수 있습니다: %1
+zh: 这些开关也处于开启状态，可能是原因：%1
+tw: 這些開關也處於開啟狀態，可能是原因：%1
+#7
+es: Antes de desinstalar %1
+fr: Avant de désinstaller %1
+de: Vor der Deinstallation von %1
+it: Prima di disinstallare %1
+pt: Antes de desinstalar %1
+pl: Przed odinstalowaniem %1
+ru: Перед удалением %1
+ja: %1 をアンインストールする前
+ko: %1 제거 전
+zh: 卸载 %1 之前
+tw: 解除安裝 %1 之前
+#8
+es: Las partidas de %1 no se pudieron copiar al historial de partidas, así que no se borró nada: %2
+fr: Les sauvegardes de %1 n'ont pas pu être copiées dans l'historique des sauvegardes, donc rien n'a été supprimé : %2
+de: Die Spielstände in %1 konnten nicht in den Spielstandverlauf kopiert werden, daher wurde nichts gelöscht: %2
+it: I salvataggi in %1 non sono stati copiati nella cronologia dei salvataggi, quindi non è stato eliminato nulla: %2
+pt: Os saves em %1 não puderam ser copiados para o histórico de saves, então nada foi apagado: %2
+pl: Nie udało się skopiować zapisów z %1 do historii zapisów, więc nic nie zostało usunięte: %2
+ru: Сохранения из %1 не удалось скопировать в историю сохранений, поэтому ничего не удалено: %2
+ja: %1 のセーブデータをセーブ履歴にコピーできなかったため、何も削除していません：%2
+ko: %1의 저장 데이터를 저장 기록에 복사하지 못해 아무것도 삭제하지 않았습니다: %2
+zh: 无法将 %1 中的存档复制到存档历史，因此未删除任何内容：%2
+tw: 無法將 %1 中的存檔複製到存檔歷史，因此未刪除任何內容：%2
+#9
+es: %1: el juego se cerró poco después de iniciarse
+fr: %1 : le jeu s'est fermé peu après son démarrage
+de: %1: Das Spiel hat sich kurz nach dem Start beendet
+it: %1: il gioco si è chiuso poco dopo l'avvio
+pt: %1: o jogo fechou pouco depois de iniciar
+pl: %1: gra zamknęła się wkrótce po uruchomieniu
+ru: %1: игра закрылась вскоре после запуска
+ja: %1：ゲームは起動直後に終了しました
+ko: %1: 게임이 시작 직후 종료되었습니다
+zh: %1：游戏启动后不久就关闭了
+tw: %1：遊戲啟動後不久就關閉了
+#10
+es: ¿Desinstalar %1?
+fr: Désinstaller %1 ?
+de: %1 deinstallieren?
+it: Disinstallare %1?
+pt: Desinstalar %1?
+pl: Odinstalować %1?
+ru: Удалить %1?
+ja: %1 をアンインストールしますか？
+ko: %1을(를) 제거할까요?
+zh: 卸载 %1？
+tw: 解除安裝 %1？
+#11
+es: Borra el programa en %1. Tus partidas, ajustes del juego, controles y caché de shaders se quedan ahí, así que al instalarlo de nuevo sigues donde lo dejaste.
+fr: Supprime le programme dans %1. Vos sauvegardes, réglages du jeu, contrôles et cache de shaders y restent, donc en le réinstallant vous reprenez là où vous en étiez.
+de: Löscht das Programm in %1. Deine Spielstände, Spieleinstellungen, Steuerung und der Shader-Cache bleiben dort, sodass du nach einer Neuinstallation dort weitermachst, wo du aufgehört hast.
+it: Elimina il programma in %1. I tuoi salvataggi, le impostazioni del gioco, i controlli e la cache degli shader restano lì, così reinstallandolo riprendi da dove avevi lasciato.
+pt: Apaga o programa em %1. Seus saves, configurações do jogo, controles e cache de shaders ficam lá, então ao instalá-lo de novo você continua de onde parou.
+pl: Usuwa program w %1. Twoje zapisy, ustawienia gry, sterowanie i pamięć podręczna shaderów zostają, więc po ponownej instalacji zaczniesz tam, gdzie skończyłeś.
+ru: Удаляет программу в %1. Ваши сохранения, настройки игры, управление и кэш шейдеров остаются там, поэтому после повторной установки вы продолжите с того же места.
+ja: %1 のプログラムを削除します。セーブデータ、ゲームの設定、操作設定、シェーダーキャッシュはそこに残るため、再インストールすると続きから遊べます。
+ko: %1의 프로그램을 삭제합니다. 저장 데이터, 게임 설정, 조작 설정, 셰이더 캐시는 그대로 남으므로 다시 설치하면 하던 곳부터 이어서 할 수 있습니다.
+zh: 删除 %1 中的程序。你的存档、游戏设置、操作设置和着色器缓存会保留在那里，重新安装后可以从上次的位置继续。
+tw: 刪除 %1 中的程式。你的存檔、遊戲設定、操作設定和著色器快取會保留在那裡，重新安裝後可以從上次的位置繼續。
+#12
+es: Borrar también sus partidas, ajustes del juego y caché
+fr: Supprimer aussi ses sauvegardes, réglages du jeu et cache
+de: Auch Spielstände, Spieleinstellungen und Cache löschen
+it: Elimina anche salvataggi, impostazioni del gioco e cache
+pt: Apagar também os saves, configurações do jogo e cache
+pl: Usuń też zapisy, ustawienia gry i pamięć podręczną
+ru: Также удалить сохранения, настройки игры и кэш
+ja: セーブデータ、ゲームの設定、キャッシュも削除する
+ko: 저장 데이터, 게임 설정, 캐시도 삭제
+zh: 同时删除存档、游戏设置和缓存
+tw: 同時刪除存檔、遊戲設定和快取
+#13
+es: Antes se guarda una copia de las partidas en el historial de partidas (página Partidas). Sin la caché, el siguiente inicio vuelve a traducir todos los shaders.
+fr: Une copie des sauvegardes est d'abord placée dans l'historique des sauvegardes (page Sauvegardes). Sans le cache, le prochain démarrage retraduit tous les shaders.
+de: Zuerst kommt eine Kopie der Spielstände in den Spielstandverlauf (Seite Spielstände). Ohne den Cache übersetzt der nächste Start alle Shader neu.
+it: Prima una copia dei salvataggi va nella cronologia dei salvataggi (pagina Salvataggi). Senza la cache, il prossimo avvio traduce di nuovo tutti gli shader.
+pt: Antes, uma cópia dos saves vai para o histórico de saves (página Saves). Sem o cache, a próxima inicialização traduz todos os shaders de novo.
+pl: Najpierw kopia zapisów trafia do historii zapisów (strona Zapisy). Bez pamięci podręcznej następne uruchomienie ponownie przetłumaczy wszystkie shadery.
+ru: Сначала копия сохранений помещается в историю сохранений (страница «Сохранения»). Без кэша при следующем запуске все шейдеры будут переведены заново.
+ja: 先にセーブデータのコピーがセーブ履歴（セーブページ）に保存されます。キャッシュがないと、次回の起動ですべてのシェーダーを再変換します。
+ko: 먼저 저장 데이터의 사본이 저장 기록(저장 페이지)에 보관됩니다. 캐시가 없으면 다음 시작 때 모든 셰이더를 다시 변환합니다.
+zh: 会先把存档的副本放入存档历史（存档页面）。没有缓存时，下次启动会重新转换所有着色器。
+tw: 會先把存檔的副本放入存檔歷史（存檔頁面）。沒有快取時，下次啟動會重新轉換所有著色器。
+#14
+es: Desinstalar y borrar datos
+fr: Désinstaller et supprimer les données
+de: Deinstallieren und Daten löschen
+it: Disinstalla ed elimina i dati
+pt: Desinstalar e apagar dados
+pl: Odinstaluj i usuń dane
+ru: Удалить вместе с данными
+ja: アンインストールしてデータを削除
+ko: 제거하고 데이터 삭제
+zh: 卸载并删除数据
+tw: 解除安裝並刪除資料

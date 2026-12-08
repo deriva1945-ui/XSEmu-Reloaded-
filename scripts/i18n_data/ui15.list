@@ -1,0 +1,14 @@
+Experimental: it forces DLSS multi frame generation past what the card and driver offer, and can close the game at its start.
+Experimental: it reads the game's data ahead and needs much more memory; with memory or video memory short the game can close at its start.
+Only for PCs with 64 GB of memory or more: below that, memory runs out and the game closes.
+Experimental switches were on
+The game closed soon after it started while these switches of %1 were on. %2 The remedy turns them off for this game only; Undo turns them back on.
+These switches were on too and may be the cause: %1
+Before uninstalling %1
+The saves in %1 could not be copied to the save history, so nothing was deleted: %2
+%1: the game closed soon after it started
+Uninstall %1?
+Deletes the program in %1. Your saves, game settings, controls and shader cache stay there, so installing it again picks up where you left off.
+Also delete its saves, game settings and cache
+A copy of the saves goes to the save history first (Saves page). Without the cache, the next start translates every shader again.
+Uninstall and delete data

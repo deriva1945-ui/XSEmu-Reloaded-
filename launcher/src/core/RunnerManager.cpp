@@ -6,6 +6,7 @@
 #include "Paths.h"
 #include "RunnerInstall.h"
 #include "RunnerUpdate.h"
+#include "SaveSnapshots.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -1223,7 +1224,19 @@ void RunnerManager::cancel()
         m_copy->stop->store(true);
 }
 
-bool RunnerManager::uninstall(const QString& id, QString* error)
+QStringList RunnerManager::programEntries(const RunnerSpec& spec)
+{
+    // the program and what installing it leaves; everything else in the folder is the player's
+    QStringList out{QStringLiteral("app"),         QStringLiteral("app.old"),          QStringLiteral("bin"),
+                    QStringLiteral("bin.old"),     QStringLiteral("staging"),          QStringLiteral("download"),
+                    QStringLiteral("update-unpacked"), QStringLiteral("runner.json"),  QStringLiteral("install-failed.json"), QStringLiteral("install.log"),
+                    QStringLiteral("adopted.json")};
+    if (spec.install == RunnerSpec::Install::BuildFromSource)
+        out << QStringLiteral("s") << QStringLiteral("t"); // the source checkout and its build
+    return out;
+}
+
+bool RunnerManager::uninstall(const QString& id, QString* error, UninstallData data)
 {
     const RunnerSpec* spec = this->spec(id);
     if (!spec || spec->shipsWithLauncher()) {
@@ -1237,6 +1250,29 @@ bool RunnerManager::uninstall(const QString& id, QString* error)
             *error = busy;
         return false;
     }
+    const QString dir = Paths::runnerDir(id);
+    const bool everything = data == UninstallData::Delete;
+    if (everything) {
+        // XSEmu Reloaded: the saves are copied to the save history before anything is deleted, and kept
+        // there whatever its limit; one copy that fails stops the uninstall with nothing removed
+        const QDir titles(QDir(dir).filePath(QStringLiteral("data")));
+        for (const QString& title : titles.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
+            const QString saves = QDir(titles.filePath(title)).filePath(QStringLiteral("saves"));
+            if (!QFileInfo(saves).isDir())
+                continue;
+            const QString game = m_gameForTitle ? m_gameForTitle(title.toUpper()) : QString();
+            SaveSnapshots::Snapshot made;
+            QString why;
+            if (!SaveSnapshots::take(Paths::launcherDataDir(), game.isEmpty() ? QStringLiteral("titleid-") + title.toUpper() : game, id, saves,
+                                     QStringLiteral("uninstall"), &why, &made)
+                || (!made.path.isEmpty() && !SaveSnapshots::setTag(made, XT("Before uninstalling %1").arg(spec->name), true, &why))) {
+                if (error)
+                    *error = XT("The saves in %1 could not be copied to the save history, so nothing was deleted: %2")
+                                 .arg(QDir::toNativeSeparators(saves), why);
+                return false;
+            }
+        }
+    }
     m_errors.remove(id);
     m_sizes.remove(id);
     m_removing.insert(id);
@@ -1245,16 +1281,26 @@ bool RunnerManager::uninstall(const QString& id, QString* error)
     // a built runner's folder holds its whole build: delete it off the UI thread. The install record
     // goes last, so a file in use leaves it behind with the rest: status() reads a record whose program
     // is gone as Failed with the folder named, and the card offers Install over it and Uninstall again.
+    // XSEmu Reloaded: by default only the program's entries go (programEntries); the player's data,
+    // cache and controls stay for the next install.
     const QPointer<RunnerManager> self = this;
-    QThreadPool::globalInstance()->start([self, id, dir = Paths::runnerDir(id), name = spec->name] {
+    QThreadPool::globalInstance()->start([self, id, dir, everything, program = programEntries(*spec), name = spec->name] {
         bool ok = true;
         QDir d(dir);
         for (const QFileInfo& fi : d.entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System)) {
             if (fi.fileName() == QLatin1String("runner.json"))
                 continue;
+            if (!everything && !program.contains(fi.fileName(), Qt::CaseInsensitive))
+                continue;
             ok = (fi.isDir() && !fi.isSymLink() ? QDir(fi.absoluteFilePath()).removeRecursively() : QFile::remove(fi.absoluteFilePath())) && ok;
         }
-        ok = ok && d.removeRecursively();
+        if (everything)
+            ok = ok && d.removeRecursively();
+        else if (ok && d.exists(QStringLiteral("runner.json")))
+            ok = d.remove(QStringLiteral("runner.json"));
+        // a folder with nothing of the player's left goes too
+        if (ok && !everything && d.exists() && d.isEmpty(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System))
+            QDir().rmdir(dir);
         const QString why = ok ? QString() : XT("Some files of %1 are in use; stop it and try again.").arg(name);
         QMetaObject::invokeMethod(qApp, [self, id, ok, why] {
             if (!self)

@@ -16,11 +16,14 @@
 //
 // Nothing here is per frame; graphicsFile() walks at most a few folders of the game's directory.
 
+#include <QHash>
 #include <QList>
 #include <QString>
+#include <QStringList>
 #include <QVariant>
 
 class AppSettings;
+struct RunnerSpec;
 
 namespace GameTuning {
 
@@ -52,6 +55,8 @@ enum class Cause {
     AccessViolation,     // 0xC0000005 (-1073741819); on AMD, the driver's shader compiler (amdxc64.dll)
     StackBuffer,         // 0xC0000409 (-1073740791): the wrong GPU or video memory ran out
     MissingGraphicsFile, // 0x80000003 (-2147483645): ttdb_graphics.ttpf missing
+    RiskyOptions,        // no code of its own: a crash or a run that ended by itself at once, with
+                         // experimental switches on (riskyOptions)
 };
 
 struct Diagnosis {
@@ -64,11 +69,29 @@ struct Diagnosis {
     bool clearCache = false;         // also offer to clear the runner's cache (after a backup)
     bool checkGraphicsFile = false;  // look at ttdb_graphics.ttpf
     QString otherRunner;             // a runner the remedy suggests instead ("larp-amd"); empty: none
+    QStringList riskyOptions;        // the experimental switches that were on, by their labels
     bool known() const { return cause != Cause::Unknown; }
 };
 
 // runnerId: the runner the game ran with ("larp", "larp-amd"); vram: dedicated video memory, 0 unknown.
 Diagnosis diagnose(int exitCode, const QString& runnerId, quint32 vendorId, quint64 vramBytes);
+
+// XSEmu Reloaded: a runner's switches that can close the game at its start on some PCs (larp's MFG
+// unlocker, its preload, keeping every pipeline). Empty: the switch is not one of them; otherwise one
+// sentence of why, for the switch's row and the crash doctor.
+QString riskyOptionWhy(const QString& runnerId, const QString& key);
+// A run that ended by itself this soon (seconds) is read like a crash when risky switches were on.
+inline constexpr qint64 kShortRunSeconds = 120;
+// The switches of `spec` that riskyOptionWhy() names and `choices` (AppSettings::runnerOptions for the
+// game) has on. When `suspicious` (a crash, or a run that ended by itself within kShortRunSeconds) and
+// any is on, the diagnosis names them as a possible cause and its remedy turns them off for the game,
+// reversibly; a diagnosis with a cause of its own keeps it and gains them.
+void addRiskyOptions(Diagnosis& d, const RunnerSpec& spec, const QHash<QString, bool>& choices, bool suspicious);
+// The switches riskyOptionWhy() names that are on, as "Label (VARIABLE=1)" (English, for a bug report).
+QStringList riskyOptionsOn(const RunnerSpec& spec, const QHash<QString, bool>& choices);
+// A game's last run (AppSettings::lastRun) that addRiskyOptions reads as suspicious: a crash code, or
+// "ended": "byItself" within kShortRunSeconds.
+bool suspiciousRun(const QVariantMap& lastRun);
 
 // --- memory assistant -----------------------------------------------------------------------------
 

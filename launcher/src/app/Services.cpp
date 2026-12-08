@@ -25,6 +25,14 @@ Services::Services(QObject* parent)
             return QStringLiteral("%1 is pre-caching %2; cancel the pre-cache first.").arg(name, warmup.game().title());
         return {};
     });
+    // XSEmu Reloaded: an uninstall that deletes the data files its save copies under the game's own name
+    runners.setGameForTitle([this](const QString& titleId) -> QString {
+        for (const Game& g : library.games()) {
+            if (g.xboxTitleId.compare(titleId, Qt::CaseInsensitive) == 0)
+                return g.titleId();
+        }
+        return {};
+    });
     emulator.setRunners(&runners);
     emulator.setCoverUrl([this](const QString& titleId) { return covers.publicArtUrl(titleId, CoverCache::Kind::Grid); });
     warmup.setRunners(&runners);

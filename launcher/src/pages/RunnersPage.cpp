@@ -12,6 +12,7 @@
 #include "core/CustomRunner.h"
 #include "core/CacheTools.h"
 #include "core/Format.h"
+#include "core/GameTuning.h"
 #include "core/HardwareInfo.h"
 #include "core/LaunchConfig.h"
 #include "core/ModMenu.h"
@@ -302,6 +303,13 @@ public:
             auto* what = new Label(option.description, Label::Style::Small, Theme::Role::Text3);
             what->setWordWrap(true);
             text->addWidget(what);
+            // XSEmu Reloaded: a switch that can close the game at its start says so under it
+            if (const QString risk = GameTuning::riskyOptionWhy(spec.id, option.key); !risk.isEmpty()) {
+                auto* warn = new Label(risk, Label::Style::Small, Theme::Role::Warning);
+                warn->setObjectName(QStringLiteral("optionRisk-%1-%2").arg(spec.id, option.key));
+                warn->setWordWrap(true);
+                text->addWidget(warn);
+            }
             rh->addLayout(text, 1);
             auto* toggle = new Toggle;
             toggle->setObjectName(QStringLiteral("option-%1-%2").arg(spec.id, option.key));
@@ -609,15 +617,81 @@ public:
                 showNote(ok, error);
         });
         connect(m_log, &Button::clicked, this, [this] { QDesktopServices::openUrl(QUrl::fromLocalFile(m_s.runners.installLogPath(m_spec.id))); });
-        connect(m_uninstall, &Button::clicked, this, [this] {
+        connect(m_uninstall, &Button::clicked, this, [this] { confirmUninstall(); });
+        connect(m_makeDefault, &Button::clicked, this, [this] { m_s.settings.setDefaultRunner(m_spec.id); });
+        refresh();
+    }
+
+    // XSEmu Reloaded: Uninstall asks first and says what goes and what stays. The player's data stays
+    // unless the switch (off) says otherwise, and then the saves are copied to the save history first.
+    void confirmUninstall()
+    {
+        auto* d = new Dialog(window(), 520);
+        d->setObjectName(QStringLiteral("uninstallDialog"));
+        d->setIcon(QStringLiteral("trash"), int(Theme::Tone::Danger));
+        d->setTitle(XT("Uninstall %1?").arg(m_spec.name));
+        const QString folder = QDir::toNativeSeparators(m_spec.dataDir());
+        auto* lead = new Label(XT("Deletes the program in %1. Your saves, game settings, controls and shader cache stay there, so installing it again picks up where you left off.")
+                                   .arg(folder),
+                               Label::Style::Small, Theme::Role::Text2);
+        lead->setWordWrap(true);
+        d->body()->addWidget(lead);
+        d->body()->addSpacing(12);
+        auto* row = new QWidget;
+        auto* h = new QHBoxLayout(row);
+        h->setContentsMargins(0, 0, 0, 0);
+        h->addWidget(new Label(XT("Also delete its saves, game settings and cache"), Label::Style::Small, Theme::Role::Text), 1);
+        auto* all = new Toggle;
+        all->setObjectName(QStringLiteral("uninstallDeleteData"));
+        all->setChecked(false);
+        h->addWidget(all);
+        d->body()->addWidget(row);
+        auto* note = new Label(XT("A copy of the saves goes to the save history first (Saves page). Without the cache, the next start translates every shader again."),
+                               Label::Style::Caption, Theme::Role::Text3);
+        note->setWordWrap(true);
+        d->body()->addWidget(note);
+        auto* problem = new Label({}, Label::Style::Caption, Theme::Role::Danger);
+        problem->setWordWrap(true);
+        problem->hide();
+        d->body()->addWidget(problem);
+        auto* cancel = new Button(XT("Cancel"), Button::Variant::Secondary, Button::Size::Small);
+        connect(cancel, &Button::clicked, d, &Dialog::dismiss);
+        d->addButton(cancel);
+        auto* go = new Button(XT("Uninstall"), Button::Variant::Danger, Button::Size::Small);
+        go->setObjectName(QStringLiteral("confirmUninstall"));
+        connect(all, &Toggle::toggled, go, [go](bool on) { go->setText(on ? XT("Uninstall and delete data") : XT("Uninstall")); });
+        connect(go, &Button::clicked, d, [this, d, all, problem] {
+            QString error;
+            if (!uninstallNow(all->isChecked() ? RunnerManager::UninstallData::Delete : RunnerManager::UninstallData::Keep, &error)) {
+                problem->setText(error);
+                problem->show();
+                return;
+            }
+            d->dismiss();
+        });
+        d->addButton(go);
+        d->open();
+    }
+
+    bool uninstallNow(RunnerManager::UninstallData how, QString* error)
+    {
+        // the setup state is read before the uninstall makes this runner not runnable
+        Services& services = m_s;
+        const RunnerSpec runner = m_spec;
+        QList<RunnerSpec::SetupStep> undo;
+        for (const RunnerSpec::SetupStep& step : runner.setup) {
+            if (step.undo && services.runnerSetup.state(runner.id, step.key).outcome == RunnerSetup::Outcome::Done)
+                undo << step;
+        }
+        const bool ok = services.runners.uninstall(runner.id, error, how);
+        showNote(ok, ok ? QString() : *error);
+        if (!ok)
+            return false;
+        {
             // XSEmu Reloaded: what the runner's setup steps changed on this PC (larp's NVIDIA driver
             // profile) goes too, unless another installed runner still has the same step set; through
-            // Windows' prompt where it needs administrator rights. The uninstall goes ahead either way.
-            Services& services = m_s;
-            const RunnerSpec runner = m_spec;
-            for (const RunnerSpec::SetupStep& step : runner.setup) {
-                if (!step.undo || services.runnerSetup.state(runner.id, step.key).outcome != RunnerSetup::Outcome::Done)
-                    continue;
+            // Windows' prompt where it needs administrator rights.
+            for (const RunnerSpec::SetupStep& step : std::as_const(undo)) {
                 bool shared = false;
                 for (const RunnerSpec& other : Runners::curated()) {
                     if (other.id == runner.id || !services.runners.isRunnable(other.id))
@@ -628,11 +702,8 @@ public:
                 if (!shared)
                     services.runnerSetup.run(runner, step, RunnerSetup::Mode::Undo, true);
             }
-            QString error;
-            showNote(m_s.runners.uninstall(m_spec.id, &error), error);
-        });
-        connect(m_makeDefault, &Button::clicked, this, [this] { m_s.settings.setDefaultRunner(m_spec.id); });
-        refresh();
+        }
+        return true;
     }
 
     QString runnerId() const { return m_spec.id; }

@@ -36,6 +36,10 @@ struct Info {
     bool exited = false;   // there is a last run
     int exitCode = 0;
     QString cause;         // the crash doctor's title for the exit code; may be empty
+    // XSEmu Reloaded: the experimental switches on ("Label (LARP_X=1)"), and how long a last run that
+    // the game ended by itself lasted (-1: it did not)
+    QStringList experimental;
+    qint64 endedBySelfAfter = -1;
 };
 
 QString markdown(const Info& info);

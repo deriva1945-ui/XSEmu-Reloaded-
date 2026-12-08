@@ -154,9 +154,21 @@ public:
     // bad update or a version picked by mistake is one click away from working again.
     bool rollback(const QString& id, QString* error = nullptr);
     void cancel();
-    // Delete the runner's folder on a worker thread (state Uninstalling meanwhile; uninstalled()
-    // follows). Refused with *error while busyReason() says why, a running game or pre-cache included.
-    bool uninstall(const QString& id, QString* error = nullptr);
+    // XSEmu Reloaded: what an uninstall does with the player's files in the runner's folder.
+    //   Keep:   only the program goes (app\ or bin\, app.old\, what an install left half done, the
+    //           install records); data\ (saves, settings), cache\, controls*.ini and every other file
+    //           stay, so installing it again picks up where the player left off.
+    //   Delete: the whole folder goes, after a copy of each title's saves in the save history
+    //           (SaveSnapshots, reason "uninstall"); a copy that cannot be made refuses the uninstall.
+    enum class UninstallData { Keep, Delete };
+    // Remove the runner on a worker thread (state Uninstalling meanwhile; uninstalled() follows).
+    // Refused with *error while busyReason() says why, a running game or pre-cache included.
+    bool uninstall(const QString& id, QString* error = nullptr, UninstallData data = UninstallData::Keep);
+    // The game (package identity) a title id's saves belong to, for the save history's copy before an
+    // uninstall deletes them; empty: "titleid-<id>".
+    void setGameForTitle(std::function<QString(const QString& titleId)> gameFor) { m_gameForTitle = std::move(gameFor); }
+    // What an uninstall that keeps the data removes from the runner's folder (names in it).
+    static QStringList programEntries(const RunnerSpec& spec);
 
     // Forget a user-added runner: its AppSettings entry, its location and switches, a default that
     // named it (which becomes fallbackRunner) and the games that chose it. Its files stay on disk: the
@@ -310,6 +322,7 @@ private:
     };
     std::optional<Rebuild> m_rebuild;
     QSet<QString> m_removing; // being uninstalled
+    std::function<QString(const QString&)> m_gameForTitle; // XSEmu Reloaded: setGameForTitle()
     // Paths::setAdoptedRunners from every runner's adopted.json, then changed() for each that moved.
     void applyAdoptions();
     bool writeRecord(const QString& id, const QString& version, const QString& source, QString* error);

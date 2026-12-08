@@ -35,6 +35,13 @@ QString markdown(const Info& i)
                    .arg(i.exitCode)
                    .arg(quint32(i.exitCode), 8, 16, QLatin1Char('0'))
                    .arg(i.cause.isEmpty() ? QString() : QStringLiteral(": ") + i.cause);
+    } else if (i.endedBySelfAfter >= 0) {
+        out << QString() << QStringLiteral("### Last run");
+        out << QStringLiteral("- The game ended by itself after %1 s (exit code 0)").arg(i.endedBySelfAfter);
+    }
+    if (!i.experimental.isEmpty()) {
+        out << QString() << QStringLiteral("### Experimental switches on");
+        out << QStringLiteral("- ") + i.experimental.join(QStringLiteral("\n- "));
     }
     out << QString() << QStringLiteral("### Variables");
     out << (i.variables.isEmpty() ? QStringLiteral("- none beyond the defaults") : QStringLiteral("- `") + i.variables.join(QStringLiteral("`\n- `")) + QLatin1Char('`'));

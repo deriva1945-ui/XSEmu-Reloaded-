@@ -2,6 +2,7 @@
 #include "core/Language.h"
 
 #include "AppSettings.h"
+#include "GameTuning.h"
 #include "GraphicsPreset.h"
 #include "Paths.h"
 #include "Protocol.h"
@@ -124,7 +125,10 @@ QList<Row> rows(const AppSettings& settings, const QString& titleId, const Runne
             for (const RunnerSpec::Option& option : runner->options) {
                 if (option.advanced != advanced)
                     continue;
-                Row row = onOffRow(Kind::RunnerOption, AppSettings::gameOptionKey(runner->id, option.key), option.label, option.description,
+                // XSEmu Reloaded: a switch that can close the game at its start says so (GameTuning)
+                const QString risk = GameTuning::riskyOptionWhy(runner->id, option.key);
+                Row row = onOffRow(Kind::RunnerOption, AppSettings::gameOptionKey(runner->id, option.key), option.label,
+                                   risk.isEmpty() ? option.description : option.description + QLatin1Char(' ') + risk,
                                    RunnerSpec::optionOn(option, runnerWide));
                 row.group = group;
                 pick(row, chosen.value(row.key));
