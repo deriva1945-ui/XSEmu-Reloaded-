@@ -21,7 +21,7 @@ namespace SettingsKit {
 
 QString notInBuild()
 {
-    return QStringLiteral("Not in this XSEmu Core build yet.");
+    return XT("Not in this XSEmu Core build yet.");
 }
 
 Row::Row(const QString& label, const QString& help, QWidget* parent)
@@ -166,13 +166,13 @@ void Section::finish() const
 QString sectionIcon(const QString& title)
 {
     static const QHash<QString, QString> icons{
-        {QStringLiteral("Console"), QStringLiteral("gamepad")},     {QStringLiteral("Network"), QStringLiteral("network-off")},
-        {QStringLiteral("Shaders"), QStringLiteral("bolt")},        {QStringLiteral("Run profile"), QStringLiteral("chip")},
-        {QStringLiteral("Overlay"), QStringLiteral("overlay")},     {QStringLiteral("Game folders"), QStringLiteral("folder")},
-        {QStringLiteral("Input"), QStringLiteral("keyboard")},      {QStringLiteral("Graphics"), QStringLiteral("monitor")},
-        {QStringLiteral("Logs & crash reports"), QStringLiteral("file")}, {QStringLiteral("Updates"), QStringLiteral("refresh")},
-        {QStringLiteral("About"), QStringLiteral("info")},          {QStringLiteral("Saves"), QStringLiteral("save")},
-        {QStringLiteral("Linux"), QStringLiteral("runner")},         {QStringLiteral("Language"), QStringLiteral("key")},
+        {XT("Console"), QStringLiteral("gamepad")},     {XT("Network"), QStringLiteral("network-off")},
+        {XT("Shaders"), QStringLiteral("bolt")},        {XT("Run profile"), QStringLiteral("chip")},
+        {XT("Overlay"), QStringLiteral("overlay")},     {XT("Game folders"), QStringLiteral("folder")},
+        {XT("Input"), QStringLiteral("keyboard")},      {XT("Graphics"), QStringLiteral("monitor")},
+        {XT("Logs & crash reports"), QStringLiteral("file")}, {XT("Updates"), QStringLiteral("refresh")},
+        {XT("About"), QStringLiteral("info")},          {XT("Saves"), QStringLiteral("save")},
+        {XT("Linux"), QStringLiteral("runner")},         {XT("Language"), QStringLiteral("key")},
     };
     return icons.value(title);
 }

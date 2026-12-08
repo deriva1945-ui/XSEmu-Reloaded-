@@ -1,0 +1,900 @@
+#1
+es: Compilación local del runtime de la comunidad desde el código fuente.
+fr: Compilation locale du runtime communautaire depuis les sources.
+de: Lokaler Quellcode-Build der Community-Laufzeit.
+it: Build locale del runtime della community dai sorgenti.
+pt: Compilação local do runtime da comunidade a partir do código-fonte.
+pl: Lokalna kompilacja środowiska społeczności ze źródeł.
+ru: Локальная сборка среды сообщества из исходников.
+ja: コミュニティランタイムのローカルソースビルド。
+ko: 커뮤니티 런타임의 로컬 소스 빌드.
+zh: 社区运行时的本地源码构建。
+tw: 社群執行環境的本機原始碼建置。
+#2
+es: Traduciendo shaders
+fr: Traduction des shaders
+de: Shader werden übersetzt
+it: Traduzione degli shader
+pt: Traduzindo shaders
+pl: Tłumaczenie shaderów
+ru: Перевод шейдеров
+ja: シェーダーを変換中
+ko: 셰이더 변환 중
+zh: 正在转换着色器
+tw: 正在轉換著色器
+#3
+es: Creando pipelines
+fr: Construction des pipelines
+de: Pipelines werden gebaut
+it: Costruzione delle pipeline
+pt: Montando pipelines
+pl: Budowanie potoków
+ru: Сборка конвейеров
+ja: パイプラインを構築中
+ko: 파이프라인 생성 중
+zh: 正在构建管线
+tw: 正在建置管線
+#4
+es: Traduce los shaders del juego y luego crea las pipelines que usaron las partidas anteriores. Juega una vez antes para que warm --used tenga una lista de pipelines usadas.
+fr: Traduit les shaders du jeu, puis construit les pipelines utilisés lors des parties précédentes. Lancez d'abord le jeu une fois pour que warm --used ait une liste de pipelines utilisés.
+de: Übersetzt die Shader des Spiels und baut dann die Pipelines früherer Starts. Starten Sie das Spiel zuerst einmal, damit warm --used eine Liste genutzter Pipelines hat.
+it: Traduce gli shader del gioco, poi costruisce le pipeline usate nelle partite precedenti. Avvia prima il gioco una volta così warm --used ha un elenco di pipeline usate.
+pt: Traduz os shaders do jogo e depois monta os pipelines usados antes. Rode o jogo uma vez primeiro para que warm --used tenha uma lista de pipelines usados.
+pl: Tłumaczy shadery gry, a potem buduje potoki użyte wcześniej. Uruchom grę raz, aby warm --used miał listę użytych potoków.
+ru: Переводит шейдеры игры, затем собирает конвейеры прошлых запусков. Сначала запустите игру один раз, чтобы у warm --used был список использованных конвейеров.
+ja: ゲームのシェーダーを変換し、以前の実行で使われたパイプラインを構築します。warm --used に使用済みパイプラインの一覧ができるよう、先に一度ゲームを起動してください。
+ko: 게임 셰이더를 변환한 뒤 이전 실행에서 쓴 파이프라인을 만듭니다. warm --used가 사용한 파이프라인 목록을 갖도록 먼저 게임을 한 번 실행하세요.
+zh: 转换游戏的着色器，然后构建之前运行用过的管线。请先运行一次游戏，让 warm --used 有已用管线列表。
+tw: 轉換遊戲的著色器，然後建置之前執行用過的管線。請先執行一次遊戲，讓 warm --used 有已用管線清單。
+#5
+es: Traduce los shaders del juego y crea sus pipelines de cómputo.
+fr: Traduit les shaders du jeu et construit ses pipelines de calcul.
+de: Übersetzt die Shader des Spiels und baut seine Compute-Pipelines.
+it: Traduce gli shader del gioco e costruisce le sue pipeline di calcolo.
+pt: Traduz os shaders do jogo e monta os pipelines de computação.
+pl: Tłumaczy shadery gry i buduje jej potoki obliczeniowe.
+ru: Переводит шейдеры игры и собирает её вычислительные конвейеры.
+ja: ゲームのシェーダーを変換し、コンピュートパイプラインを構築します。
+ko: 게임 셰이더를 변환하고 컴퓨트 파이프라인을 만듭니다.
+zh: 转换游戏的着色器并构建其计算管线。
+tw: 轉換遊戲的著色器並建置其運算管線。
+#6
+es: Traduce los shaders del juego a su caché y crea aquí sus pipelines del equipo.
+fr: Traduit les shaders du jeu dans son cache et construit ici leurs pipelines hôtes.
+de: Übersetzt die Shader des Spiels in seinen Cache und baut hier ihre Host-Pipelines.
+it: Traduce gli shader del gioco nella sua cache e qui costruisce le loro pipeline host.
+pt: Traduz os shaders do jogo para o cache e monta aqui os pipelines do host.
+pl: Tłumaczy shadery gry do jej pamięci podręcznej i buduje tutaj ich potoki hosta.
+ru: Переводит шейдеры игры в её кэш и собирает здесь их конвейеры для ПК.
+ja: ゲームのシェーダーをキャッシュに変換し、ここでホスト用パイプラインを構築します。
+ko: 게임 셰이더를 캐시로 변환하고 여기서 호스트 파이프라인을 만듭니다.
+zh: 将游戏着色器转换到缓存中，并在此构建主机管线。
+tw: 將遊戲著色器轉換到快取中，並在此建置主機管線。
+#7
+es: Compilación del runtime de la comunidad añadida por el usuario.
+fr: Compilation du runtime communautaire ajoutée par l'utilisateur.
+de: Vom Benutzer hinzugefügter Quellcode-Build der Community-Laufzeit.
+it: Build del runtime della community aggiunta dall'utente.
+pt: Compilação do runtime da comunidade adicionada pelo usuário.
+pl: Kompilacja środowiska społeczności dodana przez użytkownika.
+ru: Сборка среды сообщества, добавленная пользователем.
+ja: ユーザーが追加したコミュニティランタイムのソースビルド。
+ko: 사용자가 추가한 커뮤니티 런타임 소스 빌드.
+zh: 用户添加的社区运行时源码构建。
+tw: 使用者新增的社群執行環境原始碼建置。
+#8
+es: Personalizado local
+fr: Personnalisé local
+de: Eigener lokal
+it: Personalizzato locale
+pt: Personalizado local
+pl: Własny lokalny
+ru: Свой локальный
+ja: カスタム（ローカル）
+ko: 사용자 지정 로컬
+zh: 自定义本地
+tw: 自訂本機
+#9
+es: No hay ningún runner instalado para ejecutar %1. Elige e instala uno en la página Runners, o escoge uno para este juego.
+fr: Aucun runner n'est installé pour lancer %1. Choisissez et installez-en un dans la page Runners, ou choisissez-en un pour ce jeu.
+de: Kein Runner ist installiert, um %1 auszuführen. Wählen und installieren Sie einen auf der Seite Runner oder wählen Sie einen für dieses Spiel.
+it: Nessun runner è installato per avviare %1. Scegline e installane uno nella pagina Runner, oppure scegline uno per questo gioco.
+pt: Nenhum runner está instalado para rodar %1. Escolha e instale um na página Runners, ou escolha um para este jogo.
+pl: Brak zainstalowanego runnera do uruchomienia %1. Wybierz i zainstaluj go na stronie Runnery albo wybierz runner dla tej gry.
+ru: Нет установленного раннера для запуска %1. Выберите и установите его на странице «Раннеры» или выберите раннер для этой игры.
+ja: %1 を実行するランナーがインストールされていません。ランナーページで選んでインストールするか、このゲーム用に選んでください。
+ko: %1을(를) 실행할 러너가 설치되어 있지 않습니다. 러너 페이지에서 골라 설치하거나 이 게임용으로 하나를 고르세요.
+zh: 没有安装可运行 %1 的运行器。请在运行器页面选择并安装一个，或为此游戏选择一个。
+tw: 沒有安裝可執行 %1 的執行器。請在執行器頁面選擇並安裝一個，或為此遊戲選擇一個。
+#10
+es: No se encontró %1 en %2.
+fr: %1 est introuvable dans %2.
+de: %1 wurde unter %2 nicht gefunden.
+it: %1 non è stato trovato in %2.
+pt: %1 não foi encontrado em %2.
+pl: Nie znaleziono %1 w %2.
+ru: %1 не найден в %2.
+ja: %2 に %1 が見つかりませんでした。
+ko: %2에서 %1을(를) 찾을 수 없습니다.
+zh: 在 %2 未找到 %1。
+tw: 在 %2 找不到 %1。
+#11
+es: %1 se ejecuta con %2, que no está instalado. Instálalo en la página Runners o elige otro runner para este juego.
+fr: %1 se lance avec %2, qui n'est pas installé. Installez-le dans la page Runners ou choisissez un autre runner pour ce jeu.
+de: %1 läuft mit %2, das nicht installiert ist. Installieren Sie es auf der Seite Runner oder wählen Sie einen anderen Runner für dieses Spiel.
+it: %1 si avvia con %2, che non è installato. Installalo nella pagina Runner o scegli un altro runner per questo gioco.
+pt: %1 roda com %2, que não está instalado. Instale-o na página Runners ou escolha outro runner para este jogo.
+pl: %1 działa z %2, który nie jest zainstalowany. Zainstaluj go na stronie Runnery albo wybierz inny runner dla tej gry.
+ru: %1 запускается через %2, который не установлен. Установите его на странице «Раннеры» или выберите другой раннер для этой игры.
+ja: %1 は %2 で実行されますが、インストールされていません。ランナーページでインストールするか、このゲーム用に別のランナーを選んでください。
+ko: %1은(는) %2(으)로 실행되지만 설치되어 있지 않습니다. 러너 페이지에서 설치하거나 이 게임용으로 다른 러너를 고르세요.
+zh: %1 使用 %2 运行，但它未安装。请在运行器页面安装，或为此游戏选择其他运行器。
+tw: %1 使用 %2 執行，但它未安裝。請在執行器頁面安裝，或為此遊戲選擇其他執行器。
+#12
+es: %1 No se inició nada.
+fr: %1 Rien n'a été lancé.
+de: %1 Es wurde nichts gestartet.
+it: %1 Non è stato avviato nulla.
+pt: %1 Nada foi iniciado.
+pl: %1 Nic nie zostało uruchomione.
+ru: %1 Ничего не запущено.
+ja: %1 何も起動していません。
+ko: %1 아무것도 시작하지 않았습니다.
+zh: %1 未启动任何内容。
+tw: %1 未啟動任何內容。
+#13
+es: La carpeta del juego %1 no existe o no tiene MicrosoftGame.config.
+fr: Le dossier du jeu %1 est absent ou n'a pas de MicrosoftGame.config.
+de: Der Spielordner %1 fehlt oder hat keine MicrosoftGame.config.
+it: La cartella del gioco %1 manca o non ha un MicrosoftGame.config.
+pt: A pasta do jogo %1 não existe ou não tem MicrosoftGame.config.
+pl: Folder gry %1 nie istnieje lub nie ma pliku MicrosoftGame.config.
+ru: Папка игры %1 отсутствует или в ней нет MicrosoftGame.config.
+ja: ゲームフォルダー %1 が見つからないか、MicrosoftGame.config がありません。
+ko: 게임 폴더 %1이(가) 없거나 MicrosoftGame.config가 없습니다.
+zh: 游戏文件夹 %1 不存在或没有 MicrosoftGame.config。
+tw: 遊戲資料夾 %1 不存在或沒有 MicrosoftGame.config。
+#14
+es: MicrosoftGame.config no indica ningún ejecutable.
+fr: MicrosoftGame.config n'indique aucun exécutable.
+de: MicrosoftGame.config nennt keine ausführbare Datei.
+it: MicrosoftGame.config non indica alcun eseguibile.
+pt: O MicrosoftGame.config não indica nenhum executável.
+pl: MicrosoftGame.config nie wskazuje pliku wykonywalnego.
+ru: В MicrosoftGame.config не указан исполняемый файл.
+ja: MicrosoftGame.config に実行ファイルが指定されていません。
+ko: MicrosoftGame.config에 실행 파일이 지정되어 있지 않습니다.
+zh: MicrosoftGame.config 未指定可执行文件。
+tw: MicrosoftGame.config 未指定執行檔。
+#15
+es: MicrosoftGame.config indica %1, pero ese archivo no está en la carpeta del juego.
+fr: MicrosoftGame.config indique %1, mais ce fichier n'existe pas dans le dossier du jeu.
+de: MicrosoftGame.config nennt %1, aber diese Datei gibt es im Spielordner nicht.
+it: MicrosoftGame.config indica %1, ma quel file non è nella cartella del gioco.
+pt: O MicrosoftGame.config indica %1, mas esse arquivo não está na pasta do jogo.
+pl: MicrosoftGame.config wskazuje %1, ale tego pliku nie ma w folderze gry.
+ru: В MicrosoftGame.config указан %1, но такого файла нет в папке игры.
+ja: MicrosoftGame.config は %1 を指定していますが、そのファイルはゲームフォルダーにありません。
+ko: MicrosoftGame.config에는 %1이(가) 지정되어 있지만 게임 폴더에 그 파일이 없습니다.
+zh: MicrosoftGame.config 指定了 %1，但游戏文件夹中没有该文件。
+tw: MicrosoftGame.config 指定了 %1，但遊戲資料夾中沒有該檔案。
+#16
+es: No hay memoria libre suficiente para empezar: %1 necesita unos %2 GB libres y este PC tiene %3 GB libres.
+fr: Pas assez de mémoire libre pour démarrer : %1 a besoin d'environ %2 Go libres et ce PC en a %3 Go.
+de: Nicht genug freier Speicher zum Starten: %1 braucht etwa %2 GB frei, dieser PC hat %3 GB frei.
+it: Memoria libera insufficiente per avviare: %1 richiede circa %2 GB liberi e questo PC ne ha %3 GB.
+pt: Memória livre insuficiente para iniciar: %1 precisa de cerca de %2 GB livres e este PC tem %3 GB livres.
+pl: Za mało wolnej pamięci, by wystartować: %1 potrzebuje około %2 GB, a ten komputer ma wolne %3 GB.
+ru: Недостаточно свободной памяти для запуска: %1 нужно около %2 ГБ, а на этом ПК свободно %3 ГБ.
+ja: 起動に必要な空きメモリが足りません。%1 には約 %2 GB 必要ですが、この PC の空きは %3 GB です。
+ko: 시작할 여유 메모리가 부족합니다. %1에는 약 %2GB가 필요하지만 이 PC의 여유 메모리는 %3GB입니다.
+zh: 可用内存不足，无法启动：%1 需要约 %2 GB 可用内存，而这台电脑只有 %3 GB。
+tw: 可用記憶體不足，無法啟動：%1 需要約 %2 GB 可用記憶體，而這台電腦只有 %3 GB。
+#17
+es: %1 solo funciona como %2, así que %3 empieza como %2 en lugar de %4.
+fr: %1 ne fonctionne qu'en %2, donc %3 démarre en %2 au lieu de %4.
+de: %1 läuft nur als %2, daher startet %3 als %2 statt als %4.
+it: %1 funziona solo come %2, quindi %3 parte come %2 invece di %4.
+pt: %1 roda só como %2, então %3 começa como %2 em vez de %4.
+pl: %1 działa tylko jako %2, więc %3 startuje jako %2 zamiast %4.
+ru: %1 работает только как %2, поэтому %3 запускается как %2 вместо %4.
+ja: %1 は %2 としてのみ動作するため、%3 は %4 ではなく %2 として起動します。
+ko: %1은(는) %2(으)로만 실행되므로 %3은(는) %4 대신 %2(으)로 시작합니다.
+zh: %1 只能作为 %2 运行，因此 %3 以 %2 而不是 %4 启动。
+tw: %1 只能作為 %2 執行，因此 %3 以 %2 而不是 %4 啟動。
+#18
+es: No se pudo escribir la consola en %1; XSEmu Core empieza con la consola que ya indica ese archivo, o Series S si no existe.
+fr: Impossible d'écrire la console dans %1 ; XSEmu Core démarre avec la console déjà indiquée dans ce fichier, ou Series S sans lui.
+de: Die Konsole konnte nicht in %1 geschrieben werden; XSEmu Core startet mit der Konsole, die diese Datei schon nennt, oder ohne sie als Series S.
+it: Impossibile scrivere la console in %1; XSEmu Core parte con la console già indicata in quel file, o Series S senza di esso.
+pt: Não foi possível gravar o console em %1; o XSEmu Core começa com o console que esse arquivo já indica, ou Series S sem ele.
+pl: Nie udało się zapisać konsoli w %1; XSEmu Core startuje z konsolą wskazaną już w tym pliku albo jako Series S bez niego.
+ru: Не удалось записать консоль в %1; XSEmu Core запустится с консолью, уже указанной в этом файле, или как Series S без него.
+ja: %1 にコンソールを書き込めませんでした。XSEmu Core はそのファイルに書かれているコンソールで起動し、ファイルがなければ Series S で起動します。
+ko: %1에 콘솔을 기록할 수 없습니다. XSEmu Core는 그 파일에 이미 적힌 콘솔로, 파일이 없으면 Series S로 시작합니다.
+zh: 无法把主机型号写入 %1；XSEmu Core 将使用该文件中已有的主机型号启动，没有该文件则为 Series S。
+tw: 無法把主機型號寫入 %1；XSEmu Core 將使用該檔案中已有的主機型號啟動，沒有該檔案則為 Series S。
+#19
+es: No se pudo abrir la tubería de control: %1
+fr: Impossible d'ouvrir le canal de contrôle : %1
+de: Die Steuer-Pipe konnte nicht geöffnet werden: %1
+it: Impossibile aprire la pipe di controllo: %1
+pt: Não foi possível abrir o pipe de controle: %1
+pl: Nie udało się otworzyć potoku sterującego: %1
+ru: Не удалось открыть канал управления: %1
+ja: 制御パイプを開けませんでした: %1
+ko: 제어 파이프를 열 수 없습니다: %1
+zh: 无法打开控制管道：%1
+tw: 無法開啟控制管道：%1
+#20
+es: Mods: %1 archivo(s) de una copia enlazada de la carpeta del juego, %2 complemento(s).
+fr: Mods : %1 fichier(s) d'une copie liée du dossier du jeu, %2 plugin(s).
+de: Mods: %1 Datei(en) aus einer verknüpften Kopie des Spielordners, %2 Plugin(s).
+it: Mod: %1 file da una copia collegata della cartella del gioco, %2 plugin.
+pt: Mods: %1 arquivo(s) de uma cópia vinculada da pasta do jogo, %2 plugin(s).
+pl: Mody: %1 plik(ów) z połączonej kopii folderu gry, %2 wtyczka(i).
+ru: Моды: файлов — %1 из связанной копии папки игры, плагинов — %2.
+ja: Mod: ゲームフォルダーのリンクコピーからのファイル %1 個、プラグイン %2 個。
+ko: 모드: 게임 폴더의 연결된 복사본에서 파일 %1개, 플러그인 %2개.
+zh: 模组：来自游戏文件夹链接副本的 %1 个文件，%2 个插件。
+tw: 模組：來自遊戲資料夾連結副本的 %1 個檔案，%2 個外掛。
+#21
+es: %1 se ejecuta mediante %2, en el prefijo %3.
+fr: %1 passe par %2, dans le préfixe %3.
+de: %1 läuft über %2 im Präfix %3.
+it: %1 gira tramite %2, nel prefisso %3.
+pt: %1 roda pelo %2, no prefixo %3.
+pl: %1 działa przez %2, w prefiksie %3.
+ru: %1 работает через %2 в префиксе %3.
+ja: %1 は %2 経由でプレフィックス %3 で動作します。
+ko: %1은(는) %2을(를) 통해 접두사 %3에서 실행됩니다.
+zh: %1 通过 %2 运行，前缀为 %3。
+tw: %1 透過 %2 執行，前綴為 %3。
+#22
+es: No se pudo guardar el ajuste %1 de XSEmu Core en %2.
+fr: Impossible d'enregistrer le réglage %1 de XSEmu Core dans %2.
+de: Die XSEmu-Core-Einstellung %1 konnte nicht in %2 gespeichert werden.
+it: Impossibile salvare l'impostazione %1 di XSEmu Core in %2.
+pt: Não foi possível salvar a configuração %1 do XSEmu Core em %2.
+pl: Nie udało się zapisać ustawienia XSEmu Core %1 w %2.
+ru: Не удалось сохранить настройку XSEmu Core %1 в %2.
+ja: XSEmu Core の設定 %1 を %2 に保存できませんでした。
+ko: XSEmu Core 설정 %1을(를) %2에 저장할 수 없습니다.
+zh: 无法将 XSEmu Core 设置 %1 保存到 %2。
+tw: 無法將 XSEmu Core 設定 %1 儲存到 %2。
+#23
+es: XSEmu Core se inició como %1, no como la %2 que pide la elección de Consola de este juego: revisa console.profile en %3.
+fr: XSEmu Core a démarré en %1, et non en %2 comme le demande le choix de console de ce jeu : vérifiez console.profile dans %3.
+de: XSEmu Core startete als %1, nicht als die %2, die die Konsolenwahl dieses Spiels verlangt: Prüfen Sie console.profile in %3.
+it: XSEmu Core è partito come %1, non come la %2 richiesta dalla scelta Console di questo gioco: controlla console.profile in %3.
+pt: O XSEmu Core começou como %1, não como o %2 que a escolha de Console deste jogo pede: confira console.profile em %3.
+pl: XSEmu Core uruchomił się jako %1, a nie %2, jak wymaga wybór konsoli dla tej gry: sprawdź console.profile w %3.
+ru: XSEmu Core запустился как %1, а не как %2, которую требует выбор консоли для этой игры: проверьте console.profile в %3.
+ja: XSEmu Core はこのゲームのコンソール設定が求める %2 ではなく %1 として起動しました。%3 の console.profile を確認してください。
+ko: XSEmu Core가 이 게임의 콘솔 선택에서 요구하는 %2이(가) 아니라 %1(으)로 시작했습니다. %3의 console.profile을 확인하세요.
+zh: XSEmu Core 以 %1 启动，而不是此游戏主机选项要求的 %2：请检查 %3 中的 console.profile。
+tw: XSEmu Core 以 %1 啟動，而不是此遊戲主機選項要求的 %2：請檢查 %3 中的 console.profile。
+#24
+es: XSEmu Core no aplicó el ajuste %1: %2
+fr: XSEmu Core n'a pas appliqué le réglage %1 : %2
+de: XSEmu Core hat die Einstellung %1 nicht übernommen: %2
+it: XSEmu Core non ha applicato l'impostazione %1: %2
+pt: O XSEmu Core não aplicou a configuração %1: %2
+pl: XSEmu Core nie zastosował ustawienia %1: %2
+ru: XSEmu Core не применил настройку %1: %2
+ja: XSEmu Core は設定 %1 を適用しませんでした: %2
+ko: XSEmu Core가 설정 %1을(를) 적용하지 않았습니다: %2
+zh: XSEmu Core 未应用设置 %1：%2
+tw: XSEmu Core 未套用設定 %1：%2
+#25
+es: No se pudieron quitar todos los mods tras la partida (el próximo Jugar lo vuelve a intentar): %1
+fr: Les mods n'ont pas tous pu être retirés après la partie (le prochain Jouer réessaie) : %1
+de: Die Mods konnten nach dem Spielen nicht alle entfernt werden (das nächste Spielen versucht es erneut): %1
+it: Non è stato possibile rimuovere tutte le mod dopo la partita (il prossimo Gioca riprova): %1
+pt: Nem todos os mods puderam ser retirados depois da partida (o próximo Jogar tenta de novo): %1
+pl: Nie udało się usunąć wszystkich modów po grze (następne Graj spróbuje ponownie): %1
+ru: Не все моды удалось убрать после игры (следующий запуск попробует снова): %1
+ja: プレイ後に Mod をすべて取り除けませんでした（次回のプレイで再試行します）: %1
+ko: 플레이 후 모드를 모두 빼지 못했습니다(다음 플레이 때 다시 시도합니다): %1
+zh: 游戏结束后未能移除所有模组（下次开始游戏时会重试）：%1
+tw: 遊戲結束後未能移除所有模組（下次開始遊戲時會重試）：%1
+#26
+es: No se pudo iniciar XSEmu Core: %1
+fr: Impossible de démarrer XSEmu Core : %1
+de: XSEmu Core konnte nicht gestartet werden: %1
+it: Impossibile avviare XSEmu Core: %1
+pt: Não foi possível iniciar o XSEmu Core: %1
+pl: Nie udało się uruchomić XSEmu Core: %1
+ru: Не удалось запустить XSEmu Core: %1
+ja: XSEmu Core を起動できませんでした: %1
+ko: XSEmu Core를 시작할 수 없습니다: %1
+zh: 无法启动 XSEmu Core：%1
+tw: 無法啟動 XSEmu Core：%1
+#27
+es: Predeterminado (%1)
+fr: Par défaut (%1)
+de: Standard (%1)
+it: Predefinito (%1)
+pt: Padrão (%1)
+pl: Domyślne (%1)
+ru: По умолчанию (%1)
+ja: 既定（%1）
+ko: 기본값(%1)
+zh: 默认（%1）
+tw: 預設（%1）
+#28
+es: Predeterminado (%1%2)
+fr: Par défaut (%1%2)
+de: Standard (%1%2)
+it: Predefinito (%1%2)
+pt: Padrão (%1%2)
+pl: Domyślne (%1%2)
+ru: По умолчанию (%1%2)
+ja: 既定（%1%2）
+ko: 기본값(%1%2)
+zh: 默认（%1%2）
+tw: 預設（%1%2）
+#29
+es: La consola en la que el juego cree que se ejecuta
+fr: La console sur laquelle le jeu croit tourner
+de: Die Konsole, auf der das Spiel zu laufen glaubt
+it: La console su cui il gioco crede di girare
+pt: O console em que o jogo acha que está rodando
+pl: Konsola, na której według gry działa
+ru: Консоль, на которой, по мнению игры, она работает
+ja: ゲームが動作していると認識するコンソール
+ko: 게임이 실행 중이라고 알고 있는 콘솔
+zh: 游戏认为自己运行所在的主机
+tw: 遊戲認為自己執行所在的主機
+#30
+es: Series X
+fr: Series X
+de: Series X
+it: Series X
+pt: Series X
+pl: Series X
+ru: Series X
+ja: Series X
+ko: Series X
+zh: Series X
+tw: Series X
+#31
+es: Superposición al empezar
+fr: Overlay au démarrage
+de: Overlay beim Start
+it: Overlay all'avvio
+pt: Sobreposição ao iniciar
+pl: Nakładka przy starcie
+ru: Оверлей при запуске
+ja: 開始時のオーバーレイ
+ko: 시작 시 오버레이
+zh: 启动时显示叠加层
+tw: 啟動時顯示疊加層
+#32
+es: Abre la superposición F3 cuando empieza el juego
+fr: Ouvre l'overlay F3 au démarrage du jeu
+de: Öffnet das F3-Overlay beim Spielstart
+it: Apre l'overlay F3 all'avvio del gioco
+pt: Abre a sobreposição F3 quando o jogo começa
+pl: Otwiera nakładkę F3 przy starcie gry
+ru: Открывает оверлей F3 при запуске игры
+ja: ゲーム開始時に F3 オーバーレイを開きます
+ko: 게임이 시작되면 F3 오버레이를 엽니다
+zh: 游戏启动时打开 F3 叠加层
+tw: 遊戲啟動時開啟 F3 疊加層
+#33
+es: Preajuste de calidad
+fr: Préréglage de qualité
+de: Qualitätsvoreinstellung
+it: Preimpostazione qualità
+pt: Predefinição de qualidade
+pl: Ustawienie jakości
+ru: Пресет качества
+ja: 品質プリセット
+ko: 품질 프리셋
+zh: 画质预设
+tw: 畫質預設
+#34
+es: Predeterminado (blit)
+fr: Par défaut (blit)
+de: Standard (Blit)
+it: Predefinito (blit)
+pt: Padrão (blit)
+pl: Domyślne (blit)
+ru: По умолчанию (blit)
+ja: 既定（blit）
+ko: 기본값(blit)
+zh: 默认（blit）
+tw: 預設（blit）
+#35
+es: Trazado de rayos
+fr: Ray tracing
+de: Raytracing
+it: Ray tracing
+pt: Ray tracing
+pl: Ray tracing
+ru: Трассировка лучей
+ja: レイトレーシング
+ko: 레이 트레이싱
+zh: 光线追踪
+tw: 光線追蹤
+#36
+es: Desactivado: al juego se le dice que no hay trazado de rayos, las construcciones y lanzamientos de rayos se descartan y el recorrido encuentra una estructura vacía.
+fr: Désactivé : le titre est informé qu'il n'y a pas de ray tracing, les constructions et lancers de rayons sont ignorés, et le parcours trouve une structure vide.
+de: Aus: Dem Titel wird gemeldet, dass es kein Raytracing gibt; Builds und Ray-Dispatches werden verworfen, und die Traversierung findet eine leere Struktur.
+it: Disattivato: al titolo viene detto che non c'è ray tracing, costruzioni e dispatch dei raggi vengono scartati e l'attraversamento trova una struttura vuota.
+pt: Desligado: o título é informado de que não há ray tracing, construções e disparos de raios são descartados e a travessia encontra uma estrutura vazia.
+pl: Wyłączone: tytuł dostaje informację, że nie ma ray tracingu, budowanie i wysyłanie promieni jest pomijane, a przechodzenie trafia na pustą strukturę.
+ru: Выкл.: игре сообщается, что трассировки лучей нет, построения и запуски лучей отбрасываются, а обход находит пустую структуру.
+ja: オフ：タイトルにはレイトレーシングがないと伝え、構築とレイのディスパッチは破棄され、トラバーサルは空の構造を見つけます。
+ko: 끔: 타이틀에 레이 트레이싱이 없다고 알리고, 빌드와 레이 디스패치는 버려지며, 탐색은 빈 구조를 찾습니다.
+zh: 关闭：告诉游戏没有光线追踪，构建和光线派发会被丢弃，遍历只会找到空结构。
+tw: 關閉：告訴遊戲沒有光線追蹤，建置和光線派發會被捨棄，走訪只會找到空結構。
+#37
+es: Otro XSEmu Reloaded está jugando a un juego con mods; ciérralo antes de Jugar.
+fr: Un autre XSEmu Reloaded joue à un jeu avec des mods ; fermez-le avant Jouer.
+de: Ein anderes XSEmu Reloaded spielt ein Spiel mit Mods; schließen Sie es vor dem Spielen.
+it: Un altro XSEmu Reloaded sta giocando con le mod; chiudilo prima di Gioca.
+pt: Outro XSEmu Reloaded está jogando um jogo com mods; feche-o antes de Jogar.
+pl: Inny XSEmu Reloaded uruchamia grę z modami; zamknij go przed Graj.
+ru: Другой XSEmu Reloaded запустил игру с модами; закройте его перед запуском.
+ja: 別の XSEmu Reloaded が Mod 付きでゲームをプレイ中です。プレイの前に閉じてください。
+ko: 다른 XSEmu Reloaded가 모드를 켠 게임을 실행 중입니다. 플레이 전에 닫으세요.
+zh: 另一个 XSEmu Reloaded 正在运行带模组的游戏；请先关闭它再开始游戏。
+tw: 另一個 XSEmu Reloaded 正在執行帶模組的遊戲；請先關閉它再開始遊戲。
+#38
+es: No se pudieron quitar todos los mods que colocó una partida anterior: %1
+fr: Les mods placés par une partie précédente n'ont pas tous pu être retirés : %1
+de: Die Mods eines früheren Starts konnten nicht alle entfernt werden: %1
+it: Non è stato possibile rimuovere tutte le mod messe da una partita precedente: %1
+pt: Nem todos os mods colocados por uma partida anterior puderam ser retirados: %1
+pl: Nie udało się usunąć wszystkich modów z poprzedniego uruchomienia: %1
+ru: Не все моды от прошлого запуска удалось убрать: %1
+ja: 以前の実行で配置した Mod をすべて取り除けませんでした: %1
+ko: 이전 실행에서 넣은 모드를 모두 빼지 못했습니다: %1
+zh: 未能移除之前运行放置的所有模组：%1
+tw: 未能移除之前執行放置的所有模組：%1
+#39
+es: %1 no carga mods, así que %2 se juega sin sus %3 activados.
+fr: %1 ne charge pas de mods, donc %2 se joue sans ses %3 activés.
+de: %1 lädt keine Mods, daher läuft %2 ohne seine aktivierten %3.
+it: %1 non carica mod, quindi %2 si gioca senza le sue %3 attive.
+pt: %1 não carrega mods, então %2 roda sem os %3 ativados.
+pl: %1 nie wczytuje modów, więc %2 działa bez włączonych %3.
+ru: %1 не загружает моды, поэтому %2 запускается без включённых модов (%3).
+ja: %1 は Mod を読み込まないため、%2 は有効な %3 なしでプレイされます。
+ko: %1은(는) 모드를 불러오지 않으므로 %2은(는) 켜 둔 %3 없이 실행됩니다.
+zh: %1 不加载模组，因此 %2 将在不启用其 %3 的情况下运行。
+tw: %1 不載入模組，因此 %2 將在不啟用其 %3 的情況下執行。
+#40
+es: %1 no carga mods que sustituyen archivos del juego; se dejan fuera %2.
+fr: %1 ne charge pas les mods qui remplacent des fichiers du jeu ; %2 sont laissés de côté.
+de: %1 lädt keine Mods, die Spieldateien ersetzen; %2 davon bleiben außen vor.
+it: %1 non carica le mod che sostituiscono file del gioco; %2 vengono escluse.
+pt: %1 não carrega mods que substituem arquivos do jogo; %2 ficam de fora.
+pl: %1 nie wczytuje modów zastępujących pliki gry; pominięto %2.
+ru: %1 не загружает моды, заменяющие файлы игры; пропущено: %2.
+ja: %1 はゲームファイルを置き換える Mod を読み込まないため、%2 個が除外されます。
+ko: %1은(는) 게임 파일을 바꾸는 모드를 불러오지 않아 %2개가 빠집니다.
+zh: %1 不加载替换游戏文件的模组；其中 %2 个被排除。
+tw: %1 不載入替換遊戲檔案的模組；其中 %2 個被排除。
+#41
+es: %1 solo carga complementos %2, así que %3 se deja fuera.
+fr: %1 ne charge que les plugins %2, donc %3 est laissé de côté.
+de: %1 lädt nur %2-Plugins, daher bleibt %3 außen vor.
+it: %1 carica solo plugin %2, quindi %3 viene escluso.
+pt: %1 carrega só plugins %2, então %3 fica de fora.
+pl: %1 wczytuje tylko wtyczki %2, więc %3 zostaje pominięty.
+ru: %1 загружает только плагины %2, поэтому %3 пропущен.
+ja: %1 は %2 プラグインのみ読み込むため、%3 は除外されます。
+ko: %1은(는) %2 플러그인만 불러오므로 %3은(는) 빠집니다.
+zh: %1 只加载 %2 插件，因此 %3 被排除。
+tw: %1 只載入 %2 外掛，因此 %3 被排除。
+#42
+es: %1 no carga mods de complemento; se dejan fuera %2.
+fr: %1 ne charge pas les mods plugins ; %2 sont laissés de côté.
+de: %1 lädt keine Plugin-Mods; %2 davon bleiben außen vor.
+it: %1 non carica mod plugin; %2 vengono escluse.
+pt: %1 não carrega mods de plugin; %2 ficam de fora.
+pl: %1 nie wczytuje modów-wtyczek; pominięto %2.
+ru: %1 не загружает моды-плагины; пропущено: %2.
+ja: %1 はプラグイン Mod を読み込まないため、%2 個が除外されます。
+ko: %1은(는) 플러그인 모드를 불러오지 않아 %2개가 빠집니다.
+zh: %1 不加载插件模组；其中 %2 个被排除。
+tw: %1 不載入外掛模組；其中 %2 個被排除。
+#43
+es: No se pudo escribir %1.
+fr: Impossible d'écrire %1.
+de: %1 konnte nicht geschrieben werden.
+it: Impossibile scrivere %1.
+pt: Não foi possível gravar %1.
+pl: Nie udało się zapisać %1.
+ru: Не удалось записать %1.
+ja: %1 を書き込めませんでした。
+ko: %1을(를) 기록할 수 없습니다.
+zh: 无法写入 %1。
+tw: 無法寫入 %1。
+#44
+es: No se pudo crear %1 para los mods del juego.
+fr: Impossible de créer %1 pour les mods du jeu.
+de: %1 für die Mods des Spiels konnte nicht angelegt werden.
+it: Impossibile creare %1 per le mod del gioco.
+pt: Não foi possível criar %1 para os mods do jogo.
+pl: Nie udało się utworzyć %1 dla modów gry.
+ru: Не удалось создать %1 для модов игры.
+ja: ゲームの Mod 用に %1 を作成できませんでした。
+ko: 게임 모드용 %1을(를) 만들 수 없습니다.
+zh: 无法为游戏模组创建 %1。
+tw: 無法為遊戲模組建立 %1。
+#45
+es: No se pudo enlazar %1 en %2: los mods que sustituyen archivos del juego necesitan el juego en %3, en una carpeta donde se pueda escribir.
+fr: Impossible de lier %1 dans %2 : les mods qui remplacent des fichiers du jeu ont besoin du jeu sur %3, dans un dossier accessible en écriture.
+de: %1 konnte nicht in %2 verknüpft werden: Mods, die Spieldateien ersetzen, brauchen das Spiel auf %3 in einem beschreibbaren Ordner.
+it: Impossibile collegare %1 in %2: le mod che sostituiscono file del gioco richiedono il gioco su %3, in una cartella scrivibile.
+pt: Não foi possível vincular %1 em %2: mods que substituem arquivos do jogo precisam do jogo em %3, numa pasta onde se possa gravar.
+pl: Nie udało się połączyć %1 w %2: mody zastępujące pliki gry wymagają gry na %3, w folderze z prawem zapisu.
+ru: Не удалось связать %1 в %2: модам, заменяющим файлы игры, нужна игра на %3 в папке с правом записи.
+ja: %1 を %2 にリンクできませんでした。ゲームファイルを置き換える Mod には、書き込み可能なフォルダーにある %3 上のゲームが必要です。
+ko: %1을(를) %2에 연결할 수 없습니다. 게임 파일을 바꾸는 모드는 쓰기 가능한 폴더에 있는 %3의 게임이 필요합니다.
+zh: 无法将 %1 链接到 %2：替换游戏文件的模组需要游戏位于 %3 上可写入的文件夹中。
+tw: 無法將 %1 連結到 %2：替換遊戲檔案的模組需要遊戲位於 %3 上可寫入的資料夾中。
+#46
+es: No se pudo poner el archivo del mod %1 en %2.
+fr: Impossible de placer le fichier de mod %1 dans %2.
+de: Die Mod-Datei %1 konnte nicht nach %2 gelegt werden.
+it: Impossibile mettere il file della mod %1 in %2.
+pt: Não foi possível colocar o arquivo do mod %1 em %2.
+pl: Nie udało się umieścić pliku moda %1 w %2.
+ru: Не удалось поместить файл мода %1 в %2.
+ja: Mod ファイル %1 を %2 に置けませんでした。
+ko: 모드 파일 %1을(를) %2에 넣을 수 없습니다.
+zh: 无法将模组文件 %1 放入 %2。
+tw: 無法將模組檔案 %1 放入 %2。
+#47
+es: No se pudo apartar %1 para el complemento con ese nombre.
+fr: Impossible de mettre %1 de côté pour le plugin du même nom.
+de: %1 konnte für das gleichnamige Plugin nicht beiseitegelegt werden.
+it: Impossibile spostare %1 da parte per il plugin con quel nome.
+pt: Não foi possível mover %1 para o lado para o plugin com esse nome.
+pl: Nie udało się odsunąć %1 dla wtyczki o tej nazwie.
+ru: Не удалось убрать %1 в сторону для плагина с таким именем.
+ja: 同じ名前のプラグインのために %1 を退避できませんでした。
+ko: 같은 이름의 플러그인을 위해 %1을(를) 옮겨 둘 수 없습니다.
+zh: 无法为同名插件移开 %1。
+tw: 無法為同名外掛移開 %1。
+#48
+es: No se pudo copiar el complemento %1 en %2.
+fr: Impossible de copier le plugin %1 dans %2.
+de: Das Plugin %1 konnte nicht nach %2 kopiert werden.
+it: Impossibile copiare il plugin %1 in %2.
+pt: Não foi possível copiar o plugin %1 para %2.
+pl: Nie udało się skopiować wtyczki %1 do %2.
+ru: Не удалось скопировать плагин %1 в %2.
+ja: プラグイン %1 を %2 にコピーできませんでした。
+ko: 플러그인 %1을(를) %2에 복사할 수 없습니다.
+zh: 无法将插件 %1 复制到 %2。
+tw: 無法將外掛 %1 複製到 %2。
+#49
+es: No se pudo leer %1.
+fr: Impossible de lire %1.
+de: %1 konnte nicht gelesen werden.
+it: Impossibile leggere %1.
+pt: Não foi possível ler %1.
+pl: Nie udało się odczytać %1.
+ru: Не удалось прочитать %1.
+ja: %1 を読み込めませんでした。
+ko: %1을(를) 읽을 수 없습니다.
+zh: 无法读取 %1。
+tw: 無法讀取 %1。
+#50
+es: %1 no es una carpeta enlazada creada por el lanzador
+fr: %1 n'est pas un dossier lié créé par le lanceur
+de: %1 ist kein vom Launcher angelegter verknüpfter Ordner
+it: %1 non è una cartella collegata creata dal launcher
+pt: %1 não é uma pasta vinculada criada pelo launcher
+pl: %1 nie jest połączonym folderem utworzonym przez launcher
+ru: %1 — не связанная папка, созданная лаунчером
+ja: %1 はランチャーが作るリンクフォルダーではありません
+ko: %1은(는) 런처가 만드는 연결 폴더가 아닙니다
+zh: %1 不是启动器创建的链接文件夹
+tw: %1 不是啟動器建立的連結資料夾
+#51
+es: Este runner no carga mods.
+fr: Ce runner ne charge pas de mods.
+de: Dieser Runner lädt keine Mods.
+it: Questo runner non carica mod.
+pt: Este runner não carrega mods.
+pl: Ten runner nie wczytuje modów.
+ru: Этот раннер не загружает моды.
+ja: このランナーは Mod を読み込みません。
+ko: 이 러너는 모드를 불러오지 않습니다.
+zh: 此运行器不加载模组。
+tw: 此執行器不載入模組。
+#52
+es: Los mods que sustituyen archivos del juego se juegan desde una copia enlazada de la carpeta del juego; los mods de complemento (%1) van a su carpeta %2 durante la partida.
+fr: Les mods qui remplacent des fichiers du jeu tournent depuis une copie liée du dossier du jeu ; les mods plugins (%1) vont dans son dossier %2 pendant la partie.
+de: Mods, die Spieldateien ersetzen, laufen aus einer verknüpften Kopie des Spielordners; Plugin-Mods (%1) kommen für den Start in seinen Ordner %2.
+it: Le mod che sostituiscono file del gioco girano da una copia collegata della cartella del gioco; le mod plugin (%1) vanno nella sua cartella %2 durante la partita.
+pt: Mods que substituem arquivos do jogo rodam a partir de uma cópia vinculada da pasta do jogo; mods de plugin (%1) vão para a pasta %2 durante a partida.
+pl: Mody zastępujące pliki gry działają z połączonej kopii folderu gry; mody-wtyczki (%1) trafiają na czas gry do jego folderu %2.
+ru: Моды, заменяющие файлы игры, работают из связанной копии папки игры; моды-плагины (%1) на время запуска кладутся в его папку %2.
+ja: ゲームファイルを置き換える Mod はゲームフォルダーのリンクコピーから実行され、プラグイン Mod（%1）は実行中その %2 フォルダーに入ります。
+ko: 게임 파일을 바꾸는 모드는 게임 폴더의 연결된 복사본에서 실행되고, 플러그인 모드(%1)는 실행하는 동안 그 %2 폴더에 들어갑니다.
+zh: 替换游戏文件的模组从游戏文件夹的链接副本中运行；插件模组（%1）在运行期间放入其 %2 文件夹。
+tw: 替換遊戲檔案的模組從遊戲資料夾的連結副本中執行；外掛模組（%1）在執行期間放入其 %2 資料夾。
+#53
+es: Los mods que sustituyen archivos del juego se juegan desde una copia enlazada de la carpeta del juego. No carga mods de complemento.
+fr: Les mods qui remplacent des fichiers du jeu tournent depuis une copie liée du dossier du jeu. Il ne charge aucun mod plugin.
+de: Mods, die Spieldateien ersetzen, laufen aus einer verknüpften Kopie des Spielordners. Plugin-Mods lädt er nicht.
+it: Le mod che sostituiscono file del gioco girano da una copia collegata della cartella del gioco. Non carica mod plugin.
+pt: Mods que substituem arquivos do jogo rodam a partir de uma cópia vinculada da pasta do jogo. Não carrega mods de plugin.
+pl: Mody zastępujące pliki gry działają z połączonej kopii folderu gry. Nie wczytuje modów-wtyczek.
+ru: Моды, заменяющие файлы игры, работают из связанной копии папки игры. Моды-плагины не загружаются.
+ja: ゲームファイルを置き換える Mod はゲームフォルダーのリンクコピーから実行されます。プラグイン Mod は読み込みません。
+ko: 게임 파일을 바꾸는 모드는 게임 폴더의 연결된 복사본에서 실행됩니다. 플러그인 모드는 불러오지 않습니다.
+zh: 替换游戏文件的模组从游戏文件夹的链接副本中运行。不加载插件模组。
+tw: 替換遊戲檔案的模組從遊戲資料夾的連結副本中執行。不載入外掛模組。
+#54
+es: Los mods de complemento (%1) van a su carpeta %2 durante la partida. No carga mods que sustituyen archivos del juego.
+fr: Les mods plugins (%1) vont dans son dossier %2 pendant la partie. Il ne charge aucun mod qui remplace des fichiers du jeu.
+de: Plugin-Mods (%1) kommen für den Start in seinen Ordner %2. Mods, die Spieldateien ersetzen, lädt er nicht.
+it: Le mod plugin (%1) vanno nella sua cartella %2 durante la partita. Non carica mod che sostituiscono file del gioco.
+pt: Mods de plugin (%1) vão para a pasta %2 durante a partida. Não carrega mods que substituem arquivos do jogo.
+pl: Mody-wtyczki (%1) trafiają na czas gry do jego folderu %2. Nie wczytuje modów zastępujących pliki gry.
+ru: Моды-плагины (%1) на время запуска кладутся в его папку %2. Моды, заменяющие файлы игры, не загружаются.
+ja: プラグイン Mod（%1）は実行中その %2 フォルダーに入ります。ゲームファイルを置き換える Mod は読み込みません。
+ko: 플러그인 모드(%1)는 실행하는 동안 그 %2 폴더에 들어갑니다. 게임 파일을 바꾸는 모드는 불러오지 않습니다.
+zh: 插件模组（%1）在运行期间放入其 %2 文件夹。不加载替换游戏文件的模组。
+tw: 外掛模組（%1）在執行期間放入其 %2 資料夾。不載入替換遊戲檔案的模組。
+#55
+es: No se pudo descomprimir el mod%1
+fr: Impossible de décompresser le mod%1
+de: Die Mod konnte nicht entpackt werden%1
+it: Impossibile decomprimere la mod%1
+pt: Não foi possível descompactar o mod%1
+pl: Nie udało się rozpakować moda%1
+ru: Не удалось распаковать мод%1
+ja: Mod を展開できませんでした%1
+ko: 모드의 압축을 풀 수 없습니다%1
+zh: 无法解压模组%1
+tw: 無法解壓縮模組%1
+#56
+es: El mod contiene un enlace (%1); añade sus archivos en su lugar.
+fr: Le mod contient un lien (%1) ; ajoutez plutôt ses fichiers.
+de: Die Mod enthält eine Verknüpfung (%1); fügen Sie stattdessen ihre Dateien hinzu.
+it: La mod contiene un collegamento (%1); aggiungi invece i suoi file.
+pt: O mod contém um link (%1); adicione os arquivos dele em vez disso.
+pl: Mod zawiera dowiązanie (%1); dodaj zamiast tego jego pliki.
+ru: Мод содержит ссылку (%1); добавьте вместо неё его файлы.
+ja: Mod にリンク（%1）が含まれています。代わりにそのファイルを追加してください。
+ko: 모드에 링크(%1)가 들어 있습니다. 대신 그 파일들을 추가하세요.
+zh: 该模组包含一个链接（%1）；请改为添加其文件。
+tw: 該模組包含一個連結（%1）；請改為新增其檔案。
+#57
+es: Elige el juego al que va destinado el mod.
+fr: Choisissez le jeu auquel le mod est destiné.
+de: Wählen Sie das Spiel, für das die Mod ist.
+it: Scegli il gioco a cui è destinata la mod.
+pt: Escolha o jogo a que o mod se destina.
+pl: Wybierz grę, dla której jest mod.
+ru: Выберите игру, для которой предназначен мод.
+ja: Mod の対象ゲームを選んでください。
+ko: 모드가 적용될 게임을 고르세요.
+zh: 选择该模组对应的游戏。
+tw: 選擇該模組對應的遊戲。
+#58
+es: No se pudo copiar %1 de la carpeta del mod.
+fr: Impossible de copier %1 depuis le dossier du mod.
+de: %1 konnte nicht aus dem Mod-Ordner kopiert werden.
+it: Impossibile copiare %1 dalla cartella della mod.
+pt: Não foi possível copiar %1 da pasta do mod.
+pl: Nie udało się skopiować %1 z folderu moda.
+ru: Не удалось скопировать %1 из папки мода.
+ja: Mod フォルダーから %1 をコピーできませんでした。
+ko: 모드 폴더에서 %1을(를) 복사할 수 없습니다.
+zh: 无法从模组文件夹复制 %1。
+tw: 無法從模組資料夾複製 %1。
+#59
+es: El mod no contiene archivos.
+fr: Le mod ne contient aucun fichier.
+de: Die Mod enthält keine Dateien.
+it: La mod non contiene file.
+pt: O mod não contém arquivos.
+pl: Mod nie zawiera plików.
+ru: В моде нет файлов.
+ja: Mod にファイルがありません。
+ko: 모드에 파일이 없습니다.
+zh: 该模组不含任何文件。
+tw: 該模組不含任何檔案。
+#60
+es: No se pudo mover el mod a %1.
+fr: Impossible de déplacer le mod dans %1.
+de: Die Mod konnte nicht nach %1 verschoben werden.
+it: Impossibile spostare la mod in %1.
+pt: Não foi possível mover o mod para %1.
+pl: Nie udało się przenieść moda do %1.
+ru: Не удалось переместить мод в %1.
+ja: Mod を %1 に移動できませんでした。
+ko: 모드를 %1(으)로 옮길 수 없습니다.
+zh: 无法将模组移动到 %1。
+tw: 無法將模組移動到 %1。
+#61
+es: No se pudo escribir el registro del mod en %1.
+fr: Impossible d'écrire l'enregistrement du mod dans %1.
+de: Der Eintrag der Mod konnte nicht in %1 geschrieben werden.
+it: Impossibile scrivere il record della mod in %1.
+pt: Não foi possível gravar o registro do mod em %1.
+pl: Nie udało się zapisać rejestru moda w %1.
+ru: Не удалось записать сведения о моде в %1.
+ja: %1 に Mod の記録を書き込めませんでした。
+ko: %1에 모드 기록을 쓸 수 없습니다.
+zh: 无法在 %1 写入模组记录。
+tw: 無法在 %1 寫入模組記錄。
+#62
+es: No hay ningún mod %1 en la biblioteca.
+fr: Aucun mod %1 dans la bibliothèque.
+de: Keine Mod %1 in der Bibliothek.
+it: Nessuna mod %1 nella libreria.
+pt: Não há nenhum mod %1 na biblioteca.
+pl: Brak moda %1 w bibliotece.
+ru: В библиотеке нет мода %1.
+ja: ライブラリに Mod %1 はありません。
+ko: 라이브러리에 모드 %1이(가) 없습니다.
+zh: 库中没有模组 %1。
+tw: 庫中沒有模組 %1。
+#63
+es: No se pudo quitar %1.
+fr: Impossible de supprimer %1.
+de: %1 konnte nicht entfernt werden.
+it: Impossibile rimuovere %1.
+pt: Não foi possível remover %1.
+pl: Nie udało się usunąć %1.
+ru: Не удалось удалить %1.
+ja: %1 を削除できませんでした。
+ko: %1을(를) 제거할 수 없습니다.
+zh: 无法移除 %1。
+tw: 無法移除 %1。
+#64
+es: No se pudo vaciar la carpeta de preparación de %1.
+fr: Impossible de vider le dossier de préparation de %1.
+de: Der Vorbereitungsordner für %1 konnte nicht geleert werden.
+it: Impossibile svuotare la cartella di preparazione di %1.
+pt: Não foi possível limpar a pasta de preparação de %1.
+pl: Nie udało się wyczyścić folderu przygotowania dla %1.
+ru: Не удалось очистить промежуточную папку для %1.
+ja: %1 のステージングフォルダーを空にできませんでした。
+ko: %1의 준비 폴더를 비울 수 없습니다.
+zh: 无法清空 %1 的暂存文件夹。
+tw: 無法清空 %1 的暫存資料夾。
+#65
+es: Comprobando Git
+fr: Vérification de Git
+de: Git wird geprüft
+it: Verifica di Git
+pt: Verificando o Git
+pl: Sprawdzanie Gita
+ru: Проверка Git
+ja: Git を確認中
+ko: Git 확인 중
+zh: 正在检查 Git
+tw: 正在檢查 Git
+#66
+es: Comprobando las herramientas de compilación de C++
+fr: Vérification des outils de compilation C++
+de: C++-Build-Tools werden geprüft
+it: Verifica degli strumenti di compilazione C++
+pt: Verificando as ferramentas de compilação C++
+pl: Sprawdzanie narzędzi kompilacji C++
+ru: Проверка инструментов сборки C++
+ja: C++ ビルドツールを確認中
+ko: C++ 빌드 도구 확인 중
+zh: 正在检查 C++ 构建工具
+tw: 正在檢查 C++ 建置工具
+#67
+es: Preparando Rust
+fr: Installation de Rust
+de: Rust wird eingerichtet
+it: Configurazione di Rust
+pt: Configurando o Rust
+pl: Konfigurowanie Rusta
+ru: Настройка Rust
+ja: Rust を準備中
+ko: Rust 설정 중
+zh: 正在设置 Rust
+tw: 正在設定 Rust
+#68
+es: Comprobando el código fuente local
+fr: Vérification des sources locales
+de: Lokaler Quellcode wird geprüft
+it: Verifica dei sorgenti locali
+pt: Verificando o código-fonte local
+pl: Sprawdzanie lokalnych źródeł
+ru: Проверка локальных исходников
+ja: ローカルのソースを確認中
+ko: 로컬 소스 확인 중
+zh: 正在检查本地源码
+tw: 正在檢查本機原始碼
+#69
+es: No existe la carpeta local %1.
+fr: Le dossier local %1 est absent.
+de: Der lokale Ordner %1 fehlt.
+it: La cartella locale %1 non esiste.
+pt: A pasta local %1 não existe.
+pl: Brak folderu lokalnego %1.
+ru: Локальная папка %1 отсутствует.
+ja: ローカルフォルダー %1 がありません。
+ko: 로컬 폴더 %1이(가) 없습니다.
+zh: 本地文件夹 %1 不存在。
+tw: 本機資料夾 %1 不存在。
+#70
+es: Obteniendo el código fuente
+fr: Récupération des sources
+de: Quellcode wird geholt
+it: Recupero dei sorgenti
+pt: Obtendo o código-fonte
+pl: Pobieranie źródeł
+ru: Получение исходников
+ja: ソースを取得中
+ko: 소스 가져오는 중
+zh: 正在获取源码
+tw: 正在取得原始碼
+#71
+es: No se pudo vaciar la carpeta del código fuente de %1.
+fr: Impossible de vider le dossier des sources de %1.
+de: Der Quellordner für %1 konnte nicht geleert werden.
+it: Impossibile svuotare la cartella dei sorgenti di %1.
+pt: Não foi possível limpar a pasta do código-fonte de %1.
+pl: Nie udało się wyczyścić folderu źródeł dla %1.
+ru: Не удалось очистить папку исходников для %1.
+ja: %1 のソースフォルダーを空にできませんでした。
+ko: %1의 소스 폴더를 비울 수 없습니다.
+zh: 无法清空 %1 的源码文件夹。
+tw: 無法清空 %1 的原始碼資料夾。
+#72
+es: Limpiando la copia del código fuente
+fr: Nettoyage de la copie des sources
+de: Quellcode-Checkout wird bereinigt
+it: Pulizia della copia dei sorgenti
+pt: Limpando a cópia do código-fonte
+pl: Czyszczenie kopii źródeł
+ru: Очистка копии исходников
+ja: ソースのチェックアウトを整理中
+ko: 소스 체크아웃 정리 중
+zh: 正在清理源码检出
+tw: 正在清理原始碼簽出
+#73
+es: La copia no es el código fuente fijado: %1.
+fr: La copie n'est pas la source épinglée : %1.
+de: Der Checkout ist nicht der festgelegte Quellcode: %1.
+it: La copia non è il sorgente fissato: %1.
+pt: A cópia não é o código-fonte fixado: %1.
+pl: Kopia nie jest przypiętym źródłem: %1.
+ru: Копия не совпадает с закреплённым исходником: %1.
+ja: チェックアウトが固定されたソースではありません: %1。
+ko: 체크아웃이 고정된 소스가 아닙니다: %1.
+zh: 检出内容不是固定版本的源码：%1。
+tw: 簽出內容不是固定版本的原始碼：%1。
+#74
+es: No se pudo vaciar el resultado de la compilación anterior.
+fr: Impossible d'effacer la sortie de la compilation précédente.
+de: Die Ausgabe des vorigen Builds konnte nicht gelöscht werden.
+it: Impossibile cancellare l'output della build precedente.
+pt: Não foi possível limpar a saída da compilação anterior.
+pl: Nie udało się wyczyścić wyników poprzedniej kompilacji.
+ru: Не удалось очистить результаты прошлой сборки.
+ja: 前回のビルド出力を消去できませんでした。
+ko: 이전 빌드 출력을 지울 수 없습니다.
+zh: 无法清除上次构建的输出。
+tw: 無法清除上次建置的輸出。
+#75
+es: La compilación no produjo un ejecutable de Windows de 64 bits en %1.
+fr: La compilation n'a pas produit d'exécutable Windows 64 bits dans %1.
+de: Der Build hat unter %1 keine 64-Bit-Windows-Programmdatei erzeugt.
+it: La build non ha prodotto un eseguibile Windows a 64 bit in %1.
+pt: A compilação não gerou um executável Windows de 64 bits em %1.
+pl: Kompilacja nie utworzyła 64-bitowego pliku wykonywalnego Windows w %1.
+ru: Сборка не создала 64-битный исполняемый файл Windows в %1.
+ja: ビルドで %1 に 64 ビット Windows 実行ファイルが作られませんでした。
+ko: 빌드가 %1에 64비트 Windows 실행 파일을 만들지 않았습니다.
+zh: 构建未在 %1 生成 64 位 Windows 可执行文件。
+tw: 建置未在 %1 產生 64 位元 Windows 執行檔。

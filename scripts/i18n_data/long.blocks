@@ -1,0 +1,528 @@
+#1
+fr: %1. Nouveau code sous licence GNU General Public License v3 ou ultérieure.
+de: %1. Neuer Code unter der GNU General Public License v3 oder neuer.
+it: %1. Nuovo codice con licenza GNU General Public License v3 o successiva.
+pt: %1. Código novo sob a GNU General Public License v3 ou posterior.
+pl: %1. Nowy kod na licencji GNU General Public License v3 lub nowszej.
+ru: %1. Новый код под лицензией GNU General Public License v3 или новее.
+ja: %1。新しいコードは GNU General Public License v3 以降で提供されます。
+ko: %1. 새 코드는 GNU General Public License v3 이상을 따릅니다.
+zh: %1。新代码采用 GNU General Public License v3 或更高版本。
+tw: %1。新程式碼採用 GNU General Public License v3 或更新版本。
+#2
+fr: Le modèle Xbox Series que XSEmu Core annonce au jeu. Il fixe le budget mémoire du titre et les résolutions visées par le jeu.
+de: Das Xbox-Series-Modell, das XSEmu Core dem Spiel meldet. Es bestimmt das Speicherbudget des Titels und die Zielauflösungen des Spiels.
+it: Il modello Xbox Series che XSEmu Core comunica al gioco. Stabilisce il budget di memoria del titolo e le risoluzioni scelte dal gioco.
+pt: O modelo de Xbox Series que o XSEmu Core informa ao jogo. Ele define o orçamento de memória do título e as resoluções que o jogo escolhe.
+pl: Model Xbox Series, który XSEmu Core zgłasza grze. Ustala budżet pamięci tytułu i docelowe rozdzielczości wybierane przez grę.
+ru: Модель Xbox Series, которую XSEmu Core сообщает игре. Она задаёт бюджет памяти игры и целевые разрешения, которые выбирает игра.
+ja: XSEmu Core がゲームに伝える Xbox Series のモデル。タイトルのメモリ予算と、ゲームが選ぶ目標解像度が決まります。
+ko: XSEmu Core가 게임에 알려 주는 Xbox Series 모델. 타이틀의 메모리 예산과 게임이 고르는 목표 해상도가 정해집니다.
+zh: XSEmu Core 告诉游戏的 Xbox Series 型号。它决定游戏的内存预算和游戏选择的目标分辨率。
+tw: XSEmu Core 告訴遊戲的 Xbox Series 型號。它決定遊戲的記憶體預算和遊戲選擇的目標解析度。
+#3
+fr: XSEmu Reloaded cherche les titres extraits dans ces dossiers : un jeu par sous-dossier, chacun avec un MicrosoftGame.config.
+de: XSEmu Reloaded durchsucht diese Ordner nach entpackten Titeln: ein Spiel pro Unterordner, jedes mit einer MicrosoftGame.config.
+it: XSEmu Reloaded cerca i titoli estratti in queste cartelle: un gioco per sottocartella, ciascuno con un MicrosoftGame.config.
+pt: O XSEmu Reloaded procura títulos extraídos nestas pastas: um jogo por subpasta, cada um com um MicrosoftGame.config.
+pl: XSEmu Reloaded szuka rozpakowanych tytułów w tych folderach: jedna gra na podfolder, każda z plikiem MicrosoftGame.config.
+ru: XSEmu Reloaded ищет распакованные игры в этих папках: одна игра на подпапку, в каждой файл MicrosoftGame.config.
+ja: XSEmu Reloaded はこれらのフォルダーから展開済みのタイトルを探します。サブフォルダーごとに 1 本のゲームで、それぞれに MicrosoftGame.config があります。
+ko: XSEmu Reloaded는 이 폴더들에서 압축을 푼 타이틀을 찾습니다. 하위 폴더마다 게임 하나이며, 각각 MicrosoftGame.config가 있습니다.
+zh: XSEmu Reloaded 会在这些文件夹中查找已解压的游戏：每个子文件夹一个游戏，各自带有 MicrosoftGame.config。
+tw: XSEmu Reloaded 會在這些資料夾中尋找已解壓的遊戲：每個子資料夾一個遊戲，各自帶有 MicrosoftGame.config。
+#4
+fr: Supprime les images téléchargées jusqu'ici et recherche à nouveau chaque jeu. Les images que vous avez choisies restent.
+de: Löscht die bisher heruntergeladenen Bilder und sucht jedes Spiel erneut. Selbst gewählte Bilder bleiben.
+it: Elimina le immagini scaricate finora e cerca di nuovo ogni gioco. Le immagini scelte da te restano.
+pt: Apaga as imagens baixadas até agora e procura cada jogo de novo. As imagens que você escolheu ficam.
+pl: Usuwa dotąd pobrane grafiki i ponownie wyszukuje każdą grę. Obrazy wybrane przez ciebie zostają.
+ru: Удаляет уже скачанные изображения и заново ищет каждую игру. Выбранные вами изображения остаются.
+ja: これまでにダウンロードした画像を削除し、すべてのゲームをもう一度検索します。自分で選んだ画像は残ります。
+ko: 지금까지 받은 이미지를 지우고 모든 게임을 다시 찾습니다. 직접 고른 이미지는 남습니다.
+zh: 删除目前已下载的图片，并重新查找每个游戏。你自己选择的图片会保留。
+tw: 刪除目前已下載的圖片，並重新尋找每個遊戲。你自己選擇的圖片會保留。
+#5
+fr: L'apparence du lanceur et la façon dont l'image du jeu arrive à l'écran. XSEmu Core affiche avec Direct3D 12.
+de: Wie der Launcher aussieht und wie das Spielbild auf den Bildschirm kommt. XSEmu Core rendert mit Direct3D 12.
+it: L'aspetto del launcher e come l'immagine del gioco arriva allo schermo. XSEmu Core esegue il rendering con Direct3D 12.
+pt: A aparência do launcher e como a imagem do jogo chega à tela. O XSEmu Core renderiza com Direct3D 12.
+pl: Wygląd launchera i sposób, w jaki obraz gry trafia na ekran. XSEmu Core renderuje przez Direct3D 12.
+ru: Внешний вид лаунчера и то, как изображение игры попадает на экран. XSEmu Core рисует через Direct3D 12.
+ja: ランチャーの見た目と、ゲーム画像が画面に届く方法。XSEmu Core は Direct3D 12 で描画します。
+ko: 런처의 모양과 게임 화면이 화면에 표시되는 방식. XSEmu Core는 Direct3D 12로 렌더링합니다.
+zh: 启动器的外观，以及游戏画面如何显示到屏幕上。XSEmu Core 使用 Direct3D 12 渲染。
+tw: 啟動器的外觀，以及遊戲畫面如何顯示到螢幕上。XSEmu Core 使用 Direct3D 12 算繪。
+#6
+fr: La barre sert aussi de barre de titre de la fenêtre ; elle reste donc affichée par défaut.
+de: Die Leiste ist auch die Titelleiste des Fensters, daher bleibt sie standardmäßig sichtbar.
+it: La barra è anche la barra del titolo della finestra, quindi resta visibile per impostazione predefinita.
+pt: A barra também é a barra de título da janela, por isso fica visível por padrão.
+pl: Pasek jest też paskiem tytułu okna, więc domyślnie pozostaje widoczny.
+ru: Эта панель также служит заголовком окна, поэтому по умолчанию остаётся.
+ja: このバーはウィンドウのタイトルバーも兼ねているため、既定では表示されたままです。
+ko: 이 막대는 창의 제목 표시줄이기도 해서 기본적으로 표시됩니다.
+zh: 该栏同时也是窗口的标题栏，因此默认保留。
+tw: 此列同時也是視窗的標題列，因此預設保留。
+#7
+fr: Garder l'image en 16:9 et remplir le reste de noir, ou l'étirer à la taille de la fenêtre.
+de: Das 16:9-Bild behalten und den Rest schwarz füllen oder es auf das Fenster strecken.
+it: Mantieni l'immagine 16:9 e riempi il resto di nero, oppure allungala alla finestra.
+pt: Manter a imagem em 16:9 e preencher o resto com preto, ou esticá-la até a janela.
+pl: Zachowaj obraz 16:9 i wypełnij resztę czernią albo rozciągnij go do okna.
+ru: Сохранить изображение 16:9 и залить остальное чёрным или растянуть его на всё окно.
+ja: 16:9 の画像を保ち残りを黒で埋めるか、ウィンドウに合わせて引き伸ばします。
+ko: 16:9 화면을 유지하고 나머지를 검은색으로 채우거나, 창에 맞게 늘립니다.
+zh: 保持 16:9 画面并用黑色填充其余部分，或拉伸到窗口大小。
+tw: 保持 16:9 畫面並以黑色填滿其餘部分，或拉伸到視窗大小。
+#8
+fr: Le mode de sortie annoncé au jeu. Auto : 1280×720 à 60 Hz sur Series S, cet écran sur Series X.
+de: Der Ausgabemodus, der dem Spiel gemeldet wird. Auto: 1280×720 mit 60 Hz auf Series S, dieser Bildschirm auf Series X.
+it: La modalità di uscita comunicata al gioco. Auto: 1280×720 a 60 Hz su Series S, questo schermo su Series X.
+pt: O modo de saída informado ao jogo. Auto: 1280×720 a 60 Hz no Series S, esta tela no Series X.
+pl: Tryb wyjścia zgłaszany grze. Auto: 1280×720 przy 60 Hz na Series S, ten ekran na Series X.
+ru: Режим вывода, о котором сообщается игре. Авто: 1280×720 при 60 Гц на Series S, этот экран на Series X.
+ja: ゲームに伝える出力モード。自動: Series S では 1280×720・60 Hz、Series X ではこのディスプレイ。
+ko: 게임에 알려 주는 출력 모드. 자동: Series S에서는 1280×720 60Hz, Series X에서는 이 디스플레이.
+zh: 告诉游戏的输出模式。自动：Series S 为 1280×720 60 Hz，Series X 为此显示器。
+tw: 告訴遊戲的輸出模式。自動：Series S 為 1280×720 60 Hz，Series X 為此顯示器。
+#9
+fr: Une seule image en cours. Réduit la latence, coûte un peu d'images par seconde.
+de: Ein Frame in Bearbeitung. Senkt die Eingabeverzögerung, kostet etwas Bildrate.
+it: Un solo fotogramma in lavorazione. Riduce la latenza dei comandi, costa un po' di frame rate.
+pt: Um quadro em andamento. Reduz o atraso de entrada, custa um pouco de taxa de quadros.
+pl: Jedna klatka w toku. Zmniejsza opóźnienie sterowania, kosztem odrobiny klatek na sekundę.
+ru: Один кадр в обработке. Снижает задержку ввода, немного снижает частоту кадров.
+ja: 処理中のフレームを 1 枚にします。入力遅延が減り、フレームレートが少し下がります。
+ko: 처리 중인 프레임을 하나로 둡니다. 입력 지연이 줄고 프레임 속도가 약간 떨어집니다.
+zh: 同时只处理一帧。降低输入延迟，但会略微降低帧率。
+tw: 同時只處理一幀。降低輸入延遲，但會略微降低影格率。
+#10
+fr: Clavier, souris et manette. En plein écran, Échap quitte le plein écran ; en fenêtre, la touche va au jeu.
+de: Tastatur, Maus und Controller. Im Vollbild verlässt Esc das Vollbild; im Fenster geht die Taste an das Spiel.
+it: Tastiera, mouse e controller. A schermo intero, Esc esce dallo schermo intero; in finestra va al gioco.
+pt: Teclado, mouse e controle. Em tela cheia, Esc sai da tela cheia; em janela, vai para o jogo.
+pl: Klawiatura, mysz i kontroler. W trybie pełnoekranowym Esc wychodzi z pełnego ekranu; w oknie trafia do gry.
+ru: Клавиатура, мышь и геймпад. В полноэкранном режиме Esc выходит из него; в окне клавиша передаётся игре.
+ja: キーボード、マウス、コントローラー。全画面では Esc で全画面を終了し、ウィンドウではゲームに送られます。
+ko: 키보드, 마우스, 컨트롤러. 전체 화면에서는 Esc로 전체 화면을 나가고, 창 모드에서는 게임으로 전달됩니다.
+zh: 键盘、鼠标和手柄。全屏时 Esc 退出全屏；窗口模式下它会发送给游戏。
+tw: 鍵盤、滑鼠和控制器。全螢幕時 Esc 退出全螢幕；視窗模式下它會傳給遊戲。
+#11
+fr: XSEmu Core lit la première manette XInput du PC comme manette de la console.
+de: XSEmu Core liest den ersten XInput-Controller des PCs als Gamepad der Konsole.
+it: XSEmu Core legge il primo controller XInput del PC come gamepad della console.
+pt: O XSEmu Core lê o primeiro controle XInput do PC como o controle do console.
+pl: XSEmu Core używa pierwszego kontrolera XInput w komputerze jako pada konsoli.
+ru: XSEmu Core использует первый геймпад XInput на ПК как геймпад консоли.
+ja: XSEmu Core は PC の最初の XInput コントローラーをコンソールのゲームパッドとして読み取ります。
+ko: XSEmu Core는 PC의 첫 번째 XInput 컨트롤러를 콘솔 게임패드로 읽습니다.
+zh: XSEmu Core 将电脑上的第一个 XInput 手柄当作主机手柄读取。
+tw: XSEmu Core 將電腦上的第一個 XInput 控制器當作主機控制器讀取。
+#12
+fr: WASD pour le stick gauche, la souris pour le stick droit, les boutons de la souris pour les gâchettes, la molette pour les boutons d'épaule. XSEmu Core garde le curseur dans la fenêtre du jeu tant que c'est activé.
+de: WASD ist der linke Stick, die Maus der rechte Stick, die Maustasten die Trigger, das Mausrad die Schultertasten. XSEmu Core hält den Mauszeiger im Spielfenster, solange dies aktiv ist.
+it: WASD è la levetta sinistra, il mouse quella destra, i tasti del mouse i grilletti, la rotellina i dorsali. XSEmu Core tiene il cursore nella finestra del gioco finché è attivo.
+pt: WASD é o analógico esquerdo, o mouse o analógico direito, os botões do mouse os gatilhos, a roda os botões de ombro. O XSEmu Core mantém o cursor na janela do jogo enquanto isto estiver ativo.
+pl: WASD to lewa gałka, mysz prawa gałka, przyciski myszy spusty, a kółko przyciski ramion. Gdy to jest włączone, XSEmu Core trzyma kursor w oknie gry.
+ru: WASD — левый стик, мышь — правый стик, кнопки мыши — триггеры, колесо — бамперы. Пока это включено, XSEmu Core удерживает курсор в окне игры.
+ja: WASD が左スティック、マウスが右スティック、マウスボタンがトリガー、ホイールがバンパーになります。オンの間、XSEmu Core はカーソルをゲームウィンドウ内に保ちます。
+ko: WASD는 왼쪽 스틱, 마우스는 오른쪽 스틱, 마우스 버튼은 트리거, 휠은 범퍼입니다. 켜져 있는 동안 XSEmu Core는 커서를 게임 창 안에 둡니다.
+zh: WASD 为左摇杆，鼠标为右摇杆，鼠标按键为扳机，滚轮为肩键。开启时 XSEmu Core 会把光标锁定在游戏窗口内。
+tw: WASD 為左搖桿，滑鼠為右搖桿，滑鼠按鍵為板機，滾輪為肩鍵。開啟時 XSEmu Core 會把游標鎖定在遊戲視窗內。
+#13
+fr: 1× correspond à une déviation complète du stick droit à 4 000 points de souris par seconde.
+de: 1× ist der volle Ausschlag des rechten Sticks bei 4.000 Mauszählungen pro Sekunde.
+it: 1× è la deflessione completa della levetta destra a 4.000 conteggi del mouse al secondo.
+pt: 1× é a inclinação total do analógico direito a 4.000 contagens do mouse por segundo.
+pl: 1× to pełne wychylenie prawej gałki przy 4000 odczytach myszy na sekundę.
+ru: 1× — полное отклонение правого стика при 4000 отсчётов мыши в секунду.
+ja: 1× は毎秒 4,000 カウントのマウス移動で右スティックを最大まで倒した状態です。
+ko: 1×는 초당 마우스 카운트 4,000에서 오른쪽 스틱을 끝까지 기울인 것입니다.
+zh: 1× 表示每秒 4,000 次鼠标计数时右摇杆推到底。
+tw: 1× 表示每秒 4,000 次滑鼠計數時右搖桿推到底。
+#14
+fr: Les runners Windows passent par Proton ou Wine. Chaque runner a son propre préfixe Wine, préparé à sa première partie.
+de: Windows-Runner laufen über Proton oder Wine. Jeder Runner bekommt ein eigenes Wine-Präfix, das beim ersten Spielen eingerichtet wird.
+it: I runner Windows girano tramite Proton o Wine. Ogni runner ha un proprio prefisso Wine, preparato la prima volta che si gioca.
+pt: Runners do Windows rodam pelo Proton ou Wine. Cada runner ganha seu próprio prefixo Wine, preparado na primeira vez que joga.
+pl: Runnery dla Windows działają przez Protona lub Wine. Każdy runner ma własny prefiks Wine, przygotowywany przy pierwszym uruchomieniu.
+ru: Раннеры для Windows работают через Proton или Wine. У каждого раннера свой префикс Wine, который создаётся при первом запуске.
+ja: Windows 用ランナーは Proton または Wine で動きます。ランナーごとに専用の Wine プレフィックスがあり、初回プレイ時に用意されます。
+ko: Windows 러너는 Proton 또는 Wine으로 실행됩니다. 러너마다 자체 Wine 접두사가 있으며 처음 플레이할 때 준비됩니다.
+zh: Windows 运行器通过 Proton 或 Wine 运行。每个运行器都有自己的 Wine 前缀，在首次游玩时创建。
+tw: Windows 執行器透過 Proton 或 Wine 執行。每個執行器都有自己的 Wine 前綴，在首次遊玩時建立。
+#15
+fr: Automatique utilise umu-run (Proton dans le conteneur de Steam) s'il est installé, sinon une version de Proton directement, sinon Wine.
+de: Automatisch nutzt umu-run (Proton in Steams Container), wenn installiert, sonst direkt einen Proton-Build, sonst Wine.
+it: Automatico usa umu-run (Proton nel container di Steam) se è installato, altrimenti direttamente una build di Proton, altrimenti Wine.
+pt: Automático usa o umu-run (Proton no contêiner do Steam) quando instalado; senão uma versão do Proton diretamente; senão o Wine.
+pl: Automatycznie używa umu-run (Proton w kontenerze Steama), jeśli jest zainstalowany, w przeciwnym razie bezpośrednio Protona, a w ostateczności Wine.
+ru: «Автоматически» использует umu-run (Proton в контейнере Steam), если он установлен, иначе сборку Proton напрямую, иначе Wine.
+ja: 自動では、umu-run（Steam のコンテナー内の Proton）がインストールされていればそれを使い、なければ Proton を直接、それもなければ Wine を使います。
+ko: 자동은 umu-run(Steam 컨테이너 안의 Proton)이 설치되어 있으면 그것을, 없으면 Proton 빌드를 직접, 그것도 없으면 Wine을 사용합니다.
+zh: 自动：如已安装 umu-run（Steam 容器中的 Proton）则使用它，否则直接使用 Proton，再否则使用 Wine。
+tw: 自動：如已安裝 umu-run（Steam 容器中的 Proton）則使用它，否則直接使用 Proton，再否則使用 Wine。
+#16
+fr: Un dossier par runner. Supprimez-en un pour qu'il soit recréé à la prochaine partie.
+de: Ein Ordner pro Runner. Löschen Sie einen, damit er beim nächsten Spielen neu eingerichtet wird.
+it: Una cartella per runner. Eliminane una per farla ricreare alla prossima partita.
+pt: Uma pasta por runner. Apague uma para que ela seja preparada de novo no próximo Jogar.
+pl: Jeden folder na runner. Usuń folder, aby został przygotowany od nowa przy następnym uruchomieniu.
+ru: Одна папка на раннер. Удалите папку, чтобы она создалась заново при следующем запуске.
+ja: ランナーごとに 1 つのフォルダー。削除すると次回のプレイで作り直されます。
+ko: 러너마다 폴더 하나. 폴더를 지우면 다음 플레이 때 다시 준비됩니다.
+zh: 每个运行器一个文件夹。删除后下次游玩时会重新创建。
+tw: 每個執行器一個資料夾。刪除後下次遊玩時會重新建立。
+#17
+fr: Ce que XSEmu Core a écrit pendant vos parties. Tout reste sur ce PC ; rien n'est envoyé.
+de: Was XSEmu Core während Ihrer Spiele geschrieben hat. Alles bleibt auf diesem PC; nichts wird hochgeladen.
+it: Ciò che XSEmu Core ha scritto mentre giocavi. Tutto resta su questo PC; non viene caricato nulla.
+pt: O que o XSEmu Core escreveu enquanto seus jogos rodavam. Tudo fica neste PC; nada é enviado.
+pl: To, co XSEmu Core zapisał podczas gry. Wszystko zostaje na tym komputerze; nic nie jest wysyłane.
+ru: То, что XSEmu Core записал во время игры. Всё остаётся на этом ПК, ничего не отправляется.
+ja: ゲーム実行中に XSEmu Core が書き出した内容。すべてこの PC に残り、アップロードはされません。
+ko: 게임 실행 중 XSEmu Core가 기록한 내용. 모두 이 PC에 남으며 업로드되지 않습니다.
+zh: 游戏运行时 XSEmu Core 写下的内容。全部保留在这台电脑上，不会上传。
+tw: 遊戲執行時 XSEmu Core 寫下的內容。全部保留在這台電腦上，不會上傳。
+#18
+fr: Détaillé ajoute des lignes de débogage, pour un rapport de bug. Les journaux grossissent bien plus vite.
+de: Ausführlich fügt Debug-Zeilen für einen Fehlerbericht hinzu. Die Protokolle wachsen viel schneller.
+it: Dettagliato aggiunge righe di debug, per una segnalazione di bug. I log crescono molto più in fretta.
+pt: Detalhado adiciona linhas de depuração, para um relatório de bug. Os logs crescem bem mais rápido.
+pl: Szczegółowy dodaje wiersze debugowania do zgłoszenia błędu. Dzienniki rosną dużo szybciej.
+ru: Подробный режим добавляет отладочные строки для отчёта об ошибке. Журналы растут гораздо быстрее.
+ja: 詳細ではバグ報告用のデバッグ行が加わります。ログの増え方がずっと速くなります。
+ko: 자세히는 버그 보고용 디버그 줄을 추가합니다. 로그가 훨씬 빨리 커집니다.
+zh: 详细模式会加入调试行，用于错误报告。日志增长会快得多。
+tw: 詳細模式會加入除錯行，用於錯誤回報。記錄檔增長會快得多。
+#19
+fr: XSEmu Core fonctionne hors ligne par défaut. Rien dans le jeu n'atteint les services Xbox.
+de: XSEmu Core läuft standardmäßig offline. Nichts im Spiel erreicht die Xbox-Dienste.
+it: XSEmu Core funziona offline per impostazione predefinita. Nulla nel gioco raggiunge i servizi Xbox.
+pt: O XSEmu Core roda offline por padrão. Nada no jogo chega aos serviços Xbox.
+pl: XSEmu Core domyślnie działa offline. Nic z gry nie trafia do usług Xbox.
+ru: По умолчанию XSEmu Core работает офлайн. Ничто из игры не попадает в службы Xbox.
+ja: XSEmu Core は既定でオフラインで動作します。ゲームから Xbox サービスには何も届きません。
+ko: XSEmu Core는 기본적으로 오프라인으로 실행됩니다. 게임의 어떤 것도 Xbox 서비스에 닿지 않습니다.
+zh: XSEmu Core 默认离线运行。游戏中的任何内容都不会连接 Xbox 服务。
+tw: XSEmu Core 預設離線執行。遊戲中的任何內容都不會連線 Xbox 服務。
+#20
+fr: Bloquer tout accès réseau du jeu. Le matchmaking, les sauvegardes cloud et la télémétrie échouent comme sur une console hors ligne.
+de: Jeden Netzwerkzugriff des Spiels blockieren. Matchmaking, Cloud-Spielstände und Telemetrie schlagen fehl wie auf einer Offline-Konsole.
+it: Blocca ogni accesso alla rete da parte del gioco. Matchmaking, salvataggi cloud e telemetria falliscono come su una console offline.
+pt: Bloquear todo acesso à rede do jogo. Matchmaking, saves na nuvem e telemetria falham como num console offline.
+pl: Blokuj cały dostęp gry do sieci. Dobieranie graczy, zapisy w chmurze i telemetria zawodzą tak jak na konsoli offline.
+ru: Запретить игре любой доступ к сети. Подбор игроков, облачные сохранения и телеметрия не работают, как на консоли без сети.
+ja: ゲームからのネットワークアクセスをすべてブロックします。マッチメイキング、クラウドセーブ、テレメトリはオフラインのコンソールと同じように失敗します。
+ko: 게임의 모든 네트워크 접근을 막습니다. 매치메이킹, 클라우드 저장, 원격 분석은 오프라인 콘솔에서처럼 실패합니다.
+zh: 阻止游戏的所有网络访问。匹配、云存档和遥测会像在离线主机上一样失败。
+tw: 封鎖遊戲的所有網路存取。配對、雲端存檔和遙測會像在離線主機上一樣失敗。
+#21
+fr: XSEmu Core dessine l'overlay dans l'image du jeu : il apparaît dans les captures et ne coûte aucune fenêtre en plus.
+de: XSEmu Core zeichnet das Overlay ins Spielbild, daher erscheint es in Aufnahmen und braucht kein zusätzliches Fenster.
+it: XSEmu Core disegna l'overlay dentro l'immagine del gioco, quindi compare nelle catture e non richiede finestre extra.
+pt: O XSEmu Core desenha a sobreposição dentro da imagem do jogo, então ela aparece nas capturas e não custa uma janela extra.
+pl: XSEmu Core rysuje nakładkę w obrazie gry, więc widać ją na nagraniach i nie wymaga dodatkowego okna.
+ru: XSEmu Core рисует оверлей прямо в изображении игры, поэтому он виден на записях и не требует отдельного окна.
+ja: XSEmu Core はオーバーレイをゲーム画像の中に描くため、キャプチャーにも映り、追加のウィンドウも不要です。
+ko: XSEmu Core는 오버레이를 게임 화면 안에 그리므로 캡처에 나타나고 별도의 창이 필요 없습니다.
+zh: XSEmu Core 把叠加层画在游戏画面内，因此会出现在截图录像中，也不需要额外窗口。
+tw: XSEmu Core 把疊加層畫在遊戲畫面內，因此會出現在擷取畫面中，也不需要額外視窗。
+#22
+fr: Affiché au démarrage d'un jeu. Activez-le ou masquez-le en jeu avec F3 ou depuis la barre de jeu.
+de: Wird beim Spielstart angezeigt. Im Spiel mit F3 oder über die Spielleiste umschalten.
+it: Mostrato all'avvio di un gioco. Attivalo o disattivalo in gioco con F3 o dalla barra di gioco.
+pt: Mostrado quando um jogo começa. Alterne no jogo com F3 ou pela barra do jogo.
+pl: Pokazywane przy starcie gry. Przełączaj w grze klawiszem F3 lub z paska gry.
+ru: Показывается при запуске игры. Переключается в игре клавишей F3 или с панели игры.
+ja: ゲーム開始時に表示されます。ゲーム中に F3 またはゲームバーで切り替えます。
+ko: 게임이 시작될 때 표시됩니다. 게임 중 F3이나 게임 바에서 켜고 끕니다.
+zh: 游戏启动时显示。游戏中可按 F3 或在游戏栏中切换。
+tw: 遊戲啟動時顯示。遊戲中可按 F3 或在遊戲列中切換。
+#23
+fr: XSEmu Core traduit les shaders de la console en DXIL et garde le résultat : chacun n'est compilé qu'une fois.
+de: XSEmu Core übersetzt Konsolen-Shader in DXIL und behält das Ergebnis, damit jeder nur einmal kompiliert wird.
+it: XSEmu Core traduce gli shader della console in DXIL e conserva il risultato, così ognuno viene compilato una sola volta.
+pt: O XSEmu Core traduz os shaders do console para DXIL e guarda o resultado, então cada um é compilado uma vez só.
+pl: XSEmu Core tłumaczy shadery konsoli na DXIL i zachowuje wynik, więc każdy kompiluje się tylko raz.
+ru: XSEmu Core переводит шейдеры консоли в DXIL и сохраняет результат, поэтому каждый компилируется один раз.
+ja: XSEmu Core はコンソールのシェーダーを DXIL に変換して結果を保存するため、各シェーダーのコンパイルは 1 回だけです。
+ko: XSEmu Core는 콘솔 셰이더를 DXIL로 변환해 결과를 보관하므로 각 셰이더는 한 번만 컴파일됩니다.
+zh: XSEmu Core 把主机着色器转换为 DXIL 并保存结果，因此每个只编译一次。
+tw: XSEmu Core 把主機著色器轉換為 DXIL 並保存結果，因此每個只編譯一次。
+#24
+fr: XSEmu Core cherche les shaders que ce PC n'a pas encore compilés, et Jouer propose de les compiler avant le lancement du jeu. La page Préchauffage peut les compiler à tout moment. Désactivé, les jeux démarrent tout de suite et compilent les shaders au besoin.
+de: XSEmu Core sucht nach Shadern, die dieser PC noch nicht kompiliert hat, und Spielen bietet an, sie vor dem Start zu kompilieren. Die Seite Aufwärmen kann sie jederzeit kompilieren. Aus: Spiele starten sofort und kompilieren Shader bei Bedarf.
+it: XSEmu Core cerca gli shader che questo PC non ha ancora compilato e Gioca propone di compilarli prima dell'avvio. La pagina Riscaldamento può compilarli in qualsiasi momento. Disattivato, i giochi partono subito e compilano gli shader quando servono.
+pt: O XSEmu Core procura shaders que este PC ainda não compilou, e Jogar oferece compilá-los antes de o jogo começar. A página Aquecimento pode compilá-los a qualquer momento. Desligado, os jogos começam na hora e compilam shaders conforme precisam.
+pl: XSEmu Core sprawdza shadery, których ten komputer jeszcze nie skompilował, a Graj proponuje ich kompilację przed startem gry. Strona Rozgrzewka może je skompilować w dowolnej chwili. Wyłączone: gry startują od razu i kompilują shadery w miarę potrzeb.
+ru: XSEmu Core ищет шейдеры, которые этот ПК ещё не скомпилировал, и «Играть» предлагает скомпилировать их перед запуском. Страница «Прогрев» может сделать это в любое время. Если выключено, игры запускаются сразу и компилируют шейдеры по мере надобности.
+ja: XSEmu Core はこの PC でまだコンパイルされていないシェーダーを確認し、プレイ時にゲーム開始前のコンパイルを提案します。ウォームアップページでいつでもコンパイルできます。オフにすると、ゲームはすぐに始まり、必要に応じてシェーダーをコンパイルします。
+ko: XSEmu Core는 이 PC에서 아직 컴파일하지 않은 셰이더를 확인하고, 플레이 시 게임 시작 전에 컴파일하도록 제안합니다. 워밍업 페이지에서 언제든 컴파일할 수 있습니다. 끄면 게임이 바로 시작되고 필요할 때 셰이더를 컴파일합니다.
+zh: XSEmu Core 会检查这台电脑尚未编译的着色器，开始游戏时会提示先编译。预热页面可随时编译。关闭后，游戏会立即启动，并在需要时编译着色器。
+tw: XSEmu Core 會檢查這台電腦尚未編譯的著色器，開始遊戲時會提示先編譯。預熱頁面可隨時編譯。關閉後，遊戲會立即啟動，並在需要時編譯著色器。
+#25
+fr: Lance le préchauffage bloquant avant le jeu après une mise à jour de XSEmu Core. Ignoré si rien n'a changé.
+de: Führt nach einem XSEmu-Core-Update das blockierende Aufwärmen vor dem Start aus. Wird übersprungen, wenn sich nichts geändert hat.
+it: Esegue il riscaldamento bloccante prima dell'avvio dopo un aggiornamento di XSEmu Core. Saltato se non è cambiato nulla.
+pt: Executa o aquecimento bloqueante antes de iniciar após uma atualização do XSEmu Core. Ignorado quando nada mudou.
+pl: Po aktualizacji XSEmu Core uruchamia blokującą rozgrzewkę przed startem. Pomijane, gdy nic się nie zmieniło.
+ru: После обновления XSEmu Core выполняет блокирующий прогрев перед запуском. Пропускается, если ничего не изменилось.
+ja: XSEmu Core の更新後、起動前にブロッキングのウォームアップを実行します。何も変わっていなければ省略されます。
+ko: XSEmu Core 업데이트 후 실행 전에 차단식 워밍업을 실행합니다. 바뀐 것이 없으면 건너뜁니다.
+zh: XSEmu Core 更新后，在启动前运行阻塞式预热。若无变化则跳过。
+tw: XSEmu Core 更新後，在啟動前執行阻塞式預熱。若無變化則略過。
+#26
+fr: Les compilations attendent tant que la mémoire libre est inférieure à cette valeur, dans le préchauffage et en jeu.
+de: Kompilierungen warten, solange weniger als dieser Wert frei ist, beim Aufwärmen und im Spiel.
+it: Le compilazioni attendono finché la memoria libera è inferiore a questo valore, nel riscaldamento e nei giochi.
+pt: As compilações esperam enquanto houver menos do que isto livre, no aquecimento e nos jogos.
+pl: Kompilacje czekają, dopóki wolnej pamięci jest mniej niż ta wartość, w rozgrzewce i w grach.
+ru: Компиляция ждёт, пока свободной памяти меньше этого значения, при прогреве и в играх.
+ja: 空きがこの値より少ない間、ウォームアップ中もゲーム中もコンパイルは待機します。
+ko: 여유 메모리가 이 값보다 적으면 워밍업과 게임에서 컴파일이 기다립니다.
+zh: 可用内存低于此值时，预热和游戏中的编译都会等待。
+tw: 可用記憶體低於此值時，預熱和遊戲中的編譯都會等待。
+#27
+fr: Le lanceur se met à jour depuis les versions GitHub de ce projet.
+de: Der Launcher aktualisiert sich über die GitHub-Releases dieses Projekts.
+it: Il launcher si aggiorna dalle release GitHub di questo progetto.
+pt: O launcher se atualiza pelas versões do GitHub deste projeto.
+pl: Launcher aktualizuje się z wydań tego projektu na GitHubie.
+ru: Лаунчер обновляется из релизов этого проекта на GitHub.
+ja: ランチャーはこのプロジェクトの GitHub リリースから自身を更新します。
+ko: 런처는 이 프로젝트의 GitHub 릴리스에서 스스로 업데이트합니다.
+zh: 启动器从本项目的 GitHub 发布版本更新自身。
+tw: 啟動器從本專案的 GitHub 發行版本更新自身。
+#28
+fr: Remplace les fichiers du lanceur, puis le redémarre. Un jeu ou un préchauffage doit d'abord être arrêté.
+de: Ersetzt die Dateien des Launchers und startet ihn neu. Ein Spiel oder Aufwärmen muss vorher beendet werden.
+it: Sostituisce i file del launcher e lo riavvia. Prima bisogna fermare un gioco o un riscaldamento.
+pt: Substitui os arquivos do launcher e o reinicia. Um jogo ou aquecimento precisa ser parado antes.
+pl: Podmienia pliki launchera, a potem uruchamia go ponownie. Najpierw trzeba zatrzymać grę lub rozgrzewkę.
+ru: Заменяет файлы лаунчера и перезапускает его. Сначала нужно остановить игру или прогрев.
+ja: ランチャーのファイルを置き換えてから再起動します。先にゲームやウォームアップを停止する必要があります。
+ko: 런처 파일을 교체한 뒤 다시 시작합니다. 먼저 게임이나 워밍업을 멈춰야 합니다.
+zh: 替换启动器文件后重新启动它。需要先停止游戏或预热。
+tw: 替換啟動器檔案後重新啟動它。需要先停止遊戲或預熱。
+#29
+fr: Demande à GitHub la version la plus récente quelques secondes après le démarrage du lanceur. La mise à jour n'est jamais installée sans vous.
+de: Fragt GitHub einige Sekunden nach dem Start des Launchers nach dem neuesten Release. Das Update selbst wird nie ohne Sie installiert.
+it: Chiede a GitHub la release più recente pochi secondi dopo l'avvio del launcher. L'aggiornamento non viene mai installato senza di te.
+pt: Pergunta ao GitHub pela versão mais nova alguns segundos após o launcher iniciar. A atualização nunca é instalada sem você.
+pl: Kilka sekund po starcie launchera pyta GitHub o najnowsze wydanie. Sama aktualizacja nigdy nie instaluje się bez ciebie.
+ru: Через несколько секунд после запуска лаунчер спрашивает GitHub о новейшем релизе. Само обновление без вас не устанавливается.
+ja: ランチャー起動の数秒後に GitHub に最新リリースを問い合わせます。更新があなたの操作なしにインストールされることはありません。
+ko: 런처 시작 몇 초 뒤 GitHub에 최신 릴리스를 확인합니다. 업데이트는 사용자 없이 설치되지 않습니다.
+zh: 启动器启动几秒后向 GitHub 查询最新版本。更新绝不会在未经你同意时安装。
+tw: 啟動器啟動幾秒後向 GitHub 查詢最新版本。更新絕不會在未經你同意時安裝。
+#30
+fr: Les versions de test sont publiées en préversions (0.1.0-pre.2). Désactivé, ce lanceur reste sur les versions finales.
+de: Testbuilds erscheinen als Vorabversionen (0.1.0-pre.2). Aus: Dieser Launcher bleibt bei fertigen Releases.
+it: Le build di prova sono pubblicate come pre-release (0.1.0-pre.2). Disattivato, questo launcher resta sulle release finali.
+pt: Versões de teste são publicadas como pré-lançamentos (0.1.0-pre.2). Desligado, este launcher fica só nas versões finais.
+pl: Wersje testowe są publikowane jako przedpremierowe (0.1.0-pre.2). Wyłączone: launcher zostaje przy wersjach finalnych.
+ru: Тестовые сборки публикуются как предварительные (0.1.0-pre.2). Если выключено, лаунчер остаётся на финальных релизах.
+ja: テストビルドはプレリリース（0.1.0-pre.2）として公開されます。オフにすると、このランチャーは正式リリースのみを使います。
+ko: 테스트 빌드는 사전 릴리스(0.1.0-pre.2)로 게시됩니다. 끄면 이 런처는 정식 릴리스만 사용합니다.
+zh: 测试版以预发布版本（0.1.0-pre.2）发布。关闭后，此启动器只使用正式版本。
+tw: 測試版以預先發行版本（0.1.0-pre.2）發布。關閉後，此啟動器只使用正式版本。
+#31
+fr: Vous avez %1. La mise à jour est vérifiée avec son SHA-256, remplace les fichiers du lanceur et le redémarre ; vos réglages, runners et sauvegardes restent.
+de: Sie haben %1. Das Update wird mit seinem SHA-256 geprüft, ersetzt die Dateien des Launchers und startet ihn neu; Ihre Einstellungen, Runner und Spielstände bleiben.
+it: Hai %1. L'aggiornamento viene verificato con il suo SHA-256, sostituisce i file del launcher e lo riavvia; impostazioni, runner e salvataggi restano.
+pt: Você tem %1. A atualização é conferida pelo SHA-256, substitui os arquivos do launcher e o reinicia; suas configurações, runners e saves ficam.
+pl: Masz %1. Aktualizacja jest sprawdzana sumą SHA-256, podmienia pliki launchera i uruchamia go ponownie; ustawienia, runnery i zapisy zostają.
+ru: У вас %1. Обновление проверяется по SHA-256, заменяет файлы лаунчера и перезапускает его; настройки, раннеры и сохранения остаются.
+ja: 現在は %1 です。更新は SHA-256 で検証され、ランチャーのファイルを置き換えて再起動します。設定、ランナー、セーブはそのまま残ります。
+ko: 현재 %1입니다. 업데이트는 SHA-256으로 확인한 뒤 런처 파일을 교체하고 다시 시작합니다. 설정, 러너, 저장 파일은 그대로입니다.
+zh: 你当前是 %1。更新会用 SHA-256 校验，替换启动器文件并重新启动；你的设置、运行器和存档都会保留。
+tw: 你目前是 %1。更新會用 SHA-256 驗證，替換啟動器檔案並重新啟動；你的設定、執行器和存檔都會保留。
+#32
+fr: Les modifications sont enregistrées au fur et à mesure. Les changements de console et de graphismes s'appliquent au prochain lancement.
+de: Änderungen werden sofort gespeichert. Konsolen- und Grafikänderungen gelten ab dem nächsten Start.
+it: Le modifiche vengono salvate subito. Le modifiche a console e grafica si applicano al prossimo avvio.
+pt: As alterações são salvas na hora. Mudanças de console e de gráficos valem a partir do próximo início.
+pl: Zmiany zapisują się na bieżąco. Zmiany konsoli i grafiki działają od następnego uruchomienia.
+ru: Изменения сохраняются сразу. Изменения консоли и графики вступают в силу при следующем запуске.
+ja: 変更はその場で保存されます。コンソールとグラフィックの変更は次回の起動時に反映されます。
+ko: 변경 사항은 바로 저장됩니다. 콘솔과 그래픽 변경은 다음 실행부터 적용됩니다.
+zh: 更改会即时保存。主机和图形的更改在下次启动时生效。
+tw: 變更會即時儲存。主機和圖形的變更在下次啟動時生效。
+#33
+fr: Il n'est pas réglé sur ce PC, et seul un administrateur peut le régler : Windows demande une fois les droits d'administrateur quand vous choisissez %1.
+de: Es ist auf diesem PC nicht gesetzt, und nur ein Administrator kann es setzen: Windows fragt einmal nach Administratorrechten, wenn Sie %1 wählen.
+it: Non è impostato su questo PC e solo un amministratore può impostarlo: Windows chiede una volta i diritti di amministratore quando scegli %1.
+pt: Não está definido neste PC, e só um administrador pode defini-lo: o Windows pede direitos de administrador uma vez quando você escolhe %1.
+pl: Nie jest ustawione na tym komputerze i tylko administrator może to zrobić: Windows raz poprosi o uprawnienia administratora, gdy wybierzesz %1.
+ru: На этом ПК оно не задано, и задать его может только администратор: Windows один раз запросит права администратора, когда вы выберете %1.
+ja: この PC では設定されておらず、設定できるのは管理者だけです。%1 を選ぶと Windows が一度だけ管理者権限を求めます。
+ko: 이 PC에는 설정되어 있지 않으며 관리자만 설정할 수 있습니다. %1을(를) 고르면 Windows가 관리자 권한을 한 번 묻습니다.
+zh: 这台电脑尚未设置，且只有管理员能设置：选择 %1 时 Windows 会请求一次管理员权限。
+tw: 這台電腦尚未設定，且只有系統管理員能設定：選擇 %1 時 Windows 會要求一次系統管理員權限。
+#34
+fr: %1 a besoin de %2, qui n'est pas réglé sur ce PC : %3 sur sa carte dans la page Runners le règle.
+de: %1 braucht %2, das auf diesem PC nicht gesetzt ist: %3 auf seiner Karte auf der Seite Runner setzt es.
+it: %1 richiede %2, che non è impostato su questo PC: %3 sulla sua scheda nella pagina Runner lo imposta.
+pt: %1 precisa de %2, que não está definido neste PC: %3 no cartão dele na página Runners define isso.
+pl: %1 potrzebuje: %2, co nie jest ustawione na tym komputerze: %3 na jego karcie na stronie Runnery to ustawia.
+ru: %1 требуется %2, но на этом ПК это не задано: кнопка «%3» на его карточке на странице «Раннеры» задаёт это.
+ja: %1 には %2 が必要ですが、この PC では設定されていません。ランナーページのカードにある %3 で設定できます。
+ko: %1에는 %2이(가) 필요하지만 이 PC에는 설정되어 있지 않습니다. 러너 페이지의 카드에 있는 %3(으)로 설정합니다.
+zh: %1 需要 %2，但这台电脑尚未设置：在运行器页面其卡片上的 %3 可完成设置。
+tw: %1 需要 %2，但這台電腦尚未設定：在執行器頁面其卡片上的 %3 可完成設定。
+#35
+fr: larp de LarpCity pour cartes NVIDIA : DLSS et FSR avec génération d'images, HDR10, gâchettes et icônes de boutons DualSense, souris et clavier avec profils de commandes dans le menu F10, et des correctifs fréquents de nombreux contributeurs.
+de: LarpCitys larp für NVIDIA-Karten: DLSS und FSR mit Frame Generation, HDR10, DualSense-Trigger und Tastensymbole, Maus und Tastatur mit Steuerungsprofilen im F10-Menü und häufige Korrekturen vieler Mitwirkender.
+it: larp di LarpCity per schede NVIDIA: DLSS e FSR con generazione di fotogrammi, HDR10, grilletti e icone dei tasti DualSense, mouse e tastiera con profili di controllo nel menu F10 e correzioni frequenti da molti collaboratori.
+pt: O larp da LarpCity para placas NVIDIA: DLSS e FSR com geração de quadros, HDR10, gatilhos e ícones de botões do DualSense, mouse e teclado com perfis de controle no menu F10, e correções frequentes de muitos colaboradores.
+pl: larp od LarpCity dla kart NVIDIA: DLSS i FSR z generowaniem klatek, HDR10, spusty i ikony przycisków DualSense, mysz i klawiatura z profilami sterowania w menu F10 oraz częste poprawki od wielu współtwórców.
+ru: larp от LarpCity для видеокарт NVIDIA: DLSS и FSR с генерацией кадров, HDR10, триггеры и подсказки кнопок DualSense, мышь и клавиатура с профилями управления в меню F10 и частые исправления от многих участников.
+ja: NVIDIA カード向けの LarpCity の larp：フレーム生成付きの DLSS と FSR、HDR10、DualSense のトリガーとボタン表示、F10 メニューの操作プロファイル付きマウスとキーボード、多くの貢献者による頻繁な修正。
+ko: NVIDIA 카드용 LarpCity의 larp: 프레임 생성이 있는 DLSS와 FSR, HDR10, DualSense 트리거와 버튼 표시, F10 메뉴의 조작 프로필이 있는 마우스와 키보드, 많은 기여자의 잦은 수정.
+zh: LarpCity 为 NVIDIA 显卡打造的 larp：带帧生成的 DLSS 和 FSR、HDR10、DualSense 扳机与按键提示、F10 菜单中带操作配置的键鼠支持，以及众多贡献者的频繁修复。
+tw: LarpCity 為 NVIDIA 顯示卡打造的 larp：帶影格生成的 DLSS 和 FSR、HDR10、DualSense 板機與按鍵提示、F10 選單中帶操作設定檔的鍵鼠支援，以及眾多貢獻者的頻繁修正。
+#36
+fr: Le paquet officiel de LarpCity, sans modification, téléchargé depuis ses versions GitHub et vérifié avec son SHA-256. Il contient des shaders de remplacement compilés à partir des fichiers du jeu, ainsi que les fichiers DLSS de NVIDIA sous la licence de NVIDIA. Sur une carte NVIDIA, il a besoin d'un tas de shaders plus grand dans le pilote contre les plantages « périphérique graphique retiré » : XSEmu Reloaded le vérifie avant chaque partie et, seulement après votre accord, l'écrit avec l'API de réglages du pilote NVIDIA ; Windows demande une fois les droits d'administrateur (Définir le profil du pilote NVIDIA, ci-dessous ; Supprimer l'enlève). Le premier lancement traduit tous les shaders et construit les pipelines ; les lancements suivants et la plupart des mises à jour les réutilisent, alors gardez le cache.
+de: LarpCitys eigenes Release-Paket, unverändert, aus seinen GitHub-Releases heruntergeladen und mit seinem SHA-256 geprüft. Es enthält kompilierte Ersatz-Shader aus Spieldateien und NVIDIAs DLSS-Dateien unter NVIDIAs eigener Lizenz. Auf einer NVIDIA-Karte braucht es im Treiber einen größeren Shader-Heap gegen Abstürze mit entferntem Grafikgerät: XSEmu Reloaded prüft das vor jedem Spielen und schreibt es erst nach Ihrem Ja mit NVIDIAs Treibereinstellungs-API, wobei Windows einmal nach Administratorrechten fragt (NVIDIA-Treiberprofil setzen, unten; Entfernen nimmt es zurück). Der erste Start übersetzt alle Shader und baut die Pipelines; spätere Starts und die meisten Updates verwenden sie wieder, also behalten Sie den Cache.
+it: Il pacchetto ufficiale di LarpCity, invariato, scaricato dalle sue release GitHub e verificato con il suo SHA-256. Include shader sostitutivi compilati dai file del gioco e i file DLSS di NVIDIA con la licenza di NVIDIA. Su una scheda NVIDIA richiede nel driver un heap degli shader più grande contro i crash con dispositivo grafico rimosso: XSEmu Reloaded lo controlla prima di ogni partita e, solo dopo il tuo sì, lo scrive con l'API delle impostazioni del driver NVIDIA, con Windows che chiede una volta i diritti di amministratore (Imposta profilo driver NVIDIA, qui sotto; Rimuovi lo elimina). Il primo avvio traduce tutti gli shader e costruisce le pipeline; gli avvii successivi e la maggior parte degli aggiornamenti li riutilizzano, quindi conserva la cache.
+pt: O pacote oficial da LarpCity, sem alterações, baixado das versões no GitHub e conferido pelo SHA-256. Inclui shaders substitutos compilados a partir dos arquivos do jogo e os arquivos DLSS da NVIDIA sob a licença da NVIDIA. Numa placa NVIDIA, precisa de um heap de shaders maior no driver contra travamentos com o dispositivo gráfico removido: o XSEmu Reloaded verifica isso antes de cada Jogar e, só depois do seu sim, grava com a API de configurações do driver da NVIDIA, com o Windows pedindo direitos de administrador uma vez (Definir perfil do driver NVIDIA, abaixo; Remover desfaz). O primeiro início traduz todos os shaders e monta os pipelines; os seguintes e a maioria das atualizações os reaproveitam, então mantenha o cache.
+pl: Oficjalna paczka LarpCity, bez zmian, pobrana z jej wydań na GitHubie i sprawdzona sumą SHA-256. Zawiera skompilowane zastępcze shadery z plików gry oraz pliki DLSS NVIDII na licencji NVIDII. Na karcie NVIDIA wymaga w sterowniku większej sterty shaderów, aby uniknąć awarii z usuniętym urządzeniem graficznym: XSEmu Reloaded sprawdza to przed każdym uruchomieniem i dopiero po twojej zgodzie zapisuje przez API ustawień sterownika NVIDIA, a Windows raz prosi o uprawnienia administratora (Ustaw profil sterownika NVIDIA, poniżej; Usuń cofa zmianę). Pierwsze uruchomienie tłumaczy wszystkie shadery i buduje potoki; kolejne uruchomienia i większość aktualizacji używa ich ponownie, więc zachowaj pamięć podręczną.
+ru: Официальный пакет LarpCity без изменений, скачанный из её релизов на GitHub и проверенный по SHA-256. Включает скомпилированные замещающие шейдеры из файлов игры и файлы DLSS от NVIDIA под лицензией NVIDIA. На видеокарте NVIDIA ему нужна увеличенная куча шейдеров в драйвере против сбоев с удалённым графическим устройством: XSEmu Reloaded проверяет это перед каждым запуском и только после вашего согласия записывает через API настроек драйвера NVIDIA, а Windows один раз запрашивает права администратора («Задать профиль драйвера NVIDIA» ниже; «Удалить» отменяет). Первый запуск переводит все шейдеры и собирает конвейеры; следующие запуски и большинство обновлений используют их повторно, так что сохраняйте кэш.
+ja: LarpCity 公式のリリースパッケージをそのまま、GitHub リリースからダウンロードし SHA-256 で検証したもの。ゲームファイルから作られたコンパイル済みの置き換えシェーダーと、NVIDIA 独自のライセンスによる DLSS ファイルを含みます。NVIDIA カードでは、グラフィックデバイスが削除されるクラッシュを防ぐため、ドライバーで大きなシェーダーヒープが必要です。XSEmu Reloaded は毎回のプレイ前にこれを確認し、あなたが「はい」と答えた場合に限り NVIDIA のドライバー設定 API で書き込みます。その際 Windows が一度だけ管理者権限を求めます（下の「NVIDIA ドライバープロファイルを設定」、「削除」で元に戻せます）。初回起動ではすべてのシェーダーを変換しパイプラインを構築します。以降の起動とほとんどの更新ではそれを再利用するので、キャッシュは残しておいてください。
+ko: LarpCity의 공식 릴리스 패키지를 수정 없이 GitHub 릴리스에서 받아 SHA-256으로 확인한 것입니다. 게임 파일로 만든 컴파일된 대체 셰이더와 NVIDIA 자체 라이선스의 DLSS 파일이 들어 있습니다. NVIDIA 카드에서는 그래픽 장치 제거 충돌을 막기 위해 드라이버에 더 큰 셰이더 힙이 필요합니다. XSEmu Reloaded는 매번 플레이 전에 이를 확인하고, 사용자가 예라고 답한 경우에만 NVIDIA 드라이버 설정 API로 기록하며 Windows가 관리자 권한을 한 번 묻습니다(아래 NVIDIA 드라이버 프로필 설정, 제거로 되돌림). 첫 실행에서는 모든 셰이더를 변환하고 파이프라인을 만듭니다. 이후 실행과 대부분의 업데이트는 이를 재사용하므로 캐시를 남겨 두세요.
+zh: LarpCity 官方发布包，未经修改，从其 GitHub 发布页下载并用 SHA-256 校验。其中包含由游戏文件编译而成的替换着色器，以及采用 NVIDIA 自有许可的 DLSS 文件。在 NVIDIA 显卡上，需要在驱动中设置更大的着色器堆，以避免“图形设备已移除”崩溃：XSEmu Reloaded 每次开始游戏前都会检查，只有在你同意后才通过 NVIDIA 驱动设置 API 写入，Windows 会请求一次管理员权限（见下方“设置 NVIDIA 驱动配置文件”；“移除”可撤销）。首次启动会转换所有着色器并构建管线；之后的启动和大多数更新会重复使用它们，因此请保留缓存。
+tw: LarpCity 官方發行套件，未經修改，從其 GitHub 發行頁下載並以 SHA-256 驗證。其中包含由遊戲檔案編譯而成的替換著色器，以及採用 NVIDIA 自有授權的 DLSS 檔案。在 NVIDIA 顯示卡上，需要在驅動程式中設定更大的著色器堆積，以避免「圖形裝置已移除」當機：XSEmu Reloaded 每次開始遊戲前都會檢查，只有在你同意後才透過 NVIDIA 驅動程式設定 API 寫入，Windows 會要求一次系統管理員權限（見下方「設定 NVIDIA 驅動程式設定檔」；「移除」可復原）。首次啟動會轉換所有著色器並建置管線；之後的啟動和大多數更新會重複使用，因此請保留快取。
+#37
+fr: LARP_LANGUAGE : le menu F10 de larp démarre dans la langue de XSEmu Reloaded (en anglais quand larp ne l'a pas encore : japonais et coréen). Désactivé, larp garde la langue choisie dans son propre menu.
+de: LARP_LANGUAGE: larps F10-Menü startet in der Sprache von XSEmu Reloaded (Englisch, wo larp sie noch nicht hat: Japanisch und Koreanisch). Aus: larp behält die in seinem eigenen Menü gewählte Sprache.
+it: LARP_LANGUAGE: il menu F10 di larp parte nella lingua di XSEmu Reloaded (in inglese dove larp non l'ha ancora: giapponese e coreano). Disattivato, larp mantiene la lingua scelta nel suo menu.
+pt: LARP_LANGUAGE: o menu F10 do larp abre no idioma do XSEmu Reloaded (inglês onde o larp ainda não tem: japonês e coreano). Desligado, o larp mantém o idioma escolhido no próprio menu.
+pl: LARP_LANGUAGE: menu F10 larpa startuje w języku XSEmu Reloaded (po angielsku, gdy larp go jeszcze nie ma: japoński i koreański). Wyłączone: larp zachowuje język wybrany w swoim menu.
+ru: LARP_LANGUAGE: меню F10 в larp открывается на языке XSEmu Reloaded (на английском, если в larp его ещё нет: японский и корейский). Если выключено, larp сохраняет язык, выбранный в его собственном меню.
+ja: LARP_LANGUAGE：larp の F10 メニューを XSEmu Reloaded の言語で開始します（larp に未対応の日本語と韓国語は英語）。オフにすると、larp は自分のメニューで選んだ言語のままです。
+ko: LARP_LANGUAGE: larp의 F10 메뉴가 XSEmu Reloaded의 언어로 시작합니다(larp에 아직 없는 일본어와 한국어는 영어). 끄면 larp는 자체 메뉴에서 고른 언어를 유지합니다.
+zh: LARP_LANGUAGE：larp 的 F10 菜单以 XSEmu Reloaded 的语言启动（larp 尚不支持的日语和韩语显示为英语）。关闭后，larp 保持其菜单中选择的语言。
+tw: LARP_LANGUAGE：larp 的 F10 選單以 XSEmu Reloaded 的語言啟動（larp 尚不支援的日語和韓語顯示為英語）。關閉後，larp 保持其選單中選擇的語言。
+#38
+fr: --stream-budget 2000 : le budget du titre pour les textures et la géométrie en streaming, pour une carte dont la mémoire se remplit (la ligne VRAM du panneau F9). Celui du titre est de 6236 Mo en Series X et 3977 Mo en Series S ; il réduit les détails des textures pour tenir. Désactivé, cette version le baisse d'elle-même sur les cartes de moins de 10 Go.
+de: --stream-budget 2000: das Budget des Titels für gestreamte Texturen und Geometrie, für eine Karte, deren Speicher voll läuft (die VRAM-Zeile im F9-Panel). Das eigene des Titels beträgt 6236 MB als Series X und 3977 MB als Series S; er senkt die Texturdetails, um hineinzupassen. Aus: Dieser Fork senkt es selbst auf Karten mit weniger als 10 GB.
+it: --stream-budget 2000: il budget del titolo per texture e geometria in streaming, per una scheda la cui memoria si riempie (la riga VRAM del pannello F9). Quello del titolo è 6236 MB come Series X e 3977 MB come Series S; riduce il dettaglio delle texture per rientrarvi. Disattivato, questo fork lo abbassa da solo sulle schede con meno di 10 GB.
+pt: --stream-budget 2000: o orçamento do título para texturas e geometria em streaming, para uma placa cuja memória enche (a linha VRAM do painel F9). O do próprio título é 6236 MB como Series X e 3977 MB como Series S; ele reduz o detalhe das texturas para caber. Desligado, este fork o reduz sozinho em placas com menos de 10 GB.
+pl: --stream-budget 2000: budżet tytułu na strumieniowane tekstury i geometrię, dla karty, której pamięć się zapełnia (wiersz VRAM w panelu F9). Własny budżet tytułu to 6236 MB jako Series X i 3977 MB jako Series S; gra obniża szczegóły tekstur, aby się zmieścić. Wyłączone: ten fork sam go obniża na kartach z mniej niż 10 GB.
+ru: --stream-budget 2000: бюджет игры на потоковые текстуры и геометрию, для видеокарты, у которой заканчивается память (строка VRAM на панели F9). Собственный бюджет игры — 6236 МБ как Series X и 3977 МБ как Series S; игра снижает детализацию текстур, чтобы уложиться. Если выключено, этот форк сам снижает его на картах с памятью меньше 10 ГБ.
+ja: --stream-budget 2000：メモリが埋まってしまうカード向けの、ストリーミングされるテクスチャとジオメトリのタイトル予算（F9 パネルの VRAM 行）。タイトル本来の予算は Series X で 6236 MB、Series S で 3977 MB で、収まるようにテクスチャの詳細を下げます。オフにすると、このフォークは 10 GB 未満のカードで自動的に下げます。
+ko: --stream-budget 2000: 메모리가 가득 차는 카드용으로, 스트리밍되는 텍스처와 지오메트리에 대한 타이틀의 예산(F9 패널의 VRAM 줄). 타이틀 자체 예산은 Series X에서 6236MB, Series S에서 3977MB이며 맞추기 위해 텍스처 디테일을 낮춥니다. 끄면 이 포크가 10GB 미만 카드에서 스스로 낮춥니다.
+zh: --stream-budget 2000：游戏用于流式纹理和几何体的预算，适用于显存会被占满的显卡（F9 面板中的 VRAM 行）。游戏自身预算在 Series X 下为 6236 MB，在 Series S 下为 3977 MB；它会降低纹理细节以适应。关闭后，此分支会在显存小于 10 GB 的显卡上自行降低。
+tw: --stream-budget 2000：遊戲用於串流紋理和幾何體的預算，適用於顯示記憶體會被占滿的顯示卡（F9 面板中的 VRAM 行）。遊戲自身預算在 Series X 下為 6236 MB，在 Series S 下為 3977 MB；它會降低紋理細節以容納。關閉後，此分支會在顯示記憶體小於 10 GB 的顯示卡上自行降低。
+#39
+fr: LARP_HDR=1 : sortie HDR10 quand le HDR de Windows est activé (le script de lancement du paquet l'a en commentaire).
+de: LARP_HDR=1: HDR10-Ausgabe, während Windows-HDR aktiv ist (im Startskript des Pakets auskommentiert).
+it: LARP_HDR=1: uscita HDR10 mentre l'HDR di Windows è attivo (lo script di avvio del pacchetto lo ha commentato).
+pt: LARP_HDR=1: saída HDR10 enquanto o HDR do Windows estiver ligado (o script de início do pacote deixa isso comentado).
+pl: LARP_HDR=1: wyjście HDR10, gdy HDR systemu Windows jest włączony (w skrypcie startowym paczki jest to zakomentowane).
+ru: LARP_HDR=1: вывод HDR10, пока в Windows включён HDR (в скрипте запуска пакета это закомментировано).
+ja: LARP_HDR=1：Windows の HDR がオンの間、HDR10 で出力します（パッケージの起動スクリプトではコメントアウトされています）。
+ko: LARP_HDR=1: Windows HDR이 켜져 있는 동안 HDR10으로 출력합니다(패키지의 실행 스크립트에는 주석 처리되어 있음).
+zh: LARP_HDR=1：Windows HDR 开启时输出 HDR10（发布包的启动脚本中此项被注释掉）。
+tw: LARP_HDR=1：Windows HDR 開啟時輸出 HDR10（發行套件的啟動指令碼中此項被註解掉）。
+#40
+fr: LARP_MFG_UNLOCKER=1 : le déverrouilleur de larp pour la génération multi-images DLSS (2x à 6x sur RTX 40 et 50), le même que l'option MFG Unlocker du menu F10, qui charge aussi une DLL de déverrouillage depuis un dossier mfg\ s'il y en a un.
+de: LARP_MFG_UNLOCKER=1: larps eigener Unlocker für DLSS Multi Frame Generation (2x bis 6x auf RTX-40- und -50-Karten), derselbe wie der Schalter MFG Unlocker im F10-Menü, der auch eine Unlocker-DLL aus einem Ordner mfg\ lädt, falls vorhanden.
+it: LARP_MFG_UNLOCKER=1: lo sblocco di larp per la generazione multi-fotogramma DLSS (da 2x a 6x su schede RTX 40 e 50), lo stesso dell'opzione MFG Unlocker nel menu F10, che carica anche una DLL di sblocco da una cartella mfg\ se presente.
+pt: LARP_MFG_UNLOCKER=1: o desbloqueador do próprio larp para a geração de múltiplos quadros do DLSS (2x a 6x em placas RTX 40 e 50), o mesmo da opção MFG Unlocker no menu F10, que também carrega uma DLL desbloqueadora de uma pasta mfg\ quando existe.
+pl: LARP_MFG_UNLOCKER=1: własny odblokowywacz larpa dla generowania wielu klatek DLSS (od 2x do 6x na kartach RTX 40 i 50), taki sam jak przełącznik MFG Unlocker w menu F10, który ładuje też bibliotekę DLL z folderu mfg\, jeśli istnieje.
+ru: LARP_MFG_UNLOCKER=1: собственный разблокировщик larp для мультикадровой генерации DLSS (от 2x до 6x на RTX 40 и 50), то же, что переключатель MFG Unlocker в меню F10, который также загружает DLL-разблокировщик из папки mfg\, если она есть.
+ja: LARP_MFG_UNLOCKER=1：DLSS マルチフレーム生成（RTX 40/50 で 2x〜6x）を解放する larp 独自の機能。F10 メニューの MFG Unlocker と同じで、mfg\ フォルダーがあればそこから解放用 DLL も読み込みます。
+ko: LARP_MFG_UNLOCKER=1: DLSS 멀티 프레임 생성(RTX 40, 50 카드에서 2x~6x)을 위한 larp 자체 잠금 해제. F10 메뉴의 MFG Unlocker와 같으며, mfg\ 폴더가 있으면 거기서 잠금 해제 DLL도 불러옵니다.
+zh: LARP_MFG_UNLOCKER=1：larp 自带的 DLSS 多帧生成解锁（RTX 40 和 50 显卡上 2x 至 6x），与 F10 菜单中的 MFG Unlocker 开关相同；若存在 mfg\ 文件夹，也会从中加载解锁 DLL。
+tw: LARP_MFG_UNLOCKER=1：larp 內建的 DLSS 多影格生成解鎖（RTX 40 和 50 顯示卡上 2x 至 6x），與 F10 選單中的 MFG Unlocker 開關相同；若有 mfg\ 資料夾，也會從中載入解鎖 DLL。
+#41
+fr: Démarre au premier écran interactif du titre (son propre argument -skipToIIS), comme le fait le script de lancement du paquet sauf si on demande de garder l'intro.
+de: Startet beim ersten interaktiven Bildschirm des Titels (sein eigenes Argument -skipToIIS), wie es das Startskript des Pakets tut, außer man will das Intro behalten.
+it: Parte dalla prima schermata interattiva del titolo (il suo argomento -skipToIIS), come fa lo script di avvio del pacchetto se non si chiede di tenere l'intro.
+pt: Começa na primeira tela interativa do título (o argumento -skipToIIS dele), como faz o script de início do pacote, a menos que se peça para manter a introdução.
+pl: Zaczyna od pierwszego interaktywnego ekranu tytułu (jego własny argument -skipToIIS), tak jak skrypt startowy paczki, chyba że poprosisz o zachowanie intra.
+ru: Запуск с первого интерактивного экрана игры (её собственный аргумент -skipToIIS), как делает скрипт запуска пакета, если не попросить оставить заставку.
+ja: タイトルの最初の操作可能な画面から始めます（タイトル自身の -skipToIIS 引数）。イントロを残すよう指定しない限り、パッケージの起動スクリプトと同じ動作です。
+ko: 타이틀의 첫 상호작용 화면에서 시작합니다(타이틀 자체 인수 -skipToIIS). 인트로를 유지하라고 하지 않는 한 패키지의 실행 스크립트와 같습니다.
+zh: 从游戏的第一个可交互画面开始（游戏自身的 -skipToIIS 参数），与发布包启动脚本的做法相同，除非要求保留片头。
+tw: 從遊戲的第一個可互動畫面開始（遊戲自身的 -skipToIIS 參數），與發行套件啟動指令碼的做法相同，除非要求保留片頭。
+#42
+fr: LARP_FRAME_RATE : le nombre d'images par seconde visé par le titre (le sien est 30). Il l'emporte sur la limite d'images du menu F10 de larp.
+de: LARP_FRAME_RATE: die Bilder pro Sekunde, die der Titel anstrebt (sein eigener Wert ist 30). Hat Vorrang vor der Bildratenbegrenzung im F10-Menü von larp.
+it: LARP_FRAME_RATE: i fotogrammi al secondo a cui punta il titolo (il suo è 30). Prevale sul limite di frame rate nel menu F10 di larp.
+pt: LARP_FRAME_RATE: os quadros por segundo que o título busca (o próprio é 30). Tem prioridade sobre o limite de quadros do menu F10 do larp.
+pl: LARP_FRAME_RATE: liczba klatek na sekundę, do której dąży tytuł (domyślnie 30). Ma pierwszeństwo przed limitem klatek w menu F10 larpa.
+ru: LARP_FRAME_RATE: целевая частота кадров игры (собственная — 30). Имеет приоритет над ограничением кадров в меню F10 larp.
+ja: LARP_FRAME_RATE：タイトルが目指す毎秒フレーム数（本来は 30）。larp の F10 メニューのフレームレート上限より優先されます。
+ko: LARP_FRAME_RATE: 타이틀이 목표로 하는 초당 프레임 수(자체 값은 30). larp F10 메뉴의 프레임 제한보다 우선합니다.
+zh: LARP_FRAME_RATE：游戏目标的每秒帧数（自身为 30）。优先于 larp F10 菜单中的帧率上限。
+tw: LARP_FRAME_RATE：遊戲目標的每秒影格數（自身為 30）。優先於 larp F10 選單中的影格率上限。
+#43
+fr: LARP_RESOLUTION : la taille de rendu du titre, choisie à son démarrage ; non défini, il garde la taille de ses propres réglages. En dessous de 3840x2160, une Series X a besoin de moins de mémoire vidéo.
+de: LARP_RESOLUTION: die Größe, in der der Titel rendert, beim Start festgelegt; ungesetzt behält er die Größe aus seinen eigenen Einstellungen. Unter 3840x2160 braucht eine Series X weniger Videospeicher.
+it: LARP_RESOLUTION: la dimensione con cui il titolo esegue il rendering, scelta all'avvio; se non impostata, mantiene quella delle sue impostazioni. Sotto 3840x2160 una Series X richiede meno memoria video.
+pt: LARP_RESOLUTION: o tamanho em que o título renderiza, escolhido no início; sem definir, mantém o tamanho das próprias configurações. Abaixo de 3840x2160 um Series X precisa de menos memória de vídeo.
+pl: LARP_RESOLUTION: rozmiar renderowania tytułu, wybierany przy starcie; bez ustawienia zachowuje rozmiar z własnych ustawień. Poniżej 3840x2160 Series X potrzebuje mniej pamięci wideo.
+ru: LARP_RESOLUTION: размер, в котором игра рисует, выбирается при её запуске; если не задано, сохраняется размер из её собственных настроек. Ниже 3840x2160 для Series X нужно меньше видеопамяти.
+ja: LARP_RESOLUTION：タイトルの描画サイズで、起動時に決まります。未設定ならタイトル自身の設定のサイズのままです。3840x2160 未満では Series X に必要なビデオメモリが減ります。
+ko: LARP_RESOLUTION: 타이틀이 렌더링하는 크기로, 시작할 때 정해집니다. 설정하지 않으면 자체 설정의 크기를 유지합니다. 3840x2160 미만에서는 Series X에 필요한 비디오 메모리가 줄어듭니다.
+zh: LARP_RESOLUTION：游戏渲染的尺寸，在启动时选定；未设置时保持游戏自身设置中的尺寸。低于 3840x2160 时，Series X 所需显存更少。
+tw: LARP_RESOLUTION：遊戲算繪的尺寸，在啟動時選定；未設定時保持遊戲自身設定中的尺寸。低於 3840x2160 時，Series X 所需顯示記憶體更少。
+#44
+fr: Un profil de pilote contre les plantages « périphérique graphique retiré » sur les cartes NVIDIA : un tas de shaders de 1 Gio (réglage 0x001ABC0F = 0x40000000) pour game_scarlett_master.exe et larp.exe, dans un profil nommé « XSEmu Reloaded (larp) ». XSEmu Reloaded l'écrit lui-même avec l'API de réglages du pilote NVIDIA (NVAPI), le même changement que NVIDIA Profile Inspector fait à la main. Une application déjà dans un autre profil y reste, et ce profil reçoit le réglage. Supprimer efface le profil.
+de: Ein Treiberprofil gegen Abstürze mit entferntem Grafikgerät auf NVIDIA-Karten: ein Shader-Heap von 1 GiB (Einstellung 0x001ABC0F = 0x40000000) für game_scarlett_master.exe und larp.exe in einem Profil namens „XSEmu Reloaded (larp)“. XSEmu Reloaded schreibt es selbst mit NVIDIAs Treibereinstellungs-API (NVAPI), dieselbe Änderung, die NVIDIA Profile Inspector von Hand macht. Eine Anwendung, die schon in einem anderen Profil ist, bleibt dort, und dieses Profil erhält die Einstellung. Entfernen löscht das Profil.
+it: Un profilo del driver contro i crash con dispositivo grafico rimosso sulle schede NVIDIA: un heap degli shader da 1 GiB (impostazione 0x001ABC0F = 0x40000000) per game_scarlett_master.exe e larp.exe, in un profilo chiamato "XSEmu Reloaded (larp)". XSEmu Reloaded lo scrive da sé con l'API delle impostazioni del driver NVIDIA (NVAPI), la stessa modifica che NVIDIA Profile Inspector fa a mano. Un'applicazione già in un altro profilo vi resta, e quel profilo riceve l'impostazione. Rimuovi elimina il profilo.
+pt: Um perfil de driver contra travamentos com o dispositivo gráfico removido em placas NVIDIA: um heap de shaders de 1 GiB (configuração 0x001ABC0F = 0x40000000) para game_scarlett_master.exe e larp.exe, num perfil chamado "XSEmu Reloaded (larp)". O XSEmu Reloaded grava isso sozinho com a API de configurações do driver da NVIDIA (NVAPI), a mesma mudança que o NVIDIA Profile Inspector faz à mão. Um aplicativo que já está em outro perfil continua nele, e esse perfil recebe a configuração. Remover apaga o perfil.
+pl: Profil sterownika chroniący przed awariami z usuniętym urządzeniem graficznym na kartach NVIDIA: sterta shaderów 1 GiB (ustawienie 0x001ABC0F = 0x40000000) dla game_scarlett_master.exe i larp.exe, w profilu o nazwie „XSEmu Reloaded (larp)”. XSEmu Reloaded zapisuje go sam przez API ustawień sterownika NVIDIA (NVAPI) — to ta sama zmiana, którą ręcznie robi NVIDIA Profile Inspector. Aplikacja będąca już w innym profilu w nim zostaje, a ten profil dostaje ustawienie. Usuń kasuje profil.
+ru: Профиль драйвера против сбоев с удалённым графическим устройством на картах NVIDIA: куча шейдеров 1 ГиБ (параметр 0x001ABC0F = 0x40000000) для game_scarlett_master.exe и larp.exe в профиле «XSEmu Reloaded (larp)». XSEmu Reloaded записывает его сам через API настроек драйвера NVIDIA (NVAPI) — то же изменение, что NVIDIA Profile Inspector делает вручную. Приложение, уже входящее в другой профиль, остаётся в нём, и параметр получает этот профиль. «Удалить» стирает профиль.
+ja: NVIDIA カードでグラフィックデバイスが削除されるクラッシュを防ぐドライバープロファイル：game_scarlett_master.exe と larp.exe に 1 GiB のシェーダーヒープ（設定 0x001ABC0F = 0x40000000）を「XSEmu Reloaded (larp)」という名前のプロファイルで設定します。XSEmu Reloaded は NVIDIA のドライバー設定 API（NVAPI）で自ら書き込みます。NVIDIA Profile Inspector で手作業で行うのと同じ変更です。すでに別のプロファイルにあるアプリはそのままで、そのプロファイルに設定が入ります。「削除」でプロファイルを消します。
+ko: NVIDIA 카드에서 그래픽 장치 제거 충돌을 막는 드라이버 프로필: game_scarlett_master.exe와 larp.exe에 1GiB 셰이더 힙(설정 0x001ABC0F = 0x40000000)을 "XSEmu Reloaded (larp)"라는 프로필로 지정합니다. XSEmu Reloaded가 NVIDIA 드라이버 설정 API(NVAPI)로 직접 기록하며, NVIDIA Profile Inspector에서 손으로 하는 것과 같은 변경입니다. 이미 다른 프로필에 있는 앱은 그대로 있고, 그 프로필에 설정이 들어갑니다. 제거는 프로필을 지웁니다.
+zh: 用于防止 NVIDIA 显卡“图形设备已移除”崩溃的驱动配置文件：为 game_scarlett_master.exe 和 larp.exe 设置 1 GiB 着色器堆（设置项 0x001ABC0F = 0x40000000），配置文件名为“XSEmu Reloaded (larp)”。XSEmu Reloaded 通过 NVIDIA 驱动设置 API（NVAPI）自行写入，与 NVIDIA Profile Inspector 手动做的更改相同。已在其他配置文件中的程序会保留在那里，由该配置文件获得此设置。“移除”会删除该配置文件。
+tw: 用於防止 NVIDIA 顯示卡「圖形裝置已移除」當機的驅動程式設定檔：為 game_scarlett_master.exe 和 larp.exe 設定 1 GiB 著色器堆積（設定項 0x001ABC0F = 0x40000000），設定檔名為「XSEmu Reloaded (larp)」。XSEmu Reloaded 透過 NVIDIA 驅動程式設定 API（NVAPI）自行寫入，與 NVIDIA Profile Inspector 手動做的變更相同。已在其他設定檔中的程式會保留在那裡，由該設定檔取得此設定。「移除」會刪除該設定檔。
+#45
+fr: larp de LarpCity conçu pour les cartes AMD Radeon : FSR avec génération d'images, HDR10, gâchettes et icônes de boutons DualSense, et souris et clavier avec profils de commandes dans le menu F10. LarpCity le publie comme version de test.
+de: LarpCitys larp für AMD-Radeon-Karten: FSR mit Frame Generation, HDR10, DualSense-Trigger und Tastensymbole sowie Maus und Tastatur mit Steuerungsprofilen im F10-Menü. LarpCity veröffentlicht es als Testbuild.
+it: larp di LarpCity per schede AMD Radeon: FSR con generazione di fotogrammi, HDR10, grilletti e icone dei tasti DualSense, e mouse e tastiera con profili di controllo nel menu F10. LarpCity lo pubblica come build di prova.
+pt: O larp da LarpCity feito para placas AMD Radeon: FSR com geração de quadros, HDR10, gatilhos e ícones de botões do DualSense, e mouse e teclado com perfis de controle no menu F10. A LarpCity o publica como versão de teste.
+pl: larp od LarpCity dla kart AMD Radeon: FSR z generowaniem klatek, HDR10, spusty i ikony przycisków DualSense oraz mysz i klawiatura z profilami sterowania w menu F10. LarpCity publikuje go jako wersję testową.
+ru: larp от LarpCity для видеокарт AMD Radeon: FSR с генерацией кадров, HDR10, триггеры и подсказки кнопок DualSense, а также мышь и клавиатура с профилями управления в меню F10. LarpCity публикует его как тестовую сборку.
+ja: AMD Radeon カード向けにビルドされた LarpCity の larp：フレーム生成付きの FSR、HDR10、DualSense のトリガーとボタン表示、F10 メニューの操作プロファイル付きマウスとキーボード。LarpCity はテストビルドとして公開しています。
+ko: AMD Radeon 카드용으로 빌드한 LarpCity의 larp: 프레임 생성이 있는 FSR, HDR10, DualSense 트리거와 버튼 표시, F10 메뉴의 조작 프로필이 있는 마우스와 키보드. LarpCity는 테스트 빌드로 게시합니다.
+zh: LarpCity 为 AMD Radeon 显卡构建的 larp：带帧生成的 FSR、HDR10、DualSense 扳机与按键提示，以及 F10 菜单中带操作配置的键鼠支持。LarpCity 将其作为测试版发布。
+tw: LarpCity 為 AMD Radeon 顯示卡建置的 larp：帶影格生成的 FSR、HDR10、DualSense 板機與按鍵提示，以及 F10 選單中帶操作設定檔的鍵鼠支援。LarpCity 將其作為測試版發布。
+#46
+fr: Le paquet AMD officiel de LarpCity, sans modification, téléchargé depuis ses versions GitHub et vérifié avec son SHA-256. LarpCity marque ses versions AMD comme versions de test (préversions). Il contient des shaders de remplacement compilés à partir des fichiers du jeu. Le pilote AMD n'a besoin d'aucun changement de profil. Si un plantage cite amdxc64.dll, mettez à jour le pilote Radeon et ce runner.
+de: LarpCitys eigenes AMD-Paket, unverändert, aus seinen GitHub-Releases heruntergeladen und mit seinem SHA-256 geprüft. LarpCity kennzeichnet seine AMD-Builds als Testbuilds (Vorabversionen). Es enthält kompilierte Ersatz-Shader aus Spieldateien. AMDs Treiber braucht dafür keine Profiländerung. Nennt ein Absturz amdxc64.dll, aktualisieren Sie den Radeon-Treiber und diesen Runner.
+it: Il pacchetto AMD ufficiale di LarpCity, invariato, scaricato dalle sue release GitHub e verificato con il suo SHA-256. LarpCity segna le sue build AMD come build di prova (pre-release). Include shader sostitutivi compilati dai file del gioco. Il driver AMD non richiede modifiche al profilo. Se un crash cita amdxc64.dll, aggiorna il driver Radeon e questo runner.
+pt: O pacote AMD oficial da LarpCity, sem alterações, baixado das versões no GitHub e conferido pelo SHA-256. A LarpCity marca as versões AMD como de teste (pré-lançamentos). Inclui shaders substitutos compilados a partir dos arquivos do jogo. O driver da AMD não precisa de mudança de perfil. Se um travamento citar amdxc64.dll, atualize o driver Radeon e este runner.
+pl: Oficjalna paczka AMD od LarpCity, bez zmian, pobrana z jej wydań na GitHubie i sprawdzona sumą SHA-256. LarpCity oznacza wersje AMD jako testowe (przedpremierowe). Zawiera skompilowane zastępcze shadery z plików gry. Sterownik AMD nie wymaga zmiany profilu. Jeśli awaria wskazuje amdxc64.dll, zaktualizuj sterownik Radeon i ten runner.
+ru: Официальный пакет LarpCity для AMD без изменений, скачанный из её релизов на GitHub и проверенный по SHA-256. LarpCity помечает сборки для AMD как тестовые (предварительные). Включает скомпилированные замещающие шейдеры из файлов игры. Драйверу AMD не нужно менять профиль. Если в сбое упоминается amdxc64.dll, обновите драйвер Radeon и этот раннер.
+ja: LarpCity 公式の AMD パッケージをそのまま、GitHub リリースからダウンロードし SHA-256 で検証したもの。LarpCity は AMD 版をテストビルド（プレリリース）としています。ゲームファイルから作られたコンパイル済みの置き換えシェーダーを含みます。AMD のドライバーではプロファイルの変更は不要です。クラッシュで amdxc64.dll が示されたら、Radeon ドライバーとこのランナーを更新してください。
+ko: LarpCity의 공식 AMD 패키지를 수정 없이 GitHub 릴리스에서 받아 SHA-256으로 확인한 것입니다. LarpCity는 AMD 빌드를 테스트 빌드(사전 릴리스)로 표시합니다. 게임 파일로 만든 컴파일된 대체 셰이더가 들어 있습니다. AMD 드라이버는 프로필 변경이 필요 없습니다. 충돌에 amdxc64.dll이 나오면 Radeon 드라이버와 이 러너를 업데이트하세요.
+zh: LarpCity 官方 AMD 发布包，未经修改，从其 GitHub 发布页下载并用 SHA-256 校验。LarpCity 将 AMD 版本标为测试版（预发布）。其中包含由游戏文件编译而成的替换着色器。AMD 驱动无需更改配置文件。若崩溃信息提到 amdxc64.dll，请更新 Radeon 驱动和此运行器。
+tw: LarpCity 官方 AMD 發行套件，未經修改，從其 GitHub 發行頁下載並以 SHA-256 驗證。LarpCity 將 AMD 版本標為測試版（預先發行）。其中包含由遊戲檔案編譯而成的替換著色器。AMD 驅動程式無需變更設定檔。若當機資訊提到 amdxc64.dll，請更新 Radeon 驅動程式和此執行器。
+#47
+fr: LARP_ANTILAG2=1 : Anti-Lag 2 d'AMD, un réglage optionnel de la version AMD de LarpCity.
+de: LARP_ANTILAG2=1: AMDs Anti-Lag 2, eine optionale Einstellung von LarpCitys AMD-Build.
+it: LARP_ANTILAG2=1: Anti-Lag 2 di AMD, un'impostazione facoltativa della build AMD di LarpCity.
+pt: LARP_ANTILAG2=1: o Anti-Lag 2 da AMD, uma configuração opcional da versão AMD da LarpCity.
+pl: LARP_ANTILAG2=1: Anti-Lag 2 od AMD, opcjonalne ustawienie wersji AMD od LarpCity.
+ru: LARP_ANTILAG2=1: Anti-Lag 2 от AMD, необязательная настройка сборки LarpCity для AMD.
+ja: LARP_ANTILAG2=1：AMD の Anti-Lag 2。LarpCity の AMD 版で任意に有効にできる設定です。
+ko: LARP_ANTILAG2=1: AMD의 Anti-Lag 2, LarpCity AMD 빌드의 선택 설정.
+zh: LARP_ANTILAG2=1：AMD 的 Anti-Lag 2，LarpCity AMD 版本的可选设置。
+tw: LARP_ANTILAG2=1：AMD 的 Anti-Lag 2，LarpCity AMD 版本的選用設定。
+#48
+fr: LARP_COMPILER_GUARD=1 : une protection optionnelle de la version AMD de LarpCity contre les plantages du compilateur de shaders du pilote AMD.
+de: LARP_COMPILER_GUARD=1: ein optionaler Schutz von LarpCitys AMD-Build gegen Abstürze des Shader-Compilers im AMD-Treiber.
+it: LARP_COMPILER_GUARD=1: una protezione facoltativa della build AMD di LarpCity contro i crash del compilatore di shader nel driver AMD.
+pt: LARP_COMPILER_GUARD=1: uma proteção opcional da versão AMD da LarpCity contra travamentos do compilador de shaders no driver da AMD.
+pl: LARP_COMPILER_GUARD=1: opcjonalna ochrona wersji AMD od LarpCity przed awariami kompilatora shaderów w sterowniku AMD.
+ru: LARP_COMPILER_GUARD=1: необязательная защита сборки LarpCity для AMD от сбоев компилятора шейдеров в драйвере AMD.
+ja: LARP_COMPILER_GUARD=1：AMD ドライバーのシェーダーコンパイラーのクラッシュに対する、LarpCity の AMD 版の任意の保護機能。
+ko: LARP_COMPILER_GUARD=1: AMD 드라이버의 셰이더 컴파일러 충돌을 막는 LarpCity AMD 빌드의 선택 보호 기능.
+zh: LARP_COMPILER_GUARD=1：LarpCity AMD 版本的可选保护，防止 AMD 驱动中的着色器编译器崩溃。
+tw: LARP_COMPILER_GUARD=1：LarpCity AMD 版本的選用保護，防止 AMD 驅動程式中的著色器編譯器當機。

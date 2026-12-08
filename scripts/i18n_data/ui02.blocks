@@ -1,0 +1,900 @@
+#76
+es: La compilación terminó, pero falta %1.
+fr: La compilation est terminée, mais %1 est absent.
+de: Der Build ist fertig, aber %1 fehlt.
+it: La build è terminata, ma manca %1.
+pt: A compilação terminou, mas %1 está faltando.
+pl: Kompilacja zakończona, ale brakuje %1.
+ru: Сборка завершена, но %1 отсутствует.
+ja: ビルドは完了しましたが、%1 がありません。
+ko: 빌드는 끝났지만 %1이(가) 없습니다.
+zh: 构建已完成，但缺少 %1。
+tw: 建置已完成，但缺少 %1。
+#77
+es: %1 %2, %3, en %4
+fr: %1 %2, %3, dans %4
+de: %1 %2, %3, nach %4
+it: %1 %2, %3, in %4
+pt: %1 %2, %3, em %4
+pl: %1 %2, %3, do %4
+ru: %1 %2, %3, в %4
+ja: %1 %2、%3、%4 へ
+ko: %1 %2, %3, %4에
+zh: %1 %2，%3，安装到 %4
+tw: %1 %2，%3，安裝到 %4
+#78
+es: Instalado %1 en %2
+fr: %1 installé dans %2
+de: %1 unter %2 installiert
+it: %1 installato in %2
+pt: %1 instalado em %2
+pl: Zainstalowano %1 w %2
+ru: %1 установлен в %2
+ja: %1 を %2 にインストールしました
+ko: %1을(를) %2에 설치했습니다
+zh: 已将 %1 安装到 %2
+tw: 已將 %1 安裝到 %2
+#79
+es: Instalación cancelada
+fr: Installation annulée
+de: Installation abgebrochen
+it: Installazione annullata
+pt: Instalação cancelada
+pl: Instalacja anulowana
+ru: Установка отменена
+ja: インストールを取り消しました
+ko: 설치 취소됨
+zh: 安装已取消
+tw: 安裝已取消
+#80
+es: La instalación falló
+fr: Échec de l'installation
+de: Installation fehlgeschlagen
+it: Installazione non riuscita
+pt: A instalação falhou
+pl: Instalacja nie powiodła się
+ru: Ошибка установки
+ja: インストールに失敗しました
+ko: 설치 실패
+zh: 安装失败
+tw: 安裝失敗
+#81
+es: No se puede escribir %1: %2
+fr: Impossible d'écrire %1 : %2
+de: %1 kann nicht geschrieben werden: %2
+it: Impossibile scrivere %1: %2
+pt: Não é possível gravar %1: %2
+pl: Nie można zapisać %1: %2
+ru: Невозможно записать %1: %2
+ja: %1 に書き込めません: %2
+ko: %1을(를) 쓸 수 없습니다: %2
+zh: 无法写入 %1：%2
+tw: 無法寫入 %1：%2
+#82
+es: La descarga desde %1 falló (%2); se vuelve a intentar
+fr: Le téléchargement depuis %1 a échoué (%2) ; nouvel essai
+de: Der Download von %1 ist fehlgeschlagen (%2); neuer Versuch
+it: Il download da %1 non è riuscito (%2); nuovo tentativo
+pt: O download de %1 falhou (%2); tentando de novo
+pl: Pobieranie z %1 nie powiodło się (%2); ponowna próba
+ru: Загрузка с %1 не удалась (%2); повторная попытка
+ja: %1 からのダウンロードに失敗しました（%2）。再試行します
+ko: %1에서 다운로드 실패(%2). 다시 시도합니다
+zh: 从 %1 下载失败（%2）；正在重试
+tw: 從 %1 下載失敗（%2）；正在重試
+#83
+es: La descarga desde %1 falló: %2
+fr: Le téléchargement depuis %1 a échoué : %2
+de: Der Download von %1 ist fehlgeschlagen: %2
+it: Il download da %1 non è riuscito: %2
+pt: O download de %1 falhou: %2
+pl: Pobieranie z %1 nie powiodło się: %2
+ru: Загрузка с %1 не удалась: %2
+ja: %1 からのダウンロードに失敗しました: %2
+ko: %1에서 다운로드 실패: %2
+zh: 从 %1 下载失败：%2
+tw: 從 %1 下載失敗：%2
+#84
+es: La descarga no coincidía con el SHA-256 fijado (se esperaba %1, se obtuvo %2), así que se borró.
+fr: Le téléchargement ne correspondait pas au SHA-256 épinglé (attendu %1, obtenu %2) ; il a été supprimé.
+de: Der Download passte nicht zum festgelegten SHA-256 (erwartet %1, erhalten %2) und wurde gelöscht.
+it: Il download non corrispondeva allo SHA-256 fissato (atteso %1, ottenuto %2), quindi è stato eliminato.
+pt: O download não bateu com o SHA-256 fixado (esperado %1, obtido %2), então foi apagado.
+pl: Pobrany plik nie zgadzał się z przypiętym SHA-256 (oczekiwano %1, otrzymano %2), więc został usunięty.
+ru: Загруженный файл не совпал с закреплённым SHA-256 (ожидался %1, получен %2), поэтому он удалён.
+ja: ダウンロードが固定の SHA-256 と一致しなかったため削除しました（期待値 %1、実際 %2）。
+ko: 다운로드가 고정된 SHA-256과 맞지 않아 삭제했습니다(예상 %1, 실제 %2).
+zh: 下载内容与固定的 SHA-256 不符（应为 %1，实际为 %2），已删除。
+tw: 下載內容與固定的 SHA-256 不符（應為 %1，實際為 %2），已刪除。
+#85
+es: %1 apareció durante la descarga; se conserva en lugar de la descarga.
+fr: %1 est apparu pendant le téléchargement ; il est conservé à la place.
+de: %1 ist während des Downloads aufgetaucht; es wird statt des Downloads behalten.
+it: %1 è comparso durante il download; viene tenuto al posto del download.
+pt: %1 apareceu durante o download; ele é mantido no lugar do download.
+pl: %1 pojawił się podczas pobierania; zostaje zachowany zamiast pobranego pliku.
+ru: %1 появился во время загрузки; он сохранён вместо загруженного.
+ja: ダウンロード中に %1 が現れたため、ダウンロードではなくそちらを残します。
+ko: 다운로드 중에 %1이(가) 생겨 다운로드 대신 그것을 유지합니다.
+zh: 下载期间出现了 %1；将保留它而不是下载内容。
+tw: 下載期間出現了 %1；將保留它而不是下載內容。
+#86
+es: No se puede colocar la descarga en su sitio.
+fr: Impossible de mettre le téléchargement en place.
+de: Der Download kann nicht an seinen Platz verschoben werden.
+it: Impossibile mettere il download al suo posto.
+pt: Não é possível colocar o download no lugar.
+pl: Nie można umieścić pobranego pliku na miejscu.
+ru: Невозможно поместить загрузку на место.
+ja: ダウンロードを所定の場所に移動できません。
+ko: 다운로드를 제자리에 옮길 수 없습니다.
+zh: 无法将下载内容放到位。
+tw: 無法將下載內容放到位。
+#87
+es: Ninguna fuente dio %1 %2: %3
+fr: Aucune source n'a fourni %1 %2 : %3
+de: Keine Quelle lieferte %1 %2: %3
+it: Nessuna fonte ha fornito %1 %2: %3
+pt: Nenhuma fonte forneceu %1 %2: %3
+pl: Żadne źródło nie dało %1 %2: %3
+ru: Ни один источник не выдал %1 %2: %3
+ja: どの取得元も %1 %2 を提供しませんでした: %3
+ko: 어떤 출처도 %1 %2을(를) 주지 않았습니다: %3
+zh: 没有来源提供 %1 %2：%3
+tw: 沒有來源提供 %1 %2：%3
+#88
+es: Probando la siguiente fuente de %1: %2
+fr: Essai de la source suivante de %1 : %2
+de: Nächste Quelle für %1 wird versucht: %2
+it: Prova della fonte successiva di %1: %2
+pt: Tentando a próxima fonte de %1: %2
+pl: Próba kolejnego źródła %1: %2
+ru: Пробуем следующий источник %1: %2
+ja: %1 の次の取得元を試しています: %2
+ko: %1의 다음 출처를 시도합니다: %2
+zh: 正在尝试 %1 的下一个来源：%2
+tw: 正在嘗試 %1 的下一個來源：%2
+#89
+es: Ninguna fuente tenía %1 %2: %3
+fr: Aucune source n'avait %1 %2 : %3
+de: Keine Quelle hatte %1 %2: %3
+it: Nessuna fonte aveva %1 %2: %3
+pt: Nenhuma fonte tinha %1 %2: %3
+pl: Żadne źródło nie miało %1 %2: %3
+ru: Ни в одном источнике нет %1 %2: %3
+ja: どの取得元にも %1 %2 はありませんでした: %3
+ko: 어떤 출처에도 %1 %2이(가) 없습니다: %3
+zh: 没有来源包含 %1 %2：%3
+tw: 沒有來源包含 %1 %2：%3
+#90
+es: Rechazado %1: %2
+fr: Refusé %1 : %2
+de: Abgelehnt %1: %2
+it: Rifiutato %1: %2
+pt: Recusado %1: %2
+pl: Odrzucono %1: %2
+ru: Отклонено %1: %2
+ja: 拒否 %1: %2
+ko: 거부됨 %1: %2
+zh: 已拒绝 %1：%2
+tw: 已拒絕 %1：%2
+#91
+es: %1 no dio %2; se obtiene su HEAD para comprobarlo
+fr: %1 n'a pas fourni %2 ; récupération de son HEAD pour vérifier
+de: %1 lieferte %2 nicht; sein HEAD wird zur Prüfung geholt
+it: %1 non ha fornito %2; si recupera il suo HEAD per verificare
+pt: %1 não forneceu %2; obtendo o HEAD para conferir
+pl: %1 nie dało %2; pobieranie jego HEAD do sprawdzenia
+ru: %1 не выдал %2; получаем его HEAD для проверки
+ja: %1 は %2 を提供しませんでした。確認のため HEAD を取得します
+ko: %1이(가) %2을(를) 주지 않아 확인용으로 HEAD를 가져옵니다
+zh: %1 未提供 %2；正在获取其 HEAD 进行检查
+tw: %1 未提供 %2；正在取得其 HEAD 進行檢查
+#92
+es: No se pudo obtener desde %1
+fr: Impossible de récupérer depuis %1
+de: Abruf von %1 fehlgeschlagen
+it: Impossibile recuperare da %1
+pt: Não foi possível obter de %1
+pl: Nie udało się pobrać z %1
+ru: Не удалось получить с %1
+ja: %1 から取得できませんでした
+ko: %1에서 가져올 수 없습니다
+zh: 无法从 %1 获取
+tw: 無法從 %1 取得
+#93
+es: No se pudo obtener %1
+fr: %1 n'a pas pu être récupéré
+de: %1 konnte nicht abgerufen werden
+it: Impossibile recuperare %1
+pt: Não foi possível obter %1
+pl: Nie udało się pobrać %1
+ru: Не удалось получить %1
+ja: %1 を取得できませんでした
+ko: %1을(를) 가져올 수 없습니다
+zh: 无法获取 %1
+tw: 無法取得 %1
+#94
+es: No se pudo iniciar %1 en %2: %3
+fr: Impossible de lancer %1 dans %2 : %3
+de: %1 konnte in %2 nicht gestartet werden: %3
+it: Impossibile avviare %1 in %2: %3
+pt: Não foi possível iniciar %1 em %2: %3
+pl: Nie udało się uruchomić %1 w %2: %3
+ru: Не удалось запустить %1 в %2: %3
+ja: %2 で %1 を起動できませんでした: %3
+ko: %2에서 %1을(를) 시작할 수 없습니다: %3
+zh: 无法在 %2 中启动 %1：%3
+tw: 無法在 %2 中啟動 %1：%3
+#95
+es: Git se instaló pero no se encuentra; reinicia el lanzador y vuelve a intentarlo.
+fr: Git a été installé mais reste introuvable ; redémarrez le lanceur et réessayez.
+de: Git wurde installiert, wird aber nicht gefunden; starten Sie den Launcher neu und versuchen Sie es erneut.
+it: Git è stato installato ma non si trova; riavvia il launcher e riprova.
+pt: O Git foi instalado mas não é encontrado; reinicie o launcher e tente de novo.
+pl: Git został zainstalowany, ale nie można go znaleźć; uruchom launcher ponownie i spróbuj jeszcze raz.
+ru: Git установлен, но не найден; перезапустите лаунчер и попробуйте снова.
+ja: Git はインストールされましたが見つかりません。ランチャーを再起動してもう一度お試しください。
+ko: Git이 설치되었지만 찾을 수 없습니다. 런처를 다시 시작한 뒤 다시 시도하세요.
+zh: Git 已安装但找不到；请重启启动器后重试。
+tw: Git 已安裝但找不到；請重新啟動啟動器後重試。
+#96
+es: Instalando Git con winget
+fr: Installation de Git avec winget
+de: Git wird mit winget installiert
+it: Installazione di Git con winget
+pt: Instalando o Git com winget
+pl: Instalowanie Gita przez winget
+ru: Установка Git через winget
+ja: winget で Git をインストール中
+ko: winget으로 Git 설치 중
+zh: 正在用 winget 安装 Git
+tw: 正在用 winget 安裝 Git
+#97
+es: %1 se compila desde el código fuente y necesita Git. Instala Git y vuelve a intentarlo.
+fr: %1 est compilé depuis les sources et a besoin de Git. Installez Git, puis réessayez.
+de: %1 wird aus dem Quellcode gebaut und braucht Git. Installieren Sie Git und versuchen Sie es erneut.
+it: %1 si compila dai sorgenti e richiede Git. Installa Git e riprova.
+pt: %1 é compilado do código-fonte e precisa do Git. Instale o Git e tente de novo.
+pl: %1 jest kompilowany ze źródeł i wymaga Gita. Zainstaluj Gita i spróbuj ponownie.
+ru: %1 собирается из исходников и требует Git. Установите Git и попробуйте снова.
+ja: %1 はソースからビルドされ、Git が必要です。Git をインストールしてからもう一度お試しください。
+ko: %1은(는) 소스에서 빌드하며 Git이 필요합니다. Git을 설치한 뒤 다시 시도하세요.
+zh: %1 需从源码构建，需要 Git。请安装 Git 后重试。
+tw: %1 需從原始碼建置，需要 Git。請安裝 Git 後重試。
+#98
+es: Instalando las herramientas de compilación de C++ de Visual Studio (Windows puede pedir permiso)
+fr: Installation des outils de compilation C++ de Visual Studio (Windows peut demander l'autorisation)
+de: Die C++-Build-Tools von Visual Studio werden installiert (Windows fragt eventuell nach Erlaubnis)
+it: Installazione degli strumenti di compilazione C++ di Visual Studio (Windows potrebbe chiedere il permesso)
+pt: Instalando as ferramentas de compilação C++ do Visual Studio (o Windows pode pedir permissão)
+pl: Instalowanie narzędzi kompilacji C++ Visual Studio (Windows może poprosić o zgodę)
+ru: Установка инструментов сборки C++ Visual Studio (Windows может запросить разрешение)
+ja: Visual Studio の C++ ビルドツールをインストール中（Windows が許可を求める場合があります）
+ko: Visual Studio C++ 빌드 도구 설치 중(Windows가 권한을 물을 수 있음)
+zh: 正在安装 Visual Studio C++ 构建工具（Windows 可能会请求权限）
+tw: 正在安裝 Visual Studio C++ 建置工具（Windows 可能會要求權限）
+#99
+es: No se pudo leer la suma de comprobación del instalador de Rust: %1
+fr: Impossible de lire la somme de contrôle de l'installateur Rust : %1
+de: Die Prüfsumme des Rust-Installers konnte nicht gelesen werden: %1
+it: Impossibile leggere il checksum del programma di installazione di Rust: %1
+pt: Não foi possível ler a soma de verificação do instalador do Rust: %1
+pl: Nie udało się odczytać sumy kontrolnej instalatora Rusta: %1
+ru: Не удалось прочитать контрольную сумму установщика Rust: %1
+ja: Rust インストーラーのチェックサムを読み込めませんでした: %1
+ko: Rust 설치 프로그램의 체크섬을 읽을 수 없습니다: %1
+zh: 无法读取 Rust 安装程序的校验和：%1
+tw: 無法讀取 Rust 安裝程式的總和檢查碼：%1
+#100
+es: Obteniendo el runtime de Direct3D 12 %1 de Microsoft desde nuget.org.
+fr: Récupération du runtime Direct3D 12 %1 de Microsoft sur nuget.org.
+de: Microsofts Direct3D-12-Laufzeit %1 wird von nuget.org geholt.
+it: Recupero del runtime Direct3D 12 %1 di Microsoft da nuget.org.
+pt: Obtendo o runtime Direct3D 12 %1 da Microsoft em nuget.org.
+pl: Pobieranie środowiska Direct3D 12 %1 firmy Microsoft z nuget.org.
+ru: Загрузка среды Direct3D 12 %1 от Microsoft с nuget.org.
+ja: nuget.org から Microsoft の Direct3D 12 ランタイム %1 を取得中。
+ko: nuget.org에서 Microsoft의 Direct3D 12 런타임 %1을(를) 가져오는 중.
+zh: 正在从 nuget.org 获取 Microsoft 的 Direct3D 12 运行时 %1。
+tw: 正在從 nuget.org 取得 Microsoft 的 Direct3D 12 執行階段 %1。
+#101
+es: Obteniendo el runtime de Direct3D 12 que el runner necesita en Windows 10.
+fr: Récupération du runtime Direct3D 12 dont le runner a besoin sous Windows 10.
+de: Die Direct3D-12-Laufzeit, die der Runner unter Windows 10 braucht, wird geholt.
+it: Recupero del runtime Direct3D 12 di cui il runner ha bisogno su Windows 10.
+pt: Obtendo o runtime Direct3D 12 de que o runner precisa no Windows 10.
+pl: Pobieranie środowiska Direct3D 12 potrzebnego runnerowi w Windows 10.
+ru: Загрузка среды Direct3D 12, нужной раннеру в Windows 10.
+ja: Windows 10 でランナーに必要な Direct3D 12 ランタイムを取得中。
+ko: Windows 10에서 러너에 필요한 Direct3D 12 런타임을 가져오는 중.
+zh: 正在获取运行器在 Windows 10 上所需的 Direct3D 12 运行时。
+tw: 正在取得執行器在 Windows 10 上所需的 Direct3D 12 執行階段。
+#102
+es: No se pudo obtener el runtime de Direct3D 12; colócalo a mano como indica la tarjeta.
+fr: Le runtime Direct3D 12 n'a pas pu être récupéré ; placez-le à la main comme l'indique la carte.
+de: Die Direct3D-12-Laufzeit konnte nicht geholt werden; legen Sie sie von Hand ab, wie die Karte beschreibt.
+it: Impossibile recuperare il runtime Direct3D 12; mettilo a mano come indica la scheda.
+pt: Não foi possível obter o runtime Direct3D 12; coloque-o à mão como o cartão indica.
+pl: Nie udało się pobrać środowiska Direct3D 12; umieść je ręcznie, jak opisuje karta.
+ru: Не удалось получить среду Direct3D 12; поместите её вручную, как указано на карточке.
+ja: Direct3D 12 ランタイムを取得できませんでした。カードの説明どおり手動で配置してください。
+ko: Direct3D 12 런타임을 가져올 수 없습니다. 카드에 적힌 대로 직접 넣으세요.
+zh: 无法获取 Direct3D 12 运行时；请按卡片说明手动放置。
+tw: 無法取得 Direct3D 12 執行階段；請依卡片說明手動放置。
+#103
+es: %1 se descomprimió, pero %2 no está dentro.
+fr: %1 a été décompressé, mais %2 n'y figure pas.
+de: %1 wurde entpackt, aber %2 ist nicht darin.
+it: %1 è stato decompresso, ma %2 non c'è.
+pt: %1 foi descompactado, mas %2 não está nele.
+pl: %1 rozpakowano, ale nie ma w nim %2.
+ru: %1 распакован, но %2 в нём нет.
+ja: %1 を展開しましたが、%2 が含まれていません。
+ko: %1의 압축을 풀었지만 %2이(가) 들어 있지 않습니다.
+zh: 已解压 %1，但其中没有 %2。
+tw: 已解壓縮 %1，但其中沒有 %2。
+#104
+es: %1 en la descarga no coincide con el SHA-256 fijado, así que no se instaló.
+fr: %1 dans le téléchargement ne correspond pas au SHA-256 épinglé ; il n'a pas été installé.
+de: %1 im Download passt nicht zum festgelegten SHA-256 und wurde nicht installiert.
+it: %1 nel download non corrisponde allo SHA-256 fissato, quindi non è stato installato.
+pt: %1 no download não bate com o SHA-256 fixado, então não foi instalado.
+pl: %1 w pobranym pliku nie zgadza się z przypiętym SHA-256, więc nie został zainstalowany.
+ru: %1 в загрузке не совпадает с закреплённым SHA-256, поэтому не установлен.
+ja: ダウンロード内の %1 が固定の SHA-256 と一致しないため、インストールしませんでした。
+ko: 다운로드의 %1이(가) 고정된 SHA-256과 맞지 않아 설치하지 않았습니다.
+zh: 下载中的 %1 与固定的 SHA-256 不符，因此未安装。
+tw: 下載中的 %1 與固定的 SHA-256 不符，因此未安裝。
+#105
+es: No se puede copiar %1 a %2 dentro de %3.
+fr: Impossible de copier %1 vers %2 dans %3.
+de: %1 kann nicht nach %2 in %3 kopiert werden.
+it: Impossibile copiare %1 in %2 dentro %3.
+pt: Não é possível copiar %1 para %2 dentro de %3.
+pl: Nie można skopiować %1 do %2 w %3.
+ru: Невозможно скопировать %1 в %2 внутри %3.
+ja: %3 内で %1 を %2 にコピーできません。
+ko: %3 안에서 %1을(를) %2(으)로 복사할 수 없습니다.
+zh: 无法在 %3 中将 %1 复制到 %2。
+tw: 無法在 %3 中將 %1 複製到 %2。
+#106
+es: El %1 instalado está en uso; detenlo y vuelve a intentarlo.
+fr: Le %1 installé est en cours d'utilisation ; arrêtez-le et réessayez.
+de: Das installierte %1 wird verwendet; beenden Sie es und versuchen Sie es erneut.
+it: Il %1 installato è in uso; fermalo e riprova.
+pt: O %1 instalado está em uso; pare-o e tente de novo.
+pl: Zainstalowany %1 jest w użyciu; zatrzymaj go i spróbuj ponownie.
+ru: Установленный %1 используется; остановите его и попробуйте снова.
+ja: インストール済みの %1 が使用中です。停止してからもう一度お試しください。
+ko: 설치된 %1이(가) 사용 중입니다. 멈춘 뒤 다시 시도하세요.
+zh: 已安装的 %1 正在使用中；请停止它后重试。
+tw: 已安裝的 %1 正在使用中；請停止它後重試。
+#107
+es: No se puede colocar %1 en su sitio.
+fr: Impossible de mettre %1 en place.
+de: %1 kann nicht an seinen Platz verschoben werden.
+it: Impossibile mettere %1 al suo posto.
+pt: Não é possível colocar %1 no lugar.
+pl: Nie można umieścić %1 na miejscu.
+ru: Невозможно поместить %1 на место.
+ja: %1 を所定の場所に移動できません。
+ko: %1을(를) 제자리에 옮길 수 없습니다.
+zh: 无法将 %1 放到位。
+tw: 無法將 %1 放到位。
+#108
+es: No se pudo copiar %1 de la copia anterior de %2; vuelve a ponerlo junto a la copia nueva.
+fr: %1 n'a pas pu être copié depuis l'ancienne copie de %2 ; replacez-le à côté de la nouvelle copie.
+de: %1 konnte nicht aus der vorigen Kopie von %2 übernommen werden; legen Sie es wieder neben die neue Kopie.
+it: Impossibile copiare %1 dalla copia precedente di %2; rimettilo accanto alla nuova copia.
+pt: Não foi possível copiar %1 da cópia anterior de %2; coloque-o de novo ao lado da cópia nova.
+pl: Nie udało się skopiować %1 z poprzedniej kopii %2; umieść go ponownie obok nowej kopii.
+ru: Не удалось скопировать %1 из прежней копии %2; положите его снова рядом с новой копией.
+ja: %2 の以前のコピーから %1 をコピーできませんでした。新しいコピーの横に置き直してください。
+ko: %2의 이전 복사본에서 %1을(를) 복사할 수 없습니다. 새 복사본 옆에 다시 넣으세요.
+zh: 无法从 %2 的旧副本中复制 %1；请把它重新放到新副本旁边。
+tw: 無法從 %2 的舊副本中複製 %1；請把它重新放到新副本旁邊。
+#109
+es: Lo que guardaron los pasos de preparación de %1 no se pudo copiar entero de la copia anterior; puede que deshacer no lo encuentre.
+fr: Ce que les étapes de configuration de %1 ont gardé n'a pas pu être entièrement copié depuis l'ancienne copie ; une annulation risque de ne pas le trouver.
+de: Was die Einrichtungsschritte von %1 gespeichert haben, konnte nicht vollständig aus der vorigen Kopie übernommen werden; ein Rückgängigmachen findet es eventuell nicht.
+it: Ciò che i passaggi di configurazione di %1 avevano conservato non è stato copiato del tutto dalla copia precedente; un annullamento potrebbe non trovarlo.
+pt: O que as etapas de configuração de %1 guardaram não pôde ser todo copiado da cópia anterior; desfazer pode não encontrar.
+pl: Nie wszystko, co zachowały kroki konfiguracji %1, dało się skopiować z poprzedniej kopii; cofnięcie może tego nie znaleźć.
+ru: Не всё, что сохранили шаги настройки %1, удалось скопировать из прежней копии; отмена может это не найти.
+ja: %1 のセットアップ手順が保存した内容を以前のコピーからすべてコピーできませんでした。元に戻す操作で見つからない可能性があります。
+ko: %1의 설정 단계가 보관한 내용을 이전 복사본에서 모두 복사하지 못했습니다. 실행 취소가 찾지 못할 수 있습니다.
+zh: %1 设置步骤保留的内容未能全部从旧副本复制；撤销时可能找不到。
+tw: %1 設定步驟保留的內容未能全部從舊副本複製；復原時可能找不到。
+#110
+es: %1 se compiló, pero no se pudo escribir su registro de instalación %2: %3
+fr: %1 a été compilé, mais son enregistrement d'installation %2 n'a pas pu être écrit : %3
+de: %1 wurde gebaut, aber sein Installationseintrag %2 konnte nicht geschrieben werden: %3
+it: %1 è stato compilato, ma non è stato possibile scrivere il suo record di installazione %2: %3
+pt: %1 foi compilado, mas o registro de instalação %2 não pôde ser gravado: %3
+pl: %1 skompilowano, ale nie udało się zapisać jego rejestru instalacji %2: %3
+ru: %1 собран, но не удалось записать сведения об установке %2: %3
+ja: %1 はビルドされましたが、インストール記録 %2 を書き込めませんでした: %3
+ko: %1은(는) 빌드되었지만 설치 기록 %2을(를) 쓸 수 없습니다: %3
+zh: %1 已构建，但无法写入其安装记录 %2：%3
+tw: %1 已建置，但無法寫入其安裝記錄 %2：%3
+#111
+es: Se necesitan un repositorio de GitHub compatible y Windows.
+fr: Un dépôt GitHub compatible et Windows sont nécessaires.
+de: Ein kompatibles GitHub-Repository und Windows sind erforderlich.
+it: Servono un repository GitHub compatibile e Windows.
+pt: São necessários um repositório GitHub compatível e o Windows.
+pl: Wymagane są zgodne repozytorium GitHub i Windows.
+ru: Нужны совместимый репозиторий GitHub и Windows.
+ja: 互換性のある GitHub リポジトリと Windows が必要です。
+ko: 호환되는 GitHub 저장소와 Windows가 필요합니다.
+zh: 需要兼容的 GitHub 仓库和 Windows。
+tw: 需要相容的 GitHub 儲存庫和 Windows。
+#112
+es: Detén la operación del runner en curso antes de empezar esta compilación.
+fr: Arrêtez l'opération en cours sur le runner avant de lancer cette compilation.
+de: Beenden Sie den laufenden Runner-Vorgang, bevor Sie diesen Build starten.
+it: Ferma l'operazione in corso sul runner prima di avviare questa build.
+pt: Pare a operação do runner em andamento antes de iniciar esta compilação.
+pl: Zatrzymaj trwającą operację runnera przed rozpoczęciem tej kompilacji.
+ru: Остановите текущую операцию раннера, прежде чем начинать эту сборку.
+ja: このビルドを始める前に、進行中のランナー操作を停止してください。
+ko: 이 빌드를 시작하기 전에 진행 중인 러너 작업을 멈추세요.
+zh: 开始此构建前，请先停止正在进行的运行器操作。
+tw: 開始此建置前，請先停止正在進行的執行器操作。
+#113
+es: Solo un runner añadido desde una carpeta local tiene una descripción editable.
+fr: Seul un runner ajouté depuis un dossier local a une description modifiable.
+de: Nur ein aus einem lokalen Ordner hinzugefügter Runner hat eine bearbeitbare Beschreibung.
+it: Solo un runner aggiunto da una cartella locale ha una descrizione modificabile.
+pt: Só um runner adicionado de uma pasta local tem descrição editável.
+pl: Tylko runner dodany z folderu lokalnego ma edytowalny opis.
+ru: Изменяемое описание есть только у раннера, добавленного из локальной папки.
+ja: 説明を編集できるのは、ローカルフォルダーから追加したランナーだけです。
+ko: 로컬 폴더에서 추가한 러너만 설명을 편집할 수 있습니다.
+zh: 只有从本地文件夹添加的运行器才能编辑描述。
+tw: 只有從本機資料夾新增的執行器才能編輯描述。
+#114
+es: Cambiar la descripción necesita los ajustes del lanzador.
+fr: Modifier la description nécessite les réglages du lanceur.
+de: Zum Ändern der Beschreibung werden die Launcher-Einstellungen benötigt.
+it: Per cambiare la descrizione servono le impostazioni del launcher.
+pt: Mudar a descrição exige as configurações do launcher.
+pl: Zmiana opisu wymaga ustawień launchera.
+ru: Для изменения описания нужны настройки лаунчера.
+ja: 説明を変更するにはランチャーの設定が必要です。
+ko: 설명을 바꾸려면 런처 설정이 필요합니다.
+zh: 更改描述需要启动器设置。
+tw: 變更描述需要啟動器設定。
+#115
+es: Ese runner ya no está en los ajustes del lanzador.
+fr: Ce runner n'est plus dans les réglages du lanceur.
+de: Dieser Runner ist nicht mehr in den Launcher-Einstellungen.
+it: Quel runner non è più nelle impostazioni del launcher.
+pt: Esse runner não está mais nas configurações do launcher.
+pl: Tego runnera nie ma już w ustawieniach launchera.
+ru: Этого раннера больше нет в настройках лаунчера.
+ja: そのランナーはランチャーの設定にもうありません。
+ko: 그 러너는 더 이상 런처 설정에 없습니다.
+zh: 该运行器已不在启动器设置中。
+tw: 該執行器已不在啟動器設定中。
+#116
+es: Se necesitan una carpeta local de runner compatible y Windows.
+fr: Un dossier local de runner compatible et Windows sont nécessaires.
+de: Ein kompatibler lokaler Runner-Ordner und Windows sind erforderlich.
+it: Servono una cartella locale di runner compatibile e Windows.
+pt: São necessários uma pasta local de runner compatível e o Windows.
+pl: Wymagane są zgodny lokalny folder runnera i Windows.
+ru: Нужны совместимая локальная папка раннера и Windows.
+ja: 互換性のあるローカルのランナーフォルダーと Windows が必要です。
+ko: 호환되는 로컬 러너 폴더와 Windows가 필요합니다.
+zh: 需要兼容的本地运行器文件夹和 Windows。
+tw: 需要相容的本機執行器資料夾和 Windows。
+#117
+es: %1 se está desinstalando; espera a que termine.
+fr: %1 est en cours de désinstallation ; attendez la fin.
+de: %1 wird deinstalliert; warten Sie, bis es fertig ist.
+it: %1 è in fase di disinstallazione; attendi che finisca.
+pt: %1 está sendo desinstalado; espere terminar.
+pl: %1 jest odinstalowywany; poczekaj na zakończenie.
+ru: %1 удаляется; дождитесь завершения.
+ja: %1 をアンインストール中です。完了までお待ちください。
+ko: %1을(를) 제거하는 중입니다. 끝날 때까지 기다리세요.
+zh: 正在卸载 %1；请等待完成。
+tw: 正在解除安裝 %1；請等待完成。
+#118
+es: %1 se está copiando en XSEmu; espera a que termine.
+fr: %1 est en cours de copie dans XSEmu ; attendez la fin.
+de: %1 wird in XSEmu kopiert; warten Sie, bis es fertig ist.
+it: %1 è in fase di copia in XSEmu; attendi che finisca.
+pt: %1 está sendo copiado para o XSEmu; espere terminar.
+pl: %1 jest kopiowany do XSEmu; poczekaj na zakończenie.
+ru: %1 копируется в XSEmu; дождитесь завершения.
+ja: %1 を XSEmu にコピー中です。完了までお待ちください。
+ko: %1을(를) XSEmu로 복사하는 중입니다. 끝날 때까지 기다리세요.
+zh: 正在将 %1 复制到 XSEmu；请等待完成。
+tw: 正在將 %1 複製到 XSEmu；請等待完成。
+#119
+es: %1 se está moviendo; espera a que termine.
+fr: %1 est en cours de déplacement ; attendez la fin.
+de: %1 wird verschoben; warten Sie, bis es fertig ist.
+it: %1 è in fase di spostamento; attendi che finisca.
+pt: %1 está sendo movido; espere terminar.
+pl: %1 jest przenoszony; poczekaj na zakończenie.
+ru: %1 перемещается; дождитесь завершения.
+ja: %1 を移動中です。完了までお待ちください。
+ko: %1을(를) 옮기는 중입니다. 끝날 때까지 기다리세요.
+zh: 正在移动 %1；请等待完成。
+tw: 正在移動 %1；請等待完成。
+#120
+es: %1 está %2; espera o cancélalo antes.
+fr: %1 est %2 ; attendez ou annulez d'abord.
+de: %1 ist %2; warten Sie oder brechen Sie zuerst ab.
+it: %1 è %2; attendi o annulla prima.
+pt: %1 está %2; espere ou cancele antes.
+pl: %1: %2; poczekaj albo najpierw anuluj.
+ru: %1: %2; дождитесь или сначала отмените.
+ja: %1 は %2 です。待つか、先に取り消してください。
+ko: %1은(는) %2 상태입니다. 기다리거나 먼저 취소하세요.
+zh: %1 正在%2；请等待或先取消。
+tw: %1 正在%2；請等待或先取消。
+#121
+es: Ese runner ya no está en la lista.
+fr: Ce runner n'est plus dans la liste.
+de: Dieser Runner ist nicht mehr in der Liste.
+it: Quel runner non è più nell'elenco.
+pt: Esse runner não está mais na lista.
+pl: Tego runnera nie ma już na liście.
+ru: Этого раннера больше нет в списке.
+ja: そのランナーはもう一覧にありません。
+ko: 그 러너는 더 이상 목록에 없습니다.
+zh: 该运行器已不在列表中。
+tw: 該執行器已不在清單中。
+#122
+es: %1 viene con el lanzador; no tiene carpeta propia que mover.
+fr: %1 est fourni avec le lanceur ; il n'a pas de dossier à déplacer.
+de: %1 gehört zum Launcher; es hat keinen eigenen Ordner zum Verschieben.
+it: %1 è incluso nel launcher; non ha una cartella propria da spostare.
+pt: %1 vem com o launcher; não tem pasta própria para mover.
+pl: %1 jest dostarczany z launcherem; nie ma własnego folderu do przeniesienia.
+ru: %1 входит в лаунчер; у него нет своей папки для перемещения.
+ja: %1 はランチャーに付属しているため、移動できる専用フォルダーはありません。
+ko: %1은(는) 런처에 포함되어 있어 옮길 자체 폴더가 없습니다.
+zh: %1 随启动器提供；没有可移动的独立文件夹。
+tw: %1 隨啟動器提供；沒有可移動的獨立資料夾。
+#123
+es: %1 se ejecuta desde tu propia carpeta %2, que el lanzador no mueve. Actualízalo para tener la copia propia del lanzador, que sí se puede mover.
+fr: %1 tourne depuis votre propre dossier %2, que le lanceur ne déplace pas. Mettez-le à jour pour garder la copie du lanceur, qui peut être déplacée.
+de: %1 läuft aus Ihrem eigenen Ordner %2, den der Launcher nicht verschiebt. Aktualisieren Sie es, um die Launcher-eigene Kopie zu erhalten, die verschoben werden kann.
+it: %1 gira dalla tua cartella %2, che il launcher non sposta. Aggiornalo per avere la copia del launcher, che si può spostare.
+pt: %1 roda da sua própria pasta %2, que o launcher não move. Atualize-o para ter a cópia do próprio launcher, que pode ser movida.
+pl: %1 działa z twojego folderu %2, którego launcher nie przenosi. Zaktualizuj go, aby mieć kopię launchera, którą można przenieść.
+ru: %1 запускается из вашей папки %2, которую лаунчер не перемещает. Обновите его, чтобы получить копию лаунчера, которую можно перемещать.
+ja: %1 はランチャーが移動しないあなた自身のフォルダー %2 から実行されています。更新すると、移動できるランチャー独自のコピーになります。
+ko: %1은(는) 런처가 옮기지 않는 사용자 폴더 %2에서 실행됩니다. 업데이트하면 옮길 수 있는 런처 자체 복사본을 갖게 됩니다.
+zh: %1 从你自己的文件夹 %2 运行，启动器不会移动它。更新后会改用启动器自己的副本，可以移动。
+tw: %1 從你自己的資料夾 %2 執行，啟動器不會移動它。更新後會改用啟動器自己的副本，可以移動。
+#124
+es: Las ubicaciones de los runners necesitan los ajustes del lanzador.
+fr: Les emplacements des runners nécessitent les réglages du lanceur.
+de: Runner-Speicherorte benötigen die Launcher-Einstellungen.
+it: Le posizioni dei runner richiedono le impostazioni del launcher.
+pt: Os locais dos runners exigem as configurações do launcher.
+pl: Lokalizacje runnerów wymagają ustawień launchera.
+ru: Для расположения раннеров нужны настройки лаунчера.
+ja: ランナーの場所にはランチャーの設定が必要です。
+ko: 러너 위치에는 런처 설정이 필요합니다.
+zh: 运行器位置需要启动器设置。
+tw: 執行器位置需要啟動器設定。
+#125
+es: Elige una carpeta para %1.
+fr: Choisissez un dossier pour %1.
+de: Wählen Sie einen Ordner für %1.
+it: Scegli una cartella per %1.
+pt: Escolha uma pasta para %1.
+pl: Wybierz folder dla %1.
+ru: Выберите папку для %1.
+ja: %1 のフォルダーを選んでください。
+ko: %1의 폴더를 고르세요.
+zh: 为 %1 选择一个文件夹。
+tw: 為 %1 選擇一個資料夾。
+#126
+es: %1 ya está en %2.
+fr: %1 est déjà dans %2.
+de: %1 ist bereits in %2.
+it: %1 è già in %2.
+pt: %1 já está em %2.
+pl: %1 jest już w %2.
+ru: %1 уже в %2.
+ja: %1 はすでに %2 にあります。
+ko: %1은(는) 이미 %2에 있습니다.
+zh: %1 已在 %2 中。
+tw: %1 已在 %2 中。
+#127
+es: %1 no puede moverse dentro de su propia carpeta.
+fr: %1 ne peut pas être déplacé dans son propre dossier.
+de: %1 kann nicht in seinen eigenen Ordner verschoben werden.
+it: %1 non può spostarsi nella propria cartella.
+pt: %1 não pode ser movido para dentro da própria pasta.
+pl: %1 nie może zostać przeniesiony do własnego folderu.
+ru: %1 нельзя переместить в его собственную папку.
+ja: %1 を自身のフォルダー内に移動することはできません。
+ko: %1은(는) 자기 폴더 안으로 옮길 수 없습니다.
+zh: %1 不能移动到自己的文件夹中。
+tw: %1 不能移動到自己的資料夾中。
+#128
+es: %1 ya tiene una carpeta %2; elige otra carpeta o borra esa antes.
+fr: %1 a déjà un dossier %2 ; choisissez-en un autre ou supprimez celui-ci d'abord.
+de: %1 hat bereits einen Ordner %2; wählen Sie einen anderen oder löschen Sie diesen zuerst.
+it: %1 ha già una cartella %2; scegline un'altra o elimina prima quella.
+pt: %1 já tem uma pasta %2; escolha outra pasta ou apague essa antes.
+pl: %1 ma już folder %2; wybierz inny folder albo najpierw usuń tamten.
+ru: У %1 уже есть папка %2; выберите другую или сначала удалите эту.
+ja: %1 にはすでに %2 フォルダーがあります。別のフォルダーを選ぶか、先にそれを削除してください。
+ko: %1에는 이미 %2 폴더가 있습니다. 다른 폴더를 고르거나 먼저 그 폴더를 지우세요.
+zh: %1 已有 %2 文件夹；请选择其他文件夹或先删除它。
+tw: %1 已有 %2 資料夾；請選擇其他資料夾或先刪除它。
+#129
+es: %1 está instalado en %2, que no es el commit que importaste. Muévelo en lugar de recompilarlo; una recompilación instala %3.
+fr: %1 est installé en %2, qui n'est pas le commit importé. Déplacez-le au lieu de le recompiler ; une recompilation installe %3.
+de: %1 ist in %2 installiert, nicht im importierten Commit. Verschieben Sie es statt neu zu bauen; ein Neubau installiert %3.
+it: %1 è installato a %2, che non è il commit importato. Spostalo invece di ricompilarlo; una ricompilazione installa %3.
+pt: %1 está instalado em %2, que não é o commit importado. Mova-o em vez de recompilar; uma recompilação instala %3.
+pl: %1 jest zainstalowany w wersji %2, a nie w zaimportowanym commicie. Przenieś go zamiast kompilować ponownie; ponowna kompilacja zainstaluje %3.
+ru: %1 установлен на %2, а не на импортированном коммите. Переместите его вместо пересборки; пересборка установит %3.
+ja: %1 はインポートしたコミットではない %2 でインストールされています。再ビルドせずに移動してください。再ビルドすると %3 がインストールされます。
+ko: %1은(는) 가져온 커밋이 아닌 %2(으)로 설치되어 있습니다. 다시 빌드하지 말고 옮기세요. 다시 빌드하면 %3이(가) 설치됩니다.
+zh: %1 安装的是 %2，而不是你导入的提交。请移动而非重新构建；重新构建会安装 %3。
+tw: %1 安裝的是 %2，而不是你匯入的提交。請移動而非重新建置；重新建置會安裝 %3。
+#130
+es: %1 está instalado en %2, que este lanzador ya no puede instalar. Busca actualizaciones o muévelo en lugar de recompilarlo.
+fr: %1 est installé en %2, que ce lanceur ne peut plus installer. Cherchez des mises à jour ou déplacez-le au lieu de le recompiler.
+de: %1 ist in %2 installiert, das dieser Launcher nicht mehr installieren kann. Suchen Sie nach Updates oder verschieben Sie es statt neu zu bauen.
+it: %1 è installato a %2, che questo launcher non può più installare. Cerca aggiornamenti o spostalo invece di ricompilarlo.
+pt: %1 está instalado em %2, que este launcher não consegue mais instalar. Procure atualizações ou mova-o em vez de recompilar.
+pl: %1 jest zainstalowany w wersji %2, której ten launcher nie potrafi już zainstalować. Sprawdź aktualizacje albo przenieś go zamiast kompilować ponownie.
+ru: %1 установлен на %2, которую этот лаунчер больше не может установить. Проверьте обновления или переместите его вместо пересборки.
+ja: %1 はこのランチャーではもうインストールできない %2 でインストールされています。更新を確認するか、再ビルドせずに移動してください。
+ko: %1은(는) 이 런처가 더는 설치할 수 없는 %2(으)로 설치되어 있습니다. 업데이트를 확인하거나 다시 빌드하지 말고 옮기세요.
+zh: %1 安装的是 %2，此启动器已无法安装该版本。请检查更新，或移动而非重新构建。
+tw: %1 安裝的是 %2，此啟動器已無法安裝該版本。請檢查更新，或移動而非重新建置。
+#131
+es: Tras el traslado faltaba %1, así que el runner se quedó donde estaba.
+fr: Après le déplacement, %1 manquait ; le runner est donc resté à sa place.
+de: Nach dem Verschieben fehlte %1, daher blieb der Runner, wo er war.
+it: Dopo lo spostamento mancava %1, quindi il runner è rimasto dov'era.
+pt: Depois da mudança, %1 estava faltando, então o runner ficou onde estava.
+pl: Po przeniesieniu brakowało %1, więc runner został na miejscu.
+ru: После перемещения не хватало %1, поэтому раннер остался на месте.
+ja: 移動後に %1 が見つからなかったため、ランナーは元の場所に残りました。
+ko: 이동 후 %1이(가) 없어서 러너는 원래 자리에 남았습니다.
+zh: 移动后缺少 %1，因此运行器保留在原处。
+tw: 移動後缺少 %1，因此執行器保留在原處。
+#132
+es: %1 ya no está ahí.
+fr: %1 n'est plus là.
+de: %1 ist nicht mehr da.
+it: %1 non c'è più.
+pt: %1 não está mais lá.
+pl: %1 już tam nie ma.
+ru: %1 там больше нет.
+ja: %1 はもうありません。
+ko: %1이(가) 더 이상 없습니다.
+zh: %1 已不在那里。
+tw: %1 已不在那裡。
+#133
+es: No se puede crear %1.
+fr: Impossible de créer %1.
+de: %1 kann nicht angelegt werden.
+it: Impossibile creare %1.
+pt: Não é possível criar %1.
+pl: Nie można utworzyć %1.
+ru: Невозможно создать %1.
+ja: %1 を作成できません。
+ko: %1을(를) 만들 수 없습니다.
+zh: 无法创建 %1。
+tw: 無法建立 %1。
+#134
+es: No se puede copiar %1: %2. No se movió nada.
+fr: Impossible de copier %1 : %2. Rien n'a été déplacé.
+de: %1 kann nicht kopiert werden: %2. Es wurde nichts verschoben.
+it: Impossibile copiare %1: %2. Non è stato spostato nulla.
+pt: Não é possível copiar %1: %2. Nada foi movido.
+pl: Nie można skopiować %1: %2. Nic nie zostało przeniesione.
+ru: Невозможно скопировать %1: %2. Ничего не перемещено.
+ja: %1 をコピーできません: %2。何も移動していません。
+ko: %1을(를) 복사할 수 없습니다: %2. 아무것도 옮기지 않았습니다.
+zh: 无法复制 %1：%2。未移动任何内容。
+tw: 無法複製 %1：%2。未移動任何內容。
+#135
+es: La copia tiene %1 archivos y %2 bytes, y el original %3 y %4, así que no se movió nada.
+fr: La copie compte %1 fichiers et %2 octets, l'original %3 et %4 ; rien n'a donc été déplacé.
+de: Die Kopie hat %1 Dateien und %2 Bytes, das Original %3 und %4, daher wurde nichts verschoben.
+it: La copia ha %1 file e %2 byte, l'originale %3 e %4, quindi non è stato spostato nulla.
+pt: A cópia tem %1 arquivos e %2 bytes, o original %3 e %4, então nada foi movido.
+pl: Kopia ma %1 plików i %2 bajtów, a oryginał %3 i %4, więc nic nie zostało przeniesione.
+ru: В копии %1 файлов и %2 байт, в оригинале — %3 и %4, поэтому ничего не перемещено.
+ja: コピーは %1 ファイル・%2 バイト、元は %3・%4 のため、何も移動していません。
+ko: 복사본은 파일 %1개, %2바이트이고 원본은 %3, %4이므로 아무것도 옮기지 않았습니다.
+zh: 副本有 %1 个文件、%2 字节，原件为 %3 和 %4，因此未移动任何内容。
+tw: 副本有 %1 個檔案、%2 位元組，原件為 %3 和 %4，因此未移動任何內容。
+#136
+es: El %1 copiado no coincide con el original, así que no se movió nada.
+fr: Le %1 copié ne correspond pas à l'original ; rien n'a donc été déplacé.
+de: Das kopierte %1 stimmt nicht mit dem Original überein, daher wurde nichts verschoben.
+it: Il %1 copiato non corrisponde all'originale, quindi non è stato spostato nulla.
+pt: O %1 copiado não bate com o original, então nada foi movido.
+pl: Skopiowany %1 nie zgadza się z oryginałem, więc nic nie zostało przeniesione.
+ru: Скопированный %1 не совпадает с оригиналом, поэтому ничего не перемещено.
+ja: コピーした %1 が元と一致しないため、何も移動していません。
+ko: 복사한 %1이(가) 원본과 맞지 않아 아무것도 옮기지 않았습니다.
+zh: 复制的 %1 与原件不符，因此未移动任何内容。
+tw: 複製的 %1 與原件不符，因此未移動任何內容。
+#137
+es: Movido. No se pudieron borrar algunos archivos de %1; borra esa carpeta tú mismo.
+fr: Déplacé. Certains fichiers de %1 n'ont pas pu être supprimés ; supprimez ce dossier vous-même.
+de: Verschoben. Einige Dateien in %1 konnten nicht gelöscht werden; löschen Sie diesen Ordner selbst.
+it: Spostato. Alcuni file in %1 non sono stati eliminati; elimina tu quella cartella.
+pt: Movido. Alguns arquivos em %1 não puderam ser apagados; apague essa pasta você mesmo.
+pl: Przeniesiono. Nie udało się usunąć niektórych plików w %1; usuń ten folder samodzielnie.
+ru: Перемещено. Некоторые файлы в %1 не удалось удалить; удалите эту папку сами.
+ja: 移動しました。%1 の一部のファイルを削除できなかったので、そのフォルダーはご自身で削除してください。
+ko: 옮겼습니다. %1의 일부 파일을 지울 수 없었으니 그 폴더는 직접 지우세요.
+zh: 已移动。%1 中的部分文件无法删除；请自行删除该文件夹。
+tw: 已移動。%1 中的部分檔案無法刪除；請自行刪除該資料夾。
+#138
+es: La carpeta Runners necesita los ajustes del lanzador.
+fr: Le dossier Runners nécessite les réglages du lanceur.
+de: Der Runner-Ordner benötigt die Launcher-Einstellungen.
+it: La cartella Runner richiede le impostazioni del launcher.
+pt: A pasta Runners exige as configurações do launcher.
+pl: Folder Runnery wymaga ustawień launchera.
+ru: Для папки раннеров нужны настройки лаунчера.
+ja: ランナーフォルダーにはランチャーの設定が必要です。
+ko: 러너 폴더에는 런처 설정이 필요합니다.
+zh: 运行器文件夹需要启动器设置。
+tw: 執行器資料夾需要啟動器設定。
+#139
+es: XSEMU_RUNNERS_DIR fija la carpeta Runners; quítala para elegir una aquí.
+fr: XSEMU_RUNNERS_DIR fixe le dossier Runners ; supprimez-la pour en choisir un ici.
+de: XSEMU_RUNNERS_DIR legt den Runner-Ordner fest; entfernen Sie sie, um hier einen zu wählen.
+it: XSEMU_RUNNERS_DIR imposta la cartella Runner; rimuovila per sceglierne una qui.
+pt: XSEMU_RUNNERS_DIR define a pasta Runners; remova-a para escolher uma aqui.
+pl: XSEMU_RUNNERS_DIR ustala folder Runnery; usuń tę zmienną, aby wybrać go tutaj.
+ru: XSEMU_RUNNERS_DIR задаёт папку раннеров; уберите переменную, чтобы выбрать папку здесь.
+ja: XSEMU_RUNNERS_DIR がランナーフォルダーを決めています。ここで選ぶには、この変数を外してください。
+ko: XSEMU_RUNNERS_DIR이(가) 러너 폴더를 정합니다. 여기서 고르려면 이 변수를 지우세요.
+zh: XSEMU_RUNNERS_DIR 已指定运行器文件夹；取消设置后才能在此选择。
+tw: XSEMU_RUNNERS_DIR 已指定執行器資料夾；取消設定後才能在此選擇。
+#140
+es: %1 se está instalando y usa la carpeta Runners; espera o cancélalo antes.
+fr: %1 est en cours d'installation et utilise le dossier Runners ; attendez ou annulez d'abord.
+de: %1 wird installiert und nutzt den Runner-Ordner; warten Sie oder brechen Sie zuerst ab.
+it: %1 è in installazione e usa la cartella Runner; attendi o annulla prima.
+pt: %1 está sendo instalado e usa a pasta Runners; espere ou cancele antes.
+pl: %1 jest instalowany i używa folderu Runnery; poczekaj albo najpierw anuluj.
+ru: %1 устанавливается и использует папку раннеров; дождитесь или сначала отмените.
+ja: %1 はインストール中でランナーフォルダーを使っています。待つか、先に取り消してください。
+ko: %1이(가) 설치 중이며 러너 폴더를 사용합니다. 기다리거나 먼저 취소하세요.
+zh: %1 正在安装并使用运行器文件夹；请等待或先取消。
+tw: %1 正在安裝並使用執行器資料夾；請等待或先取消。
+#141
+es: Quedaron algunos archivos de %1 en %2. %1 ya no se puede instalar; desinstálalo para borrarlos.
+fr: Des fichiers de %1 sont restés dans %2. %1 ne peut plus être installé ; désinstallez-le pour les supprimer.
+de: Einige Dateien von %1 blieben in %2. %1 kann nicht mehr installiert werden; deinstallieren Sie es, um sie zu löschen.
+it: Alcuni file di %1 sono rimasti in %2. %1 non si può più installare; disinstallalo per eliminarli.
+pt: Alguns arquivos de %1 ficaram em %2. %1 não pode mais ser instalado; desinstale para apagá-los.
+pl: Część plików %1 została w %2. %1 nie można już zainstalować; odinstaluj go, aby je usunąć.
+ru: Часть файлов %1 осталась в %2. %1 больше нельзя установить; удалите его, чтобы стереть их.
+ja: %1 の一部のファイルが %2 に残りました。%1 はもうインストールできません。削除するにはアンインストールしてください。
+ko: %1의 일부 파일이 %2에 남았습니다. %1은(는) 더는 설치할 수 없으니 제거해서 지우세요.
+zh: %1 的部分文件留在了 %2 中。%1 已无法安装；请卸载以删除它们。
+tw: %1 的部分檔案留在了 %2 中。%1 已無法安裝；請解除安裝以刪除它們。
+#142
+es: %1 viene con el lanzador y no se puede volver atrás aquí.
+fr: %1 est fourni avec le lanceur et ne peut pas revenir en arrière ici.
+de: %1 gehört zum Launcher und kann hier nicht zurückgesetzt werden.
+it: %1 è incluso nel launcher e non si può riportare indietro qui.
+pt: %1 vem com o launcher e não pode ser revertido aqui.
+pl: %1 jest dostarczany z launcherem i nie można go tu cofnąć.
+ru: %1 входит в лаунчер, и его нельзя откатить здесь.
+ja: %1 はランチャーに付属しているため、ここでは元に戻せません。
+ko: %1은(는) 런처에 포함되어 있어 여기서 되돌릴 수 없습니다.
+zh: %1 随启动器提供，无法在此回滚。
+tw: %1 隨啟動器提供，無法在此回復。
+#143
+es: %1 se ejecuta desde tu propia carpeta y no tiene una copia anterior a la que volver.
+fr: %1 tourne depuis votre propre dossier et n'a pas de copie précédente où revenir.
+de: %1 läuft aus Ihrem eigenen Ordner und hat keine frühere Kopie zum Zurückkehren.
+it: %1 gira dalla tua cartella e non ha una copia precedente a cui tornare.
+pt: %1 roda da sua própria pasta e não tem uma cópia anterior para voltar.
+pl: %1 działa z twojego folderu i nie ma wcześniejszej kopii do przywrócenia.
+ru: %1 запускается из вашей папки, и вернуться к прежней копии нельзя.
+ja: %1 はあなた自身のフォルダーから実行されており、戻れる以前のコピーがありません。
+ko: %1은(는) 사용자 폴더에서 실행되며 되돌아갈 이전 복사본이 없습니다.
+zh: %1 从你自己的文件夹运行，没有可回退的旧副本。
+tw: %1 從你自己的資料夾執行，沒有可回復的舊副本。
+#144
+es: %1 no tiene una copia de antes de su última instalación a la que volver.
+fr: %1 n'a pas de copie d'avant sa dernière installation où revenir.
+de: %1 hat keine Kopie von vor der letzten Installation zum Zurückkehren.
+it: %1 non ha una copia precedente all'ultima installazione a cui tornare.
+pt: %1 não tem uma cópia de antes da última instalação para voltar.
+pl: %1 nie ma kopii sprzed ostatniej instalacji do przywrócenia.
+ru: У %1 нет копии до последней установки, к которой можно вернуться.
+ja: %1 には前回のインストール以前の戻れるコピーがありません。
+ko: %1에는 마지막 설치 이전으로 되돌아갈 복사본이 없습니다.
+zh: %1 没有上次安装之前的副本可供回退。
+tw: %1 沒有上次安裝之前的副本可供回復。
+#145
+es: La copia guardada de %1 está incompleta; instala la versión que quieras en su lugar.
+fr: La copie conservée de %1 est incomplète ; installez plutôt la version voulue.
+de: Die aufbewahrte Kopie von %1 ist unvollständig; installieren Sie stattdessen die gewünschte Version.
+it: La copia conservata di %1 è incompleta; installa invece la versione che vuoi.
+pt: A cópia guardada de %1 está incompleta; instale a versão que quiser em vez disso.
+pl: Zachowana kopia %1 jest niekompletna; zainstaluj zamiast tego wybraną wersję.
+ru: Сохранённая копия %1 неполная; установите нужную версию вместо неё.
+ja: 保存された %1 のコピーは不完全です。代わりに必要なバージョンをインストールしてください。
+ko: 보관된 %1의 복사본이 불완전합니다. 대신 원하는 버전을 설치하세요.
+zh: 保留的 %1 副本不完整；请改为安装所需版本。
+tw: 保留的 %1 副本不完整；請改為安裝所需版本。
+#146
+es: No se pudo leer la línea de comandos de la copia guardada de %1.
+fr: Impossible de lire la ligne de commande de la copie conservée de %1.
+de: Die Befehlszeile der aufbewahrten Kopie von %1 konnte nicht gelesen werden.
+it: Impossibile leggere la riga di comando della copia conservata di %1.
+pt: Não foi possível ler a linha de comando da cópia guardada de %1.
+pl: Nie udało się odczytać wiersza poleceń zachowanej kopii %1.
+ru: Не удалось прочитать командную строку сохранённой копии %1.
+ja: 保存された %1 のコピーのコマンドラインを読み込めませんでした。
+ko: 보관된 %1 복사본의 명령줄을 읽을 수 없습니다.
+zh: 无法读取保留的 %1 副本的命令行。
+tw: 無法讀取保留的 %1 副本的命令列。
+#147
+es: No se pudo restaurar la copia guardada de %1.
+fr: Impossible de remettre en place la copie conservée de %1.
+de: Die aufbewahrte Kopie von %1 konnte nicht zurückgelegt werden.
+it: Impossibile rimettere a posto la copia conservata di %1.
+pt: Não foi possível recolocar a cópia guardada de %1.
+pl: Nie udało się przywrócić zachowanej kopii %1.
+ru: Не удалось вернуть сохранённую копию %1.
+ja: 保存された %1 のコピーを元に戻せませんでした。
+ko: 보관된 %1 복사본을 되돌려 놓을 수 없습니다.
+zh: 无法放回保留的 %1 副本。
+tw: 無法放回保留的 %1 副本。
+#148
+es: No se pudo guardar la copia de %1 que se sustituye.
+fr: Impossible de conserver la copie de %1 en cours de remplacement.
+de: Die zu ersetzende Kopie von %1 konnte nicht aufbewahrt werden.
+it: Impossibile conservare la copia di %1 che viene sostituita.
+pt: Não foi possível guardar a cópia de %1 sendo substituída.
+pl: Nie udało się zachować zastępowanej kopii %1.
+ru: Не удалось сохранить заменяемую копию %1.
+ja: 置き換える %1 のコピーを保存できませんでした。
+ko: 교체되는 %1의 복사본을 보관할 수 없습니다.
+zh: 无法保留即将被替换的 %1 副本。
+tw: 無法保留即將被替換的 %1 副本。
+#149
+es: No se pudo registrar la vuelta atrás de %1, así que sigue instalada la versión que tenía.
+fr: Impossible d'enregistrer le retour arrière de %1 ; la version qu'il avait reste installée.
+de: Das Zurücksetzen von %1 konnte nicht vermerkt werden, daher bleibt die bisherige Version installiert.
+it: Impossibile registrare il ripristino di %1, quindi resta installata la versione che aveva.
+pt: Não foi possível registrar a reversão de %1, então a versão que ele tinha continua instalada.
+pl: Nie udało się zapisać cofnięcia %1, więc nadal jest zainstalowana poprzednia wersja.
+ru: Не удалось записать откат %1, поэтому установлена прежняя версия.
+ja: %1 のロールバックを記録できなかったため、元のバージョンがインストールされたままです。
+ko: %1의 롤백을 기록할 수 없어 기존 버전이 그대로 설치되어 있습니다.
+zh: 无法记录 %1 的回滚，因此仍安装原来的版本。
+tw: 無法記錄 %1 的回復，因此仍安裝原來的版本。
+#150
+es: No se pudo registrar la vuelta atrás de %1 y sus dos copias no se pudieron reordenar; vuelve a instalar la versión que quieras.
+fr: Impossible d'enregistrer le retour arrière de %1, et ses deux copies n'ont pas pu être remises en ordre ; réinstallez la version voulue.
+de: Das Zurücksetzen von %1 konnte nicht vermerkt und seine zwei Kopien nicht wieder geordnet werden; installieren Sie die gewünschte Version erneut.
+it: Impossibile registrare il ripristino di %1 e le sue due copie non sono state riordinate; reinstalla la versione che vuoi.
+pt: Não foi possível registrar a reversão de %1, e as duas cópias não puderam ser reorganizadas; instale de novo a versão que quiser.
+pl: Nie udało się zapisać cofnięcia %1 ani uporządkować jego dwóch kopii; zainstaluj ponownie wybraną wersję.
+ru: Не удалось записать откат %1 и упорядочить две его копии; установите нужную версию заново.
+ja: %1 のロールバックを記録できず、2 つのコピーも整理できませんでした。必要なバージョンを再インストールしてください。
+ko: %1의 롤백을 기록하지 못했고 두 복사본도 정리하지 못했습니다. 원하는 버전을 다시 설치하세요.
+zh: 无法记录 %1 的回滚，其两个副本也无法恢复顺序；请重新安装所需版本。
+tw: 無法記錄 %1 的回復，其兩個副本也無法恢復順序；請重新安裝所需版本。

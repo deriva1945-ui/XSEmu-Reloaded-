@@ -36,12 +36,20 @@ su código es trabajo de otras personas, que se reconoce aquí. Las licencias de
 
 ## AlicuecanoV6 menu (mod incluido de forma opcional)
 
-- Menú de trucos de **Alicuecano** para GTA VI, hecho sobre ScriptHook VI. Licencia: GPL-3.0-or-later.
+- El lanzador lleva el paquete del menú en `mods\AlicuecanoV6\` y solo lo instala, actualiza o quita
+  cuando lo pides (Runners > larp > detalles). Antes de copiar nada comprueba el SHA-256 de cada
+  archivo con su `paquete.json`; al quitarlo borra solo sus archivos y devuelve el `xinput1_4.dll`
+  que hubiera antes (guardado como `xinput1_4.dll.bak`). Las partidas no se tocan.
+- **Código fuente (GPL-3.0, sección 6):** quien comparta este paquete (el `.asi`, `shvi_core.dll` o el
+  proxy `xinput1_4.dll`) debe compartir también su código fuente: el de ScriptHook VI está en
+  <https://github.com/modpapi/scripthook-vi> y el del menú se publica junto a su `.asi`.
+
+- Menú de trucos de **Alicuecano** para el juego que ejecuta larp, hecho sobre ScriptHook VI. Licencia: GPL-3.0-or-later.
 - Sus créditos completos están en el `CREDITOS.md` del propio menú, que se instala junto a él:
   [ScriptHook VI](https://github.com/modpapi/scripthook-vi) de **modpapi** (GPL-3.0-or-later), la
   NativeDB de ScriptHook VI (CC BY 4.0), [scout](https://github.com/voidstar0/scout) de voidstar0
   (MIT), [ragetools/vi-data](https://github.com/ragetools/vi-data) e imágenes de referencia de
-  gta.wiki.
+  <https://gta.wiki>.
 
 ## Bibliotecas y recursos usados por el lanzador
 
@@ -56,7 +64,7 @@ su código es trabajo de otras personas, que se reconoce aquí. Las licencias de
 ## Marcas
 
 Xbox es marca de Microsoft. NVIDIA, GeForce y DLSS son marcas de NVIDIA Corporation. AMD, Radeon y
-FidelityFX son marcas de Advanced Micro Devices. Grand Theft Auto y GTA son marcas de Take-Two
-Interactive / Rockstar Games. Ninguna de estas empresas está afiliada con XSEmu Reloaded ni lo
+FidelityFX son marcas de Advanced Micro Devices. El nombre del juego y el de su editora son marcas de
+sus dueños. Ninguna de estas empresas está afiliada con XSEmu Reloaded ni lo
 respalda. XSEmu Reloaded no contiene archivos del juego, firmware, claves ni SDK de consola: necesitas
 tu propia copia del juego.

@@ -1,4 +1,5 @@
 #include "RunsWithPicker.h"
+#include "core/Language.h"
 
 #include "shell/LaunchErrors.h"
 
@@ -29,36 +30,36 @@
 
 namespace {
 
-const QString kPickRunner = QStringLiteral("Pick a runner");
+const QString kPickRunner = XT("Pick a runner");
 
 // How a runner shows on this PC, in the picker's words.
 QString pickerLine(Services& s, const RunnerSpec& spec)
 {
     using S = RunnerManager::State;
     const RunnerManager::Status st = s.runners.status(spec.id);
-    const QString shows = spec.speaksCoreProtocol() ? QStringLiteral("embeds the game in this window") : QStringLiteral("opens its own window");
+    const QString shows = spec.speaksCoreProtocol() ? XT("embeds the game in this window") : XT("opens its own window");
     QString line;
     switch (st.state) {
-    case S::BuiltIn: line = QStringLiteral("Built in \u00B7 %1").arg(shows); break;
-    case S::Installed: line = QStringLiteral("Installed \u00B7 %1 \u00B7 its own shader cache").arg(shows); break;
-    case S::UpdateAvailable: line = QStringLiteral("Installed, update available \u00B7 %1").arg(shows); break;
-    case S::Installing: line = QStringLiteral("Installing now \u00B7 %1").arg(shows); break;
-    case S::Uninstalling: line = QStringLiteral("Uninstalling now"); break;
-    case S::Moving: line = QStringLiteral("Moving to a new folder \u00B7 %1").arg(shows); break;
+    case S::BuiltIn: line = XT("Built in \u00B7 %1").arg(shows); break;
+    case S::Installed: line = XT("Installed \u00B7 %1 \u00B7 its own shader cache").arg(shows); break;
+    case S::UpdateAvailable: line = XT("Installed, update available \u00B7 %1").arg(shows); break;
+    case S::Installing: line = XT("Installing now \u00B7 %1").arg(shows); break;
+    case S::Uninstalling: line = XT("Uninstalling now"); break;
+    case S::Moving: line = XT("Moving to a new folder \u00B7 %1").arg(shows); break;
     case S::NotInstalled:
-        line = spec.install == RunnerSpec::Install::BuildFromSource ? QStringLiteral("Not installed \u00B7 builds from source on this PC")
-                                                                    : QStringLiteral("Not installed \u00B7 downloads the pinned release");
+        line = spec.install == RunnerSpec::Install::BuildFromSource ? XT("Not installed \u00B7 builds from source on this PC")
+                                                                    : XT("Not installed \u00B7 downloads the pinned release");
         break;
-    case S::Failed: line = QStringLiteral("The last install failed"); break;
-    case S::Missing: line = QStringLiteral("Not found \u00B7 its folder is gone"); break;
+    case S::Failed: line = XT("The last install failed"); break;
+    case S::Missing: line = XT("Not found \u00B7 its folder is gone"); break;
     case S::Unavailable:
-        line = !spec.replacedBy.isEmpty() ? QStringLiteral("Replaced by %1").arg((Runners::find(spec.replacedBy) ? Runners::find(spec.replacedBy)->name : spec.replacedBy))
-               : !spec.availableHere()    ? QStringLiteral("Not available on Linux")
-                                          : QStringLiteral("Not available on this PC");
+        line = !spec.replacedBy.isEmpty() ? XT("Replaced by %1").arg((Runners::find(spec.replacedBy) ? Runners::find(spec.replacedBy)->name : spec.replacedBy))
+               : !spec.availableHere()    ? XT("Not available on Linux")
+                                          : XT("Not available on this PC");
         break;
     }
     if (spec.pinsConsole())
-        line += QStringLiteral(" \u00B7 %1 only").arg(LaunchConfig::consoleLabel(spec.consoleOnly));
+        line += XT(" \u00B7 %1 only").arg(LaunchConfig::consoleLabel(spec.consoleOnly));
     return line;
 }
 
@@ -98,7 +99,7 @@ public:
         title->setSpacing(8);
         title->addWidget(new Label(spec.name, Label::Style::SmallStrong));
         if (isDefault)
-            title->addWidget(new Label(QStringLiteral("Default"), Label::Style::Caption, Theme::Role::Text3));
+            title->addWidget(new Label(XT("Default"), Label::Style::Caption, Theme::Role::Text3));
         if (Badge* b = RunnerUi::vendorBadge(spec))
             title->addWidget(b);
         title->addStretch(1);
@@ -133,7 +134,7 @@ public:
         if (chosen)
             h->addWidget(new IconView(QStringLiteral("check"), Theme::Role::Accent, 14), 0, Qt::AlignVCenter);
         if (st.state == S::NotInstalled || st.state == S::Failed) {
-            auto* install = new Button(st.state == S::Failed ? QStringLiteral("Try again") : QStringLiteral("Install"), Button::Variant::Secondary,
+            auto* install = new Button(st.state == S::Failed ? XT("Try again") : XT("Install"), Button::Variant::Secondary,
                                        Button::Size::Tiny, QStringLiteral("download"));
             install->setObjectName(QStringLiteral("runsWithInstall-") + spec.id);
             QObject::connect(install, &Button::clicked, this, std::move(onInstall));
@@ -285,20 +286,20 @@ QString RunsWithSelector::runnerId() const
 QString RunsWithSelector::trailing() const
 {
     const QString id = runnerId();
-    return !id.isEmpty() && id == m_s.runners.defaultRunner(m_s.settings) ? QStringLiteral("Default") : QString();
+    return !id.isEmpty() && id == m_s.runners.defaultRunner(m_s.settings) ? XT("Default") : QString();
 }
 
 QSize RunsWithSelector::minimumSizeHint() const
 {
     // narrow enough for the smallest window: "Runs with", the icon, an elided name and the chevron
-    const int label = QFontMetrics(Theme::font(13)).horizontalAdvance(QStringLiteral("Runs with"));
+    const int label = QFontMetrics(Theme::font(13)).horizontalAdvance(XT("Runs with"));
     return {label + 8 + 8 + 16 + 6 + 60 + 8 + 12 + 10, 28};
 }
 
 QSize RunsWithSelector::sizeHint() const
 {
     const RunnerSpec* spec = m_s.runners.spec(runnerId());
-    const int label = QFontMetrics(Theme::font(13)).horizontalAdvance(QStringLiteral("Runs with"));
+    const int label = QFontMetrics(Theme::font(13)).horizontalAdvance(XT("Runs with"));
     const int name = QFontMetrics(Theme::font(14, 600)).horizontalAdvance(spec ? spec->name : kPickRunner);
     const QString tail = trailing();
     const int tailW = tail.isEmpty() ? 0 : 6 + QFontMetrics(Theme::font(12)).horizontalAdvance(tail);
@@ -329,8 +330,8 @@ void RunsWithSelector::paintEvent(QPaintEvent*)
         p.setOpacity(Metrics::DisabledOpacity);
     p.setFont(Theme::font(13));
     p.setPen(c.text3);
-    const int label = p.fontMetrics().horizontalAdvance(QStringLiteral("Runs with"));
-    p.drawText(QRect(0, 0, label, height()), Qt::AlignVCenter | Qt::AlignLeft, QStringLiteral("Runs with"));
+    const int label = p.fontMetrics().horizontalAdvance(XT("Runs with"));
+    p.drawText(QRect(0, 0, label, height()), Qt::AlignVCenter | Qt::AlignLeft, XT("Runs with"));
 
     const qreal h = isEnabled() ? m_hoverT->value() : 0;
     const QRectF box(label + 8.5, 0.5, width() - label - 9, height() - 1);
@@ -398,10 +399,10 @@ void RunsWithSelector::openPicker()
 
     auto* head = new QHBoxLayout;
     head->setContentsMargins(12, 0, 12, 6);
-    head->addWidget(new Label(QStringLiteral("Runs with"), Label::Style::Caps, Theme::Role::Text3));
+    head->addWidget(new Label(XT("Runs with"), Label::Style::Caps, Theme::Role::Text3));
     head->addStretch(1);
     head->addWidget(new IconView(QStringLiteral("chip"), Theme::Role::Text3, 12));
-    auto* gpu = new Label(QStringLiteral("Your GPU: %1").arg(m_s.hardware.gpuLabel()), Label::Style::Caption, Theme::Role::Text3);
+    auto* gpu = new Label(XT("Your GPU: %1").arg(m_s.hardware.gpuLabel()), Label::Style::Caption, Theme::Role::Text3);
     gpu->setFixedWidth(qMin(300, gpu->sizeHint().width()));
     gpu->setWordWrap(true);
     head->addWidget(gpu);
@@ -450,10 +451,10 @@ void RunsWithSelector::openPicker()
     v->addWidget(rule);
     auto* foot = new QHBoxLayout;
     foot->setContentsMargins(12, 6, 6, 0);
-    auto* applies = new Label(QStringLiteral("Applies to %1 only.").arg(m_game.title()), Label::Style::Caption, Theme::Role::Text3);
+    auto* applies = new Label(XT("Applies to %1 only.").arg(m_game.title()), Label::Style::Caption, Theme::Role::Text3);
     applies->setWordWrap(true);
     foot->addWidget(applies, 1);
-    auto* manage = new Button(QStringLiteral("Manage runners"), Button::Variant::Link, Button::Size::Tiny);
+    auto* manage = new Button(XT("Manage runners"), Button::Variant::Link, Button::Size::Tiny);
     manage->setObjectName(QStringLiteral("manageRunners"));
     connect(manage, &Button::clicked, this, [this, pop] {
         pop->close();

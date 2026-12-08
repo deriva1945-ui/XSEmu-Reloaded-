@@ -1,0 +1,1308 @@
+#151
+es: %1 %2 es una versión defectuosa que no puede ejecutar los juegos como debe. Actualízala a %3 en la página Runners. No se inició nada.
+fr: %1 %2 est une version défectueuse qui ne peut pas lancer les jeux correctement. Mettez-la à jour vers %3 dans la page Runners. Rien n'a été lancé.
+de: %1 %2 ist eine fehlerhafte Version, die Spiele nicht richtig ausführen kann. Aktualisieren Sie auf %3 auf der Seite Runner. Es wurde nichts gestartet.
+it: %1 %2 è una versione difettosa che non può avviare i giochi come dovrebbe. Aggiornala a %3 nella pagina Runner. Non è stato avviato nulla.
+pt: %1 %2 é uma versão com defeito que não roda os jogos como deveria. Atualize para %3 na página Runners. Nada foi iniciado.
+pl: %1 %2 to wadliwa wersja, która nie uruchamia gier poprawnie. Zaktualizuj do %3 na stronie Runnery. Nic nie zostało uruchomione.
+ru: %1 %2 — неисправная версия, которая не может правильно запускать игры. Обновите до %3 на странице «Раннеры». Ничего не запущено.
+ja: %1 %2 はゲームを正しく実行できない不具合のあるバージョンです。ランナーページで %3 に更新してください。何も起動していません。
+ko: %1 %2은(는) 게임을 제대로 실행할 수 없는 결함 있는 버전입니다. 러너 페이지에서 %3(으)로 업데이트하세요. 아무것도 시작하지 않았습니다.
+zh: %1 %2 是有问题的版本，无法正常运行游戏。请在运行器页面将其更新到 %3。未启动任何内容。
+tw: %1 %2 是有問題的版本，無法正常執行遊戲。請在執行器頁面將其更新到 %3。未啟動任何內容。
+#152
+es: La actualización cambió desde que se abrió esta ventana. Ciérrala y vuelve a elegir Actualizar para ver qué se instalará.
+fr: La mise à jour a changé depuis l'ouverture de cette fenêtre. Fermez-la et choisissez à nouveau Mettre à jour pour voir ce qui sera installé.
+de: Das Update hat sich geändert, seit dieses Fenster geöffnet wurde. Schließen Sie es und wählen Sie erneut Aktualisieren, um zu sehen, was installiert wird.
+it: L'aggiornamento è cambiato da quando questa finestra è stata aperta. Chiudila e scegli di nuovo Aggiorna per vedere cosa verrà installato.
+pt: A atualização mudou desde que esta janela abriu. Feche-a e escolha Atualizar de novo para ver o que será instalado.
+pl: Aktualizacja zmieniła się od otwarcia tego okna. Zamknij je i wybierz ponownie Aktualizuj, aby zobaczyć, co zostanie zainstalowane.
+ru: Обновление изменилось с момента открытия окна. Закройте его и снова выберите «Обновить», чтобы увидеть, что будет установлено.
+ja: このウィンドウを開いてから更新内容が変わりました。閉じてもう一度「更新」を選ぶと、インストールされる内容を確認できます。
+ko: 이 창을 연 뒤 업데이트가 바뀌었습니다. 창을 닫고 업데이트를 다시 골라 설치될 내용을 확인하세요.
+zh: 自打开此窗口后更新已发生变化。请关闭后再次选择“更新”以查看将安装的内容。
+tw: 自開啟此視窗後更新已發生變化。請關閉後再次選擇「更新」以查看將安裝的內容。
+#153
+es: %1 viene con el lanzador y no tiene nada que instalar.
+fr: %1 est fourni avec le lanceur et n'a rien à installer.
+de: %1 gehört zum Launcher und hat nichts zu installieren.
+it: %1 è incluso nel launcher e non ha nulla da installare.
+pt: %1 vem com o launcher e não tem nada para instalar.
+pl: %1 jest dostarczany z launcherem i nie ma nic do zainstalowania.
+ru: %1 входит в лаунчер, устанавливать нечего.
+ja: %1 はランチャーに付属しており、インストールするものはありません。
+ko: %1은(는) 런처에 포함되어 있어 설치할 것이 없습니다.
+zh: %1 随启动器提供，无需安装。
+tw: %1 隨啟動器提供，無需安裝。
+#154
+es: %1 ya no se puede instalar: lo sustituye %2.
+fr: %1 ne peut plus être installé : %2 le remplace.
+de: %1 kann nicht mehr installiert werden: %2 ersetzt es.
+it: %1 non si può più installare: lo sostituisce %2.
+pt: %1 não pode mais ser instalado: %2 o substitui.
+pl: %1 nie można już zainstalować: zastępuje go %2.
+ru: %1 больше нельзя установить: его заменяет %2.
+ja: %1 はもうインストールできません。%2 に置き換えられました。
+ko: %1은(는) 더 이상 설치할 수 없습니다. %2이(가) 대신합니다.
+zh: %1 已无法安装：已由 %2 取代。
+tw: %1 已無法安裝：已由 %2 取代。
+#155
+es: %1 aún no está disponible: no hay ninguna versión fijada para esta versión del lanzador.
+fr: %1 n'est pas encore disponible : aucune version n'est épinglée pour cette version du lanceur.
+de: %1 ist noch nicht verfügbar: Für diese Launcher-Version ist kein Release festgelegt.
+it: %1 non è ancora disponibile: nessuna release è fissata per questa versione del launcher.
+pt: %1 ainda não está disponível: nenhuma versão está fixada para esta versão do launcher.
+pl: %1 nie jest jeszcze dostępny: dla tej wersji launchera nie przypięto żadnego wydania.
+ru: %1 пока недоступен: для этой версии лаунчера не закреплён ни один релиз.
+ja: %1 はまだ利用できません。このランチャーのバージョンに固定されたリリースがありません。
+ko: %1은(는) 아직 사용할 수 없습니다. 이 런처 버전에 고정된 릴리스가 없습니다.
+zh: %1 暂不可用：此启动器版本未固定任何发布版本。
+tw: %1 暫不可用：此啟動器版本未固定任何發行版本。
+#156
+es: %1 es un runner que añadiste tú, así que se queda en el commit que importaste.
+fr: %1 est un runner que vous avez ajouté ; il reste donc au commit importé.
+de: %1 ist ein von Ihnen hinzugefügter Runner und bleibt daher beim importierten Commit.
+it: %1 è un runner aggiunto da te, quindi resta al commit importato.
+pt: %1 é um runner que você adicionou, então fica no commit que você importou.
+pl: %1 to runner dodany przez ciebie, więc zostaje przy zaimportowanym commicie.
+ru: %1 — добавленный вами раннер, поэтому он остаётся на импортированном коммите.
+ja: %1 はあなたが追加したランナーなので、インポートしたコミットのままです。
+ko: %1은(는) 직접 추가한 러너이므로 가져온 커밋에 머뭅니다.
+zh: %1 是你添加的运行器，因此保持在你导入的提交上。
+tw: %1 是你新增的執行器，因此保持在你匯入的提交上。
+#157
+es: Esa versión de %1 no se puede instalar desde aquí.
+fr: Cette version de %1 ne peut pas être installée d'ici.
+de: Diese Version von %1 kann hier nicht installiert werden.
+it: Quella versione di %1 non si può installare da qui.
+pt: Essa versão de %1 não pode ser instalada daqui.
+pl: Tej wersji %1 nie można zainstalować stąd.
+ru: Эту версию %1 нельзя установить отсюда.
+ja: そのバージョンの %1 はここからインストールできません。
+ko: 그 버전의 %1은(는) 여기서 설치할 수 없습니다.
+zh: 无法从此处安装该版本的 %1。
+tw: 無法從此處安裝該版本的 %1。
+#158
+es: %1 se está instalando; espera o cancélalo antes.
+fr: %1 est en cours d'installation ; attendez ou annulez d'abord.
+de: %1 wird installiert; warten Sie oder brechen Sie zuerst ab.
+it: %1 è in installazione; attendi o annulla prima.
+pt: %1 está sendo instalado; espere ou cancele antes.
+pl: %1 jest instalowany; poczekaj albo najpierw anuluj.
+ru: %1 устанавливается; дождитесь или сначала отмените.
+ja: %1 はインストール中です。待つか、先に取り消してください。
+ko: %1을(를) 설치하는 중입니다. 기다리거나 먼저 취소하세요.
+zh: %1 正在安装；请等待或先取消。
+tw: %1 正在安裝；請等待或先取消。
+#159
+es: %1 viene con el lanzador y no se puede desinstalar aquí.
+fr: %1 est fourni avec le lanceur et ne peut pas être désinstallé ici.
+de: %1 gehört zum Launcher und kann hier nicht deinstalliert werden.
+it: %1 è incluso nel launcher e non si può disinstallare qui.
+pt: %1 vem com o launcher e não pode ser desinstalado aqui.
+pl: %1 jest dostarczany z launcherem i nie można go tu odinstalować.
+ru: %1 входит в лаунчер, и его нельзя удалить здесь.
+ja: %1 はランチャーに付属しているため、ここではアンインストールできません。
+ko: %1은(는) 런처에 포함되어 있어 여기서 제거할 수 없습니다.
+zh: %1 随启动器提供，无法在此卸载。
+tw: %1 隨啟動器提供，無法在此解除安裝。
+#160
+es: Algunos archivos de %1 están en uso; detenlo y vuelve a intentarlo.
+fr: Des fichiers de %1 sont en cours d'utilisation ; arrêtez-le et réessayez.
+de: Einige Dateien von %1 werden verwendet; beenden Sie es und versuchen Sie es erneut.
+it: Alcuni file di %1 sono in uso; fermalo e riprova.
+pt: Alguns arquivos de %1 estão em uso; pare-o e tente de novo.
+pl: Niektóre pliki %1 są w użyciu; zatrzymaj go i spróbuj ponownie.
+ru: Некоторые файлы %1 используются; остановите его и попробуйте снова.
+ja: %1 の一部のファイルが使用中です。停止してからもう一度お試しください。
+ko: %1의 일부 파일이 사용 중입니다. 멈춘 뒤 다시 시도하세요.
+zh: %1 的部分文件正在使用中；请停止后重试。
+tw: %1 的部分檔案正在使用中；請停止後重試。
+#161
+es: %1 viene en la lista de XSEmu Reloaded; solo se puede quitar un runner que hayas añadido tú.
+fr: %1 fait partie de la liste de XSEmu Reloaded ; seul un runner que vous avez ajouté peut être retiré.
+de: %1 stammt aus der Liste von XSEmu Reloaded; nur ein selbst hinzugefügter Runner kann entfernt werden.
+it: %1 fa parte dell'elenco di XSEmu Reloaded; si può rimuovere solo un runner aggiunto da te.
+pt: %1 vem na lista do XSEmu Reloaded; só um runner que você mesmo adicionou pode ser removido.
+pl: %1 pochodzi z listy XSEmu Reloaded; usunąć można tylko runner dodany przez ciebie.
+ru: %1 входит в список XSEmu Reloaded; удалить можно только добавленный вами раннер.
+ja: %1 は XSEmu Reloaded の一覧に含まれています。削除できるのは自分で追加したランナーだけです。
+ko: %1은(는) XSEmu Reloaded 목록에 포함되어 있습니다. 직접 추가한 러너만 제거할 수 있습니다.
+zh: %1 来自 XSEmu Reloaded 的列表；只能移除你自己添加的运行器。
+tw: %1 來自 XSEmu Reloaded 的清單；只能移除你自己新增的執行器。
+#162
+es: Quitar un runner necesita los ajustes del lanzador.
+fr: Retirer un runner nécessite les réglages du lanceur.
+de: Zum Entfernen eines Runners werden die Launcher-Einstellungen benötigt.
+it: Per rimuovere un runner servono le impostazioni del launcher.
+pt: Remover um runner exige as configurações do launcher.
+pl: Usunięcie runnera wymaga ustawień launchera.
+ru: Для удаления раннера нужны настройки лаунчера.
+ja: ランナーを削除するにはランチャーの設定が必要です。
+ko: 러너를 제거하려면 런처 설정이 필요합니다.
+zh: 移除运行器需要启动器设置。
+tw: 移除執行器需要啟動器設定。
+#163
+es: %1 no es un runner que hayas añadido tú; usa Cambiar ubicación para moverlo.
+fr: %1 n'est pas un runner que vous avez ajouté ; utilisez Changer l'emplacement pour le déplacer.
+de: %1 ist kein von Ihnen hinzugefügter Runner; nutzen Sie Speicherort ändern, um ihn zu verschieben.
+it: %1 non è un runner aggiunto da te; usa Cambia posizione per spostarlo.
+pt: %1 não é um runner que você adicionou; use Mudar local para movê-lo.
+pl: %1 nie jest runnerem dodanym przez ciebie; użyj Zmień lokalizację, aby go przenieść.
+ru: %1 — не добавленный вами раннер; используйте «Изменить расположение», чтобы переместить его.
+ja: %1 はあなたが追加したランナーではありません。移動するには「場所を変更」を使ってください。
+ko: %1은(는) 직접 추가한 러너가 아닙니다. 옮기려면 위치 변경을 사용하세요.
+zh: %1 不是你添加的运行器；请用“更改位置”移动它。
+tw: %1 不是你新增的執行器；請用「變更位置」移動它。
+#164
+es: Localizar un runner necesita los ajustes del lanzador.
+fr: Retrouver un runner nécessite les réglages du lanceur.
+de: Zum Auffinden eines Runners werden die Launcher-Einstellungen benötigt.
+it: Per trovare un runner servono le impostazioni del launcher.
+pt: Localizar um runner exige as configurações do launcher.
+pl: Odnalezienie runnera wymaga ustawień launchera.
+ru: Для поиска раннера нужны настройки лаунчера.
+ja: ランナーを探すにはランチャーの設定が必要です。
+ko: 러너를 찾으려면 런처 설정이 필요합니다.
+zh: 查找运行器需要启动器设置。
+tw: 尋找執行器需要啟動器設定。
+#165
+es: Elige la carpeta donde está ahora %1.
+fr: Choisissez le dossier où se trouve maintenant %1.
+de: Wählen Sie den Ordner, in dem %1 jetzt liegt.
+it: Scegli la cartella in cui si trova ora %1.
+pt: Escolha a pasta onde %1 está agora.
+pl: Wybierz folder, w którym jest teraz %1.
+ru: Выберите папку, где сейчас находится %1.
+ja: 現在 %1 があるフォルダーを選んでください。
+ko: 지금 %1이(가) 있는 폴더를 고르세요.
+zh: 选择 %1 现在所在的文件夹。
+tw: 選擇 %1 現在所在的資料夾。
+#166
+es: %1 ya no es una carpeta.
+fr: %1 n'est plus un dossier.
+de: %1 ist kein Ordner mehr.
+it: %1 non è più una cartella.
+pt: %1 não é mais uma pasta.
+pl: %1 nie jest już folderem.
+ru: %1 больше не папка.
+ja: %1 はもうフォルダーではありません。
+ko: %1은(는) 더 이상 폴더가 아닙니다.
+zh: %1 已不再是文件夹。
+tw: %1 已不再是資料夾。
+#167
+es: %1 no contiene los archivos de %2 (falta %3). Elige la carpeta a la que los moviste.
+fr: %1 ne contient pas les fichiers de %2 (pas de %3). Choisissez le dossier où vous les avez déplacés.
+de: %1 enthält nicht die Dateien von %2 (kein %3). Wählen Sie den Ordner, in den Sie sie verschoben haben.
+it: %1 non contiene i file di %2 (manca %3). Scegli la cartella in cui li hai spostati.
+pt: %1 não contém os arquivos de %2 (sem %3). Escolha a pasta para onde você os moveu.
+pl: %1 nie zawiera plików %2 (brak %3). Wybierz folder, do którego je przeniesiono.
+ru: В %1 нет файлов %2 (нет %3). Выберите папку, куда вы их переместили.
+ja: %1 には %2 のファイルがありません（%3 がない）。移動先のフォルダーを選んでください。
+ko: %1에는 %2의 파일이 없습니다(%3 없음). 옮긴 폴더를 고르세요.
+zh: %1 中没有 %2 的文件（缺少 %3）。请选择你移动到的文件夹。
+tw: %1 中沒有 %2 的檔案（缺少 %3）。請選擇你移動到的資料夾。
+#168
+es: %1 contiene los archivos de %2, pero no se llama %3. Renómbrala a %3 y vuelve a localizarla.
+fr: %1 contient les fichiers de %2 mais ne s'appelle pas %3. Renommez-le en %3, puis retrouvez-le à nouveau.
+de: %1 enthält die Dateien von %2, heißt aber nicht %3. Benennen Sie ihn in %3 um und suchen Sie ihn erneut.
+it: %1 contiene i file di %2 ma non si chiama %3. Rinominala in %3, poi trovala di nuovo.
+pt: %1 contém os arquivos de %2, mas não se chama %3. Renomeie para %3 e localize de novo.
+pl: %1 zawiera pliki %2, ale nie nazywa się %3. Zmień nazwę na %3 i wskaż folder ponownie.
+ru: В %1 есть файлы %2, но папка не называется %3. Переименуйте её в %3 и укажите снова.
+ja: %1 には %2 のファイルがありますが、名前が %3 ではありません。%3 に名前を変えてから、もう一度指定してください。
+ko: %1에는 %2의 파일이 있지만 이름이 %3이(가) 아닙니다. %3(으)로 이름을 바꾼 뒤 다시 찾으세요.
+zh: %1 中有 %2 的文件，但名称不是 %3。请将其重命名为 %3 后再次定位。
+tw: %1 中有 %2 的檔案，但名稱不是 %3。請將其重新命名為 %3 後再次定位。
+#169
+es: El registro de instalación de %1 en %2 no indica su programa. Elige la carpeta que contiene la instalación completa.
+fr: L'enregistrement d'installation de %1 dans %2 n'indique pas son programme. Choisissez le dossier qui contient toute l'installation.
+de: Der Installationseintrag von %1 in %2 nennt sein Programm nicht. Wählen Sie den Ordner mit der vollständigen Installation.
+it: Il record di installazione di %1 in %2 non indica il suo programma. Scegli la cartella che contiene l'intera installazione.
+pt: O registro de instalação de %1 em %2 não indica o programa. Escolha a pasta que contém a instalação inteira.
+pl: Rejestr instalacji %1 w %2 nie wskazuje programu. Wybierz folder z całą instalacją.
+ru: В сведениях об установке %1 в %2 не указана программа. Выберите папку со всей установкой.
+ja: %2 にある %1 のインストール記録にプログラムが記されていません。インストール全体を含むフォルダーを選んでください。
+ko: %2에 있는 %1의 설치 기록에 프로그램이 적혀 있지 않습니다. 설치 전체가 들어 있는 폴더를 고르세요.
+zh: %2 中 %1 的安装记录未注明其程序。请选择包含完整安装的文件夹。
+tw: %2 中 %1 的安裝記錄未註明其程式。請選擇包含完整安裝的資料夾。
+#170
+es: La copia de %1 en %2 está incompleta: falta %3. Elige la carpeta que contiene la instalación completa.
+fr: La copie de %1 dans %2 est incomplète : %3 manque. Choisissez le dossier qui contient toute l'installation.
+de: Die Kopie von %1 in %2 ist unvollständig: %3 fehlt. Wählen Sie den Ordner mit der vollständigen Installation.
+it: La copia di %1 in %2 è incompleta: manca %3. Scegli la cartella che contiene l'intera installazione.
+pt: A cópia de %1 em %2 está incompleta: falta %3. Escolha a pasta que contém a instalação inteira.
+pl: Kopia %1 w %2 jest niekompletna: brakuje %3. Wybierz folder z całą instalacją.
+ru: Копия %1 в %2 неполная: нет %3. Выберите папку со всей установкой.
+ja: %2 にある %1 のコピーは不完全です（%3 がありません）。インストール全体を含むフォルダーを選んでください。
+ko: %2에 있는 %1의 복사본이 불완전합니다(%3 없음). 설치 전체가 들어 있는 폴더를 고르세요.
+zh: %2 中 %1 的副本不完整：缺少 %3。请选择包含完整安装的文件夹。
+tw: %2 中 %1 的副本不完整：缺少 %3。請選擇包含完整安裝的資料夾。
+#171
+es: No se pudo escribir el registro de instalación en %1.
+fr: Impossible d'écrire l'enregistrement d'installation dans %1.
+de: Der Installationseintrag konnte nicht in %1 geschrieben werden.
+it: Impossibile scrivere il record di installazione in %1.
+pt: Não foi possível gravar o registro de instalação em %1.
+pl: Nie udało się zapisać rejestru instalacji w %1.
+ru: Не удалось записать сведения об установке в %1.
+ja: %1 にインストール記録を書き込めませんでした。
+ko: %1에 설치 기록을 쓸 수 없습니다.
+zh: 无法在 %1 写入安装记录。
+tw: 無法在 %1 寫入安裝記錄。
+#172
+es: %1 ya está instalado. Desinstálalo antes para usar el de %2.
+fr: %1 est déjà installé. Désinstallez-le d'abord pour utiliser celui de %2.
+de: %1 ist bereits installiert. Deinstallieren Sie es zuerst, um das in %2 zu verwenden.
+it: %1 è già installato. Disinstallalo prima per usare quello in %2.
+pt: %1 já está instalado. Desinstale-o antes para usar o de %2.
+pl: %1 jest już zainstalowany. Najpierw go odinstaluj, aby użyć tego z %2.
+ru: %1 уже установлен. Сначала удалите его, чтобы использовать тот, что в %2.
+ja: %1 はすでにインストールされています。%2 のものを使うには先にアンインストールしてください。
+ko: %1은(는) 이미 설치되어 있습니다. %2에 있는 것을 쓰려면 먼저 제거하세요.
+zh: %1 已安装。请先卸载才能使用 %2 中的那个。
+tw: %1 已安裝。請先解除安裝才能使用 %2 中的那個。
+#173
+es: %1 es la carpeta propia del lanzador para %2.
+fr: %1 est le dossier propre au lanceur pour %2.
+de: %1 ist der eigene Ordner des Launchers für %2.
+it: %1 è la cartella del launcher per %2.
+pt: %1 é a pasta do próprio launcher para %2.
+pl: %1 to własny folder launchera dla %2.
+ru: %1 — собственная папка лаунчера для %2.
+ja: %1 は %2 用のランチャー独自のフォルダーです。
+ko: %1은(는) %2용 런처 자체 폴더입니다.
+zh: %1 是启动器为 %2 准备的自有文件夹。
+tw: %1 是啟動器為 %2 準備的自有資料夾。
+#174
+es: Los archivos de %1 no están organizados como los de %2 (%3), así que no puede ejecutarse desde ahí. Cópialo en XSEmu en su lugar.
+fr: Les fichiers de %1 ne sont pas organisés comme ceux de %2 (%3) ; il ne peut donc pas tourner depuis là. Copiez-le plutôt dans XSEmu.
+de: Die Dateien in %1 sind nicht wie die von %2 angeordnet (%3), daher kann es dort nicht laufen. Kopieren Sie es stattdessen in XSEmu.
+it: I file in %1 non sono organizzati come quelli di %2 (%3), quindi non può girare da lì. Copialo invece in XSEmu.
+pt: Os arquivos em %1 não estão organizados como os de %2 (%3), então não dá para rodar dali. Copie-o para o XSEmu em vez disso.
+pl: Pliki w %1 nie są ułożone tak jak w %2 (%3), więc nie może działać stamtąd. Skopiuj go zamiast tego do XSEmu.
+ru: Файлы в %1 расположены не так, как у %2 (%3), поэтому запуск оттуда невозможен. Скопируйте его в XSEmu.
+ja: %1 のファイルは %2 と同じ配置ではないため（%3）、そこからは実行できません。代わりに XSEmu にコピーしてください。
+ko: %1의 파일이 %2과(와) 같은 구조가 아니라서(%3) 거기서 실행할 수 없습니다. 대신 XSEmu로 복사하세요.
+zh: %1 中的文件布局与 %2 不同（%3），无法从那里运行。请改为复制到 XSEmu。
+tw: %1 中的檔案配置與 %2 不同（%3），無法從那裡執行。請改為複製到 XSEmu。
+#175
+es: Los archivos de %1 no están organizados como los de %2 (%3), así que el lanzador no sabe dónde van.
+fr: Les fichiers de %1 ne sont pas organisés comme ceux de %2 (%3) ; le lanceur ne sait donc pas où ils vont.
+de: Die Dateien in %1 sind nicht wie die von %2 angeordnet (%3), daher weiß der Launcher nicht, wohin sie gehören.
+it: I file in %1 non sono organizzati come quelli di %2 (%3), quindi il launcher non sa dove vanno.
+pt: Os arquivos em %1 não estão organizados como os de %2 (%3), então o launcher não sabe para onde vão.
+pl: Pliki w %1 nie są ułożone tak jak w %2 (%3), więc launcher nie wie, gdzie je umieścić.
+ru: Файлы в %1 расположены не так, как у %2 (%3), поэтому лаунчер не знает, куда их положить.
+ja: %1 のファイルは %2 と同じ配置ではないため（%3）、ランチャーは置き場所を判断できません。
+ko: %1의 파일이 %2과(와) 같은 구조가 아니라서(%3) 런처가 어디로 가야 하는지 알 수 없습니다.
+zh: %1 中的文件布局与 %2 不同（%3），启动器无法判断它们应放在哪里。
+tw: %1 中的檔案配置與 %2 不同（%3），啟動器無法判斷它們應放在哪裡。
+#176
+es: %1 ya existe; desinstala %2 para vaciarlo antes.
+fr: %1 existe déjà ; désinstallez %2 pour le vider d'abord.
+de: %1 ist bereits vorhanden; deinstallieren Sie %2, um ihn zuerst zu leeren.
+it: %1 esiste già; disinstalla %2 per svuotarlo prima.
+pt: %1 já existe; desinstale %2 para limpá-lo antes.
+pl: %1 już istnieje; odinstaluj %2, aby go najpierw wyczyścić.
+ru: %1 уже существует; удалите %2, чтобы сначала очистить его.
+ja: %1 はすでにあります。先に %2 をアンインストールして空にしてください。
+ko: %1이(가) 이미 있습니다. 먼저 %2을(를) 제거해 비우세요.
+zh: %1 已存在；请先卸载 %2 以清空它。
+tw: %1 已存在；請先解除安裝 %2 以清空它。
+#177
+es: Windows no pudo iniciarlo como administrador (error %1).
+fr: Windows n'a pas pu le lancer en tant qu'administrateur (erreur %1).
+de: Windows konnte es nicht als Administrator starten (Fehler %1).
+it: Windows non è riuscito ad avviarlo come amministratore (errore %1).
+pt: O Windows não conseguiu iniciá-lo como administrador (erro %1).
+pl: Windows nie mógł uruchomić go jako administrator (błąd %1).
+ru: Windows не удалось запустить его от имени администратора (ошибка %1).
+ja: Windows は管理者として起動できませんでした（エラー %1）。
+ko: Windows가 관리자로 시작할 수 없었습니다(오류 %1).
+zh: Windows 无法以管理员身份启动它（错误 %1）。
+tw: Windows 無法以系統管理員身分啟動它（錯誤 %1）。
+#178
+es: Windows lo inició como administrador, pero no dio forma de ver cómo terminó.
+fr: Windows l'a lancé en tant qu'administrateur mais n'a donné aucun moyen de savoir comment il s'est terminé.
+de: Windows hat es als Administrator gestartet, aber keinen Weg geboten zu sehen, wie es endete.
+it: Windows l'ha avviato come amministratore ma non ha dato modo di vedere come è finito.
+pt: O Windows o iniciou como administrador, mas não deu como ver como terminou.
+pl: Windows uruchomił go jako administrator, ale nie dał możliwości sprawdzenia, jak się zakończył.
+ru: Windows запустила его от имени администратора, но не дала узнать, чем всё закончилось.
+ja: Windows は管理者として起動しましたが、終了結果を知る手段がありませんでした。
+ko: Windows가 관리자로 시작했지만 어떻게 끝났는지 볼 방법을 주지 않았습니다.
+zh: Windows 以管理员身份启动了它，但无法得知其结束情况。
+tw: Windows 以系統管理員身分啟動了它，但無法得知其結束情況。
+#179
+es: No terminó en %1 minutos como administrador y se detuvo.
+fr: Il ne s'est pas terminé en %1 minutes en tant qu'administrateur et a été arrêté.
+de: Es wurde als Administrator nicht innerhalb von %1 Minuten fertig und wurde beendet.
+it: Non è terminato entro %1 minuti come amministratore ed è stato fermato.
+pt: Não terminou em %1 minutos como administrador e foi parado.
+pl: Nie zakończył się w ciągu %1 minut jako administrator i został zatrzymany.
+ru: Не завершилось за %1 мин от имени администратора и было остановлено.
+ja: 管理者として %1 分以内に終わらなかったため停止しました。
+ko: 관리자로 %1분 안에 끝나지 않아 중지했습니다.
+zh: 以管理员身份运行 %1 分钟内未完成，已被停止。
+tw: 以系統管理員身分執行 %1 分鐘內未完成，已被停止。
+#180
+es: Windows no pudo indicar cómo terminó como administrador (error %1).
+fr: Windows n'a pas pu indiquer comment il s'est terminé en tant qu'administrateur (erreur %1).
+de: Windows konnte nicht melden, wie es als Administrator endete (Fehler %1).
+it: Windows non ha potuto dire come è finito come amministratore (errore %1).
+pt: O Windows não conseguiu informar como terminou como administrador (erro %1).
+pl: Windows nie mógł podać, jak zakończył się proces administratora (błąd %1).
+ru: Windows не смогла сообщить, чем завершился запуск от имени администратора (ошибка %1).
+ja: Windows は管理者としての終了結果を返せませんでした（エラー %1）。
+ko: Windows가 관리자로 어떻게 끝났는지 알려 주지 못했습니다(오류 %1).
+zh: Windows 无法告知以管理员身份运行的结束情况（错误 %1）。
+tw: Windows 無法告知以系統管理員身分執行的結束情況（錯誤 %1）。
+#181
+es: Ejecutar como administrador solo se ofrece en Windows.
+fr: L'exécution en tant qu'administrateur n'est proposée que sous Windows.
+de: Ausführen als Administrator gibt es nur unter Windows.
+it: L'esecuzione come amministratore è disponibile solo su Windows.
+pt: Executar como administrador só é oferecido no Windows.
+pl: Uruchamianie jako administrator jest dostępne tylko w Windows.
+ru: Запуск от имени администратора доступен только в Windows.
+ja: 管理者としての実行は Windows でのみ利用できます。
+ko: 관리자로 실행은 Windows에서만 제공됩니다.
+zh: 仅在 Windows 上提供以管理员身份运行。
+tw: 僅在 Windows 上提供以系統管理員身分執行。
+#182
+es: Aún no se ha comprobado en este PC
+fr: Pas encore vérifié sur ce PC
+de: Auf diesem PC noch nicht geprüft
+it: Non ancora verificato su questo PC
+pt: Ainda não verificado neste PC
+pl: Jeszcze nie sprawdzono na tym komputerze
+ru: На этом ПК ещё не проверено
+ja: この PC ではまだ確認していません
+ko: 이 PC에서 아직 확인하지 않음
+zh: 尚未在这台电脑上检查
+tw: 尚未在這台電腦上檢查
+#183
+es: No hace falta en este PC
+fr: Inutile sur ce PC
+de: Auf diesem PC nicht nötig
+it: Non necessario su questo PC
+pt: Não é necessário neste PC
+pl: Niepotrzebne na tym komputerze
+ru: Не требуется на этом ПК
+ja: この PC では不要
+ko: 이 PC에서는 필요 없음
+zh: 这台电脑不需要
+tw: 這台電腦不需要
+#184
+es: Sin aplicar
+fr: Non réglé
+de: Nicht gesetzt
+it: Non impostato
+pt: Não definido
+pl: Nie ustawiono
+ru: Не задано
+ja: 未設定
+ko: 설정 안 됨
+zh: 未设置
+tw: 未設定
+#185
+es: Sin aplicar: aplicarlo requiere permisos de administrador
+fr: Non réglé : l'écrire nécessite les droits d'administrateur
+de: Nicht gesetzt: Zum Schreiben sind Administratorrechte nötig
+it: Non impostato: scriverlo richiede i diritti di amministratore
+pt: Não definido: gravá-lo exige direitos de administrador
+pl: Nie ustawiono: zapis wymaga uprawnień administratora
+ru: Не задано: для записи нужны права администратора
+ja: 未設定：書き込むには管理者権限が必要です
+ko: 설정 안 됨: 기록하려면 관리자 권한이 필요합니다
+zh: 未设置：写入需要管理员权限
+tw: 未設定：寫入需要系統管理員權限
+#186
+es: No terminó en %1 segundos y se detuvo.
+fr: Il ne s'est pas terminé en %1 secondes et a été arrêté.
+de: Es wurde nicht innerhalb von %1 Sekunden fertig und wurde beendet.
+it: Non è terminato entro %1 secondi ed è stato fermato.
+pt: Não terminou em %1 segundos e foi parado.
+pl: Nie zakończył się w ciągu %1 sekund i został zatrzymany.
+ru: Не завершилось за %1 с и было остановлено.
+ja: %1 秒以内に終わらなかったため停止しました。
+ko: %1초 안에 끝나지 않아 중지했습니다.
+zh: %1 秒内未完成，已被停止。
+tw: %1 秒內未完成，已被停止。
+#187
+es: No pudo iniciarse: %1
+fr: Impossible de le lancer : %1
+de: Es konnte nicht gestartet werden: %1
+it: Non è stato possibile avviarlo: %1
+pt: Não foi possível iniciar: %1
+pl: Nie udało się uruchomić: %1
+ru: Не удалось запустить: %1
+ja: 起動できませんでした: %1
+ko: 시작할 수 없습니다: %1
+zh: 无法启动：%1
+tw: 無法啟動：%1
+#188
+es: Como administrador terminó con el código de salida %1.
+fr: En tant qu'administrateur, il s'est terminé avec le code de sortie %1.
+de: Als Administrator endete es mit dem Exit-Code %1.
+it: Come amministratore è terminato con il codice di uscita %1.
+pt: Como administrador, terminou com o código de saída %1.
+pl: Jako administrator zakończył się kodem wyjścia %1.
+ru: От имени администратора завершилось с кодом %1.
+ja: 管理者として終了コード %1 で終了しました。
+ko: 관리자로 종료 코드 %1(으)로 끝났습니다.
+zh: 以管理员身份运行后以退出代码 %1 结束。
+tw: 以系統管理員身分執行後以結束代碼 %1 結束。
+#189
+es: Elige un archivo comprimido normal en una carpeta existente y sin enlaces.
+fr: Choisissez un fichier d'archive ordinaire dans un dossier existant, sans liens.
+de: Wählen Sie eine normale Archivdatei in einem vorhandenen Ordner ohne Verknüpfungen.
+it: Scegli un normale file di archivio in una cartella esistente senza collegamenti.
+pt: Escolha um arquivo compactado comum numa pasta existente, sem links.
+pl: Wybierz zwykły plik archiwum w istniejącym folderze bez dowiązań.
+ru: Выберите обычный архив в существующей папке без ссылок.
+ja: リンクのない既存のフォルダーにある通常のアーカイブファイルを選んでください。
+ko: 링크가 없는 기존 폴더의 일반 압축 파일을 고르세요.
+zh: 请选择现有文件夹中不含链接的普通压缩文件。
+tw: 請選擇現有資料夾中不含連結的一般壓縮檔。
+#190
+es: Los metadatos de la partida guardada no son válidos o contienen demasiados bloques.
+fr: Les métadonnées de la sauvegarde sont invalides ou contiennent trop de blocs.
+de: Die Metadaten des Spielstands sind ungültig oder enthalten zu viele Blobs.
+it: I metadati del salvataggio non sono validi o contengono troppi blocchi.
+pt: Os metadados do save são inválidos ou contêm blobs demais.
+pl: Metadane zapisu są nieprawidłowe lub zawierają zbyt wiele bloków.
+ru: Метаданные сохранения неверны или содержат слишком много блоков.
+ja: セーブのメタデータが無効か、ブロブが多すぎます。
+ko: 저장 메타데이터가 잘못되었거나 블롭이 너무 많습니다.
+zh: 存档元数据无效或包含过多数据块。
+tw: 存檔中繼資料無效或包含過多資料區塊。
+#191
+es: La fecha de la partida guardada está fuera de rango.
+fr: L'horodatage de la sauvegarde est hors limites.
+de: Der Zeitstempel des Spielstands liegt außerhalb des gültigen Bereichs.
+it: La data del salvataggio è fuori intervallo.
+pt: A data do save está fora do intervalo.
+pl: Znacznik czasu zapisu jest poza zakresem.
+ru: Отметка времени сохранения вне допустимого диапазона.
+ja: セーブのタイムスタンプが範囲外です。
+ko: 저장 타임스탬프가 범위를 벗어났습니다.
+zh: 存档时间戳超出范围。
+tw: 存檔時間戳記超出範圍。
+#192
+es: Un bloque de la partida guardada tiene un nombre no válido o supera el tamaño máximo.
+fr: Un bloc de sauvegarde a un nom invalide ou dépasse la taille maximale.
+de: Ein Spielstand-Blob hat einen ungültigen Namen oder überschreitet die Größengrenze.
+it: Un blocco del salvataggio ha un nome non valido o supera il limite di dimensione.
+pt: Um blob do save tem nome inválido ou passa do limite de tamanho.
+pl: Blok zapisu ma nieprawidłową nazwę lub przekracza limit rozmiaru.
+ru: Блок сохранения имеет неверное имя или превышает допустимый размер.
+ja: セーブのブロブ名が無効か、サイズ上限を超えています。
+ko: 저장 블롭의 이름이 잘못되었거나 크기 제한을 넘습니다.
+zh: 存档数据块名称无效或超过大小限制。
+tw: 存檔資料區塊名稱無效或超過大小限制。
+#193
+es: El manifiesto del archivo comprimido es demasiado grande.
+fr: Le manifeste de l'archive est trop volumineux.
+de: Das Manifest des Archivs ist zu groß.
+it: Il manifesto dell'archivio è troppo grande.
+pt: O manifesto do arquivo compactado é grande demais.
+pl: Manifest archiwum jest zbyt duży.
+ru: Манифест архива слишком большой.
+ja: アーカイブのマニフェストが大きすぎます。
+ko: 압축 파일의 매니페스트가 너무 큽니다.
+zh: 压缩包清单过大。
+tw: 壓縮檔清單過大。
+#194
+es: No se pudo sustituir el archivo comprimido en la ruta elegida.
+fr: Impossible de remplacer l'archive à l'emplacement choisi.
+de: Das Archiv am gewählten Pfad konnte nicht ersetzt werden.
+it: Impossibile sostituire l'archivio nel percorso scelto.
+pt: Não foi possível substituir o arquivo compactado no caminho escolhido.
+pl: Nie udało się zastąpić archiwum w wybranej ścieżce.
+ru: Не удалось заменить архив по выбранному пути.
+ja: 選んだパスのアーカイブを置き換えられませんでした。
+ko: 고른 경로의 압축 파일을 바꿀 수 없습니다.
+zh: 无法替换所选路径中的压缩包。
+tw: 無法取代所選路徑中的壓縮檔。
+#195
+es: El archivo de partidas está dañado o usa un formato ZIP no compatible.
+fr: L'archive de sauvegarde est endommagée ou utilise un format ZIP non pris en charge.
+de: Das Spielstandarchiv ist beschädigt oder nutzt ein nicht unterstütztes ZIP-Format.
+it: L'archivio dei salvataggi è danneggiato o usa un formato ZIP non supportato.
+pt: O arquivo de saves está danificado ou usa um formato ZIP sem suporte.
+pl: Archiwum zapisów jest uszkodzone lub ma nieobsługiwany format ZIP.
+ru: Архив сохранений повреждён или использует неподдерживаемый формат ZIP.
+ja: セーブのアーカイブが壊れているか、対応していない ZIP 形式です。
+ko: 저장 압축 파일이 손상되었거나 지원하지 않는 ZIP 형식입니다.
+zh: 存档压缩包已损坏或使用了不支持的 ZIP 格式。
+tw: 存檔壓縮檔已損壞或使用了不支援的 ZIP 格式。
+#196
+es: El archivo de partidas tiene metadatos no válidos o usa un esquema no compatible.
+fr: L'archive de sauvegarde a des métadonnées invalides ou utilise un schéma non pris en charge.
+de: Das Spielstandarchiv hat ungültige Metadaten oder nutzt ein nicht unterstütztes Schema.
+it: L'archivio dei salvataggi ha metadati non validi o usa uno schema non supportato.
+pt: O arquivo de saves tem metadados inválidos ou usa um esquema sem suporte.
+pl: Archiwum zapisów ma nieprawidłowe metadane lub nieobsługiwany schemat.
+ru: В архиве сохранений неверные метаданные или неподдерживаемая схема.
+ja: セーブのアーカイブのメタデータが無効か、対応していないスキーマです。
+ko: 저장 압축 파일의 메타데이터가 잘못되었거나 지원하지 않는 스키마입니다.
+zh: 存档压缩包元数据无效或使用了不支持的架构。
+tw: 存檔壓縮檔中繼資料無效或使用了不支援的結構描述。
+#197
+es: Elige un archivo comprimido normal.
+fr: Choisissez un fichier d'archive ordinaire.
+de: Wählen Sie eine normale Archivdatei.
+it: Scegli un normale file di archivio.
+pt: Escolha um arquivo compactado comum.
+pl: Wybierz zwykły plik archiwum.
+ru: Выберите обычный архив.
+ja: 通常のアーカイブファイルを選んでください。
+ko: 일반 압축 파일을 고르세요.
+zh: 请选择普通压缩文件。
+tw: 請選擇一般壓縮檔。
+#198
+es: El archivo de partidas está vacío o supera el tamaño máximo.
+fr: L'archive de sauvegarde est vide ou dépasse la taille maximale.
+de: Das Spielstandarchiv ist leer oder überschreitet die Größengrenze.
+it: L'archivio dei salvataggi è vuoto o supera il limite di dimensione.
+pt: O arquivo de saves está vazio ou passa do limite de tamanho.
+pl: Archiwum zapisów jest puste lub przekracza limit rozmiaru.
+ru: Архив сохранений пуст или превышает допустимый размер.
+ja: セーブのアーカイブが空か、サイズ上限を超えています。
+ko: 저장 압축 파일이 비어 있거나 크기 제한을 넘습니다.
+zh: 存档压缩包为空或超过大小限制。
+tw: 存檔壓縮檔為空或超過大小限制。
+#199
+es: Un bloque de la partida no pasó la comprobación de integridad.
+fr: Un bloc de sauvegarde a échoué au contrôle d'intégrité.
+de: Ein Spielstand-Blob hat die Integritätsprüfung nicht bestanden.
+it: Un blocco del salvataggio non ha superato il controllo di integrità.
+pt: Um blob do save falhou na verificação de integridade.
+pl: Blok zapisu nie przeszedł kontroli integralności.
+ru: Блок сохранения не прошёл проверку целостности.
+ja: セーブのブロブが整合性チェックに失敗しました。
+ko: 저장 블롭이 무결성 검사를 통과하지 못했습니다.
+zh: 存档数据块未通过完整性检查。
+tw: 存檔資料區塊未通過完整性檢查。
+#200
+es: XSEmu Core (quitado)
+fr: XSEmu Core (retiré)
+de: XSEmu Core (entfernt)
+it: XSEmu Core (rimosso)
+pt: XSEmu Core (removido)
+pl: XSEmu Core (usunięty)
+ru: XSEmu Core (удалён)
+ja: XSEmu Core（削除済み）
+ko: XSEmu Core(제거됨)
+zh: XSEmu Core（已移除）
+tw: XSEmu Core（已移除）
+#201
+es: XSEmu Core antiguo (quitado)
+fr: XSEmu Core ancien (retiré)
+de: XSEmu Core alt (entfernt)
+it: XSEmu Core legacy (rimosso)
+pt: XSEmu Core antigo (removido)
+pl: XSEmu Core starszy (usunięty)
+ru: XSEmu Core старый (удалён)
+ja: XSEmu Core 旧版（削除済み）
+ko: XSEmu Core 이전 버전(제거됨)
+zh: XSEmu Core 旧版（已移除）
+tw: XSEmu Core 舊版（已移除）
+#202
+es: %1 (quitado)
+fr: %1 (retiré)
+de: %1 (entfernt)
+it: %1 (rimosso)
+pt: %1 (removido)
+pl: %1 (usunięty)
+ru: %1 (удалён)
+ja: %1（削除済み）
+ko: %1(제거됨)
+zh: %1（已移除）
+tw: %1（已移除）
+#203
+es: Este runner no tiene un formato de partida verificado para este juego.
+fr: Ce runner n'a pas de format de sauvegarde vérifié pour ce titre.
+de: Dieser Runner hat kein geprüftes Spielstandformat für diesen Titel.
+it: Questo runner non ha un formato di salvataggio verificato per questo titolo.
+pt: Este runner não tem um formato de save verificado para este título.
+pl: Ten runner nie ma zweryfikowanego formatu zapisu dla tego tytułu.
+ru: У этого раннера нет проверенного формата сохранений для этой игры.
+ja: このランナーにはこのタイトル用の検証済みセーブ形式がありません。
+ko: 이 러너에는 이 타이틀에 대해 확인된 저장 형식이 없습니다.
+zh: 此运行器没有针对此游戏的已验证存档格式。
+tw: 此執行器沒有針對此遊戲的已驗證存檔格式。
+#204
+es: No se pudo crear una carpeta de copia de seguridad segura. La partida de destino no se cambió.
+fr: Impossible de créer un dossier de sauvegarde sûr. La sauvegarde cible n'a pas été modifiée.
+de: Es konnte kein sicherer Sicherungsordner angelegt werden. Der Ziel-Spielstand wurde nicht geändert.
+it: Impossibile creare una cartella di backup sicura. Il salvataggio di destinazione non è stato modificato.
+pt: Não foi possível criar uma pasta de backup segura. O save de destino não foi alterado.
+pl: Nie udało się utworzyć bezpiecznego folderu kopii zapasowej. Docelowy zapis nie został zmieniony.
+ru: Не удалось создать безопасную папку резервной копии. Целевое сохранение не изменено.
+ja: 安全なバックアップフォルダーを作成できませんでした。対象のセーブは変更していません。
+ko: 안전한 백업 폴더를 만들 수 없습니다. 대상 저장은 바뀌지 않았습니다.
+zh: 无法创建安全的备份文件夹。目标存档未被更改。
+tw: 無法建立安全的備份資料夾。目標存檔未被變更。
+#205
+es: No se pudo verificar la copia de seguridad. La partida de destino no se cambió.
+fr: Impossible de vérifier la sauvegarde. La sauvegarde cible n'a pas été modifiée.
+de: Die Sicherung konnte nicht geprüft werden. Der Ziel-Spielstand wurde nicht geändert.
+it: Impossibile verificare il backup. Il salvataggio di destinazione non è stato modificato.
+pt: Não foi possível verificar o backup. O save de destino não foi alterado.
+pl: Nie udało się zweryfikować kopii zapasowej. Docelowy zapis nie został zmieniony.
+ru: Не удалось проверить резервную копию. Целевое сохранение не изменено.
+ja: バックアップを検証できませんでした。対象のセーブは変更していません。
+ko: 백업을 확인할 수 없습니다. 대상 저장은 바뀌지 않았습니다.
+zh: 无法验证备份。目标存档未被更改。
+tw: 無法驗證備份。目標存檔未被變更。
+#206
+es: Esta no es una copia de seguridad del runner y la carpeta de partidas elegidos.
+fr: Ce n'est pas une sauvegarde pour le runner et le dossier de sauvegarde choisis.
+de: Dies ist keine Sicherung für den gewählten Runner und Spielstandordner.
+it: Questo non è un backup per il runner e la cartella dei salvataggi scelti.
+pt: Este não é um backup do runner e da pasta de saves escolhidos.
+pl: To nie jest kopia zapasowa dla wybranego runnera i folderu zapisów.
+ru: Это не резервная копия для выбранного раннера и папки сохранений.
+ja: これは選んだランナーとセーブフォルダーのバックアップではありません。
+ko: 고른 러너와 저장 폴더의 백업이 아닙니다.
+zh: 这不是所选运行器和存档文件夹的备份。
+tw: 這不是所選執行器和存檔資料夾的備份。
+#207
+es: Esta copia de seguridad pertenece a otro runner.
+fr: Cette sauvegarde appartient à un autre runner.
+de: Diese Sicherung gehört zu einem anderen Runner.
+it: Questo backup appartiene a un altro runner.
+pt: Este backup pertence a outro runner.
+pl: Ta kopia zapasowa należy do innego runnera.
+ru: Эта резервная копия принадлежит другому раннеру.
+ja: このバックアップは別のランナーのものです。
+ko: 이 백업은 다른 러너의 것입니다.
+zh: 此备份属于另一个运行器。
+tw: 此備份屬於另一個執行器。
+#208
+es: %1 está fuera de lo que ofrece el lanzador (%2 a %3)
+fr: %1 est hors de ce que propose le lanceur (%2 à %3)
+de: %1 liegt außerhalb dessen, was der Launcher anbietet (%2 bis %3)
+it: %1 è fuori da ciò che offre il launcher (da %2 a %3)
+pt: %1 está fora do que o launcher oferece (%2 a %3)
+pl: %1 wykracza poza zakres launchera (%2 do %3)
+ru: %1 вне того, что предлагает лаунчер (от %2 до %3)
+ja: %1 はランチャーが扱える範囲外です（%2〜%3）
+ko: %1은(는) 런처가 제공하는 범위(%2~%3)를 벗어납니다
+zh: %1 超出了启动器提供的范围（%2 至 %3）
+tw: %1 超出了啟動器提供的範圍（%2 至 %3）
+#209
+es: %1 y %2 más
+fr: %1 et %2 de plus
+de: %1 und %2 weitere
+it: %1 e altri %2
+pt: %1 e mais %2
+pl: %1 i %2 więcej
+ru: %1 и ещё %2
+ja: %1 ほか %2 件
+ko: %1 외 %2개
+zh: %1 等另外 %2 项
+tw: %1 等另外 %2 項
+#210
+es: XSEmu Core ejecuta los juegos sin conexión. No se puede jugar en línea.
+fr: XSEmu Core lance les jeux hors ligne. Le jeu en ligne n'est pas disponible.
+de: XSEmu Core führt Spiele offline aus. Online-Spiel ist nicht verfügbar.
+it: XSEmu Core esegue i giochi offline. Il gioco online non è disponibile.
+pt: O XSEmu Core roda os jogos offline. Jogar online não está disponível.
+pl: XSEmu Core uruchamia gry offline. Gra online nie jest dostępna.
+ru: XSEmu Core запускает игры офлайн. Сетевая игра недоступна.
+ja: XSEmu Core はゲームをオフラインで実行します。オンラインプレイはできません。
+ko: XSEmu Core는 게임을 오프라인으로 실행합니다. 온라인 플레이는 할 수 없습니다.
+zh: XSEmu Core 以离线方式运行游戏。无法在线游玩。
+tw: XSEmu Core 以離線方式執行遊戲。無法線上遊玩。
+#211
+es: Los juegos siempre reciben el error sin conexión de la tienda. XSEmu Core nunca declara una licencia que no tiene.
+fr: Les jeux reçoivent toujours l'erreur hors ligne de la boutique. XSEmu Core ne déclare jamais une licence qu'il n'a pas.
+de: Spiele erhalten immer den Offline-Fehler des Stores. XSEmu Core meldet nie eine Lizenz, die es nicht hat.
+it: I giochi ricevono sempre l'errore offline dello store. XSEmu Core non dichiara mai una licenza che non ha.
+pt: Os jogos sempre recebem o erro offline da loja. O XSEmu Core nunca informa uma licença que não tem.
+pl: Gry zawsze dostają błąd offline sklepu. XSEmu Core nigdy nie zgłasza licencji, której nie ma.
+ru: Игры всегда получают офлайн-ошибку магазина. XSEmu Core никогда не сообщает о лицензии, которой нет.
+ja: ゲームには常にストアのオフラインエラーが返ります。XSEmu Core は持っていないライセンスを報告しません。
+ko: 게임은 항상 스토어의 오프라인 오류를 받습니다. XSEmu Core는 없는 라이선스를 보고하지 않습니다.
+zh: 游戏总是收到商店的离线错误。XSEmu Core 从不报告它没有的许可证。
+tw: 遊戲總是收到商店的離線錯誤。XSEmu Core 從不回報它沒有的授權。
+#212
+es: Esta pantalla
+fr: Cet écran
+de: Dieser Bildschirm
+it: Questo schermo
+pt: Esta tela
+pl: Ten ekran
+ru: Этот экран
+ja: このディスプレイ
+ko: 이 디스플레이
+zh: 此显示器
+tw: 此顯示器
+#213
+es: %1 · %2 Hz
+fr: %1 · %2 Hz
+de: %1 · %2 Hz
+it: %1 · %2 Hz
+pt: %1 · %2 Hz
+pl: %1 · %2 Hz
+ru: %1 · %2 Гц
+ja: %1 · %2 Hz
+ko: %1 · %2Hz
+zh: %1 · %2 Hz
+tw: %1 · %2 Hz
+#214
+es: Ajustes de %1
+fr: Réglages de %1
+de: Einstellungen für %1
+it: Impostazioni di %1
+pt: Configurações de %1
+pl: Ustawienia %1
+ru: Настройки %1
+ja: %1 の設定
+ko: %1 설정
+zh: %1 设置
+tw: %1 設定
+#215
+es: Valores predeterminados de XSEmu
+fr: Réglages par défaut de XSEmu
+de: XSEmu-Standardwerte
+it: Valori predefiniti di XSEmu
+pt: Padrões do XSEmu
+pl: Domyślne ustawienia XSEmu
+ru: Значения XSEmu по умолчанию
+ja: XSEmu の既定値
+ko: XSEmu 기본값
+zh: XSEmu 默认值
+tw: XSEmu 預設值
+#216
+es: Es demasiado grande para ser un perfil de ajustes de XSEmu.
+fr: C'est trop volumineux pour être un profil de réglages XSEmu.
+de: Das ist zu groß für ein XSEmu-Einstellungsprofil.
+it: È troppo grande per essere un profilo di impostazioni di XSEmu.
+pt: Isto é grande demais para ser um perfil de configurações do XSEmu.
+pl: To jest zbyt duże, by było profilem ustawień XSEmu.
+ru: Это слишком большое для профиля настроек XSEmu.
+ja: XSEmu の設定プロファイルとしては大きすぎます。
+ko: XSEmu 설정 프로필이라기에는 너무 큽니다.
+zh: 这太大了，不可能是 XSEmu 设置配置文件。
+tw: 這太大了，不可能是 XSEmu 設定檔。
+#217
+es: No es un código ni un archivo de ajustes de XSEmu. Un código para compartir empieza por XSEMU1:
+fr: Ce n'est pas un code ni un fichier de réglages XSEmu. Un code de partage commence par XSEMU1:
+de: Das ist kein XSEmu-Einstellungscode und keine -datei. Ein Teilen-Code beginnt mit XSEMU1:
+it: Non è un codice né un file di impostazioni di XSEmu. Un codice di condivisione inizia con XSEMU1:
+pt: Isto não é um código nem um arquivo de configurações do XSEmu. Um código de compartilhamento começa com XSEMU1:
+pl: To nie jest kod ani plik ustawień XSEmu. Kod udostępniania zaczyna się od XSEMU1:
+ru: Это не код и не файл настроек XSEmu. Код для обмена начинается с XSEMU1:
+ja: XSEmu の設定コードやファイルではありません。共有コードは XSEMU1: で始まります。
+ko: XSEmu 설정 코드나 파일이 아닙니다. 공유 코드는 XSEMU1:로 시작합니다.
+zh: 这不是 XSEmu 设置代码或文件。分享代码以 XSEMU1: 开头。
+tw: 這不是 XSEmu 設定代碼或檔案。分享代碼以 XSEMU1: 開頭。
+#218
+es: Estos ajustes se hicieron con un lanzador más nuevo. Actualiza XSEmu para importarlos.
+fr: Ces réglages ont été faits avec un lanceur plus récent. Mettez XSEmu à jour pour les importer.
+de: Diese Einstellungen stammen von einem neueren Launcher. Aktualisieren Sie XSEmu, um sie zu importieren.
+it: Queste impostazioni sono state create con un launcher più recente. Aggiorna XSEmu per importarle.
+pt: Estas configurações foram feitas com um launcher mais novo. Atualize o XSEmu para importá-las.
+pl: Te ustawienia utworzono nowszym launcherem. Zaktualizuj XSEmu, aby je zaimportować.
+ru: Эти настройки созданы в более новом лаунчере. Обновите XSEmu, чтобы импортировать их.
+ja: これらの設定は新しいランチャーで作られました。インポートするには XSEmu を更新してください。
+ko: 이 설정은 더 새로운 런처로 만들어졌습니다. 가져오려면 XSEmu를 업데이트하세요.
+zh: 这些设置由更新版本的启动器创建。请更新 XSEmu 后再导入。
+tw: 這些設定由更新版本的啟動器建立。請更新 XSEmu 後再匯入。
+#219
+es: Este código para compartir está dañado: tiene caracteres que un código nunca contiene.
+fr: Ce code de partage est endommagé : il contient des caractères qu'un code de partage ne contient jamais.
+de: Dieser Teilen-Code ist beschädigt: Er enthält Zeichen, die ein Teilen-Code nie enthält.
+it: Questo codice di condivisione è danneggiato: contiene caratteri che un codice non contiene mai.
+pt: Este código de compartilhamento está danificado: tem caracteres que um código nunca contém.
+pl: Ten kod udostępniania jest uszkodzony: zawiera znaki, których kod nigdy nie zawiera.
+ru: Этот код повреждён: в нём есть символы, которых не бывает в кодах.
+ja: この共有コードは壊れています。共有コードに含まれない文字があります。
+ko: 이 공유 코드는 손상되었습니다. 공유 코드에 들어갈 수 없는 문자가 있습니다.
+zh: 此分享代码已损坏：包含分享代码中不会出现的字符。
+tw: 此分享代碼已損壞：包含分享代碼中不會出現的字元。
+#220
+es: Este código para compartir está incompleto o dañado. Copia el código entero, desde XSEMU1: hasta su último carácter.
+fr: Ce code de partage est incomplet ou endommagé. Copiez tout le code, de XSEMU1: jusqu'au dernier caractère.
+de: Dieser Teilen-Code ist unvollständig oder beschädigt. Kopieren Sie den ganzen Code, von XSEMU1: bis zum letzten Zeichen.
+it: Questo codice di condivisione è incompleto o danneggiato. Copia l'intero codice, da XSEMU1: fino all'ultimo carattere.
+pt: Este código de compartilhamento está incompleto ou danificado. Copie o código inteiro, de XSEMU1: até o último caractere.
+pl: Ten kod udostępniania jest niepełny lub uszkodzony. Skopiuj cały kod, od XSEMU1: do ostatniego znaku.
+ru: Этот код неполный или повреждён. Скопируйте весь код, от XSEMU1: до последнего символа.
+ja: この共有コードは不完全か壊れています。XSEMU1: から最後の文字までコード全体をコピーしてください。
+ko: 이 공유 코드는 불완전하거나 손상되었습니다. XSEMU1:부터 마지막 문자까지 코드 전체를 복사하세요.
+zh: 此分享代码不完整或已损坏。请完整复制代码，从 XSEMU1: 到最后一个字符。
+tw: 此分享代碼不完整或已損壞。請完整複製代碼，從 XSEMU1: 到最後一個字元。
+#221
+es: Este código para compartir está dañado: su contenido no se puede leer.
+fr: Ce code de partage est endommagé : son contenu est illisible.
+de: Dieser Teilen-Code ist beschädigt: Sein Inhalt ist nicht lesbar.
+it: Questo codice di condivisione è danneggiato: il contenuto non è leggibile.
+pt: Este código de compartilhamento está danificado: o conteúdo não pode ser lido.
+pl: Ten kod udostępniania jest uszkodzony: jego zawartości nie da się odczytać.
+ru: Этот код повреждён: его содержимое не читается.
+ja: この共有コードは壊れています。内容を読み取れません。
+ko: 이 공유 코드는 손상되었습니다. 내용을 읽을 수 없습니다.
+zh: 此分享代码已损坏：其内容无法读取。
+tw: 此分享代碼已損壞：其內容無法讀取。
+#222
+es: No se puede leer este archivo: %1 en el carácter %2.
+fr: Ce fichier est illisible : %1 au caractère %2.
+de: Diese Datei ist nicht lesbar: %1 bei Zeichen %2.
+it: Questo file non è leggibile: %1 al carattere %2.
+pt: Este arquivo não pode ser lido: %1 no caractere %2.
+pl: Nie można odczytać pliku: %1 przy znaku %2.
+ru: Файл не читается: %1 на символе %2.
+ja: このファイルを読み取れません: %2 文字目で %1。
+ko: 이 파일을 읽을 수 없습니다: %2번째 문자에서 %1.
+zh: 无法读取此文件：第 %2 个字符处 %1。
+tw: 無法讀取此檔案：第 %2 個字元處 %1。
+#223
+es: Este archivo no es un perfil de ajustes de XSEmu.
+fr: Ce fichier n'est pas un profil de réglages XSEmu.
+de: Diese Datei ist kein XSEmu-Einstellungsprofil.
+it: Questo file non è un profilo di impostazioni di XSEmu.
+pt: Este arquivo não é um perfil de configurações do XSEmu.
+pl: Ten plik nie jest profilem ustawień XSEmu.
+ru: Этот файл — не профиль настроек XSEmu.
+ja: このファイルは XSEmu の設定プロファイルではありません。
+ko: 이 파일은 XSEmu 설정 프로필이 아닙니다.
+zh: 此文件不是 XSEmu 设置配置文件。
+tw: 此檔案不是 XSEmu 設定檔。
+#224
+es: No es un perfil de ajustes de XSEmu.
+fr: Ce n'est pas un profil de réglages XSEmu.
+de: Das ist kein XSEmu-Einstellungsprofil.
+it: Non è un profilo di impostazioni di XSEmu.
+pt: Isto não é um perfil de configurações do XSEmu.
+pl: To nie jest profil ustawień XSEmu.
+ru: Это не профиль настроек XSEmu.
+ja: XSEmu の設定プロファイルではありません。
+ko: XSEmu 설정 프로필이 아닙니다.
+zh: 这不是 XSEmu 设置配置文件。
+tw: 這不是 XSEmu 設定檔。
+#225
+es: Solo se aplica como valor predeterminado del lanzador.
+fr: Ne s'applique que comme valeur par défaut du lanceur.
+de: Gilt nur als Launcher-Standard.
+it: Si applica solo come valore predefinito del launcher.
+pt: Só se aplica como padrão do launcher.
+pl: Dotyczy tylko jako ustawienie domyślne launchera.
+ru: Применяется только как значение лаунчера по умолчанию.
+ja: ランチャーの既定値としてのみ適用されます。
+ko: 런처 기본값으로만 적용됩니다.
+zh: 仅作为启动器默认值生效。
+tw: 僅作為啟動器預設值生效。
+#226
+es: Solo se aplica a un juego.
+fr: Ne s'applique qu'à un jeu.
+de: Gilt nur für ein Spiel.
+it: Si applica solo a un gioco.
+pt: Só se aplica a um jogo.
+pl: Dotyczy tylko gry.
+ru: Применяется только к игре.
+ja: ゲームにのみ適用されます。
+ko: 게임에만 적용됩니다.
+zh: 仅对单个游戏生效。
+tw: 僅對單一遊戲生效。
+#227
+es: Se recibió HTTP %1 en lugar de un archivo completo
+fr: HTTP %1 reçu au lieu d'un fichier complet
+de: HTTP %1 statt einer vollständigen Datei erhalten
+it: Ricevuto HTTP %1 invece di un file completo
+pt: HTTP %1 recebido em vez de um arquivo completo
+pl: Otrzymano HTTP %1 zamiast pełnego pliku
+ru: Получен HTTP %1 вместо полного файла
+ja: 完全なファイルではなく HTTP %1 が返されました
+ko: 완전한 파일 대신 HTTP %1이(가) 반환되었습니다
+zh: 返回了 HTTP %1，而不是完整文件
+tw: 回傳了 HTTP %1，而不是完整檔案
+#229
+es: Este lanzador se compiló desde el código fuente (versión %1), así que sus propias versiones no lo sustituyen.
+fr: Ce lanceur a été compilé depuis les sources (version %1) ; ses propres versions ne le remplacent donc pas.
+de: Dieser Launcher wurde aus dem Quellcode gebaut (Version %1), daher ersetzen ihn seine eigenen Releases nicht.
+it: Questo launcher è stato compilato dai sorgenti (versione %1), quindi le sue release non lo sostituiscono.
+pt: Este launcher foi compilado do código-fonte (versão %1), então as próprias versões não o substituem.
+pl: Ten launcher skompilowano ze źródeł (wersja %1), więc jego wydania go nie zastępują.
+ru: Этот лаунчер собран из исходников (версия %1), поэтому его релизы его не заменяют.
+ja: このランチャーはソースからビルドされたもの（バージョン %1）なので、公式リリースでは置き換わりません。
+ko: 이 런처는 소스에서 빌드되었으므로(버전 %1) 자체 릴리스로 교체되지 않습니다.
+zh: 此启动器是从源码构建的（版本 %1），因此其发布版本不会替换它。
+tw: 此啟動器是從原始碼建置的（版本 %1），因此其發行版本不會取代它。
+#230
+es: Ya hay una actualización en curso.
+fr: Une mise à jour est déjà en cours.
+de: Ein Update läuft bereits.
+it: È già in corso un aggiornamento.
+pt: Já há uma atualização em andamento.
+pl: Aktualizacja już trwa.
+ru: Обновление уже выполняется.
+ja: すでに更新を実行中です。
+ko: 업데이트가 이미 진행 중입니다.
+zh: 已有更新正在进行。
+tw: 已有更新正在進行。
+#231
+es: XSEmu está ocupado con %1. Detenlo antes de actualizar.
+fr: XSEmu est occupé avec %1. Arrêtez-le avant de mettre à jour.
+de: XSEmu ist mit %1 beschäftigt. Beenden Sie es vor dem Update.
+it: XSEmu è occupato con %1. Fermalo prima di aggiornare.
+pt: O XSEmu está ocupado com %1. Pare-o antes de atualizar.
+pl: XSEmu jest zajęty: %1. Zatrzymaj to przed aktualizacją.
+ru: XSEmu занят: %1. Остановите это перед обновлением.
+ja: XSEmu は %1 で使用中です。更新の前に停止してください。
+ko: XSEmu가 %1(으)로 사용 중입니다. 업데이트 전에 멈추세요.
+zh: XSEmu 正忙于 %1。更新前请先停止。
+tw: XSEmu 正忙於 %1。更新前請先停止。
+#232
+es: XSEmu Reloaded está actualizado.
+fr: XSEmu Reloaded est à jour.
+de: XSEmu Reloaded ist aktuell.
+it: XSEmu Reloaded è aggiornato.
+pt: O XSEmu Reloaded está atualizado.
+pl: XSEmu Reloaded jest aktualny.
+ru: XSEmu Reloaded обновлён.
+ja: XSEmu Reloaded は最新です。
+ko: XSEmu Reloaded가 최신 상태입니다.
+zh: XSEmu Reloaded 已是最新版本。
+tw: XSEmu Reloaded 已是最新版本。
+#233
+es: El lanzador se sustituye a sí mismo en Windows, y en Linux cuando se ejecuta como la AppImage de la versión. Si se compila desde el código fuente, se actualiza volviendo a compilarlo.
+fr: Le lanceur se remplace lui-même sous Windows, et sous Linux quand il tourne en AppImage de la version publiée. Compilé depuis les sources, il se met à jour en le recompilant.
+de: Der Launcher ersetzt sich unter Windows selbst und unter Linux, wenn er als AppImage des Releases läuft. Aus dem Quellcode gebaut, wird er durch erneutes Bauen aktualisiert.
+it: Il launcher si sostituisce da solo su Windows, e su Linux quando gira come AppImage della release. Se compilato dai sorgenti, si aggiorna ricompilandolo.
+pt: O launcher se substitui sozinho no Windows, e no Linux quando roda como a AppImage da versão. Compilado do código-fonte, ele é atualizado compilando de novo.
+pl: Launcher sam się podmienia w Windows, a w Linuksie, gdy działa jako AppImage z wydania. Skompilowany ze źródeł aktualizuje się przez ponowną kompilację.
+ru: Лаунчер заменяет себя сам в Windows, а в Linux — когда запущен как AppImage из релиза. Собранный из исходников обновляется повторной сборкой.
+ja: ランチャーは Windows では自身を置き換えます。Linux ではリリースの AppImage として実行している場合に置き換えます。ソースからビルドした場合は、再ビルドで更新します。
+ko: 런처는 Windows에서, 그리고 Linux에서는 릴리스 AppImage로 실행될 때 스스로를 교체합니다. 소스에서 빌드한 경우 다시 빌드해 업데이트합니다.
+zh: 启动器在 Windows 上会自行替换；在 Linux 上以发布版 AppImage 运行时也会。若从源码构建，则需重新构建来更新。
+tw: 啟動器在 Windows 上會自行取代；在 Linux 上以發行版 AppImage 執行時也會。若從原始碼建置，則需重新建置來更新。
+#234
+es: La carpeta del lanzador es de solo lectura, así que no puede sustituirse a sí mismo.
+fr: Le dossier du lanceur est en lecture seule ; il ne peut donc pas se remplacer.
+de: Der Ordner des Launchers ist schreibgeschützt, daher kann er sich nicht selbst ersetzen.
+it: La cartella del launcher è di sola lettura, quindi non può sostituirsi.
+pt: A pasta do launcher é somente leitura, então ele não consegue se substituir.
+pl: Folder launchera jest tylko do odczytu, więc nie może się podmienić.
+ru: Папка лаунчера доступна только для чтения, поэтому он не может себя заменить.
+ja: ランチャーのフォルダーが読み取り専用のため、自身を置き換えられません。
+ko: 런처 폴더가 읽기 전용이라 스스로를 교체할 수 없습니다.
+zh: 启动器文件夹为只读，无法自行替换。
+tw: 啟動器資料夾為唯讀，無法自行取代。
+#235
+es: Esta compilación aún no tiene un repositorio de versiones que comprobar.
+fr: Cette version n'a pas encore de dépôt de versions à consulter.
+de: Dieser Build hat noch kein Release-Repository zum Prüfen.
+it: Questa build non ha ancora un repository di release da controllare.
+pt: Esta compilação ainda não tem um repositório de versões para verificar.
+pl: Ta kompilacja nie ma jeszcze repozytorium wydań do sprawdzania.
+ru: У этой сборки пока нет репозитория релизов для проверки.
+ja: このビルドにはまだ確認するリリースリポジトリがありません。
+ko: 이 빌드에는 아직 확인할 릴리스 저장소가 없습니다.
+zh: 此构建尚无可检查的发布仓库。
+tw: 此建置尚無可檢查的發行儲存庫。
+#236
+es: Buscando actualizaciones...
+fr: Recherche de mises à jour...
+de: Suche nach Updates...
+it: Ricerca aggiornamenti...
+pt: Procurando atualizações...
+pl: Sprawdzanie aktualizacji...
+ru: Проверка обновлений...
+ja: 更新を確認中...
+ko: 업데이트 확인 중...
+zh: 正在检查更新...
+tw: 正在檢查更新...
+#237
+es: Se dejó de buscar.
+fr: Recherche arrêtée.
+de: Suche beendet.
+it: Ricerca interrotta.
+pt: A verificação foi interrompida.
+pl: Przerwano sprawdzanie.
+ru: Проверка остановлена.
+ja: 確認を中止しました。
+ko: 확인을 멈췄습니다.
+zh: 已停止检查。
+tw: 已停止檢查。
+#238
+es: No se pudo leer la lista de versiones: %1
+fr: Impossible de lire la liste des versions : %1
+de: Die Release-Liste konnte nicht gelesen werden: %1
+it: Impossibile leggere l'elenco delle release: %1
+pt: Não foi possível ler a lista de versões: %1
+pl: Nie udało się odczytać listy wydań: %1
+ru: Не удалось прочитать список релизов: %1
+ja: リリース一覧を読み込めませんでした: %1
+ko: 릴리스 목록을 읽을 수 없습니다: %1
+zh: 无法读取发布列表：%1
+tw: 無法讀取發行清單：%1
+#239
+es: La lista de versiones no es lo que envía GitHub (%1).
+fr: La liste des versions n'est pas ce qu'envoie GitHub (%1).
+de: Die Release-Liste ist nicht das, was GitHub sendet (%1).
+it: L'elenco delle release non è quello che invia GitHub (%1).
+pt: A lista de versões não é o que o GitHub envia (%1).
+pl: Lista wydań nie jest tym, co wysyła GitHub (%1).
+ru: Список релизов не похож на ответ GitHub (%1).
+ja: リリース一覧が GitHub の応答形式ではありません（%1）。
+ko: 릴리스 목록이 GitHub가 보내는 형식이 아닙니다(%1).
+zh: 发布列表不是 GitHub 返回的格式（%1）。
+tw: 發行清單不是 GitHub 回傳的格式（%1）。
+#240
+es: XSEmu Reloaded %1 está disponible.
+fr: XSEmu Reloaded %1 est disponible.
+de: XSEmu Reloaded %1 ist verfügbar.
+it: XSEmu Reloaded %1 è disponibile.
+pt: O XSEmu Reloaded %1 está disponível.
+pl: Dostępny jest XSEmu Reloaded %1.
+ru: Доступен XSEmu Reloaded %1.
+ja: XSEmu Reloaded %1 が利用できます。
+ko: XSEmu Reloaded %1을(를) 사용할 수 있습니다.
+zh: XSEmu Reloaded %1 现已推出。
+tw: XSEmu Reloaded %1 現已推出。
+#241
+es: No se encontró ninguna versión más nueva que %1.
+fr: Aucune version plus récente que %1 n'a été trouvée.
+de: Kein neueres Release als %1 gefunden.
+it: Nessuna release più recente di %1.
+pt: Nenhuma versão mais nova que %1 foi encontrada.
+pl: Nie znaleziono wydania nowszego niż %1.
+ru: Релизов новее %1 не найдено.
+ja: %1 より新しいリリースは見つかりませんでした。
+ko: %1보다 새로운 릴리스를 찾지 못했습니다.
+zh: 未找到比 %1 更新的版本。
+tw: 未找到比 %1 更新的版本。
+#242
+es: XSEmu Reloaded %1 está actualizado.
+fr: XSEmu Reloaded %1 est à jour.
+de: XSEmu Reloaded %1 ist aktuell.
+it: XSEmu Reloaded %1 è aggiornato.
+pt: O XSEmu Reloaded %1 está atualizado.
+pl: XSEmu Reloaded %1 jest aktualny.
+ru: XSEmu Reloaded %1 — последняя версия.
+ja: XSEmu Reloaded %1 は最新です。
+ko: XSEmu Reloaded %1이(가) 최신 상태입니다.
+zh: XSEmu Reloaded %1 已是最新版本。
+tw: XSEmu Reloaded %1 已是最新版本。
+#243
+es: Hay otra cosa ejecutando el emulador. Una actualización necesita el lanzador en reposo.
+fr: Autre chose utilise l'émulateur. Une mise à jour nécessite que le lanceur soit inactif.
+de: Etwas anderes führt den Emulator aus. Ein Update braucht einen untätigen Launcher.
+it: Qualcos'altro sta usando l'emulatore. Un aggiornamento richiede il launcher inattivo.
+pt: Outra coisa está rodando o emulador. Uma atualização precisa do launcher ocioso.
+pl: Coś innego uruchamia emulator. Aktualizacja wymaga bezczynnego launchera.
+ru: Эмулятор занят чем-то другим. Для обновления лаунчер должен простаивать.
+ja: 別の処理がエミュレーターを実行しています。更新にはランチャーが待機状態である必要があります。
+ko: 다른 것이 에뮬레이터를 실행 중입니다. 업데이트하려면 런처가 쉬고 있어야 합니다.
+zh: 有其他程序正在运行模拟器。更新需要启动器处于空闲状态。
+tw: 有其他程式正在執行模擬器。更新需要啟動器處於閒置狀態。
+#244
+es: Descargando %1...
+fr: Téléchargement de %1...
+de: %1 wird heruntergeladen...
+it: Download di %1...
+pt: Baixando %1...
+pl: Pobieranie %1...
+ru: Загрузка %1...
+ja: %1 をダウンロード中...
+ko: %1 다운로드 중...
+zh: 正在下载 %1...
+tw: 正在下載 %1...
+#245
+es: No se pudo escribir en %1.
+fr: Impossible d'écrire dans %1.
+de: In %1 konnte nicht geschrieben werden.
+it: Impossibile scrivere in %1.
+pt: Não foi possível gravar em %1.
+pl: Nie udało się zapisać w %1.
+ru: Не удалось записать в %1.
+ja: %1 に書き込めませんでした。
+ko: %1에 쓸 수 없습니다.
+zh: 无法写入 %1。
+tw: 無法寫入 %1。
+#246
+es: Comprobando la descarga...
+fr: Vérification du téléchargement...
+de: Download wird geprüft...
+it: Verifica del download...
+pt: Verificando o download...
+pl: Sprawdzanie pobranego pliku...
+ru: Проверка загрузки...
+ja: ダウンロードを確認中...
+ko: 다운로드 확인 중...
+zh: 正在检查下载...
+tw: 正在檢查下載...
+#247
+es: La actualización perdió su turno frente a un juego o un precalentamiento; no se sustituyó nada.
+fr: La mise à jour a perdu son tour au profit d'un jeu ou d'un préchauffage ; rien n'a été remplacé.
+de: Das Update hat seinen Platz an ein Spiel oder ein Aufwärmen verloren; nichts wurde ersetzt.
+it: L'aggiornamento ha perso il turno per un gioco o un riscaldamento; non è stato sostituito nulla.
+pt: A atualização perdeu a vez para um jogo ou um aquecimento; nada foi substituído.
+pl: Aktualizacja ustąpiła grze lub rozgrzewce; nic nie zostało podmienione.
+ru: Обновление уступило очередь игре или прогреву; ничего не заменено.
+ja: ゲームまたはウォームアップに順番を譲ったため、更新では何も置き換えていません。
+ko: 업데이트가 게임이나 워밍업에 순서를 빼앗겨 아무것도 교체하지 않았습니다.
+zh: 更新被游戏或预热抢占；未替换任何内容。
+tw: 更新被遊戲或預熱搶占；未取代任何內容。
+#248
+es: Hay un proceso de XSEmu ejecutándose fuera del lanzador (%1); no se sustituyó nada.
+fr: Un processus XSEmu tourne hors du lanceur (%1) ; rien n'a été remplacé.
+de: Ein XSEmu-Prozess läuft außerhalb des Launchers (%1); nichts wurde ersetzt.
+it: Un processo di XSEmu è in esecuzione fuori dal launcher (%1); non è stato sostituito nulla.
+pt: Um processo do XSEmu está rodando fora do launcher (%1); nada foi substituído.
+pl: Proces XSEmu działa poza launcherem (%1); nic nie zostało podmienione.
+ru: Процесс XSEmu работает вне лаунчера (%1); ничего не заменено.
+ja: ランチャーの外で XSEmu のプロセスが実行中です（%1）。何も置き換えていません。
+ko: 런처 밖에서 XSEmu 프로세스가 실행 중입니다(%1). 아무것도 교체하지 않았습니다.
+zh: 有 XSEmu 进程在启动器之外运行（%1）；未替换任何内容。
+tw: 有 XSEmu 處理程序在啟動器之外執行（%1）；未取代任何內容。
+#249
+es: No se pudo leer el %1 descargado.
+fr: Impossible de lire le %1 téléchargé.
+de: Das heruntergeladene %1 konnte nicht gelesen werden.
+it: Impossibile leggere il %1 scaricato.
+pt: Não foi possível ler o %1 baixado.
+pl: Nie udało się odczytać pobranego %1.
+ru: Не удалось прочитать загруженный %1.
+ja: ダウンロードした %1 を読み込めませんでした。
+ko: 다운로드한 %1을(를) 읽을 수 없습니다.
+zh: 无法读取下载的 %1。
+tw: 無法讀取下載的 %1。
+#250
+es: Se descargaron %1 bytes de %2; se esperaban %3.
+fr: %1 octets téléchargés pour %2 ; %3 attendus.
+de: %1 Bytes für %2 heruntergeladen; erwartet %3.
+it: Scaricati %1 byte per %2; attesi %3.
+pt: %1 bytes baixados de %2; esperados %3.
+pl: Pobrano %1 bajtów dla %2; oczekiwano %3.
+ru: Загружено %1 байт для %2; ожидалось %3.
+ja: %2 を %1 バイトダウンロードしました。期待値は %3 です。
+ko: %2을(를) %1바이트 받았습니다. 예상은 %3입니다.
+zh: %2 已下载 %1 字节；预期为 %3。
+tw: %2 已下載 %1 位元組；預期為 %3。
+#251
+es: %1 no tiene el SHA-256 que indica su versión.
+fr: %1 n'a pas le SHA-256 indiqué par sa version.
+de: %1 hat nicht den SHA-256, den sein Release angibt.
+it: %1 non ha lo SHA-256 indicato dalla sua release.
+pt: %1 não tem o SHA-256 que a versão informa.
+pl: %1 nie ma sumy SHA-256 podanej w wydaniu.
+ru: У %1 не тот SHA-256, что указан в релизе.
+ja: %1 の SHA-256 がリリースの記載と一致しません。
+ko: %1의 SHA-256이 릴리스에 적힌 값과 다릅니다.
+zh: %1 的 SHA-256 与发布说明中的不一致。
+tw: %1 的 SHA-256 與發行說明中的不一致。
+#252
+es: Descomprimiendo %1...
+fr: Décompression de %1...
+de: %1 wird entpackt...
+it: Decompressione di %1...
+pt: Descompactando %1...
+pl: Rozpakowywanie %1...
+ru: Распаковка %1...
+ja: %1 を展開中...
+ko: %1 압축 푸는 중...
+zh: 正在解压 %1...
+tw: 正在解壓縮 %1...
+#253
+es: El zip del lanzador no contiene %1.
+fr: Le zip du lanceur ne contient pas %1.
+de: Das ZIP des Launchers enthält kein %1.
+it: Lo zip del launcher non contiene %1.
+pt: O zip do launcher não contém %1.
+pl: Plik zip launchera nie zawiera %1.
+ru: В zip-архиве лаунчера нет %1.
+ja: ランチャーの zip に %1 がありません。
+ko: 런처 zip에 %1이(가) 없습니다.
+zh: 启动器的 zip 中没有 %1。
+tw: 啟動器的 zip 中沒有 %1。
+#254
+es: No se pudo iniciar el actualizador.
+fr: Impossible de lancer l'outil de mise à jour.
+de: Der Updater konnte nicht gestartet werden.
+it: Impossibile avviare il programma di aggiornamento.
+pt: Não foi possível iniciar o atualizador.
+pl: Nie udało się uruchomić aktualizatora.
+ru: Не удалось запустить программу обновления.
+ja: アップデーターを起動できませんでした。
+ko: 업데이터를 시작할 수 없습니다.
+zh: 无法启动更新程序。
+tw: 無法啟動更新程式。
+#255
+es: Reiniciando el lanzador para terminar la actualización...
+fr: Redémarrage du lanceur pour terminer la mise à jour...
+de: Der Launcher wird neu gestartet, um das Update abzuschließen...
+it: Riavvio del launcher per completare l'aggiornamento...
+pt: Reiniciando o launcher para concluir a atualização...
+pl: Ponowne uruchamianie launchera, by dokończyć aktualizację...
+ru: Перезапуск лаунчера для завершения обновления...
+ja: 更新を完了するためにランチャーを再起動中...
+ko: 업데이트를 마치기 위해 런처를 다시 시작하는 중...
+zh: 正在重启启动器以完成更新...
+tw: 正在重新啟動啟動器以完成更新...
+#256
+es: No se pudo guardar una copia de %1 a la que volver: %2; no se sustituyó nada.
+fr: Impossible de garder une copie de %1 de secours : %2 ; rien n'a été remplacé.
+de: Es konnte keine Ausweichkopie von %1 behalten werden: %2; nichts wurde ersetzt.
+it: Impossibile conservare una copia di %1 a cui tornare: %2; non è stato sostituito nulla.
+pt: Não foi possível guardar uma cópia de %1 para voltar: %2; nada foi substituído.
+pl: Nie udało się zachować zapasowej kopii %1: %2; nic nie zostało podmienione.
+ru: Не удалось сохранить запасную копию %1: %2; ничего не заменено.
+ja: 戻すための %1 のコピーを保存できませんでした: %2。何も置き換えていません。
+ko: 되돌릴 %1의 복사본을 보관할 수 없습니다: %2. 아무것도 교체하지 않았습니다.
+zh: 无法保留 %1 的回退副本：%2；未替换任何内容。
+tw: 無法保留 %1 的回復副本：%2；未取代任何內容。
+#257
+es: No se pudo poner %1 en lugar de %2: %3.
+fr: Impossible de mettre %1 à la place de %2 : %3.
+de: %1 konnte nicht anstelle von %2 gesetzt werden: %3.
+it: Impossibile mettere %1 al posto di %2: %3.
+pt: Não foi possível colocar %1 no lugar de %2: %3.
+pl: Nie udało się umieścić %1 w miejsce %2: %3.
+ru: Не удалось поставить %1 вместо %2: %3.
+ja: %2 の代わりに %1 を配置できませんでした: %3。
+ko: %2 대신 %1을(를) 넣을 수 없습니다: %3.
+zh: 无法用 %1 替换 %2：%3。
+tw: 無法用 %1 取代 %2：%3。
+#258
+es: No se pudo iniciar el actualizador; se restauró XSEmu Reloaded %1.
+fr: Impossible de lancer l'outil de mise à jour ; XSEmu Reloaded %1 a été remis en place.
+de: Der Updater konnte nicht gestartet werden; XSEmu Reloaded %1 wurde zurückgelegt.
+it: Impossibile avviare il programma di aggiornamento; XSEmu Reloaded %1 è stato ripristinato.
+pt: Não foi possível iniciar o atualizador; o XSEmu Reloaded %1 foi restaurado.
+pl: Nie udało się uruchomić aktualizatora; przywrócono XSEmu Reloaded %1.
+ru: Не удалось запустить программу обновления; XSEmu Reloaded %1 возвращён на место.
+ja: アップデーターを起動できなかったため、XSEmu Reloaded %1 を元に戻しました。
+ko: 업데이터를 시작할 수 없어 XSEmu Reloaded %1을(를) 되돌려 놓았습니다.
+zh: 无法启动更新程序；已恢复 XSEmu Reloaded %1。
+tw: 無法啟動更新程式；已還原 XSEmu Reloaded %1。
+#259
+es: No se pudo iniciar el actualizador. XSEmu Reloaded %1 está en %2 (vuelve a abrirlo); el anterior se guarda en %3.
+fr: Impossible de lancer l'outil de mise à jour. XSEmu Reloaded %1 est en place dans %2 (relancez-le) ; l'ancien est conservé dans %3.
+de: Der Updater konnte nicht gestartet werden. XSEmu Reloaded %1 liegt in %2 (starten Sie ihn erneut); der vorige bleibt in %3.
+it: Impossibile avviare il programma di aggiornamento. XSEmu Reloaded %1 è in %2 (riavvialo); il precedente è conservato in %3.
+pt: Não foi possível iniciar o atualizador. O XSEmu Reloaded %1 está em %2 (abra-o de novo); o anterior fica em %3.
+pl: Nie udało się uruchomić aktualizatora. XSEmu Reloaded %1 jest w %2 (uruchom go ponownie); poprzednia wersja jest w %3.
+ru: Не удалось запустить программу обновления. XSEmu Reloaded %1 находится в %2 (запустите его снова); прежний сохранён в %3.
+ja: アップデーターを起動できませんでした。XSEmu Reloaded %1 は %2 に配置済みです（もう一度起動してください）。以前のものは %3 に保存されています。
+ko: 업데이터를 시작할 수 없습니다. XSEmu Reloaded %1은(는) %2에 있습니다(다시 시작하세요). 이전 것은 %3에 보관되어 있습니다.
+zh: 无法启动更新程序。XSEmu Reloaded %1 已位于 %2（请重新启动它）；旧版本保存在 %3。
+tw: 無法啟動更新程式。XSEmu Reloaded %1 已位於 %2（請重新啟動它）；舊版本保存在 %3。
+#260
+es: No se pudo escribir el script del actualizador en %1.
+fr: Impossible d'écrire le script de mise à jour dans %1.
+de: Das Updater-Skript konnte nicht nach %1 geschrieben werden.
+it: Impossibile scrivere lo script di aggiornamento in %1.
+pt: Não foi possível gravar o script do atualizador em %1.
+pl: Nie udało się zapisać skryptu aktualizatora w %1.
+ru: Не удалось записать скрипт обновления в %1.
+ja: アップデーターのスクリプトを %1 に書き込めませんでした。
+ko: 업데이터 스크립트를 %1에 쓸 수 없습니다.
+zh: 无法将更新程序脚本写入 %1。
+tw: 無法將更新程式指令碼寫入 %1。

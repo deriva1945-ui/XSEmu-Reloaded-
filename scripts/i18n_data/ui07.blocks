@@ -1,0 +1,1560 @@
+#631
+es: Buscar instalaciones existentes
+fr: Rechercher les installations existantes
+de: Vorhandene Installationen suchen
+it: Cerca installazioni esistenti
+pt: Procurar instalações existentes
+pl: Znajdź istniejące instalacje
+ru: Найти существующие установки
+ja: 既存のインストールを探す
+ko: 기존 설치 찾기
+zh: 查找已有安装
+tw: 尋找既有安裝
+#632
+es: Busca runners que preparaste antes de XSEmu Reloaded, y los juegos y partidas que los acompañan.
+fr: Recherche les runners installés avant XSEmu Reloaded, ainsi que les jeux et sauvegardes associés.
+de: Sucht Runner, die Sie vor XSEmu Reloaded eingerichtet haben, samt zugehörigen Spielen und Spielständen.
+it: Cerca i runner configurati prima di XSEmu Reloaded, con i giochi e i salvataggi collegati.
+pt: Procura runners que você configurou antes do XSEmu Reloaded, e os jogos e saves que os acompanham.
+pl: Szuka runnerów skonfigurowanych przed XSEmu Reloaded oraz powiązanych gier i zapisów.
+ru: Ищет раннеры, установленные до XSEmu Reloaded, и связанные с ними игры и сохранения.
+ja: XSEmu Reloaded より前に設定したランナーと、それに関連するゲームやセーブを探します。
+ko: XSEmu Reloaded 이전에 설정한 러너와 그에 딸린 게임, 세이브를 찾습니다.
+zh: 查找你在 XSEmu Reloaded 之前设置的运行器，以及相关的游戏和存档。
+tw: 尋找你在 XSEmu Reloaded 之前設定的執行器，以及相關的遊戲和存檔。
+#633
+es: Buscar actualizaciones
+fr: Rechercher des mises à jour
+de: Nach Updates suchen
+it: Cerca aggiornamenti
+pt: Verificar atualizações
+pl: Sprawdź aktualizacje
+ru: Проверить обновления
+ja: 更新を確認
+ko: 업데이트 확인
+zh: 检查更新
+tw: 檢查更新
+#634
+es: GPU detectada
+fr: GPU détecté
+de: Erkannte GPU
+it: GPU rilevata
+pt: GPU detectada
+pl: Wykryte GPU
+ru: Обнаруженный GPU
+ja: 検出された GPU
+ko: 감지된 GPU
+zh: 检测到的 GPU
+tw: 偵測到的 GPU
+#635
+es: Actualizar lista
+fr: Actualiser la liste
+de: Liste aktualisieren
+it: Aggiorna elenco
+pt: Atualizar lista
+pl: Odśwież listę
+ru: Обновить список
+ja: 一覧を更新
+ko: 목록 새로 고침
+zh: 刷新列表
+tw: 重新整理清單
+#636
+es: Obteniendo la lista de runners...
+fr: Récupération de la liste des runners...
+de: Runner-Liste wird abgerufen...
+it: Recupero dell'elenco dei runner...
+pt: Buscando a lista de runners...
+pl: Pobieranie listy runnerów...
+ru: Получение списка раннеров...
+ja: ランナー一覧を取得中...
+ko: 러너 목록을 가져오는 중...
+zh: 正在获取运行器列表...
+tw: 正在取得執行器清單...
+#637
+es: Lista de runners integrada en este lanzador
+fr: Liste des runners intégrée à ce lanceur
+de: In diesen Launcher eingebaute Runner-Liste
+it: Elenco dei runner integrato in questo launcher
+pt: Lista de runners embutida neste launcher
+pl: Lista runnerów wbudowana w ten launcher
+ru: Список раннеров, встроенный в лаунчер
+ja: このランチャーに組み込まれたランナー一覧
+ko: 이 런처에 내장된 러너 목록
+zh: 此启动器内置的运行器列表
+tw: 此啟動器內建的執行器清單
+#638
+es: Excluidos de la lista de runners: %1.
+fr: Exclus de la liste des runners : %1.
+de: Aus der Runner-Liste ausgelassen: %1.
+it: Esclusi dall'elenco dei runner: %1.
+pt: Deixados fora da lista de runners: %1.
+pl: Pominięte na liście runnerów: %1.
+ru: Исключены из списка раннеров: %1.
+ja: ランナー一覧から除外: %1。
+ko: 러너 목록에서 제외됨: %1.
+zh: 未列入运行器列表：%1。
+tw: 未列入執行器清單：%1。
+#639
+es: Comprobar de nuevo
+fr: Vérifier à nouveau
+de: Erneut prüfen
+it: Controlla di nuovo
+pt: Verificar de novo
+pl: Sprawdź ponownie
+ru: Проверить снова
+ja: 再確認
+ko: 다시 확인
+zh: 再次检查
+tw: 再次檢查
+#640
+es: Vuelve a preguntar a este PC si están instaladas las herramientas que necesita una compilación desde el código.
+fr: Redemande à ce PC si les outils nécessaires à une compilation depuis les sources sont installés.
+de: Fragt diesen PC erneut, ob die Werkzeuge für einen Build aus dem Quellcode installiert sind.
+it: Chiede di nuovo a questo PC se sono installati gli strumenti necessari a una build dai sorgenti.
+pt: Pergunta de novo a este PC se as ferramentas de que uma compilação do código precisa estão instaladas.
+pl: Ponownie sprawdza, czy na tym komputerze są narzędzia potrzebne do kompilacji ze źródeł.
+ru: Снова проверяет, установлены ли на этом ПК инструменты для сборки из исходников.
+ja: ソースからのビルドに必要なツールがインストールされているか、この PC を再確認します。
+ko: 소스 빌드에 필요한 도구가 설치되어 있는지 이 PC를 다시 확인합니다.
+zh: 再次检查这台电脑是否安装了源码构建所需的工具。
+tw: 再次檢查這台電腦是否安裝了原始碼建置所需的工具。
+#641
+es: Comprobando...
+fr: Vérification...
+de: Wird geprüft...
+it: Controllo in corso...
+pt: Verificando...
+pl: Sprawdzanie...
+ru: Проверка...
+ja: 確認中...
+ko: 확인 중...
+zh: 正在检查...
+tw: 正在檢查...
+#642
+es: Disponibles para instalar
+fr: Disponibles à l'installation
+de: Zur Installation verfügbar
+it: Disponibili da installare
+pt: Disponíveis para instalar
+pl: Dostępne do instalacji
+ru: Доступны для установки
+ja: インストール可能
+ko: 설치 가능
+zh: 可安装
+tw: 可安裝
+#643
+es: No se pudieron comprobar las actualizaciones de runners
+fr: Impossible de vérifier les mises à jour des runners
+de: Runner-Updates konnten nicht geprüft werden
+it: Impossibile controllare gli aggiornamenti dei runner
+pt: Não foi possível verificar atualizações dos runners
+pl: Nie udało się sprawdzić aktualizacji runnerów
+ru: Не удалось проверить обновления раннеров
+ja: ランナーの更新を確認できませんでした
+ko: 러너 업데이트를 확인할 수 없음
+zh: 无法检查运行器更新
+tw: 無法檢查執行器更新
+#644
+es: No se pudieron comprobar las actualizaciones de runners · última comprobación %1
+fr: Impossible de vérifier les mises à jour des runners · dernière vérification %1
+de: Runner-Updates konnten nicht geprüft werden · zuletzt geprüft %1
+it: Impossibile controllare gli aggiornamenti dei runner · ultimo controllo %1
+pt: Não foi possível verificar atualizações dos runners · última verificação %1
+pl: Nie udało się sprawdzić aktualizacji runnerów · ostatnio %1
+ru: Не удалось проверить обновления раннеров · последняя проверка %1
+ja: ランナーの更新を確認できませんでした · 前回の確認 %1
+ko: 러너 업데이트를 확인할 수 없음 · 마지막 확인 %1
+zh: 无法检查运行器更新 · 上次检查 %1
+tw: 無法檢查執行器更新 · 上次檢查 %1
+#645
+es: Preguntando a los repositorios de los runners por sus versiones y commits más recientes...
+fr: Interrogation des dépôts des runners sur leurs dernières versions et commits...
+de: Die Repositorys der Runner werden nach neuesten Releases und Commits gefragt...
+it: Richiesta ai repository dei runner delle release e dei commit più recenti...
+pt: Consultando os repositórios dos runners sobre as versões e commits mais recentes...
+pl: Pytanie repozytoriów runnerów o najnowsze wydania i commity...
+ru: Запрос новейших релизов и коммитов у репозиториев раннеров...
+ja: ランナーのリポジトリに最新のリリースとコミットを問い合わせ中...
+ko: 러너 저장소에 최신 릴리스와 커밋을 묻는 중...
+zh: 正在向运行器仓库查询最新的版本和提交...
+tw: 正在向執行器儲存庫查詢最新的版本和提交...
+#646
+es: Actualizaciones de runners comprobadas %1
+fr: Mises à jour des runners vérifiées %1
+de: Runner-Updates geprüft %1
+it: Aggiornamenti dei runner controllati %1
+pt: Atualizações dos runners verificadas %1
+pl: Aktualizacje runnerów sprawdzono %1
+ru: Обновления раннеров проверены %1
+ja: ランナーの更新を確認しました %1
+ko: 러너 업데이트 확인됨 %1
+zh: 已检查运行器更新 %1
+tw: 已檢查執行器更新 %1
+#647
+es: Actualizaciones de runners aún sin comprobar
+fr: Mises à jour des runners pas encore vérifiées
+de: Runner-Updates noch nicht geprüft
+it: Aggiornamenti dei runner non ancora controllati
+pt: Atualizações dos runners ainda não verificadas
+pl: Aktualizacji runnerów jeszcze nie sprawdzono
+ru: Обновления раннеров ещё не проверялись
+ja: ランナーの更新はまだ確認していません
+ko: 러너 업데이트를 아직 확인하지 않음
+zh: 尚未检查运行器更新
+tw: 尚未檢查執行器更新
+#648
+es: Aún no hay runners instalados
+fr: Aucun runner installé pour l'instant
+de: Noch keine Runner installiert
+it: Ancora nessun runner installato
+pt: Ainda não há runners instalados
+pl: Brak zainstalowanych runnerów
+ru: Раннеры ещё не установлены
+ja: まだランナーがインストールされていません
+ko: 아직 설치된 러너 없음
+zh: 尚未安装运行器
+tw: 尚未安裝執行器
+#649
+es: Obtener %1
+fr: Obtenir %1
+de: %1 holen
+it: Ottieni %1
+pt: Obter %1
+pl: Pobierz %1
+ru: Получить %1
+ja: %1 を入手
+ko: %1 받기
+zh: 获取 %1
+tw: 取得 %1
+#650
+es: Su compilación necesita %1.
+fr: Sa compilation nécessite %1.
+de: Sein Build braucht %1.
+it: La sua build richiede %1.
+pt: A compilação precisa de %1.
+pl: Jego kompilacja wymaga %1.
+ru: Для сборки нужен %1.
+ja: ビルドには %1 が必要です。
+ko: 빌드에 %1이(가) 필요합니다.
+zh: 构建它需要 %1。
+tw: 建置它需要 %1。
+#651
+es: %1 · %2
+fr: %1 · %2
+de: %1 · %2
+it: %1 · %2
+pt: %1 · %2
+pl: %1 · %2
+ru: %1 · %2
+ja: %1 · %2
+ko: %1 · %2
+zh: %1 · %2
+tw: %1 · %2
+#652
+es: Origen: carpeta local. Se compila tal cual y XSEmu no lo ha revisado.
+fr: Source : dossier local. Compilé tel quel, non vérifié par XSEmu.
+de: Quelle: lokaler Ordner. Wird unverändert gebaut und wurde von XSEmu nicht geprüft.
+it: Fonte: cartella locale. Viene compilato così com'è e XSEmu non l'ha controllato.
+pt: Origem: pasta local. É compilado como está e não foi revisado pelo XSEmu.
+pl: Źródło: folder lokalny. Kompilowane bez zmian, niesprawdzone przez XSEmu.
+ru: Источник — локальная папка. Собирается как есть, XSEmu его не проверял.
+ja: ローカルフォルダーのソース。そのままビルドされ、XSEmu による確認はされていません。
+ko: 로컬 폴더 소스. 그대로 빌드되며 XSEmu가 검토하지 않았습니다.
+zh: 本地文件夹来源。按原样构建，未经 XSEmu 审核。
+tw: 本機資料夾來源。按原樣建置，未經 XSEmu 審核。
+#653
+es: Origen añadido por el usuario. XSEmu no ha revisado el commit fijado.
+fr: Source ajoutée par l'utilisateur. Le commit épinglé n'a pas été vérifié par XSEmu.
+de: Vom Benutzer hinzugefügte Quelle. Der festgelegte Commit wurde von XSEmu nicht geprüft.
+it: Fonte aggiunta dall'utente. Il commit fissato non è stato controllato da XSEmu.
+pt: Origem adicionada pelo usuário. O commit fixado não foi revisado pelo XSEmu.
+pl: Źródło dodane przez użytkownika. Przypięty commit nie został sprawdzony przez XSEmu.
+ru: Источник добавлен пользователем. Закреплённый коммит XSEmu не проверял.
+ja: ユーザーが追加したソース。固定されたコミットは XSEmu による確認がされていません。
+ko: 사용자가 추가한 소스. 고정된 커밋은 XSEmu가 검토하지 않았습니다.
+zh: 用户添加的来源。固定的提交未经 XSEmu 审核。
+tw: 使用者新增的來源。固定的提交未經 XSEmu 審核。
+#654
+es: Compilación de la comunidad, archivo de código fijado comprobado con su SHA-256. Se compila desde el código en este PC.
+fr: Build communautaire, archive source épinglée vérifiée par son SHA-256. Compilée depuis les sources sur ce PC.
+de: Community-Build, festgelegtes Quellarchiv per SHA-256 geprüft. Wird auf diesem PC aus dem Quellcode gebaut.
+it: Build della community, archivio sorgente fissato verificato con il suo SHA-256. Compilato dai sorgenti su questo PC.
+pt: Build da comunidade, arquivo de código fixado conferido pelo SHA-256. Compilado do código neste PC.
+pl: Kompilacja społeczności, przypięte archiwum źródeł sprawdzone sumą SHA-256. Kompilowane ze źródeł na tym komputerze.
+ru: Сборка сообщества, закреплённый архив исходников сверен по SHA-256. Собирается из исходников на этом ПК.
+ja: コミュニティビルド。固定されたソースアーカイブを SHA-256 で確認済み。この PC でソースからビルドします。
+ko: 커뮤니티 빌드. 고정된 소스 아카이브를 SHA-256으로 확인함. 이 PC에서 소스로 빌드합니다.
+zh: 社区构建，固定的源码归档已通过 SHA-256 校验。在这台电脑上从源码构建。
+tw: 社群建置，固定的原始碼封存已通過 SHA-256 驗證。在這台電腦上從原始碼建置。
+#655
+es: Compilación de la comunidad, versión fijada. Se compila desde el código en este PC.
+fr: Build communautaire, version épinglée. Compilée depuis les sources sur ce PC.
+de: Community-Build, festgelegte Version. Wird auf diesem PC aus dem Quellcode gebaut.
+it: Build della community, versione fissata. Compilato dai sorgenti su questo PC.
+pt: Build da comunidade, versão fixada. Compilado do código neste PC.
+pl: Kompilacja społeczności, przypięta wersja. Kompilowane ze źródeł na tym komputerze.
+ru: Сборка сообщества, закреплённая версия. Собирается из исходников на этом ПК.
+ja: コミュニティビルド、固定バージョン。この PC でソースからビルドします。
+ko: 커뮤니티 빌드, 고정 버전. 이 PC에서 소스로 빌드합니다.
+zh: 社区构建，固定版本。在这台电脑上从源码构建。
+tw: 社群建置，固定版本。在這台電腦上從原始碼建置。
+#656
+es: Compilación de la comunidad, versión fijada, comprobada con su SHA-256.
+fr: Build communautaire, version épinglée, vérifiée par son SHA-256.
+de: Community-Build, festgelegtes Release, per SHA-256 geprüft.
+it: Build della community, release fissata, verificata con il suo SHA-256.
+pt: Build da comunidade, versão fixada, conferida pelo SHA-256.
+pl: Kompilacja społeczności, przypięte wydanie, sprawdzone sumą SHA-256.
+ru: Сборка сообщества, закреплённый релиз, сверен по SHA-256.
+ja: コミュニティビルド、固定リリース。SHA-256 で確認済み。
+ko: 커뮤니티 빌드, 고정 릴리스, SHA-256으로 확인함.
+zh: 社区构建，固定版本，已通过 SHA-256 校验。
+tw: 社群建置，固定版本，已通過 SHA-256 驗證。
+#657
+es: Admite precarga
+fr: Préchargement pris en charge
+de: Vorab-Caching unterstützt
+it: Precaching supportato
+pt: Suporta pré-cache
+pl: Obsługuje wstępne buforowanie
+ru: Поддерживает предкэширование
+ja: プリキャッシュ対応
+ko: 미리 캐시 지원
+zh: 支持预缓存
+tw: 支援預快取
+#658
+es: Instalado
+fr: Installé
+de: Installiert
+it: Installato
+pt: Instalado
+pl: Zainstalowany
+ru: Установлен
+ja: インストール済み
+ko: 설치됨
+zh: 已安装
+tw: 已安裝
+#659
+es: Actualización necesaria: %1
+fr: Mise à jour requise : %1
+de: Update erforderlich: %1
+it: Aggiornamento richiesto: %1
+pt: Atualização necessária: %1
+pl: Wymagana aktualizacja: %1
+ru: Требуется обновление: %1
+ja: 更新が必要: %1
+ko: 업데이트 필요: %1
+zh: 需要更新：%1
+tw: 需要更新：%1
+#660
+es: Actualización disponible
+fr: Mise à jour disponible
+de: Update verfügbar
+it: Aggiornamento disponibile
+pt: Atualização disponível
+pl: Dostępna aktualizacja
+ru: Доступно обновление
+ja: 更新があります
+ko: 업데이트 있음
+zh: 有可用更新
+tw: 有可用更新
+#661
+es: Actualización disponible: %1
+fr: Mise à jour disponible : %1
+de: Update verfügbar: %1
+it: Aggiornamento disponibile: %1
+pt: Atualização disponível: %1
+pl: Dostępna aktualizacja: %1
+ru: Доступно обновление: %1
+ja: 更新があります: %1
+ko: 업데이트 있음: %1
+zh: 有可用更新：%1
+tw: 有可用更新：%1
+#662
+es: No instalado
+fr: Non installé
+de: Nicht installiert
+it: Non installato
+pt: Não instalado
+pl: Niezainstalowany
+ru: Не установлен
+ja: 未インストール
+ko: 설치 안 됨
+zh: 未安装
+tw: 未安裝
+#663
+es: No disponible en este PC
+fr: Indisponible sur ce PC
+de: Auf diesem PC nicht verfügbar
+it: Non disponibile su questo PC
+pt: Indisponível neste PC
+pl: Niedostępny na tym komputerze
+ru: Недоступен на этом ПК
+ja: この PC では利用できません
+ko: 이 PC에서 사용할 수 없음
+zh: 在这台电脑上不可用
+tw: 在這台電腦上無法使用
+#664
+es: No encontrado
+fr: Introuvable
+de: Nicht gefunden
+it: Non trovato
+pt: Não encontrado
+pl: Nie znaleziono
+ru: Не найден
+ja: 見つかりません
+ko: 찾을 수 없음
+zh: 未找到
+tw: 找不到
+#665
+es: Desinstalando
+fr: Désinstallation
+de: Wird deinstalliert
+it: Disinstallazione
+pt: Desinstalando
+pl: Odinstalowywanie
+ru: Удаление
+ja: アンインストール中
+ko: 제거 중
+zh: 正在卸载
+tw: 正在解除安裝
+#666
+es: Moviendo · %1%
+fr: Déplacement · %1%
+de: Wird verschoben · %1%
+it: Spostamento · %1%
+pt: Movendo · %1%
+pl: Przenoszenie · %1%
+ru: Перемещение · %1%
+ja: 移動中 · %1%
+ko: 이동 중 · %1%
+zh: 正在移动 · %1%
+tw: 正在移動 · %1%
+#667
+es: Moviendo
+fr: Déplacement
+de: Wird verschoben
+it: Spostamento
+pt: Movendo
+pl: Przenoszenie
+ru: Перемещение
+ja: 移動中
+ko: 이동 중
+zh: 正在移动
+tw: 正在移動
+#668
+es: %1 · %2%
+fr: %1 · %2%
+de: %1 · %2%
+it: %1 · %2%
+pt: %1 · %2%
+pl: %1 · %2%
+ru: %1 · %2%
+ja: %1 · %2%
+ko: %1 · %2%
+zh: %1 · %2%
+tw: %1 · %2%
+#669
+es: Integrado. No se puede desinstalar.
+fr: Intégré. Impossible à désinstaller.
+de: Eingebaut. Kann nicht deinstalliert werden.
+it: Integrato. Non si può disinstallare.
+pt: Embutido. Não pode ser desinstalado.
+pl: Wbudowany. Nie można go odinstalować.
+ru: Встроен. Удалить нельзя.
+ja: 組み込み。アンインストールできません。
+ko: 내장됨. 제거할 수 없습니다.
+zh: 内置。无法卸载。
+tw: 內建。無法解除安裝。
+#670
+es: Desde %1
+fr: Depuis %1
+de: Seit %1
+it: Da %1
+pt: Desde %1
+pl: Od %1
+ru: С %1
+ja: %1 以降
+ko: %1부터
+zh: 自 %1 起
+tw: 自 %1 起
+#671
+es: Eliminando %1
+fr: Suppression de %1
+de: %1 wird gelöscht
+it: Eliminazione di %1
+pt: Excluindo %1
+pl: Usuwanie %1
+ru: Удаление %1
+ja: %1 を削除中
+ko: %1 삭제 중
+zh: 正在删除 %1
+tw: 正在刪除 %1
+#672
+es: Moviendo a %1 · %2 de %3
+fr: Déplacement vers %1 · %2 sur %3
+de: Wird nach %1 verschoben · %2 von %3
+it: Spostamento in %1 · %2 di %3
+pt: Movendo para %1 · %2 de %3
+pl: Przenoszenie do %1 · %2 z %3
+ru: Перемещение в %1 · %2 из %3
+ja: %1 へ移動中 · %2/%3
+ko: %1(으)로 이동 중 · %2/%3
+zh: 正在移动到 %1 · %2/%3
+tw: 正在移動到 %1 · %2/%3
+#673
+es: Moviendo a %1
+fr: Déplacement vers %1
+de: Wird nach %1 verschoben
+it: Spostamento in %1
+pt: Movendo para %1
+pl: Przenoszenie do %1
+ru: Перемещение в %1
+ja: %1 へ移動中
+ko: %1(으)로 이동 중
+zh: 正在移动到 %1
+tw: 正在移動到 %1
+#674
+es: Descarga %1
+fr: Télécharge %1
+de: Lädt %1 herunter
+it: Scarica %1
+pt: Baixa %1
+pl: Pobiera %1
+ru: Загружает %1
+ja: %1 をダウンロード
+ko: %1 다운로드
+zh: 下载 %1
+tw: 下載 %1
+#675
+es: Sustituido por %1, que se instala en su lugar.
+fr: Remplacé par %1, qui s'installe à sa place.
+de: Ersetzt durch %1, das an seiner Stelle installiert wird.
+it: Sostituito da %1, che si installa al suo posto.
+pt: Substituído por %1, que é instalado no lugar dele.
+pl: Zastąpiony przez %1, który instaluje się w jego miejsce.
+ru: Заменён на %1, который устанавливается вместо него.
+ja: %1 に置き換えられ、代わりにそれがインストールされます。
+ko: %1(으)로 대체되었으며 그 대신 설치됩니다.
+zh: 已被 %1 取代，将改为安装它。
+tw: 已被 %1 取代，將改為安裝它。
+#676
+es: Aún no hay ninguna versión fijada.
+fr: Aucune version n'est encore épinglée.
+de: Noch keine Version festgelegt.
+it: Nessuna versione ancora fissata.
+pt: Nenhuma versão fixada ainda.
+pl: Żadna wersja nie jest jeszcze przypięta.
+ru: Версия ещё не закреплена.
+ja: まだ固定されたバージョンはありません。
+ko: 아직 고정된 버전이 없습니다.
+zh: 尚未固定版本。
+tw: 尚未固定版本。
+#677
+es: Su carpeta %1 ya no existe.
+fr: Son dossier %1 a disparu.
+de: Sein Ordner %1 ist verschwunden.
+it: La sua cartella %1 non esiste più.
+pt: A pasta %1 sumiu.
+pl: Jego folder %1 zniknął.
+ru: Его папка %1 исчезла.
+ja: フォルダー %1 が見つかりません。
+ko: 폴더 %1이(가) 없어졌습니다.
+zh: 其文件夹 %1 已不存在。
+tw: 其資料夾 %1 已不存在。
+#678
+es: Windows 10 necesita %1
+fr: Windows 10 nécessite %1
+de: Windows 10 braucht %1
+it: Windows 10 richiede %1
+pt: O Windows 10 precisa de %1
+pl: Windows 10 wymaga %1
+ru: Для Windows 10 нужен %1
+ja: Windows 10 では %1 が必要です
+ko: Windows 10에는 %1이(가) 필요합니다
+zh: Windows 10 需要 %1
+tw: Windows 10 需要 %1
+#679
+es: Recomendado para GPU con poca VRAM
+fr: Recommandé pour les GPU à faible VRAM
+de: Empfohlen für GPUs mit wenig VRAM
+it: Consigliato per GPU con poca VRAM
+pt: Recomendado para GPUs com pouca VRAM
+pl: Zalecany dla GPU z małą ilością VRAM
+ru: Рекомендуется для GPU с малым объёмом VRAM
+ja: VRAM が少ない GPU に推奨
+ko: VRAM이 적은 GPU에 권장
+zh: 推荐用于显存较小的 GPU
+tw: 推薦用於顯示記憶體較小的 GPU
+#680
+es: Este proyecto y sus dependencias pueden ejecutar código durante la compilación. Continúa solo si confías en el código fijado.
+fr: Ce projet et ses dépendances peuvent exécuter du code pendant la compilation. Continuez seulement si vous faites confiance à la source épinglée.
+de: Dieses Projekt und seine Abhängigkeiten können während des Builds Code ausführen. Fahren Sie nur fort, wenn Sie dem festgelegten Quellcode vertrauen.
+it: Questo progetto e le sue dipendenze possono eseguire codice durante la build. Continua solo se ti fidi del sorgente fissato.
+pt: Este projeto e suas dependências podem executar código durante a compilação. Continue só se confiar no código fixado.
+pl: Ten projekt i jego zależności mogą uruchamiać kod podczas kompilacji. Kontynuuj tylko, jeśli ufasz przypiętemu źródłu.
+ru: Этот проект и его зависимости могут выполнять код при сборке. Продолжайте, только если доверяете закреплённому исходнику.
+ja: このプロジェクトとその依存関係はビルド中にコードを実行できます。固定されたソースを信頼できる場合のみ続行してください。
+ko: 이 프로젝트와 의존성은 빌드 중에 코드를 실행할 수 있습니다. 고정된 소스를 신뢰할 때만 계속하세요.
+zh: 此项目及其依赖可能在构建期间运行代码。仅在信任固定源码时继续。
+tw: 此專案及其相依項可能在建置期間執行程式碼。僅在信任固定原始碼時繼續。
+#681
+es: XSEmu Reloaded obtiene el código más nuevo y lo compila en este PC; la copia que tienes sigue funcionando hasta que termine.
+fr: XSEmu Reloaded récupère la source plus récente et la compile sur ce PC ; votre copie actuelle fonctionne jusqu'à la fin.
+de: XSEmu Reloaded holt den neueren Quellcode und baut ihn auf diesem PC; Ihre Kopie funktioniert weiter, bis das fertig ist.
+it: XSEmu Reloaded recupera il sorgente più recente e lo compila su questo PC; la tua copia continua a funzionare finché non termina.
+pt: O XSEmu Reloaded busca o código mais novo e o compila neste PC; sua cópia continua funcionando até terminar.
+pl: XSEmu Reloaded pobiera nowsze źródła i kompiluje je na tym komputerze; obecna kopia działa do czasu zakończenia.
+ru: XSEmu Reloaded получает новый исходник и собирает его на этом ПК; ваша копия работает, пока сборка не завершится.
+ja: XSEmu Reloaded が新しいソースを取得してこの PC でビルドします。完了するまで今のコピーはそのまま使えます。
+ko: XSEmu Reloaded가 새 소스를 받아 이 PC에서 빌드합니다. 끝날 때까지 지금 사본은 계속 작동합니다.
+zh: XSEmu Reloaded 会获取较新的源码并在这台电脑上构建；完成前你现有的副本仍可使用。
+tw: XSEmu Reloaded 會取得較新的原始碼並在這台電腦上建置；完成前你現有的副本仍可使用。
+#682
+es: XSEmu Reloaded vuelve a compilar en este PC la versión que tienes; lo que queda de ella sigue funcionando hasta que termine.
+fr: XSEmu Reloaded recompile sur ce PC la version que vous avez ; ce qu'il en reste fonctionne jusqu'à la fin.
+de: XSEmu Reloaded baut Ihre Version auf diesem PC neu; was davon übrig ist, funktioniert weiter, bis das fertig ist.
+it: XSEmu Reloaded ricompila su questo PC la versione che hai; ciò che ne resta continua a funzionare finché non termina.
+pt: O XSEmu Reloaded compila de novo neste PC a versão que você tem; o que resta dela continua funcionando até terminar.
+pl: XSEmu Reloaded ponownie kompiluje posiadaną wersję na tym komputerze; to, co z niej zostało, działa do zakończenia.
+ru: XSEmu Reloaded заново собирает вашу версию на этом ПК; то, что от неё осталось, работает до завершения.
+ja: XSEmu Reloaded は今のバージョンをこの PC で再ビルドします。完了するまで残っている部分はそのまま使えます。
+ko: XSEmu Reloaded가 가진 버전을 이 PC에서 다시 빌드합니다. 끝날 때까지 남은 부분은 계속 작동합니다.
+zh: XSEmu Reloaded 会在这台电脑上重新构建你现有的版本；完成前剩余部分仍可使用。
+tw: XSEmu Reloaded 會在這台電腦上重新建置你現有的版本；完成前剩餘部分仍可使用。
+#683
+es: XSEmu Reloaded descarga el archivo de código fijado, lo comprueba con su SHA-256 y solo entonces lo compila en este PC.
+fr: XSEmu Reloaded télécharge l'archive source épinglée, la vérifie par son SHA-256 et seulement ensuite la compile sur ce PC.
+de: XSEmu Reloaded lädt das festgelegte Quellarchiv, prüft es per SHA-256 und baut es erst dann auf diesem PC.
+it: XSEmu Reloaded scarica l'archivio sorgente fissato, lo verifica con il suo SHA-256 e solo allora lo compila su questo PC.
+pt: O XSEmu Reloaded baixa o arquivo de código fixado, confere o SHA-256 e só então o compila neste PC.
+pl: XSEmu Reloaded pobiera przypięte archiwum źródeł, sprawdza je sumą SHA-256 i dopiero wtedy kompiluje na tym komputerze.
+ru: XSEmu Reloaded загружает закреплённый архив исходников, сверяет его по SHA-256 и только затем собирает на этом ПК.
+ja: XSEmu Reloaded は固定されたソースアーカイブをダウンロードし、SHA-256 で確認してから、この PC でビルドします。
+ko: XSEmu Reloaded가 고정된 소스 아카이브를 받아 SHA-256으로 확인한 뒤에야 이 PC에서 빌드합니다.
+zh: XSEmu Reloaded 会下载固定的源码归档，通过 SHA-256 校验后才在这台电脑上构建。
+tw: XSEmu Reloaded 會下載固定的原始碼封存，通過 SHA-256 驗證後才在這台電腦上建置。
+#684
+es: XSEmu Reloaded descarga el código fijado y lo compila en este PC.
+fr: XSEmu Reloaded télécharge la source épinglée et la compile sur ce PC.
+de: XSEmu Reloaded lädt den festgelegten Quellcode und baut ihn auf diesem PC.
+it: XSEmu Reloaded scarica il sorgente fissato e lo compila su questo PC.
+pt: O XSEmu Reloaded baixa o código fixado e o compila neste PC.
+pl: XSEmu Reloaded pobiera przypięte źródła i kompiluje je na tym komputerze.
+ru: XSEmu Reloaded загружает закреплённый исходник и собирает его на этом ПК.
+ja: XSEmu Reloaded は固定されたソースをダウンロードし、この PC でビルドします。
+ko: XSEmu Reloaded가 고정된 소스를 받아 이 PC에서 빌드합니다.
+zh: XSEmu Reloaded 会下载固定的源码并在这台电脑上构建。
+tw: XSEmu Reloaded 會下載固定的原始碼並在這台電腦上建置。
+#685
+es: XSEmu Reloaded descarga la versión más nueva y la comprueba antes de sustituir la copia que tienes.
+fr: XSEmu Reloaded télécharge la version plus récente et la vérifie avant de remplacer votre copie.
+de: XSEmu Reloaded lädt das neuere Release und prüft es, bevor es Ihre Kopie ersetzt.
+it: XSEmu Reloaded scarica la release più recente e la verifica prima che sostituisca la tua copia.
+pt: O XSEmu Reloaded baixa a versão mais nova e a confere antes de substituir sua cópia.
+pl: XSEmu Reloaded pobiera nowsze wydanie i sprawdza je, zanim zastąpi obecną kopię.
+ru: XSEmu Reloaded загружает новый релиз и проверяет его, прежде чем заменить вашу копию.
+ja: XSEmu Reloaded は新しいリリースをダウンロードし、今のコピーを置き換える前に確認します。
+ko: XSEmu Reloaded가 새 릴리스를 받아 지금 사본을 바꾸기 전에 확인합니다.
+zh: XSEmu Reloaded 会下载较新的版本，并在替换现有副本前进行校验。
+tw: XSEmu Reloaded 會下載較新的版本，並在取代現有副本前進行驗證。
+#686
+es: XSEmu Reloaded vuelve a descargar la versión que tienes y la comprueba antes de sustituir lo que queda.
+fr: XSEmu Reloaded retélécharge la version que vous avez et la vérifie avant de remplacer ce qu'il en reste.
+de: XSEmu Reloaded lädt Ihre Version erneut und prüft sie, bevor sie das Übrige ersetzt.
+it: XSEmu Reloaded riscarica la versione che hai e la verifica prima di sostituire ciò che resta.
+pt: O XSEmu Reloaded baixa de novo a versão que você tem e a confere antes de substituir o que restou.
+pl: XSEmu Reloaded ponownie pobiera posiadaną wersję i sprawdza ją, zanim zastąpi to, co zostało.
+ru: XSEmu Reloaded заново загружает вашу версию и проверяет её, прежде чем заменить оставшееся.
+ja: XSEmu Reloaded は今のバージョンを再ダウンロードし、残りを置き換える前に確認します。
+ko: XSEmu Reloaded가 가진 버전을 다시 받아 남은 것을 바꾸기 전에 확인합니다.
+zh: XSEmu Reloaded 会重新下载你现有的版本，并在替换剩余部分前进行校验。
+tw: XSEmu Reloaded 會重新下載你現有的版本，並在取代剩餘部分前進行驗證。
+#687
+es: XSEmu Reloaded descarga la versión fijada y la comprueba con su SHA-256 antes de ejecutar nada.
+fr: XSEmu Reloaded télécharge la version épinglée et la vérifie par son SHA-256 avant toute exécution.
+de: XSEmu Reloaded lädt das festgelegte Release und prüft es per SHA-256, bevor irgendetwas läuft.
+it: XSEmu Reloaded scarica la release fissata e la verifica con il suo SHA-256 prima di eseguire qualsiasi cosa.
+pt: O XSEmu Reloaded baixa a versão fixada e a confere pelo SHA-256 antes de executar qualquer coisa.
+pl: XSEmu Reloaded pobiera przypięte wydanie i sprawdza je sumą SHA-256, zanim cokolwiek uruchomi.
+ru: XSEmu Reloaded загружает закреплённый релиз и сверяет его по SHA-256, прежде чем что-либо запускать.
+ja: XSEmu Reloaded は固定リリースをダウンロードし、何かを実行する前に SHA-256 で確認します。
+ko: XSEmu Reloaded가 고정 릴리스를 받아 무엇이든 실행하기 전에 SHA-256으로 확인합니다.
+zh: XSEmu Reloaded 会下载固定版本，并在运行任何内容前通过 SHA-256 校验。
+tw: XSEmu Reloaded 會下載固定版本，並在執行任何內容前通過 SHA-256 驗證。
+#688
+es: %1 (réplica)
+fr: %1 (miroir)
+de: %1 (Spiegel)
+it: %1 (mirror)
+pt: %1 (espelho)
+pl: %1 (kopia lustrzana)
+ru: %1 (зеркало)
+ja: %1（ミラー）
+ko: %1(미러)
+zh: %1（镜像）
+tw: %1（鏡像）
+#689
+es: Nuevo
+fr: Nouveau
+de: Neu
+it: Nuovo
+pt: Novo
+pl: Nowy
+ru: Новое
+ja: 新規
+ko: 새로움
+zh: 新
+tw: 新
+#690
+es: Fijada
+fr: Épinglée
+de: Festgelegt
+it: Fissata
+pt: Fixada
+pl: Przypięta
+ru: Закреплена
+ja: 固定
+ko: 고정됨
+zh: 已固定
+tw: 已固定
+#691
+es: Licencia
+fr: Licence
+de: Lizenz
+it: Licenza
+pt: Licença
+pl: Licencja
+ru: Лицензия
+ja: ライセンス
+ko: 라이선스
+zh: 许可证
+tw: 授權條款
+#692
+es: Consulta el repositorio de origen
+fr: Voir le dépôt source
+de: Siehe Quell-Repository
+it: Vedi il repository sorgente
+pt: Veja o repositório de origem
+pl: Zobacz repozytorium źródłowe
+ru: См. исходный репозиторий
+ja: ソースリポジトリを参照
+ko: 소스 저장소 참조
+zh: 请查看源码仓库
+tw: 請查看原始碼儲存庫
+#693
+es: Tiempo de compilación
+fr: Durée de compilation
+de: Build-Dauer
+it: Tempo di build
+pt: Tempo de compilação
+pl: Czas kompilacji
+ru: Время сборки
+ja: ビルド時間
+ko: 빌드 시간
+zh: 构建时间
+tw: 建置時間
+#694
+es: Aún sin medir
+fr: Pas encore mesuré
+de: Noch nicht gemessen
+it: Non ancora misurato
+pt: Ainda não medido
+pl: Jeszcze nie zmierzono
+ru: Ещё не измерено
+ja: 未計測
+ko: 아직 측정 안 됨
+zh: 尚未测量
+tw: 尚未測量
+#695
+es: Integridad
+fr: Intégrité
+de: Integrität
+it: Integrità
+pt: Integridade
+pl: Integralność
+ru: Целостность
+ja: 整合性
+ko: 무결성
+zh: 完整性
+tw: 完整性
+#696
+es: Verificado · la versión publica su SHA-256
+fr: Vérifié · la version publie son SHA-256
+de: Verifiziert · das Release veröffentlicht seinen SHA-256
+it: Verificato · la release pubblica il suo SHA-256
+pt: Verificado · a versão publica o SHA-256
+pl: Zweryfikowano · wydanie publikuje SHA-256
+ru: Проверено · релиз публикует SHA-256
+ja: 確認済み · リリースが SHA-256 を公開
+ko: 확인됨 · 릴리스가 SHA-256 게시
+zh: 已验证 · 版本公布了 SHA-256
+tw: 已驗證 · 版本公布了 SHA-256
+#697
+es: Sin verificar · hallado en una réplica, que no puede fijar versión
+fr: Non vérifié · trouvé sur un miroir, qui ne peut pas épingler
+de: Nicht verifiziert · auf einem Spiegel gefunden, der nichts festlegen kann
+it: Non verificato · trovato su un mirror, che non può fissare versioni
+pt: Não verificado · encontrado num espelho, que não pode fixar versão
+pl: Niezweryfikowane · znalezione na kopii lustrzanej, która nie może przypinać
+ru: Не проверено · найдено на зеркале, которое не может закреплять версию
+ja: 未確認 · ミラーで見つかったため固定できません
+ko: 확인 안 됨 · 미러에서 찾았으며 미러는 고정할 수 없음
+zh: 未验证 · 来自镜像，镜像无法设置固定版本
+tw: 未驗證 · 來自鏡像，鏡像無法設定固定版本
+#698
+es: Sin verificar · no publica SHA-256
+fr: Non vérifié · aucun SHA-256 publié
+de: Nicht verifiziert · kein SHA-256 veröffentlicht
+it: Non verificato · nessuno SHA-256 pubblicato
+pt: Não verificado · nenhum SHA-256 publicado
+pl: Niezweryfikowane · brak opublikowanego SHA-256
+ru: Не проверено · SHA-256 не опубликован
+ja: 未確認 · SHA-256 の公開なし
+ko: 확인 안 됨 · SHA-256 게시 없음
+zh: 未验证 · 未公布 SHA-256
+tw: 未驗證 · 未公布 SHA-256
+#699
+es: Se instala en
+fr: S'installe dans
+de: Wird installiert in
+it: Si installa in
+pt: Instala em
+pl: Instaluje się w
+ru: Устанавливается в
+ja: インストール先
+ko: 설치 위치
+zh: 安装到
+tw: 安裝到
+#700
+es: Este runner está ajustado para GPU %1. Este PC tiene %2, así que %3 encaja mejor.
+fr: Ce runner est optimisé pour les GPU %1. Ce PC a %2, donc %3 convient mieux.
+de: Dieser Runner ist auf %1-GPUs abgestimmt. Dieser PC hat %2, daher passt %3 besser.
+it: Questo runner è ottimizzato per GPU %1. Questo PC ha %2, quindi %3 è più adatto.
+pt: Este runner é ajustado para GPUs %1. Este PC tem %2, então %3 é mais adequado.
+pl: Ten runner jest dostrojony do GPU %1. Ten komputer ma %2, więc lepiej pasuje %3.
+ru: Этот раннер настроен под GPU %1. На этом ПК %2, поэтому лучше подходит %3.
+ja: このランナーは %1 の GPU 向けです。この PC は %2 なので、%3 の方が適しています。
+ko: 이 러너는 %1 GPU에 맞춰져 있습니다. 이 PC는 %2이므로 %3이(가) 더 잘 맞습니다.
+zh: 此运行器针对 %1 GPU 调校。这台电脑使用 %2，因此 %3 更合适。
+tw: 此執行器針對 %1 GPU 調校。這台電腦使用 %2，因此 %3 更合適。
+#701
+es: Este runner está ajustado para GPU %1, y este PC tiene %2.
+fr: Ce runner est optimisé pour les GPU %1, et ce PC a %2.
+de: Dieser Runner ist auf %1-GPUs abgestimmt, und dieser PC hat %2.
+it: Questo runner è ottimizzato per GPU %1 e questo PC ha %2.
+pt: Este runner é ajustado para GPUs %1, e este PC tem %2.
+pl: Ten runner jest dostrojony do GPU %1, a ten komputer ma %2.
+ru: Этот раннер настроен под GPU %1, а на этом ПК %2.
+ja: このランナーは %1 の GPU 向けで、この PC は %2 です。
+ko: 이 러너는 %1 GPU에 맞춰져 있으며 이 PC는 %2입니다.
+zh: 此运行器针对 %1 GPU 调校，这台电脑使用 %2。
+tw: 此執行器針對 %1 GPU 調校，這台電腦使用 %2。
+#702
+es: Descargar e instalar
+fr: Télécharger et installer
+de: Herunterladen und installieren
+it: Scarica e installa
+pt: Baixar e instalar
+pl: Pobierz i zainstaluj
+ru: Загрузить и установить
+ja: ダウンロードしてインストール
+ko: 다운로드 및 설치
+zh: 下载并安装
+tw: 下載並安裝
+#703
+es: Lo que tarda una instalación nueva con este lanzador.
+fr: Ce que prend une nouvelle installation avec ce lanceur.
+de: So lange dauert eine Neuinstallation mit diesem Launcher.
+it: Quanto richiede una nuova installazione con questo launcher.
+pt: Quanto leva uma instalação nova com este launcher.
+pl: Tyle zajmuje świeża instalacja w tym launcherze.
+ru: Сколько занимает новая установка в этом лаунчере.
+ja: このランチャーで新規インストールにかかる時間。
+ko: 이 런처로 새로 설치할 때 걸리는 시간.
+zh: 使用此启动器全新安装所需的时间。
+tw: 使用此啟動器全新安裝所需的時間。
+#704
+es: Versión preliminar
+fr: Préversion
+de: Vorabversion
+it: Pre-release
+pt: Pré-lançamento
+pl: Wersja przedpremierowa
+ru: Предварительная версия
+ja: プレリリース
+ko: 프리릴리스
+zh: 预发布版
+tw: 預先發行版
+#705
+es: Espera a que termine la instalación en curso.
+fr: Attendez la fin de l'installation en cours.
+de: Warten Sie auf die laufende Installation.
+it: Attendi l'installazione in corso.
+pt: Aguarde a instalação em andamento.
+pl: Poczekaj na trwającą instalację.
+ru: Дождитесь завершения текущей установки.
+ja: 実行中のインストールが終わるまでお待ちください。
+ko: 진행 중인 설치를 기다리세요.
+zh: 请等待正在进行的安装。
+tw: 請等待正在進行的安裝。
+#706
+es: Versiones de %1
+fr: Versions de %1
+de: Versionen von %1
+it: Versioni di %1
+pt: Versões de %1
+pl: Wersje %1
+ru: Версии %1
+ja: %1 のバージョン
+ko: %1 버전
+zh: %1 的版本
+tw: %1 的版本
+#707
+es: %1 muestra estos commits de %2, del más nuevo al más antiguo. Compilar uno tarda lo mismo que una primera instalación, y la copia que tienes sigue funcionando hasta que termine.
+fr: %1 liste ces commits de %2, du plus récent au plus ancien. En compiler un prend autant qu'une première installation, et votre copie fonctionne jusqu'à la fin.
+de: %1 listet diese Commits von %2, neueste zuerst. Einen davon zu bauen dauert so lange wie eine Erstinstallation, und Ihre Kopie funktioniert weiter, bis es fertig ist.
+it: %1 elenca questi commit di %2, dal più recente. Compilarne uno richiede quanto una prima installazione e la tua copia continua a funzionare finché non termina.
+pt: %1 lista estes commits de %2, do mais novo ao mais antigo. Compilar um leva o mesmo que uma primeira instalação, e sua cópia continua funcionando até terminar.
+pl: %1 wyświetla te commity %2, od najnowszych. Kompilacja jednego trwa tyle co pierwsza instalacja, a obecna kopia działa do zakończenia.
+ru: %1 показывает эти коммиты %2, от новых к старым. Сборка любого занимает столько же, сколько первая установка, а ваша копия работает до её завершения.
+ja: %1 は %2 のこれらのコミットを新しい順に表示します。ビルドには初回インストールと同じ時間がかかり、完了するまで今のコピーは使えます。
+ko: %1은(는) %2의 이 커밋들을 최신순으로 보여 줍니다. 하나를 빌드하는 데 첫 설치만큼 걸리며, 끝날 때까지 지금 사본은 계속 작동합니다.
+zh: %1 列出了 %2 的这些提交，按从新到旧排列。构建其中一个所需时间与首次安装相同，完成前现有副本仍可使用。
+tw: %1 列出了 %2 的這些提交，按從新到舊排列。建置其中一個所需時間與首次安裝相同，完成前現有副本仍可使用。
+#708
+es: %1 muestra estas versiones de %2, de la más nueva a la más antigua. La que elijas se descarga y comprueba antes de sustituir la copia que tienes, que se guarda para poder volver atrás.
+fr: %1 liste ces versions de %2, de la plus récente à la plus ancienne. Celle choisie est téléchargée et vérifiée avant de remplacer votre copie, conservée pour revenir en arrière.
+de: %1 listet diese Releases von %2, neueste zuerst. Das gewählte wird heruntergeladen und geprüft, bevor es Ihre Kopie ersetzt, die zum Zurücksetzen aufbewahrt wird.
+it: %1 elenca queste release di %2, dalla più recente. Quella scelta viene scaricata e verificata prima di sostituire la tua copia, conservata per il ripristino.
+pt: %1 lista estas versões de %2, da mais nova à mais antiga. A escolhida é baixada e conferida antes de substituir sua cópia, que é guardada para reverter.
+pl: %1 wyświetla te wydania %2, od najnowszych. Wybrane jest pobierane i sprawdzane, zanim zastąpi obecną kopię, którą zachowuje się do przywrócenia.
+ru: %1 показывает эти релизы %2, от новых к старым. Выбранный загружается и проверяется, прежде чем заменить вашу копию, которая сохраняется для отката.
+ja: %1 は %2 のこれらのリリースを新しい順に表示します。選んだものはダウンロード・確認されてから今のコピーを置き換え、今のコピーはロールバック用に保持されます。
+ko: %1은(는) %2의 이 릴리스들을 최신순으로 보여 줍니다. 고른 것은 다운로드·확인 후 지금 사본을 바꾸며, 지금 사본은 롤백용으로 보관됩니다.
+zh: %1 列出了 %2 的这些版本，按从新到旧排列。所选版本会先下载并校验，再替换现有副本；现有副本会保留以便回滚。
+tw: %1 列出了 %2 的這些版本，按從新到舊排列。所選版本會先下載並驗證，再取代現有副本；現有副本會保留以便回復。
+#709
+es: Actualizar
+fr: Actualiser
+de: Aktualisieren
+it: Aggiorna
+pt: Atualizar
+pl: Odśwież
+ru: Обновить
+ja: 更新
+ko: 새로 고침
+zh: 刷新
+tw: 重新整理
+#710
+es: Preguntando a %1…
+fr: Interrogation de %1…
+de: %1 wird gefragt…
+it: Richiesta a %1…
+pt: Consultando %1…
+pl: Pytanie %1…
+ru: Запрос к %1…
+ja: %1 に問い合わせ中…
+ko: %1에 묻는 중…
+zh: 正在询问 %1…
+tw: 正在詢問 %1…
+#711
+es: %1 no muestra ninguna versión de este runner que este lanzador pueda instalar.
+fr: %1 ne liste aucune version de ce runner que ce lanceur puisse installer.
+de: %1 listet keine Version dieses Runners, die dieser Launcher installieren kann.
+it: %1 non elenca versioni di questo runner che questo launcher possa installare.
+pt: %1 não lista nenhuma versão deste runner que este launcher possa instalar.
+pl: %1 nie wyświetla żadnej wersji tego runnera, którą ten launcher może zainstalować.
+ru: %1 не показывает версий этого раннера, которые может установить лаунчер.
+ja: %1 には、このランチャーでインストールできるこのランナーのバージョンがありません。
+ko: %1에는 이 런처가 설치할 수 있는 이 러너의 버전이 없습니다.
+zh: %1 未列出此启动器可安装的该运行器版本。
+tw: %1 未列出此啟動器可安裝的該執行器版本。
+#712
+es: No se pudieron listar las versiones: %1.
+fr: Impossible de lister les versions : %1.
+de: Die Versionen konnten nicht aufgelistet werden: %1.
+it: Impossibile elencare le versioni: %1.
+pt: Não foi possível listar as versões: %1.
+pl: Nie udało się wyświetlić wersji: %1.
+ru: Не удалось получить список версий: %1.
+ja: バージョンを一覧できませんでした: %1。
+ko: 버전을 나열할 수 없습니다: %1.
+zh: 无法列出版本：%1。
+tw: 無法列出版本：%1。
+#713
+es: Consultado %1 %2
+fr: %1 interrogé %2
+de: %1 gefragt %2
+it: Interrogato %1 %2
+pt: %1 consultado %2
+pl: Zapytano %1 %2
+ru: Запрошено у %1 %2
+ja: %1 に問い合わせ済み %2
+ko: %1에 물어봄 %2
+zh: 已询问 %1 %2
+tw: 已詢問 %1 %2
+#714
+es: ¿Instalar %1 de %2?
+fr: Installer %1 de %2 ?
+de: %1 von %2 installieren?
+it: Installare %1 di %2?
+pt: Instalar %1 de %2?
+pl: Zainstalować %1 z %2?
+ru: Установить %1 из %2?
+ja: %2 の %1 をインストールしますか?
+ko: %2의 %1을(를) 설치할까요?
+zh: 安装 %2 的 %1？
+tw: 安裝 %2 的 %1？
+#715
+es: XSEmu Reloaded obtiene este commit y lo compila en este PC. La copia que tienes sigue funcionando hasta que termine la compilación, y se guarda para poder volver atrás.
+fr: XSEmu Reloaded récupère ce commit et le compile sur ce PC. Votre copie fonctionne jusqu'à la fin de la compilation et est conservée pour revenir en arrière.
+de: XSEmu Reloaded holt diesen Commit und baut ihn auf diesem PC. Ihre Kopie funktioniert bis zum Ende des Builds weiter und wird zum Zurücksetzen aufbewahrt.
+it: XSEmu Reloaded recupera questo commit e lo compila su questo PC. La tua copia continua a funzionare fino alla fine della build ed è conservata per il ripristino.
+pt: O XSEmu Reloaded busca este commit e o compila neste PC. Sua cópia continua funcionando até a compilação terminar e é guardada para reverter.
+pl: XSEmu Reloaded pobiera ten commit i kompiluje go na tym komputerze. Obecna kopia działa do końca kompilacji i jest zachowywana do przywrócenia.
+ru: XSEmu Reloaded получает этот коммит и собирает его на этом ПК. Ваша копия работает до конца сборки и сохраняется для отката.
+ja: XSEmu Reloaded はこのコミットを取得してこの PC でビルドします。ビルドが終わるまで今のコピーは使え、ロールバック用に保持されます。
+ko: XSEmu Reloaded가 이 커밋을 받아 이 PC에서 빌드합니다. 빌드가 끝날 때까지 지금 사본은 작동하며 롤백용으로 보관됩니다.
+zh: XSEmu Reloaded 会获取此提交并在这台电脑上构建。构建完成前现有副本仍可使用，并会保留以便回滚。
+tw: XSEmu Reloaded 會取得此提交並在這台電腦上建置。建置完成前現有副本仍可使用，並會保留以便回復。
+#716
+es: XSEmu Reloaded descarga esta versión y la comprueba antes de sustituir la copia que tienes. Esa copia se guarda, así que puedes volver atrás si no funciona.
+fr: XSEmu Reloaded télécharge cette version et la vérifie avant de remplacer votre copie. Celle-ci est conservée : vous pouvez revenir en arrière si ça ne marche pas.
+de: XSEmu Reloaded lädt dieses Release und prüft es, bevor es Ihre Kopie ersetzt. Diese Kopie bleibt erhalten, damit Sie zurücksetzen können, falls es nicht funktioniert.
+it: XSEmu Reloaded scarica questa release e la verifica prima di sostituire la tua copia. Quella copia viene conservata, così puoi tornare indietro se non funziona.
+pt: O XSEmu Reloaded baixa esta versão e a confere antes de substituir sua cópia. Essa cópia é guardada, então você pode reverter se não funcionar.
+pl: XSEmu Reloaded pobiera to wydanie i sprawdza je, zanim zastąpi obecną kopię. Ta kopia jest zachowywana, więc możesz wrócić, jeśli nie zadziała.
+ru: XSEmu Reloaded загружает этот релиз и проверяет его, прежде чем заменить вашу копию. Копия сохраняется, так что можно откатиться, если что-то не так.
+ja: XSEmu Reloaded はこのリリースをダウンロードし、今のコピーを置き換える前に確認します。今のコピーは保持されるため、うまく動かなければ元に戻せます。
+ko: XSEmu Reloaded가 이 릴리스를 받아 지금 사본을 바꾸기 전에 확인합니다. 그 사본은 보관되므로 작동하지 않으면 되돌릴 수 있습니다.
+zh: XSEmu Reloaded 会下载此版本，并在替换现有副本前进行校验。现有副本会保留，若无法使用可以回滚。
+tw: XSEmu Reloaded 會下載此版本，並在取代現有副本前進行驗證。現有副本會保留，若無法使用可以回復。
+#717
+es: El id del commit es su propia comprobación
+fr: L'identifiant du commit sert de vérification
+de: Die Commit-ID ist ihre eigene Prüfung
+it: L'id del commit è la sua stessa verifica
+pt: O id do commit é a própria verificação
+pl: Identyfikator commita sam jest weryfikacją
+ru: Идентификатор коммита сам служит проверкой
+ja: コミット ID 自体が確認になります
+ko: 커밋 ID 자체가 확인 수단입니다
+zh: 提交 ID 本身就是校验
+tw: 提交 ID 本身就是驗證
+#718
+es: Instalada ahora
+fr: Installée actuellement
+de: Jetzt installiert
+it: Installata ora
+pt: Instalada agora
+pl: Zainstalowana teraz
+ru: Установлена сейчас
+ja: 現在インストール済み
+ko: 현재 설치됨
+zh: 当前已安装
+tw: 目前已安裝
+#719
+es: Nada todavía
+fr: Rien pour l'instant
+de: Noch nichts
+it: Ancora niente
+pt: Nada ainda
+pl: Jeszcze nic
+ru: Пока ничего
+ja: まだありません
+ko: 아직 없음
+zh: 暂无
+tw: 暫無
+#720
+es: %1 es anterior a %2, que es la instalada ahora. Se permite instalarla, y Volver atrás en la tarjeta del runner regresa a %2.
+fr: %1 est plus ancienne que %2, installée actuellement. L'installer est permis, et Revenir en arrière sur la carte du runner ramène à %2.
+de: %1 ist älter als %2, das jetzt installiert ist. Die Installation ist erlaubt, und Zurücksetzen auf der Karte des Runners kehrt zu %2 zurück.
+it: %1 è più vecchia di %2, installata ora. È consentito installarla, e Ripristina versione sulla scheda del runner torna a %2.
+pt: %1 é mais antiga que %2, instalada agora. Instalar é permitido, e Reverter no cartão do runner volta para %2.
+pl: %1 jest starsza niż zainstalowana teraz %2. Instalacja jest dozwolona, a Przywróć poprzednią na karcie runnera wraca do %2.
+ru: %1 старше %2, установленной сейчас. Установка разрешена, а «Откатить» на карточке раннера вернёт %2.
+ja: %1 は現在インストール済みの %2 より古いです。インストールは可能で、ランナーのカードの「ロールバック」で %2 に戻せます。
+ko: %1은(는) 현재 설치된 %2보다 오래되었습니다. 설치는 가능하며, 러너 카드의 롤백으로 %2(으)로 돌아갈 수 있습니다.
+zh: %1 比当前安装的 %2 更旧。允许安装，运行器卡片上的“回滚”可回到 %2。
+tw: %1 比目前安裝的 %2 更舊。允許安裝，執行器卡片上的「回復」可回到 %2。
+#721
+es: Cambiar dónde se guarda %1
+fr: Changer l'emplacement de %1
+de: Ändern, wo %1 aufbewahrt wird
+it: Cambia dove si trova %1
+pt: Mudar onde %1 fica
+pl: Zmień miejsce przechowywania %1
+ru: Изменить место хранения %1
+ja: %1 の保存場所を変更
+ko: %1 보관 위치 변경
+zh: 更改 %1 的存放位置
+tw: 變更 %1 的存放位置
+#722
+es: Su copia del código, carpeta de compilación, programa, datos y caché de shaders van a una carpeta %1 en el lugar que elijas. El toolchain de Rust se queda en la carpeta Runners.
+fr: Sa copie des sources, son dossier de compilation, son programme, ses données et son cache de shaders vont dans un dossier %1 à l'endroit choisi. La chaîne d'outils Rust reste dans le dossier Runners.
+de: Quell-Checkout, Build-Ordner, Programm, Daten und Shader-Cache kommen in einen Ordner %1 am gewählten Ort. Die Rust-Toolchain bleibt im Ordner Runners.
+it: Il checkout dei sorgenti, la cartella di build, il programma, i dati e la cache degli shader vanno in una cartella %1 nel posto scelto. La toolchain di Rust resta nella cartella Runners.
+pt: A cópia do código, a pasta de compilação, o programa, os dados e o cache de shaders vão para uma pasta %1 no lugar escolhido. O toolchain do Rust fica na pasta Runners.
+pl: Kopia źródeł, folder kompilacji, program, dane i pamięć shaderów trafiają do folderu %1 w wybranym miejscu. Toolchain Rusta zostaje w folderze Runners.
+ru: Копия исходников, папка сборки, программа, данные и кэш шейдеров переносятся в папку %1 в выбранном месте. Тулчейн Rust остаётся в папке Runners.
+ja: ソースのチェックアウト、ビルドフォルダー、プログラム、データ、シェーダーキャッシュは、選んだ場所の %1 フォルダーに入ります。Rust ツールチェーンは Runners フォルダーに残ります。
+ko: 소스 체크아웃, 빌드 폴더, 프로그램, 데이터, 셰이더 캐시는 고른 위치의 %1 폴더로 갑니다. Rust 툴체인은 Runners 폴더에 남습니다.
+zh: 其源码检出、构建文件夹、程序、数据和着色器缓存会放入所选位置的 %1 文件夹。Rust 工具链仍留在 Runners 文件夹中。
+tw: 其原始碼簽出、建置資料夾、程式、資料和著色器快取會放入所選位置的 %1 資料夾。Rust 工具鏈仍留在 Runners 資料夾中。
+#723
+es: Su programa, datos y caché de shaders van a una carpeta %1 en el lugar que elijas.
+fr: Son programme, ses données et son cache de shaders vont dans un dossier %1 à l'endroit choisi.
+de: Programm, Daten und Shader-Cache kommen in einen Ordner %1 am gewählten Ort.
+it: Il programma, i dati e la cache degli shader vanno in una cartella %1 nel posto scelto.
+pt: O programa, os dados e o cache de shaders vão para uma pasta %1 no lugar escolhido.
+pl: Program, dane i pamięć shaderów trafiają do folderu %1 w wybranym miejscu.
+ru: Программа, данные и кэш шейдеров переносятся в папку %1 в выбранном месте.
+ja: プログラム、データ、シェーダーキャッシュは、選んだ場所の %1 フォルダーに入ります。
+ko: 프로그램, 데이터, 셰이더 캐시는 고른 위치의 %1 폴더로 갑니다.
+zh: 其程序、数据和着色器缓存会放入所选位置的 %1 文件夹。
+tw: 其程式、資料和著色器快取會放入所選位置的 %1 資料夾。
+#724
+es: Ahora
+fr: Actuel
+de: Jetzt
+it: Ora
+pt: Agora
+pl: Teraz
+ru: Сейчас
+ja: 現在
+ko: 현재
+zh: 当前
+tw: 目前
+#725
+es: Se mueve a
+fr: Déplacé vers
+de: Wird verschoben nach
+it: Si sposta in
+pt: Vai para
+pl: Przenosi się do
+ru: Переносится в
+ja: 移動先
+ko: 이동 위치
+zh: 移动到
+tw: 移動到
+#726
+es: Libre allí
+fr: Libre là-bas
+de: Dort frei
+it: Libero lì
+pt: Livre lá
+pl: Wolne tam
+ru: Свободно там
+ja: 移動先の空き
+ko: 그곳의 여유 공간
+zh: 目标可用空间
+tw: 目標可用空間
+#727
+es: Elegir carpeta...
+fr: Choisir un dossier...
+de: Ordner wählen...
+it: Scegli cartella...
+pt: Escolher pasta...
+pl: Wybierz folder...
+ru: Выбрать папку...
+ja: フォルダーを選択...
+ko: 폴더 선택...
+zh: 选择文件夹...
+tw: 選擇資料夾...
+#728
+es: Mover
+fr: Déplacer
+de: Verschieben
+it: Sposta
+pt: Mover
+pl: Przenieś
+ru: Переместить
+ja: 移動
+ko: 이동
+zh: 移动
+tw: 移動
+#729
+es: Copia allí sus archivos, comprueba los tamaños y el programa, y luego borra la carpeta antigua.
+fr: Copie ses fichiers là-bas, vérifie les tailles et le programme, puis supprime l'ancien dossier.
+de: Kopiert die Dateien dorthin, prüft Größen und Programm und löscht dann den alten Ordner.
+it: Copia lì i suoi file, controlla le dimensioni e il programma, poi elimina la vecchia cartella.
+pt: Copia os arquivos para lá, confere os tamanhos e o programa e depois apaga a pasta antiga.
+pl: Kopiuje tam pliki, sprawdza rozmiary i program, a potem usuwa stary folder.
+ru: Копирует туда файлы, проверяет размеры и программу, затем удаляет старую папку.
+ja: そこにファイルをコピーし、サイズとプログラムを確認してから古いフォルダーを削除します。
+ko: 그곳에 파일을 복사하고 크기와 프로그램을 확인한 뒤 이전 폴더를 삭제합니다.
+zh: 将其文件复制过去，检查大小和程序，然后删除旧文件夹。
+tw: 將其檔案複製過去，檢查大小和程式，然後刪除舊資料夾。
+#730
+es: No se vuelve a compilar nada; en la misma unidad tarda un momento.
+fr: Rien n'est recompilé ; sur le même lecteur, c'est instantané.
+de: Nichts wird neu gebaut; auf demselben Laufwerk dauert es einen Moment.
+it: Non si ricompila nulla; sulla stessa unità richiede un attimo.
+pt: Nada é recompilado; na mesma unidade leva um instante.
+pl: Nic nie jest kompilowane ponownie; na tym samym dysku trwa to chwilę.
+ru: Ничего не пересобирается; на том же диске это занимает мгновение.
+ja: 再ビルドは不要です。同じドライブならすぐに終わります。
+ko: 다시 빌드하지 않으며, 같은 드라이브라면 금방 끝납니다.
+zh: 不会重新构建；在同一磁盘上只需片刻。
+tw: 不會重新建置；在同一磁碟上只需片刻。
+#731
+es: Recompilar allí
+fr: Recompiler là-bas
+de: Dort neu bauen
+it: Ricompila lì
+pt: Recompilar lá
+pl: Skompiluj tam ponownie
+ru: Пересобрать там
+ja: 移動先で再ビルド
+ko: 그곳에서 다시 빌드
+zh: 在新位置重新构建
+tw: 在新位置重新建置
+#732
+es: Instala el runner de nuevo en la carpeta nueva y luego borra la antigua.
+fr: Réinstalle le runner dans le nouveau dossier, puis supprime l'ancien.
+de: Installiert den Runner im neuen Ordner neu und löscht dann den alten.
+it: Reinstalla il runner nella nuova cartella, poi elimina quella vecchia.
+pt: Instala o runner de novo na pasta nova e depois apaga a antiga.
+pl: Instaluje runnera ponownie w nowym folderze, a potem usuwa stary.
+ru: Заново устанавливает раннер в новую папку, затем удаляет старую.
+ja: 新しいフォルダーにランナーを再インストールしてから、古いものを削除します。
+ko: 새 폴더에 러너를 다시 설치한 뒤 이전 폴더를 삭제합니다.
+zh: 在新文件夹中重新安装运行器，然后删除旧文件夹。
+tw: 在新資料夾中重新安裝執行器，然後刪除舊資料夾。
+#733
+es: Descarga de nuevo la versión en la carpeta nueva y luego borra la antigua.
+fr: Retélécharge la version dans le nouveau dossier, puis supprime l'ancien.
+de: Lädt das Release erneut in den neuen Ordner und löscht dann den alten.
+it: Riscarica la release nella nuova cartella, poi elimina quella vecchia.
+pt: Baixa a versão de novo na pasta nova e depois apaga a antiga.
+pl: Ponownie pobiera wydanie do nowego folderu, a potem usuwa stary.
+ru: Заново загружает релиз в новую папку, затем удаляет старую.
+ja: 新しいフォルダーにリリースを再ダウンロードしてから、古いものを削除します。
+ko: 새 폴더에 릴리스를 다시 받은 뒤 이전 폴더를 삭제합니다.
+zh: 将版本重新下载到新文件夹，然后删除旧文件夹。
+tw: 將版本重新下載到新資料夾，然後刪除舊資料夾。
+#734
+es: Si falla, %1 sigue funcionando desde donde está ahora.
+fr: En cas d'échec, %1 continue de fonctionner depuis son emplacement actuel.
+de: Schlägt das fehl, läuft %1 weiter von dort, wo es jetzt ist.
+it: Se non riesce, %1 continua a funzionare da dove si trova ora.
+pt: Se falhar, %1 continua rodando de onde está agora.
+pl: Jeśli się nie uda, %1 nadal działa z obecnego miejsca.
+ru: При неудаче %1 продолжит работать из текущего места.
+ja: 失敗した場合でも、%1 は今の場所から動作し続けます。
+ko: 실패하면 %1은(는) 지금 위치에서 계속 실행됩니다.
+zh: 若失败，%1 会继续从当前位置运行。
+tw: 若失敗，%1 會繼續從目前位置執行。
+#735
+es: Usar esta carpeta
+fr: Utiliser ce dossier
+de: Diesen Ordner verwenden
+it: Usa questa cartella
+pt: Usar esta pasta
+pl: Użyj tego folderu
+ru: Использовать эту папку
+ja: このフォルダーを使う
+ko: 이 폴더 사용
+zh: 使用此文件夹
+tw: 使用此資料夾
+#736
+es: Elige una carpeta
+fr: Choisissez un dossier
+de: Ordner wählen
+it: Scegli una cartella
+pt: Escolha uma pasta
+pl: Wybierz folder
+ru: Выберите папку
+ja: フォルダーを選択
+ko: 폴더 선택
+zh: 选择文件夹
+tw: 選擇資料夾
+#737
+es: %1 en %2
+fr: %1 sur %2
+de: %1 auf %2
+it: %1 su %2
+pt: %1 em %2
+pl: %1 na %2
+ru: %1 на %2
+ja: %2 上の %1
+ko: %2의 %1
+zh: %2 上的 %1
+tw: %2 上的 %1
+#738
+es: Usar la carpeta Runners
+fr: Utiliser le dossier Runners
+de: Ordner Runners verwenden
+it: Usa la cartella Runners
+pt: Usar a pasta Runners
+pl: Użyj folderu Runners
+ru: Использовать папку Runners
+ja: Runners フォルダーを使う
+ko: Runners 폴더 사용
+zh: 使用 Runners 文件夹
+tw: 使用 Runners 資料夾
+#739
+es: Elige dónde guardar %1
+fr: Choisissez où conserver %1
+de: Wählen Sie, wo %1 aufbewahrt wird
+it: Scegli dove tenere %1
+pt: Escolha onde guardar %1
+pl: Wybierz, gdzie przechowywać %1
+ru: Выберите, где хранить %1
+ja: %1 の保存場所を選択
+ko: %1 보관 위치 선택
+zh: 选择 %1 的存放位置
+tw: 選擇 %1 的存放位置
+#740
+es: Solo se puede quitar un runner que hayas añadido tú.
+fr: Seul un runner que vous avez ajouté peut être retiré.
+de: Nur ein selbst hinzugefügter Runner kann entfernt werden.
+it: Si può rimuovere solo un runner aggiunto da te.
+pt: Só um runner que você adicionou pode ser removido.
+pl: Usunąć można tylko runnera dodanego samodzielnie.
+ru: Удалить можно только раннер, добавленный вами.
+ja: 削除できるのは自分で追加したランナーだけです。
+ko: 직접 추가한 러너만 제거할 수 있습니다.
+zh: 只能移除你自己添加的运行器。
+tw: 只能移除你自己新增的執行器。
+#741
+es: ¿Quitar %1?
+fr: Retirer %1 ?
+de: %1 entfernen?
+it: Rimuovere %1?
+pt: Remover %1?
+pl: Usunąć %1?
+ru: Удалить %1?
+ja: %1 を削除しますか?
+ko: %1을(를) 제거할까요?
+zh: 移除 %1？
+tw: 移除 %1？
+#742
+es: Buscar la carpeta de %1
+fr: Trouver le dossier de %1
+de: Ordner von %1 suchen
+it: Trova la cartella di %1
+pt: Encontrar a pasta de %1
+pl: Znajdź folder %1
+ru: Найти папку %1
+ja: %1 のフォルダーを探す
+ko: %1 폴더 찾기
+zh: 查找 %1 的文件夹
+tw: 尋找 %1 的資料夾
+#743
+es: %1 viene de Ajustes (%2), así que esta línea no se usa.
+fr: %1 vient des Paramètres (%2), donc cette ligne n'est pas utilisée.
+de: %1 kommt aus den Einstellungen (%2), daher wird diese Zeile nicht verwendet.
+it: %1 proviene dalle Impostazioni (%2), quindi questa riga non è usata.
+pt: %1 vem das Configurações (%2), então esta linha não é usada.
+pl: %1 pochodzi z Ustawień (%2), więc ten wiersz nie jest używany.
+ru: %1 берётся из настроек (%2), поэтому эта строка не используется.
+ja: %1 は設定（%2）から来ているため、この行は使われません。
+ko: %1은(는) 설정(%2)에서 오므로 이 줄은 쓰이지 않습니다.
+zh: %1 来自设置（%2），因此不使用此行。
+tw: %1 來自設定（%2），因此不使用此行。
+#744
+es: Integrado · %1
+fr: Intégré · %1
+de: Eingebaut · %1
+it: Integrato · %1
+pt: Embutido · %1
+pl: Wbudowany · %1
+ru: Встроен · %1
+ja: 組み込み · %1
+ko: 내장 · %1
+zh: 内置 · %1
+tw: 內建 · %1
+#745
+es: Instalado · %1 · su propia caché de shaders
+fr: Installé · %1 · son propre cache de shaders
+de: Installiert · %1 · eigener Shader-Cache
+it: Installato · %1 · la sua cache degli shader
+pt: Instalado · %1 · cache de shaders próprio
+pl: Zainstalowany · %1 · własna pamięć shaderów
+ru: Установлен · %1 · собственный кэш шейдеров
+ja: インストール済み · %1 · 専用のシェーダーキャッシュ
+ko: 설치됨 · %1 · 자체 셰이더 캐시
+zh: 已安装 · %1 · 独立的着色器缓存
+tw: 已安裝 · %1 · 獨立的著色器快取
+#746
+es: Instalado, actualización disponible · %1
+fr: Installé, mise à jour disponible · %1
+de: Installiert, Update verfügbar · %1
+it: Installato, aggiornamento disponibile · %1
+pt: Instalado, atualização disponível · %1
+pl: Zainstalowany, dostępna aktualizacja · %1
+ru: Установлен, есть обновление · %1
+ja: インストール済み、更新あり · %1
+ko: 설치됨, 업데이트 있음 · %1
+zh: 已安装，有可用更新 · %1
+tw: 已安裝，有可用更新 · %1
+#747
+es: Instalándose ahora · %1
+fr: Installation en cours · %1
+de: Wird gerade installiert · %1
+it: In installazione · %1
+pt: Instalando agora · %1
+pl: Trwa instalacja · %1
+ru: Устанавливается · %1
+ja: インストール中 · %1
+ko: 지금 설치 중 · %1
+zh: 正在安装 · %1
+tw: 正在安裝 · %1
+#748
+es: Desinstalándose ahora
+fr: Désinstallation en cours
+de: Wird gerade deinstalliert
+it: In disinstallazione
+pt: Desinstalando agora
+pl: Trwa odinstalowywanie
+ru: Удаляется
+ja: アンインストール中
+ko: 지금 제거 중
+zh: 正在卸载
+tw: 正在解除安裝
+#749
+es: Moviéndose a una carpeta nueva · %1
+fr: Déplacement vers un nouveau dossier · %1
+de: Wird in einen neuen Ordner verschoben · %1
+it: Spostamento in una nuova cartella · %1
+pt: Movendo para uma nova pasta · %1
+pl: Przenoszenie do nowego folderu · %1
+ru: Перемещается в новую папку · %1
+ja: 新しいフォルダーへ移動中 · %1
+ko: 새 폴더로 이동 중 · %1
+zh: 正在移动到新文件夹 · %1
+tw: 正在移動到新資料夾 · %1
+#750
+es: No instalado · descarga la versión fijada
+fr: Non installé · télécharge la version épinglée
+de: Nicht installiert · lädt das festgelegte Release
+it: Non installato · scarica la release fissata
+pt: Não instalado · baixa a versão fixada
+pl: Niezainstalowany · pobiera przypięte wydanie
+ru: Не установлен · загружает закреплённый релиз
+ja: 未インストール · 固定リリースをダウンロード
+ko: 설치 안 됨 · 고정 릴리스 다운로드
+zh: 未安装 · 下载固定版本
+tw: 未安裝 · 下載固定版本
+#751
+es: La última instalación falló
+fr: La dernière installation a échoué
+de: Die letzte Installation ist fehlgeschlagen
+it: L'ultima installazione non è riuscita
+pt: A última instalação falhou
+pl: Ostatnia instalacja nie powiodła się
+ru: Последняя установка не удалась
+ja: 前回のインストールに失敗しました
+ko: 마지막 설치가 실패했습니다
+zh: 上次安装失败
+tw: 上次安裝失敗
+#752
+es: No encontrado · su carpeta ya no existe
+fr: Introuvable · son dossier a disparu
+de: Nicht gefunden · sein Ordner ist verschwunden
+it: Non trovato · la sua cartella non esiste più
+pt: Não encontrado · a pasta sumiu
+pl: Nie znaleziono · jego folder zniknął
+ru: Не найден · его папка исчезла
+ja: 見つかりません · フォルダーがありません
+ko: 찾을 수 없음 · 폴더가 없어짐
+zh: 未找到 · 其文件夹已不存在
+tw: 找不到 · 其資料夾已不存在
+#753
+es: Sustituido por %1
+fr: Remplacé par %1
+de: Ersetzt durch %1
+it: Sostituito da %1
+pt: Substituído por %1
+pl: Zastąpiony przez %1
+ru: Заменён на %1
+ja: %1 に置き換え
+ko: %1(으)로 대체됨
+zh: 已被 %1 取代
+tw: 已被 %1 取代
+#754
+es: No disponible en Linux
+fr: Indisponible sous Linux
+de: Unter Linux nicht verfügbar
+it: Non disponibile su Linux
+pt: Indisponível no Linux
+pl: Niedostępny w systemie Linux
+ru: Недоступен в Linux
+ja: Linux では利用できません
+ko: Linux에서 사용할 수 없음
+zh: 在 Linux 上不可用
+tw: 在 Linux 上無法使用
+#755
+es: Tu GPU: %1
+fr: Votre GPU : %1
+de: Ihre GPU: %1
+it: La tua GPU: %1
+pt: Sua GPU: %1
+pl: Twoje GPU: %1
+ru: Ваш GPU: %1
+ja: お使いの GPU: %1
+ko: 내 GPU: %1
+zh: 你的 GPU：%1
+tw: 你的 GPU：%1
+#756
+es: Solo se aplica a %1.
+fr: S'applique à %1 uniquement.
+de: Gilt nur für %1.
+it: Si applica solo a %1.
+pt: Aplica-se só a %1.
+pl: Dotyczy tylko %1.
+ru: Применяется только к %1.
+ja: %1 にのみ適用されます。
+ko: %1에만 적용됩니다.
+zh: 仅适用于 %1。
+tw: 僅適用於 %1。
+#757
+es: Gestionar runners
+fr: Gérer les runners
+de: Runner verwalten
+it: Gestisci runner
+pt: Gerenciar runners
+pl: Zarządzaj runnerami
+ru: Управление раннерами
+ja: ランナーを管理
+ko: 러너 관리
+zh: 管理运行器
+tw: 管理執行器
+#758
+es: Tiempo desconocido
+fr: Durée inconnue
+de: Zeit unbekannt
+it: Tempo sconosciuto
+pt: Tempo desconhecido
+pl: Czas nieznany
+ru: Время неизвестно
+ja: 時間不明
+ko: 시간 알 수 없음
+zh: 时间未知
+tw: 時間未知
+#759
+es: Importar partidas…
+fr: Importer des sauvegardes…
+de: Spielstände importieren…
+it: Importa salvataggi…
+pt: Importar saves…
+pl: Importuj zapisy…
+ru: Импорт сохранений…
+ja: セーブをインポート…
+ko: 세이브 가져오기…
+zh: 导入存档…
+tw: 匯入存檔…
+#760
+es: Cierra el juego o detén el precalentamiento antes de trabajar con partidas.
+fr: Fermez le jeu ou arrêtez le préchauffage avant de gérer les sauvegardes.
+de: Schließen Sie das Spiel oder beenden Sie das Aufwärmen, bevor Sie mit Spielständen arbeiten.
+it: Chiudi il gioco o ferma il riscaldamento prima di lavorare con i salvataggi.
+pt: Feche o jogo ou pare o aquecimento antes de mexer nos saves.
+pl: Zamknij grę lub zatrzymaj rozgrzewkę przed pracą z zapisami.
+ru: Закройте игру или остановите прогрев, прежде чем работать с сохранениями.
+ja: セーブを操作する前に、ゲームを閉じるかウォームアップを停止してください。
+ko: 세이브를 다루기 전에 게임을 닫거나 워밍업을 멈추세요.
+zh: 处理存档前，请先关闭游戏或停止预热。
+tw: 處理存檔前，請先關閉遊戲或停止預熱。

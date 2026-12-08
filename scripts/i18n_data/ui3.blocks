@@ -1,0 +1,384 @@
+#1
+es: El paquete del mod menu nombra un archivo que no puede instalar: %1
+fr: Le paquet du mod menu nomme un fichier qu'il ne peut pas installer : %1
+de: Das Paket des Mod-Menüs nennt eine Datei, die es nicht installieren darf: %1
+it: Il pacchetto del mod menu indica un file che non può installare: %1
+pt: O pacote do mod menu indica um arquivo que não pode instalar: %1
+pl: Pakiet mod menu wskazuje plik, którego nie może zainstalować: %1
+ru: Пакет мод-меню указывает файл, который нельзя установить: %1
+ja: Mod メニューのパッケージに、インストールできないファイルが含まれています: %1
+ko: 모드 메뉴 패키지에 설치할 수 없는 파일이 있습니다: %1
+zh: 模组菜单的包中列出了不能安装的文件：%1
+tw: 模組選單的套件中列出了不能安裝的檔案：%1
+#2
+es: El paquete del mod menu no tiene versión o no tiene archivos.
+fr: Le paquet du mod menu n'a pas de version ou pas de fichiers.
+de: Das Paket des Mod-Menüs hat keine Version oder keine Dateien.
+it: Il pacchetto del mod menu non ha una versione o non ha file.
+pt: O pacote do mod menu não tem versão ou não tem arquivos.
+pl: Pakiet mod menu nie ma wersji lub nie ma plików.
+ru: У пакета мод-меню нет версии или нет файлов.
+ja: Mod メニューのパッケージにバージョンまたはファイルがありません。
+ko: 모드 메뉴 패키지에 버전이나 파일이 없습니다.
+zh: 模组菜单的包没有版本或没有文件。
+tw: 模組選單的套件沒有版本或沒有檔案。
+#3
+es: Falta el paquete del mod menu o no se puede leer: %1
+fr: Le paquet du mod menu est absent ou illisible : %1
+de: Das Paket des Mod-Menüs fehlt oder ist nicht lesbar: %1
+it: Il pacchetto del mod menu manca o non è leggibile: %1
+pt: O pacote do mod menu está ausente ou ilegível: %1
+pl: Brak pakietu mod menu lub nie da się go odczytać: %1
+ru: Пакет мод-меню отсутствует или не читается: %1
+ja: Mod メニューのパッケージがないか、読み込めません: %1
+ko: 모드 메뉴 패키지가 없거나 읽을 수 없습니다: %1
+zh: 模组菜单的包不存在或无法读取：%1
+tw: 模組選單的套件不存在或無法讀取：%1
+#4
+es: Un archivo del paquete del mod menu no coincide con su SHA-256: %1
+fr: Un fichier du paquet du mod menu ne correspond pas à son SHA-256 : %1
+de: Eine Datei des Mod-Menü-Pakets stimmt nicht mit ihrem SHA-256 überein: %1
+it: Un file del pacchetto del mod menu non corrisponde al suo SHA-256: %1
+pt: Um arquivo do pacote do mod menu não corresponde ao seu SHA-256: %1
+pl: Plik z pakietu mod menu nie zgadza się ze swoim SHA-256: %1
+ru: Файл пакета мод-меню не совпадает со своим SHA-256: %1
+ja: Mod メニューのパッケージのファイルが SHA-256 と一致しません: %1
+ko: 모드 메뉴 패키지의 파일이 SHA-256과 일치하지 않습니다: %1
+zh: 模组菜单包中的文件与其 SHA-256 不符：%1
+tw: 模組選單套件中的檔案與其 SHA-256 不符：%1
+#5
+es: La carpeta del programa del runner no está: %1
+fr: Le dossier du programme du runner est introuvable : %1
+de: Der Programmordner des Runners ist nicht vorhanden: %1
+it: La cartella del programma del runner non c'è: %1
+pt: A pasta do programa do runner não existe: %1
+pl: Folder programu runnera nie istnieje: %1
+ru: Папки программы раннера нет: %1
+ja: ランナーのプログラム フォルダーがありません: %1
+ko: 러너의 프로그램 폴더가 없습니다: %1
+zh: 运行器的程序文件夹不存在：%1
+tw: 執行器的程式資料夾不存在：%1
+#6
+es: No se pudo crear la carpeta de %1.
+fr: Impossible de créer le dossier de %1.
+de: Der Ordner für %1 konnte nicht angelegt werden.
+it: Impossibile creare la cartella per %1.
+pt: Não foi possível criar a pasta de %1.
+pl: Nie udało się utworzyć folderu dla %1.
+ru: Не удалось создать папку для %1.
+ja: %1 のフォルダーを作成できませんでした。
+ko: %1의 폴더를 만들 수 없습니다.
+zh: 无法创建 %1 的文件夹。
+tw: 無法建立 %1 的資料夾。
+#7
+es: No se pudo copiar %1 en la carpeta del runner.
+fr: Impossible de copier %1 dans le dossier du runner.
+de: %1 konnte nicht in den Ordner des Runners kopiert werden.
+it: Impossibile copiare %1 nella cartella del runner.
+pt: Não foi possível copiar %1 para a pasta do runner.
+pl: Nie udało się skopiować %1 do folderu runnera.
+ru: Не удалось скопировать %1 в папку раннера.
+ja: %1 をランナーのフォルダーにコピーできませんでした。
+ko: %1을(를) 러너 폴더에 복사할 수 없습니다.
+zh: 无法将 %1 复制到运行器的文件夹。
+tw: 無法將 %1 複製到執行器的資料夾。
+#8
+es: %1 está en uso o es de solo lectura. Cierra el juego y vuelve a intentarlo.
+fr: %1 est en cours d'utilisation ou en lecture seule. Fermez le jeu et réessayez.
+de: %1 wird verwendet oder ist schreibgeschützt. Schließe das Spiel und versuche es erneut.
+it: %1 è in uso o di sola lettura. Chiudi il gioco e riprova.
+pt: %1 está em uso ou é somente leitura. Feche o jogo e tente novamente.
+pl: %1 jest używany lub tylko do odczytu. Zamknij grę i spróbuj ponownie.
+ru: %1 используется или доступен только для чтения. Закройте игру и попробуйте снова.
+ja: %1 は使用中か読み取り専用です。ゲームを閉じてもう一度お試しください。
+ko: %1이(가) 사용 중이거나 읽기 전용입니다. 게임을 닫고 다시 시도하세요.
+zh: %1 正在使用或为只读。请关闭游戏后重试。
+tw: %1 正在使用或為唯讀。請關閉遊戲後再試一次。
+#9
+es: No se pudo poner %1 en su sitio.
+fr: Impossible de mettre %1 en place.
+de: %1 konnte nicht an seinen Platz gesetzt werden.
+it: Impossibile mettere %1 al suo posto.
+pt: Não foi possível colocar %1 no lugar.
+pl: Nie udało się umieścić %1 na miejscu.
+ru: Не удалось поставить %1 на место.
+ja: %1 を配置できませんでした。
+ko: %1을(를) 제자리에 둘 수 없습니다.
+zh: 无法将 %1 放到位。
+tw: 無法將 %1 放到定位。
+#10
+es: Había otro xinput1_4.dll en la carpeta del runner: se guarda como %1 y vuelve a su sitio cuando quites el mod menu.
+fr: Il y avait un autre xinput1_4.dll dans le dossier du runner : il est conservé sous %1 et revient quand vous retirez le mod menu.
+de: Im Ordner des Runners lag eine andere xinput1_4.dll: Sie wird als %1 aufbewahrt und kommt zurück, wenn du das Mod-Menü entfernst.
+it: Nella cartella del runner c'era un altro xinput1_4.dll: viene conservato come %1 e torna al suo posto quando rimuovi il mod menu.
+pt: Havia outro xinput1_4.dll na pasta do runner: ele fica guardado como %1 e volta quando você remover o mod menu.
+pl: W folderze runnera był inny xinput1_4.dll: zostaje zachowany jako %1 i wróci, gdy usuniesz mod menu.
+ru: В папке раннера был другой xinput1_4.dll: он сохранён как %1 и вернётся на место, когда вы удалите мод-меню.
+ja: ランナーのフォルダーに別の xinput1_4.dll がありました。%1 として保管され、Mod メニューを削除すると元に戻ります。
+ko: 러너 폴더에 다른 xinput1_4.dll이 있었습니다. %1(으)로 보관되며 모드 메뉴를 제거하면 되돌아옵니다.
+zh: 运行器文件夹中已有另一个 xinput1_4.dll：它被保存为 %1，移除模组菜单时会恢复。
+tw: 執行器資料夾中已有另一個 xinput1_4.dll：它被保存為 %1，移除模組選單時會還原。
+#11
+es: El mod menu está en su sitio, pero no se pudo escribir su registro.
+fr: Le mod menu est en place, mais son registre n'a pas pu être écrit.
+de: Das Mod-Menü ist installiert, aber sein Eintrag konnte nicht geschrieben werden.
+it: Il mod menu è al suo posto, ma non è stato possibile scriverne il registro.
+pt: O mod menu está no lugar, mas não foi possível gravar seu registro.
+pl: Mod menu jest na miejscu, ale nie udało się zapisać jego rejestru.
+ru: Мод-меню на месте, но записать его реестр не удалось.
+ja: Mod メニューは配置されましたが、その記録を書き込めませんでした。
+ko: 모드 메뉴는 설치되었지만 기록을 쓸 수 없습니다.
+zh: 模组菜单已就位，但无法写入其记录。
+tw: 模組選單已就位，但無法寫入其記錄。
+#12
+es: El mod menu no está instalado aquí.
+fr: Le mod menu n'est pas installé ici.
+de: Das Mod-Menü ist hier nicht installiert.
+it: Il mod menu non è installato qui.
+pt: O mod menu não está instalado aqui.
+pl: Mod menu nie jest tu zainstalowane.
+ru: Мод-меню здесь не установлено.
+ja: ここには Mod メニューがインストールされていません。
+ko: 여기에는 모드 메뉴가 설치되어 있지 않습니다.
+zh: 此处未安装模组菜单。
+tw: 此處未安裝模組選單。
+#13
+es: Algunos archivos están en uso o son de solo lectura (cierra el juego y vuelve a intentarlo): %1
+fr: Certains fichiers sont en cours d'utilisation ou en lecture seule (fermez le jeu et réessayez) : %1
+de: Einige Dateien werden verwendet oder sind schreibgeschützt (schließe das Spiel und versuche es erneut): %1
+it: Alcuni file sono in uso o di sola lettura (chiudi il gioco e riprova): %1
+pt: Alguns arquivos estão em uso ou são somente leitura (feche o jogo e tente novamente): %1
+pl: Niektóre pliki są używane lub tylko do odczytu (zamknij grę i spróbuj ponownie): %1
+ru: Некоторые файлы используются или доступны только для чтения (закройте игру и попробуйте снова): %1
+ja: 使用中または読み取り専用のファイルがあります (ゲームを閉じてもう一度お試しください): %1
+ko: 일부 파일이 사용 중이거나 읽기 전용입니다(게임을 닫고 다시 시도하세요): %1
+zh: 部分文件正在使用或为只读（请关闭游戏后重试）：%1
+tw: 部分檔案正在使用或為唯讀（請關閉遊戲後再試一次）：%1
+#14
+es: El xinput1_4.dll que había antes vuelve a estar en su sitio.
+fr: Le xinput1_4.dll qui était là avant est de retour.
+de: Die vorherige xinput1_4.dll ist wieder an ihrem Platz.
+it: Il xinput1_4.dll che c'era prima è tornato al suo posto.
+pt: O xinput1_4.dll que estava lá antes voltou ao lugar.
+pl: Poprzedni xinput1_4.dll wrócił na miejsce.
+ru: Прежний xinput1_4.dll снова на месте.
+ja: 以前の xinput1_4.dll が元に戻りました。
+ko: 이전에 있던 xinput1_4.dll이 제자리로 돌아왔습니다.
+zh: 之前的 xinput1_4.dll 已恢复原位。
+tw: 之前的 xinput1_4.dll 已還原。
+#15
+es: El xinput1_4.dll anterior sigue guardado como %1.
+fr: L'ancien xinput1_4.dll est toujours conservé sous %1.
+de: Die frühere xinput1_4.dll ist weiterhin als %1 aufbewahrt.
+it: Il precedente xinput1_4.dll è ancora conservato come %1.
+pt: O xinput1_4.dll anterior continua guardado como %1.
+pl: Poprzedni xinput1_4.dll jest nadal zachowany jako %1.
+ru: Прежний xinput1_4.dll по-прежнему сохранён как %1.
+ja: 以前の xinput1_4.dll は引き続き %1 として保管されています。
+ko: 이전 xinput1_4.dll은 계속 %1(으)로 보관되어 있습니다.
+zh: 之前的 xinput1_4.dll 仍保存为 %1。
+tw: 之前的 xinput1_4.dll 仍保存為 %1。
+#16
+es: AlicuecanoV6 (mod menu)
+fr: AlicuecanoV6 (mod menu)
+de: AlicuecanoV6 (Mod-Menü)
+it: AlicuecanoV6 (mod menu)
+pt: AlicuecanoV6 (mod menu)
+pl: AlicuecanoV6 (mod menu)
+ru: AlicuecanoV6 (мод-меню)
+ja: AlicuecanoV6 (Mod メニュー)
+ko: AlicuecanoV6 (모드 메뉴)
+zh: AlicuecanoV6（模组菜单）
+tw: AlicuecanoV6（模組選單）
+#17
+es: Un mod menu que se abre dentro del juego, con ScriptHook VI, que lo carga. Sus archivos van junto al programa del runner; tus partidas no se tocan. Los dos son software libre bajo la GPL-3.0.
+fr: Un mod menu qui s'ouvre dans le jeu, avec ScriptHook VI, qui le charge. Ses fichiers vont à côté du programme du runner ; vos sauvegardes ne sont pas touchées. Les deux sont des logiciels libres sous GPL-3.0.
+de: Ein Mod-Menü, das sich im Spiel öffnet, mit ScriptHook VI, das es lädt. Seine Dateien liegen neben dem Programm des Runners; deine Spielstände bleiben unberührt. Beide sind freie Software unter der GPL-3.0.
+it: Un mod menu che si apre nel gioco, con ScriptHook VI, che lo carica. I suoi file vanno accanto al programma del runner; i tuoi salvataggi non vengono toccati. Entrambi sono software libero sotto GPL-3.0.
+pt: Um mod menu que abre dentro do jogo, com o ScriptHook VI, que o carrega. Os arquivos ficam ao lado do programa do runner; seus saves não são tocados. Ambos são software livre sob a GPL-3.0.
+pl: Mod menu otwierane w grze, razem z ScriptHook VI, który je ładuje. Jego pliki trafiają obok programu runnera; twoje zapisy pozostają nietknięte. Oba są wolnym oprogramowaniem na licencji GPL-3.0.
+ru: Мод-меню, которое открывается в игре, и ScriptHook VI, который его загружает. Их файлы лежат рядом с программой раннера; ваши сохранения не затрагиваются. Оба — свободное ПО под GPL-3.0.
+ja: ゲーム内で開く Mod メニューと、それを読み込む ScriptHook VI です。ファイルはランナーのプログラムの隣に置かれ、セーブデータには触れません。どちらも GPL-3.0 のフリーソフトウェアです。
+ko: 게임 안에서 열리는 모드 메뉴와 이를 불러오는 ScriptHook VI입니다. 파일은 러너 프로그램 옆에 놓이며 세이브는 건드리지 않습니다. 둘 다 GPL-3.0 자유 소프트웨어입니다.
+zh: 在游戏中打开的模组菜单，以及加载它的 ScriptHook VI。其文件放在运行器程序旁边，不会改动你的存档。两者均为 GPL-3.0 自由软件。
+tw: 在遊戲中開啟的模組選單，以及載入它的 ScriptHook VI。其檔案放在執行器程式旁邊，不會更動你的存檔。兩者皆為 GPL-3.0 自由軟體。
+#18
+es: El mod menu tiene su propia elección de idioma dentro del juego: ábrelo con F4. Ofrece los mismos idiomas que este launcher.
+fr: Le mod menu a son propre choix de langue dans le jeu : ouvrez-le avec F4. Il propose les mêmes langues que ce launcher.
+de: Das Mod-Menü hat im Spiel eine eigene Sprachauswahl: Öffne es mit F4. Es bietet dieselben Sprachen wie dieser Launcher.
+it: Il mod menu ha una propria scelta della lingua nel gioco: aprilo con F4. Offre le stesse lingue di questo launcher.
+pt: O mod menu tem sua própria escolha de idioma dentro do jogo: abra-o com F4. Ele oferece os mesmos idiomas deste launcher.
+pl: Mod menu ma w grze własny wybór języka: otwórz je klawiszem F4. Oferuje te same języki co ten launcher.
+ru: У мод-меню свой выбор языка в игре: откройте его клавишей F4. В нём те же языки, что и в этом лаунчере.
+ja: Mod メニューにはゲーム内に独自の言語設定があります。F4 で開いてください。このランチャーと同じ言語を選べます。
+ko: 모드 메뉴에는 게임 안에 자체 언어 선택이 있습니다. F4로 여세요. 이 런처와 같은 언어를 제공합니다.
+zh: 模组菜单在游戏内有自己的语言选项：按 F4 打开。它提供与本启动器相同的语言。
+tw: 模組選單在遊戲內有自己的語言選項：按 F4 開啟。它提供與本啟動器相同的語言。
+#19
+es: Trabajando…
+fr: En cours…
+de: Wird ausgeführt…
+it: In corso…
+pt: Trabalhando…
+pl: Trwa praca…
+ru: Выполняется…
+ja: 処理中…
+ko: 작업 중…
+zh: 正在处理…
+tw: 正在處理…
+#20
+es: Instalado · versión %1
+fr: Installé · version %1
+de: Installiert · Version %1
+it: Installato · versione %1
+pt: Instalado · versão %1
+pl: Zainstalowano · wersja %1
+ru: Установлено · версия %1
+ja: インストール済み · バージョン %1
+ko: 설치됨 · 버전 %1
+zh: 已安装 · 版本 %1
+tw: 已安裝 · 版本 %1
+#21
+es: Instalado a mano (versión desconocida)
+fr: Installé à la main (version inconnue)
+de: Von Hand installiert (Version unbekannt)
+it: Installato a mano (versione sconosciuta)
+pt: Instalado manualmente (versão desconhecida)
+pl: Zainstalowano ręcznie (wersja nieznana)
+ru: Установлено вручную (версия неизвестна)
+ja: 手動でインストール済み (バージョン不明)
+ko: 수동으로 설치됨(버전 알 수 없음)
+zh: 手动安装（版本未知）
+tw: 手動安裝（版本不明）
+#22
+es:  · la versión %1 está disponible
+fr:  · la version %1 est disponible
+de:  · Version %1 ist verfügbar
+it:  · la versione %1 è disponibile
+pt:  · a versão %1 está disponível
+pl:  · dostępna jest wersja %1
+ru:  · доступна версия %1
+ja:  · バージョン %1 を利用できます
+ko:  · 버전 %1을(를) 사용할 수 있습니다
+zh:  · 可用版本 %1
+tw:  · 可用版本 %1
+#23
+es: No instalado · la versión %1 está disponible
+fr: Non installé · la version %1 est disponible
+de: Nicht installiert · Version %1 ist verfügbar
+it: Non installato · la versione %1 è disponibile
+pt: Não instalado · a versão %1 está disponível
+pl: Nie zainstalowano · dostępna jest wersja %1
+ru: Не установлено · доступна версия %1
+ja: 未インストール · バージョン %1 を利用できます
+ko: 설치되지 않음 · 버전 %1을(를) 사용할 수 있습니다
+zh: 未安装 · 可用版本 %1
+tw: 未安裝 · 可用版本 %1
+#24
+es:  · hay otro xinput1_4.dll: al instalar se guarda como xinput1_4.dll.bak
+fr:  · un autre xinput1_4.dll est présent : l'installation le conserve sous xinput1_4.dll.bak
+de:  · eine andere xinput1_4.dll ist vorhanden: Die Installation bewahrt sie als xinput1_4.dll.bak auf
+it:  · c'è un altro xinput1_4.dll: l'installazione lo conserva come xinput1_4.dll.bak
+pt:  · há outro xinput1_4.dll: a instalação o guarda como xinput1_4.dll.bak
+pl:  · jest inny xinput1_4.dll: instalacja zachowa go jako xinput1_4.dll.bak
+ru:  · есть другой xinput1_4.dll: установка сохранит его как xinput1_4.dll.bak
+ja:  · 別の xinput1_4.dll があります: インストール時に xinput1_4.dll.bak として保管されます
+ko:  · 다른 xinput1_4.dll이 있습니다: 설치하면 xinput1_4.dll.bak으로 보관됩니다
+zh:  · 已有另一个 xinput1_4.dll：安装时会保存为 xinput1_4.dll.bak
+tw:  · 已有另一個 xinput1_4.dll：安裝時會保存為 xinput1_4.dll.bak
+#25
+es: shvi\plugins\trainer.asi también está y también se abre con F4: sácalo de plugins.
+fr: shvi\plugins\trainer.asi est aussi présent et s'ouvre aussi avec F4 : sortez-le de plugins.
+de: shvi\plugins\trainer.asi ist auch vorhanden und öffnet sich ebenfalls mit F4: Verschiebe es aus plugins heraus.
+it: c'è anche shvi\plugins\trainer.asi, che si apre anch'esso con F4: spostalo fuori da plugins.
+pt: shvi\plugins\trainer.asi também está lá e também abre com F4: tire-o de plugins.
+pl: jest też shvi\plugins\trainer.asi, który też otwiera się klawiszem F4: przenieś go poza plugins.
+ru: Также есть shvi\plugins\trainer.asi, который тоже открывается по F4: уберите его из plugins.
+ja: shvi\plugins\trainer.asi もあり、同じく F4 で開きます。plugins の外へ移動してください。
+ko: shvi\plugins\trainer.asi도 있으며 F4로 함께 열립니다. plugins 밖으로 옮기세요.
+zh: shvi\plugins\trainer.asi 也在，同样用 F4 打开：请把它移出 plugins。
+tw: shvi\plugins\trainer.asi 也在，同樣用 F4 開啟：請把它移出 plugins。
+#26
+es: Esta copia del launcher no lleva el paquete del mod menu.
+fr: Cette copie du launcher ne contient pas le paquet du mod menu.
+de: Diese Kopie des Launchers enthält das Paket des Mod-Menüs nicht.
+it: Questa copia del launcher non contiene il pacchetto del mod menu.
+pt: Esta cópia do launcher não traz o pacote do mod menu.
+pl: Ta kopia launchera nie zawiera pakietu mod menu.
+ru: Эта копия лаунчера не содержит пакет мод-меню.
+ja: このランチャーには Mod メニューのパッケージが含まれていません。
+ko: 이 런처에는 모드 메뉴 패키지가 들어 있지 않습니다.
+zh: 此启动器副本未附带模组菜单的包。
+tw: 此啟動器副本未附帶模組選單的套件。
+#27
+es: Cierra el juego primero.
+fr: Fermez d'abord le jeu.
+de: Schließe zuerst das Spiel.
+it: Chiudi prima il gioco.
+pt: Feche o jogo primeiro.
+pl: Najpierw zamknij grę.
+ru: Сначала закройте игру.
+ja: 先にゲームを閉じてください。
+ko: 먼저 게임을 닫으세요.
+zh: 请先关闭游戏。
+tw: 請先關閉遊戲。
+#28
+es: Esta versión ya está instalada.
+fr: Cette version est déjà installée.
+de: Diese Version ist bereits installiert.
+it: Questa versione è già installata.
+pt: Esta versão já está instalada.
+pl: Ta wersja jest już zainstalowana.
+ru: Эта версия уже установлена.
+ja: このバージョンは既にインストールされています。
+ko: 이 버전은 이미 설치되어 있습니다.
+zh: 此版本已安装。
+tw: 此版本已安裝。
+#29
+es: Comprueba el SHA-256 de cada archivo y luego los copia junto al programa de %1.
+fr: Vérifie le SHA-256 de chaque fichier, puis les copie à côté du programme de %1.
+de: Prüft den SHA-256 jeder Datei und kopiert sie dann neben das Programm von %1.
+it: Controlla lo SHA-256 di ogni file, poi li copia accanto al programma di %1.
+pt: Verifica o SHA-256 de cada arquivo e depois os copia ao lado do programa do %1.
+pl: Sprawdza SHA-256 każdego pliku, a potem kopiuje je obok programu %1.
+ru: Проверяет SHA-256 каждого файла, затем копирует их рядом с программой %1.
+ja: 各ファイルの SHA-256 を確認してから、%1 のプログラムの隣にコピーします。
+ko: 각 파일의 SHA-256을 확인한 다음 %1 프로그램 옆에 복사합니다.
+zh: 先检查每个文件的 SHA-256，再将它们复制到 %1 的程序旁边。
+tw: 先檢查每個檔案的 SHA-256，再將它們複製到 %1 的程式旁邊。
+#30
+es: Borra solo los archivos propios del mod menu y devuelve lo que la instalación había apartado.
+fr: Supprime uniquement les fichiers du mod menu et remet ce que l'installation avait mis de côté.
+de: Löscht nur die eigenen Dateien des Mod-Menüs und stellt wieder her, was die Installation beiseitegelegt hat.
+it: Elimina solo i file del mod menu e rimette ciò che l'installazione aveva messo da parte.
+pt: Apaga só os arquivos do próprio mod menu e devolve o que a instalação tinha separado.
+pl: Usuwa tylko pliki samego mod menu i przywraca to, co instalacja odłożyła.
+ru: Удаляет только файлы самого мод-меню и возвращает то, что установка отложила.
+ja: Mod メニュー自身のファイルだけを削除し、インストール時に退避したものを元に戻します。
+ko: 모드 메뉴 자체 파일만 삭제하고 설치 때 따로 둔 것을 되돌립니다.
+zh: 只删除模组菜单自己的文件，并恢复安装时移开的文件。
+tw: 只刪除模組選單自己的檔案，並還原安裝時移開的檔案。
+#31
+es: Hecho. Inicia el juego y pulsa F4 para abrir el menú.
+fr: Terminé. Lancez le jeu et appuyez sur F4 pour ouvrir le menu.
+de: Fertig. Starte das Spiel und drücke F4, um das Menü zu öffnen.
+it: Fatto. Avvia il gioco e premi F4 per aprire il menu.
+pt: Pronto. Inicie o jogo e pressione F4 para abrir o menu.
+pl: Gotowe. Uruchom grę i naciśnij F4, aby otworzyć menu.
+ru: Готово. Запустите игру и нажмите F4, чтобы открыть меню.
+ja: 完了しました。ゲームを起動し、F4 を押してメニューを開いてください。
+ko: 완료했습니다. 게임을 시작하고 F4를 눌러 메뉴를 여세요.
+zh: 完成。启动游戏后按 F4 打开菜单。
+tw: 完成。啟動遊戲後按 F4 開啟選單。
+#32
+es: Quitado.
+fr: Retiré.
+de: Entfernt.
+it: Rimosso.
+pt: Removido.
+pl: Usunięto.
+ru: Удалено.
+ja: 削除しました。
+ko: 제거했습니다.
+zh: 已移除。
+tw: 已移除。

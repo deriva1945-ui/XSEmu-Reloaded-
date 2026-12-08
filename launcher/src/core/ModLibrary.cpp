@@ -1,4 +1,5 @@
 #include "ModLibrary.h"
+#include "core/Language.h"
 
 #include "Game.h"
 #include "RunnerInstall.h"
@@ -112,7 +113,7 @@ bool unpack(const QString& archive, const QString& into, QString* error)
     p.waitForFinished(-1);
     if (p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {
         const QString out = QString::fromLocal8Bit(p.readAll()).trimmed().split(QLatin1Char('\n')).mid(0, 3).join(QLatin1Char(' '));
-        return fail(error, QStringLiteral("The mod could not be unpacked%1").arg(out.isEmpty() ? QStringLiteral(".") : QStringLiteral(": ") + out));
+        return fail(error, XT("The mod could not be unpacked%1").arg(out.isEmpty() ? QStringLiteral(".") : QStringLiteral(": ") + out));
     }
     return true;
 }
@@ -159,7 +160,7 @@ QStringList ModLibrary::relativeFiles(const QString& dir, QString* error)
         it.next();
         const QFileInfo info = it.fileInfo();
         if (info.isSymLink() || info.isJunction()) {
-            fail(error, QStringLiteral("The mod holds a link (%1); add its files instead.").arg(root.relativeFilePath(info.filePath())));
+            fail(error, XT("The mod holds a link (%1); add its files instead.").arg(root.relativeFilePath(info.filePath())));
             return {};
         }
         if (info.isFile())
@@ -229,7 +230,7 @@ std::optional<Mod> ModLibrary::add(const QString& source, const Game& game, cons
         return std::nullopt;
     }
     if (!game.isValid()) {
-        fail(error, QStringLiteral("Choose the game the mod is for."));
+        fail(error, XT("Choose the game the mod is for."));
         return std::nullopt;
     }
     Mod m;
@@ -264,14 +265,14 @@ std::optional<Mod> ModLibrary::add(const QString& source, const Game& game, cons
             const QString to = QDir(staging).filePath(f);
             QDir().mkpath(QFileInfo(to).absolutePath());
             if (!QFile::copy(QDir(src.absoluteFilePath()).filePath(f), to))
-                return abandon(QStringLiteral("Could not copy %1 from the mod's folder.").arg(f));
+                return abandon(XT("Could not copy %1 from the mod's folder.").arg(f));
         }
     }
     const QStringList files = relativeFiles(staging, &why);
     if (!why.isEmpty())
         return abandon(why);
     if (files.isEmpty())
-        return abandon(QStringLiteral("The mod holds no files."));
+        return abandon(XT("The mod holds no files."));
 
     const QString exeDir = QFileInfo(game.exe).path();
     const Mapping map = mapping(files, gameFiles(game.folder), exeDir == QLatin1String(".") ? QString() : exeDir);
@@ -280,7 +281,7 @@ std::optional<Mod> ModLibrary::add(const QString& source, const Game& game, cons
     const QString to = map.add.isEmpty() ? filesTo : QDir(filesTo).filePath(map.add.chopped(1));
     QDir().mkpath(QFileInfo(to).absolutePath());
     if (!QDir().rename(from, to))
-        return abandon(QStringLiteral("Could not move the mod into %1.").arg(QDir::toNativeSeparators(to)));
+        return abandon(XT("Could not move the mod into %1.").arg(QDir::toNativeSeparators(to)));
     QDir(staging).removeRecursively();
     m.files = relativeFiles(filesTo, &why);
     m.plugin = map.matches == 0 && std::all_of(m.files.cbegin(), m.files.cend(), [](const QString& f) {
@@ -291,7 +292,7 @@ std::optional<Mod> ModLibrary::add(const QString& source, const Game& game, cons
         m.bytes += QFileInfo(QDir(filesTo).filePath(f)).size();
     if (!writeJson(QDir(lib.filePath(m.id)).filePath(QStringLiteral("mod.json")), QJsonDocument(toJson(m)))) {
         QDir(lib.filePath(m.id)).removeRecursively();
-        fail(error, QStringLiteral("Could not write the mod's record in %1.").arg(QDir::toNativeSeparators(lib.filePath(m.id))));
+        fail(error, XT("Could not write the mod's record in %1.").arg(QDir::toNativeSeparators(lib.filePath(m.id))));
         return std::nullopt;
     }
     return m;
@@ -301,12 +302,12 @@ bool ModLibrary::remove(const QString& id, QString* error) const
 {
     const auto m = mod(id);
     if (!m)
-        return fail(error, QStringLiteral("No mod %1 in the library.").arg(id));
+        return fail(error, XT("No mod %1 in the library.").arg(id));
     QList<ModSlot> entries = order(m->game);
     entries.removeIf([&id](const ModSlot& s) { return s.id == id; });
     const QString dir = QDir(m_root).filePath(QStringLiteral("library/") + id);
     if (!QDir(dir).removeRecursively())
-        return fail(error, QStringLiteral("Could not remove %1.").arg(QDir::toNativeSeparators(dir)));
+        return fail(error, XT("Could not remove %1.").arg(QDir::toNativeSeparators(dir)));
     saveOrder(m->game, entries);
     return true;
 }

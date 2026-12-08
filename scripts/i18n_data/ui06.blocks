@@ -1,0 +1,1560 @@
+#501
+es: Importar “%1”
+fr: Importer « %1 »
+de: „%1“ importieren
+it: Importa “%1”
+pt: Importar “%1”
+pl: Importuj „%1”
+ru: Импортировать «%1»
+ja: 「%1」をインポート
+ko: “%1” 가져오기
+zh: 导入“%1”
+tw: 匯入「%1」
+#502
+es: Creado el %1
+fr: Créé le %1
+de: Erstellt am %1
+it: Creato il %1
+pt: Criado em %1
+pl: Utworzono %1
+ru: Создано %1
+ja: 作成日 %1
+ko: 만든 날짜 %1
+zh: 创建于 %1
+tw: 建立於 %1
+#503
+es: “%1”
+fr: « %1 »
+de: „%1“
+it: “%1”
+pt: “%1”
+pl: „%1”
+ru: «%1»
+ja: 「%1」
+ko: “%1”
+zh: “%1”
+tw: 「%1」
+#504
+es: Comparar con
+fr: Comparer avec
+de: Vergleichen mit
+it: Confronta con
+pt: Comparar com
+pl: Porównaj z
+ru: Сравнить с
+ja: 比較対象
+ko: 비교 대상
+zh: 对比对象
+tw: 比較對象
+#505
+es: Este juego
+fr: Ce jeu
+de: Dieses Spiel
+it: Questo gioco
+pt: Este jogo
+pl: Ta gra
+ru: Эта игра
+ja: このゲーム
+ko: 이 게임
+zh: 此游戏
+tw: 此遊戲
+#506
+es: Predeterminados
+fr: Par défaut
+de: Standardwerte
+it: Predefiniti
+pt: Padrões
+pl: Domyślne
+ru: По умолчанию
+ja: 既定値
+ko: 기본값
+zh: 默认值
+tw: 預設值
+#507
+es: Aún no hay juegos
+fr: Pas encore de jeux
+de: Noch keine Spiele
+it: Ancora nessun gioco
+pt: Ainda não há jogos
+pl: Jeszcze brak gier
+ru: Игр пока нет
+ja: まだゲームがありません
+ko: 아직 게임 없음
+zh: 还没有游戏
+tw: 還沒有遊戲
+#508
+es: Qué cambia
+fr: Ce qui change
+de: Was sich ändert
+it: Cosa cambia
+pt: O que muda
+pl: Co się zmienia
+ru: Что изменится
+ja: 変更点
+ko: 바뀌는 내용
+zh: 变更内容
+tw: 變更內容
+#509
+es: Aplicar como predeterminados
+fr: Appliquer par défaut
+de: Als Standard übernehmen
+it: Applica come predefiniti
+pt: Aplicar como padrão
+pl: Zastosuj jako domyślne
+ru: Применить по умолчанию
+ja: 既定値として適用
+ko: 기본값으로 적용
+zh: 作为默认值应用
+tw: 作為預設值套用
+#510
+es: Aplicar a este juego
+fr: Appliquer à ce jeu
+de: Auf dieses Spiel anwenden
+it: Applica a questo gioco
+pt: Aplicar a este jogo
+pl: Zastosuj do tej gry
+ru: Применить к этой игре
+ja: このゲームに適用
+ko: 이 게임에 적용
+zh: 应用于此游戏
+tw: 套用到此遊戲
+#511
+es: Instalando %1...
+fr: Installation de %1...
+de: %1 wird installiert...
+it: Installazione di %1...
+pt: Instalando %1...
+pl: Instalowanie %1...
+ru: Установка %1...
+ja: %1 をインストール中...
+ko: %1 설치 중...
+zh: 正在安装 %1...
+tw: 正在安裝 %1...
+#512
+es: %1 no se puede instalar en este PC.
+fr: %1 ne peut pas être installé sur ce PC.
+de: %1 kann auf diesem PC nicht installiert werden.
+it: %1 non si può installare su questo PC.
+pt: %1 não pode ser instalado neste PC.
+pl: %1 nie może zostać zainstalowany na tym komputerze.
+ru: %1 нельзя установить на этот ПК.
+ja: %1 はこの PC にインストールできません。
+ko: %1은(는) 이 PC에 설치할 수 없습니다.
+zh: %1 无法安装在这台电脑上。
+tw: %1 無法安裝在這台電腦上。
+#513
+es: Instalar %1
+fr: Installer %1
+de: %1 installieren
+it: Installa %1
+pt: Instalar %1
+pl: Zainstaluj %1
+ru: Установить %1
+ja: %1 をインストール
+ko: %1 설치
+zh: 安装 %1
+tw: 安裝 %1
+#514
+es: Compartido con %1; este lanzador fija %2.
+fr: Partagé avec %1 ; ce lanceur épingle %2.
+de: Geteilt mit %1; dieser Launcher legt %2 fest.
+it: Condiviso con %1; questo launcher fissa %2.
+pt: Compartilhado com %1; este launcher fixa %2.
+pl: Udostępnione z %1; ten launcher przypina %2.
+ru: Передано с %1; этот лаунчер закрепляет %2.
+ja: %1 で共有されました。このランチャーは %2 に固定しています。
+ko: %1(으)로 공유됨. 이 런처는 %2에 고정합니다.
+zh: 分享时使用 %1；此启动器固定为 %2。
+tw: 分享時使用 %1；此啟動器固定為 %2。
+#515
+es: Estos ajustes no traen nada que este lanzador pueda importar.
+fr: Ces réglages ne contiennent rien que ce lanceur puisse importer.
+de: Diese Einstellungen enthalten nichts, was dieser Launcher importieren kann.
+it: Queste impostazioni non contengono nulla che questo launcher possa importare.
+pt: Estas configurações não trazem nada que este launcher possa importar.
+pl: Te ustawienia nie zawierają nic, co ten launcher może zaimportować.
+ru: В этих настройках нет ничего, что этот лаунчер может импортировать.
+ja: これらの設定には、このランチャーでインポートできるものがありません。
+ko: 이 설정에는 이 런처가 가져올 수 있는 것이 없습니다.
+zh: 这些设置中没有此启动器可导入的内容。
+tw: 這些設定中沒有此啟動器可匯入的內容。
+#516
+es: No cambia nada: estos ajustes ya coinciden.
+fr: Rien ne change : ces réglages correspondent déjà.
+de: Nichts ändert sich: Diese Einstellungen stimmen schon überein.
+it: Non cambia nulla: queste impostazioni coincidono già.
+pt: Nada muda: estas configurações já coincidem.
+pl: Nic się nie zmienia: ustawienia już się zgadzają.
+ru: Ничего не изменится: настройки уже совпадают.
+ja: 変更はありません。設定はすでに一致しています。
+ko: 바뀌는 것이 없습니다. 설정이 이미 같습니다.
+zh: 没有变化：这些设置已一致。
+tw: 沒有變化：這些設定已一致。
+#517
+es: %1 sin aplicar
+fr: %1 non appliqué(s)
+de: %1 nicht übernommen
+it: %1 non applicati
+pt: %1 não aplicado(s)
+pl: Nie zastosowano: %1
+ru: Не применено: %1
+ja: %1 件未適用
+ko: %1개 적용 안 됨
+zh: %1 项未应用
+tw: %1 項未套用
+#518
+es: El portapapeles está vacío. Copia antes el código entero, desde XSEMU1: hasta su último carácter.
+fr: Le presse-papiers est vide. Copiez d'abord tout le code, de XSEMU1: jusqu'au dernier caractère.
+de: Die Zwischenablage ist leer. Kopieren Sie zuerst den ganzen Code, von XSEMU1: bis zum letzten Zeichen.
+it: Gli appunti sono vuoti. Copia prima l'intero codice, da XSEMU1: fino all'ultimo carattere.
+pt: A área de transferência está vazia. Copie antes o código inteiro, de XSEMU1: até o último caractere.
+pl: Schowek jest pusty. Najpierw skopiuj cały kod, od XSEMU1: do ostatniego znaku.
+ru: Буфер обмена пуст. Сначала скопируйте весь код, от XSEMU1: до последнего символа.
+ja: クリップボードが空です。先に XSEMU1: から最後の文字までコード全体をコピーしてください。
+ko: 클립보드가 비어 있습니다. 먼저 XSEMU1:부터 마지막 문자까지 코드 전체를 복사하세요.
+zh: 剪贴板为空。请先完整复制代码，从 XSEMU1: 到最后一个字符。
+tw: 剪貼簿為空。請先完整複製代碼，從 XSEMU1: 到最後一個字元。
+#519
+es: %1 es demasiado grande para ser un perfil de ajustes de XSEmu.
+fr: %1 est trop volumineux pour être un profil de réglages XSEmu.
+de: %1 ist zu groß für ein XSEmu-Einstellungsprofil.
+it: %1 è troppo grande per essere un profilo di impostazioni di XSEmu.
+pt: %1 é grande demais para ser um perfil de configurações do XSEmu.
+pl: %1 jest zbyt duży, by był profilem ustawień XSEmu.
+ru: %1 слишком велик для профиля настроек XSEmu.
+ja: %1 は XSEmu の設定プロファイルとしては大きすぎます。
+ko: %1은(는) XSEmu 설정 프로필이라기에는 너무 큽니다.
+zh: %1 太大，不可能是 XSEmu 设置配置文件。
+tw: %1 太大，不可能是 XSEmu 設定檔。
+#520
+es: No se puede leer %1: %2.
+fr: Impossible de lire %1 : %2.
+de: %1 kann nicht gelesen werden: %2.
+it: Impossibile leggere %1: %2.
+pt: Não é possível ler %1: %2.
+pl: Nie można odczytać %1: %2.
+ru: Невозможно прочитать %1: %2.
+ja: %1 を読み込めません: %2。
+ko: %1을(를) 읽을 수 없습니다: %2.
+zh: 无法读取 %1：%2。
+tw: 無法讀取 %1：%2。
+#521
+es: Importar ajustes
+fr: Importer des réglages
+de: Einstellungen importieren
+it: Importa impostazioni
+pt: Importar configurações
+pl: Importuj ustawienia
+ru: Импорт настроек
+ja: 設定をインポート
+ko: 설정 가져오기
+zh: 导入设置
+tw: 匯入設定
+#522
+es: Continuar jugando
+fr: Reprendre
+de: Weiterspielen
+it: Riprendi a giocare
+pt: Continuar jogando
+pl: Wróć do gry
+ru: Продолжить игру
+ja: 続きから遊ぶ
+ko: 이어서 플레이
+zh: 继续游戏
+tw: 繼續遊戲
+#523
+es: Detalles
+fr: Détails
+de: Details
+it: Dettagli
+pt: Detalhes
+pl: Szczegóły
+ru: Подробнее
+ja: 詳細
+ko: 세부 정보
+zh: 详情
+tw: 詳細資料
+#524
+es: Suelta para añadir esta carpeta a la biblioteca
+fr: Déposez pour ajouter ce dossier à la bibliothèque
+de: Ablegen, um diesen Ordner zur Bibliothek hinzuzufügen
+it: Rilascia per aggiungere questa cartella alla libreria
+pt: Solte para adicionar esta pasta à biblioteca
+pl: Upuść, aby dodać ten folder do biblioteki
+ru: Отпустите, чтобы добавить папку в библиотеку
+ja: ドロップしてこのフォルダーをライブラリに追加
+ko: 놓아서 이 폴더를 라이브러리에 추가
+zh: 拖放以将此文件夹添加到游戏库
+tw: 拖放以將此資料夾新增到遊戲庫
+#525
+es: Añadir juegos
+fr: Ajouter des jeux
+de: Spiele hinzufügen
+it: Aggiungi giochi
+pt: Adicionar jogos
+pl: Dodaj gry
+ru: Добавить игры
+ja: ゲームを追加
+ko: 게임 추가
+zh: 添加游戏
+tw: 新增遊戲
+#526
+es: Jugando ahora
+fr: En cours
+de: Läuft gerade
+it: In gioco
+pt: Jogando agora
+pl: Teraz grane
+ru: Сейчас играет
+ja: プレイ中
+ko: 지금 플레이 중
+zh: 正在游玩
+tw: 正在遊玩
+#527
+es: Reanudar
+fr: Reprendre
+de: Fortsetzen
+it: Riprendi
+pt: Retomar
+pl: Wznów
+ru: Продолжить
+ja: 再開
+ko: 재개
+zh: 继续
+tw: 繼續
+#528
+es: Detener juego
+fr: Arrêter le jeu
+de: Spiel beenden
+it: Ferma il gioco
+pt: Parar jogo
+pl: Zatrzymaj grę
+ru: Остановить игру
+ja: ゲームを停止
+ko: 게임 중지
+zh: 停止游戏
+tw: 停止遊戲
+#529
+es: Todos los juegos
+fr: Tous les jeux
+de: Alle Spiele
+it: Tutti i giochi
+pt: Todos os jogos
+pl: Wszystkie gry
+ru: Все игры
+ja: すべてのゲーム
+ko: 모든 게임
+zh: 所有游戏
+tw: 所有遊戲
+#530
+es: Título, editor y nombre de carpeta
+fr: Titre, éditeur et nom du dossier
+de: Titel, Publisher und Ordnername
+it: Titolo, editore e nome della cartella
+pt: Título, distribuidora e nome da pasta
+pl: Tytuł, wydawca i nazwa folderu
+ru: Название, издатель и имя папки
+ja: タイトル、パブリッシャー、フォルダー名
+ko: 제목, 퍼블리셔, 폴더 이름
+zh: 标题、发行商和文件夹名称
+tw: 標題、發行商和資料夾名稱
+#531
+es: Añade tu primer juego
+fr: Ajoutez votre premier jeu
+de: Fügen Sie Ihr erstes Spiel hinzu
+it: Aggiungi il tuo primo gioco
+pt: Adicione seu primeiro jogo
+pl: Dodaj swoją pierwszą grę
+ru: Добавьте первую игру
+ja: 最初のゲームを追加
+ko: 첫 게임 추가
+zh: 添加你的第一个游戏
+tw: 新增你的第一個遊戲
+#532
+es: Elige una carpeta con juegos de Xbox Series extraídos. XSEmu Reloaded revisa cada subcarpeta en busca de un MicrosoftGame.config y añade lo que encuentra.
+fr: Choisissez un dossier contenant des titres Xbox Series extraits. XSEmu Reloaded cherche un MicrosoftGame.config dans chaque sous-dossier et ajoute ce qu'il trouve.
+de: Wählen Sie einen Ordner mit entpackten Xbox-Series-Titeln. XSEmu Reloaded prüft jeden Unterordner auf eine MicrosoftGame.config und fügt Gefundenes hinzu.
+it: Scegli una cartella con titoli Xbox Series estratti. XSEmu Reloaded cerca un MicrosoftGame.config in ogni sottocartella e aggiunge ciò che trova.
+pt: Escolha uma pasta com títulos de Xbox Series extraídos. O XSEmu Reloaded procura um MicrosoftGame.config em cada subpasta e adiciona o que encontrar.
+pl: Wybierz folder z rozpakowanymi tytułami Xbox Series. XSEmu Reloaded sprawdza każdy podfolder pod kątem MicrosoftGame.config i dodaje to, co znajdzie.
+ru: Выберите папку с распакованными играми Xbox Series. XSEmu Reloaded ищет MicrosoftGame.config в каждой подпапке и добавляет найденное.
+ja: 展開済みの Xbox Series タイトルがあるフォルダーを選んでください。XSEmu Reloaded は各サブフォルダーで MicrosoftGame.config を探し、見つかったものを追加します。
+ko: 압축을 푼 Xbox Series 타이틀이 있는 폴더를 고르세요. XSEmu Reloaded가 각 하위 폴더에서 MicrosoftGame.config를 찾아 발견한 것을 추가합니다.
+zh: 选择存放已解压 Xbox Series 游戏的文件夹。XSEmu Reloaded 会在每个子文件夹中查找 MicrosoftGame.config 并添加找到的游戏。
+tw: 選擇存放已解壓 Xbox Series 遊戲的資料夾。XSEmu Reloaded 會在每個子資料夾中尋找 MicrosoftGame.config 並新增找到的遊戲。
+#533
+es: Añadir carpeta de juegos
+fr: Ajouter un dossier de jeux
+de: Spieleordner hinzufügen
+it: Aggiungi cartella dei giochi
+pt: Adicionar pasta de jogos
+pl: Dodaj folder gier
+ru: Добавить папку с играми
+ja: ゲームフォルダーを追加
+ko: 게임 폴더 추가
+zh: 添加游戏文件夹
+tw: 新增遊戲資料夾
+#534
+es: También puedes soltar una carpeta en cualquier parte de esta ventana
+fr: Vous pouvez aussi déposer un dossier n'importe où dans cette fenêtre
+de: Sie können einen Ordner auch irgendwo auf dieses Fenster ziehen
+it: Puoi anche trascinare una cartella in qualsiasi punto di questa finestra
+pt: Você também pode soltar uma pasta em qualquer lugar desta janela
+pl: Możesz też upuścić folder w dowolnym miejscu tego okna
+ru: Можно также перетащить папку в любое место этого окна
+ja: このウィンドウのどこにでもフォルダーをドロップできます
+ko: 이 창의 아무 곳에나 폴더를 놓아도 됩니다
+zh: 你也可以把文件夹拖放到此窗口的任意位置
+tw: 你也可以把資料夾拖放到此視窗的任意位置
+#535
+es: La búsqueda mira títulos, editores y nombres de carpeta de tu biblioteca. Puede que el juego esté en una carpeta que XSEmu Reloaded aún no examina.
+fr: La recherche porte sur les titres, éditeurs et noms de dossiers de votre bibliothèque. Le jeu est peut-être dans un dossier que XSEmu Reloaded n'analyse pas encore.
+de: Die Suche durchsucht Titel, Publisher und Ordnernamen Ihrer Bibliothek. Das Spiel liegt vielleicht in einem Ordner, den XSEmu Reloaded noch nicht durchsucht.
+it: La ricerca guarda titoli, editori e nomi delle cartelle nella libreria. Il gioco potrebbe essere in una cartella che XSEmu Reloaded non analizza ancora.
+pt: A pesquisa olha títulos, distribuidoras e nomes de pastas na sua biblioteca. O jogo pode estar numa pasta que o XSEmu Reloaded ainda não verifica.
+pl: Wyszukiwanie obejmuje tytuły, wydawców i nazwy folderów w bibliotece. Gra może być w folderze, którego XSEmu Reloaded jeszcze nie skanuje.
+ru: Поиск идёт по названиям, издателям и именам папок в библиотеке. Возможно, игра в папке, которую XSEmu Reloaded ещё не сканирует.
+ja: 検索はライブラリのタイトル、パブリッシャー、フォルダー名を対象にします。XSEmu Reloaded がまだスキャンしていないフォルダーにゲームがあるかもしれません。
+ko: 검색은 라이브러리의 제목, 퍼블리셔, 폴더 이름을 봅니다. XSEmu Reloaded가 아직 검색하지 않는 폴더에 게임이 있을 수 있습니다.
+zh: 搜索会查找游戏库中的标题、发行商和文件夹名称。游戏可能位于 XSEmu Reloaded 尚未扫描的文件夹中。
+tw: 搜尋會查找遊戲庫中的標題、發行商和資料夾名稱。遊戲可能位於 XSEmu Reloaded 尚未掃描的資料夾中。
+#536
+es: Borrar búsqueda
+fr: Effacer la recherche
+de: Suche löschen
+it: Cancella ricerca
+pt: Limpar pesquisa
+pl: Wyczyść wyszukiwanie
+ru: Очистить поиск
+ja: 検索をクリア
+ko: 검색 지우기
+zh: 清除搜索
+tw: 清除搜尋
+#537
+es: Jugados recientemente
+fr: Joués récemment
+de: Zuletzt gespielt
+it: Giocati di recente
+pt: Jogados recentemente
+pl: Ostatnio grane
+ru: Недавние
+ja: 最近プレイ
+ko: 최근 플레이
+zh: 最近玩过
+tw: 最近玩過
+#538
+es: Nombre
+fr: Nom
+de: Name
+it: Nome
+pt: Nome
+pl: Nazwa
+ru: Название
+ja: 名前
+ko: 이름
+zh: 名称
+tw: 名稱
+#539
+es: %1 de %2 juegos
+fr: %1 sur %2 jeux
+de: %1 von %2 Spielen
+it: %1 di %2 giochi
+pt: %1 de %2 jogos
+pl: %1 z %2 gier
+ru: %1 из %2 игр
+ja: %2 本中 %1 本
+ko: 게임 %2개 중 %1개
+zh: %2 个游戏中的 %1 个
+tw: %2 個遊戲中的 %1 個
+#540
+es: Ningún juego coincide con “%1”
+fr: Aucun jeu ne correspond à « %1 »
+de: Keine Spiele passen zu „%1“
+it: Nessun gioco corrisponde a “%1”
+pt: Nenhum jogo corresponde a “%1”
+pl: Brak gier pasujących do „%1”
+ru: Нет игр по запросу «%1»
+ja: 「%1」に一致するゲームはありません
+ko: “%1”과(와) 일치하는 게임 없음
+zh: 没有与“%1”匹配的游戏
+tw: 沒有與「%1」相符的遊戲
+#541
+es: Resultados para “%1”
+fr: Résultats pour « %1 »
+de: Ergebnisse für „%1“
+it: Risultati per “%1”
+pt: Resultados para “%1”
+pl: Wyniki dla „%1”
+ru: Результаты по запросу «%1»
+ja: 「%1」の結果
+ko: “%1” 검색 결과
+zh: “%1”的搜索结果
+tw: 「%1」的搜尋結果
+#542
+es: Faltan los archivos del juego
+fr: Fichiers du jeu manquants
+de: Spieldateien fehlen
+it: File del gioco mancanti
+pt: Arquivos do jogo faltando
+pl: Brak plików gry
+ru: Нет файлов игры
+ja: ゲームファイルがありません
+ko: 게임 파일 없음
+zh: 游戏文件缺失
+tw: 遊戲檔案遺失
+#543
+es: Jugando · en Jugando ahora
+fr: En jeu · dans En cours
+de: Läuft · in Läuft gerade
+it: In gioco · in In gioco
+pt: Jogando · em Jogando agora
+pl: Gra · w Teraz grane
+ru: Играет · в «Сейчас играет»
+ja: プレイ中 · プレイ中画面
+ko: 플레이 중 · 지금 플레이 중에서
+zh: 游玩中 · 在“正在游玩”
+tw: 遊玩中 · 在「正在遊玩」
+#544
+es: En pausa · en Jugando ahora
+fr: En pause · dans En cours
+de: Pausiert · in Läuft gerade
+it: In pausa · in In gioco
+pt: Pausado · em Jogando agora
+pl: Wstrzymana · w Teraz grane
+ru: Пауза · в «Сейчас играет»
+ja: 一時停止中 · プレイ中画面
+ko: 일시 정지 · 지금 플레이 중에서
+zh: 已暂停 · 在“正在游玩”
+tw: 已暫停 · 在「正在遊玩」
+#545
+es: Detén %1 para jugar
+fr: Arrêtez %1 pour jouer
+de: Beenden Sie %1, um zu spielen
+it: Ferma %1 per giocare
+pt: Pare %1 para jogar
+pl: Zatrzymaj %1, aby grać
+ru: Остановите %1, чтобы играть
+ja: プレイするには %1 を停止してください
+ko: 플레이하려면 %1을(를) 멈추세요
+zh: 停止 %1 后才能开始游戏
+tw: 停止 %1 後才能開始遊戲
+#546
+es: En ejecución
+fr: En cours
+de: Läuft
+it: In esecuzione
+pt: Em execução
+pl: Uruchomiona
+ru: Запущена
+ja: 実行中
+ko: 실행 중
+zh: 运行中
+tw: 執行中
+#547
+es: %1 retenidos
+fr: %1 réservés
+de: %1 belegt
+it: %1 trattenuti
+pt: %1 retidos
+pl: Zajęte: %1
+ru: Занято %1
+ja: %1 確保中
+ko: %1 점유
+zh: 占用 %1
+tw: 占用 %1
+#548
+es: Un juego en pausa conserva su memoria. Los precalentamientos y otros juegos esperan hasta que lo detengas, porque solo funciona un emulador a la vez.
+fr: Un jeu en pause garde sa mémoire. Les préchauffages et les autres jeux attendent que vous l'arrêtiez, car un seul émulateur tourne à la fois.
+de: Ein pausiertes Spiel behält seinen Speicher. Aufwärmen und andere Spiele warten, bis Sie es beenden, da immer nur ein Emulator läuft.
+it: Un gioco in pausa mantiene la sua memoria. Riscaldamenti e altri giochi attendono finché non lo fermi, perché gira un solo emulatore alla volta.
+pt: Um jogo pausado mantém a memória. Aquecimentos e outros jogos esperam até você pará-lo, porque só um emulador roda por vez.
+pl: Wstrzymana gra zachowuje pamięć. Rozgrzewki i inne gry czekają, aż ją zatrzymasz, bo naraz działa tylko jeden emulator.
+ru: Игра на паузе удерживает свою память. Прогревы и другие игры ждут, пока вы её не остановите, потому что одновременно работает только один эмулятор.
+ja: 一時停止中のゲームはメモリを保持します。同時に動くエミュレーターは 1 つだけなので、停止するまでウォームアップや他のゲームは待機します。
+ko: 일시 정지한 게임은 메모리를 유지합니다. 에뮬레이터는 한 번에 하나만 실행되므로 멈출 때까지 워밍업과 다른 게임은 기다립니다.
+zh: 暂停的游戏会保留其内存。由于同一时间只能运行一个模拟器，预热和其他游戏会等到你停止它。
+tw: 暫停的遊戲會保留其記憶體。由於同一時間只能執行一個模擬器，預熱和其他遊戲會等到你停止它。
+#549
+es: Los precalentamientos y otros juegos esperan hasta que lo detengas, porque solo funciona un emulador a la vez.
+fr: Les préchauffages et les autres jeux attendent que vous l'arrêtiez, car un seul émulateur tourne à la fois.
+de: Aufwärmen und andere Spiele warten, bis Sie es beenden, da immer nur ein Emulator läuft.
+it: Riscaldamenti e altri giochi attendono finché non lo fermi, perché gira un solo emulatore alla volta.
+pt: Aquecimentos e outros jogos esperam até você pará-lo, porque só um emulador roda por vez.
+pl: Rozgrzewki i inne gry czekają, aż go zatrzymasz, bo naraz działa tylko jeden emulator.
+ru: Прогревы и другие игры ждут, пока вы его не остановите, потому что одновременно работает только один эмулятор.
+ja: 同時に動くエミュレーターは 1 つだけなので、停止するまでウォームアップや他のゲームは待機します。
+ko: 에뮬레이터는 한 번에 하나만 실행되므로 멈출 때까지 워밍업과 다른 게임은 기다립니다.
+zh: 由于同一时间只能运行一个模拟器，预热和其他游戏会等到你停止它。
+tw: 由於同一時間只能執行一個模擬器，預熱和其他遊戲會等到你停止它。
+#550
+es: Volver al juego
+fr: Retour au jeu
+de: Zurück zum Spiel
+it: Torna al gioco
+pt: Voltar ao jogo
+pl: Wróć do gry
+ru: Назад в игру
+ja: ゲームに戻る
+ko: 게임으로 돌아가기
+zh: 回到游戏
+tw: 回到遊戲
+#551
+es: Ventana propia
+fr: Fenêtre propre
+de: Eigenes Fenster
+it: Finestra propria
+pt: Janela própria
+pl: Własne okno
+ru: Своё окно
+ja: 専用ウィンドウ
+ko: 자체 창
+zh: 独立窗口
+tw: 獨立視窗
+#552
+es: Mostrar ventana
+fr: Afficher la fenêtre
+de: Fenster anzeigen
+it: Mostra finestra
+pt: Mostrar janela
+pl: Pokaż okno
+ru: Показать окно
+ja: ウィンドウを表示
+ko: 창 표시
+zh: 显示窗口
+tw: 顯示視窗
+#553
+es: Cuando dos mods traen el mismo archivo, gana el que se carga después. La carpeta del juego nunca se modifica.
+fr: Quand deux mods contiennent le même fichier, le dernier chargé l'emporte. Le dossier du jeu n'est jamais modifié.
+de: Haben zwei Mods dieselbe Datei, gewinnt die später geladene. Der Ordner des Spiels wird nie geändert.
+it: Se due mod hanno lo stesso file, vince quella caricata dopo. La cartella del gioco non viene mai modificata.
+pt: Quando dois mods trazem o mesmo arquivo, vence o carregado depois. A pasta do jogo nunca é alterada.
+pl: Gdy dwa mody mają ten sam plik, wygrywa wczytany później. Folder gry nigdy nie jest zmieniany.
+ru: Если два мода содержат один файл, побеждает загруженный позже. Папка игры никогда не изменяется.
+ja: 2 つの Mod が同じファイルを持つ場合は、後に読み込まれた方が優先されます。ゲーム本体のフォルダーは変更されません。
+ko: 두 모드가 같은 파일을 가지면 나중에 불러온 것이 우선합니다. 게임 폴더는 절대 바뀌지 않습니다.
+zh: 两个模组包含同一文件时，后加载的生效。游戏自身的文件夹绝不会被修改。
+tw: 兩個模組包含同一檔案時，後載入的生效。遊戲自身的資料夾絕不會被修改。
+#554
+es: Elige un runner para este juego para usar sus mods.
+fr: Choisissez un runner pour ce jeu pour jouer avec ses mods.
+de: Wählen Sie einen Runner für dieses Spiel, um seine Mods zu nutzen.
+it: Scegli un runner per questo gioco per usare le sue mod.
+pt: Escolha um runner para este jogo para usar os mods.
+pl: Wybierz runner dla tej gry, aby grać z modami.
+ru: Выберите раннер для этой игры, чтобы играть с модами.
+ja: Mod を使ってプレイするには、このゲームのランナーを選んでください。
+ko: 모드로 플레이하려면 이 게임의 러너를 고르세요.
+zh: 为此游戏选择运行器才能使用其模组。
+tw: 為此遊戲選擇執行器才能使用其模組。
+#555
+es: %1 de %2 activados
+fr: %1 sur %2 activés
+de: %1 von %2 aktiv
+it: %1 di %2 attive
+pt: %1 de %2 ativados
+pl: Włączone: %1 z %2
+ru: Включено %1 из %2
+ja: %2 個中 %1 個オン
+ko: %2개 중 %1개 켜짐
+zh: 已启用 %1/%2
+tw: 已啟用 %1/%2
+#556
+es: Aún no hay mods para este juego. Añade uno en la página Mods.
+fr: Pas encore de mods pour ce jeu. Ajoutez-en un dans la page Mods.
+de: Noch keine Mods für dieses Spiel. Fügen Sie eine auf der Seite Mods hinzu.
+it: Ancora nessuna mod per questo gioco. Aggiungine una nella pagina Mod.
+pt: Ainda não há mods para este jogo. Adicione um na página Mods.
+pl: Brak modów dla tej gry. Dodaj go na stronie Mody.
+ru: Модов для этой игры пока нет. Добавьте мод на странице «Моды».
+ja: このゲームの Mod はまだありません。Mod ページで追加してください。
+ko: 이 게임의 모드가 아직 없습니다. 모드 페이지에서 추가하세요.
+zh: 此游戏还没有模组。请在模组页面添加。
+tw: 此遊戲還沒有模組。請在模組頁面新增。
+#557
+es: Complemento
+fr: Plugin
+de: Plugin
+it: Plugin
+pt: Plugin
+pl: Wtyczka
+ru: Плагин
+ja: プラグイン
+ko: 플러그인
+zh: 插件
+tw: 外掛
+#558
+es: Conflicto
+fr: Conflit
+de: Konflikt
+it: Conflitto
+pt: Conflito
+pl: Konflikt
+ru: Конфликт
+ja: 競合
+ko: 충돌
+zh: 冲突
+tw: 衝突
+#559
+es: Desactivado
+fr: Désactivé
+de: Aus
+it: Disattivato
+pt: Desligado
+pl: Wyłączone
+ru: Выкл.
+ja: オフ
+ko: 끔
+zh: 关闭
+tw: 關閉
+#560
+es: Cargar antes
+fr: Charger plus tôt
+de: Früher laden
+it: Carica prima
+pt: Carregar antes
+pl: Wczytaj wcześniej
+ru: Загружать раньше
+ja: 先に読み込む
+ko: 먼저 불러오기
+zh: 提前加载
+tw: 提前載入
+#561
+es: Cargar después (gana con sus archivos)
+fr: Charger plus tard (ses fichiers l'emportent)
+de: Später laden (gewinnt bei seinen Dateien)
+it: Carica dopo (vince sui suoi file)
+pt: Carregar depois (vence com seus arquivos)
+pl: Wczytaj później (jego pliki wygrywają)
+ru: Загружать позже (его файлы важнее)
+ja: 後で読み込む（そのファイルが優先）
+ko: 나중에 불러오기(파일이 우선)
+zh: 延后加载（其文件优先）
+tw: 延後載入（其檔案優先）
+#562
+es: Quitar de la biblioteca
+fr: Retirer de la bibliothèque
+de: Aus der Bibliothek entfernen
+it: Rimuovi dalla libreria
+pt: Remover da biblioteca
+pl: Usuń z biblioteki
+ru: Удалить из библиотеки
+ja: ライブラリから削除
+ko: 라이브러리에서 제거
+zh: 从库中移除
+tw: 從庫中移除
+#563
+es: Activado para este juego
+fr: Activé pour ce jeu
+de: Für dieses Spiel an
+it: Attiva per questo gioco
+pt: Ligado para este jogo
+pl: Włączony dla tej gry
+ru: Включено для этой игры
+ja: このゲームでオン
+ko: 이 게임에서 켬
+zh: 对此游戏启用
+tw: 對此遊戲啟用
+#564
+es: Desactivado para este juego
+fr: Désactivé pour ce jeu
+de: Für dieses Spiel aus
+it: Disattiva per questo gioco
+pt: Desligado para este jogo
+pl: Wyłączony dla tej gry
+ru: Выключено для этой игры
+ja: このゲームでオフ
+ko: 이 게임에서 끔
+zh: 对此游戏禁用
+tw: 對此遊戲停用
+#565
+es: Añadir ZIP…
+fr: Ajouter un ZIP…
+de: ZIP hinzufügen…
+it: Aggiungi ZIP…
+pt: Adicionar ZIP…
+pl: Dodaj ZIP…
+ru: Добавить ZIP…
+ja: ZIP を追加…
+ko: ZIP 추가…
+zh: 添加 ZIP…
+tw: 新增 ZIP…
+#566
+es: Añadir carpeta…
+fr: Ajouter un dossier…
+de: Ordner hinzufügen…
+it: Aggiungi cartella…
+pt: Adicionar pasta…
+pl: Dodaj folder…
+ru: Добавить папку…
+ja: フォルダーを追加…
+ko: 폴더 추가…
+zh: 添加文件夹…
+tw: 新增資料夾…
+#567
+es: Mods para cada juego, con cualquier runner
+fr: Des mods pour chaque jeu, avec chaque runner
+de: Mods für jedes Spiel, mit jedem Runner
+it: Mod per ogni gioco, con ogni runner
+pt: Mods para cada jogo, com qualquer runner
+pl: Mody dla każdej gry, z każdym runnerem
+ru: Моды для каждой игры с любым раннером
+ja: ゲームごとの Mod を、どのランナーでも
+ko: 게임마다, 모든 러너에서 쓰는 모드
+zh: 每个游戏的模组，适用于所有运行器
+tw: 每個遊戲的模組，適用於所有執行器
+#568
+es: Elige la carpeta de un mod
+fr: Choisissez le dossier d'un mod
+de: Ordner einer Mod wählen
+it: Scegli la cartella di una mod
+pt: Escolha a pasta de um mod
+pl: Wybierz folder moda
+ru: Выберите папку мода
+ja: Mod のフォルダーを選択
+ko: 모드 폴더 선택
+zh: 选择模组文件夹
+tw: 選擇模組資料夾
+#569
+es: Elige un ZIP de mod
+fr: Choisissez un ZIP de mod
+de: Mod-ZIP wählen
+it: Scegli lo ZIP di una mod
+pt: Escolha um ZIP de mod
+pl: Wybierz ZIP moda
+ru: Выберите ZIP мода
+ja: Mod の ZIP を選択
+ko: 모드 ZIP 선택
+zh: 选择模组 ZIP
+tw: 選擇模組 ZIP
+#570
+es: Añadir un mod para %1
+fr: Ajouter un mod pour %1
+de: Mod für %1 hinzufügen
+it: Aggiungi una mod per %1
+pt: Adicionar um mod para %1
+pl: Dodaj mod dla %1
+ru: Добавить мод для %1
+ja: %1 の Mod を追加
+ko: %1용 모드 추가
+zh: 为 %1 添加模组
+tw: 為 %1 新增模組
+#571
+es: Desde %1. Sus archivos se asignan a las rutas propias del juego, sea cual sea la carpeta en la que vengan.
+fr: Depuis %1. Ses fichiers sont associés aux chemins du jeu, quel que soit le dossier où ils sont rangés.
+de: Aus %1. Seine Dateien werden den Pfaden des Spiels zugeordnet, egal in welchem Ordner sie verpackt sind.
+it: Da %1. I suoi file vengono mappati sui percorsi del gioco, in qualunque cartella siano impacchettati.
+pt: De %1. Os arquivos são mapeados para os caminhos do próprio jogo, seja qual for a pasta em que vierem.
+pl: Z %1. Jego pliki są przypisywane do ścieżek gry, niezależnie od folderu, w którym są spakowane.
+ru: Из %1. Его файлы сопоставляются с путями игры, в какой бы папке они ни лежали.
+ja: %1 から。ファイルはどのフォルダーに入っていても、ゲームのパスに合わせて配置されます。
+ko: %1에서. 파일이 어떤 폴더에 들어 있든 게임 자체 경로에 맞춰 배치됩니다.
+zh: 来自 %1。无论文件打包在哪个文件夹中，都会映射到游戏自身的路径。
+tw: 來自 %1。無論檔案打包在哪個資料夾中，都會對應到遊戲自身的路徑。
+#572
+es: Opcional, como 1.2
+fr: Facultatif, par exemple 1.2
+de: Optional, etwa 1.2
+it: Facoltativo, ad esempio 1.2
+pt: Opcional, como 1.2
+pl: Opcjonalnie, np. 1.2
+ru: Необязательно, например 1.2
+ja: 任意（例: 1.2）
+ko: 선택 사항(예: 1.2)
+zh: 可选，例如 1.2
+tw: 選填，例如 1.2
+#573
+es: Añadir mod
+fr: Ajouter le mod
+de: Mod hinzufügen
+it: Aggiungi mod
+pt: Adicionar mod
+pl: Dodaj mod
+ru: Добавить мод
+ja: Mod を追加
+ko: 모드 추가
+zh: 添加模组
+tw: 新增模組
+#574
+es: Añadiendo %1…
+fr: Ajout de %1…
+de: %1 wird hinzugefügt…
+it: Aggiunta di %1…
+pt: Adicionando %1…
+pl: Dodawanie %1…
+ru: Добавление %1…
+ja: %1 を追加中…
+ko: %1 추가 중…
+zh: 正在添加 %1…
+tw: 正在新增 %1…
+#575
+es: Se añadió %1 (%2 archivos). Está activado para %3 y se carga el último.
+fr: %1 ajouté (%2 fichiers). Il est activé pour %3 et se charge en dernier.
+de: %1 hinzugefügt (%2 Dateien). Sie ist für %3 an und lädt zuletzt.
+it: Aggiunta %1 (%2 file). È attiva per %3 e si carica per ultima.
+pt: %1 adicionado (%2 arquivos). Está ligado para %3 e carrega por último.
+pl: Dodano %1 (%2 plików). Jest włączony dla %3 i wczytuje się jako ostatni.
+ru: Добавлен %1 (файлов: %2). Он включён для %3 и загружается последним.
+ja: %1 を追加しました（%2 ファイル）。%3 でオンになり、最後に読み込まれます。
+ko: %1을(를) 추가했습니다(파일 %2개). %3에서 켜져 있으며 마지막에 불러옵니다.
+zh: 已添加 %1（%2 个文件）。已对 %3 启用，并最后加载。
+tw: 已新增 %1（%2 個檔案）。已對 %3 啟用，並最後載入。
+#576
+es: No se pudo añadir el mod: %1
+fr: Impossible d'ajouter le mod : %1
+de: Die Mod konnte nicht hinzugefügt werden: %1
+it: Impossibile aggiungere la mod: %1
+pt: Não foi possível adicionar o mod: %1
+pl: Nie udało się dodać moda: %1
+ru: Не удалось добавить мод: %1
+ja: Mod を追加できませんでした: %1
+ko: 모드를 추가할 수 없습니다: %1
+zh: 无法添加模组：%1
+tw: 無法新增模組：%1
+#577
+es: Sin aplicar
+fr: Non appliqué
+de: Nicht übernommen
+it: Non applicato
+pt: Não aplicado
+pl: Nie zastosowano
+ru: Не применено
+ja: 未適用
+ko: 적용 안 됨
+zh: 未应用
+tw: 未套用
+#578
+es: Predeterminado
+fr: Par défaut
+de: Standard
+it: Predefinito
+pt: Padrão
+pl: Domyślny
+ru: По умолчанию
+ja: 既定
+ko: 기본값
+zh: 默认
+tw: 預設
+#579
+es: Editar descripción
+fr: Modifier la description
+de: Beschreibung bearbeiten
+it: Modifica descrizione
+pt: Editar descrição
+pl: Edytuj opis
+ru: Изменить описание
+ja: 説明を編集
+ko: 설명 편집
+zh: 编辑描述
+tw: 編輯描述
+#580
+es: Cambia la línea bajo el nombre de %1. Solo los runners añadidos desde una carpeta local tienen una descripción editable.
+fr: Modifiez la ligne sous le nom de %1. Seuls les runners ajoutés depuis un dossier local ont une description modifiable.
+de: Ändern Sie die Zeile unter dem Namen von %1. Nur aus einem lokalen Ordner hinzugefügte Runner haben eine bearbeitbare Beschreibung.
+it: Cambia la riga sotto il nome di %1. Solo i runner aggiunti da una cartella locale hanno una descrizione modificabile.
+pt: Mude a linha sob o nome de %1. Só runners adicionados de uma pasta local têm descrição editável.
+pl: Zmień wiersz pod nazwą %1. Tylko runnery dodane z folderu lokalnego mają edytowalny opis.
+ru: Измените строку под названием %1. Изменяемое описание есть только у раннеров из локальной папки.
+ja: %1 の名前の下の行を変更します。説明を編集できるのは、ローカルフォルダーから追加したランナーだけです。
+ko: %1 이름 아래 줄을 바꿉니다. 로컬 폴더에서 추가한 러너만 설명을 편집할 수 있습니다.
+zh: 修改 %1 名称下方的说明。只有从本地文件夹添加的运行器才能编辑描述。
+tw: 修改 %1 名稱下方的說明。只有從本機資料夾新增的執行器才能編輯描述。
+#581
+es: Versiones...
+fr: Versions...
+de: Versionen...
+it: Versioni...
+pt: Versões...
+pl: Wersje...
+ru: Версии...
+ja: バージョン...
+ko: 버전...
+zh: 版本...
+tw: 版本...
+#582
+es: Instala otra versión de %1, o una anterior
+fr: Installer une autre version de %1, ou une plus ancienne
+de: Eine andere oder ältere Version von %1 installieren
+it: Installa un'altra release di %1, o una precedente
+pt: Instale outra versão de %1, ou uma anterior
+pl: Zainstaluj inne lub wcześniejsze wydanie %1
+ru: Установить другую или более раннюю версию %1
+ja: %1 の別のリリースや以前のものをインストール
+ko: %1의 다른 릴리스나 이전 릴리스 설치
+zh: 安装 %1 的其他版本或更早版本
+tw: 安裝 %1 的其他版本或更早版本
+#583
+es: Hacer predeterminado
+fr: Définir par défaut
+de: Als Standard festlegen
+it: Imposta come predefinito
+pt: Tornar padrão
+pl: Ustaw jako domyślny
+ru: Сделать основным
+ja: 既定にする
+ko: 기본값으로 설정
+zh: 设为默认
+tw: 設為預設
+#584
+es: Los juegos sin elección propia se ejecutan con el runner predeterminado
+fr: Les jeux sans choix propre se lancent avec le runner par défaut
+de: Spiele ohne eigene Wahl laufen mit dem Standard-Runner
+it: I giochi senza una scelta propria girano con il runner predefinito
+pt: Jogos sem escolha própria rodam com o runner padrão
+pl: Gry bez własnego wyboru działają z domyślnym runnerem
+ru: Игры без своего выбора запускаются через основной раннер
+ja: 個別の選択がないゲームは既定のランナーで実行されます
+ko: 따로 고르지 않은 게임은 기본 러너로 실행됩니다
+zh: 没有单独选择的游戏使用默认运行器运行
+tw: 沒有單獨選擇的遊戲使用預設執行器執行
+#585
+es: Volver atrás
+fr: Revenir en arrière
+de: Zurücksetzen
+it: Ripristina versione
+pt: Reverter
+pl: Przywróć poprzednią
+ru: Откатить
+ja: ロールバック
+ko: 롤백
+zh: 回滚
+tw: 回復
+#586
+es: Desinstalar
+fr: Désinstaller
+de: Deinstallieren
+it: Disinstalla
+pt: Desinstalar
+pl: Odinstaluj
+ru: Удалить
+ja: アンインストール
+ko: 제거
+zh: 卸载
+tw: 解除安裝
+#587
+es: Localizar…
+fr: Localiser…
+de: Suchen…
+it: Individua…
+pt: Localizar…
+pl: Wskaż…
+ru: Указать…
+ja: 場所を指定…
+ko: 위치 지정…
+zh: 定位…
+tw: 定位…
+#588
+es: Recompilar
+fr: Recompiler
+de: Neu bauen
+it: Ricompila
+pt: Recompilar
+pl: Skompiluj ponownie
+ru: Пересобрать
+ja: 再ビルド
+ko: 다시 빌드
+zh: 重新构建
+tw: 重新建置
+#589
+es: Compila %1 de nuevo desde su código fijado, en el mismo sitio.
+fr: Recompiler %1 depuis sa source épinglée, sur place.
+de: %1 erneut aus seinem festgelegten Quellcode bauen, an Ort und Stelle.
+it: Ricompila %1 dal suo sorgente fissato, sul posto.
+pt: Compila %1 de novo a partir do código fixado, no mesmo lugar.
+pl: Skompiluj %1 ponownie z przypiętego źródła, na miejscu.
+ru: Пересобрать %1 из закреплённого исходника на месте.
+ja: 固定されたソースから %1 をその場で再ビルドします。
+ko: 고정된 소스에서 %1을(를) 제자리에서 다시 빌드합니다.
+zh: 从固定的源码就地重新构建 %1。
+tw: 從固定的原始碼就地重新建置 %1。
+#590
+es: Instalar
+fr: Installer
+de: Installieren
+it: Installa
+pt: Instalar
+pl: Zainstaluj
+ru: Установить
+ja: インストール
+ko: 설치
+zh: 安装
+tw: 安裝
+#591
+es: Origen
+fr: Source
+de: Quelle
+it: Fonte
+pt: Origem
+pl: Źródło
+ru: Источник
+ja: 入手元
+ko: 출처
+zh: 来源
+tw: 來源
+#592
+es: Réplica
+fr: Miroir
+de: Spiegel
+it: Mirror
+pt: Espelho
+pl: Kopia lustrzana
+ru: Зеркало
+ja: ミラー
+ko: 미러
+zh: 镜像
+tw: 鏡像
+#593
+es: Abrir carpeta del programa
+fr: Ouvrir le dossier du programme
+de: Programmordner öffnen
+it: Apri cartella del programma
+pt: Abrir pasta do programa
+pl: Otwórz folder programu
+ru: Открыть папку программы
+ja: プログラムフォルダーを開く
+ko: 프로그램 폴더 열기
+zh: 打开程序文件夹
+tw: 開啟程式資料夾
+#594
+es: Guardado en
+fr: Conservé dans
+de: Gespeichert in
+it: Conservato in
+pt: Guardado em
+pl: Przechowywany w
+ru: Хранится в
+ja: 保存場所
+ko: 보관 위치
+zh: 存放于
+tw: 存放於
+#595
+es: Todos los juegos reciben estos interruptores tal como están aquí. Los Ajustes por juego, en la página de detalles de cada uno, pueden cambiarlos solo para ese juego.
+fr: Chaque jeu reçoit ces interrupteurs tels que réglés ici. Les Réglages par jeu, dans sa page de détails, peuvent les modifier pour ce jeu seul.
+de: Jedes Spiel erhält diese Schalter wie hier eingestellt. Die Einstellungen pro Spiel auf seiner Detailseite können sie nur für dieses Spiel ändern.
+it: Ogni gioco riceve questi interruttori come impostati qui. Le Impostazioni per gioco, nella sua pagina dei dettagli, possono cambiarli solo per quel gioco.
+pt: Todo jogo recebe estas chaves como definidas aqui. As Configurações por jogo, na página de detalhes dele, podem mudá-las só para aquele jogo.
+pl: Każda gra dostaje te przełączniki ustawione tutaj. Ustawienia dla gry, na jej stronie szczegółów, mogą je zmienić tylko dla tej gry.
+ru: Каждая игра получает эти переключатели такими, как здесь. «Настройки для игры» на её странице могут изменить их только для неё.
+ja: すべてのゲームはここでの設定どおりにこれらのスイッチを受け取ります。各ゲームの詳細ページの「ゲームごとの上書き」で、そのゲームだけ変更できます。
+ko: 모든 게임은 여기서 정한 대로 이 스위치를 받습니다. 각 게임 세부 정보 페이지의 게임별 설정에서 그 게임만 따로 바꿀 수 있습니다.
+zh: 所有游戏都会按此处的设置获得这些开关。游戏详情页中的“按游戏覆盖设置”可以只为该游戏更改。
+tw: 所有遊戲都會依此處的設定取得這些開關。遊戲詳細資料頁中的「依遊戲覆寫設定」可以只為該遊戲變更。
+#596
+es: Teclas en el juego
+fr: Touches en jeu
+de: Tasten im Spiel
+it: Tasti nel gioco
+pt: Teclas no jogo
+pl: Klawisze w grze
+ru: Клавиши в игре
+ja: ゲーム内のキー
+ko: 게임 내 키
+zh: 游戏内按键
+tw: 遊戲內按鍵
+#597
+es: Descargar código fijado
+fr: Télécharger la source épinglée
+de: Festgelegten Quellcode herunterladen
+it: Scarica il sorgente fissato
+pt: Baixar código fixado
+pl: Pobierz przypięte źródło
+ru: Загрузить закреплённый исходник
+ja: 固定されたソースをダウンロード
+ko: 고정된 소스 다운로드
+zh: 下载固定的源码
+tw: 下載固定的原始碼
+#598
+es: Descargar versión
+fr: Télécharger la version
+de: Release herunterladen
+it: Scarica la release
+pt: Baixar versão
+pl: Pobierz wydanie
+ru: Загрузить релиз
+ja: リリースをダウンロード
+ko: 릴리스 다운로드
+zh: 下载发布版本
+tw: 下載發行版本
+#599
+es: Compilar desde el código fuente
+fr: Compiler depuis les sources
+de: Aus dem Quellcode bauen
+it: Compila dai sorgenti
+pt: Compilar do código-fonte
+pl: Skompiluj ze źródeł
+ru: Собрать из исходников
+ja: ソースからビルド
+ko: 소스에서 빌드
+zh: 从源码构建
+tw: 從原始碼建置
+#600
+es: Descomprimir y comprobar
+fr: Décompresser et vérifier
+de: Entpacken und prüfen
+it: Decomprimi e verifica
+pt: Descompactar e verificar
+pl: Rozpakuj i sprawdź
+ru: Распаковать и проверить
+ja: 展開して確認
+ko: 압축 풀고 확인
+zh: 解压并检查
+tw: 解壓縮並檢查
+#601
+es: Se ejecuta en segundo plano; puedes seguir usando XSEmu Reloaded.
+fr: S'exécute en arrière-plan ; vous pouvez continuer à utiliser XSEmu Reloaded.
+de: Läuft im Hintergrund; Sie können XSEmu Reloaded weiter nutzen.
+it: Viene eseguito in background; puoi continuare a usare XSEmu Reloaded.
+pt: Roda em segundo plano; você pode continuar usando o XSEmu Reloaded.
+pl: Działa w tle; możesz dalej korzystać z XSEmu Reloaded.
+ru: Работает в фоне; можно продолжать пользоваться XSEmu Reloaded.
+ja: バックグラウンドで実行されます。XSEmu Reloaded はそのまま使えます。
+ko: 백그라운드에서 실행되므로 XSEmu Reloaded를 계속 쓸 수 있습니다.
+zh: 在后台运行；你可以继续使用 XSEmu Reloaded。
+tw: 在背景執行；你可以繼續使用 XSEmu Reloaded。
+#602
+es: Abrir registro de instalación
+fr: Ouvrir le journal d'installation
+de: Installationsprotokoll öffnen
+it: Apri log di installazione
+pt: Abrir log de instalação
+pl: Otwórz dziennik instalacji
+ru: Открыть журнал установки
+ja: インストールログを開く
+ko: 설치 로그 열기
+zh: 打开安装日志
+tw: 開啟安裝記錄
+#603
+es: Se muestra en la tarjeta de %1. Déjalo vacío para recuperar la línea original.
+fr: Affiché sur la carte de %1. Videz-le pour retrouver la ligne d'origine.
+de: Wird auf der Karte von %1 angezeigt. Leeren Sie es, um die ursprüngliche Zeile wiederherzustellen.
+it: Mostrato sulla scheda di %1. Svuotalo per ripristinare la riga originale.
+pt: Aparece no cartão de %1. Apague para voltar à linha original.
+pl: Pokazywane na karcie %1. Wyczyść, aby przywrócić oryginalny wiersz.
+ru: Показывается на карточке %1. Очистите поле, чтобы вернуть исходную строку.
+ja: %1 のカードに表示されます。空にすると元の文に戻ります。
+ko: %1 카드에 표시됩니다. 비우면 원래 문장으로 돌아갑니다.
+zh: 显示在 %1 的卡片上。清空即可恢复原始说明。
+tw: 顯示在 %1 的卡片上。清空即可恢復原始說明。
+#604
+es: Guardar
+fr: Enregistrer
+de: Speichern
+it: Salva
+pt: Salvar
+pl: Zapisz
+ru: Сохранить
+ja: 保存
+ko: 저장
+zh: 保存
+tw: 儲存
+#605
+es: Restaurar %1.
+fr: Remettre %1.
+de: %1 zurücklegen.
+it: Ripristina %1.
+pt: Restaurar %1.
+pl: Przywróć %1.
+ru: Вернуть %1.
+ja: %1 を元に戻します。
+ko: %1을(를) 되돌립니다.
+zh: 恢复 %1。
+tw: 還原 %1。
+#606
+es: %1 · instalado desde esta réplica
+fr: %1 · installé depuis ce miroir
+de: %1 · von diesem Spiegel installiert
+it: %1 · installato da questo mirror
+pt: %1 · instalado deste espelho
+pl: %1 · zainstalowano z tej kopii lustrzanej
+ru: %1 · установлено с этого зеркала
+ja: %1 · このミラーからインストール
+ko: %1 · 이 미러에서 설치됨
+zh: %1 · 从此镜像安装
+tw: %1 · 從此鏡像安裝
+#607
+es: %1 no sirvió esta copia, así que vino de una réplica del mismo repositorio.
+fr: %1 n'a pas fourni cette copie ; elle vient d'un miroir du même dépôt.
+de: %1 hat diese Kopie nicht geliefert, daher kam sie von einem Spiegel desselben Repositorys.
+it: %1 non ha fornito questa copia, quindi è arrivata da un mirror dello stesso repository.
+pt: %1 não forneceu esta cópia, então ela veio de um espelho do mesmo repositório.
+pl: %1 nie udostępnił tej kopii, więc pochodzi z kopii lustrzanej tego samego repozytorium.
+ru: %1 не выдал эту копию, поэтому она получена с зеркала того же репозитория.
+ja: %1 がこのコピーを提供しなかったため、同じリポジトリのミラーから取得しました。
+ko: %1이(가) 이 복사본을 제공하지 않아 같은 저장소의 미러에서 받았습니다.
+zh: %1 未提供此副本，因此来自同一仓库的镜像。
+tw: %1 未提供此副本，因此來自同一儲存庫的鏡像。
+#608
+es: Verificado
+fr: Vérifié
+de: Verifiziert
+it: Verificato
+pt: Verificado
+pl: Zweryfikowano
+ru: Проверено
+ja: 確認済み
+ko: 확인됨
+zh: 已验证
+tw: 已驗證
+#609
+es: Sin verificar
+fr: Non vérifié
+de: Nicht verifiziert
+it: Non verificato
+pt: Não verificado
+pl: Niezweryfikowane
+ru: Не проверено
+ja: 未確認
+ko: 확인 안 됨
+zh: 未验证
+tw: 未驗證
+#610
+es: La versión publica su SHA-256 y la descarga debe coincidir con él antes de instalarse.
+fr: La version publie son SHA-256, et le téléchargement doit y correspondre avant d'être installé.
+de: Das Release veröffentlicht seinen SHA-256, und der Download muss vor der Installation dazu passen.
+it: La release pubblica il suo SHA-256 e il download deve corrispondere prima di essere installato.
+pt: A versão publica o SHA-256, e o download precisa bater com ele antes de ser instalado.
+pl: Wydanie publikuje swój SHA-256, a pobrany plik musi się z nim zgadzać przed instalacją.
+ru: Релиз публикует свой SHA-256, и загрузка должна совпасть с ним до установки.
+ja: リリースは SHA-256 を公開しており、ダウンロードはインストール前にそれと一致する必要があります。
+ko: 릴리스가 SHA-256을 게시하며, 다운로드는 설치 전에 그것과 일치해야 합니다.
+zh: 该版本公布了 SHA-256，下载内容必须与之一致才会安装。
+tw: 該版本公布了 SHA-256，下載內容必須與之一致才會安裝。
+#611
+es: El SHA-256 de la versión fijada está en la lista de runners del lanzador.
+fr: Le SHA-256 de la version épinglée figure dans la liste des runners du lanceur.
+de: Der SHA-256 des festgelegten Releases steht in der Runner-Liste des Launchers.
+it: Lo SHA-256 della release fissata è nell'elenco dei runner del launcher.
+pt: O SHA-256 da versão fixada está na lista de runners do launcher.
+pl: SHA-256 przypiętego wydania jest na liście runnerów launchera.
+ru: SHA-256 закреплённого релиза есть в списке раннеров лаунчера.
+ja: 固定リリースの SHA-256 はランチャーのランナー一覧にあります。
+ko: 고정된 릴리스의 SHA-256은 런처의 러너 목록에 있습니다.
+zh: 固定版本的 SHA-256 记录在启动器的运行器列表中。
+tw: 固定版本的 SHA-256 記錄在啟動器的執行器清單中。
+#612
+es: Esta versión no publica SHA-256, así que la descarga no se puede comprobar con el hash del autor.
+fr: Cette version ne publie pas de SHA-256 ; le téléchargement ne peut donc pas être vérifié avec l'empreinte de l'éditeur.
+de: Dieses Release veröffentlicht keinen SHA-256, daher kann der Download nicht mit dem Hash des Herausgebers geprüft werden.
+it: Questa release non pubblica lo SHA-256, quindi il download non si può verificare con l'hash dell'autore.
+pt: Esta versão não publica SHA-256, então o download não pode ser conferido com o hash do autor.
+pl: To wydanie nie publikuje SHA-256, więc pobranego pliku nie da się sprawdzić hashem wydawcy.
+ru: Этот релиз не публикует SHA-256, поэтому загрузку нельзя сверить с хешем автора.
+ja: このリリースは SHA-256 を公開していないため、ダウンロードを公開者のハッシュで確認できません。
+ko: 이 릴리스는 SHA-256을 게시하지 않아 다운로드를 게시자의 해시로 확인할 수 없습니다.
+zh: 此版本未公布 SHA-256，因此无法用发布者的哈希校验下载内容。
+tw: 此版本未公布 SHA-256，因此無法用發布者的雜湊驗證下載內容。
+#613
+es: En %1. Guarda su código, compilación, programa y caché en otra carpeta o unidad.
+fr: Dans %1. Gardez ses sources, sa compilation, son programme et son cache dans un autre dossier ou lecteur.
+de: In %1. Bewahren Sie Quellcode, Build, Programm und Cache in einem anderen Ordner oder Laufwerk auf.
+it: In %1. Tieni sorgente, build, programma e cache in un'altra cartella o unità.
+pt: Em %1. Guarde o código, a compilação, o programa e o cache em outra pasta ou unidade.
+pl: W %1. Trzymaj jego źródła, kompilację, program i pamięć podręczną w innym folderze lub na innym dysku.
+ru: В %1. Храните его исходники, сборку, программу и кэш в другой папке или на другом диске.
+ja: %1 にあります。ソース、ビルド、プログラム、キャッシュを別のフォルダーやドライブに置けます。
+ko: %1에 있습니다. 소스, 빌드, 프로그램, 캐시를 다른 폴더나 드라이브에 둘 수 있습니다.
+zh: 位于 %1。可将其源码、构建、程序和缓存放到其他文件夹或磁盘。
+tw: 位於 %1。可將其原始碼、建置、程式和快取放到其他資料夾或磁碟。
+#614
+es: Elige la carpeta a la que lo moviste. Sus archivos no se copian ni se cambian.
+fr: Choisissez le dossier où vous l'avez déplacé. Ses fichiers ne sont ni copiés ni modifiés.
+de: Wählen Sie den Ordner, in den Sie es verschoben haben. Seine Dateien werden weder kopiert noch geändert.
+it: Scegli la cartella in cui l'hai spostato. I suoi file non vengono copiati né modificati.
+pt: Escolha a pasta para onde você o moveu. Os arquivos não são copiados nem alterados.
+pl: Wybierz folder, do którego go przeniesiono. Jego pliki nie są kopiowane ani zmieniane.
+ru: Выберите папку, куда вы его переместили. Его файлы не копируются и не изменяются.
+ja: 移動先のフォルダーを選んでください。ファイルはコピーも変更もされません。
+ko: 옮긴 폴더를 고르세요. 파일은 복사되거나 바뀌지 않습니다.
+zh: 选择你移动到的文件夹。其文件不会被复制或更改。
+tw: 選擇你移動到的資料夾。其檔案不會被複製或變更。
+#615
+es: Lo quita solo de XSEmu Reloaded; sus archivos se quedan en el disco.
+fr: Le retire seulement de XSEmu Reloaded ; ses fichiers restent sur le disque.
+de: Entfernt es nur aus XSEmu Reloaded; seine Dateien bleiben auf der Festplatte.
+it: Lo rimuove solo da XSEmu Reloaded; i suoi file restano sul disco.
+pt: Remove só do XSEmu Reloaded; os arquivos ficam no disco.
+pl: Usuwa go tylko z XSEmu Reloaded; jego pliki zostają na dysku.
+ru: Удаляет его только из XSEmu Reloaded; файлы остаются на диске.
+ja: XSEmu Reloaded からのみ削除します。ファイルはディスクに残ります。
+ko: XSEmu Reloaded에서만 제거하며 파일은 디스크에 남습니다.
+zh: 仅从 XSEmu Reloaded 中移除；其文件仍保留在磁盘上。
+tw: 僅從 XSEmu Reloaded 中移除；其檔案仍保留在磁碟上。
+#616
+es: Volver a %1
+fr: Revenir à %1
+de: Auf %1 zurücksetzen
+it: Torna a %1
+pt: Voltar para %1
+pl: Przywróć %1
+ru: Откатить до %1
+ja: %1 に戻す
+ko: %1(으)로 되돌리기
+zh: 回滚到 %1
+tw: 回復到 %1
+#617
+es: Restaura la copia guardada de antes de la última instalación.
+fr: Remettre la copie conservée d'avant la dernière installation.
+de: Die vor der letzten Installation aufbewahrte Kopie zurücklegen.
+it: Ripristina la copia conservata prima dell'ultima installazione.
+pt: Restaura a cópia guardada de antes da última instalação.
+pl: Przywraca kopię zachowaną sprzed ostatniej instalacji.
+ru: Вернуть копию, сохранённую до последней установки.
+ja: 前回のインストール前に保存したコピーを元に戻します。
+ko: 마지막 설치 전에 보관한 복사본을 되돌립니다.
+zh: 恢复上次安装前保留的副本。
+tw: 還原上次安裝前保留的副本。
+#618
+es: Reinstalar
+fr: Réinstaller
+de: Neu installieren
+it: Reinstalla
+pt: Reinstalar
+pl: Zainstaluj ponownie
+ru: Переустановить
+ja: 再インストール
+ko: 다시 설치
+zh: 重新安装
+tw: 重新安裝
+#619
+es: En
+fr: Dans
+de: In
+it: In
+pt: Em
+pl: W
+ru: В
+ja: 場所：
+ko: 위치:
+zh: 位于
+tw: 位於
+#620
+es: %1 de %2
+fr: %1 sur %2
+de: %1 von %2
+it: %1 di %2
+pt: %1 de %2
+pl: %1 z %2
+ru: %1 из %2
+ja: %1/%2
+ko: %1/%2
+zh: %1/%2
+tw: %1/%2
+#621
+es: Compilados %1 crates
+fr: %1 crates compilés
+de: %1 Crates kompiliert
+it: Compilati %1 crate
+pt: %1 crates compilados
+pl: Skompilowano %1 crate'ów
+ru: Скомпилировано крейтов: %1
+ja: %1 個のクレートをコンパイル
+ko: 크레이트 %1개 컴파일됨
+zh: 已编译 %1 个 crate
+tw: 已編譯 %1 個 crate
+#622
+es: %1 · %2 de %3
+fr: %1 · %2 sur %3
+de: %1 · %2 von %3
+it: %1 · %2 di %3
+pt: %1 · %2 de %3
+pl: %1 · %2 z %3
+ru: %1 · %2 из %3
+ja: %1 · %2/%3
+ko: %1 · %2/%3
+zh: %1 · %2/%3
+tw: %1 · %2/%3
+#623
+es: No hace falta con la GPU de este PC
+fr: Inutile avec le GPU de ce PC
+de: Mit der GPU dieses PCs nicht nötig
+it: Non necessario con la GPU di questo PC
+pt: Não é necessário com a GPU deste PC
+pl: Niepotrzebne przy GPU tego komputera
+ru: Не нужно с GPU этого ПК
+ja: この PC の GPU では不要
+ko: 이 PC의 GPU에는 필요 없음
+zh: 这台电脑的 GPU 不需要
+tw: 這台電腦的 GPU 不需要
+#624
+es: Ejecutando…
+fr: En cours…
+de: Läuft…
+it: In esecuzione…
+pt: Executando…
+pl: Wykonywanie…
+ru: Выполняется…
+ja: 実行中…
+ko: 실행 중…
+zh: 正在运行…
+tw: 正在執行…
+#625
+es: Instala %1 antes.
+fr: Installez d'abord %1.
+de: Installieren Sie zuerst %1.
+it: Installa prima %1.
+pt: Instale %1 antes.
+pl: Najpierw zainstaluj %1.
+ru: Сначала установите %1.
+ja: 先に %1 をインストールしてください。
+ko: 먼저 %1을(를) 설치하세요.
+zh: 请先安装 %1。
+tw: 請先安裝 %1。
+#626
+es: Se está ejecutando ahora.
+fr: Il est en cours d'exécution.
+de: Es läuft gerade.
+it: È in esecuzione ora.
+pt: Está rodando agora.
+pl: Właśnie działa.
+ru: Сейчас выполняется.
+ja: 現在実行中です。
+ko: 지금 실행 중입니다.
+zh: 正在运行。
+tw: 正在執行。
+#627
+es: La GPU de este PC no lo necesita.
+fr: Le GPU de ce PC n'en a pas besoin.
+de: Die GPU dieses PCs braucht es nicht.
+it: La GPU di questo PC non ne ha bisogno.
+pt: A GPU deste PC não precisa disso.
+pl: GPU tego komputera tego nie potrzebuje.
+ru: GPU этого ПК это не нужно.
+ja: この PC の GPU には不要です。
+ko: 이 PC의 GPU에는 필요 없습니다.
+zh: 这台电脑的 GPU 不需要它。
+tw: 這台電腦的 GPU 不需要它。
+#628
+es: Ejecuta para ello el comando propio de %1.%2
+fr: Lance pour cela la commande propre à %1.%2
+de: Führt dafür den eigenen Befehl von %1 aus.%2
+it: Esegue per questo il comando di %1.%2
+pt: Executa para isso o comando do próprio %1.%2
+pl: Uruchamia w tym celu własne polecenie %1.%2
+ru: Выполняет для этого собственную команду %1.%2
+ja: そのために %1 自身のコマンドを実行します。%2
+ko: 이를 위해 %1 자체 명령을 실행합니다.%2
+zh: 为此运行 %1 自带的命令。%2
+tw: 為此執行 %1 內建的命令。%2
+#629
+es: Deshace lo que cambió el comando propio de %1.%2
+fr: Rétablit ce que la commande de %1 a modifié.%2
+de: Macht rückgängig, was der eigene Befehl von %1 geändert hat.%2
+it: Ripristina ciò che il comando di %1 ha cambiato.%2
+pt: Desfaz o que o comando do próprio %1 mudou.%2
+pl: Cofa to, co zmieniło własne polecenie %1.%2
+ru: Отменяет то, что изменила собственная команда %1.%2
+ja: %1 自身のコマンドが変更した内容を元に戻します。%2
+ko: %1 자체 명령이 바꾼 것을 되돌립니다.%2
+zh: 撤销 %1 自带命令所做的更改。%2
+tw: 復原 %1 內建命令所做的變更。%2
+#630
+es: Programas que pueden ejecutar tus juegos
+fr: Les programmes capables de lancer vos jeux
+de: Programme, die Ihre Spiele ausführen können
+it: Programmi che possono avviare i tuoi giochi
+pt: Programas que podem rodar seus jogos
+pl: Programy, które mogą uruchamiać twoje gry
+ru: Программы, которые могут запускать ваши игры
+ja: ゲームを実行できるプログラム
+ko: 게임을 실행할 수 있는 프로그램
+zh: 可以运行你的游戏的程序
+tw: 可以執行你的遊戲的程式

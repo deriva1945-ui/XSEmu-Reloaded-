@@ -40,8 +40,33 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
 - Sistema de traducción propio (`launcher/i18n/<código>.json`, `scripts/i18n_sync.py`) con los 13
   idiomas: es, es-mx, en, fr, de, it, pt-br, pl, ru, ja, ko, zh-hans, zh-hant.
 - Ajustes → Idioma: idioma del sistema o uno de los 13; se aplica al reiniciar el lanzador.
+- Todos los textos del lanzador pasan por `XT()` (1554 textos) y están traducidos al 100 % en los 12
+  idiomas además del inglés. Herramientas: `scripts/i18n_wrap.py` y `scripts/i18n_wrap2.py` (marcan
+  los textos visibles del código), `scripts/i18n_apply_blocks.py` y `scripts/i18n_data/*.blocks`
+  (las traducciones, por bloques), y `scripts/i18n_sync.py --report` (cobertura).
 - Interruptor en cada runner para abrir el menú F10 de larp en el idioma del lanzador
   (`LARP_LANGUAGE`; larp aún no tiene japonés ni coreano).
+
+## Mod menu AlicuecanoV6
+
+- El lanzador lleva el paquete del menú (ScriptHook VI + AlicuecanoV6, GPL-3.0) en
+  `mods\AlicuecanoV6\`, copiado al compilar desde `XSEMU_MODMENU_DIR` (no se guarda en el repositorio).
+- Runners → larp (NVIDIA o AMD) → detalles: fila "AlicuecanoV6 (mod menu)" con su estado (no
+  instalado, instalado y versión, instalado a mano, versión nueva disponible) y los botones Instalar /
+  Actualizar / Quitar. Nada se instala sin pulsarlos, y no se puede con el juego abierto.
+- Comprueba el SHA-256 de cada archivo con `paquete.json`, copia a archivos temporales, los verifica y
+  luego los cambia de sitio; si algo falla, deja la carpeta como estaba. Guarda el registro en
+  `shvi\alicuecanov6\paquete.json` (versión instalada y lista de archivos).
+- Un `xinput1_4.dll` que no sea el proxy de ScriptHook VI se guarda como `xinput1_4.dll.bak` (o
+  `.bak1`… si ya existe) y vuelve a su sitio al quitar el menú. Quitar borra solo los archivos de la
+  lista y las carpetas que queden vacías: ajustes del menú, registros, copias propias y partidas se
+  quedan.
+- Avisa si `shvi\plugins\trainer.asi` (el trainer de ejemplo) sigue ahí, porque también abre con F4,
+  y recuerda que el menú tiene su propio selector de idioma (F4).
+- Código: `launcher/src/core/ModMenu.{h,cpp}`; pruebas: `launcher/tests/tst_modmenu.cpp`.
+- `scripts/wording_sweep.py`: el nombre "ScriptHook VI" cuenta como nombre de proyecto (los créditos
+  y licencias tienen que darlo) y la cabecera vendorizada `nvapi.h` no se revisa (un campo suyo
+  contiene esas letras por casualidad).
 
 ## Actualizaciones del lanzador
 

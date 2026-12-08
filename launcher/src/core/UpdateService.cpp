@@ -1,4 +1,5 @@
 #include "UpdateService.h"
+#include "core/Language.h"
 
 #include "AppSettings.h"
 #include "Paths.h"
@@ -92,7 +93,7 @@ bool httpGet(const QUrl& url, const QByteArray& userAgent, QIODevice* sink, QByt
         if (partial)
             *partial = status == 206;
         if (error)
-            *error = QStringLiteral("HTTP %1 returned instead of a complete file").arg(status);
+            *error = XT("HTTP %1 returned instead of a complete file").arg(status);
         return false;
     }
     return true;
@@ -254,7 +255,7 @@ QString UpdateService::launcherVersion() const { return QStringLiteral(XSEMU_VER
 
 QString UpdateService::builtFromSourceNote() const
 {
-    return QStringLiteral("This launcher was built from source (version %1), so its own releases do not replace it.")
+    return XT("This launcher was built from source (version %1), so its own releases do not replace it.")
         .arg(launcherVersion());
 }
 
@@ -290,19 +291,19 @@ bool UpdateService::canInstall(QString* why) const
     if (why)
         why->clear();
     if (m_status.busy())
-        return no(QStringLiteral("An update is already running."));
+        return no(XT("An update is already running."));
     if (!m_gate.isFree())
-        return no(QStringLiteral("XSEmu is busy with %1. Stop it before updating.").arg(m_gate.ownerTitle().isEmpty() ? QStringLiteral("a game") : m_gate.ownerTitle()));
+        return no(XT("XSEmu is busy with %1. Stop it before updating.").arg(m_gate.ownerTitle().isEmpty() ? QStringLiteral("a game") : m_gate.ownerTitle()));
     if (const ProcessGate::External other = m_gate.external(); other.busy())
         return no(other.reason());
     if (!m_status.launcherUpdate)
-        return no(QStringLiteral("XSEmu Reloaded is up to date."));
+        return no(XT("XSEmu Reloaded is up to date."));
 #ifndef Q_OS_WIN
     if (!m_startUpdater && m_appImage.isEmpty())
-        return no(QStringLiteral("The launcher replaces itself on Windows, and on Linux when it runs as the release's AppImage. Built from source, it is updated by building it again."));
+        return no(XT("The launcher replaces itself on Windows, and on Linux when it runs as the release's AppImage. Built from source, it is updated by building it again."));
 #endif
     if (!QFileInfo(m_appDir).isWritable())
-        return no(QStringLiteral("The launcher's folder is read-only, so it cannot replace itself."));
+        return no(XT("The launcher's folder is read-only, so it cannot replace itself."));
     return true;
 }
 
@@ -392,10 +393,10 @@ void UpdateService::check(bool manual)
     m_manual = manual;
     if (repository().isEmpty()) {
         // XSEmu Reloaded: a build without a release repository never asks anyone
-        setState(State::Idle, QStringLiteral("This build has no release repository to check yet."));
+        setState(State::Idle, XT("This build has no release repository to check yet."));
         return;
     }
-    setState(State::Checking, QStringLiteral("Checking for updates..."));
+    setState(State::Checking, XT("Checking for updates..."));
 
     // Everything the worker needs, read here: QSettings is not shared with another thread.
     auto inputs = std::make_shared<CheckInputs>(CheckInputs{launcherVersion(), m_settings.prereleaseUpdates(),
@@ -411,17 +412,17 @@ void UpdateService::runCheck(const CheckInputs& in)
     QString error;
     const QByteArray list = m_fetch(QUrl(apiReleases()), &error, 30000);
     if (m_cancel.load()) {
-        post([this] { setState(State::Idle, QStringLiteral("Stopped checking.")); });
+        post([this] { setState(State::Idle, XT("Stopped checking.")); });
         return;
     }
     if (!error.isEmpty()) {
-        fail(QStringLiteral("Could not read the release list: %1").arg(error));
+        fail(XT("Could not read the release list: %1").arg(error));
         return;
     }
     QJsonParseError parseError;
     const QJsonDocument doc = QJsonDocument::fromJson(list, &parseError);
     if (parseError.error != QJsonParseError::NoError || !doc.isArray()) {
-        fail(QStringLiteral("The release list is not what GitHub sends (%1).").arg(parseError.errorString()));
+        fail(XT("The release list is not what GitHub sends (%1).").arg(parseError.errorString()));
         return;
     }
     QList<QJsonObject> candidates;
@@ -500,11 +501,11 @@ void UpdateService::runCheck(const CheckInputs& in)
         m_status.total = -1;
         m_status.state = had ? State::Available : State::UpToDate;
         if (had) {
-            m_status.message = QStringLiteral("XSEmu Reloaded %1 is available.").arg(found.release.launcher.version);
+            m_status.message = XT("XSEmu Reloaded %1 is available.").arg(found.release.launcher.version);
         } else {
             m_status.message = asked == 0
-                ? QStringLiteral("No newer release than %1 was found.").arg(launcherVersion())
-                : QStringLiteral("XSEmu Reloaded %1 is up to date.").arg(launcherVersion());
+                ? XT("No newer release than %1 was found.").arg(launcherVersion())
+                : XT("XSEmu Reloaded %1 is up to date.").arg(launcherVersion());
             if (!releasedBuild())
                 m_status.message = builtFromSourceNote();
             if (unreadable)
@@ -530,12 +531,12 @@ void UpdateService::install()
     // Hold the one-process gate for the whole update. A game or a warm-up started mid-download would
     // otherwise be replaced under, or killed by the launcher quitting to update itself.
     if (!m_gate.acquire(ProcessGate::Owner::Update, QStringLiteral("the launcher update"), [this] { cancel(); })) {
-        finishFailed(QStringLiteral("Something else is running the emulator. An update needs the launcher idle."));
+        finishFailed(XT("Something else is running the emulator. An update needs the launcher idle."));
         return;
     }
     const ReleasePart releasePart = m_status.release.launcher;
     m_status.state = State::Downloading;
-    m_status.message = QStringLiteral("Downloading %1...").arg(releasePart.asset);
+    m_status.message = XT("Downloading %1...").arg(releasePart.asset);
     m_status.error.clear();
     m_status.done = 0;
     m_status.total = releasePart.size;
@@ -551,7 +552,7 @@ void UpdateService::runInstall(const ReleasePart& releasePart)
     const QString updateDir = stagingDir();
     removeTree(updateDir);
     if (!QDir().mkpath(updateDir)) {
-        fail(QStringLiteral("Could not write to %1.").arg(QDir::toNativeSeparators(m_appDir)));
+        fail(XT("Could not write to %1.").arg(QDir::toNativeSeparators(m_appDir)));
         return;
     }
     const QString asset = join(updateDir, releasePart.asset);
@@ -576,32 +577,32 @@ void UpdateService::runInstall(const ReleasePart& releasePart)
         fail(error == QLatin1String("cancelled") ? QStringLiteral("Stopped.") : QStringLiteral("Could not download %1: %2").arg(releasePart.asset, error));
         return;
     }
-    post([this] { setState(State::Applying, QStringLiteral("Checking the download...")); });
+    post([this] { setState(State::Applying, XT("Checking the download...")); });
     if (m_gate.owner() != ProcessGate::Owner::Update) {
-        fail(QStringLiteral("The update lost its turn to a game or a warm-up; nothing was replaced."));
+        fail(XT("The update lost its turn to a game or a warm-up; nothing was replaced."));
         return;
     }
     if (const ProcessGate::External other = m_gate.external(); other.busy()) {
-        fail(QStringLiteral("An XSEmu process is running outside the launcher (%1); nothing was replaced.").arg(other.reason()));
+        fail(XT("An XSEmu process is running outside the launcher (%1); nothing was replaced.").arg(other.reason()));
         return;
     }
     const QFileInfo file(asset);
     if (!file.isFile()) {
-        fail(QStringLiteral("Could not read the downloaded %1.").arg(releasePart.asset));
+        fail(XT("Could not read the downloaded %1.").arg(releasePart.asset));
         return;
     }
     if (releasePart.size >= 0 && file.size() != releasePart.size) {
-        fail(QStringLiteral("Downloaded %1 bytes for %2; expected %3.")
+        fail(XT("Downloaded %1 bytes for %2; expected %3.")
                  .arg(file.size()).arg(releasePart.asset).arg(releasePart.size));
         return;
     }
     const QString digest = fileSha256(asset);
     if (digest.isEmpty()) {
-        fail(QStringLiteral("Could not read the downloaded %1.").arg(releasePart.asset));
+        fail(XT("Could not read the downloaded %1.").arg(releasePart.asset));
         return;
     }
     if (digest.compare(releasePart.sha256, Qt::CaseInsensitive) != 0) {
-        fail(QStringLiteral("%1 does not have the SHA-256 its release says.").arg(releasePart.asset));
+        fail(XT("%1 does not have the SHA-256 its release says.").arg(releasePart.asset));
         return;
     }
     if (!m_appImage.isEmpty()) {
@@ -610,7 +611,7 @@ void UpdateService::runInstall(const ReleasePart& releasePart)
     }
     const QString unpacked = join(updateDir, QStringLiteral("launcher"));
     post([this, name = releasePart.asset] {
-        m_status.message = QStringLiteral("Unpacking %1...").arg(name);
+        m_status.message = XT("Unpacking %1...").arg(name);
         emit changed();
     });
     if (!extract(asset, unpacked, &error)) {
@@ -620,7 +621,7 @@ void UpdateService::runInstall(const ReleasePart& releasePart)
     const QString program = programName();
     const QString stage = findLauncherDir(unpacked, program);
     if (stage.isEmpty()) {
-        fail(QStringLiteral("The launcher's zip has no %1.").arg(program));
+        fail(XT("The launcher's zip has no %1.").arg(program));
         return;
     }
     const QString backup = join(updateDir, QStringLiteral("backup"));
@@ -638,7 +639,7 @@ void UpdateService::runInstall(const ReleasePart& releasePart)
                               QStringLiteral("-Program"), program};
     const bool started = m_startUpdater ? m_startUpdater(args) : QProcess::startDetached(QStringLiteral("powershell.exe"), args);
     if (!started) {
-        fail(QStringLiteral("Could not start the updater."));
+        fail(XT("Could not start the updater."));
         return;
     }
     restarting();
@@ -649,7 +650,7 @@ void UpdateService::restarting()
     post([this] {
         releaseGate();
         m_status.state = State::Applying;
-        m_status.message = QStringLiteral("Restarting the launcher to finish the update...");
+        m_status.message = XT("Restarting the launcher to finish the update...");
         m_status.done = -1;
         m_status.total = -1;
         emit changed();
@@ -682,12 +683,12 @@ void UpdateService::replaceAppImage(const QString& asset, const ReleasePart& rel
                                       std::filesystem::path(QFile::encodeName(previous).toStdString()), linkError);
     // a file system without hard links (FAT, exFAT, some network mounts) gets a copy instead
     if (linkError && !QFile::copy(m_appImage, previous)) {
-        fail(QStringLiteral("Could not keep a copy of %1 to fall back on: %2; nothing was replaced.").arg(m_appImage, QString::fromStdString(linkError.message())));
+        fail(XT("Could not keep a copy of %1 to fall back on: %2; nothing was replaced.").arg(m_appImage, QString::fromStdString(linkError.message())));
         return;
     }
     // over the running AppImage in one step: the running launcher keeps the old file open until it quits
     if (std::rename(QFile::encodeName(asset).constData(), QFile::encodeName(m_appImage).constData()) != 0) {
-        fail(QStringLiteral("Could not put %1 in place of %2: %3.").arg(releasePart.asset, m_appImage, QString::fromLocal8Bit(std::strerror(errno))));
+        fail(XT("Could not put %1 in place of %2: %3.").arg(releasePart.asset, m_appImage, QString::fromLocal8Bit(std::strerror(errno))));
         return;
     }
     // the new launcher starts once this one has quit, without the old AppImage's runtime variables; when
@@ -698,9 +699,9 @@ void UpdateService::replaceAppImage(const QString& asset, const ReleasePart& rel
                               QStringLiteral("xsemu-launcher-update"), QString::number(QCoreApplication::applicationPid()), m_appImage, previous};
     if (!(m_startUpdater ? m_startUpdater(args) : QProcess::startDetached(QStringLiteral("/bin/sh"), args))) {
         if (std::rename(QFile::encodeName(previous).constData(), QFile::encodeName(m_appImage).constData()) == 0)
-            fail(QStringLiteral("Could not start the updater; XSEmu Reloaded %1 was put back.").arg(launcherVersion()));
+            fail(XT("Could not start the updater; XSEmu Reloaded %1 was put back.").arg(launcherVersion()));
         else
-            fail(QStringLiteral("Could not start the updater. XSEmu Reloaded %1 is in place at %2 (start it again); the previous one is kept at %3.")
+            fail(XT("Could not start the updater. XSEmu Reloaded %1 is in place at %2 (start it again); the previous one is kept at %3.")
                      .arg(releasePart.version, m_appImage, previous));
         return;
     }
@@ -716,7 +717,7 @@ QString UpdateService::writeUpdaterScript(QString* error) const
     QSaveFile out(script);
     if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
         if (error)
-            *error = QStringLiteral("Could not write the updater script to %1.").arg(QDir::toNativeSeparators(script));
+            *error = XT("Could not write the updater script to %1.").arg(QDir::toNativeSeparators(script));
         return {};
     }
     const QString text = QStringLiteral(R"([CmdletBinding()]
@@ -783,7 +784,7 @@ try {
     const bool wrote = out.write(text.toUtf8()) > 0 && out.commit();
     if (!wrote) {
         if (error)
-            *error = QStringLiteral("Could not write the updater script to %1.").arg(QDir::toNativeSeparators(script));
+            *error = XT("Could not write the updater script to %1.").arg(QDir::toNativeSeparators(script));
         return {};
     }
     return script;

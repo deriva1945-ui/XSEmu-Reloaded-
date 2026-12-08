@@ -54,12 +54,12 @@ SettingsPage::SettingsPage(Services& services, QWidget* parent)
     nv->addWidget(navTitle);
     auto* group = new QButtonGroup(this);
     // the sections in Section order, then how the column groups them
-    QStringList names = {QStringLiteral("Console"), QStringLiteral("Network"), QStringLiteral("Shaders"), QStringLiteral("Run profile"),
-                         QStringLiteral("Overlay"), QStringLiteral("Game folders"), QStringLiteral("Input"), QStringLiteral("Graphics"),
-                         QStringLiteral("Logs & crash reports"), QStringLiteral("Updates"), QStringLiteral("About"),
-                         QStringLiteral("Saves"), QStringLiteral("Language")};
+    QStringList names = {XT("Console"), XT("Network"), XT("Shaders"), XT("Run profile"),
+                         XT("Overlay"), XT("Game folders"), XT("Input"), XT("Graphics"),
+                         XT("Logs & crash reports"), XT("Updates"), XT("About"),
+                         XT("Saves"), XT("Language")};
 #ifdef Q_OS_LINUX
-    names << QStringLiteral("Linux");
+    names << XT("Linux");
 #endif
     for (int i = 0; i < names.size(); ++i) {
         auto* item = new NavItem(XTs(names[i]), SettingsKit::sectionIcon(names[i]));

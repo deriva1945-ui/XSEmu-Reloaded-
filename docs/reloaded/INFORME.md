@@ -52,13 +52,11 @@ arreglo del botón Quitar) llegaron en la v0.7.0 y ya están en la base.
 1. **Repositorio de GitHub de XSEmu Reloaded**: hace falta su `propietario/nombre` para compilar con
    `-DXSEMU_UPDATE_REPOSITORY=...`. Sin él, el lanzador no busca actualizaciones propias ni lista de
    runners remota (sí las de larp, que van a GitHub de LarpCity).
-2. **Traducción completa**: quedan unos 1.500 textos del lanzador sin pasar por `XT()`, y los textos
-   largos de 10 idiomas.
+2. ~~Traducción completa~~: hecha en la segunda sesión (ver abajo).
 3. **Menú F10 mejorado y traducido**: es parte de larp (Rust), no del lanzador. Requiere cambiar el
    código de larp o proponer los cambios a LarpCity. Mientras, el lanzador ya abre el F10 en tu
    idioma cuando larp lo tiene (sin japonés ni coreano).
-4. **Integrar AlicuecanoV6**: larp carga mods de `<Larp>\mods`; falta decidir cómo instalar el `.asi`
-   y la carpeta `idiomas` junto a ScriptHook VI (fase 3 del plan). No se ha tocado el código del mod.
+4. ~~Integrar AlicuecanoV6~~: hecho en la segunda sesión (ver abajo).
 5. **Icono `.ico`** aún azul (falta una herramienta para regenerarlo).
 6. **Paquete AMD**: la ruta `Larp/bin/larp.exe` dentro del zip AMD no está verificada con una
    descarga real.
@@ -67,6 +65,27 @@ arreglo del botón Quitar) llegaron en la v0.7.0 y ya están en la base.
 8. Código muerto de los runners quitados en `RunnerDetect.cpp` y en las herramientas de desarrollo
    (`DevLever.cpp`): no afecta al uso, se limpiará.
 9. El **XSEmu Core** (descontinuado por XSEmu) sigue en el repositorio sin cambios.
+
+## Segunda sesión (8 de diciembre de 2026): mod menu y traducciones
+
+- **Traducciones al 100 %**: 1554 textos del lanzador en `XT()`, traducidos a los 12 idiomas (es,
+  es-mx, fr, de, it, pt-br, pl, ru, ja, ko, zh-hans, zh-hant). `python scripts/i18n_sync.py --report`
+  lo muestra. Los valores técnicos (resoluciones como `1920x1080@60`, formatos de fecha) no se traducen.
+- **AlicuecanoV6 (mod menu)** en Runners → larp → detalles: instalar, actualizar y quitar, siempre a
+  petición, con comprobación SHA-256 de cada archivo, cambio atómico (si algo falla, la carpeta queda
+  como estaba), un `xinput1_4.dll` ajeno guardado como `.bak` y devuelto al quitar, y detección de la
+  versión instalada (una instalación hecha a mano aparece como "Instalado a mano" y se puede
+  actualizar). Ver `CAMBIOS.md`. El paquete se copia al compilar desde
+  `%USERPROFILE%\source\alicuecanov6-menu\dist\AlicuecanoV6` (`-DXSEMU_MODMENU_DIR=` para otra ruta).
+- **No se ha tocado** la instalación de larp en `%LOCALAPPDATA%\XSEmu\runners\larp` ni las partidas:
+  XSEmu Reloaded guarda sus runners en `%LOCALAPPDATA%\XSEmuReloaded\`, y el instalador solo actúa
+  cuando pulsas el botón.
+- `scripts/package_release.py` aún no mete `mods\AlicuecanoV6` en el zip de publicación: para
+  repartir el lanzador, copia la carpeta `build\Release` entera.
+- Créditos y licencias de ScriptHook VI (modpapi, GPL-3.0) y AlicuecanoV6 (GPL-3.0) en `CREDITOS.md` y
+  `THIRD_PARTY.md`, con la obligación de compartir el código fuente junto a los binarios.
+- `scripts/wording_sweep.py --check` pasa: el nombre "ScriptHook VI" cuenta como nombre de proyecto,
+  `nvapi.h` (de NVIDIA, sin cambios) no se revisa, y los créditos ya no nombran el juego ni su editora.
 
 ## Aviso
 

@@ -1,0 +1,32 @@
+The mod menu's package names a file it may not install: %1
+The mod menu's package has no version or no files.
+The mod menu's package is missing or unreadable: %1
+A file of the mod menu's package does not match its SHA-256: %1
+The runner's program folder is not there: %1
+Could not make the folder for %1.
+Could not copy %1 into the runner's folder.
+%1 is in use or read-only. Close the game and try again.
+Could not put %1 in place.
+There was another xinput1_4.dll in the runner's folder: it is kept as %1 and comes back when you remove the mod menu.
+The mod menu is in place, but its record could not be written.
+The mod menu is not installed here.
+Some files are in use or read-only (close the game and try again): %1
+The xinput1_4.dll that was there before is back in place.
+The earlier xinput1_4.dll is still kept as %1.
+AlicuecanoV6 (mod menu)
+A mod menu that opens in the game, with ScriptHook VI, which loads it. Its files go beside the runner's program; your saves are not touched. Both are free software under the GPL-3.0.
+The mod menu has its own language choice inside the game: open it with F4. It offers the same languages as this launcher.
+Working…
+Installed · version %1
+Installed by hand (version unknown)
+ · version %1 is available
+Not installed · version %1 is available
+ · another xinput1_4.dll is there: installing keeps it as xinput1_4.dll.bak
+shvi\plugins\trainer.asi is there too and also opens with F4: move it out of plugins.
+This copy of the launcher does not carry the mod menu's package.
+Close the game first.
+This version is already installed.
+Checks every file's SHA-256, then copies them beside %1's program.
+Deletes only the mod menu's own files and puts back what installing it set aside.
+Done. Start the game and press F4 to open the menu.
+Removed.

@@ -1,4 +1,5 @@
 #include "ImportSettingsDialog.h"
+#include "core/Language.h"
 
 #include "ProfileCard.h"
 #include "settings/SettingsKit.h"
@@ -47,14 +48,14 @@ void showError(QWidget* window, const QString& error)
     auto* d = new Dialog(window, 460);
     d->setObjectName(QStringLiteral("importError"));
     d->setIcon(QStringLiteral("warning"), int(Theme::Tone::Danger));
-    d->setTitle(QStringLiteral("Can't import these settings"));
+    d->setTitle(XT("Can't import these settings"));
     auto* text = new Label(error, Label::Style::Body, Theme::Role::Text2);
     text->setWordWrap(true);
     d->body()->addWidget(text);
-    auto* hint = new Label(QStringLiteral("Ask for the code again, or for the .xsemu-settings file. Nothing was changed."), Label::Style::Caption, Theme::Role::Text3);
+    auto* hint = new Label(XT("Ask for the code again, or for the .xsemu-settings file. Nothing was changed."), Label::Style::Caption, Theme::Role::Text3);
     hint->setWordWrap(true);
     d->body()->addWidget(hint);
-    auto* close = new Button(QStringLiteral("Close"), Button::Variant::Primary, Button::Size::Small);
+    auto* close = new Button(XT("Close"), Button::Variant::Primary, Button::Size::Small);
     QObject::connect(close, &Button::clicked, d, &Dialog::dismiss);
     d->addButton(close);
     d->open();
@@ -72,8 +73,8 @@ QString notesText(const SettingsProfile::Parsed& in)
     for (const SettingsProfile::Note& n : in.rejected)
         lines << QStringLiteral("%1: %2.").arg(keyLabel(n.key), n.text);
     if (!in.ignored.isEmpty())
-        lines << (in.ignored.size() == 1 ? QStringLiteral("Ignored %1: this launcher doesn't know it.").arg(in.ignored.first())
-                                         : QStringLiteral("Ignored %1: this launcher doesn't know them.").arg(in.ignored.join(QStringLiteral(", "))));
+        lines << (in.ignored.size() == 1 ? XT("Ignored %1: this launcher doesn't know it.").arg(in.ignored.first())
+                                         : XT("Ignored %1: this launcher doesn't know them.").arg(in.ignored.join(QStringLiteral(", "))));
     return lines.join(QLatin1Char('\n'));
 }
 
@@ -97,19 +98,19 @@ void showPreview(QWidget* window, Services& s, const SettingsProfile::Parsed& pa
     auto* d = new Dialog(window, 600);
     d->setObjectName(QStringLiteral("importSettings"));
     d->setIcon(QStringLiteral("download"), int(Theme::Tone::Accent));
-    d->setTitle(p.name.isEmpty() ? QStringLiteral("Import shared settings") : QStringLiteral("Import \u201C%1\u201D").arg(p.name));
+    d->setTitle(p.name.isEmpty() ? XT("Import shared settings") : XT("Import \u201C%1\u201D").arg(p.name));
     QVBoxLayout* b = d->body();
     b->setSpacing(0);
     QStringList meta;
     if (!p.gpuModel.isEmpty())
-        meta << QStringLiteral("Made on %1").arg(p.gpuModel);
+        meta << XT("Made on %1").arg(p.gpuModel);
     if (!p.launcherVersion.isEmpty())
-        meta << QStringLiteral("launcher %1").arg(p.launcherVersion);
-    meta << (p.title.isEmpty() ? QStringLiteral("launcher defaults") : QStringLiteral("for %1").arg(p.title));
+        meta << XT("launcher %1").arg(p.launcherVersion);
+    meta << (p.title.isEmpty() ? XT("launcher defaults") : XT("for %1").arg(p.title));
     b->addWidget(new Label(meta.join(QStringLiteral(" · ")), Label::Style::Caption, Theme::Role::Text3));
     if (!p.note.isEmpty()) {
         b->addSpacing(10);
-        auto* note = new Label(QStringLiteral("\u201C%1\u201D").arg(p.note), Label::Style::Small, Theme::Role::Text);
+        auto* note = new Label(XT("\u201C%1\u201D").arg(p.note), Label::Style::Small, Theme::Role::Text);
         note->setWordWrap(true);
         b->addWidget(note);
     }
@@ -117,11 +118,11 @@ void showPreview(QWidget* window, Services& s, const SettingsProfile::Parsed& pa
 
     auto* targetRow = new QHBoxLayout;
     targetRow->setSpacing(10);
-    targetRow->addWidget(new Label(QStringLiteral("Compare with"), Label::Style::Small, Theme::Role::Text2));
-    auto* target = new SegmentedControl({QStringLiteral("This game"), QStringLiteral("Defaults")});
+    targetRow->addWidget(new Label(XT("Compare with"), Label::Style::Small, Theme::Role::Text2));
+    auto* target = new SegmentedControl({XT("This game"), XT("Defaults")});
     target->setObjectName(QStringLiteral("importTarget"));
     targetRow->addWidget(target);
-    QComboBox* gamePick = SettingsKit::dropdown(games.isEmpty() ? QList<QPair<QString, QVariant>>{{QStringLiteral("No games yet"), QString()}} : games,
+    QComboBox* gamePick = SettingsKit::dropdown(games.isEmpty() ? QList<QPair<QString, QVariant>>{{XT("No games yet"), QString()}} : games,
                                                 titleId.isEmpty() ? games.value(0).second : QVariant(titleId), 220);
     gamePick->setObjectName(QStringLiteral("importGame"));
     gamePick->setEnabled(!games.isEmpty());
@@ -136,7 +137,7 @@ void showPreview(QWidget* window, Services& s, const SettingsProfile::Parsed& pa
         target->setCurrentIndex(titleId.isEmpty() ? 1 : 0);
     }
 
-    auto* card = new ProfileCard(QStringLiteral("What changes"));
+    auto* card = new ProfileCard(XT("What changes"));
     card->setObjectName(QStringLiteral("importDiff"));
     b->addWidget(card);
     auto* same = new Label({}, Label::Style::Caption, Theme::Role::Text3);
@@ -150,10 +151,10 @@ void showPreview(QWidget* window, Services& s, const SettingsProfile::Parsed& pa
         b->addWidget(note);
     }
 
-    auto* cancel = new Button(QStringLiteral("Cancel"), Button::Variant::Secondary, Button::Size::Small);
-    auto* asDefaults = new Button(QStringLiteral("Apply as defaults"), Button::Variant::Secondary, Button::Size::Small);
+    auto* cancel = new Button(XT("Cancel"), Button::Variant::Secondary, Button::Size::Small);
+    auto* asDefaults = new Button(XT("Apply as defaults"), Button::Variant::Secondary, Button::Size::Small);
     asDefaults->setObjectName(QStringLiteral("applyDefaults"));
-    auto* toGame = new Button(QStringLiteral("Apply to this game"), Button::Variant::Primary, Button::Size::Small);
+    auto* toGame = new Button(XT("Apply to this game"), Button::Variant::Primary, Button::Size::Small);
     toGame->setObjectName(QStringLiteral("applyGame"));
     d->addButton(cancel);
     d->addButton(asDefaults);
@@ -183,11 +184,11 @@ void showPreview(QWidget* window, Services& s, const SettingsProfile::Parsed& pa
                 const RunnerManager::Status st = s.runners.status(id);
                 if (!s.runners.isRunnable(id)) {
                     if (st.state == RunnerManager::State::Installing) {
-                        caption = QStringLiteral("Installing %1...").arg(spec->name);
+                        caption = XT("Installing %1...").arg(spec->name);
                     } else if (st.state == RunnerManager::State::Unavailable) {
-                        caption = QStringLiteral("%1 can't be installed on this PC.").arg(spec->name);
+                        caption = XT("%1 can't be installed on this PC.").arg(spec->name);
                     } else {
-                        auto* install = new Button(QStringLiteral("Install %1").arg(spec->name), Button::Variant::Secondary, Button::Size::Tiny, QStringLiteral("download"));
+                        auto* install = new Button(XT("Install %1").arg(spec->name), Button::Variant::Secondary, Button::Size::Tiny, QStringLiteral("download"));
                         install->setObjectName(QStringLiteral("installRunner"));
                         QObject::connect(install, &Button::clicked, install, [&s, id, install] {
                             QString error;
@@ -195,13 +196,13 @@ void showPreview(QWidget* window, Services& s, const SettingsProfile::Parsed& pa
                                 install->setToolTip(error);
                         });
                         action = install;
-                        caption = st.state == RunnerManager::State::Failed && !st.error.isEmpty() ? st.error : QStringLiteral("Not installed yet. Games cannot run with it until it is.");
+                        caption = st.state == RunnerManager::State::Failed && !st.error.isEmpty() ? st.error : XT("Not installed yet. Games cannot run with it until it is.");
                     }
                 }
                 const QString& shared = in->profile.runnerVersion;
                 if (!shared.isEmpty() && !st.pinnedVersion.isEmpty() && shared != st.pinnedVersion)
                     caption = (caption.isEmpty() ? QString() : caption + QLatin1Char(' '))
-                              + QStringLiteral("Shared with %1; this launcher pins %2.").arg(shared, st.pinnedVersion);
+                              + XT("Shared with %1; this launcher pins %2.").arg(shared, st.pinnedVersion);
                 if (l.kind == Line::Kind::Same && !action && caption.isEmpty()) {
                     ++matching;
                     continue;
@@ -217,14 +218,14 @@ void showPreview(QWidget* window, Services& s, const SettingsProfile::Parsed& pa
             card->addRow(l.label, l.to, l.kind == Line::Kind::Same ? QString() : l.from, l.kind == Line::Kind::NotApplied ? l.reason : QString(), action, caption);
         }
         if (card->rowCount() == 0)
-            card->addMessage(lines.isEmpty() ? QStringLiteral("These settings carry nothing this launcher can import.")
-                                             : QStringLiteral("Nothing changes: these settings already match."));
+            card->addMessage(lines.isEmpty() ? XT("These settings carry nothing this launcher can import.")
+                                             : XT("Nothing changes: these settings already match."));
         QStringList trailing;
-        trailing << (changed == 1 ? QStringLiteral("1 change") : QStringLiteral("%1 changes").arg(changed));
+        trailing << (changed == 1 ? XT("1 change") : XT("%1 changes").arg(changed));
         if (refused > 0)
-            trailing << QStringLiteral("%1 not applied").arg(refused);
+            trailing << XT("%1 not applied").arg(refused);
         card->setTrailing(trailing.join(QStringLiteral(" · ")));
-        same->setText(matching == 0 ? QString() : matching == 1 ? QStringLiteral("1 setting already matches.") : QStringLiteral("%1 settings already match.").arg(matching));
+        same->setText(matching == 0 ? QString() : matching == 1 ? XT("1 setting already matches.") : XT("%1 settings already match.").arg(matching));
         same->setVisible(matching > 0);
         if (d->isVisible())
             d->open();
@@ -309,7 +310,7 @@ void SettingsImport::fromClipboard(QWidget* window, Services& s, const QString& 
 {
     const QString text = QGuiApplication::clipboard()->text();
     if (text.trimmed().isEmpty()) {
-        showError(window, QStringLiteral("The clipboard is empty. Copy the whole share code first, from XSEMU1: to its last character."));
+        showError(window, XT("The clipboard is empty. Copy the whole share code first, from XSEMU1: to its last character."));
         return;
     }
     fromText(window, s, text.toUtf8(), titleId);
@@ -319,11 +320,11 @@ void SettingsImport::fromFile(QWidget* window, Services& s, const QString& path,
 {
     QFile f(path);
     if (f.size() > kMaxFile) {
-        showError(window, QStringLiteral("%1 is too large to be an XSEmu settings profile.").arg(QFileInfo(path).fileName()));
+        showError(window, XT("%1 is too large to be an XSEmu settings profile.").arg(QFileInfo(path).fileName()));
         return;
     }
     if (!f.open(QIODevice::ReadOnly)) {
-        showError(window, QStringLiteral("%1 can't be read: %2.").arg(QFileInfo(path).fileName(), f.errorString()));
+        showError(window, XT("%1 can't be read: %2.").arg(QFileInfo(path).fileName(), f.errorString()));
         return;
     }
     fromText(window, s, f.read(kMaxFile + 1), titleId);
@@ -331,7 +332,7 @@ void SettingsImport::fromFile(QWidget* window, Services& s, const QString& path,
 
 void SettingsImport::chooseFile(QWidget* window, Services& s, const QString& titleId)
 {
-    const QString path = QFileDialog::getOpenFileName(window, QStringLiteral("Import settings"), {},
+    const QString path = QFileDialog::getOpenFileName(window, XT("Import settings"), {},
                                                       QStringLiteral("XSEmu settings (*.%1);;All files (*)").arg(QLatin1String(SettingsProfile::kFileSuffix)));
     if (!path.isEmpty())
         fromFile(window, s, path, titleId);

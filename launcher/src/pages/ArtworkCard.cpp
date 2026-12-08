@@ -1,4 +1,5 @@
 #include "ArtworkCard.h"
+#include "core/Language.h"
 
 #include "app/Services.h"
 #include "widgets/Button.h"
@@ -78,10 +79,10 @@ namespace {
 QString kindLabel(CoverCache::Kind kind)
 {
     switch (kind) {
-    case CoverCache::Kind::Grid: return QStringLiteral("Cover");
-    case CoverCache::Kind::Hero: return QStringLiteral("Banner");
-    case CoverCache::Kind::Logo: return QStringLiteral("Logo");
-    case CoverCache::Kind::Icon: return QStringLiteral("Icon");
+    case CoverCache::Kind::Grid: return XT("Cover");
+    case CoverCache::Kind::Hero: return XT("Banner");
+    case CoverCache::Kind::Logo: return XT("Logo");
+    case CoverCache::Kind::Icon: return XT("Icon");
     }
     return {};
 }
@@ -89,11 +90,11 @@ QString kindLabel(CoverCache::Kind kind)
 }
 
 ArtworkCard::ArtworkCard(Services& services, QWidget* parent)
-    : Shell(QStringLiteral("Artwork"), QStringLiteral("monitor"), parent)
+    : Shell(XT("Artwork"), QStringLiteral("monitor"), parent)
     , m_s(services)
     , m_match(new Label({}, Label::Style::SmallMedium))
-    , m_change(new Button(QStringLiteral("Change..."), Button::Variant::Ghost, Button::Size::Tiny))
-    , m_refresh(new Button(QStringLiteral("Refresh artwork"), Button::Variant::Ghost, Button::Size::Tiny, QStringLiteral("refresh")))
+    , m_change(new Button(XT("Change..."), Button::Variant::Ghost, Button::Size::Tiny))
+    , m_refresh(new Button(XT("Refresh artwork"), Button::Variant::Ghost, Button::Size::Tiny, QStringLiteral("refresh")))
 {
     addHeaderWidget(m_refresh);
     auto* rows = new QWidget;
@@ -123,7 +124,7 @@ ArtworkCard::ArtworkCard(Services& services, QWidget* parent)
     m_match->setWordWrap(true);
     mh->addWidget(m_match, 1);
     mh->addWidget(m_change);
-    addRow(QStringLiteral("SteamGridDB game"), matchBox, 44);
+    addRow(XT("SteamGridDB game"), matchBox, 44);
 
     for (CoverCache::Kind kind : CoverCache::kKinds) {
         Slot& slot = m_slots[size_t(kind)];
@@ -136,8 +137,8 @@ ArtworkCard::ArtworkCard(Services& services, QWidget* parent)
         slot.source = new Label({}, Label::Style::Small, Theme::Role::Text2);
         slot.source->setWordWrap(true);
         h->addWidget(slot.source, 1);
-        auto* choose = new Button(QStringLiteral("Choose..."), Button::Variant::Ghost, Button::Size::Tiny);
-        slot.reset = new Button(QStringLiteral("Reset"), Button::Variant::Ghost, Button::Size::Tiny);
+        auto* choose = new Button(XT("Choose..."), Button::Variant::Ghost, Button::Size::Tiny);
+        slot.reset = new Button(XT("Reset"), Button::Variant::Ghost, Button::Size::Tiny);
         h->addWidget(choose);
         h->addWidget(slot.reset);
         addRow(kindLabel(kind), box, 56);
@@ -145,7 +146,7 @@ ArtworkCard::ArtworkCard(Services& services, QWidget* parent)
             const QString file = QFileDialog::getOpenFileName(window(), QStringLiteral("Choose the %1 image").arg(kindLabel(kind).toLower()), {},
                                                               QStringLiteral("Images (*.png *.jpg *.jpeg *.webp *.bmp *.gif)"));
             if (!file.isEmpty() && !m_s.covers.setCustomImage(m_game.titleId(), kind, file))
-                m_slots[size_t(kind)].source->setText(QStringLiteral("That file can't be used: pick a PNG, JPEG, WebP, BMP or GIF under 20 MB."));
+                m_slots[size_t(kind)].source->setText(XT("That file can't be used: pick a PNG, JPEG, WebP, BMP or GIF under 20 MB."));
         });
         connect(slot.reset, &Button::clicked, this, [this, kind] { m_s.covers.clearCustomImage(m_game.titleId(), kind); });
     }
@@ -183,21 +184,21 @@ void ArtworkCard::refresh()
     Theme::Role role = Theme::Role::Text;
     QString match;
     if (!can) {
-        match = QStringLiteral("Art downloads are off (Settings, Game folders)");
+        match = XT("Art downloads are off (Settings, Game folders)");
         role = Theme::Role::Text3;
     } else if (m_s.covers.isPending(id)) {
-        match = QStringLiteral("Looking it up...");
+        match = XT("Looking it up...");
         role = Theme::Role::Text3;
     } else if (!error.isEmpty()) {
-        match = QStringLiteral("Couldn't get art: %1").arg(error);
+        match = XT("Couldn't get art: %1").arg(error);
         role = Theme::Role::Danger;
     } else if (e.gameId > 0) {
-        match = e.pinned ? QStringLiteral("%1 (chosen by you)").arg(e.name) : e.name;
+        match = e.pinned ? XT("%1 (chosen by you)").arg(e.name) : e.name;
     } else if (e.notFound) {
-        match = QStringLiteral("Not found on SteamGridDB");
+        match = XT("Not found on SteamGridDB");
         role = Theme::Role::Text3;
     } else {
-        match = QStringLiteral("Not looked up yet");
+        match = XT("Not looked up yet");
         role = Theme::Role::Text3;
     }
     m_match->setText(match);
@@ -212,13 +213,13 @@ void ArtworkCard::refresh()
         const bool custom = m_s.covers.cache().isCustom(id, kind);
         const QString author = e.authors[size_t(kind)];
         if (custom)
-            slot.source->setText(QStringLiteral("Your image"));
+            slot.source->setText(XT("Your image"));
         else if (art.isNull())
-            slot.source->setText(QStringLiteral("None"));
+            slot.source->setText(XT("None"));
         else if (author.isEmpty())
-            slot.source->setText(QStringLiteral("SteamGridDB"));
+            slot.source->setText(XT("SteamGridDB"));
         else
-            slot.source->setText(QStringLiteral("SteamGridDB, by %1").arg(author));
+            slot.source->setText(XT("SteamGridDB, by %1").arg(author));
         slot.source->setRole(art.isNull() ? Theme::Role::Text3 : Theme::Role::Text2);
         slot.reset->setVisible(custom);
     }
@@ -228,8 +229,8 @@ void ArtworkCard::chooseMatch()
 {
     const Game game = m_game;
     auto* d = new Dialog(window(), 520);
-    d->setTitle(QStringLiteral("Choose the SteamGridDB game"));
-    auto* intro = new Label(QStringLiteral("Pick the game %1 takes its art from. Your choice stays when the art is refreshed.").arg(game.title()),
+    d->setTitle(XT("Choose the SteamGridDB game"));
+    auto* intro = new Label(XT("Pick the game %1 takes its art from. Your choice stays when the art is refreshed.").arg(game.title()),
                             Label::Style::Small, Theme::Role::Text2);
     intro->setWordWrap(true);
     d->body()->addWidget(intro);
@@ -237,8 +238,8 @@ void ArtworkCard::chooseMatch()
     searchRow->setSpacing(8);
     auto* term = new QLineEdit(CoverArtService::searchTerm(game));
     term->setProperty("framed", true);
-    term->setPlaceholderText(QStringLiteral("Game name"));
-    auto* go = new Button(QStringLiteral("Search"), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("search"));
+    term->setPlaceholderText(XT("Game name"));
+    auto* go = new Button(XT("Search"), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("search"));
     searchRow->addWidget(term, 1);
     searchRow->addWidget(go);
     d->body()->addSpacing(12);
@@ -267,17 +268,17 @@ void ArtworkCard::chooseMatch()
                 item->widget()->deleteLater();
             delete item;
         }
-        status->setText(QStringLiteral("Searching..."));
+        status->setText(XT("Searching..."));
         status->setRole(Theme::Role::Text3);
         m_s.covers.search(term->text(), d, [this, d, status, results, game](const QList<CoverArtService::Match>& matches, const QString& error) {
             if (!error.isEmpty()) {
-                status->setText(QStringLiteral("The search failed: %1").arg(error));
+                status->setText(XT("The search failed: %1").arg(error));
                 status->setRole(Theme::Role::Danger);
                 return;
             }
-            status->setText(matches.isEmpty() ? QStringLiteral("No games found. Try another name.") : QStringLiteral("%1 found").arg(matches.size()));
+            status->setText(matches.isEmpty() ? XT("No games found. Try another name.") : XT("%1 found").arg(matches.size()));
             for (const CoverArtService::Match& m : matches.mid(0, 10)) {
-                auto* b = new Button(m.verified ? QStringLiteral("%1  (verified)").arg(m.name) : m.name, Button::Variant::Secondary, Button::Size::Small);
+                auto* b = new Button(m.verified ? XT("%1  (verified)").arg(m.name) : m.name, Button::Variant::Secondary, Button::Size::Small);
                 results->insertWidget(results->count() - 1, b);
                 connect(b, &Button::clicked, d, [this, d, game, m] {
                     m_s.covers.setMatch(game, m);
@@ -290,14 +291,14 @@ void ArtworkCard::chooseMatch()
     connect(term, &QLineEdit::returnPressed, d, run);
 
     if (m_s.covers.cache().entry(game.titleId()).pinned) {
-        auto* automatic = new Button(QStringLiteral("Use the automatic match"), Button::Variant::Ghost, Button::Size::Small);
+        auto* automatic = new Button(XT("Use the automatic match"), Button::Variant::Ghost, Button::Size::Small);
         d->addButton(automatic, true);
         connect(automatic, &Button::clicked, d, [this, d, game] {
             m_s.covers.clearMatch(game);
             d->dismiss();
         });
     }
-    auto* cancel = new Button(QStringLiteral("Cancel"), Button::Variant::Secondary, Button::Size::Small);
+    auto* cancel = new Button(XT("Cancel"), Button::Variant::Secondary, Button::Size::Small);
     d->addButton(cancel);
     connect(cancel, &Button::clicked, d, &Dialog::dismiss);
     d->open();

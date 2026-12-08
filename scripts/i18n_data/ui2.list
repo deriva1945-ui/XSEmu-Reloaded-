@@ -1,0 +1,296 @@
+GitHub couldn’t find a public repository at this URL.
+Use a repository URL such as https://github.com/owner/repository.
+Community-runtime layout found at commit %1.
+
+%2
+Build and install compiles victory.exe on this PC. The project and its dependencies can run code during the build. Continue only if you trust this source. The executable won’t launch automatically.
+Use a repository URL such as https://github.com/owner/repository, or pick a folder with the community runtime's Rust workspace layout.
+Couldn’t read apps/victory/src/main.rs in this folder.
+Community-runtime layout found in %1.
+
+Build and install compiles victory.exe on this PC. The project and its dependencies can run code during the build. Continue only if you trust this source. The executable won’t launch automatically.
+Games pick their memory budget and resolution from the console model. You can change this later in Settings → Console.
+, and XSEmu Core couldn't read its GPU.
+ and %1 with %2.
+ and %1.
+ Either console fits; Series S is the safe choice.
+ Series S is the safe choice.
+You can add more folders later in Settings → Game folders.
+1 game found
+%1 games found
++%1 more
+ You can start it from the library.
+Installing…
+Try install again…
+Build runner…
+Added 1 game folder to your library.
+Added %1 game folders to your library.
+1 folder were
+%1 folders were
+Found 1 runner on this PC.
+Found %1 runners on this PC.
+No saves yet
+1 save
+saves and settings in %1
+shader cache in %1
+the pinned %1 is offered as an update, keeping them
+Paste settings code	Ctrl+Shift+V
+last played %1
+1 stall over 100 ms
+%1 stalls over 100 ms
+1 variable
+%1 variables
+ Runners keep their own environment, so it does not apply to them.
+1 override
+%1 overrides
+ The Core's other settings show here once it has started a game.
+Ignored %1: this launcher doesn't know it.
+launcher %1
+launcher defaults
+for %1
+Not installed yet. Games cannot run with it until it is.
+1 change
+%1 changes
+1 setting already matches.
+%1 settings already match.
+1 game
+%1 games
+Wait for the warm-up
+%1 can't embed in the launcher, so the game has a separate window. Pause and the overlay aren't available here; Stop game ends it. Other games and warm-ups wait until it stops.
+1 file
+%1 files
+ The game plays without them.
+No mods for this game yet. Add one from a .zip or a folder.
+A mod is kept by where its files go in the game, so it works with every runner that loads mods. At Play the launcher gives the runner a linked copy of the game's folder with the mods' files in it, and puts plugin DLLs where that runner loads them; all of it is taken away after the run.
+Try again
+The last update failed: %1
+ Windows asks for administrator rights when it needs them; nothing runs as administrator otherwise.
+Asks each installed runner's own repository, on GitHub or the forge it is on, for its newest release or commit. A runner shared on Fluxer, Discord or a website gets its new versions with the runner list. Nothing is installed without a click.
+Fetches the runner list from XSEmu's repository: new runners and newer pins. Then asks the installed runners' repositories for updates. Nothing is installed without a click.
+Runner list saved %1
+Runner list fetched %1
+Runner list fetched %1 from %2
+ · couldn't refresh
+Pick a runner per game in its details. Community runners are projects by their authors, run as separate programs. XSEmu Reloaded installs the pinned version; when the runner's own repository has a newer release or commit, its card offers that update as a click.
+the Windows SDK
+built in
+local folder
+by %1
+pinned %1
+pinned %1, latest %2 available
+ (off in Settings)
+commit %1
+installed %1
+Builds from source on this PC; build time not measured yet.
+SHA-256
+This release publishes no SHA-256, so the download cannot be checked against the publisher's hash. XSEmu Reloaded still keeps your working copy until the new one is unpacked and its program is found.
+asking again…
+couldn't refresh: %1
+XSEmu Reloaded stops listing it, and games that chose it run with the default runner again, which is the one recommended for this PC. Its files stay where they are: nothing on disk is deleted or moved, so you can add it again from its repository.
+XCL_EXAMPLE=1
+1 variable.
+%1 variables.
+embeds the game in this window
+opens its own window
+Not installed · builds from source on this PC
+ · %1 only
+Saves are grouped by runner. Export a slot to share a ZIP or transfer it to another runner. A matching target slot is backed up first. The launcher can’t read mission, completion or playtime from these saves.
+Saves for each runner, with backups and transfers
+No game in the library names its title id in its MicrosoftGame.config, so there are no save folders to look in. Add a game folder on the Library page.
+brought %1 over from %2%3
+, backing up the slot it replaced
+kept its own %1
+left %1 for you to choose at Play (it changed in %2 too)
+couldn't sync %1
+this game
+Import stopped after %1 of %2 slots: %3
+launcher %1 · Qt %2
+Set by XSEMU_EMULATOR in the environment, which wins over Choose.
+Games run with community <b>runners</b>; each runner's card names its authors and licence. XSEmu started from <b>XCL</b>, the Xbox Series compatibility layer by the xcl-dev contributors (GPL-3.0-or-later).
+XSEmu and this launcher are licensed under the GNU General Public License v3 or later. The launcher uses Qt under the GNU Lesser General Public License v3, linked dynamically.
+Game art (covers, banners, logos and icons) comes from <b>SteamGridDB</b> and is made by its community; each image's artist is named on the game's details page. XSEmu ships no game art and is not affiliated with SteamGridDB. Art is fetched through XSEmu's art service, or with your own SteamGridDB key when you set one, and cached on this PC.
+scanned %1
+folder not found
+0 games · no MicrosoftGame.config found
+Set by XSEMU_RUNNERS_DIR in the environment.
+On by default. XSEmu looks each game up on SteamGridDB by its name and downloads its cover, banner, logo and icon, then keeps them on this PC. No key needed. Off: nothing is downloaded and games show the No cover art tile.
+Advanced. With a key of your own (steamgriddb.com, Preferences, API) XSEmu asks SteamGridDB directly instead of going through XSEmu's art service. Leave it empty to use the service.
+ · %1 VRAM
+larp's own menu (F10) is part of larp, not of the launcher. With its switch on the runner's card, larp starts in the launcher's language; larp has no Japanese or Korean yet, so those start in English.
+Automatic picks Proton - Experimental on NVIDIA, and the newest GE-Proton (11-16 or later) or proton-cachyos on AMD. Choose folder... names a build installed anywhere else.
+(not found)
+xcl.log  ·  %1  ·  %2
+The environment variables XSEmu Core starts with, one KEY=VALUE per line. Play and Warm-up use the same profile, so the warm-up fills the shader cache the game reads. A game can have its own profile in its details.
+Translator switches such as XCL_SHADER_BACKEND, XCL_RECOMP_* and XCL_LOOP_* are part of the shader cache's identity. Changing one starts a new cache generation, so the next warm-up builds everything again.
+The profile applies on top of each game's xcl.toml and the launcher's own environment: XCL_DISPLAY_MODE and XCL_ADAPTER here win over Graphics, Display mode and D3D12 adapter. %1 come from their own settings; a line naming one of them is not used.
+Before a game plays, and when you change its Runs with, newer saves in any other runner's folder are converted into the chosen runner's and put in place. If both sides changed since the last sync, you're asked which to keep.
+Every slot a sync replaces is backed up first; restore it from the Saves page. Turned off, saves stay where each runner wrote them, and Transfer on the Saves page still copies them by hand.
+Set by XCL_DXIL_CACHE in the environment.
+, %1 driver blobs
+, shared by all your games.
+every compiled shader
+ · paths on this PC stay here
+1 setting
+%1 MB
+, and 
+ Stop the game to warm up.
+ Stop the game to warm up %1.
+%1 keys/s
+at %1 of %2
+%1 built · nothing left
+stopped in %1 at %2 of %3
+%1 keys/s avg
+ Continue tries them again.
+last run %1
+a pass stopped in %1
+a pass was interrupted
+never warmed up
+, about %1 on this PC
+%1 / about %2
+%1/s avg
+%1 exited with code %2.
+Pre-cache cancelled
+What %1 built is kept in its own cache.
+%1 is pre-cached with %2
+%1's last pre-cache with %2 failed
+%1's last pre-cache with %2 had nothing to build
+%1 runs with %2
+XSEmu Core
+Paused · RAM floor
+Running %1 min
+Running %1 h %2 min
+Show XSEmu Reloaded
+· own window
+Always on top while the runner's window has focus. Drag to move, Ctrl+Shift+H hides it.
+Drag to move.
+Waiting for the first frame
+Starting %1
+%1 s
+F1 resumes · F3 overlay · F11 fullscreen
+The game still holds %1. Stop it to free memory for a warm-up or another game.
+The game keeps its memory while paused. Stop it to free memory for a warm-up or another game.
+Relaunch
+Open crash report
+Back to library
+ after %1
+play time was saved, and 
+The log (xcl.log) and the crash report (report.json). Stays on this PC, nothing is uploaded.
+The graphics driver reset
+Windows removed the GPU device%1. This is usually a driver timeout. %2the memory is free again.
+Play time was saved and 
+The launcher is fine and 
+%1 couldn't start
+XSEmu Core stopped before the game showed a frame (exit code %1). Nothing was changed, and the memory is free again.
+XSEmu Core's log for this game. Stays on this PC, nothing is uploaded.
+%1 stopped
+XSEmu Core ended without saying why, with code %1%2%3. The launcher is fine, %4the memory is free again.
+XSEmu Core exited with code %1%2%3. The launcher is fine, %4the memory is free again.
+exits fullscreen
+RAM free
+Performance overlay (F3)
+Fullscreen (F11)
+The runner this game runs with
+Paused · %1 held
+Starting · %1
+Stopped · GPU device removed
+Stopped · exit %1
+%1 fps
+ · %1 ms
+Resume (F1)
+Pause (F1)
+Shaders not warmed up
+Last warm-up didn't finish
+Run profile changed since the warm-up
+%1 pipelines cached
+XSEMU_EMULATOR in the launcher's environment sets this path. Change it there, or start the launcher without it to choose the emulator here.
+Choose emulator...
+A save operation is running
+Wait for the save operation to finish before starting %1.
+Cancel the warm-up first?
+%1 can't start while the shader warm-up for %2 runs, because XSEmu Core runs one process at a time. Compiles in flight finish before it stops.
+Keep warming up
+Cancel and play %1
+Stop %1 first?
+%1 can't start while %2 is %3.
+ It still holds %1, and XSEmu Core runs one game at a time.
+ XSEmu Core runs one game at a time.
+Stopping quits the game without saving. Use the game's own save first if you need it.
+Resume %1
+Stop and play
+Stop and play %1
+%1 can't start
+Its folder is gone or a drive is disconnected. XSEmu Reloaded looked for MicrosoftGame.config here:
+Its MicrosoftGame.config names no executable, so XSEmu Reloaded has nothing to start in:
+Its MicrosoftGame.config names %1, but that file isn't in the game folder. XSEmu Reloaded looked here:
+Reconnect the drive and try again, or point XSEmu Reloaded at the new folder. The shader cache stays either way.
+Remove from library
+Locate folder…
+Locate %1
+Not enough free memory to start
+%1 needs %2 free to start: the %3 you set in Settings, plus the 1 GB floor XSEmu Core keeps free.
+XSEmu Core keeps 1 GB of RAM free while %1 runs, and stops the game below that.
+ This PC has %1 free right now.
+Needed
+Free now
+Biggest other app
+Close other apps and XSEmu Reloaded starts the game as soon as enough memory is free.
+Start when memory frees
+Waiting for memory…
+Waiting. The game starts by itself once %1 is free; Cancel stops waiting.
+Warm up %1 first?
+The last warm-up for %1 stopped part way, with %2 pipelines left.
+The last warm-up for %1 stopped part way, at %2 of %3 pipelines.
+The last warm-up for %1 stopped part way.
+The run profile for %1 changed since its last warm-up, so its shaders build again.
+The last warm-up for %1 failed%2.
+ (exit code %1)
+%1 pipelines %2 built in its earlier runs aren't warmed up on this PC yet.
+%1 has no shaders on this PC yet.
+ You can play now, but expect stutter and long stalls while each shader compiles the first time the game needs it.
+%1 seconds
+%1 minutes
+About %1 on this PC · %2%3
+Always warm up first for this game
+Warm up first
+Another save job is running.
+Some saves weren't brought over
+The runner still has its own copy of these saves, and nothing was replaced without a backup. You can play with them as they are or cancel and try again.
+The runner still has its own copy of these saves, and nothing was replaced without a backup. They're tried again at Play.
+at an unknown time
+Which saves should %1 use?
+These saves of %1 changed in %2 and in another runner since they were last brought together, so the launcher doesn't guess. The copy you don't pick stays where it is: another runner's in its own folder, and a replaced %2 slot in the backups on the Saves page.
+%1 — %2: saved %3 · %4: saved %5
+Keep %1's
+Use the newest
+Choose the emulator
+XSEmu Reloaded runs games with runners. The Runners page recommends one for this PC and installs it.
+Open Runners
+Keep XSEmu.exe next to the launcher, or choose where it is. The choice is kept, so the launcher starts from its normal shortcut.
+This XSEmu Core build is too old for the launcher
+The launcher didn't start it. Put a current XSEmu.exe next to the launcher, or choose another build.
+%1 is not installed
+%1 must be updated
+Update to %1
+%1 needs a newer Direct3D 12
+Windows 11 needs nothing: its own Direct3D 12 is new enough.
+Play and Warm-up wait until the file is gone.
+Only one emulator process runs at a time. Let it finish or close it, then try again.
+ Play time was saved and the memory is free again.
+Windows removed the GPU device (%1)%2. This is usually a driver timeout.
+Stopped · crashed
+%1 crashed
+XSEmu Core stopped unexpectedly%1.
+XSEmu Core reported an error while starting the game.
+Exit code %1. The log and this crash report stay on this PC; nothing is uploaded.
+Exit code %1. The log stays on this PC; nothing is uploaded.
+Open logs
+XSEmu Reloaded · Setup
+Add game folder
+1 update
+%1 updates
+ · %1 held
+Minimise
+Maximise
+or drop a folder here
+NO COVER ART
+Ctrl K

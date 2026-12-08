@@ -110,6 +110,7 @@ add_library(xsemu_core STATIC
     src/core/LaunchConfig.cpp src/core/LaunchConfig.h
     src/core/ModDeploy.cpp src/core/ModDeploy.h
     src/core/ModLibrary.cpp src/core/ModLibrary.h
+    src/core/ModMenu.cpp src/core/ModMenu.h
     src/core/NativeWindow.cpp src/core/NativeWindow.h
     src/core/NvidiaProfile.cpp src/core/NvidiaProfile.h
     src/core/Language.cpp src/core/Language.h i18n/i18n.qrc
@@ -208,6 +209,20 @@ add_executable(${XSEMU_EXECUTABLE_NAME} WIN32 src/main.cpp "${XSEMU_RUNNER_CATAL
 target_link_libraries(${XSEMU_EXECUTABLE_NAME} PRIVATE xsemu_ui)
 xsemu_warnings(${XSEMU_EXECUTABLE_NAME})
 
+# ---- the AlicuecanoV6 mod menu package (XSEmu Reloaded) ----
+# Not kept in the repository (binaries): copied from its build output, when there, into
+# <launcher folder>\mods\AlicuecanoV6, where ModMenu::bundledDir() finds it.
+set(XSEMU_MODMENU_DIR "$ENV{USERPROFILE}/source/alicuecanov6-menu/dist/AlicuecanoV6" CACHE PATH
+    "The AlicuecanoV6 package folder (with paquete.json) to carry beside the launcher")
+if(WIN32 AND EXISTS "${XSEMU_MODMENU_DIR}/paquete.json")
+    add_custom_command(TARGET ${XSEMU_EXECUTABLE_NAME} POST_BUILD
+        COMMAND "${CMAKE_COMMAND}" -E remove_directory "$<TARGET_FILE_DIR:${XSEMU_EXECUTABLE_NAME}>/mods/AlicuecanoV6"
+        COMMAND "${CMAKE_COMMAND}" -E copy_directory "${XSEMU_MODMENU_DIR}" "$<TARGET_FILE_DIR:${XSEMU_EXECUTABLE_NAME}>/mods/AlicuecanoV6"
+        COMMENT "AlicuecanoV6 mod menu package")
+elseif(WIN32)
+    message(STATUS "AlicuecanoV6 package not found at ${XSEMU_MODMENU_DIR}: the launcher is built without it")
+endif()
+
 # ---- fake-xsemu ----
 if(XSEMU_FAKE_EMULATOR)
     add_subdirectory(tools/fake-xsemu)
@@ -217,6 +232,9 @@ endif()
 # ---- install / deploy ----
 include(GNUInstallDirs)
 install(TARGETS ${XSEMU_EXECUTABLE_NAME} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} BUNDLE DESTINATION .)
+if(WIN32 AND EXISTS "${XSEMU_MODMENU_DIR}/paquete.json")
+    install(DIRECTORY "${XSEMU_MODMENU_DIR}/" DESTINATION "${CMAKE_INSTALL_BINDIR}/mods/AlicuecanoV6")
+endif()
 if(WIN32 AND XSEMU_DEPLOY_QT)
     get_target_property(_qmake Qt6::qmake IMPORTED_LOCATION)
     get_filename_component(_qtbin "${_qmake}" DIRECTORY)

@@ -1,4 +1,5 @@
 #include "RunnerInstall.h"
+#include "core/Language.h"
 
 #include "CustomRunner.h"
 #include "Toolchains.h"
@@ -93,7 +94,7 @@ RunnerInstall::RunnerInstall(const RunnerSpec& spec, QObject* parent)
         if (spec.assetName.endsWith(QLatin1String(".exe"), Qt::CaseInsensitive)) {
             m_steps << Step{QStringLiteral("Downloading"), [this, staging] {
                                 if (!QDir(staging).removeRecursively()) {
-                                    fail(QStringLiteral("Could not clear the staging folder for %1.").arg(m_spec.name));
+                                    fail(XT("Could not clear the staging folder for %1.").arg(m_spec.name));
                                     return;
                                 }
                                 downloadPinned(QDir(staging).filePath(m_spec.assetName));
@@ -111,18 +112,18 @@ RunnerInstall::RunnerInstall(const RunnerSpec& spec, QObject* parent)
     } else {
         for (const QString& tool : spec.toolchains) {
             if (tool == QLatin1String("git"))
-                m_steps << Step{QStringLiteral("Checking Git"), [this] { ensureGit(); }};
+                m_steps << Step{XT("Checking Git"), [this] { ensureGit(); }};
             else if (tool == QLatin1String("msvc"))
-                m_steps << Step{QStringLiteral("Checking the C++ build tools"), [this] { ensureMsvc(); }};
+                m_steps << Step{XT("Checking the C++ build tools"), [this] { ensureMsvc(); }};
             else if (tool == QLatin1String("rust"))
-                m_steps << Step{QStringLiteral("Setting up Rust"), [this] { ensureRust(); }};
+                m_steps << Step{XT("Setting up Rust"), [this] { ensureRust(); }};
         }
         const bool isLocal = m_spec.isLocal();
         const QString src = isLocal ? m_spec.localSource : m_spec.checkoutDir();
         if (isLocal) {
-            m_steps << Step{QStringLiteral("Checking the local source"), [this, src] {
+            m_steps << Step{XT("Checking the local source"), [this, src] {
                                 if (!QDir(src).exists()) {
-                                    fail(QStringLiteral("The local folder %1 is missing.").arg(QDir::toNativeSeparators(src)));
+                                    fail(XT("The local folder %1 is missing.").arg(QDir::toNativeSeparators(src)));
                                     return;
                                 }
                                 next();
@@ -132,16 +133,16 @@ RunnerInstall::RunnerInstall(const RunnerSpec& spec, QObject* parent)
                 // download() deletes an archive whose SHA-256 is not the pin and stops the install, so
                 // nothing is unpacked or built from it; the source is unpacked afresh for every build
                 const QString archive = QDir(m_dir).filePath(QStringLiteral("download/") + spec.assetName);
-                m_steps << Step{QStringLiteral("Fetching the source"), [this, archive] { downloadPinned(archive); }};
+                m_steps << Step{XT("Fetching the source"), [this, archive] { downloadPinned(archive); }};
                 m_steps << Step{QStringLiteral("Unpacking"), [this, archive, src] {
                                     if (!QDir(src).removeRecursively() || !QDir().mkpath(src)) {
-                                        fail(QStringLiteral("Could not clear the source folder for %1.").arg(m_spec.name));
+                                        fail(XT("Could not clear the source folder for %1.").arg(m_spec.name));
                                         return;
                                     }
                                     runProcess(unpackCommand(archive, src), m_dir, {});
                                 }};
             } else {
-                m_steps << Step{QStringLiteral("Fetching the source"), [this, src] {
+                m_steps << Step{XT("Fetching the source"), [this, src] {
                                     QDir().mkpath(src);
                                     if (QFileInfo::exists(QDir(src).filePath(QStringLiteral(".git")))) {
                                         next();
@@ -149,19 +150,19 @@ RunnerInstall::RunnerInstall(const RunnerSpec& spec, QObject* parent)
                                     }
                                     runProcess({m_git, QStringLiteral("-c"), QStringLiteral("init.defaultBranch=main"), QStringLiteral("init"), QStringLiteral("-q"), QStringLiteral(".")}, src, {});
                                 }};
-                m_steps << Step{QStringLiteral("Fetching the source"), [this, src] { fetchFrom(src, 0, {}); }};
+                m_steps << Step{XT("Fetching the source"), [this, src] { fetchFrom(src, 0, {}); }};
                 if (spec.custom)
-                    m_steps << Step{QStringLiteral("Cleaning the source checkout"), [this, src] {
+                    m_steps << Step{XT("Cleaning the source checkout"), [this, src] {
                                         runProcess({m_git, QStringLiteral("clean"), QStringLiteral("-ffdx")}, src, {});
                                     }};
-                m_steps << Step{QStringLiteral("Fetching the source"), [this, src] {
+                m_steps << Step{XT("Fetching the source"), [this, src] {
                                     runProcess({m_git, QStringLiteral("checkout"), QStringLiteral("-q"), QStringLiteral("--force"), QStringLiteral("--detach"), m_spec.commit}, src, {}, [this, src](bool ok) {
                                         if (!ok) {
                                             fail(QStringLiteral("git could not check out %1: %2").arg(m_spec.commit.left(7), m_lastLine.left(200)));
                                             return;
                                         }
                                         if (const QString why = pinMismatch(src, QStringLiteral("HEAD")); !why.isEmpty()) {
-                                            fail(QStringLiteral("The checkout is not the pinned source: %1.").arg(why));
+                                            fail(XT("The checkout is not the pinned source: %1.").arg(why));
                                             return;
                                         }
                                         next();
@@ -172,14 +173,14 @@ RunnerInstall::RunnerInstall(const RunnerSpec& spec, QObject* parent)
         for (const RunnerSpec::Fetch& fetch : spec.fetches)
             // Fetches land inside the source tree, which for a local folder is the user's own
             // checkout: never replace a file that appeared there while the download ran.
-            m_steps << Step{QStringLiteral("Fetching the source"), [this, src, fetch] { download(fetch.url, QDir(src).filePath(fetch.to), fetch.sha256, 0, true); }};
+            m_steps << Step{XT("Fetching the source"), [this, src, fetch] { download(fetch.url, QDir(src).filePath(fetch.to), fetch.sha256, 0, true); }};
         // the previous program goes first, so a build cargo takes for fresh never passes it off as this one
         if (spec.custom || spec.buildsFromArchive())
             m_steps << Step{QStringLiteral("Building"), [this] {
                                 for (const auto& [built, name] : m_spec.artifacts) {
                                     const QString artifact = QDir(m_spec.targetDir()).filePath(built);
                                     if (QFileInfo::exists(artifact) && !QFile::remove(artifact)) {
-                                        fail(QStringLiteral("Could not clear the previous build output."));
+                                        fail(XT("Could not clear the previous build output."));
                                         return;
                                     }
                                 }
@@ -197,11 +198,11 @@ RunnerInstall::RunnerInstall(const RunnerSpec& spec, QObject* parent)
                             for (const auto& [built, name] : m_spec.artifacts) {
                                 const QString artifact = QDir(m_spec.targetDir()).filePath(built);
                                 if (m_spec.custom && !CustomRunner::isWindowsExecutable(artifact)) {
-                                    fail(QStringLiteral("The build did not produce a 64-bit Windows executable at %1.").arg(built));
+                                    fail(XT("The build did not produce a 64-bit Windows executable at %1.").arg(built));
                                     return;
                                 }
                                 if (!QFile::copy(artifact, QDir(staging).filePath(name))) {
-                                    fail(QStringLiteral("The build finished but %1 is missing.").arg(built));
+                                    fail(XT("The build finished but %1 is missing.").arg(built));
                                     return;
                                 }
                             }
@@ -235,7 +236,7 @@ void RunnerInstall::start()
     QDir().mkpath(m_dir);
     m_log.setFileName(logPath(m_spec.id));
     if (m_log.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text))
-        log(QStringLiteral("%1 %2, %3, into %4").arg(m_spec.name, m_spec.pinnedVersion(), QDateTime::currentDateTime().toString(Qt::ISODate), QDir::toNativeSeparators(m_dir)));
+        log(XT("%1 %2, %3, into %4").arg(m_spec.name, m_spec.pinnedVersion(), QDateTime::currentDateTime().toString(Qt::ISODate), QDir::toNativeSeparators(m_dir)));
     next();
 }
 
@@ -271,7 +272,7 @@ void RunnerInstall::next()
     ++m_index;
     if (m_index >= m_steps.size()) {
         m_done = true;
-        log(QStringLiteral("Installed %1 at %2").arg(m_spec.pinnedVersion(), QDir::toNativeSeparators(m_spec.installDir())));
+        log(XT("Installed %1 at %2").arg(m_spec.pinnedVersion(), QDir::toNativeSeparators(m_spec.installDir())));
         m_log.close();
         emit finished(true, {});
         return;
@@ -301,7 +302,7 @@ void RunnerInstall::fail(const QString& reason)
         m_process->killTree();
     m_file.close();
     QDir(QDir(m_dir).filePath(QStringLiteral("staging"))).removeRecursively();
-    log(QStringLiteral("%1: %2").arg(m_cancelled ? QStringLiteral("Install cancelled") : QStringLiteral("Install failed"), error));
+    log(QStringLiteral("%1: %2").arg(m_cancelled ? XT("Install cancelled") : XT("Install failed"), error));
     m_log.close();
     // Stopping an install is not a failure: with no record, the runner reads afterwards as it did before
     // (not installed, or installed at the version it has), also after a restart.
@@ -329,7 +330,7 @@ void RunnerInstall::download(const QString& url, const QString& to, const QStrin
     QDir().mkpath(QFileInfo(to).absolutePath());
     m_file.setFileName(to + QStringLiteral(".part"));
     if (!m_file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-        fail(QStringLiteral("Cannot write %1: %2").arg(QDir::toNativeSeparators(m_file.fileName()), m_file.errorString()));
+        fail(XT("Cannot write %1: %2").arg(QDir::toNativeSeparators(m_file.fileName()), m_file.errorString()));
         return;
     }
     m_hash.reset();
@@ -347,7 +348,7 @@ void RunnerInstall::download(const QString& url, const QString& to, const QStrin
     QNetworkReply* const reply = m_reply;
     const auto store = [this](const QByteArray& bytes, bool complete) {
         if (m_file.write(bytes) != bytes.size() || (complete && !m_file.flush())) {
-            fail(QStringLiteral("Cannot write %1: %2").arg(QDir::toNativeSeparators(m_file.fileName()), m_file.errorString()));
+            fail(XT("Cannot write %1: %2").arg(QDir::toNativeSeparators(m_file.fileName()), m_file.errorString()));
             return false;
         }
         m_hash.addData(bytes);
@@ -393,14 +394,14 @@ void RunnerInstall::download(const QString& url, const QString& to, const QStrin
             const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
             const bool refused = status >= 400 && status < 500 && status != 408 && status != 429;
             if (attempt + 1 < kDownloadAttempts && !refused) {
-                log(QStringLiteral("The download from %1 failed (%2); trying again").arg(url, why));
+                log(XT("The download from %1 failed (%2); trying again").arg(url, why));
                 QTimer::singleShot(1000 * (attempt + 1), this, [this, url, to, sha256, attempt, keepExisting, then] {
                     if (!m_cancelled && !m_done)
                         download(url, to, sha256, attempt + 1, keepExisting, then);
                 });
                 return;
             }
-            failed(QStringLiteral("The download from %1 failed: %2").arg(QUrl(url).host().isEmpty() ? url : QUrl(url).host(), why));
+            failed(XT("The download from %1 failed: %2").arg(QUrl(url).host().isEmpty() ? url : QUrl(url).host(), why));
             return;
         }
         if (!store(reply->readAll(), true))
@@ -409,7 +410,7 @@ void RunnerInstall::download(const QString& url, const QString& to, const QStrin
         const QString got = QString::fromLatin1(m_hash.result().toHex());
         if (!sha256.isEmpty() && got != sha256.toLower()) {
             QFile::remove(m_file.fileName());
-            failed(QStringLiteral("The download did not match the pinned SHA-256 (expected %1, got %2), so it was deleted.").arg(sha256.left(12), got.left(12)));
+            failed(XT("The download did not match the pinned SHA-256 (expected %1, got %2), so it was deleted.").arg(sha256.left(12), got.left(12)));
             return;
         }
         if (keepExisting) {
@@ -420,17 +421,17 @@ void RunnerInstall::download(const QString& url, const QString& to, const QStrin
                 return;
             }
             if (QFileInfo::exists(to)) {
-                log(QStringLiteral("%1 appeared during the download; keeping it instead of the download.").arg(QDir::toNativeSeparators(to)));
+                log(XT("%1 appeared during the download; keeping it instead of the download.").arg(QDir::toNativeSeparators(to)));
                 QFile::remove(m_file.fileName());
                 succeeded();
                 return;
             }
-            failed(QStringLiteral("Cannot move the download into place."));
+            failed(XT("Cannot move the download into place."));
             return;
         }
         QFile::remove(to);
         if (!QFile::rename(m_file.fileName(), to)) {
-            failed(QStringLiteral("Cannot move the download into place."));
+            failed(XT("Cannot move the download into place."));
             return;
         }
         succeeded();
@@ -442,12 +443,12 @@ void RunnerInstall::downloadPinned(const QString& to, int home, QStringList refu
     const QStringList urls = m_spec.downloadUrls();
     if (home >= urls.size()) {
         fail(refused.size() == 1 ? refused.first()
-                                 : QStringLiteral("No source gave %1 %2: %3").arg(m_spec.name, m_spec.pinnedVersion(), refused.join(QStringLiteral("; "))));
+                                 : XT("No source gave %1 %2: %3").arg(m_spec.name, m_spec.pinnedVersion(), refused.join(QStringLiteral("; "))));
         return;
     }
     const QString url = urls.at(home);
     if (home > 0)
-        log(QStringLiteral("Trying the next source of %1: %2").arg(m_spec.name, m_spec.labelFor(url)));
+        log(XT("Trying the next source of %1: %2").arg(m_spec.name, m_spec.labelFor(url)));
     m_downloadError.clear();
     download(url, to, m_spec.assetSha256, 0, false, [this, to, home, refused, url](bool ok) {
         if (ok) {
@@ -466,7 +467,7 @@ void RunnerInstall::fetchFrom(const QString& src, int remote, QStringList refuse
 {
     const QStringList urls = m_spec.fetchUrls();
     if (remote >= urls.size()) {
-        fail(QStringLiteral("No source had %1 %2: %3").arg(m_spec.name, m_spec.commit.left(7), refused.join(QStringLiteral("; "))));
+        fail(XT("No source had %1 %2: %3").arg(m_spec.name, m_spec.commit.left(7), refused.join(QStringLiteral("; "))));
         return;
     }
     const QString url = urls.at(remote);
@@ -479,7 +480,7 @@ void RunnerInstall::fetchFrom(const QString& src, int remote, QStringList refuse
             next();
             return;
         }
-        log(QStringLiteral("Refused %1: %2").arg(url, why));
+        log(XT("Refused %1: %2").arg(url, why));
         fetchFrom(src, remote + 1, refused + QStringList{QStringLiteral("%1 %2").arg(url, why)});
     };
     runProcess(fetch + QStringList{m_spec.commit}, src, QStringLiteral("git"), [this, src, remote, refused, url, fetch, check](bool ok) {
@@ -487,14 +488,14 @@ void RunnerInstall::fetchFrom(const QString& src, int remote, QStringList refuse
             check();
             return;
         }
-        log(QStringLiteral("%1 did not give %2; fetching its HEAD to check").arg(url, m_spec.commit.left(7)));
+        log(XT("%1 did not give %2; fetching its HEAD to check").arg(url, m_spec.commit.left(7)));
         runProcess(fetch + QStringList{QStringLiteral("HEAD")}, src, QStringLiteral("git"), [this, src, remote, refused, url, check](bool headOk) {
             if (headOk) {
                 check();
                 return;
             }
-            log(QStringLiteral("Could not fetch from %1").arg(url));
-            fetchFrom(src, remote + 1, refused + QStringList{QStringLiteral("%1 could not be fetched").arg(url)});
+            log(XT("Could not fetch from %1").arg(url));
+            fetchFrom(src, remote + 1, refused + QStringList{XT("%1 could not be fetched").arg(url)});
         });
     });
 }
@@ -557,7 +558,7 @@ void RunnerInstall::runProcess(const QStringList& command, const QString& workDi
     });
     connect(m_process, &QProcess::errorOccurred, this, [this, command, workDir](QProcess::ProcessError e) {
         if (e == QProcess::FailedToStart)
-            fail(QStringLiteral("Could not start %1 in %2: %3").arg(command.join(QLatin1Char(' ')), QDir::toNativeSeparators(workDir), m_process->errorString()));
+            fail(XT("Could not start %1 in %2: %3").arg(command.join(QLatin1Char(' ')), QDir::toNativeSeparators(workDir), m_process->errorString()));
     });
     connect(m_process, &QProcess::finished, this, [this, command, then](int code, QProcess::ExitStatus status) {
         m_process->deleteLater();
@@ -607,16 +608,16 @@ void RunnerInstall::ensureGit()
                                             if (QFileInfo::exists(m_git))
                                                 next();
                                             else
-                                                fail(QStringLiteral("Git was installed but cannot be found; restart the launcher and try again."));
+                                                fail(XT("Git was installed but cannot be found; restart the launcher and try again."));
                                         }});
-        setStep(QStringLiteral("Installing Git with winget"));
+        setStep(XT("Installing Git with winget"));
         runProcess({winget, QStringLiteral("install"), QStringLiteral("--id"), QStringLiteral("Git.Git"), QStringLiteral("-e"), QStringLiteral("--silent"),
                     QStringLiteral("--accept-package-agreements"), QStringLiteral("--accept-source-agreements")},
                    m_dir, {});
         return;
     }
 #endif
-    fail(QStringLiteral("%1 is built from source and needs Git. Install Git, then try again.").arg(m_spec.name));
+    fail(XT("%1 is built from source and needs Git. Install Git, then try again.").arg(m_spec.name));
 }
 
 void RunnerInstall::ensureMsvc()
@@ -642,7 +643,7 @@ void RunnerInstall::ensureMsvc()
         return;
     }
     // Windows may ask once for permission to install them
-    setStep(QStringLiteral("Installing the Visual Studio C++ build tools (Windows may ask for permission)"));
+    setStep(XT("Installing the Visual Studio C++ build tools (Windows may ask for permission)"));
     runProcess({winget, QStringLiteral("install"), QStringLiteral("--id"), QStringLiteral("Microsoft.VisualStudio.2022.BuildTools"), QStringLiteral("-e"), QStringLiteral("--silent"),
                 QStringLiteral("--accept-package-agreements"), QStringLiteral("--accept-source-agreements"), QStringLiteral("--override"),
                 QStringLiteral("--quiet --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended")},
@@ -690,7 +691,7 @@ void RunnerInstall::ensureRust()
             return;
         const QString sha = QString::fromLatin1(sum->readAll()).section(QLatin1Char(' '), 0, 0).trimmed();
         if (sum->error() != QNetworkReply::NoError || sha.size() != 64) {
-            fail(QStringLiteral("Could not read the checksum of the Rust installer: %1").arg(sum->errorString()));
+            fail(XT("Could not read the checksum of the Rust installer: %1").arg(sum->errorString()));
             return;
         }
         // run rustup-init once the download is in place: insert it as the next step
@@ -782,7 +783,7 @@ void RunnerInstall::fetchNugetRuntime(const QString& stagingDir)
     const QString url = QStringLiteral("https://api.nuget.org/v3-flatcontainer/microsoft.direct3d.d3d12/%1/microsoft.direct3d.d3d12.%1.nupkg").arg(version);
     const QString archive = QDir(m_dir).filePath(QStringLiteral("download/d3d12.nupkg"));
     const QString unpacked = QDir(m_dir).filePath(QStringLiteral("download/d3d12"));
-    log(QStringLiteral("Fetching Microsoft's Direct3D 12 runtime %1 from nuget.org.").arg(version));
+    log(XT("Fetching Microsoft's Direct3D 12 runtime %1 from nuget.org.").arg(version));
     download(url, archive, QString::fromLatin1(kD3d12PackageSha256), 0, false, [this, stagingDir, archive, unpacked](bool ok) {
         const auto finish = [this, stagingDir] { finishInstall(stagingDir); };
         if (!ok) {
@@ -842,12 +843,12 @@ void RunnerInstall::finishWithRuntime(const QString& stagingDir)
         root = QDir(stagingDir).filePath(subdirs.first());
         executable = subdirs.first() + QLatin1Char('/') + executable;
     }
-    log(QStringLiteral("Fetching the Direct3D 12 runtime the runner needs on Windows 10."));
+    log(XT("Fetching the Direct3D 12 runtime the runner needs on Windows 10."));
     QStringList command{QDir(root).filePath(executable)};
     command += m_spec.runtimeFetchArgs;
     runProcess(command, root, {}, [this, stagingDir](bool ok) {
         if (!ok)
-            log(QStringLiteral("The Direct3D 12 runtime could not be fetched; place it by hand as the card says."));
+            log(XT("The Direct3D 12 runtime could not be fetched; place it by hand as the card says."));
         finishInstall(stagingDir);
     });
 }
@@ -864,7 +865,7 @@ void RunnerInstall::finishInstall(const QString& stagingDir)
             root = QDir(stagingDir).filePath(subdirs.first());
             executable = subdirs.first() + QLatin1Char('/') + executable;
         } else {
-            fail(QStringLiteral("%1 was unpacked but %2 is not in it.").arg(m_spec.name, executable));
+            fail(XT("%1 was unpacked but %2 is not in it.").arg(m_spec.name, executable));
             return;
         }
     }
@@ -872,7 +873,7 @@ void RunnerInstall::finishInstall(const QString& stagingDir)
         QFile f(QDir(root).filePath(file));
         QCryptographicHash h(QCryptographicHash::Sha256);
         if (!f.open(QIODevice::ReadOnly) || !h.addData(&f) || QString::fromLatin1(h.result().toHex()) != sha) {
-            fail(QStringLiteral("%1 in the download does not match the pinned SHA-256, so it was not installed.").arg(file));
+            fail(XT("%1 in the download does not match the pinned SHA-256, so it was not installed.").arg(file));
             return;
         }
     }
@@ -880,7 +881,7 @@ void RunnerInstall::finishInstall(const QString& stagingDir)
         const QString dst = QDir(root).filePath(to);
         QFile::remove(dst);
         if (!QFile::copy(QDir(root).filePath(from), dst)) {
-            fail(QStringLiteral("Cannot copy %1 to %2 inside %3.").arg(from, to, m_spec.name));
+            fail(XT("Cannot copy %1 to %2 inside %3.").arg(from, to, m_spec.name));
             return;
         }
     }
@@ -895,18 +896,18 @@ void RunnerInstall::finishInstall(const QString& stagingDir)
     const QString old = app + QStringLiteral(".old");
     QDir(old).removeRecursively();
     if (QFileInfo::exists(app) && !QDir().rename(app, old)) {
-        fail(QStringLiteral("The installed %1 is in use; stop it and try again.").arg(m_spec.name));
+        fail(XT("The installed %1 is in use; stop it and try again.").arg(m_spec.name));
         return;
     }
     if (!QDir().rename(stagingDir, app)) {
         QDir().rename(old, app);
-        fail(QStringLiteral("Cannot move %1 into place.").arg(m_spec.name));
+        fail(XT("Cannot move %1 into place.").arg(m_spec.name));
         return;
     }
     if (!copyPlacedRuntime(m_spec, old))
-        log(QStringLiteral("%1 could not be copied from the previous copy of %2; place it beside the new copy again.").arg(m_spec.runtimeFile, m_spec.name));
+        log(XT("%1 could not be copied from the previous copy of %2; place it beside the new copy again.").arg(m_spec.runtimeFile, m_spec.name));
     if (QFileInfo(old).isDir() && !carrySetupState(m_spec, old, app))
-        log(QStringLiteral("What %1's setup steps kept could not all be copied from the previous copy; an undo may not find it.").arg(m_spec.name));
+        log(XT("What %1's setup steps kept could not all be copied from the previous copy; an undo may not find it.").arg(m_spec.name));
     QFile::setPermissions(QDir(app).filePath(executable), QFile::permissions(QDir(app).filePath(executable)) | QFile::ExeOwner);
     // the install record is what makes the runner Installed: a copy without one is not installed
     QSaveFile f(QDir(m_dir).filePath(QStringLiteral("runner.json")));
@@ -940,7 +941,7 @@ void RunnerInstall::finishInstall(const QString& stagingDir)
         // put the working copy back: a record that could not be written is not an install
         QDir(app).removeRecursively();
         QDir().rename(old, app);
-        fail(QStringLiteral("%1 was built but its install record %2 could not be written: %3").arg(m_spec.name, QDir::toNativeSeparators(f.fileName()), f.errorString()));
+        fail(XT("%1 was built but its install record %2 could not be written: %3").arg(m_spec.name, QDir::toNativeSeparators(f.fileName()), f.errorString()));
         return;
     }
     QFile::remove(failurePath(m_spec.id));

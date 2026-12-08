@@ -1,0 +1,1404 @@
+#261
+es: No hay ningún runner instalado. Elige e instala uno en la página Runners.
+fr: Aucun runner n'est installé. Choisissez-en un et installez-le dans la page Runners.
+de: Kein Runner ist installiert. Wählen und installieren Sie einen auf der Seite Runner.
+it: Nessun runner è installato. Scegline e installane uno nella pagina Runner.
+pt: Nenhum runner está instalado. Escolha e instale um na página Runners.
+pl: Brak zainstalowanego runnera. Wybierz i zainstaluj go na stronie Runnery.
+ru: Раннер не установлен. Выберите и установите его на странице «Раннеры».
+ja: ランナーがインストールされていません。ランナーページで選んでインストールしてください。
+ko: 설치된 러너가 없습니다. 러너 페이지에서 골라 설치하세요.
+zh: 未安装运行器。请在运行器页面选择并安装一个。
+tw: 未安裝執行器。請在執行器頁面選擇並安裝一個。
+#262
+es: El precalentamiento de XSEmu Core está desactivado en Ajustes.
+fr: Le préchauffage de XSEmu Core est désactivé dans les Réglages.
+de: Das Aufwärmen von XSEmu Core ist in den Einstellungen ausgeschaltet.
+it: Il riscaldamento di XSEmu Core è disattivato nelle Impostazioni.
+pt: O aquecimento do XSEmu Core está desligado nas Configurações.
+pl: Rozgrzewka XSEmu Core jest wyłączona w Ustawieniach.
+ru: Прогрев XSEmu Core выключен в настройках.
+ja: XSEmu Core のウォームアップは設定でオフになっています。
+ko: XSEmu Core 워밍업이 설정에서 꺼져 있습니다.
+zh: XSEmu Core 预热已在设置中关闭。
+tw: XSEmu Core 預熱已在設定中關閉。
+#263
+es: %1 no está instalado. Instálalo en la página Runners o elige otro runner para este juego.
+fr: %1 n'est pas installé. Installez-le dans la page Runners ou choisissez un autre runner pour ce jeu.
+de: %1 ist nicht installiert. Installieren Sie es auf der Seite Runner oder wählen Sie einen anderen Runner für dieses Spiel.
+it: %1 non è installato. Installalo nella pagina Runner o scegli un altro runner per questo gioco.
+pt: %1 não está instalado. Instale-o na página Runners ou escolha outro runner para este jogo.
+pl: %1 nie jest zainstalowany. Zainstaluj go na stronie Runnery albo wybierz inny runner dla tej gry.
+ru: %1 не установлен. Установите его на странице «Раннеры» или выберите другой раннер для этой игры.
+ja: %1 はインストールされていません。ランナーページでインストールするか、このゲーム用に別のランナーを選んでください。
+ko: %1이(가) 설치되어 있지 않습니다. 러너 페이지에서 설치하거나 이 게임용으로 다른 러너를 고르세요.
+zh: %1 未安装。请在运行器页面安装，或为此游戏选择其他运行器。
+tw: %1 未安裝。請在執行器頁面安裝，或為此遊戲選擇其他執行器。
+#264
+es: Se detuvo antes de dar un resultado.
+fr: Arrêté avant d'avoir donné un résultat.
+de: Beendet, bevor ein Ergebnis gemeldet wurde.
+it: Fermato prima di riportare un risultato.
+pt: Parou antes de informar um resultado.
+pl: Zatrzymano przed podaniem wyniku.
+ru: Остановлено до получения результата.
+ja: 結果を報告する前に停止しました。
+ko: 결과를 알리기 전에 멈췄습니다.
+zh: 在报告结果前已停止。
+tw: 在回報結果前已停止。
+#265
+es: XSEmu Core se detuvo inesperadamente.
+fr: XSEmu Core s'est arrêté de façon inattendue.
+de: XSEmu Core wurde unerwartet beendet.
+it: XSEmu Core si è fermato inaspettatamente.
+pt: O XSEmu Core parou inesperadamente.
+pl: XSEmu Core nieoczekiwanie się zatrzymał.
+ru: XSEmu Core неожиданно остановился.
+ja: XSEmu Core が予期せず停止しました。
+ko: XSEmu Core가 예기치 않게 멈췄습니다.
+zh: XSEmu Core 意外停止。
+tw: XSEmu Core 意外停止。
+#266
+es: XSEmu Core terminó con el código de salida %1.
+fr: XSEmu Core s'est terminé avec le code de sortie %1.
+de: XSEmu Core endete mit Exit-Code %1.
+it: XSEmu Core è terminato con il codice di uscita %1.
+pt: O XSEmu Core terminou com o código de saída %1.
+pl: XSEmu Core zakończył się kodem wyjścia %1.
+ru: XSEmu Core завершился с кодом %1.
+ja: XSEmu Core は終了コード %1 で終了しました。
+ko: XSEmu Core가 종료 코드 %1(으)로 끝났습니다.
+zh: XSEmu Core 以退出代码 %1 结束。
+tw: XSEmu Core 以結束代碼 %1 結束。
+#267
+es: No se pudo iniciar %1: %2
+fr: Impossible de démarrer %1 : %2
+de: %1 konnte nicht gestartet werden: %2
+it: Impossibile avviare %1: %2
+pt: Não foi possível iniciar %1: %2
+pl: Nie udało się uruchomić %1: %2
+ru: Не удалось запустить %1: %2
+ja: %1 を起動できませんでした: %2
+ko: %1을(를) 시작할 수 없습니다: %2
+zh: 无法启动 %1：%2
+tw: 無法啟動 %1：%2
+#268
+es: %1 se detuvo inesperadamente.
+fr: %1 s'est arrêté de façon inattendue.
+de: %1 wurde unerwartet beendet.
+it: %1 si è fermato inaspettatamente.
+pt: %1 parou inesperadamente.
+pl: %1 nieoczekiwanie się zatrzymał.
+ru: %1 неожиданно остановился.
+ja: %1 が予期せず停止しました。
+ko: %1이(가) 예기치 않게 멈췄습니다.
+zh: %1 意外停止。
+tw: %1 意外停止。
+#269
+es: %1 terminó con el código de salida %2.
+fr: %1 s'est terminé avec le code de sortie %2.
+de: %1 endete mit Exit-Code %2.
+it: %1 è terminato con il codice di uscita %2.
+pt: %1 terminou com o código de saída %2.
+pl: %1 zakończył się kodem wyjścia %2.
+ru: %1 завершился с кодом %2.
+ja: %1 は終了コード %2 で終了しました。
+ko: %1이(가) 종료 코드 %2(으)로 끝났습니다.
+zh: %1 以退出代码 %2 结束。
+tw: %1 以結束代碼 %2 結束。
+#270
+es: No hay nada pendiente de compilar.
+fr: Rien n'attend d'être construit.
+de: Nichts wartet darauf, gebaut zu werden.
+it: Non c'è nulla da costruire.
+pt: Não há nada esperando para ser montado.
+pl: Nic nie czeka na zbudowanie.
+ru: Нечего собирать.
+ja: 構築待ちのものはありません。
+ko: 만들 것이 없습니다.
+zh: 没有待构建的内容。
+tw: 沒有待建置的內容。
+#271
+es: %1 terminó sin compilar nada; su registro puede decir por qué.
+fr: %1 s'est terminé sans rien construire ; son journal peut dire pourquoi.
+de: %1 endete, ohne etwas zu bauen; sein Protokoll nennt vielleicht den Grund.
+it: %1 è terminato senza costruire nulla; il suo log potrebbe dire perché.
+pt: %1 terminou sem montar nada; o log dele pode dizer por quê.
+pl: %1 zakończył się bez budowania czegokolwiek; dziennik może wyjaśnić przyczynę.
+ru: %1 завершился, ничего не собрав; причина может быть в его журнале.
+ja: %1 は何も構築せずに終了しました。ログに理由が書かれている場合があります。
+ko: %1이(가) 아무것도 만들지 않고 끝났습니다. 로그에 이유가 있을 수 있습니다.
+zh: %1 未构建任何内容就结束了；其日志可能会说明原因。
+tw: %1 未建置任何內容就結束了；其記錄檔可能會說明原因。
+#272
+es: Portada
+fr: Jaquette
+de: Cover
+it: Copertina
+pt: Capa
+pl: Okładka
+ru: Обложка
+ja: カバー
+ko: 커버
+zh: 封面
+tw: 封面
+#273
+es: Banner
+fr: Bannière
+de: Banner
+it: Banner
+pt: Banner
+pl: Baner
+ru: Баннер
+ja: バナー
+ko: 배너
+zh: 横幅
+tw: 橫幅
+#274
+es: Logotipo
+fr: Logo
+de: Logo
+it: Logo
+pt: Logo
+pl: Logo
+ru: Логотип
+ja: ロゴ
+ko: 로고
+zh: 标志
+tw: 標誌
+#275
+es: Icono
+fr: Icône
+de: Symbol
+it: Icona
+pt: Ícone
+pl: Ikona
+ru: Значок
+ja: アイコン
+ko: 아이콘
+zh: 图标
+tw: 圖示
+#276
+es: Imágenes
+fr: Illustrations
+de: Bilder
+it: Immagini
+pt: Imagens
+pl: Grafiki
+ru: Изображения
+ja: アートワーク
+ko: 아트워크
+zh: 图片
+tw: 圖片
+#277
+es: Cambiar...
+fr: Changer...
+de: Ändern...
+it: Cambia...
+pt: Alterar...
+pl: Zmień...
+ru: Изменить...
+ja: 変更...
+ko: 변경...
+zh: 更改...
+tw: 變更...
+#278
+es: Actualizar imágenes
+fr: Actualiser les illustrations
+de: Bilder aktualisieren
+it: Aggiorna immagini
+pt: Atualizar imagens
+pl: Odśwież grafiki
+ru: Обновить изображения
+ja: アートワークを更新
+ko: 아트워크 새로 고침
+zh: 刷新图片
+tw: 重新整理圖片
+#279
+es: Juego de SteamGridDB
+fr: Jeu SteamGridDB
+de: SteamGridDB-Spiel
+it: Gioco su SteamGridDB
+pt: Jogo do SteamGridDB
+pl: Gra w SteamGridDB
+ru: Игра в SteamGridDB
+ja: SteamGridDB のゲーム
+ko: SteamGridDB 게임
+zh: SteamGridDB 游戏
+tw: SteamGridDB 遊戲
+#280
+es: Elegir...
+fr: Choisir...
+de: Wählen...
+it: Scegli...
+pt: Escolher...
+pl: Wybierz...
+ru: Выбрать...
+ja: 選択...
+ko: 선택...
+zh: 选择...
+tw: 選擇...
+#281
+es: Restablecer
+fr: Réinitialiser
+de: Zurücksetzen
+it: Ripristina
+pt: Redefinir
+pl: Przywróć
+ru: Сбросить
+ja: リセット
+ko: 초기화
+zh: 重置
+tw: 重設
+#282
+es: Ese archivo no sirve: elige un PNG, JPEG, WebP, BMP o GIF de menos de 20 MB.
+fr: Ce fichier ne peut pas servir : choisissez un PNG, JPEG, WebP, BMP ou GIF de moins de 20 Mo.
+de: Diese Datei ist nicht verwendbar: Wählen Sie ein PNG, JPEG, WebP, BMP oder GIF unter 20 MB.
+it: Quel file non è utilizzabile: scegli un PNG, JPEG, WebP, BMP o GIF sotto i 20 MB.
+pt: Esse arquivo não serve: escolha um PNG, JPEG, WebP, BMP ou GIF com menos de 20 MB.
+pl: Tego pliku nie można użyć: wybierz PNG, JPEG, WebP, BMP lub GIF poniżej 20 MB.
+ru: Этот файл не подходит: выберите PNG, JPEG, WebP, BMP или GIF размером до 20 МБ.
+ja: そのファイルは使えません。20 MB 未満の PNG、JPEG、WebP、BMP、GIF を選んでください。
+ko: 그 파일은 쓸 수 없습니다. 20MB 미만의 PNG, JPEG, WebP, BMP, GIF를 고르세요.
+zh: 无法使用该文件：请选择小于 20 MB 的 PNG、JPEG、WebP、BMP 或 GIF。
+tw: 無法使用該檔案：請選擇小於 20 MB 的 PNG、JPEG、WebP、BMP 或 GIF。
+#283
+es: Las descargas de imágenes están desactivadas (Ajustes, Carpetas de juegos)
+fr: Les téléchargements d'illustrations sont désactivés (Réglages, Dossiers de jeux)
+de: Bild-Downloads sind aus (Einstellungen, Spieleordner)
+it: I download delle immagini sono disattivati (Impostazioni, Cartelle dei giochi)
+pt: Os downloads de imagens estão desligados (Configurações, Pastas de jogos)
+pl: Pobieranie grafik jest wyłączone (Ustawienia, Foldery gier)
+ru: Загрузка изображений выключена (Настройки, Папки игр)
+ja: アートワークのダウンロードはオフです（設定、ゲームフォルダー）
+ko: 아트워크 다운로드가 꺼져 있습니다(설정, 게임 폴더)
+zh: 图片下载已关闭（设置，游戏文件夹）
+tw: 圖片下載已關閉（設定，遊戲資料夾）
+#284
+es: Buscando...
+fr: Recherche...
+de: Wird gesucht...
+it: Ricerca...
+pt: Procurando...
+pl: Wyszukiwanie...
+ru: Поиск...
+ja: 検索中...
+ko: 찾는 중...
+zh: 正在查找...
+tw: 正在尋找...
+#285
+es: No se pudieron obtener imágenes: %1
+fr: Impossible d'obtenir les illustrations : %1
+de: Bilder konnten nicht geladen werden: %1
+it: Impossibile ottenere le immagini: %1
+pt: Não foi possível obter imagens: %1
+pl: Nie udało się pobrać grafik: %1
+ru: Не удалось получить изображения: %1
+ja: アートワークを取得できませんでした: %1
+ko: 아트워크를 가져올 수 없습니다: %1
+zh: 无法获取图片：%1
+tw: 無法取得圖片：%1
+#286
+es: %1 (elegido por ti)
+fr: %1 (choisi par vous)
+de: %1 (von Ihnen gewählt)
+it: %1 (scelto da te)
+pt: %1 (escolhido por você)
+pl: %1 (wybrane przez ciebie)
+ru: %1 (выбрано вами)
+ja: %1（あなたが選択）
+ko: %1(직접 선택)
+zh: %1（由你选择）
+tw: %1（由你選擇）
+#287
+es: No encontrado en SteamGridDB
+fr: Introuvable sur SteamGridDB
+de: Nicht auf SteamGridDB gefunden
+it: Non trovato su SteamGridDB
+pt: Não encontrado no SteamGridDB
+pl: Nie znaleziono w SteamGridDB
+ru: Не найдено в SteamGridDB
+ja: SteamGridDB で見つかりません
+ko: SteamGridDB에서 찾을 수 없음
+zh: 未在 SteamGridDB 找到
+tw: 未在 SteamGridDB 找到
+#288
+es: Aún no se ha buscado
+fr: Pas encore recherché
+de: Noch nicht gesucht
+it: Non ancora cercato
+pt: Ainda não procurado
+pl: Jeszcze nie wyszukano
+ru: Ещё не искали
+ja: まだ検索していません
+ko: 아직 찾지 않음
+zh: 尚未查找
+tw: 尚未尋找
+#289
+es: Tu imagen
+fr: Votre image
+de: Ihr Bild
+it: La tua immagine
+pt: Sua imagem
+pl: Twój obraz
+ru: Ваше изображение
+ja: あなたの画像
+ko: 내 이미지
+zh: 你的图片
+tw: 你的圖片
+#290
+es: Ninguna
+fr: Aucune
+de: Keine
+it: Nessuna
+pt: Nenhuma
+pl: Brak
+ru: Нет
+ja: なし
+ko: 없음
+zh: 无
+tw: 無
+#291
+es: SteamGridDB
+fr: SteamGridDB
+de: SteamGridDB
+it: SteamGridDB
+pt: SteamGridDB
+pl: SteamGridDB
+ru: SteamGridDB
+ja: SteamGridDB
+ko: SteamGridDB
+zh: SteamGridDB
+tw: SteamGridDB
+#292
+es: SteamGridDB, de %1
+fr: SteamGridDB, par %1
+de: SteamGridDB, von %1
+it: SteamGridDB, di %1
+pt: SteamGridDB, por %1
+pl: SteamGridDB, autor: %1
+ru: SteamGridDB, автор %1
+ja: SteamGridDB、作者 %1
+ko: SteamGridDB, 제작 %1
+zh: SteamGridDB，作者 %1
+tw: SteamGridDB，作者 %1
+#293
+es: Elige el juego de SteamGridDB
+fr: Choisissez le jeu SteamGridDB
+de: SteamGridDB-Spiel wählen
+it: Scegli il gioco su SteamGridDB
+pt: Escolha o jogo do SteamGridDB
+pl: Wybierz grę w SteamGridDB
+ru: Выберите игру в SteamGridDB
+ja: SteamGridDB のゲームを選択
+ko: SteamGridDB 게임 선택
+zh: 选择 SteamGridDB 游戏
+tw: 選擇 SteamGridDB 遊戲
+#294
+es: Elige el juego del que %1 toma sus imágenes. Tu elección se mantiene al actualizar las imágenes.
+fr: Choisissez le jeu dont %1 reprend les illustrations. Votre choix est conservé lors de l'actualisation.
+de: Wählen Sie das Spiel, von dem %1 seine Bilder nimmt. Ihre Wahl bleibt beim Aktualisieren erhalten.
+it: Scegli il gioco da cui %1 prende le immagini. La tua scelta resta quando le immagini vengono aggiornate.
+pt: Escolha o jogo de onde %1 pega as imagens. Sua escolha fica quando as imagens são atualizadas.
+pl: Wybierz grę, z której %1 bierze grafiki. Twój wybór zostaje po odświeżeniu grafik.
+ru: Выберите игру, из которой %1 берёт изображения. Ваш выбор сохранится при обновлении.
+ja: %1 がアートワークを取得するゲームを選んでください。アートワークを更新しても選択は残ります。
+ko: %1이(가) 아트워크를 가져올 게임을 고르세요. 아트워크를 새로 고쳐도 선택은 유지됩니다.
+zh: 选择 %1 获取图片的游戏。刷新图片时会保留你的选择。
+tw: 選擇 %1 取得圖片的遊戲。重新整理圖片時會保留你的選擇。
+#295
+es: Nombre del juego
+fr: Nom du jeu
+de: Spielname
+it: Nome del gioco
+pt: Nome do jogo
+pl: Nazwa gry
+ru: Название игры
+ja: ゲーム名
+ko: 게임 이름
+zh: 游戏名称
+tw: 遊戲名稱
+#296
+es: Buscar
+fr: Rechercher
+de: Suchen
+it: Cerca
+pt: Pesquisar
+pl: Szukaj
+ru: Найти
+ja: 検索
+ko: 검색
+zh: 搜索
+tw: 搜尋
+#297
+es: Buscando...
+fr: Recherche...
+de: Suche läuft...
+it: Ricerca in corso...
+pt: Pesquisando...
+pl: Wyszukiwanie...
+ru: Поиск...
+ja: 検索中...
+ko: 검색 중...
+zh: 正在搜索...
+tw: 正在搜尋...
+#298
+es: La búsqueda falló: %1
+fr: La recherche a échoué : %1
+de: Die Suche ist fehlgeschlagen: %1
+it: La ricerca non è riuscita: %1
+pt: A pesquisa falhou: %1
+pl: Wyszukiwanie nie powiodło się: %1
+ru: Поиск не удался: %1
+ja: 検索に失敗しました: %1
+ko: 검색 실패: %1
+zh: 搜索失败：%1
+tw: 搜尋失敗：%1
+#299
+es: No se encontraron juegos. Prueba con otro nombre.
+fr: Aucun jeu trouvé. Essayez un autre nom.
+de: Keine Spiele gefunden. Versuchen Sie einen anderen Namen.
+it: Nessun gioco trovato. Prova un altro nome.
+pt: Nenhum jogo encontrado. Tente outro nome.
+pl: Nie znaleziono gier. Spróbuj innej nazwy.
+ru: Игры не найдены. Попробуйте другое название.
+ja: ゲームが見つかりません。別の名前でお試しください。
+ko: 게임을 찾지 못했습니다. 다른 이름으로 시도하세요.
+zh: 未找到游戏。请尝试其他名称。
+tw: 未找到遊戲。請嘗試其他名稱。
+#300
+es: %1 encontrados
+fr: %1 trouvé(s)
+de: %1 gefunden
+it: %1 trovati
+pt: %1 encontrados
+pl: Znaleziono: %1
+ru: Найдено: %1
+ja: %1 件見つかりました
+ko: %1개 찾음
+zh: 找到 %1 个
+tw: 找到 %1 個
+#301
+es: %1  (verificado)
+fr: %1  (vérifié)
+de: %1  (verifiziert)
+it: %1  (verificato)
+pt: %1  (verificado)
+pl: %1  (zweryfikowano)
+ru: %1  (проверено)
+ja: %1  （確認済み）
+ko: %1  (확인됨)
+zh: %1  （已验证）
+tw: %1  （已驗證）
+#302
+es: Usar la coincidencia automática
+fr: Utiliser la correspondance automatique
+de: Automatische Zuordnung verwenden
+it: Usa la corrispondenza automatica
+pt: Usar a correspondência automática
+pl: Użyj automatycznego dopasowania
+ru: Использовать автоматическое совпадение
+ja: 自動一致を使う
+ko: 자동 일치 사용
+zh: 使用自动匹配
+tw: 使用自動比對
+#303
+es: Cancelar
+fr: Annuler
+de: Abbrechen
+it: Annulla
+pt: Cancelar
+pl: Anuluj
+ru: Отмена
+ja: キャンセル
+ko: 취소
+zh: 取消
+tw: 取消
+#304
+es: Descripción
+fr: Description
+de: Beschreibung
+it: Descrizione
+pt: Descrição
+pl: Opis
+ru: Описание
+ja: 説明
+ko: 설명
+zh: 描述
+tw: 描述
+#305
+es: Comprobar repositorio
+fr: Vérifier le dépôt
+de: Repository prüfen
+it: Controlla repository
+pt: Verificar repositório
+pl: Sprawdź repozytorium
+ru: Проверить репозиторий
+ja: リポジトリを確認
+ko: 저장소 확인
+zh: 检查仓库
+tw: 檢查儲存庫
+#306
+es: Añadir runner personalizado
+fr: Ajouter un runner personnalisé
+de: Eigenen Runner hinzufügen
+it: Aggiungi runner personalizzato
+pt: Adicionar runner personalizado
+pl: Dodaj własny runner
+ru: Добавить свой раннер
+ja: カスタムランナーを追加
+ko: 사용자 지정 러너 추가
+zh: 添加自定义运行器
+tw: 新增自訂執行器
+#307
+es: Pega la URL de un repositorio público de GitHub con la estructura del espacio de trabajo Rust del runtime de la comunidad, o compila desde una carpeta de este PC.
+fr: Collez l'URL d'un dépôt GitHub public ayant la structure de l'espace de travail Rust du runtime communautaire, ou compilez depuis un dossier de ce PC.
+de: Fügen Sie die URL eines öffentlichen GitHub-Repositorys mit dem Rust-Workspace-Aufbau der Community-Laufzeit ein oder bauen Sie aus einem Ordner auf diesem PC.
+it: Incolla l'URL di un repository GitHub pubblico con la struttura del workspace Rust del runtime della community, oppure compila da una cartella di questo PC.
+pt: Cole a URL de um repositório público do GitHub com a estrutura do workspace Rust do runtime da comunidade, ou compile a partir de uma pasta deste PC.
+pl: Wklej adres URL publicznego repozytorium GitHub o układzie przestrzeni roboczej Rust środowiska społeczności albo skompiluj z folderu na tym komputerze.
+ru: Вставьте URL публичного репозитория GitHub со структурой рабочего пространства Rust среды сообщества или соберите из папки на этом ПК.
+ja: コミュニティランタイムの Rust ワークスペース構成を持つ公開 GitHub リポジトリの URL を貼り付けるか、この PC のフォルダーからビルドしてください。
+ko: 커뮤니티 런타임의 Rust 워크스페이스 구조를 가진 공개 GitHub 저장소 URL을 붙여 넣거나, 이 PC의 폴더에서 빌드하세요.
+zh: 粘贴一个具有社区运行时 Rust 工作区结构的公开 GitHub 仓库 URL，或从这台电脑上的文件夹构建。
+tw: 貼上一個具有社群執行環境 Rust 工作區結構的公開 GitHub 儲存庫 URL，或從這台電腦上的資料夾建置。
+#308
+es: URL del repositorio de GitHub o carpeta local
+fr: URL du dépôt GitHub ou dossier local
+de: GitHub-Repository-URL oder lokaler Ordner
+it: URL del repository GitHub o cartella locale
+pt: URL do repositório GitHub ou pasta local
+pl: URL repozytorium GitHub lub folder lokalny
+ru: URL репозитория GitHub или локальная папка
+ja: GitHub リポジトリの URL またはローカルフォルダー
+ko: GitHub 저장소 URL 또는 로컬 폴더
+zh: GitHub 仓库 URL 或本地文件夹
+tw: GitHub 儲存庫 URL 或本機資料夾
+#309
+es: Usar carpeta local…
+fr: Utiliser un dossier local…
+de: Lokalen Ordner verwenden…
+it: Usa cartella locale…
+pt: Usar pasta local…
+pl: Użyj folderu lokalnego…
+ru: Использовать локальную папку…
+ja: ローカルフォルダーを使う…
+ko: 로컬 폴더 사용…
+zh: 使用本地文件夹…
+tw: 使用本機資料夾…
+#310
+es: Elige una carpeta con el código fuente del runtime de la comunidad
+fr: Choisissez un dossier de sources du runtime communautaire
+de: Einen Quellordner der Community-Laufzeit wählen
+it: Scegli una cartella di sorgenti del runtime della community
+pt: Escolha uma pasta com o código-fonte do runtime da comunidade
+pl: Wybierz folder źródeł środowiska społeczności
+ru: Выберите папку исходников среды сообщества
+ja: コミュニティランタイムのソースフォルダーを選択
+ko: 커뮤니티 런타임 소스 폴더 선택
+zh: 选择社区运行时源码文件夹
+tw: 選擇社群執行環境原始碼資料夾
+#311
+es: Descripción del runner
+fr: Description du runner
+de: Runner-Beschreibung
+it: Descrizione del runner
+pt: Descrição do runner
+pl: Opis runnera
+ru: Описание раннера
+ja: ランナーの説明
+ko: 러너 설명
+zh: 运行器描述
+tw: 執行器描述
+#312
+es: Qué es esta compilación (opcional)
+fr: Ce qu'est cette compilation (facultatif)
+de: Was dieser Build ist (optional)
+it: Che cos'è questa build (facoltativo)
+pt: O que é esta compilação (opcional)
+pl: Czym jest ta kompilacja (opcjonalnie)
+ru: Что это за сборка (необязательно)
+ja: このビルドについて（任意）
+ko: 이 빌드에 대한 설명(선택)
+zh: 此构建的说明（可选）
+tw: 此建置的說明（選填）
+#313
+es: No se pudo examinar el repositorio en GitHub. Comprueba tu conexión o inténtalo más tarde.
+fr: Impossible d'examiner le dépôt sur GitHub. Vérifiez votre connexion ou réessayez plus tard.
+de: Das Repository auf GitHub konnte nicht geprüft werden. Prüfen Sie Ihre Verbindung oder versuchen Sie es später erneut.
+it: Impossibile esaminare il repository su GitHub. Controlla la connessione o riprova più tardi.
+pt: Não foi possível examinar o repositório no GitHub. Verifique sua conexão ou tente mais tarde.
+pl: Nie udało się sprawdzić repozytorium w GitHubie. Sprawdź połączenie lub spróbuj później.
+ru: Не удалось проверить репозиторий на GitHub. Проверьте подключение или попробуйте позже.
+ja: GitHub のリポジトリを調べられませんでした。接続を確認するか、後でもう一度お試しください。
+ko: GitHub에서 저장소를 확인할 수 없습니다. 연결을 확인하거나 나중에 다시 시도하세요.
+zh: 无法在 GitHub 上检查该仓库。请检查网络连接或稍后重试。
+tw: 無法在 GitHub 上檢查該儲存庫。請檢查網路連線或稍後重試。
+#314
+es: GitHub no devolvió un registro de código fuente que se pueda usar.
+fr: GitHub n'a pas renvoyé d'enregistrement de source exploitable.
+de: GitHub lieferte keinen verwendbaren Quelleintrag.
+it: GitHub non ha restituito un record sorgente utilizzabile.
+pt: O GitHub não retornou um registro de código-fonte utilizável.
+pl: GitHub nie zwrócił użytecznego rekordu źródła.
+ru: GitHub не вернул пригодную запись об исходниках.
+ja: GitHub から使えるソース情報が返ってきませんでした。
+ko: GitHub가 쓸 수 있는 소스 기록을 반환하지 않았습니다.
+zh: GitHub 未返回可用的源码记录。
+tw: GitHub 未回傳可用的原始碼記錄。
+#315
+es: Comprobando la rama predeterminada en GitHub…
+fr: Vérification de la branche par défaut sur GitHub…
+de: Standard-Branch auf GitHub wird geprüft…
+it: Verifica del ramo predefinito su GitHub…
+pt: Verificando o branch padrão no GitHub…
+pl: Sprawdzanie domyślnej gałęzi w GitHubie…
+ru: Проверка основной ветки на GitHub…
+ja: GitHub の既定ブランチを確認中…
+ko: GitHub의 기본 브랜치 확인 중…
+zh: 正在检查 GitHub 上的默认分支…
+tw: 正在檢查 GitHub 上的預設分支…
+#316
+es: GitHub no devolvió un commit y un árbol que se puedan fijar.
+fr: GitHub n'a pas renvoyé de commit et d'arborescence à épingler.
+de: GitHub lieferte keinen Commit und Baum zum Festlegen.
+it: GitHub non ha restituito un commit e un albero da fissare.
+pt: O GitHub não retornou um commit e uma árvore que possamos fixar.
+pl: GitHub nie zwrócił commita i drzewa do przypięcia.
+ru: GitHub не вернул коммит и дерево, которые можно закрепить.
+ja: GitHub から固定できるコミットとツリーが返ってきませんでした。
+ko: GitHub가 고정할 수 있는 커밋과 트리를 반환하지 않았습니다.
+zh: GitHub 未返回可固定的提交和目录树。
+tw: GitHub 未回傳可固定的提交和目錄樹。
+#317
+es: Este commit no coincide con el espacio de trabajo del runtime de la comunidad admitido. Necesita un archivo Cargo.lock y los crates de app y formato del runtime.
+fr: Ce commit ne correspond pas à l'espace de travail pris en charge du runtime communautaire. Il faut un fichier Cargo.lock et les crates d'application et de format du runtime.
+de: Dieser Commit passt nicht zum unterstützten Workspace der Community-Laufzeit. Er braucht eine Cargo-Lockdatei und die App- und Format-Crates der Laufzeit.
+it: Questo commit non corrisponde al workspace supportato del runtime della community. Servono un Cargo.lock e i crate app e format del runtime.
+pt: Este commit não corresponde ao workspace suportado do runtime da comunidade. Ele precisa de um Cargo.lock e dos crates de app e formato do runtime.
+pl: Ten commit nie pasuje do obsługiwanej przestrzeni roboczej środowiska społeczności. Wymaga pliku Cargo.lock oraz crate'ów app i format środowiska.
+ru: Этот коммит не соответствует поддерживаемому рабочему пространству среды сообщества. Нужны Cargo.lock и крейты app и format среды.
+ja: このコミットは対応するコミュニティランタイムのワークスペースと一致しません。Cargo のロックファイルと、ランタイムの app と format のクレートが必要です。
+ko: 이 커밋은 지원되는 커뮤니티 런타임 워크스페이스와 맞지 않습니다. Cargo 잠금 파일과 런타임의 app, format 크레이트가 필요합니다.
+zh: 此提交与受支持的社区运行时工作区不符。需要 Cargo 锁文件以及运行时的 app 和 format crate。
+tw: 此提交與受支援的社群執行環境工作區不符。需要 Cargo 鎖定檔以及執行環境的 app 和 format crate。
+#318
+es: Compilar e instalar
+fr: Compiler et installer
+de: Bauen und installieren
+it: Compila e installa
+pt: Compilar e instalar
+pl: Skompiluj i zainstaluj
+ru: Собрать и установить
+ja: ビルドしてインストール
+ko: 빌드 후 설치
+zh: 构建并安装
+tw: 建置並安裝
+#322
+es: Compilar este runner requiere Windows de 64 bits.
+fr: Compiler ce runner nécessite Windows 64 bits.
+de: Zum Bauen dieses Runners ist 64-Bit-Windows nötig.
+it: Per compilare questo runner serve Windows a 64 bit.
+pt: Compilar este runner exige Windows de 64 bits.
+pl: Kompilacja tego runnera wymaga 64-bitowego Windows.
+ru: Для сборки этого раннера нужна 64-битная Windows.
+ja: このランナーをビルドするには 64 ビット Windows が必要です。
+ko: 이 러너를 빌드하려면 64비트 Windows가 필요합니다.
+zh: 构建此运行器需要 64 位 Windows。
+tw: 建置此執行器需要 64 位元 Windows。
+#323
+es: No se pudo leer la línea de comandos de este fork desde GitHub. Comprueba tu conexión o inténtalo cuando se restablezca el límite de GitHub.
+fr: Impossible de lire la ligne de commande de ce fork sur GitHub. Vérifiez votre connexion ou réessayez quand la limite de GitHub sera réinitialisée.
+de: Die Befehlszeile dieses Forks konnte nicht von GitHub gelesen werden. Prüfen Sie Ihre Verbindung oder versuchen Sie es nach dem Zurücksetzen des GitHub-Limits erneut.
+it: Impossibile leggere la riga di comando di questo fork da GitHub. Controlla la connessione o riprova quando il limite di GitHub si azzera.
+pt: Não foi possível ler a linha de comando deste fork no GitHub. Verifique sua conexão ou tente quando o limite do GitHub for reiniciado.
+pl: Nie udało się odczytać wiersza poleceń tego forka z GitHuba. Sprawdź połączenie lub spróbuj, gdy limit GitHuba się odnowi.
+ru: Не удалось прочитать командную строку этого форка с GitHub. Проверьте подключение или попробуйте после сброса лимита GitHub.
+ja: このフォークのコマンドラインを GitHub から読み込めませんでした。接続を確認するか、GitHub のレート制限が解除されてからお試しください。
+ko: GitHub에서 이 포크의 명령줄을 읽을 수 없습니다. 연결을 확인하거나 GitHub 요청 제한이 풀린 뒤 다시 시도하세요.
+zh: 无法从 GitHub 读取此分支的命令行。请检查网络连接，或等 GitHub 速率限制重置后再试。
+tw: 無法從 GitHub 讀取此分支的命令列。請檢查網路連線，或等 GitHub 速率限制重設後再試。
+#324
+es: Esta carpeta no coincide con el espacio de trabajo del runtime de la comunidad admitido. Necesita un archivo Cargo.lock y los crates de app y formato del runtime.
+fr: Ce dossier ne correspond pas à l'espace de travail pris en charge du runtime communautaire. Il faut un fichier Cargo.lock et les crates d'application et de format du runtime.
+de: Dieser Ordner passt nicht zum unterstützten Workspace der Community-Laufzeit. Er braucht eine Cargo-Lockdatei und die App- und Format-Crates der Laufzeit.
+it: Questa cartella non corrisponde al workspace supportato del runtime della community. Servono un Cargo.lock e i crate app e format del runtime.
+pt: Esta pasta não corresponde ao workspace suportado do runtime da comunidade. Ela precisa de um Cargo.lock e dos crates de app e formato do runtime.
+pl: Ten folder nie pasuje do obsługiwanej przestrzeni roboczej środowiska społeczności. Wymaga pliku Cargo.lock oraz crate'ów app i format środowiska.
+ru: Эта папка не соответствует поддерживаемому рабочему пространству среды сообщества. Нужны Cargo.lock и крейты app и format среды.
+ja: このフォルダーは対応するコミュニティランタイムのワークスペースと一致しません。Cargo のロックファイルと、ランタイムの app と format のクレートが必要です。
+ko: 이 폴더는 지원되는 커뮤니티 런타임 워크스페이스와 맞지 않습니다. Cargo 잠금 파일과 런타임의 app, format 크레이트가 필요합니다.
+zh: 此文件夹与受支持的社区运行时工作区不符。需要 Cargo 锁文件以及运行时的 app 和 format crate。
+tw: 此資料夾與受支援的社群執行環境工作區不符。需要 Cargo 鎖定檔以及執行環境的 app 和 format crate。
+#325
+es: Runner
+fr: Runner
+de: Runner
+it: Runner
+pt: Runner
+pl: Runner
+ru: Раннер
+ja: ランナー
+ko: 러너
+zh: 运行器
+tw: 執行器
+#326
+es: Paso %1 de %2
+fr: Étape %1 sur %2
+de: Schritt %1 von %2
+it: Passo %1 di %2
+pt: Etapa %1 de %2
+pl: Krok %1 z %2
+ru: Шаг %1 из %2
+ja: ステップ %1/%2
+ko: %2단계 중 %1단계
+zh: 第 %1 步，共 %2 步
+tw: 第 %1 步，共 %2 步
+#327
+es: XSEmu Reloaded %1
+fr: XSEmu Reloaded %1
+de: XSEmu Reloaded %1
+it: XSEmu Reloaded %1
+pt: XSEmu Reloaded %1
+pl: XSEmu Reloaded %1
+ru: XSEmu Reloaded %1
+ja: XSEmu Reloaded %1
+ko: XSEmu Reloaded %1
+zh: XSEmu Reloaded %1
+tw: XSEmu Reloaded %1
+#328
+es: Atrás
+fr: Retour
+de: Zurück
+it: Indietro
+pt: Voltar
+pl: Wstecz
+ru: Назад
+ja: 戻る
+ko: 뒤로
+zh: 返回
+tw: 返回
+#329
+es: Saltar por ahora
+fr: Passer pour l'instant
+de: Vorerst überspringen
+it: Salta per ora
+pt: Pular por enquanto
+pl: Pomiń na razie
+ru: Пропустить пока
+ja: 今はスキップ
+ko: 지금은 건너뛰기
+zh: 暂时跳过
+tw: 暫時略過
+#330
+es: Continuar
+fr: Continuer
+de: Weiter
+it: Continua
+pt: Continuar
+pl: Dalej
+ru: Продолжить
+ja: 続ける
+ko: 계속
+zh: 继续
+tw: 繼續
+#331
+es: No se pudo asignar el runner a este juego. Elige un juego y vuelve a intentarlo.
+fr: Le runner n'a pas pu être défini pour ce jeu. Choisissez un jeu et réessayez.
+de: Der Runner konnte für dieses Spiel nicht festgelegt werden. Wählen Sie ein Spiel und versuchen Sie es erneut.
+it: Impossibile impostare il runner per questo gioco. Scegli un gioco e riprova.
+pt: Não foi possível definir o runner para este jogo. Escolha um jogo e tente de novo.
+pl: Nie udało się ustawić runnera dla tej gry. Wybierz grę i spróbuj ponownie.
+ru: Не удалось назначить раннер этой игре. Выберите игру и попробуйте снова.
+ja: このゲームにランナーを設定できませんでした。ゲームを選んでもう一度お試しください。
+ko: 이 게임에 러너를 지정할 수 없습니다. 게임을 고른 뒤 다시 시도하세요.
+zh: 无法为此游戏设置运行器。请选择一个游戏后重试。
+tw: 無法為此遊戲設定執行器。請選擇一個遊戲後重試。
+#332
+es: Ya está en este PC
+fr: Déjà sur ce PC
+de: Bereits auf diesem PC
+it: Già su questo PC
+pt: Já está neste PC
+pl: Już jest na tym komputerze
+ru: Уже есть на этом ПК
+ja: この PC にすでにあります
+ko: 이미 이 PC에 있음
+zh: 已在这台电脑上
+tw: 已在這台電腦上
+#333
+es: ¿Qué consola debe ser XSEmu Core?
+fr: Quelle console XSEmu Core doit-il être ?
+de: Welche Konsole soll XSEmu Core sein?
+it: Quale console deve essere XSEmu Core?
+pt: Qual console o XSEmu Core deve ser?
+pl: Jaką konsolą ma być XSEmu Core?
+ru: Какой консолью должен быть XSEmu Core?
+ja: XSEmu Core をどのコンソールにしますか？
+ko: XSEmu Core를 어떤 콘솔로 할까요?
+zh: XSEmu Core 应作为哪种主机？
+tw: XSEmu Core 應作為哪種主機？
+#334
+es: Series S
+fr: Series S
+de: Series S
+it: Series S
+pt: Series S
+pl: Series S
+ru: Series S
+ja: Series S
+ko: Series S
+zh: Series S
+tw: Series S
+#335
+es: Resoluciones objetivo más bajas
+fr: Résolutions visées plus basses
+de: Niedrigere Zielauflösungen
+it: Risoluzioni obiettivo più basse
+pt: Resoluções-alvo mais baixas
+pl: Niższe docelowe rozdzielczości
+ru: Более низкие целевые разрешения
+ja: 目標解像度が低め
+ko: 낮은 목표 해상도
+zh: 较低的目标分辨率
+tw: 較低的目標解析度
+#336
+es: Funciona en la mayoría de los PC para juegos. XSEmu Core solo deja 1 GB de RAM libre mientras se juega.
+fr: Fonctionne sur la plupart des PC de jeu. XSEmu Core ne garde que 1 Go de RAM libre pendant une partie.
+de: Läuft auf den meisten Gaming-PCs. XSEmu Core hält während eines Spiels nur 1 GB RAM frei.
+it: Funziona sulla maggior parte dei PC da gioco. XSEmu Core lascia libero solo 1 GB di RAM durante il gioco.
+pt: Roda na maioria dos PCs gamer. O XSEmu Core mantém só 1 GB de RAM livre enquanto um jogo roda.
+pl: Działa na większości komputerów do gier. XSEmu Core zostawia tylko 1 GB wolnej pamięci RAM podczas gry.
+ru: Работает на большинстве игровых ПК. Во время игры XSEmu Core оставляет свободным только 1 ГБ ОЗУ.
+ja: ほとんどのゲーミング PC で動作します。ゲーム中、XSEmu Core が空けておく RAM は 1 GB だけです。
+ko: 대부분의 게이밍 PC에서 실행됩니다. XSEmu Core는 게임 중 RAM을 1GB만 비워 둡니다.
+zh: 适用于大多数游戏电脑。游戏运行时 XSEmu Core 只保留 1 GB 空闲内存。
+tw: 適用於大多數遊戲電腦。遊戲執行時 XSEmu Core 只保留 1 GB 可用記憶體。
+#337
+es: Recomendado
+fr: Recommandé
+de: Empfohlen
+it: Consigliato
+pt: Recomendado
+pl: Zalecane
+ru: Рекомендуется
+ja: おすすめ
+ko: 권장
+zh: 推荐
+tw: 建議
+#338
+es: Resoluciones objetivo más altas
+fr: Résolutions visées plus élevées
+de: Höhere Zielauflösungen
+it: Risoluzioni obiettivo più alte
+pt: Resoluções-alvo mais altas
+pl: Wyższe docelowe rozdzielczości
+ru: Более высокие целевые разрешения
+ja: 目標解像度が高め
+ko: 높은 목표 해상도
+zh: 较高的目标分辨率
+tw: 較高的目標解析度
+#339
+es: Necesita mucha más RAM y VRAM. Elígela solo en un PC de 64 GB.
+fr: Nécessite bien plus de RAM et de VRAM. Ne la choisissez que sur un PC de 64 Go.
+de: Braucht viel mehr RAM und VRAM. Wählen Sie sie nur auf einem PC mit 64 GB.
+it: Richiede molta più RAM e VRAM. Sceglila solo su un PC da 64 GB.
+pt: Precisa de muito mais RAM e VRAM. Escolha só num PC de 64 GB.
+pl: Wymaga znacznie więcej RAM i VRAM. Wybierz ją tylko na komputerze z 64 GB.
+ru: Нужно гораздо больше ОЗУ и видеопамяти. Выбирайте только на ПК с 64 ГБ.
+ja: RAM と VRAM がかなり多く必要です。64 GB の PC でのみ選んでください。
+ko: 훨씬 많은 RAM과 VRAM이 필요합니다. 64GB PC에서만 고르세요.
+zh: 需要多得多的内存和显存。仅在 64 GB 内存的电脑上选择。
+tw: 需要多得多的記憶體和顯示記憶體。僅在 64 GB 記憶體的電腦上選擇。
+#340
+es: Series S es la opción segura.
+fr: Series S est le choix sûr.
+de: Series S ist die sichere Wahl.
+it: Series S è la scelta sicura.
+pt: Series S é a escolha segura.
+pl: Series S to bezpieczny wybór.
+ru: Series S — надёжный выбор.
+ja: Series S が無難な選択です。
+ko: Series S가 안전한 선택입니다.
+zh: Series S 是稳妥的选择。
+tw: Series S 是穩妥的選擇。
+#341
+es: Este PC tiene %1 GB de RAM
+fr: Ce PC a %1 Go de RAM
+de: Dieser PC hat %1 GB RAM
+it: Questo PC ha %1 GB di RAM
+pt: Este PC tem %1 GB de RAM
+pl: Ten komputer ma %1 GB RAM
+ru: На этом ПК %1 ГБ ОЗУ
+ja: この PC の RAM は %1 GB です
+ko: 이 PC의 RAM은 %1GB입니다
+zh: 这台电脑有 %1 GB 内存
+tw: 這台電腦有 %1 GB 記憶體
+#342
+es: ¿Mantener los juegos sin conexión?
+fr: Garder les jeux hors ligne ?
+de: Spiele offline lassen?
+it: Tenere i giochi offline?
+pt: Manter os jogos offline?
+pl: Zostawić gry offline?
+ru: Оставить игры без сети?
+ja: ゲームをオフラインのままにしますか？
+ko: 게임을 오프라인으로 둘까요?
+zh: 让游戏保持离线？
+tw: 讓遊戲保持離線？
+#343
+es: Sin conexión es como se prueba XSEmu Core. Los juegos se comportan como en una consola sin internet.
+fr: XSEmu Core est testé hors ligne. Les jeux se comportent comme sur une console sans internet.
+de: XSEmu Core wird offline getestet. Spiele verhalten sich wie auf einer Konsole ohne Internet.
+it: XSEmu Core viene testato offline. I giochi si comportano come su una console senza internet.
+pt: O XSEmu Core é testado offline. Os jogos se comportam como num console sem internet.
+pl: XSEmu Core jest testowany offline. Gry zachowują się jak na konsoli bez internetu.
+ru: XSEmu Core тестируется без сети. Игры ведут себя как на консоли без интернета.
+ja: XSEmu Core はオフラインでテストされています。ゲームはインターネットのないコンソールと同じように動作します。
+ko: XSEmu Core는 오프라인으로 테스트됩니다. 게임은 인터넷이 없는 콘솔에서처럼 동작합니다.
+zh: XSEmu Core 在离线状态下测试。游戏的表现与没有网络的主机相同。
+tw: XSEmu Core 在離線狀態下測試。遊戲的表現與沒有網路的主機相同。
+#344
+es: Bloquea todo acceso a la red del juego (XCL_NETWORK=0). El emparejamiento, las partidas en la nube y la telemetría fallan como sin conexión.
+fr: Bloque tout accès réseau du jeu (XCL_NETWORK=0). Le matchmaking, les sauvegardes cloud et la télémétrie échouent comme hors ligne.
+de: Blockiert jeden Netzwerkzugriff des Spiels (XCL_NETWORK=0). Matchmaking, Cloud-Spielstände und Telemetrie schlagen wie offline fehl.
+it: Blocca ogni accesso alla rete del gioco (XCL_NETWORK=0). Matchmaking, salvataggi cloud e telemetria falliscono come offline.
+pt: Bloqueia todo acesso à rede do jogo (XCL_NETWORK=0). Matchmaking, saves na nuvem e telemetria falham como offline.
+pl: Blokuje cały dostęp gry do sieci (XCL_NETWORK=0). Dobieranie graczy, zapisy w chmurze i telemetria zawodzą jak offline.
+ru: Запрещает игре доступ к сети (XCL_NETWORK=0). Подбор игроков, облачные сохранения и телеметрия не работают, как без сети.
+ja: ゲームのネットワークアクセスをすべてブロックします（XCL_NETWORK=0）。マッチメイキング、クラウドセーブ、テレメトリはオフラインと同様に失敗します。
+ko: 게임의 모든 네트워크 접근을 막습니다(XCL_NETWORK=0). 매치메이킹, 클라우드 저장, 원격 분석은 오프라인처럼 실패합니다.
+zh: 阻止游戏的所有网络访问（XCL_NETWORK=0）。匹配、云存档和遥测会像离线时一样失败。
+tw: 封鎖遊戲的所有網路存取（XCL_NETWORK=0）。配對、雲端存檔和遙測會像離線時一樣失敗。
+#345
+es: Lo que ve el juego
+fr: Ce que voit le jeu
+de: Was das Spiel sieht
+it: Cosa vede il gioco
+pt: O que o jogo vê
+pl: Co widzi gra
+ru: Что видит игра
+ja: ゲームから見える状態
+ko: 게임이 보는 것
+zh: 游戏看到的情况
+tw: 遊戲看到的情況
+#346
+es: Se abre con normalidad
+fr: S'ouvre normalement
+de: Öffnet normal
+it: Si apre normalmente
+pt: Abre normalmente
+pl: Otwiera się normalnie
+ru: Открывается как обычно
+ja: 通常どおり開きます
+ko: 정상적으로 열림
+zh: 正常打开
+tw: 正常開啟
+#347
+es: Consultas de la tienda y de licencias
+fr: Requêtes de boutique et de licence
+de: Store- und Lizenzabfragen
+it: Richieste di store e licenze
+pt: Consultas de loja e licença
+pl: Zapytania sklepu i licencji
+ru: Запросы магазина и лицензий
+ja: ストアとライセンスの照会
+ko: 스토어 및 라이선스 조회
+zh: 商店和许可证查询
+tw: 商店和授權查詢
+#348
+es: Error de red
+fr: Erreur réseau
+de: Netzwerkfehler
+it: Errore di rete
+pt: Erro de rede
+pl: Błąd sieci
+ru: Ошибка сети
+ja: ネットワークエラー
+ko: 네트워크 오류
+zh: 网络错误
+tw: 網路錯誤
+#349
+es: Inicio de sesión en los servicios Xbox
+fr: Connexion aux services Xbox
+de: Anmeldung bei Xbox-Diensten
+it: Accesso ai servizi Xbox
+pt: Entrada nos serviços Xbox
+pl: Logowanie do usług Xbox
+ru: Вход в службы Xbox
+ja: Xbox サービスへのサインイン
+ko: Xbox 서비스 로그인
+zh: Xbox 服务登录
+tw: Xbox 服務登入
+#350
+es: XSEmu Core nunca declara una licencia que no tiene. Un juego que necesita comprobar la licencia en línea muestra su propio mensaje sin conexión.
+fr: XSEmu Core ne déclare jamais une licence qu'il n'a pas. Un jeu qui doit vérifier sa licence en ligne affiche son propre message hors ligne.
+de: XSEmu Core meldet nie eine Lizenz, die es nicht hat. Ein Spiel, das eine Online-Lizenzprüfung braucht, zeigt seine eigene Offline-Meldung.
+it: XSEmu Core non dichiara mai una licenza che non ha. Un gioco che richiede un controllo della licenza online mostra il proprio messaggio offline.
+pt: O XSEmu Core nunca informa uma licença que não tem. Um jogo que precisa verificar a licença online mostra a própria mensagem de offline.
+pl: XSEmu Core nigdy nie zgłasza licencji, której nie ma. Gra wymagająca sprawdzenia licencji online pokazuje własny komunikat offline.
+ru: XSEmu Core никогда не сообщает о лицензии, которой нет. Игра, требующая онлайн-проверки лицензии, покажет своё сообщение об отсутствии сети.
+ja: XSEmu Core は持っていないライセンスを報告しません。オンラインのライセンス確認が必要なゲームは、独自のオフラインメッセージを表示します。
+ko: XSEmu Core는 없는 라이선스를 보고하지 않습니다. 온라인 라이선스 확인이 필요한 게임은 자체 오프라인 메시지를 표시합니다.
+zh: XSEmu Core 从不报告它没有的许可证。需要在线验证许可证的游戏会显示其自身的离线提示。
+tw: XSEmu Core 從不回報它沒有的授權。需要線上驗證授權的遊戲會顯示其自身的離線提示。
+#351
+es: No disponible
+fr: Non disponible
+de: Nicht verfügbar
+it: Non disponibile
+pt: Indisponível
+pl: Niedostępne
+ru: Недоступно
+ja: 利用不可
+ko: 사용할 수 없음
+zh: 不可用
+tw: 無法使用
+#352
+es: ¿Dónde están tus juegos?
+fr: Où sont vos jeux ?
+de: Wo sind Ihre Spiele?
+it: Dove sono i tuoi giochi?
+pt: Onde estão seus jogos?
+pl: Gdzie są twoje gry?
+ru: Где ваши игры?
+ja: ゲームはどこにありますか？
+ko: 게임이 어디에 있나요?
+zh: 你的游戏在哪里？
+tw: 你的遊戲在哪裡？
+#353
+es: Elige una carpeta con juegos extraídos. XSEmu Reloaded busca juegos con MicrosoftGame.config hasta tres carpetas de profundidad.
+fr: Choisissez un dossier de titres extraits. XSEmu Reloaded cherche les jeux avec un MicrosoftGame.config jusqu'à trois niveaux de dossiers.
+de: Wählen Sie einen Ordner mit entpackten Titeln. XSEmu Reloaded sucht bis zu drei Ordnerebenen tief nach Spielen mit einer MicrosoftGame.config.
+it: Scegli una cartella di titoli estratti. XSEmu Reloaded cerca giochi con un MicrosoftGame.config fino a tre livelli di cartelle.
+pt: Escolha uma pasta com títulos extraídos. O XSEmu Reloaded procura jogos com MicrosoftGame.config até três pastas de profundidade.
+pl: Wybierz folder z rozpakowanymi tytułami. XSEmu Reloaded szuka gier z plikiem MicrosoftGame.config do trzech poziomów folderów w głąb.
+ru: Выберите папку с распакованными играми. XSEmu Reloaded ищет игры с MicrosoftGame.config на глубину до трёх папок.
+ja: 展開済みタイトルのフォルダーを選んでください。XSEmu Reloaded は 3 階層下まで MicrosoftGame.config のあるゲームを探します。
+ko: 압축을 푼 타이틀 폴더를 고르세요. XSEmu Reloaded는 세 단계 하위 폴더까지 MicrosoftGame.config가 있는 게임을 찾습니다.
+zh: 选择一个存放已解压游戏的文件夹。XSEmu Reloaded 会在最多三层子文件夹中查找带 MicrosoftGame.config 的游戏。
+tw: 選擇一個存放已解壓遊戲的資料夾。XSEmu Reloaded 會在最多三層子資料夾中尋找帶 MicrosoftGame.config 的遊戲。
+#354
+es: Suelta una carpeta aquí
+fr: Déposez un dossier ici
+de: Ordner hier ablegen
+it: Trascina qui una cartella
+pt: Solte uma pasta aqui
+pl: Upuść tu folder
+ru: Перетащите папку сюда
+ja: ここにフォルダーをドロップ
+ko: 여기에 폴더를 놓으세요
+zh: 将文件夹拖放到此处
+tw: 將資料夾拖放到此處
+#355
+es: Elegir carpeta…
+fr: Choisir un dossier…
+de: Ordner wählen…
+it: Scegli cartella…
+pt: Escolher pasta…
+pl: Wybierz folder…
+ru: Выбрать папку…
+ja: フォルダーを選択…
+ko: 폴더 선택…
+zh: 选择文件夹…
+tw: 選擇資料夾…
+#356
+es: Añadir otra carpeta…
+fr: Ajouter un autre dossier…
+de: Weiteren Ordner hinzufügen…
+it: Aggiungi un'altra cartella…
+pt: Adicionar outra pasta…
+pl: Dodaj kolejny folder…
+ru: Добавить ещё папку…
+ja: 別のフォルダーを追加…
+ko: 다른 폴더 추가…
+zh: 添加其他文件夹…
+tw: 新增其他資料夾…
+#357
+es: Buscando…
+fr: Analyse…
+de: Wird durchsucht…
+it: Scansione…
+pt: Verificando…
+pl: Skanowanie…
+ru: Сканирование…
+ja: スキャン中…
+ko: 검색 중…
+zh: 正在扫描…
+tw: 正在掃描…
+#358
+es: No se encontraron juegos: aquí nada tiene un MicrosoftGame.config
+fr: Aucun jeu trouvé : rien ici n'a de MicrosoftGame.config
+de: Keine Spiele gefunden: Nichts hier hat eine MicrosoftGame.config
+it: Nessun gioco trovato: qui nulla ha un MicrosoftGame.config
+pt: Nenhum jogo encontrado: nada aqui tem MicrosoftGame.config
+pl: Nie znaleziono gier: nic tutaj nie ma pliku MicrosoftGame.config
+ru: Игры не найдены: здесь нет MicrosoftGame.config
+ja: ゲームが見つかりません。ここには MicrosoftGame.config がありません
+ko: 게임을 찾지 못했습니다. 여기에는 MicrosoftGame.config가 없습니다
+zh: 未找到游戏：这里没有任何 MicrosoftGame.config
+tw: 未找到遊戲：這裡沒有任何 MicrosoftGame.config
+#359
+es: Quitar
+fr: Retirer
+de: Entfernen
+it: Rimuovi
+pt: Remover
+pl: Usuń
+ru: Удалить
+ja: 削除
+ko: 제거
+zh: 移除
+tw: 移除
+#360
+es: Tamaño sin medir
+fr: Taille non mesurée
+de: Größe nicht gemessen
+it: Dimensione non misurata
+pt: Tamanho não medido
+pl: Rozmiar niezmierzony
+ru: Размер не измерен
+ja: サイズ未計測
+ko: 크기 측정 안 됨
+zh: 尚未测量大小
+tw: 尚未測量大小
+#361
+es: %1 necesita un precalentamiento de shaders antes de ir fluido.
+fr: %1 a besoin d'un préchauffage des shaders avant de tourner de façon fluide.
+de: %1 braucht ein Shader-Aufwärmen, bevor es flüssig läuft.
+it: %1 ha bisogno di un riscaldamento degli shader prima di girare fluido.
+pt: %1 precisa de um aquecimento de shaders antes de rodar liso.
+pl: %1 potrzebuje rozgrzewki shaderów, zanim zacznie działać płynnie.
+ru: %1 нужен прогрев шейдеров, чтобы игра шла плавно.
+ja: %1 はスムーズに遊ぶ前にシェーダーのウォームアップが必要です。
+ko: %1은(는) 부드럽게 실행되려면 셰이더 워밍업이 필요합니다.
+zh: %1 需要先预热着色器才能流畅运行。
+tw: %1 需要先預熱著色器才能流暢執行。
+#362
+es: %1 y %2 necesitan un precalentamiento de shaders antes de ir fluidos.
+fr: %1 et %2 ont besoin d'un préchauffage des shaders avant de tourner de façon fluide.
+de: %1 und %2 brauchen ein Shader-Aufwärmen, bevor sie flüssig laufen.
+it: %1 e %2 hanno bisogno di un riscaldamento degli shader prima di girare fluidi.
+pt: %1 e %2 precisam de um aquecimento de shaders antes de rodar lisos.
+pl: %1 i %2 potrzebują rozgrzewki shaderów, zanim zaczną działać płynnie.
+ru: %1 и %2 нужен прогрев шейдеров, чтобы игры шли плавно.
+ja: %1 と %2 はスムーズに遊ぶ前にシェーダーのウォームアップが必要です。
+ko: %1과(와) %2은(는) 부드럽게 실행되려면 셰이더 워밍업이 필요합니다.
+zh: %1 和 %2 需要先预热着色器才能流畅运行。
+tw: %1 和 %2 需要先預熱著色器才能流暢執行。
+#363
+es: Estos %1 juegos necesitan un precalentamiento de shaders antes de ir fluidos.
+fr: Ces %1 jeux ont besoin d'un préchauffage des shaders avant de tourner de façon fluide.
+de: Diese %1 Spiele brauchen ein Shader-Aufwärmen, bevor sie flüssig laufen.
+it: Questi %1 giochi hanno bisogno di un riscaldamento degli shader prima di girare fluidi.
+pt: Estes %1 jogos precisam de um aquecimento de shaders antes de rodar lisos.
+pl: Te gry (%1) potrzebują rozgrzewki shaderów, zanim zaczną działać płynnie.
+ru: Этим играм (%1) нужен прогрев шейдеров, чтобы они шли плавно.
+ja: これら %1 本のゲームはスムーズに遊ぶ前にシェーダーのウォームアップが必要です。
+ko: 이 게임 %1개는 부드럽게 실행되려면 셰이더 워밍업이 필요합니다.
+zh: 这 %1 个游戏需要先预热着色器才能流畅运行。
+tw: 這 %1 個遊戲需要先預熱著色器才能流暢執行。
+#364
+es: Elige un runner
+fr: Choisissez un runner
+de: Runner wählen
+it: Scegli un runner
+pt: Escolha um runner
+pl: Wybierz runner
+ru: Выберите раннер
+ja: ランナーを選択
+ko: 러너 선택
+zh: 选择运行器
+tw: 選擇執行器
+#365
+es: Un runner es el emulador que abre el juego. Esta elección solo se aplica al juego de abajo.
+fr: Un runner est l'émulateur qui ouvre le jeu. Ce choix ne s'applique qu'au jeu ci-dessous.
+de: Ein Runner ist der Emulator, der das Spiel öffnet. Diese Wahl gilt nur für das Spiel unten.
+it: Un runner è l'emulatore che apre il gioco. Questa scelta vale solo per il gioco qui sotto.
+pt: Um runner é o emulador que abre o jogo. Esta escolha vale só para o jogo abaixo.
+pl: Runner to emulator, który otwiera grę. Ten wybór dotyczy tylko gry poniżej.
+ru: Раннер — это эмулятор, который открывает игру. Этот выбор относится только к игре ниже.
+ja: ランナーはゲームを開くエミュレーターです。この選択は下のゲームにのみ適用されます。
+ko: 러너는 게임을 여는 에뮬레이터입니다. 이 선택은 아래 게임에만 적용됩니다.
+zh: 运行器是打开游戏的模拟器。此选择仅适用于下方的游戏。
+tw: 執行器是開啟遊戲的模擬器。此選擇僅適用於下方的遊戲。
+#366
+es: Juego
+fr: Jeu
+de: Spiel
+it: Gioco
+pt: Jogo
+pl: Gra
+ru: Игра
+ja: ゲーム
+ko: 게임
+zh: 游戏
+tw: 遊戲
+#367
+es: Sin preferencia de GPU
+fr: Aucune préférence de GPU
+de: Keine GPU-Vorgabe
+it: Nessuna preferenza di GPU
+pt: Sem preferência de GPU
+pl: Bez preferencji GPU
+ru: Без привязки к GPU
+ja: GPU の指定なし
+ko: GPU 선호 없음
+zh: 无 GPU 偏好
+tw: 無 GPU 偏好
+#368
+es: Solo %1
+fr: %1 uniquement
+de: Nur %1
+it: Solo %1
+pt: Somente %1
+pl: Tylko %1
+ru: Только %1
+ja: %1 のみ
+ko: %1 전용
+zh: 仅 %1
+tw: 僅 %1
+#369
+es: Recomendado para tu GPU
+fr: Recommandé pour votre GPU
+de: Empfohlen für Ihre GPU
+it: Consigliato per la tua GPU
+pt: Recomendado para sua GPU
+pl: Zalecany dla twojego GPU
+ru: Рекомендуется для вашего GPU
+ja: お使いの GPU におすすめ
+ko: 내 GPU에 권장
+zh: 推荐用于你的 GPU
+tw: 建議用於你的 GPU
+#370
+es: No se detectó ningún juego
+fr: Aucun jeu détecté
+de: Kein Spiel erkannt
+it: Nessun gioco rilevato
+pt: Nenhum jogo detectado
+pl: Nie wykryto gry
+ru: Игра не обнаружена
+ja: ゲームが見つかりません
+ko: 감지된 게임 없음
+zh: 未检测到游戏
+tw: 未偵測到遊戲
+#371
+es: Buscando juegos en tus carpetas… Puedes abrir la biblioteca sin elegir un runner.
+fr: Recherche de jeux dans vos dossiers… Vous pouvez ouvrir la bibliothèque sans choisir de runner.
+de: Spiele in Ihren Ordnern werden gesucht… Sie können die Bibliothek ohne Runner-Wahl öffnen.
+it: Ricerca dei giochi nelle tue cartelle… Puoi aprire la libreria senza scegliere un runner.
+pt: Procurando jogos nas suas pastas… Você pode abrir a biblioteca sem escolher um runner.
+pl: Szukanie gier w twoich folderach… Możesz otworzyć bibliotekę bez wybierania runnera.
+ru: Поиск игр в ваших папках… Библиотеку можно открыть, не выбирая раннер.
+ja: フォルダー内のゲームを探しています… ランナーを選ばずにライブラリを開けます。
+ko: 폴더에서 게임을 찾는 중… 러너를 고르지 않고 라이브러리를 열 수 있습니다.
+zh: 正在你的文件夹中查找游戏… 你可以不选运行器直接打开游戏库。
+tw: 正在你的資料夾中尋找遊戲… 你可以不選執行器直接開啟遊戲庫。
+#372
+es: No se detectó ningún juego. Vuelve atrás para añadir una carpeta, o elige un runner más tarde en Detalles del juego.
+fr: Aucun jeu détecté. Revenez en arrière pour ajouter un dossier, ou choisissez un runner plus tard dans Détails du jeu.
+de: Kein Spiel erkannt. Gehen Sie zurück, um einen Ordner hinzuzufügen, oder wählen Sie später in den Spieldetails einen Runner.
+it: Nessun gioco rilevato. Torna indietro per aggiungere una cartella, o scegli un runner più tardi in Dettagli del gioco.
+pt: Nenhum jogo detectado. Volte para adicionar uma pasta, ou escolha um runner depois em Detalhes do jogo.
+pl: Nie wykryto gry. Wróć, aby dodać folder, albo wybierz runner później w Szczegółach gry.
+ru: Игра не обнаружена. Вернитесь, чтобы добавить папку, или выберите раннер позже в сведениях об игре.
+ja: ゲームが見つかりません。戻ってフォルダーを追加するか、後でゲームの詳細からランナーを選んでください。
+ko: 감지된 게임이 없습니다. 뒤로 가서 폴더를 추가하거나 나중에 게임 세부 정보에서 러너를 고르세요.
+zh: 未检测到游戏。返回添加文件夹，或稍后在游戏详情中选择运行器。
+tw: 未偵測到遊戲。返回新增資料夾，或稍後在遊戲詳細資料中選擇執行器。
+#373
+es: Detectando tu GPU… Elige un runner o espera un momento a la recomendación.
+fr: Détection de votre GPU… Choisissez un runner ou attendez un instant la recommandation.
+de: Ihre GPU wird erkannt… Wählen Sie einen Runner oder warten Sie kurz auf die Empfehlung.
+it: Rilevamento della GPU… Scegli un runner o attendi un momento il consiglio.
+pt: Detectando sua GPU… Escolha um runner ou espere um momento pela recomendação.
+pl: Wykrywanie GPU… Wybierz runner albo poczekaj chwilę na zalecenie.
+ru: Определяем ваш GPU… Выберите раннер или подождите рекомендацию.
+ja: GPU を検出中… ランナーを選ぶか、おすすめが出るまで少しお待ちください。
+ko: GPU 감지 중… 러너를 고르거나 추천이 나올 때까지 잠시 기다리세요.
+zh: 正在检测你的 GPU… 请选择运行器，或稍候等待推荐。
+tw: 正在偵測你的 GPU… 請選擇執行器，或稍候等待建議。
+#374
+es: Instalado · actualización disponible
+fr: Installé · mise à jour disponible
+de: Installiert · Update verfügbar
+it: Installato · aggiornamento disponibile
+pt: Instalado · atualização disponível
+pl: Zainstalowany · dostępna aktualizacja
+ru: Установлен · есть обновление
+ja: インストール済み · 更新あり
+ko: 설치됨 · 업데이트 있음
+zh: 已安装 · 有可用更新
+tw: 已安裝 · 有可用更新
+#375
+es: Elige un runner
+fr: Choisissez un runner
+de: Runner wählen
+it: Scegli un runner
+pt: Escolha um runner
+pl: Wybierz runner
+ru: Выберите раннер
+ja: ランナーを選ぶ
+ko: 러너 고르기
+zh: 选择运行器
+tw: 選擇執行器
+#376
+es: Abrir biblioteca
+fr: Ouvrir la bibliothèque
+de: Bibliothek öffnen
+it: Apri libreria
+pt: Abrir biblioteca
+pl: Otwórz bibliotekę
+ru: Открыть библиотеку
+ja: ライブラリを開く
+ko: 라이브러리 열기
+zh: 打开游戏库
+tw: 開啟遊戲庫
+#377
+es: Cancelar instalación
+fr: Annuler l'installation
+de: Installation abbrechen
+it: Annulla installazione
+pt: Cancelar instalação
+pl: Anuluj instalację
+ru: Отменить установку
+ja: インストールを取り消す
+ko: 설치 취소
+zh: 取消安装
+tw: 取消安裝
+#378
+es: Usar este runner
+fr: Utiliser ce runner
+de: Diesen Runner verwenden
+it: Usa questo runner
+pt: Usar este runner
+pl: Użyj tego runnera
+ru: Использовать этот раннер
+ja: このランナーを使う
+ko: 이 러너 사용
+zh: 使用此运行器
+tw: 使用此執行器
+#379
+es: Instalar runner…
+fr: Installer le runner…
+de: Runner installieren…
+it: Installa runner…
+pt: Instalar runner…
+pl: Zainstaluj runner…
+ru: Установить раннер…
+ja: ランナーをインストール…
+ko: 러너 설치…
+zh: 安装运行器…
+tw: 安裝執行器…
+#380
+es: Iniciando la instalación…
+fr: Démarrage de l'installation…
+de: Installation wird gestartet…
+it: Avvio dell'installazione…
+pt: Iniciando a instalação…
+pl: Rozpoczynanie instalacji…
+ru: Начало установки…
+ja: インストールを開始中…
+ko: 설치 시작 중…
+zh: 正在开始安装…
+tw: 正在開始安裝…

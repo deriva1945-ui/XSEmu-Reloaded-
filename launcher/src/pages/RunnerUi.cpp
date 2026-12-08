@@ -1,4 +1,5 @@
 #include "RunnerUi.h"
+#include "core/Language.h"
 
 #include "app/Services.h"
 #include "core/DiskSpace.h"
@@ -32,19 +33,19 @@ namespace RunnerUi {
 QString owner(const RunnerSpec& spec)
 {
     if (spec.shipsWithLauncher())
-        return QStringLiteral("built in");
+        return XT("built in");
     const QString who = spec.author.isEmpty() ? spec.repo.section(QLatin1Char('/'), 0, 0) : spec.author;
     if (spec.isLocal())
-        return spec.repo.isEmpty() ? QStringLiteral("local folder") : QStringLiteral("by %1").arg(who);
+        return spec.repo.isEmpty() ? XT("local folder") : XT("by %1").arg(who);
     // shared with no repository and no author named: the card's Source says where it is from
-    return who.isEmpty() ? QString() : QStringLiteral("by %1").arg(who);
+    return who.isEmpty() ? QString() : XT("by %1").arg(who);
 }
 
 QString sourceLine(const RunnerSpec& spec)
 {
     if (spec.isLocal() || spec.fromLabel().isEmpty())
         return spec.sourceLabel();
-    return spec.repo.isEmpty() ? spec.fromLabel() : QStringLiteral("%1 \u00B7 %2").arg(spec.fromLabel(), spec.repo);
+    return spec.repo.isEmpty() ? spec.fromLabel() : XT("%1 \u00B7 %2").arg(spec.fromLabel(), spec.repo);
 }
 
 QWidget* sourceLink(const RunnerSpec& spec, const QString& text)
@@ -110,12 +111,12 @@ QString repoLine(const RunnerSpec& spec, const QString& latest)
     else if (!spec.repo.isEmpty())
         parts << spec.repo;
     if (spec.shipsWithLauncher())
-        parts << QStringLiteral("launcher %1").arg(QStringLiteral(XSEMU_VERSION));
+        parts << XT("launcher %1").arg(QStringLiteral(XSEMU_VERSION));
     else if (!spec.pinnedVersion().isEmpty()) {
         const QString pinned = spec.custom ? spec.pinnedVersion().left(7) : spec.pinnedVersion();
         // a pin behind its repository is said plainly, so a fresh install's older release is no surprise
-        parts << (latest.isEmpty() ? QStringLiteral("pinned %1").arg(pinned)
-                                   : QStringLiteral("pinned %1, latest %2 available").arg(pinned, latest));
+        parts << (latest.isEmpty() ? XT("pinned %1").arg(pinned)
+                                   : XT("pinned %1, latest %2 available").arg(pinned, latest));
     }
     if (!spec.licence.isEmpty())
         parts << spec.licence;
@@ -125,14 +126,14 @@ QString repoLine(const RunnerSpec& spec, const QString& latest)
 QString provenance(const RunnerSpec& spec)
 {
     if (spec.isLocal())
-        return QStringLiteral("Local folder source. It is built as-is and has not been reviewed by XSEmu.");
+        return XT("Local folder source. It is built as-is and has not been reviewed by XSEmu.");
     if (spec.custom)
-        return QStringLiteral("User-added source. The pinned commit has not been reviewed by XSEmu.");
+        return XT("User-added source. The pinned commit has not been reviewed by XSEmu.");
     if (spec.buildsFromArchive())
-        return QStringLiteral("Community build, pinned source archive checked against its SHA-256. Built from source on this PC.");
+        return XT("Community build, pinned source archive checked against its SHA-256. Built from source on this PC.");
     if (spec.install == RunnerSpec::Install::BuildFromSource)
-        return QStringLiteral("Community build, pinned version. Built from source on this PC.");
-    return QStringLiteral("Community build, pinned release, checked against its SHA-256.");
+        return XT("Community build, pinned version. Built from source on this PC.");
+    return XT("Community build, pinned release, checked against its SHA-256.");
 }
 
 Badge* vendorBadge(const RunnerSpec& spec)
@@ -148,14 +149,14 @@ void updatePrecacheBadge(Badge* badge, const RunnerSpec& spec, bool coreWarmupEn
 {
     const bool supported = spec.supportsPrecache();
     const bool coreDisabled = spec.speaksCoreProtocol() && !coreWarmupEnabled;
-    QString text = supported ? QStringLiteral("Precaching supported") : QStringLiteral("Precaching unsupported");
+    QString text = supported ? XT("Precaching supported") : XT("Precaching unsupported");
     if (supported && !spec.precacheMethod.isEmpty())
         text += QStringLiteral(" · ") + spec.precacheMethod;
     if (coreDisabled)
-        text += QStringLiteral(" (off in Settings)");
+        text += XT(" (off in Settings)");
     badge->setText(text);
     badge->setTone(supported && !coreDisabled ? Theme::Tone::Success : Theme::Tone::Neutral);
-    badge->setToolTip(coreDisabled ? QStringLiteral("The XSEmu Core warm-up is turned off in Settings.")
+    badge->setToolTip(coreDisabled ? XT("The XSEmu Core warm-up is turned off in Settings.")
                                    : supported ? spec.precacheNote : spec.precacheUnsupportedReason());
 }
 
@@ -165,31 +166,31 @@ void updateStatusBadge(Badge* b, const RunnerManager::Status& st)
     b->setDotVisible(true);
     switch (st.state) {
     case S::BuiltIn:
-    case S::Installed: b->setText(QStringLiteral("Installed")); b->setTone(Theme::Tone::Success); break;
+    case S::Installed: b->setText(XT("Installed")); b->setTone(Theme::Tone::Success); break;
     case S::UpdateAvailable:
         if (st.mustUpdate) {
-            b->setText(QStringLiteral("Update required: %1").arg(st.updateVersion));
+            b->setText(XT("Update required: %1").arg(st.updateVersion));
             b->setTone(Theme::Tone::Warning);
             break;
         }
-        b->setText(st.updateVersion.isEmpty() ? QStringLiteral("Update available") : QStringLiteral("Update available: %1").arg(st.updateVersion));
+        b->setText(st.updateVersion.isEmpty() ? XT("Update available") : XT("Update available: %1").arg(st.updateVersion));
         b->setTone(Theme::Tone::Accent);
         break;
-    case S::NotInstalled: b->setText(QStringLiteral("Not installed")); b->setTone(Theme::Tone::Neutral); break;
-    case S::Unavailable: b->setText(QStringLiteral("Not available on this PC")); b->setTone(Theme::Tone::Neutral); break;
-    case S::Failed: b->setText(QStringLiteral("Install failed")); b->setTone(Theme::Tone::Danger); break;
-    case S::Missing: b->setText(QStringLiteral("Not found")); b->setTone(Theme::Tone::Warning); break;
-    case S::Uninstalling: b->setText(QStringLiteral("Uninstalling")); b->setTone(Theme::Tone::Neutral); break;
+    case S::NotInstalled: b->setText(XT("Not installed")); b->setTone(Theme::Tone::Neutral); break;
+    case S::Unavailable: b->setText(XT("Not available on this PC")); b->setTone(Theme::Tone::Neutral); break;
+    case S::Failed: b->setText(XT("Install failed")); b->setTone(Theme::Tone::Danger); break;
+    case S::Missing: b->setText(XT("Not found")); b->setTone(Theme::Tone::Warning); break;
+    case S::Uninstalling: b->setText(XT("Uninstalling")); b->setTone(Theme::Tone::Neutral); break;
     case S::Moving: {
         const bool known = st.progress.total > 0 && st.progress.done >= 0;
-        b->setText(known ? QStringLiteral("Moving \u00B7 %1%").arg(qRound(100.0 * double(st.progress.done) / double(st.progress.total))) : QStringLiteral("Moving"));
+        b->setText(known ? XT("Moving \u00B7 %1%").arg(qRound(100.0 * double(st.progress.done) / double(st.progress.total))) : XT("Moving"));
         b->setTone(Theme::Tone::Accent);
         break;
     }
     case S::Installing: {
         const QString verb = st.progress.phase == 1 && st.progress.step == QLatin1String("Building") ? QStringLiteral("Building") : QStringLiteral("Installing");
         const bool known = st.progress.total > 0 && st.progress.done >= 0;
-        b->setText(known ? QStringLiteral("%1 \u00B7 %2%").arg(verb).arg(qRound(100.0 * double(st.progress.done) / double(st.progress.total))) : verb);
+        b->setText(known ? XT("%1 \u00B7 %2%").arg(verb).arg(qRound(100.0 * double(st.progress.done) / double(st.progress.total))) : verb);
         b->setTone(Theme::Tone::Accent);
         break;
     }
@@ -209,7 +210,7 @@ QString versionLabel(const RunnerSpec& spec, const QString& version)
         return {};
     static const QRegularExpression commit(QStringLiteral("^[0-9a-f]{7,40}$"), QRegularExpression::CaseInsensitiveOption);
     if (spec.install == RunnerSpec::Install::BuildFromSource && commit.match(version).hasMatch())
-        return QStringLiteral("commit %1").arg(version.left(7));
+        return XT("commit %1").arg(version.left(7));
     return version;
 }
 
@@ -217,11 +218,11 @@ QString statusDetail(Services& s, const RunnerSpec& spec, const RunnerManager::S
 {
     using S = RunnerManager::State;
     switch (st.state) {
-    case S::BuiltIn: return QStringLiteral("Built in. Can't be uninstalled.");
+    case S::BuiltIn: return XT("Built in. Can't be uninstalled.");
     case S::Installed:
     case S::UpdateAvailable: {
         const QDateTime at = s.runners.installedAt(spec.id);
-        const QString when = at.isValid() ? QStringLiteral("installed %1").arg(QLocale().toString(at.date(), QStringLiteral("d MMM"))) : QStringLiteral("installed");
+        const QString when = at.isValid() ? XT("installed %1").arg(QLocale().toString(at.date(), QStringLiteral("d MMM"))) : QStringLiteral("installed");
         const QString have = versionLabel(spec, st.installedVersion);
         if (st.state == S::UpdateAvailable)
             return QStringLiteral("%1 \u2192 %2").arg(have, st.updateVersion.isEmpty() ? spec.pinnedVersion() : st.updateVersion);
@@ -234,20 +235,20 @@ QString statusDetail(Services& s, const RunnerSpec& spec, const RunnerManager::S
             parts << Format::bytes(bytes);
         return parts.join(QStringLiteral(" \u00B7 "));
     }
-    case S::Installing: return QStringLiteral("Since %1").arg(QLocale().toString(st.progress.startedAt.time(), QLocale::ShortFormat));
-    case S::Uninstalling: return QStringLiteral("Deleting %1").arg(st.progress.detail);
+    case S::Installing: return XT("Since %1").arg(QLocale().toString(st.progress.startedAt.time(), QLocale::ShortFormat));
+    case S::Uninstalling: return XT("Deleting %1").arg(st.progress.detail);
     case S::Moving:
-        return st.progress.total > 0 ? QStringLiteral("Moving to %1 \u00B7 %2 of %3").arg(st.progress.detail, Format::bytes(st.progress.done), Format::bytes(st.progress.total))
-                                     : QStringLiteral("Moving to %1").arg(st.progress.detail);
+        return st.progress.total > 0 ? XT("Moving to %1 \u00B7 %2 of %3").arg(st.progress.detail, Format::bytes(st.progress.done), Format::bytes(st.progress.total))
+                                     : XT("Moving to %1").arg(st.progress.detail);
     case S::NotInstalled:
-        return spec.install == RunnerSpec::Install::BuildFromSource ? QStringLiteral("Builds from source on this PC; build time not measured yet.")
-                                                                    : QStringLiteral("Downloads %1").arg(spec.assetName);
+        return spec.install == RunnerSpec::Install::BuildFromSource ? XT("Builds from source on this PC; build time not measured yet.")
+                                                                    : XT("Downloads %1").arg(spec.assetName);
     case S::Unavailable:
         if (!spec.replacedBy.isEmpty())
-            return QStringLiteral("Replaced by %1, which installs in its place.").arg((Runners::find(spec.replacedBy) ? Runners::find(spec.replacedBy)->name : spec.replacedBy));
-        return !spec.availableHere() ? spec.notHereReason() : QStringLiteral("No version is pinned yet.");
+            return XT("Replaced by %1, which installs in its place.").arg((Runners::find(spec.replacedBy) ? Runners::find(spec.replacedBy)->name : spec.replacedBy));
+        return !spec.availableHere() ? spec.notHereReason() : XT("No version is pinned yet.");
     case S::Failed: return st.error;
-    case S::Missing: return QStringLiteral("Its folder %1 is gone.").arg(QDir::toNativeSeparators(spec.dataDir()));
+    case S::Missing: return XT("Its folder %1 is gone.").arg(QDir::toNativeSeparators(spec.dataDir()));
     }
     return {};
 }
@@ -263,14 +264,14 @@ QString runtimeWarning(const RunnerSpec& spec)
 {
     if (spec.runtimeProblem().isEmpty())
         return {};
-    return QStringLiteral("Windows 10 needs %1").arg(QFileInfo(spec.runtimeFile).fileName());
+    return XT("Windows 10 needs %1").arg(QFileInfo(spec.runtimeFile).fileName());
 }
 
 QString runtimeWarningDetail(const RunnerSpec& spec) { return spec.runtimeProblem(); }
 
 QString recommendedBadge(const Runners::Recommendation& rec)
 {
-    return rec.lowVram ? QStringLiteral("Recommended for low-VRAM GPUs") : QStringLiteral("Recommended for your GPU");
+    return rec.lowVram ? XT("Recommended for low-VRAM GPUs") : XT("Recommended for your GPU");
 }
 
 QList<const RunnerSpec*> displayOrder(Services& s, const QString& first)
@@ -305,15 +306,15 @@ void confirmInstall(QWidget* window, Services& s, const QString& runnerId, std::
     const QString target = newer ? st.updateVersion : repair ? st.repairVersion : spec->pinnedVersion();
     auto* d = new Dialog(window, 520);
     d->setIcon(QStringLiteral("download"), int(Theme::Tone::Accent));
-    d->setTitle(QStringLiteral("%1 %2?").arg(update ? QStringLiteral("Update") : QStringLiteral("Install"), spec->name));
-    auto* lead = new Label(spec->custom ? QStringLiteral("This project and its dependencies can run code during the build. Continue only if you trust the pinned source.")
-                                       : build ? (newer ? QStringLiteral("XSEmu Reloaded fetches the newer source and builds it on this PC; the copy you have keeps working until that finishes.")
-                                               : repair ? QStringLiteral("XSEmu Reloaded builds the version you have again on this PC; what is left of it keeps working until that finishes.")
-                                                        : spec->buildsFromArchive() ? QStringLiteral("XSEmu Reloaded downloads the pinned source archive, checks it against its SHA-256 and only then builds it on this PC.")
-                                                                             : QStringLiteral("XSEmu Reloaded downloads the pinned source and builds it on this PC."))
-                                               : (newer ? QStringLiteral("XSEmu Reloaded downloads the newer release and checks it before it replaces the copy you have.")
-                                                  : repair ? QStringLiteral("XSEmu Reloaded downloads the version you have again and checks it before it replaces what is left.")
-                                                           : QStringLiteral("XSEmu Reloaded downloads the pinned release and checks it against its SHA-256 before anything runs.")),
+    d->setTitle(QStringLiteral("%1 %2?").arg(update ? XT("Update") : XT("Install"), spec->name));
+    auto* lead = new Label(spec->custom ? XT("This project and its dependencies can run code during the build. Continue only if you trust the pinned source.")
+                                       : build ? (newer ? XT("XSEmu Reloaded fetches the newer source and builds it on this PC; the copy you have keeps working until that finishes.")
+                                               : repair ? XT("XSEmu Reloaded builds the version you have again on this PC; what is left of it keeps working until that finishes.")
+                                                        : spec->buildsFromArchive() ? XT("XSEmu Reloaded downloads the pinned source archive, checks it against its SHA-256 and only then builds it on this PC.")
+                                                                             : XT("XSEmu Reloaded downloads the pinned source and builds it on this PC."))
+                                               : (newer ? XT("XSEmu Reloaded downloads the newer release and checks it before it replaces the copy you have.")
+                                                  : repair ? XT("XSEmu Reloaded downloads the version you have again and checks it before it replaces what is left.")
+                                                           : XT("XSEmu Reloaded downloads the pinned release and checks it against its SHA-256 before anything runs.")),
                            Label::Style::Small, Theme::Role::Text2);
     lead->setWordWrap(true);
     d->body()->addWidget(lead);
@@ -326,12 +327,12 @@ void confirmInstall(QWidget* window, Services& s, const QString& runnerId, std::
     g->setVerticalSpacing(8);
     const RunnerUpdate::Entry known = s.runners.updates().entry(runnerId);
     const bool fromMirror = upstream && !known.from.isEmpty();
-    const QString source = fromMirror ? QStringLiteral("%1 (mirror)").arg(known.from) : sourceLine(*spec);
-    QList<QPair<QString, QString>> rows{{QStringLiteral("Source"), source},
-                                        {QStringLiteral("%1 %2").arg(newer ? QStringLiteral("New") : repair ? QStringLiteral("Installed") : QStringLiteral("Pinned"),
+    const QString source = fromMirror ? XT("%1 (mirror)").arg(known.from) : sourceLine(*spec);
+    QList<QPair<QString, QString>> rows{{XT("Source"), source},
+                                        {QStringLiteral("%1 %2").arg(newer ? XT("New") : repair ? XT("Installed") : XT("Pinned"),
                                                                      spec->buildsFromArchive() ? QStringLiteral("source") : build ? QStringLiteral("commit") : QStringLiteral("release")),
                                          target},
-                                        {QStringLiteral("Licence"), spec->custom ? QStringLiteral("See the source repository") : spec->licence}};
+                                        {XT("Licence"), spec->custom ? XT("See the source repository") : spec->licence}};
     // an unverified update has nothing to check a copy against, so it comes only from where it was found
     if (!spec->mirrors.isEmpty() && (!upstream || st.updateVerified)) {
         QStringList mirrors;
@@ -340,15 +341,15 @@ void confirmInstall(QWidget* window, Services& s, const QString& runnerId, std::
         rows.insert(1, qMakePair(QStringLiteral("Mirrors"), mirrors.join(QLatin1Char('\n'))));
     }
     if (build)
-        rows << qMakePair(QStringLiteral("Build time"), QStringLiteral("Not measured yet"));
+        rows << qMakePair(XT("Build time"), XT("Not measured yet"));
     else if (upstream || repair)
-        rows << qMakePair(QStringLiteral("Integrity"), (upstream ? st.updateVerified : st.repairVerified)
-                                                         ? QStringLiteral("Verified \u00B7 the release publishes its SHA-256")
-                                                         : upstream && !known.from.isEmpty() ? QStringLiteral("Unverified \u00B7 found on a mirror, which cannot set a pin")
-                                                                                              : QStringLiteral("Unverified \u00B7 no SHA-256 published"));
+        rows << qMakePair(XT("Integrity"), (upstream ? st.updateVerified : st.repairVerified)
+                                                         ? XT("Verified \u00B7 the release publishes its SHA-256")
+                                                         : upstream && !known.from.isEmpty() ? XT("Unverified \u00B7 found on a mirror, which cannot set a pin")
+                                                                                              : XT("Unverified \u00B7 no SHA-256 published"));
     else
-        rows << qMakePair(QStringLiteral("SHA-256"), spec->assetSha256.left(16) + QStringLiteral("\u2026"));
-    rows << qMakePair(QStringLiteral("Installs to"), QDir::toNativeSeparators(spec->dataDir()));
+        rows << qMakePair(XT("SHA-256"), spec->assetSha256.left(16) + QStringLiteral("\u2026"));
+    rows << qMakePair(XT("Installs to"), QDir::toNativeSeparators(spec->dataDir()));
     for (int i = 0; i < rows.size(); ++i) {
         g->addWidget(new Label(rows[i].first, Label::Style::Small, Theme::Role::Text3), i, 0);
         if (i == 0 && !fromMirror && !spec->source.url.isEmpty()) {
@@ -372,7 +373,7 @@ void confirmInstall(QWidget* window, Services& s, const QString& runnerId, std::
     }
     if ((upstream && !st.updateVerified) || (repair && !st.repairVerified)) {
         d->body()->addSpacing(10);
-        d->body()->addWidget(new InfoNote(QStringLiteral("This release publishes no SHA-256, so the download cannot be checked against the publisher's hash. "
+        d->body()->addWidget(new InfoNote(XT("This release publishes no SHA-256, so the download cannot be checked against the publisher's hash. "
                                                          "XSEmu Reloaded still keeps your working copy until the new one is unpacked and its program is found."),
                                           Theme::Tone::Warning, QStringLiteral("warning")));
     }
@@ -386,8 +387,8 @@ void confirmInstall(QWidget* window, Services& s, const QString& runnerId, std::
         const RunnerSpec* better = Runners::find(rec.runnerId);
         const QString vendor = spec->recommendFor == RunnerSpec::Vendor::Amd ? QStringLiteral("AMD") : QStringLiteral("NVIDIA");
         d->body()->addSpacing(12);
-        d->body()->addWidget(new InfoNote(better ? QStringLiteral("This runner is tuned for %1 GPUs. This PC has %2, so %3 is the better fit.").arg(vendor, hw.gpuNameOrUnknown(), better->name)
-                                                 : QStringLiteral("This runner is tuned for %1 GPUs, and this PC has %2.").arg(vendor, hw.gpuNameOrUnknown()),
+        d->body()->addWidget(new InfoNote(better ? XT("This runner is tuned for %1 GPUs. This PC has %2, so %3 is the better fit.").arg(vendor, hw.gpuNameOrUnknown(), better->name)
+                                                 : XT("This runner is tuned for %1 GPUs, and this PC has %2.").arg(vendor, hw.gpuNameOrUnknown()),
                                           Theme::Tone::Warning, QStringLiteral("warning")));
     }
     if (!spec->disclaimer.isEmpty()) {
@@ -405,10 +406,10 @@ void confirmInstall(QWidget* window, Services& s, const QString& runnerId, std::
         l->setWordWrap(true);
         d->body()->addWidget(l);
     }
-    auto* cancel = new Button(QStringLiteral("Cancel"), Button::Variant::Secondary, Button::Size::Small);
+    auto* cancel = new Button(XT("Cancel"), Button::Variant::Secondary, Button::Size::Small);
     QObject::connect(cancel, &Button::clicked, d, &Dialog::dismiss);
     d->addButton(cancel);
-    auto* go = new Button(build ? QStringLiteral("Build and install") : QStringLiteral("Download and install"), Button::Variant::Primary, Button::Size::Small, QStringLiteral("download"));
+    auto* go = new Button(build ? XT("Build and install") : XT("Download and install"), Button::Variant::Primary, Button::Size::Small, QStringLiteral("download"));
     go->setObjectName(QStringLiteral("confirmInstall"));
     QObject::connect(go, &Button::clicked, d, [d, &s, runnerId, st, lead, confirmed = std::move(confirmed)] {
         // exactly the version this dialog showed: a check that found something else meanwhile refuses,
@@ -448,23 +449,23 @@ QWidget* versionRow(Services& s, const RunnerSpec& spec, const RunnerUpdate::Ent
     const bool installed = label == versionLabel(spec, st.installedVersion);
     const bool pinned = !spec.custom && label == versionLabel(spec, spec.pinnedVersion());
     if (installed) {
-        auto* b = new Badge(QStringLiteral("Installed"), Theme::Tone::Success);
+        auto* b = new Badge(XT("Installed"), Theme::Tone::Success);
         b->setDotVisible(false);
         title->addWidget(b);
     }
     if (pinned) {
-        auto* b = new Badge(QStringLiteral("Pinned"), Theme::Tone::Neutral);
+        auto* b = new Badge(XT("Pinned"), Theme::Tone::Neutral);
         b->setDotVisible(false);
-        b->setToolTip(QStringLiteral("What a fresh install of this launcher takes."));
+        b->setToolTip(XT("What a fresh install of this launcher takes."));
         title->addWidget(b);
     }
     if (version.prerelease) {
-        auto* b = new Badge(QStringLiteral("Pre-release"), Theme::Tone::Neutral, Badge::Kind::Outline);
+        auto* b = new Badge(XT("Pre-release"), Theme::Tone::Neutral, Badge::Kind::Outline);
         title->addWidget(b);
     }
     if (!pinned && !version.verified()) {
-        auto* b = new Badge(QStringLiteral("Unverified"), Theme::Tone::Warning, Badge::Kind::Outline);
-        b->setToolTip(QStringLiteral("This release publishes no SHA-256, so the download cannot be checked against the publisher's hash."));
+        auto* b = new Badge(XT("Unverified"), Theme::Tone::Warning, Badge::Kind::Outline);
+        b->setToolTip(XT("This release publishes no SHA-256, so the download cannot be checked against the publisher's hash."));
         title->addWidget(b);
     }
     title->addStretch(1);
@@ -480,12 +481,12 @@ QWidget* versionRow(Services& s, const RunnerSpec& spec, const RunnerUpdate::Ent
         text->addWidget(new Label(meta.join(QStringLiteral(" \u00B7 ")), Label::Style::Caption, Theme::Role::Text3));
     h->addLayout(text, 1);
 
-    auto* go = new Button(installed ? QStringLiteral("Reinstall") : QStringLiteral("Install"), Button::Variant::Secondary, Button::Size::Small);
+    auto* go = new Button(installed ? XT("Reinstall") : XT("Install"), Button::Variant::Secondary, Button::Size::Small);
     go->setObjectName(QStringLiteral("versionInstall-%1-%2").arg(spec.id, label));
     const QString busy = s.runners.busyId();
     if (!busy.isEmpty()) {
         go->setEnabled(false);
-        go->setToolTip(QStringLiteral("Wait for the install that is running."));
+        go->setToolTip(XT("Wait for the install that is running."));
     }
     QObject::connect(go, &Button::clicked, row, [&s, window, id = spec.id, version, starting] { confirmVersion(window, s, id, version, starting); });
     h->addWidget(go, 0, Qt::AlignVCenter);
@@ -511,9 +512,9 @@ void openVersionPicker(QWidget* window, Services& s, const QString& runnerId)
     auto* d = new Dialog(window, 620);
     d->setObjectName(QStringLiteral("versionPicker"));
     d->setIcon(QStringLiteral("refresh"), int(Theme::Tone::Accent));
-    d->setTitle(QStringLiteral("Versions of %1").arg(spec.name));
-    auto* lead = new Label(build ? QStringLiteral("%1 lists these commits of %2, newest first. Building one takes as long as a first install, and the copy you have keeps working until it finishes.").arg(forge, spec.sourceLabel())
-                                 : QStringLiteral("%1 lists these releases of %2, newest first. The one you pick is downloaded and checked before it replaces the copy you have, which is kept for rollback.").arg(forge, spec.sourceLabel()),
+    d->setTitle(XT("Versions of %1").arg(spec.name));
+    auto* lead = new Label(build ? XT("%1 lists these commits of %2, newest first. Building one takes as long as a first install, and the copy you have keeps working until it finishes.").arg(forge, spec.sourceLabel())
+                                 : XT("%1 lists these releases of %2, newest first. The one you pick is downloaded and checked before it replaces the copy you have, which is kept for rollback.").arg(forge, spec.sourceLabel()),
                            Label::Style::Small, Theme::Role::Text2);
     lead->setWordWrap(true);
     d->body()->addWidget(lead);
@@ -527,10 +528,10 @@ void openVersionPicker(QWidget* window, Services& s, const QString& runnerId)
     list->setSpacing(8);
     d->body()->addLayout(list);
 
-    auto* close = new Button(QStringLiteral("Close"), Button::Variant::Secondary, Button::Size::Small);
+    auto* close = new Button(XT("Close"), Button::Variant::Secondary, Button::Size::Small);
     QObject::connect(close, &Button::clicked, d, &Dialog::dismiss);
     d->addButton(close);
-    auto* refresh = new Button(QStringLiteral("Refresh"), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("refresh"));
+    auto* refresh = new Button(XT("Refresh"), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("refresh"));
     refresh->setObjectName(QStringLiteral("versionPickerRefresh"));
     QObject::connect(refresh, &Button::clicked, d, [&updates, spec] { updates.fetchVersions(spec); });
     d->addButton(refresh, true);
@@ -547,9 +548,9 @@ void openVersionPicker(QWidget* window, Services& s, const QString& runnerId)
         const QString error = answers.versionsError(runnerId);
         const bool fetching = answers.versionsFetching(runnerId);
         if (versions.isEmpty()) {
-            auto* empty = new Label(fetching ? QStringLiteral("Asking %1\u2026").arg(spec.forgeName())
-                                             : error.isEmpty() ? QStringLiteral("%1 lists no versions of this runner that this launcher can install.").arg(forge)
-                                                               : QStringLiteral("Couldn't list the versions: %1.").arg(error),
+            auto* empty = new Label(fetching ? XT("Asking %1\u2026").arg(spec.forgeName())
+                                             : error.isEmpty() ? XT("%1 lists no versions of this runner that this launcher can install.").arg(forge)
+                                                               : XT("Couldn't list the versions: %1.").arg(error),
                                     Label::Style::Small, error.isEmpty() ? Theme::Role::Text3 : Theme::Role::Danger);
             empty->setObjectName(QStringLiteral("versionPickerEmpty"));
             empty->setWordWrap(true);
@@ -561,11 +562,11 @@ void openVersionPicker(QWidget* window, Services& s, const QString& runnerId)
         }
         QStringList parts;
         if (answers.versionsFetched(runnerId))
-            parts << QStringLiteral("Asked %1 %2").arg(spec.forgeName(), Format::ago(answers.versionsFetchedAt(runnerId)));
+            parts << XT("Asked %1 %2").arg(spec.forgeName(), Format::ago(answers.versionsFetchedAt(runnerId)));
         if (fetching)
-            parts << QStringLiteral("asking again\u2026");
+            parts << XT("asking again\u2026");
         else if (!error.isEmpty() && !versions.isEmpty())
-            parts << QStringLiteral("couldn't refresh: %1").arg(error);
+            parts << XT("couldn't refresh: %1").arg(error);
         note->setText(parts.join(QStringLiteral(" \u00B7 ")));
         note->setRole(error.isEmpty() ? Theme::Role::Text3 : Theme::Role::Danger);
         refresh->setEnabled(!fetching);
@@ -602,9 +603,9 @@ void confirmVersion(QWidget* window, Services& s, const QString& runnerId, const
     auto* d = new Dialog(window, 520);
     d->setObjectName(QStringLiteral("confirmVersion"));
     d->setIcon(QStringLiteral("download"), int(Theme::Tone::Accent));
-    d->setTitle(QStringLiteral("Install %1 of %2?").arg(label, spec.name));
-    auto* lead = new Label(build ? QStringLiteral("XSEmu Reloaded fetches this commit and builds it on this PC. The copy you have keeps working until the build finishes, and is kept for rollback.")
-                                 : QStringLiteral("XSEmu Reloaded downloads this release and checks it before it replaces the copy you have. That copy is kept, so you can roll back if it does not work."),
+    d->setTitle(XT("Install %1 of %2?").arg(label, spec.name));
+    auto* lead = new Label(build ? XT("XSEmu Reloaded fetches this commit and builds it on this PC. The copy you have keeps working until the build finishes, and is kept for rollback.")
+                                 : XT("XSEmu Reloaded downloads this release and checks it before it replaces the copy you have. That copy is kept, so you can roll back if it does not work."),
                            Label::Style::Small, Theme::Role::Text2);
     lead->setWordWrap(true);
     d->body()->addWidget(lead);
@@ -615,15 +616,15 @@ void confirmVersion(QWidget* window, Services& s, const QString& runnerId, const
     g->setContentsMargins(14, 12, 14, 12);
     g->setHorizontalSpacing(16);
     g->setVerticalSpacing(8);
-    const QList<QPair<QString, QString>> rows{{QStringLiteral("Source"), version.from.isEmpty() ? sourceLine(spec) : QStringLiteral("%1 (mirror)").arg(version.from)},
-                                              {QStringLiteral("Version"), label},
-                                              {QStringLiteral("Integrity"), !version.from.isEmpty() && !version.verified() ? QStringLiteral("Unverified \u00B7 found on a mirror, which cannot set a pin")
-                                                                            : build                                      ? QStringLiteral("The commit id is its own check")
-                                                                            : version.verified()                         ? QStringLiteral("Verified \u00B7 the release publishes its SHA-256")
-                                                                                                                         : QStringLiteral("Unverified \u00B7 no SHA-256 published")},
-                                              {QStringLiteral("Installed now"), have.isEmpty() ? QStringLiteral("Nothing yet") : have},
-                                              {QStringLiteral("Licence"), spec.custom ? QStringLiteral("See the source repository") : spec.licence},
-                                              {QStringLiteral("Installs to"), QDir::toNativeSeparators(spec.dataDir())}};
+    const QList<QPair<QString, QString>> rows{{XT("Source"), version.from.isEmpty() ? sourceLine(spec) : XT("%1 (mirror)").arg(version.from)},
+                                              {XT("Version"), label},
+                                              {XT("Integrity"), !version.from.isEmpty() && !version.verified() ? XT("Unverified \u00B7 found on a mirror, which cannot set a pin")
+                                                                            : build                                      ? XT("The commit id is its own check")
+                                                                            : version.verified()                         ? XT("Verified \u00B7 the release publishes its SHA-256")
+                                                                                                                         : XT("Unverified \u00B7 no SHA-256 published")},
+                                              {XT("Installed now"), have.isEmpty() ? XT("Nothing yet") : have},
+                                              {XT("Licence"), spec.custom ? XT("See the source repository") : spec.licence},
+                                              {XT("Installs to"), QDir::toNativeSeparators(spec.dataDir())}};
     for (int i = 0; i < rows.size(); ++i) {
         g->addWidget(new Label(rows[i].first, Label::Style::Small, Theme::Role::Text3), i, 0);
         if (i == 0 && version.from.isEmpty() && !spec.source.url.isEmpty()) {
@@ -638,21 +639,21 @@ void confirmVersion(QWidget* window, Services& s, const QString& runnerId, const
     d->body()->addWidget(table);
     if (older) {
         d->body()->addSpacing(10);
-        d->body()->addWidget(new InfoNote(QStringLiteral("%1 is older than %2, which is installed now. Installing it is allowed, and Roll back on the runner's card returns to %2.")
+        d->body()->addWidget(new InfoNote(XT("%1 is older than %2, which is installed now. Installing it is allowed, and Roll back on the runner's card returns to %2.")
                                               .arg(label, have),
                                           Theme::Tone::Warning, QStringLiteral("warning")));
     }
     if (release && !version.verified()) {
         d->body()->addSpacing(10);
-        d->body()->addWidget(new InfoNote(QStringLiteral("This release publishes no SHA-256, so the download cannot be checked against the publisher's hash. "
+        d->body()->addWidget(new InfoNote(XT("This release publishes no SHA-256, so the download cannot be checked against the publisher's hash. "
                                                          "XSEmu Reloaded still keeps your working copy until the new one is unpacked and its program is found."),
                                           Theme::Tone::Warning, QStringLiteral("warning")));
     }
 
-    auto* cancel = new Button(QStringLiteral("Cancel"), Button::Variant::Secondary, Button::Size::Small);
+    auto* cancel = new Button(XT("Cancel"), Button::Variant::Secondary, Button::Size::Small);
     QObject::connect(cancel, &Button::clicked, d, &Dialog::dismiss);
     d->addButton(cancel);
-    auto* go = new Button(build ? QStringLiteral("Build and install") : QStringLiteral("Download and install"), Button::Variant::Primary, Button::Size::Small, QStringLiteral("download"));
+    auto* go = new Button(build ? XT("Build and install") : XT("Download and install"), Button::Variant::Primary, Button::Size::Small, QStringLiteral("download"));
     go->setObjectName(QStringLiteral("confirmVersionInstall"));
     QObject::connect(go, &Button::clicked, d, [d, &s, runnerId, version, lead, starting = std::move(starting)] {
         // exactly the version these rows showed: the entry carries its own asset, digest and commit
@@ -683,9 +684,9 @@ void changeLocation(QWidget* window, Services& s, const QString& runnerId, const
     auto* d = new Dialog(window, 540);
     d->setObjectName(QStringLiteral("changeLocation"));
     d->setIcon(QStringLiteral("folder"), int(Theme::Tone::Accent));
-    d->setTitle(QStringLiteral("Change where %1 is kept").arg(spec->name));
-    auto* lead = new Label(build ? QStringLiteral("Its source checkout, build folder, program, data and shader cache go into a %1 folder in the place you pick. The Rust toolchain stays in the Runners folder.").arg(spec->id)
-                                 : QStringLiteral("Its program, data and shader cache go into a %1 folder in the place you pick.").arg(spec->id),
+    d->setTitle(XT("Change where %1 is kept").arg(spec->name));
+    auto* lead = new Label(build ? XT("Its source checkout, build folder, program, data and shader cache go into a %1 folder in the place you pick. The Rust toolchain stays in the Runners folder.").arg(spec->id)
+                                 : XT("Its program, data and shader cache go into a %1 folder in the place you pick.").arg(spec->id),
                            Label::Style::Small, Theme::Role::Text2);
     lead->setWordWrap(true);
     d->body()->addWidget(lead);
@@ -702,19 +703,19 @@ void changeLocation(QWidget* window, Services& s, const QString& runnerId, const
     };
     auto* now = new Label(QDir::toNativeSeparators(spec->dataDir()), Label::Style::Mono, Theme::Role::Text);
     now->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    addRow(0, QStringLiteral("Now"), now);
+    addRow(0, XT("Now"), now);
     auto* next = new Label({}, Label::Style::Mono, Theme::Role::Text);
     next->setObjectName(QStringLiteral("locationTarget"));
     next->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    addRow(1, QStringLiteral("Moves to"), next);
+    addRow(1, XT("Moves to"), next);
     auto* free = new Label({}, Label::Style::Small, Theme::Role::Text);
     free->setObjectName(QStringLiteral("locationFree"));
-    addRow(2, QStringLiteral("Free there"), free);
+    addRow(2, XT("Free there"), free);
     d->body()->addWidget(table);
 
     auto* browseRow = new QHBoxLayout;
     browseRow->setContentsMargins(0, 10, 0, 0);
-    auto* browse = new Button(QStringLiteral("Choose folder..."), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("folder"));
+    auto* browse = new Button(XT("Choose folder..."), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("folder"));
     browse->setObjectName(QStringLiteral("locationBrowse"));
     browseRow->addWidget(browse);
     browseRow->addStretch(1);
@@ -729,13 +730,13 @@ void changeLocation(QWidget* window, Services& s, const QString& runnerId, const
     ChoiceCard* rebuild = nullptr;
     if (installed) {
         d->body()->addSpacing(12);
-        move = new ChoiceCard(QStringLiteral("Move"), QStringLiteral("Copies its files there, checks the sizes and the program, then deletes the old folder."),
-                              QStringLiteral("Nothing is built again; on the same drive it takes a moment."), QStringLiteral("RECOMMENDED"));
+        move = new ChoiceCard(XT("Move"), XT("Copies its files there, checks the sizes and the program, then deletes the old folder."),
+                              XT("Nothing is built again; on the same drive it takes a moment."), QStringLiteral("RECOMMENDED"));
         move->setObjectName(QStringLiteral("locationMove"));
-        rebuild = new ChoiceCard(QStringLiteral("Rebuild there"),
-                                 build ? QStringLiteral("Installs the runner again in the new folder, then deletes the old one.")
-                                       : QStringLiteral("Downloads the release again into the new folder, then deletes the old one."),
-                                 QStringLiteral("If that fails, %1 keeps running from where it is now.").arg(spec->name));
+        rebuild = new ChoiceCard(XT("Rebuild there"),
+                                 build ? XT("Installs the runner again in the new folder, then deletes the old one.")
+                                       : XT("Downloads the release again into the new folder, then deletes the old one."),
+                                 XT("If that fails, %1 keeps running from where it is now.").arg(spec->name));
         rebuild->setObjectName(QStringLiteral("locationRebuild"));
         auto* group = new QButtonGroup(d);
         group->setExclusive(true);
@@ -755,30 +756,30 @@ void changeLocation(QWidget* window, Services& s, const QString& runnerId, const
     d->body()->addSpacing(10);
     d->body()->addWidget(why);
 
-    auto* cancel = new Button(QStringLiteral("Cancel"), Button::Variant::Secondary, Button::Size::Small);
+    auto* cancel = new Button(XT("Cancel"), Button::Variant::Secondary, Button::Size::Small);
     QObject::connect(cancel, &Button::clicked, d, &Dialog::dismiss);
     d->addButton(cancel);
-    auto* go = new Button(installed ? QStringLiteral("Move") : QStringLiteral("Use this folder"), Button::Variant::Primary, Button::Size::Small, QStringLiteral("folder"));
+    auto* go = new Button(installed ? XT("Move") : XT("Use this folder"), Button::Variant::Primary, Button::Size::Small, QStringLiteral("folder"));
     go->setObjectName(QStringLiteral("locationConfirm"));
     d->addButton(go);
 
     const auto refresh = [spec, folder, next, free, low, go, rebuild, busy, installed] {
         const bool chosen = !folder->isEmpty();
-        next->setText(chosen ? QDir::toNativeSeparators(QDir::cleanPath(QDir(*folder).filePath(spec->id))) : QStringLiteral("Choose a folder"));
+        next->setText(chosen ? QDir::toNativeSeparators(QDir::cleanPath(QDir(*folder).filePath(spec->id))) : XT("Choose a folder"));
         next->setRole(chosen ? Theme::Role::Text : Theme::Role::Text3);
         const DiskSpace::Check space = DiskSpace::checkRunnerFolder(chosen ? *folder : spec->dataDir());
-        free->setText(space.freeBytes < 0 ? QStringLiteral("Unknown") : QStringLiteral("%1 on %2").arg(Format::bytes(space.freeBytes), space.drive));
+        free->setText(space.freeBytes < 0 ? XT("Unknown") : XT("%1 on %2").arg(Format::bytes(space.freeBytes), space.drive));
         free->setRole(space.low ? Theme::Role::Warning : Theme::Role::Text);
         low->setText(space.text);
         low->setVisible(space.low);
         if (installed)
-            go->setText(rebuild->isChecked() ? QStringLiteral("Rebuild there") : QStringLiteral("Move"));
+            go->setText(rebuild->isChecked() ? XT("Rebuild there") : XT("Move"));
         go->setEnabled(chosen && busy.isEmpty());
     };
     refresh();
     if (s.settings.runnerLocations().contains(runnerId)) {
         // moved somewhere else before: back to the Runners folder in one click
-        auto* home = new Button(QStringLiteral("Use the Runners folder"), Button::Variant::Ghost, Button::Size::Small);
+        auto* home = new Button(XT("Use the Runners folder"), Button::Variant::Ghost, Button::Size::Small);
         QObject::connect(home, &Button::clicked, d, [folder, refresh] {
             *folder = Paths::runnersDir();
             refresh();
@@ -790,7 +791,7 @@ void changeLocation(QWidget* window, Services& s, const QString& runnerId, const
         QObject::connect(rebuild, &QAbstractButton::toggled, d, refresh);
     }
     QObject::connect(browse, &Button::clicked, d, [d, spec, folder, refresh] {
-        const QString dir = QFileDialog::getExistingDirectory(d->window(), QStringLiteral("Choose where to keep %1").arg(spec->name),
+        const QString dir = QFileDialog::getExistingDirectory(d->window(), XT("Choose where to keep %1").arg(spec->name),
                                                               folder->isEmpty() ? QFileInfo(spec->dataDir()).path() : *folder);
         if (dir.isEmpty())
             return;
@@ -815,7 +816,7 @@ bool removeCustomRunner(Services& s, const QString& runnerId, QString* error)
     const RunnerSpec* spec = s.runners.spec(runnerId);
     if (!spec || !spec->custom) {
         if (error)
-            *error = QStringLiteral("Only a runner you added yourself can be removed.");
+            *error = XT("Only a runner you added yourself can be removed.");
         return false;
     }
     // a default that named it goes to the runner this PC is recommended, or to none
@@ -840,8 +841,8 @@ void confirmRemoveCustomRunner(QWidget* window, Services& s, const QString& runn
     auto* d = new Dialog(window, 540);
     d->setObjectName(QStringLiteral("removeCustomRunner"));
     d->setIcon(QStringLiteral("trash"), int(Theme::Tone::Warning));
-    d->setTitle(QStringLiteral("Remove %1?").arg(spec->name));
-    auto* lead = new Label(QStringLiteral("XSEmu Reloaded stops listing it, and games that chose it run with the default runner again, "
+    d->setTitle(XT("Remove %1?").arg(spec->name));
+    auto* lead = new Label(XT("XSEmu Reloaded stops listing it, and games that chose it run with the default runner again, "
                                           "which is the one recommended for this PC. Its files stay where they are: nothing on disk "
                                           "is deleted or moved, so you can add it again from its repository."),
                            Label::Style::Small, Theme::Role::Text2);
@@ -859,13 +860,13 @@ void confirmRemoveCustomRunner(QWidget* window, Services& s, const QString& runn
         v->setTextInteractionFlags(Qt::TextSelectableByMouse);
         g->addWidget(v, row, 1, Qt::AlignRight);
     };
-    addRow(0, QStringLiteral("Source"), spec->sourceLabel());
-    addRow(1, QStringLiteral("Installed"), s.runners.status(id).installedVersion.left(7));
+    addRow(0, XT("Source"), spec->sourceLabel());
+    addRow(1, XT("Installed"), s.runners.status(id).installedVersion.left(7));
     d->body()->addWidget(table);
-    auto* cancel = new Button(QStringLiteral("Cancel"), Button::Variant::Secondary, Button::Size::Small);
+    auto* cancel = new Button(XT("Cancel"), Button::Variant::Secondary, Button::Size::Small);
     QObject::connect(cancel, &Button::clicked, d, &Dialog::dismiss);
     d->addButton(cancel);
-    auto* go = new Button(QStringLiteral("Remove"), Button::Variant::Danger, Button::Size::Small, QStringLiteral("trash"));
+    auto* go = new Button(XT("Remove"), Button::Variant::Danger, Button::Size::Small, QStringLiteral("trash"));
     go->setObjectName(QStringLiteral("confirmRemoveCustomRunner"));
     QObject::connect(go, &Button::clicked, d, [d, &s, id] {
         d->dismiss();
@@ -883,7 +884,7 @@ void locateCustomRunner(QWidget* window, Services& s, const QString& runnerId)
         return;
     const QString id = runnerId;
     const QString start = QFileInfo(spec->dataDir()).absolutePath();
-    const QString folder = QFileDialog::getExistingDirectory(window, QStringLiteral("Find %1's folder").arg(spec->name),
+    const QString folder = QFileDialog::getExistingDirectory(window, XT("Find %1's folder").arg(spec->name),
                                                              QFileInfo::exists(start) ? start : QDir::homePath());
     if (folder.isEmpty())
         return;

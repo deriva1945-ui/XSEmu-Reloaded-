@@ -1,4 +1,5 @@
 #include "FoundInstalls.h"
+#include "core/Language.h"
 
 #include "app/Services.h"
 #include "core/Runner.h"
@@ -45,7 +46,7 @@ FoundInstalls::FoundInstalls(Services& services, QWidget* parent)
     m_status = new Label({}, Label::Style::Small, Theme::Role::Text2);
     m_status->setObjectName(QStringLiteral("foundInstallsStatus"));
     m_status->setWordWrap(true);
-    m_cancel = new Button(QStringLiteral("Stop"), Button::Variant::Ghost, Button::Size::Tiny);
+    m_cancel = new Button(XT("Stop"), Button::Variant::Ghost, Button::Size::Tiny);
     m_cancel->setObjectName(QStringLiteral("foundInstallsStop"));
     connect(m_cancel, &Button::clicked, this, [this] { m_scan.cancel(); });
     line->addWidget(m_spinner);
@@ -96,7 +97,7 @@ void FoundInstalls::scanFolder(const QString& dir)
 
 void FoundInstalls::pickFolder()
 {
-    const QString dir = QFileDialog::getExistingDirectory(window(), QStringLiteral("Scan a folder for runners"), QDir::homePath());
+    const QString dir = QFileDialog::getExistingDirectory(window(), XT("Scan a folder for runners"), QDir::homePath());
     if (!dir.isEmpty())
         scanFolder(dir);
 }
@@ -125,10 +126,10 @@ void FoundInstalls::keep(const RunnerDetect::Result& result)
     m_s.settings.addFoundSaves(saves);
     QStringList said;
     if (games > 0)
-        said << (games == 1 ? QStringLiteral("Added 1 game folder to your library.") : QStringLiteral("Added %1 game folders to your library.").arg(games));
+        said << (games == 1 ? XT("Added 1 game folder to your library.") : XT("Added %1 game folders to your library.").arg(games));
     if (!result.saves.isEmpty())
-        said << QStringLiteral("Saves in %1 found: each game's saves there are brought to the runner it plays with, and anything replaced is backed up first.")
-                    .arg(result.saves.size() == 1 ? QStringLiteral("1 folder were") : QStringLiteral("%1 folders were").arg(result.saves.size()));
+        said << XT("Saves in %1 found: each game's saves there are brought to the runner it plays with, and anything replaced is backed up first.")
+                    .arg(result.saves.size() == 1 ? XT("1 folder were") : XT("%1 folders were").arg(result.saves.size()));
     m_keptText = said.join(QLatin1Char(' '));
 }
 
@@ -154,15 +155,15 @@ void FoundInstalls::refresh()
     m_spinner->setRunning(m_scan.running());
     m_cancel->setVisible(m_scan.running());
     if (m_scan.running())
-        m_status->setText(QStringLiteral("Looking for runners you already have, in Downloads, Desktop, Documents, game folders and the top of each drive…"));
+        m_status->setText(XT("Looking for runners you already have, in Downloads, Desktop, Documents, game folders and the top of each drive…"));
     else if (!m_scan.done())
-        m_status->setText(QStringLiteral("Find runners you set up before XSEmu Reloaded: larp packages, GIMZZY's install, folders of earlier XSEmu copies."));
+        m_status->setText(XT("Find runners you set up before XSEmu Reloaded: larp packages, GIMZZY's install, folders of earlier XSEmu copies."));
     else if (result.cancelled)
-        m_status->setText(QStringLiteral("Stopped. Nothing was changed."));
+        m_status->setText(XT("Stopped. Nothing was changed."));
     else if (result.installs.isEmpty())
-        m_status->setText(QStringLiteral("No runners found in the usual places. If you keep one elsewhere, scan its folder."));
+        m_status->setText(XT("No runners found in the usual places. If you keep one elsewhere, scan its folder."));
     else
-        m_status->setText(result.installs.size() == 1 ? QStringLiteral("Found 1 runner on this PC.") : QStringLiteral("Found %1 runners on this PC.").arg(result.installs.size()));
+        m_status->setText(result.installs.size() == 1 ? XT("Found 1 runner on this PC.") : XT("Found %1 runners on this PC.").arg(result.installs.size()));
     m_kept->setText(m_scan.done() && !result.cancelled ? m_keptText : QString());
     m_kept->setVisible(!m_kept->text().isEmpty());
 
@@ -183,11 +184,11 @@ void FoundInstalls::refresh()
         title->addWidget(new Label(spec->name, Label::Style::Title));
         Badge* version = nullptr;
         if (found.pinned)
-            version = new Badge(QStringLiteral("Pinned version %1").arg(found.version), Theme::Tone::Success, Badge::Kind::Chip);
+            version = new Badge(XT("Pinned version %1").arg(found.version), Theme::Tone::Success, Badge::Kind::Chip);
         else if (found.version == QLatin1String(Runners::kCustomVersion))
-            version = new Badge(QStringLiteral("Custom version"), Theme::Tone::Warning, Badge::Kind::Chip);
+            version = new Badge(XT("Custom version"), Theme::Tone::Warning, Badge::Kind::Chip);
         else
-            version = new Badge(QStringLiteral("Version %1").arg(found.version), Theme::Tone::Neutral, Badge::Kind::Chip);
+            version = new Badge(XT("Version %1").arg(found.version), Theme::Tone::Neutral, Badge::Kind::Chip);
         version->setToolTip(found.how);
         title->addWidget(version);
         title->addStretch(1);
@@ -196,14 +197,14 @@ void FoundInstalls::refresh()
         where->setToolTip(native(found.executable));
         about->addWidget(where);
         QStringList facts;
-        facts << (found.saves == 0 ? QStringLiteral("No saves yet")
-                                   : found.saves == 1 ? QStringLiteral("1 save") : QStringLiteral("%1 saves").arg(found.saves));
+        facts << (found.saves == 0 ? XT("No saves yet")
+                                   : found.saves == 1 ? XT("1 save") : XT("%1 saves").arg(found.saves));
         if (QDir::cleanPath(found.home) != QDir::cleanPath(found.folder))
-            facts << QStringLiteral("saves and settings in %1").arg(native(found.home));
+            facts << XT("saves and settings in %1").arg(native(found.home));
         if (!found.cache.isEmpty())
-            facts << QStringLiteral("shader cache in %1").arg(native(found.cache));
+            facts << XT("shader cache in %1").arg(native(found.cache));
         if (!found.pinned)
-            facts << QStringLiteral("the pinned %1 is offered as an update, keeping them").arg(spec->pinnedVersion());
+            facts << XT("the pinned %1 is offered as an update, keeping them").arg(spec->pinnedVersion());
         auto* detail = new Label(facts.join(QStringLiteral(" · ")), Label::Style::Caption, Theme::Role::Text3);
         detail->setWordWrap(true);
         about->addWidget(detail);
@@ -218,24 +219,24 @@ void FoundInstalls::refresh()
         const bool here = !status.adoptedProgram.isEmpty() && QDir::cleanPath(status.adoptedProgram) == QDir::cleanPath(found.folder);
         if (status.state == RunnerManager::State::Installing) {
             const int percent = status.progress.total > 0 ? int(status.progress.done * 100 / status.progress.total) : 0;
-            h->addWidget(new Badge(QStringLiteral("Copying %1%").arg(percent), Theme::Tone::Accent, Badge::Kind::Chip), 0, Qt::AlignVCenter);
+            h->addWidget(new Badge(XT("Copying %1%").arg(percent), Theme::Tone::Accent, Badge::Kind::Chip), 0, Qt::AlignVCenter);
         } else if (here) {
-            h->addWidget(new Badge(QStringLiteral("In use"), Theme::Tone::Success, Badge::Kind::Chip), 0, Qt::AlignVCenter);
+            h->addWidget(new Badge(XT("In use"), Theme::Tone::Success, Badge::Kind::Chip), 0, Qt::AlignVCenter);
         } else if (m_s.runners.hasInstall(found.runnerId)) {
-            auto* installed = new Badge(QStringLiteral("XSEmu has its own"), Theme::Tone::Neutral, Badge::Kind::Chip);
-            installed->setToolTip(QStringLiteral("Uninstall %1 on its card to use this one instead.").arg(spec->name));
+            auto* installed = new Badge(XT("XSEmu has its own"), Theme::Tone::Neutral, Badge::Kind::Chip);
+            installed->setToolTip(XT("Uninstall %1 on its card to use this one instead.").arg(spec->name));
             h->addWidget(installed, 0, Qt::AlignVCenter);
         } else {
-            auto* copy = new Button(QStringLiteral("Copy into XSEmu"), Button::Variant::Ghost, Button::Size::Small);
+            auto* copy = new Button(XT("Copy into XSEmu"), Button::Variant::Ghost, Button::Size::Small);
             copy->setObjectName(QStringLiteral("copyFound-") + found.runnerId);
-            copy->setToolTip(QStringLiteral("Copies the program, its saves, settings and shader cache into the launcher's Runners folder. Your folder stays as it is."));
+            copy->setToolTip(XT("Copies the program, its saves, settings and shader cache into the launcher's Runners folder. Your folder stays as it is."));
             connect(copy, &Button::clicked, this, [this, found] { take(found, false); });
-            auto* use = new Button(QStringLiteral("Use in place"), Button::Variant::Secondary, Button::Size::Small);
+            auto* use = new Button(XT("Use in place"), Button::Variant::Secondary, Button::Size::Small);
             use->setObjectName(QStringLiteral("useFound-") + found.runnerId);
             use->setEnabled(!found.program.isEmpty());
             use->setToolTip(found.program.isEmpty()
-                                ? QStringLiteral("Its files are not laid out as %1's are, so it can only be copied.").arg(spec->name)
-                                : QStringLiteral("Runs it from this folder with its own saves, settings and shader cache. The launcher never deletes this folder."));
+                                ? XT("Its files are not laid out as %1's are, so it can only be copied.").arg(spec->name)
+                                : XT("Runs it from this folder with its own saves, settings and shader cache. The launcher never deletes this folder."));
             connect(use, &Button::clicked, this, [this, found] { take(found, true); });
             h->addWidget(copy, 0, Qt::AlignVCenter);
             h->addWidget(use, 0, Qt::AlignVCenter);
@@ -250,17 +251,17 @@ FoundInstalls* openFoundInstalls(QWidget* window, Services& s, bool startScan)
     auto* d = new Dialog(window, 720);
     d->setObjectName(QStringLiteral("foundInstallsDialog"));
     d->setIcon(QStringLiteral("search"), int(Theme::Tone::Accent));
-    d->setTitle(QStringLiteral("Runners already on this PC"));
+    d->setTitle(XT("Runners already on this PC"));
     auto* found = new FoundInstalls(s);
     d->body()->addWidget(found);
-    auto* folder = new Button(QStringLiteral("Scan a folder\u2026"), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("folder"));
+    auto* folder = new Button(XT("Scan a folder\u2026"), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("folder"));
     folder->setObjectName(QStringLiteral("foundInstallsFolder"));
     QObject::connect(folder, &Button::clicked, found, &FoundInstalls::pickFolder);
     d->addButton(folder, true);
-    auto* again = new Button(QStringLiteral("Scan again"), Button::Variant::Ghost, Button::Size::Small, QStringLiteral("refresh"));
+    auto* again = new Button(XT("Scan again"), Button::Variant::Ghost, Button::Size::Small, QStringLiteral("refresh"));
     QObject::connect(again, &Button::clicked, found, &FoundInstalls::scan);
     d->addButton(again, true);
-    auto* done = new Button(QStringLiteral("Done"), Button::Variant::Primary, Button::Size::Small);
+    auto* done = new Button(XT("Done"), Button::Variant::Primary, Button::Size::Small);
     QObject::connect(done, &Button::clicked, d, &Dialog::dismiss);
     d->addButton(done);
     d->open();

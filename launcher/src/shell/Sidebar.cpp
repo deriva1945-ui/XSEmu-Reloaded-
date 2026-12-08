@@ -252,7 +252,7 @@ Sidebar::Sidebar(Services& services, QWidget* parent)
     brand->setContentsMargins(8, 0, 2, 0);
     brand->setSpacing(10);
     brand->addWidget(new BrandMark(20));
-    auto* name = new Label(QStringLiteral("XSEmu Reloaded"), Label::Style::Title);
+    auto* name = new Label(XT("XSEmu Reloaded"), Label::Style::Title);
     const auto nameFont = [name] { name->setFont(Theme::font(15, 600, -0.013)); };
     nameFont();
     connect(&Theme::instance(), &Theme::changed, name, nameFont);
@@ -378,7 +378,7 @@ void Sidebar::refresh()
         int updates = 0;
         for (const RunnerSpec& r : Runners::curated())
             updates += m_s.runners.status(r.id).state == RunnerManager::State::UpdateAvailable ? 1 : 0;
-        m_runners->setTrailingText(updates == 0 ? QString() : updates == 1 ? QStringLiteral("1 update") : QStringLiteral("%1 updates").arg(updates), Theme::Role::AccentText);
+        m_runners->setTrailingText(updates == 0 ? QString() : updates == 1 ? XT("1 update") : XT("%1 updates").arg(updates), Theme::Role::AccentText);
     }
 
     // Settings: a launcher or Core update the update check found
@@ -434,7 +434,7 @@ void Sidebar::refresh()
             break;
         }
         if (held > 0)
-            status += QStringLiteral(" · %1 held").arg(Format::gigabytes(held));
+            status += XT(" · %1 held").arg(Format::gigabytes(held));
         m_now->set(g.title(), status, tone, m_s.art(g.titleId(), CoverCache::Kind::Grid));
     }
 

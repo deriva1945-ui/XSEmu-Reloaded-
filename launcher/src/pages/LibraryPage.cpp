@@ -1,4 +1,5 @@
 #include "LibraryPage.h"
+#include "core/Language.h"
 
 #include "PageScaffold.h"
 #include "app/Services.h"
@@ -46,11 +47,11 @@ struct TileStatus {
 TileStatus shaderStatus(TitleShaderState state)
 {
     switch (state) {
-    case TitleShaderState::Ready: return {QStringLiteral("Shaders ready"), Theme::Tone::Success};
-    case TitleShaderState::NeverWarmed: return {QStringLiteral("Never warmed up"), Theme::Tone::Neutral};
+    case TitleShaderState::Ready: return {XT("Shaders ready"), Theme::Tone::Success};
+    case TitleShaderState::NeverWarmed: return {XT("Never warmed up"), Theme::Tone::Neutral};
     case TitleShaderState::LastRunIncomplete:
-    case TitleShaderState::ProfileChanged: return {QStringLiteral("Warm-up needed"), Theme::Tone::Warning};
-    case TitleShaderState::LastRunFailed: return {QStringLiteral("Warm-up failed"), Theme::Tone::Danger};
+    case TitleShaderState::ProfileChanged: return {XT("Warm-up needed"), Theme::Tone::Warning};
+    case TitleShaderState::LastRunFailed: return {XT("Warm-up failed"), Theme::Tone::Danger};
     case TitleShaderState::Unknown: break;
     }
     return {};
@@ -90,11 +91,11 @@ QStringList droppedFolders(const QMimeData* mime)
 class JumpBackHero : public Shell {
 public:
     JumpBackHero()
-        : Shell(QStringLiteral("Jump back in"), QStringLiteral("clock-bold"))
+        : Shell(XT("Jump back in"), QStringLiteral("clock-bold"))
         , m_hero(new GameHero(QSize(56, 70)))
         , m_status(new Badge({}, Theme::Tone::Neutral, Badge::Kind::Chip))
-        , m_play(new Button(QStringLiteral("Play"), Button::Variant::Primary, Button::Size::Small, QStringLiteral("play-bold")))
-        , m_details(new Button(QStringLiteral("Details"), Button::Variant::Secondary, Button::Size::Small))
+        , m_play(new Button(XT("Play"), Button::Variant::Primary, Button::Size::Small, QStringLiteral("play-bold")))
+        , m_details(new Button(XT("Details"), Button::Variant::Secondary, Button::Size::Small))
     {
         setObjectName(QStringLiteral("jumpBackIn"));
         addHeaderWidget(m_status);
@@ -241,7 +242,7 @@ protected:
         Icon::paint(p, QRectF(r.center().x() - 12, r.center().y() - 36, 24, 24), QStringLiteral("folder"), c.accentText, 22);
         p.setFont(Theme::font(14, 600));
         p.setPen(c.accentText);
-        p.drawText(QRectF(r.left(), r.center().y() - 4, r.width(), 20), Qt::AlignCenter, QStringLiteral("Drop to add this folder to the library"));
+        p.drawText(QRectF(r.left(), r.center().y() - 4, r.width(), 20), Qt::AlignCenter, XT("Drop to add this folder to the library"));
     }
 };
 
@@ -251,16 +252,16 @@ LibraryPage::LibraryPage(Services& services, QWidget* parent)
     : QWidget(parent)
     , m_s(services)
     , m_search(new SearchBox)
-    , m_addGames(new Button(QStringLiteral("Add games"), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("plus")))
+    , m_addGames(new Button(XT("Add games"), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("plus")))
     , m_hero(new JumpBackHero)
-    , m_banner(new Shell(QStringLiteral("Now playing"), QStringLiteral("gamepad")))
+    , m_banner(new Shell(XT("Now playing"), QStringLiteral("gamepad")))
     , m_bannerHero(new GameHero(QSize(56, 70)))
     , m_bannerState(new Badge({}, Theme::Tone::Success, Badge::Kind::Chip))
     , m_bannerHeld(new Badge({}, Theme::Tone::Warning, Badge::Kind::Chip))
-    , m_resume(new Button(QStringLiteral("Resume"), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("play")))
-    , m_stop(new Button(QStringLiteral("Stop game"), Button::Variant::DangerSecondary, Button::Size::Small, QStringLiteral("stop")))
-    , m_games(new Shell(QStringLiteral("All games"), QStringLiteral("library")))
-    , m_sectionHint(new Label(QStringLiteral("Title, publisher and folder name"), Label::Style::Caption, Theme::Role::Text3))
+    , m_resume(new Button(XT("Resume"), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("play")))
+    , m_stop(new Button(XT("Stop game"), Button::Variant::DangerSecondary, Button::Size::Small, QStringLiteral("stop")))
+    , m_games(new Shell(XT("All games"), QStringLiteral("library")))
+    , m_sectionHint(new Label(XT("Title, publisher and folder name"), Label::Style::Caption, Theme::Role::Text3))
     , m_sort(new SortButton)
     , m_gridHost(new QWidget)
     , m_grid(new QGridLayout(m_gridHost))
@@ -270,7 +271,7 @@ LibraryPage::LibraryPage(Services& services, QWidget* parent)
     , m_noResultsTitle(new Label({}, Label::Style::SectionTitle))
 {
     setAcceptDrops(true);
-    const PageScaffold page = makePageScaffold(this, QStringLiteral("Library"), Metrics::PageColumnWide);
+    const PageScaffold page = makePageScaffold(this, XT("Library"), Metrics::PageColumnWide);
     m_header = page.header;
     m_header->addAction(m_search);
     m_header->addAction(m_addGames);
@@ -312,19 +313,19 @@ LibraryPage::LibraryPage(Services& services, QWidget* parent)
     ev->setSpacing(0);
     ev->addWidget(new EmptyArt, 0, Qt::AlignHCenter);
     ev->addSpacing(28);
-    ev->addWidget(new Label(QStringLiteral("Add your first game"), Label::Style::Display), 0, Qt::AlignHCenter);
+    ev->addWidget(new Label(XT("Add your first game"), Label::Style::Display), 0, Qt::AlignHCenter);
     ev->addSpacing(12);
-    auto* emptyText = new Label(QStringLiteral("Pick a folder that holds extracted Xbox Series titles. XSEmu Reloaded checks each subfolder for a MicrosoftGame.config and adds what it finds."),
+    auto* emptyText = new Label(XT("Pick a folder that holds extracted Xbox Series titles. XSEmu Reloaded checks each subfolder for a MicrosoftGame.config and adds what it finds."),
                                 Label::Style::Body, Theme::Role::Text2);
     emptyText->setAlignment(Qt::AlignHCenter);
     emptyText->setWordWrap(true);
     emptyText->setFixedWidth(440);
     ev->addLayout(centred(emptyText));
     ev->addSpacing(24);
-    auto* emptyAdd = new Button(QStringLiteral("Add games folder"), Button::Variant::Primary, Button::Size::Large, QStringLiteral("folder"));
+    auto* emptyAdd = new Button(XT("Add games folder"), Button::Variant::Primary, Button::Size::Large, QStringLiteral("folder"));
     ev->addWidget(emptyAdd, 0, Qt::AlignHCenter);
     ev->addSpacing(14);
-    ev->addWidget(new Label(QStringLiteral("You can also drop a folder anywhere on this window"), Label::Style::Caption, Theme::Role::Text3), 0, Qt::AlignHCenter);
+    ev->addWidget(new Label(XT("You can also drop a folder anywhere on this window"), Label::Style::Caption, Theme::Role::Text3), 0, Qt::AlignHCenter);
     page.content->addWidget(m_empty);
 
     // Library · search, no results
@@ -340,7 +341,7 @@ LibraryPage::LibraryPage(Services& services, QWidget* parent)
     nv->addSpacing(20);
     nv->addWidget(m_noResultsTitle, 0, Qt::AlignHCenter);
     nv->addSpacing(10);
-    auto* noText = new Label(QStringLiteral("Search looks at titles, publishers and folder names in your library. The game may be in a folder XSEmu Reloaded doesn't scan yet."),
+    auto* noText = new Label(XT("Search looks at titles, publishers and folder names in your library. The game may be in a folder XSEmu Reloaded doesn't scan yet."),
                              Label::Style::Body, Theme::Role::Text2);
     noText->setAlignment(Qt::AlignHCenter);
     noText->setWordWrap(true);
@@ -350,8 +351,8 @@ LibraryPage::LibraryPage(Services& services, QWidget* parent)
     auto* noRow = new QHBoxLayout;
     noRow->setSpacing(6);
     noRow->addStretch(1);
-    auto* clear = new Button(QStringLiteral("Clear search"), Button::Variant::Secondary, Button::Size::Small);
-    auto* noAdd = new Button(QStringLiteral("Add games folder"), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("folder"));
+    auto* clear = new Button(XT("Clear search"), Button::Variant::Secondary, Button::Size::Small);
+    auto* noAdd = new Button(XT("Add games folder"), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("folder"));
     noRow->addWidget(clear);
     noRow->addWidget(noAdd);
     noRow->addStretch(1);
@@ -378,9 +379,9 @@ LibraryPage::LibraryPage(Services& services, QWidget* parent)
     connect(m_sort, &QAbstractButton::clicked, this, [this] {
         QMenu menu(this);
         const QList<QPair<QString, QString>> options = {
-            {QStringLiteral("recent"), QStringLiteral("Recently played")},
-            {QStringLiteral("name"), QStringLiteral("Name")},
-            {QStringLiteral("size"), QStringLiteral("Install size")},
+            {QStringLiteral("recent"), XT("Recently played")},
+            {QStringLiteral("name"), XT("Name")},
+            {QStringLiteral("size"), XT("Install size")},
         };
         for (const auto& o : options) {
             QAction* a = menu.addAction(o.second);
@@ -468,17 +469,17 @@ void LibraryPage::rebuild()
     const bool searching = !needle.isEmpty();
     const bool noMatches = !noGames && m_shown.isEmpty();
     if (noGames)
-        m_header->setSubtitle(QStringLiteral("No games yet"));
+        m_header->setSubtitle(XT("No games yet"));
     else if (searching)
-        m_header->setSubtitle(QStringLiteral("%1 of %2 games").arg(m_shown.size()).arg(all.size()));
+        m_header->setSubtitle(XT("%1 of %2 games").arg(m_shown.size()).arg(all.size()));
     else
-        m_header->setSubtitle(all.size() == 1 ? QStringLiteral("1 game") : QStringLiteral("%1 games").arg(all.size()));
+        m_header->setSubtitle(all.size() == 1 ? XT("1 game") : XT("%1 games").arg(all.size()));
     m_search->setVisible(!noGames);
     m_empty->setVisible(noGames);
     m_noResults->setVisible(noMatches);
-    m_noResultsTitle->setText(QStringLiteral("No games match \u201C%1\u201D").arg(needle));
+    m_noResultsTitle->setText(XT("No games match \u201C%1\u201D").arg(needle));
     m_games->setVisible(!noGames && !noMatches);
-    m_games->setTitle(searching ? QStringLiteral("Results for \u201C%1\u201D").arg(needle) : QStringLiteral("All games"));
+    m_games->setTitle(searching ? XT("Results for \u201C%1\u201D").arg(needle) : XT("All games"));
     m_sectionHint->setVisible(searching);
     m_sort->setVisible(!searching);
     const QString sort = m_s.settings.librarySort();
@@ -514,24 +515,24 @@ void LibraryPage::refreshState()
         const bool isPlaying = !playingId.isEmpty() && g.titleId() == playingId;
         TileStatus status = shaderStatus(shownShaderState(m_s.settings, g.titleId(), recent, cache));
         if (!g.exeExists)
-            status = {QStringLiteral("Game files missing"), Theme::Tone::Danger};
+            status = {XT("Game files missing"), Theme::Tone::Danger};
         if (isPlaying) {
             switch (st) {
-            case EmulatorController::State::Booting: status = {QStringLiteral("Starting"), Theme::Tone::Accent}; break;
+            case EmulatorController::State::Booting: status = {XT("Starting"), Theme::Tone::Accent}; break;
             case EmulatorController::State::Running:
-                status = m_s.emulator.runner().speaksCoreProtocol() ? TileStatus{QStringLiteral("Playing · in Now playing"), Theme::Tone::Success}
-                                                           : TileStatus{QStringLiteral("Running · own window"), Theme::Tone::Accent};
+                status = m_s.emulator.runner().speaksCoreProtocol() ? TileStatus{XT("Playing · in Now playing"), Theme::Tone::Success}
+                                                           : TileStatus{XT("Running · own window"), Theme::Tone::Accent};
                 break;
-            case EmulatorController::State::Paused: status = {QStringLiteral("Paused · in Now playing"), Theme::Tone::Warning}; break;
-            case EmulatorController::State::Stopping: status = {QStringLiteral("Stopping"), Theme::Tone::Neutral}; break;
+            case EmulatorController::State::Paused: status = {XT("Paused · in Now playing"), Theme::Tone::Warning}; break;
+            case EmulatorController::State::Stopping: status = {XT("Stopping"), Theme::Tone::Neutral}; break;
             case EmulatorController::State::Idle: break;
             }
         }
         tile->setStatus(status.text, status.tone);
         tile->setSelected(isPlaying);
         const bool locked = !blockedBy.isEmpty() && !isPlaying;
-        const QString reason = m_s.gate.owner() == ProcessGate::Owner::Warmup ? QStringLiteral("Wait for the warm-up")
-                                                                                : QStringLiteral("Stop %1 to play").arg(blockedBy);
+        const QString reason = m_s.gate.owner() == ProcessGate::Owner::Warmup ? XT("Wait for the warm-up")
+                                                                                : XT("Stop %1 to play").arg(blockedBy);
         tile->setLocked(locked, locked ? reason : QString());
     }
 
@@ -545,8 +546,8 @@ void LibraryPage::refreshState()
             meta << m_heroGame.publisher;
         const qint64 played = m_s.settings.playSeconds(m_heroGame.titleId());
         if (played > 0)
-            meta << QStringLiteral("%1 played").arg(Format::playTime(played));
-        meta << QStringLiteral("last played %1").arg(sentenceCase(Format::ago(m_s.settings.lastPlayed(m_heroGame.titleId()))));
+            meta << XT("%1 played").arg(Format::playTime(played));
+        meta << XT("last played %1").arg(sentenceCase(Format::ago(m_s.settings.lastPlayed(m_heroGame.titleId()))));
         const TileStatus shaders = shaderStatus(shownShaderState(m_s.settings, m_heroGame.titleId(), recent, cache));
         m_hero->set(m_heroGame.title(), meta.join(QStringLiteral(" \u00B7 ")), m_s.art(m_heroGame.titleId(), CoverCache::Kind::Grid),
                     m_s.art(m_heroGame.titleId(), CoverCache::Kind::Hero), shaders.text, shaders.tone);
@@ -555,33 +556,33 @@ void LibraryPage::refreshState()
         const Game g = m_s.emulator.game();
         const bool paused = st == EmulatorController::State::Paused;
         m_bannerHero->setGame(g.title(), m_s.art(g.titleId(), CoverCache::Kind::Grid), m_s.art(g.titleId(), CoverCache::Kind::Hero));
-        const QString word = paused ? QStringLiteral("Paused")
-                           : st == EmulatorController::State::Booting  ? QStringLiteral("Starting")
-                           : st == EmulatorController::State::Stopping ? QStringLiteral("Stopping")
-                                                                       : QStringLiteral("Running");
+        const QString word = paused ? XT("Paused")
+                           : st == EmulatorController::State::Booting  ? XT("Starting")
+                           : st == EmulatorController::State::Stopping ? XT("Stopping")
+                                                                       : XT("Running");
         m_bannerState->setText(word);
         m_bannerState->setTone(paused ? Theme::Tone::Warning : st == EmulatorController::State::Stopping ? Theme::Tone::Neutral : Theme::Tone::Success);
         m_bannerState->setPulse(st == EmulatorController::State::Running || st == EmulatorController::State::Booting);
         const qint64 held = m_s.emulator.stats().heldBytes;
         m_bannerHeld->setVisible(held > 0);
-        m_bannerHeld->setText(QStringLiteral("%1 held").arg(Format::gigabytes(held)));
+        m_bannerHeld->setText(XT("%1 held").arg(Format::gigabytes(held)));
         m_bannerHeld->setTone(Theme::Tone::Warning);
-        m_bannerHero->setLine(paused ? QStringLiteral("A paused game keeps its memory. Warm-ups and other games wait until you stop it, because only one emulator runs at a time.")
-                                     : QStringLiteral("Warm-ups and other games wait until you stop it, because only one emulator runs at a time."));
-        m_resume->setText(paused ? QStringLiteral("Resume") : QStringLiteral("Back to game"));
+        m_bannerHero->setLine(paused ? XT("A paused game keeps its memory. Warm-ups and other games wait until you stop it, because only one emulator runs at a time.")
+                                     : XT("Warm-ups and other games wait until you stop it, because only one emulator runs at a time."));
+        m_resume->setText(paused ? XT("Resume") : XT("Back to game"));
         m_resume->setIconName(paused ? QStringLiteral("play-bold") : QString());
         m_resume->setVisible(st != EmulatorController::State::Stopping);
         m_stop->setEnabled(st != EmulatorController::State::Stopping);
         const RunnerSpec& runner = m_s.emulator.runner();
         if (!runner.speaksCoreProtocol()) {
             if (st == EmulatorController::State::Running)
-                m_bannerState->setText(QStringLiteral("Own window"));
+                m_bannerState->setText(XT("Own window"));
             m_bannerHeld->setTone(Theme::Tone::Accent);
             m_bannerHeld->setText(runner.name);
             m_bannerHeld->setVisible(true);
-            m_bannerHero->setLine(QStringLiteral("%1 can't embed in the launcher, so the game has a separate window. Pause and the overlay aren't available here; "
+            m_bannerHero->setLine(XT("%1 can't embed in the launcher, so the game has a separate window. Pause and the overlay aren't available here; "
                                                  "Stop game ends it. Other games and warm-ups wait until it stops.").arg(runner.name));
-            m_resume->setText(QStringLiteral("Show window"));
+            m_resume->setText(XT("Show window"));
             m_resume->setIconName(QStringLiteral("play-bold"));
             m_resume->setVisible(st == EmulatorController::State::Running);
         }

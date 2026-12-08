@@ -1,4 +1,5 @@
 #include "RunnerSetup.h"
+#include "core/Language.h"
 
 #include "AppSettings.h"
 
@@ -110,9 +111,9 @@ public:
             if (!ShellExecuteExW(&info)) {
                 const DWORD e = GetLastError();
                 error = e == ERROR_CANCELLED ? QStringLiteral("The administrator prompt was declined, so nothing changed.")
-                                             : QStringLiteral("Windows could not start it as administrator (error %1).").arg(e);
+                                             : XT("Windows could not start it as administrator (error %1).").arg(e);
             } else if (!info.hProcess) {
-                error = QStringLiteral("Windows started it as administrator but gave no way to see how it ended.");
+                error = XT("Windows started it as administrator but gave no way to see how it ended.");
             } else {
                 // past the time limit it is ended; the runner stays busy until it really has, as an
                 // administrator process still running could change what the step sets after a retry
@@ -120,9 +121,9 @@ public:
                 if (waited == WAIT_TIMEOUT) {
                     TerminateProcess(info.hProcess, 1);
                     waited = WaitForSingleObject(info.hProcess, INFINITE);
-                    error = QStringLiteral("It did not finish within %1 minutes as administrator and was stopped.").arg(RunnerSetup::kTimeoutMs / 60000);
+                    error = XT("It did not finish within %1 minutes as administrator and was stopped.").arg(RunnerSetup::kTimeoutMs / 60000);
                 } else if (waited != WAIT_OBJECT_0) {
-                    error = QStringLiteral("Windows could not say how it ended as administrator (error %1).").arg(GetLastError());
+                    error = XT("Windows could not say how it ended as administrator (error %1).").arg(GetLastError());
                 } else {
                     DWORD exitCode = 0;
                     GetExitCodeProcess(info.hProcess, &exitCode);
@@ -144,7 +145,7 @@ class NoElevator final : public RunnerSetup::Elevator {
 public:
     void run(const QString&, const QStringList&, const QString&, QObject* context, std::function<void(int, const QString&)> done) override
     {
-        QMetaObject::invokeMethod(context, [done] { done(-1, QStringLiteral("Running as administrator is only offered on Windows.")); }, Qt::QueuedConnection);
+        QMetaObject::invokeMethod(context, [done] { done(-1, XT("Running as administrator is only offered on Windows.")); }, Qt::QueuedConnection);
     }
 };
 #endif
@@ -234,13 +235,13 @@ QString RunnerSetup::describe(const Step& step, const State& state)
 {
     Q_UNUSED(step);
     if (!state.outcome)
-        return QStringLiteral("Not checked on this PC yet");
+        return XT("Not checked on this PC yet");
     const QString when = state.at.isValid() ? QStringLiteral(" \u00B7 checked %1").arg(QLocale().toString(state.at.toLocalTime(), QLocale::ShortFormat)) : QString();
     switch (*state.outcome) {
     case Outcome::Done: return QStringLiteral("Set") + when;
-    case Outcome::NotApplicable: return QStringLiteral("Not needed on this PC") + when;
-    case Outcome::NotDone: return QStringLiteral("Not set") + when;
-    case Outcome::NeedsAdmin: return QStringLiteral("Not set: writing it needs administrator rights") + when;
+    case Outcome::NotApplicable: return XT("Not needed on this PC") + when;
+    case Outcome::NotDone: return XT("Not set") + when;
+    case Outcome::NeedsAdmin: return XT("Not set: writing it needs administrator rights") + when;
     case Outcome::Failed: return QStringLiteral("Failed") + when;
     }
     return {};
@@ -268,7 +269,7 @@ void RunnerSetup::runAsPlayer(const RunnerSpec& spec, const QString& program, co
     auto* timer = new QTimer(p);
     timer->setSingleShot(true);
     auto timedOut = std::make_shared<bool>(false);
-    const QString late = QStringLiteral("It did not finish within %1 seconds and was stopped.").arg(m_timeoutMs / 1000);
+    const QString late = XT("It did not finish within %1 seconds and was stopped.").arg(m_timeoutMs / 1000);
     connect(timer, &QTimer::timeout, p, [p, end, timedOut, late] {
         *timedOut = true;
         p->kill();
@@ -280,7 +281,7 @@ void RunnerSetup::runAsPlayer(const RunnerSpec& spec, const QString& program, co
     });
     connect(p, &QProcess::errorOccurred, p, [p, end](QProcess::ProcessError e) {
         if (e == QProcess::FailedToStart)
-            end(-1, QStringLiteral("It could not start: %1").arg(p->errorString()));
+            end(-1, XT("It could not start: %1").arg(p->errorString()));
     });
     const auto [exe, argv] = commandLine(program, args);
     timer->start(m_timeoutMs);
@@ -322,7 +323,7 @@ bool RunnerSetup::run(const RunnerSpec& spec, const Step& step, Mode mode, bool 
                 if (r.outcome == Outcome::NeedsAdmin)
                     r.outcome = Outcome::Failed;
                 if (r.outcome != Outcome::Done && r.outcome != Outcome::NotApplicable)
-                    r.line = QStringLiteral("As administrator it ended with exit code %1.").arg(code);
+                    r.line = XT("As administrator it ended with exit code %1.").arg(code);
             }
             finish(runnerId, step, mode, r, done);
         });

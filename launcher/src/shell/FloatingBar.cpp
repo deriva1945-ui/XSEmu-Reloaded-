@@ -1,4 +1,5 @@
 #include "FloatingBar.h"
+#include "core/Language.h"
 
 #include "app/Services.h"
 #include "core/NativeWindow.h"
@@ -37,10 +38,10 @@ QString runningFor(qint64 s)
 {
     const qint64 m = s / 60;
     if (m < 1)
-        return QStringLiteral("Running");
+        return XT("Running");
     if (m < 60)
-        return QStringLiteral("Running %1 min").arg(m);
-    return QStringLiteral("Running %1 h %2 min").arg(m / 60).arg(m % 60);
+        return XT("Running %1 min").arg(m);
+    return XT("Running %1 h %2 min").arg(m / 60).arg(m % 60);
 }
 
 }
@@ -53,13 +54,13 @@ FloatingBar::FloatingBar(Services& services)
     , m_title(new Label({}, Label::Style::SmallStrong, Theme::Role::HudText))
     , m_runner(new Label({}, Label::Style::Small, Theme::Role::HudText))
     , m_time(new Label({}, Label::Style::Small, Theme::Role::HudText2))
-    , m_show(new Button(QStringLiteral("Show XSEmu Reloaded"), Button::Variant::OnArt, Button::Size::Tiny, QStringLiteral("back")))
-    , m_stop(new Button(QStringLiteral("Stop"), Button::Variant::DangerGhost, Button::Size::Tiny, QStringLiteral("stop")))
+    , m_show(new Button(XT("Show XSEmu Reloaded"), Button::Variant::OnArt, Button::Size::Tiny, QStringLiteral("back")))
+    , m_stop(new Button(XT("Stop"), Button::Variant::DangerGhost, Button::Size::Tiny, QStringLiteral("stop")))
 {
     setObjectName(QStringLiteral("floatingBar"));
     setAttribute(Qt::WA_TranslucentBackground);
     setAttribute(Qt::WA_ShowWithoutActivating);
-    setWindowTitle(QStringLiteral("XSEmu Reloaded"));
+    setWindowTitle(XT("XSEmu Reloaded"));
     m_show->setObjectName(QStringLiteral("floatingShow"));
     m_stop->setObjectName(QStringLiteral("floatingStop"));
 
@@ -77,16 +78,16 @@ FloatingBar::FloatingBar(Services& services)
     h->addWidget(new IconView(QStringLiteral("runner"), Theme::Role::HudText2, 12));
     h->addWidget(m_runner);
     h->addSpacing(-6);
-    h->addWidget(new Label(QStringLiteral("\u00B7 own window"), Label::Style::Small, Theme::Role::HudText2));
+    h->addWidget(new Label(XT("\u00B7 own window"), Label::Style::Small, Theme::Role::HudText2));
     h->addWidget(new Rule);
     h->addWidget(m_time);
     h->addWidget(m_show);
     h->addWidget(m_stop);
     v->addWidget(m_pill);
 #ifdef Q_OS_WIN
-    const QString hint = QStringLiteral("Always on top while the runner's window has focus. Drag to move, Ctrl+Shift+H hides it.");
+    const QString hint = XT("Always on top while the runner's window has focus. Drag to move, Ctrl+Shift+H hides it.");
 #else
-    const QString hint = QStringLiteral("Drag to move.");
+    const QString hint = XT("Drag to move.");
 #endif
     auto* hintLabel = new Label(hint, Label::Style::Caption, Theme::Role::Text3);
     hintLabel->setContentsMargins(4, 0, 0, 0);
@@ -139,8 +140,8 @@ void FloatingBar::sync()
     }
     m_title->setText(g.title());
     m_runner->setText(m_s.emulator.runner().name);
-    m_time->setText(st == S::Booting    ? QStringLiteral("Starting")
-                    : st == S::Stopping ? QStringLiteral("Stopping")
+    m_time->setText(st == S::Booting    ? XT("Starting")
+                    : st == S::Stopping ? XT("Stopping")
                                         : runningFor(m_s.emulator.sessionSeconds()));
     m_stop->setEnabled(st != S::Stopping);
     const bool wanted = m_screenshot || (game && !m_userHidden && NativeWindow::isForeground(game, isVisible() ? winId() : 0));

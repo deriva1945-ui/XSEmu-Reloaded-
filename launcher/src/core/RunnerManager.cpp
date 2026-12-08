@@ -1,4 +1,5 @@
 #include "RunnerManager.h"
+#include "core/Language.h"
 
 #include "AppSettings.h"
 #include "CustomRunner.h"
@@ -315,11 +316,11 @@ bool RunnerManager::buildCustom(const QString& repo, const QJsonObject& source, 
 {
     const auto runner = CustomRunner::victory(repo, source);
     if (!m_settings || !runner || !runner->isPinned()) {
-        *error = QStringLiteral("A compatible GitHub repository and Windows are required.");
+        *error = XT("A compatible GitHub repository and Windows are required.");
         return false;
     }
     if (m_task || m_move || m_removing.contains(runner->id) || (m_inUse && !m_inUse(runner->id).isEmpty())) {
-        *error = QStringLiteral("Stop the active runner operation before starting this build.");
+        *error = XT("Stop the active runner operation before starting this build.");
         return false;
     }
     const QString id = runner->id;
@@ -345,16 +346,16 @@ bool RunnerManager::setCustomSummary(const QString& id, const QString& summary, 
     };
     const auto found = m_custom.find(id);
     if (found == m_custom.end() || !found->second.isLocal())
-        return refuse(QStringLiteral("Only a runner added from a local folder has an editable description."));
+        return refuse(XT("Only a runner added from a local folder has an editable description."));
     if (!m_settings)
-        return refuse(QStringLiteral("Changing the description needs the launcher settings."));
+        return refuse(XT("Changing the description needs the launcher settings."));
     if (const QString busy = busyReason(id); !busy.isEmpty())
         return refuse(busy);
     const QString text = summary.trimmed().left(CustomRunner::kLocalSummaryMaxLength);
     found->second.summary = text.isEmpty() ? CustomRunner::defaultLocalSummary() : text;
     // An empty description removes the stored one, so the stock line comes back.
     if (!m_settings->setCustomRunnerValue(found->second.settingsKey(), QStringLiteral("summary"), text))
-        return refuse(QStringLiteral("That runner is not in the launcher settings any more."));
+        return refuse(XT("That runner is not in the launcher settings any more."));
     emit catalogChanged(id);
     return true;
 }
@@ -366,11 +367,11 @@ bool RunnerManager::buildCustomLocal(const QString& name, const QString& dir, co
     const QJsonObject resolved = CustomRunner::resolveLocalSource(dir, source);
     const auto runner = CustomRunner::victoryLocal(name, dir, resolved);
     if (!m_settings || !runner || !runner->isPinned()) {
-        *error = QStringLiteral("A compatible local runner folder and Windows are required.");
+        *error = XT("A compatible local runner folder and Windows are required.");
         return false;
     }
     if (m_task || m_move || m_removing.contains(runner->id) || (m_inUse && !m_inUse(runner->id).isEmpty())) {
-        *error = QStringLiteral("Stop the active runner operation before starting this build.");
+        *error = XT("Stop the active runner operation before starting this build.");
         return false;
     }
     const QString id = runner->id;
@@ -417,16 +418,16 @@ QString RunnerManager::busyReason(const QString& id) const
     const RunnerSpec* spec = this->spec(id);
     const QString name = spec ? spec->name : id;
     if (m_removing.contains(id))
-        return QStringLiteral("%1 is being uninstalled; wait for it to finish.").arg(name);
+        return XT("%1 is being uninstalled; wait for it to finish.").arg(name);
     if (m_copy && m_copy->id == id)
-        return QStringLiteral("%1 is being copied into XSEmu; wait for it to finish.").arg(name);
+        return XT("%1 is being copied into XSEmu; wait for it to finish.").arg(name);
     if (m_move) {
         const RunnerSpec* moving = this->spec(m_move->id);
-        return QStringLiteral("%1 is being moved; wait for it to finish.").arg(moving ? moving->name : m_move->id);
+        return XT("%1 is being moved; wait for it to finish.").arg(moving ? moving->name : m_move->id);
     }
     if (m_task && m_taskId == id) {
         const bool building = spec && spec->install == RunnerSpec::Install::BuildFromSource;
-        return QStringLiteral("%1 is %2; wait for it or cancel it first.").arg(name, building ? QStringLiteral("building") : QStringLiteral("installing"));
+        return XT("%1 is %2; wait for it or cancel it first.").arg(name, building ? QStringLiteral("building") : QStringLiteral("installing"));
     }
     return m_inUse ? m_inUse(id) : QString();
 }
@@ -440,27 +441,27 @@ bool RunnerManager::relocate(const QString& id, const QString& folder, Relocatio
     };
     const RunnerSpec* spec = this->spec(id);
     if (!spec)
-        return refuse(QStringLiteral("That runner is not in the list any more."));
+        return refuse(XT("That runner is not in the list any more."));
     if (spec->shipsWithLauncher())
-        return refuse(QStringLiteral("%1 comes with the launcher; it has no folder of its own to move.").arg(spec->name));
+        return refuse(XT("%1 comes with the launcher; it has no folder of its own to move.").arg(spec->name));
     if (const auto adopted = Paths::adoptedRunner(id); adopted && !adopted->program.isEmpty())
-        return refuse(QStringLiteral("%1 runs from your own folder %2, which the launcher does not move. Update it to keep the launcher's own copy, which can be moved.")
+        return refuse(XT("%1 runs from your own folder %2, which the launcher does not move. Update it to keep the launcher's own copy, which can be moved.")
                           .arg(spec->name, QDir::toNativeSeparators(adopted->folder)));
     if (!m_settings)
-        return refuse(QStringLiteral("Runner locations need the launcher settings."));
+        return refuse(XT("Runner locations need the launcher settings."));
     if (const QString busy = busyReason(id); !busy.isEmpty())
         return refuse(busy);
     const QString target = clean(folder);
     if (target.isEmpty() || !QDir::isAbsolutePath(target))
-        return refuse(QStringLiteral("Pick a folder for %1.").arg(spec->name));
+        return refuse(XT("Pick a folder for %1.").arg(spec->name));
     const QString from = clean(Paths::runnerDir(id));
     const QString to = clean(QDir(target).filePath(id));
     if (samePath(to, from))
-        return refuse(QStringLiteral("%1 is already in %2.").arg(spec->name, QDir::toNativeSeparators(target)));
+        return refuse(XT("%1 is already in %2.").arg(spec->name, QDir::toNativeSeparators(target)));
     if (inside(to, from))
-        return refuse(QStringLiteral("%1 can't move into its own folder.").arg(spec->name));
+        return refuse(XT("%1 can't move into its own folder.").arg(spec->name));
     if (QDir(to).exists() && !QDir(to).isEmpty(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System))
-        return refuse(QStringLiteral("%1 already has a %2 folder; pick another folder or delete that one first.").arg(QDir::toNativeSeparators(target), id));
+        return refuse(XT("%1 already has a %2 folder; pick another folder or delete that one first.").arg(QDir::toNativeSeparators(target), id));
 
     const QJsonObject rec = installRecord(id);
     if (how == Relocation::Rebuild && !rec.isEmpty()) {
@@ -469,9 +470,9 @@ bool RunnerManager::relocate(const QString& id, const QString& folder, Relocatio
         if (!installed.isEmpty() && !specForVersion(*spec, installed, &same)) {
             // a custom runner is never checked for updates, so that advice would lead nowhere
             return refuse(spec->custom
-                              ? QStringLiteral("%1 is installed at %2, which is not the commit you imported. Move it instead of rebuilding; a rebuild installs %3.")
+                              ? XT("%1 is installed at %2, which is not the commit you imported. Move it instead of rebuilding; a rebuild installs %3.")
                                     .arg(spec->name, installed, spec->pinnedVersion().left(7))
-                              : QStringLiteral("%1 is installed at %2, which this launcher can no longer install. Check for updates, or move it instead of rebuilding.").arg(spec->name, installed));
+                              : XT("%1 is installed at %2, which this launcher can no longer install. Check for updates, or move it instead of rebuilding.").arg(spec->name, installed));
         }
         // the program folder before the switch, where the Direct3D 12 runtime a user placed beside the
         // program lives; it has to be read now, while the spec still resolves to the old location
@@ -542,14 +543,14 @@ bool RunnerManager::moveFolder(const QString& from, const QString& to, const QSt
     if (allowRename && QDir().rename(from, to)) {
         if (!exeRel.isEmpty() && !QFileInfo::exists(QDir(to).filePath(exeRel))) {
             QDir().rename(to, from);
-            *error = QStringLiteral("After the move %1 was missing, so the runner stayed where it was.").arg(QDir::toNativeSeparators(exeRel));
+            *error = XT("After the move %1 was missing, so the runner stayed where it was.").arg(QDir::toNativeSeparators(exeRel));
             return false;
         }
         return true;
     }
 
     if (!QFileInfo(from).isDir()) {
-        *error = QStringLiteral("%1 is not there any more.").arg(QDir::toNativeSeparators(from));
+        *error = XT("%1 is not there any more.").arg(QDir::toNativeSeparators(from));
         return false;
     }
     // another drive: copy every file, check the copy, then delete the original
@@ -560,20 +561,20 @@ bool RunnerManager::moveFolder(const QString& from, const QString& to, const QSt
         progress(0, source.bytes);
     QDirIterator it(from, QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System | QDir::NoSymLinks, QDirIterator::Subdirectories);
     if (!QDir().mkpath(to))
-        return failed(QStringLiteral("Cannot create %1.").arg(QDir::toNativeSeparators(to)));
+        return failed(XT("Cannot create %1.").arg(QDir::toNativeSeparators(to)));
     while (it.hasNext()) {
         it.next();
         const QFileInfo fi = it.fileInfo();
         const QString dst = QDir(to).filePath(QDir(from).relativeFilePath(fi.absoluteFilePath()));
         if (fi.isDir()) {
             if (!QDir().mkpath(dst))
-                return failed(QStringLiteral("Cannot create %1.").arg(QDir::toNativeSeparators(dst)));
+                return failed(XT("Cannot create %1.").arg(QDir::toNativeSeparators(dst)));
             continue;
         }
         QDir().mkpath(QFileInfo(dst).absolutePath());
         QFile src(fi.absoluteFilePath());
         if (!src.copy(dst))
-            return failed(QStringLiteral("Cannot copy %1: %2. Nothing was moved.").arg(QDir::toNativeSeparators(fi.absoluteFilePath()), src.errorString()));
+            return failed(XT("Cannot copy %1: %2. Nothing was moved.").arg(QDir::toNativeSeparators(fi.absoluteFilePath()), src.errorString()));
         done += fi.size();
         if (progress && (done - reported > 64LL * 1024 * 1024 || done == source.bytes)) {
             reported = done;
@@ -582,12 +583,12 @@ bool RunnerManager::moveFolder(const QString& from, const QString& to, const QSt
     }
     const Tree copy = measure(to);
     if (copy.files != source.files || copy.bytes != source.bytes)
-        return failed(QStringLiteral("The copy has %1 files and %2 bytes, the original %3 and %4, so nothing was moved.")
+        return failed(XT("The copy has %1 files and %2 bytes, the original %3 and %4, so nothing was moved.")
                           .arg(copy.files).arg(copy.bytes).arg(source.files).arg(source.bytes));
     if (!exeRel.isEmpty() && (!QFileInfo::exists(QDir(to).filePath(exeRel)) || QFileInfo(QDir(to).filePath(exeRel)).size() != QFileInfo(QDir(from).filePath(exeRel)).size()))
-        return failed(QStringLiteral("The copied %1 does not match the original, so nothing was moved.").arg(QDir::toNativeSeparators(exeRel)));
+        return failed(XT("The copied %1 does not match the original, so nothing was moved.").arg(QDir::toNativeSeparators(exeRel)));
     if (!QDir(from).removeRecursively() && note)
-        *note = QStringLiteral("Moved. Some files in %1 could not be deleted; delete that folder yourself.").arg(QDir::toNativeSeparators(from));
+        *note = XT("Moved. Some files in %1 could not be deleted; delete that folder yourself.").arg(QDir::toNativeSeparators(from));
     return true;
 }
 
@@ -599,12 +600,12 @@ bool RunnerManager::setRunnersFolder(const QString& folder, QString* error)
         return false;
     };
     if (!m_settings)
-        return refuse(QStringLiteral("The Runners folder needs the launcher settings."));
+        return refuse(XT("The Runners folder needs the launcher settings."));
     if (Paths::runnersDirFromEnvironment())
-        return refuse(QStringLiteral("XSEMU_RUNNERS_DIR sets the Runners folder; unset it to choose one here."));
+        return refuse(XT("XSEMU_RUNNERS_DIR sets the Runners folder; unset it to choose one here."));
     if (m_task) {
         const RunnerSpec* busy = this->spec(m_taskId);
-        return refuse(QStringLiteral("%1 is installing and uses the Runners folder; wait for it or cancel it first.").arg(busy ? busy->name : m_taskId));
+        return refuse(XT("%1 is installing and uses the Runners folder; wait for it or cancel it first.").arg(busy ? busy->name : m_taskId));
     }
     if (m_move)
         return refuse(busyReason(m_move->id));
@@ -705,7 +706,7 @@ RunnerManager::Status RunnerManager::status(const QString& id) const
     if (!rec.isEmpty() && !QFileInfo::exists(s.executable)) {
         s.state = State::Failed;
         s.error = !spec->replacedBy.isEmpty()
-            ? QStringLiteral("Some files of %1 were left in %2. %1 can no longer be installed; uninstall to delete them.")
+            ? XT("Some files of %1 were left in %2. %1 can no longer be installed; uninstall to delete them.")
                   .arg(spec->name, QDir::toNativeSeparators(Paths::runnerDir(id)))
             : m_errors.value(id, QStringLiteral("Some files of %1 were left in %2. Install it again over them, or uninstall to delete them.")
                                      .arg(spec->name, QDir::toNativeSeparators(Paths::runnerDir(id))));
@@ -807,11 +808,11 @@ bool RunnerManager::rollback(const QString& id, QString* error)
     };
     const RunnerSpec* spec = this->spec(id);
     if (!spec)
-        return refuse(QStringLiteral("That runner is not in the list any more."));
+        return refuse(XT("That runner is not in the list any more."));
     if (spec->shipsWithLauncher())
-        return refuse(QStringLiteral("%1 comes with the launcher and cannot be rolled back here.").arg(spec->name));
+        return refuse(XT("%1 comes with the launcher and cannot be rolled back here.").arg(spec->name));
     if (const auto adopted = Paths::adoptedRunner(id); adopted && !adopted->program.isEmpty())
-        return refuse(QStringLiteral("%1 runs from your own folder and has no copy from before to go back to.").arg(spec->name));
+        return refuse(XT("%1 runs from your own folder and has no copy from before to go back to.").arg(spec->name));
     if (const QString busy = busyReason(id); !busy.isEmpty())
         return refuse(busy);
     const QJsonObject rec = installRecord(id);
@@ -820,9 +821,9 @@ bool RunnerManager::rollback(const QString& id, QString* error)
     const QString previous = rec.value(QLatin1String("previousVersion")).toString();
     const QString previousExe = rec.value(QLatin1String("previousExecutable")).toString(spec->executable);
     if (previous.isEmpty() || !QFileInfo(old).isDir())
-        return refuse(QStringLiteral("%1 has no copy from before its last install to go back to.").arg(spec->name));
+        return refuse(XT("%1 has no copy from before its last install to go back to.").arg(spec->name));
     if (!QFileInfo::exists(QDir(old).filePath(previousExe)))
-        return refuse(QStringLiteral("The kept copy of %1 is incomplete; install the version you want instead.").arg(spec->name));
+        return refuse(XT("The kept copy of %1 is incomplete; install the version you want instead.").arg(spec->name));
     // The record keeps the installed copy's CLI contract and the kept copy's, so a rollback
     // swaps them with the folders: without it the restored program would run with the wrong flags.
     // Either side may be absent (legacy metadata): an absent side is never filled in from the
@@ -863,7 +864,7 @@ bool RunnerManager::rollback(const QString& id, QString* error)
             else
                 restoredSpec = CustomRunner::victory(spec->repo, updated);
             if (!restoredSpec)
-                return refuse(QStringLiteral("Could not read the kept copy's command line for %1.").arg(spec->name));
+                return refuse(XT("Could not read the kept copy's command line for %1.").arg(spec->name));
             restoredEntry = updated.toVariantMap();
         }
     }
@@ -871,16 +872,16 @@ bool RunnerManager::rollback(const QString& id, QString* error)
     const QString parking = app + QStringLiteral(".rollback");
     QDir(parking).removeRecursively();
     if (!QDir().rename(app, parking)) {
-        return refuse(QStringLiteral("The installed %1 is in use; stop it and try again.").arg(spec->name));
+        return refuse(XT("The installed %1 is in use; stop it and try again.").arg(spec->name));
     }
     if (!QDir().rename(old, app)) {
         QDir().rename(parking, app);
-        return refuse(QStringLiteral("Could not put the kept copy of %1 back.").arg(spec->name));
+        return refuse(XT("Could not put the kept copy of %1 back.").arg(spec->name));
     }
     if (!QDir().rename(parking, old)) {
         QDir().rename(app, old);
         QDir().rename(parking, app);
-        return refuse(QStringLiteral("Could not keep the copy of %1 being replaced.").arg(spec->name));
+        return refuse(XT("Could not keep the copy of %1 being replaced.").arg(spec->name));
     }
     QJsonObject next{{QStringLiteral("id"), id},
                      {QStringLiteral("version"), previous},
@@ -904,8 +905,8 @@ bool RunnerManager::rollback(const QString& id, QString* error)
         // The record still names the copy the rollback replaced, which the swap above moved to
         // `old`: swap the two back so status() and the folders agree again.
         const bool putBack = swapDirectories(app, old, parking);
-        return refuse(putBack ? QStringLiteral("Could not record the rollback of %1, so the version it had is still installed.").arg(spec->name)
-                              : QStringLiteral("Could not record the rollback of %1, and its two copies could not be put back in order; install the version you want again.")
+        return refuse(putBack ? XT("Could not record the rollback of %1, so the version it had is still installed.").arg(spec->name)
+                              : XT("Could not record the rollback of %1, and its two copies could not be put back in order; install the version you want again.")
                                     .arg(spec->name));
     }
     // what the setup steps kept follows the player to the copy that runs now, so an undo still finds it
@@ -989,7 +990,7 @@ bool RunnerManager::isRunnable(const QString& id) const
 
 QString RunnerManager::mustUpdateReason(const RunnerSpec& spec, const Status& status)
 {
-    return QStringLiteral("%1 %2 is a broken version that cannot run games as meant. Update it to %3 on the Runners page. Nothing was started.")
+    return XT("%1 %2 is a broken version that cannot run games as meant. Update it to %3 on the Runners page. Nothing was started.")
         .arg(spec.name, status.installedVersion, status.updateVersion.isEmpty() ? spec.pinnedVersion() : status.updateVersion);
 }
 
@@ -1018,7 +1019,7 @@ bool RunnerManager::installConfirmed(const QString& id, const Status& confirmed,
         || now.updateVerified != confirmed.updateVerified || now.repairVersion != confirmed.repairVersion
         || now.repairVerified != confirmed.repairVerified) {
         if (error)
-            *error = QStringLiteral("The update changed since this window opened. Close it and choose Update again to see what will be installed.");
+            *error = XT("The update changed since this window opened. Close it and choose Update again to see what will be installed.");
         return false;
     }
     return install(id, error, std::move(starting));
@@ -1033,12 +1034,12 @@ bool RunnerManager::installVersion(const QString& id, const QString& installedVe
     };
     const RunnerSpec* spec = this->spec(id);
     if (!spec)
-        return refuse(QStringLiteral("That runner is not in the list any more."));
+        return refuse(XT("That runner is not in the list any more."));
     if (spec->shipsWithLauncher())
-        return refuse(QStringLiteral("%1 comes with the launcher and has nothing to install.").arg(spec->name));
+        return refuse(XT("%1 comes with the launcher and has nothing to install.").arg(spec->name));
     if (!spec->replacedBy.isEmpty()) {
         const RunnerSpec* successor = this->spec(spec->replacedBy);
-        return refuse(QStringLiteral("%1 can no longer be installed: %2 replaces it.").arg(spec->name, successor ? successor->name : spec->replacedBy));
+        return refuse(XT("%1 can no longer be installed: %2 replaces it.").arg(spec->name, successor ? successor->name : spec->replacedBy));
     }
     // A rebuild installs the folder as it is now, not as it was at import.
     std::optional<StagedCustom> contractStaged;
@@ -1046,11 +1047,11 @@ bool RunnerManager::installVersion(const QString& id, const QString& installedVe
         contractStaged = refreshLocalContract(id);
         spec = this->spec(id);
         if (!spec || spec->shipsWithLauncher())
-            return refuse(QStringLiteral("That runner is not in the list any more."));
+            return refuse(XT("That runner is not in the list any more."));
     }
     const Target want = target(*spec, installedVersion);
     if (!spec->isPinned() && !want.upstream)
-        return refuse(QStringLiteral("%1 is not available yet: no release is pinned for this launcher version.").arg(spec->name));
+        return refuse(XT("%1 is not available yet: no release is pinned for this launcher version.").arg(spec->name));
     RunnerSpec chosen;
     if (want.upstream) {
         chosen = updateSpec(*spec);
@@ -1081,17 +1082,17 @@ bool RunnerManager::installChosen(const QString& id, const RunnerUpdate::Entry& 
     };
     const RunnerSpec* spec = this->spec(id);
     if (!spec)
-        return refuse(QStringLiteral("That runner is not in the list any more."));
+        return refuse(XT("That runner is not in the list any more."));
     if (spec->shipsWithLauncher())
-        return refuse(QStringLiteral("%1 comes with the launcher and has nothing to install.").arg(spec->name));
+        return refuse(XT("%1 comes with the launcher and has nothing to install.").arg(spec->name));
     if (spec->custom)
-        return refuse(QStringLiteral("%1 is a runner you added, so it stays at the commit you imported.").arg(spec->name));
+        return refuse(XT("%1 is a runner you added, so it stays at the commit you imported.").arg(spec->name));
     if (!spec->replacedBy.isEmpty()) {
         const RunnerSpec* successor = this->spec(spec->replacedBy);
-        return refuse(QStringLiteral("%1 can no longer be installed: %2 replaces it.").arg(spec->name, successor ? successor->name : spec->replacedBy));
+        return refuse(XT("%1 can no longer be installed: %2 replaces it.").arg(spec->name, successor ? successor->name : spec->replacedBy));
     }
     if (version.version().isEmpty())
-        return refuse(QStringLiteral("That version of %1 cannot be installed from here.").arg(spec->name));
+        return refuse(XT("That version of %1 cannot be installed from here.").arg(spec->name));
     return startInstall(id, specForEntry(*spec, version), error);
 }
 
@@ -1127,16 +1128,16 @@ bool RunnerManager::startInstall(const QString& id, const RunnerSpec& chosen, QS
     };
     const RunnerSpec* spec = this->spec(id);
     if (!spec)
-        return refuse(QStringLiteral("That runner is not in the list any more."));
+        return refuse(XT("That runner is not in the list any more."));
     if (spec->shipsWithLauncher())
-        return refuse(QStringLiteral("%1 comes with the launcher and has nothing to install.").arg(spec->name));
+        return refuse(XT("%1 comes with the launcher and has nothing to install.").arg(spec->name));
     if (spec->custom && m_inUse) {
         if (const QString busy = m_inUse(id); !busy.isEmpty())
             return refuse(busy);
     }
     if (m_task) {
         const RunnerSpec* busy = this->spec(m_taskId);
-        return refuse(QStringLiteral("%1 is installing; wait for it or cancel it first.").arg(busy ? busy->name : m_taskId));
+        return refuse(XT("%1 is installing; wait for it or cancel it first.").arg(busy ? busy->name : m_taskId));
     }
     if (m_move || m_copy || m_removing.contains(id))
         return refuse(busyReason(m_copy ? m_copy->id : id));
@@ -1220,8 +1221,8 @@ bool RunnerManager::uninstall(const QString& id, QString* error)
     const RunnerSpec* spec = this->spec(id);
     if (!spec || spec->shipsWithLauncher()) {
         if (error)
-            *error = spec ? QStringLiteral("%1 comes with the launcher and cannot be uninstalled here.").arg(spec->name)
-                          : QStringLiteral("That runner is not in the list any more.");
+            *error = spec ? XT("%1 comes with the launcher and cannot be uninstalled here.").arg(spec->name)
+                          : XT("That runner is not in the list any more.");
         return false;
     }
     if (const QString busy = busyReason(id); !busy.isEmpty()) {
@@ -1247,7 +1248,7 @@ bool RunnerManager::uninstall(const QString& id, QString* error)
             ok = (fi.isDir() && !fi.isSymLink() ? QDir(fi.absoluteFilePath()).removeRecursively() : QFile::remove(fi.absoluteFilePath())) && ok;
         }
         ok = ok && d.removeRecursively();
-        const QString why = ok ? QString() : QStringLiteral("Some files of %1 are in use; stop it and try again.").arg(name);
+        const QString why = ok ? QString() : XT("Some files of %1 are in use; stop it and try again.").arg(name);
         QMetaObject::invokeMethod(qApp, [self, id, ok, why] {
             if (!self)
                 return;
@@ -1274,11 +1275,11 @@ bool RunnerManager::removeCustomRunner(QString id, const QString& fallbackRunner
     };
     const RunnerSpec* spec = this->spec(id);
     if (!spec)
-        return refuse(QStringLiteral("That runner is not in the list any more."));
+        return refuse(XT("That runner is not in the list any more."));
     if (!spec->custom)
-        return refuse(QStringLiteral("%1 comes with XSEmu Reloaded's list; only a runner you added yourself can be removed.").arg(spec->name));
+        return refuse(XT("%1 comes with XSEmu Reloaded's list; only a runner you added yourself can be removed.").arg(spec->name));
     if (!m_settings)
-        return refuse(QStringLiteral("Removing a runner needs the launcher settings."));
+        return refuse(XT("Removing a runner needs the launcher settings."));
     if (const QString busy = busyReason(id); !busy.isEmpty())
         return refuse(busy);
     const QString fallback = fallbackRunner == id || !this->spec(fallbackRunner) ? QString() : fallbackRunner;
@@ -1307,18 +1308,18 @@ bool RunnerManager::locate(const QString& id, const QString& folder, QString* er
     };
     const RunnerSpec* spec = this->spec(id);
     if (!spec)
-        return refuse(QStringLiteral("That runner is not in the list any more."));
+        return refuse(XT("That runner is not in the list any more."));
     if (!spec->custom)
-        return refuse(QStringLiteral("%1 is not a runner you added; use Change location to move it.").arg(spec->name));
+        return refuse(XT("%1 is not a runner you added; use Change location to move it.").arg(spec->name));
     if (!m_settings)
-        return refuse(QStringLiteral("Finding a runner needs the launcher settings."));
+        return refuse(XT("Finding a runner needs the launcher settings."));
     if (const QString busy = busyReason(id); !busy.isEmpty())
         return refuse(busy);
     const QString picked = clean(folder);
     if (picked.isEmpty() || !QDir::isAbsolutePath(picked))
-        return refuse(QStringLiteral("Pick the folder %1 is in now.").arg(spec->name));
+        return refuse(XT("Pick the folder %1 is in now.").arg(spec->name));
     if (!QFileInfo(picked).isDir())
-        return refuse(QStringLiteral("%1 is not a folder any more.").arg(QDir::toNativeSeparators(picked)));
+        return refuse(XT("%1 is not a folder any more.").arg(QDir::toNativeSeparators(picked)));
     const QString record = QStringLiteral("runner.json");
     QString dir = picked;
     if (!QFileInfo::exists(QDir(picked).filePath(record))) {
@@ -1327,15 +1328,15 @@ bool RunnerManager::locate(const QString& id, const QString& folder, QString* er
         if (QFileInfo::exists(QDir(nested).filePath(record)))
             dir = nested;
         else
-            return refuse(QStringLiteral("%1 does not hold %2's files (no %3). Pick the folder you moved them to.").arg(QDir::toNativeSeparators(picked), spec->name, record));
+            return refuse(XT("%1 does not hold %2's files (no %3). Pick the folder you moved them to.").arg(QDir::toNativeSeparators(picked), spec->name, record));
     }
     if (QFileInfo(dir).fileName().compare(id, kPathCase) != 0)
-        return refuse(QStringLiteral("%1 holds %2's files but is not named %3. Rename it to %3, then locate it again.")
+        return refuse(XT("%1 holds %2's files but is not named %3. Rename it to %3, then locate it again.")
                           .arg(QDir::toNativeSeparators(dir), spec->name, id));
     const QJsonObject recordJson = readJson(QDir(dir).filePath(QStringLiteral("runner.json")));
     const QString executable = recordJson.value(QStringLiteral("executable")).toString();
     if (executable.isEmpty())
-        return refuse(QStringLiteral("%1's install record in %2 does not name its program. Pick the folder that holds the whole install.")
+        return refuse(XT("%1's install record in %2 does not name its program. Pick the folder that holds the whole install.")
                           .arg(spec->name, QDir::toNativeSeparators(dir)));
     // point the entry there, then let status() say whether the copy is whole; a moved folder that lost
     // files is no better than the missing one, and leaving it would take Locate away
@@ -1343,7 +1344,7 @@ bool RunnerManager::locate(const QString& id, const QString& folder, QString* er
     setLocation(id, QFileInfo(dir).absolutePath());
     if (!QFileInfo(status(id).executable).isFile()) {
         setLocation(id, previous);
-        return refuse(QStringLiteral("%1's copy in %2 is incomplete: %3 is missing. Pick the folder that holds the whole install.")
+        return refuse(XT("%1's copy in %2 is incomplete: %3 is missing. Pick the folder that holds the whole install.")
                           .arg(spec->name, QDir::toNativeSeparators(dir), executable));
     }
     m_installedCustom.insert(id);
@@ -1385,7 +1386,7 @@ bool RunnerManager::writeRecord(const QString& id, const QString& version, const
     const bool ok = dir.mkpath(QStringLiteral(".")) && record.open(QIODevice::WriteOnly) && record.write(QJsonDocument(json).toJson()) > 0
         && marker.open(QIODevice::WriteOnly) && marker.write(version.toUtf8() + '\n') > 0 && marker.commit() && record.commit();
     if (!ok && error)
-        *error = QStringLiteral("Could not write the install record in %1.").arg(QDir::toNativeSeparators(dir.path()));
+        *error = XT("Could not write the install record in %1.").arg(QDir::toNativeSeparators(dir.path()));
     return ok;
 }
 
@@ -1399,25 +1400,25 @@ bool RunnerManager::adopt(const RunnerDetect::Install& found, Adoption how, QStr
     };
     const RunnerSpec* spec = this->spec(id);
     if (!spec || spec->shipsWithLauncher() || spec->custom)
-        return refuse(QStringLiteral("That runner is not in the list any more."));
+        return refuse(XT("That runner is not in the list any more."));
     if (const QString busy = busyReason(id); !busy.isEmpty())
         return refuse(busy);
     if (m_task || m_copy || m_move)
         return refuse(busyReason(m_task ? m_taskId : m_copy ? m_copy->id : m_move->id));
     if (hasInstall(id))
-        return refuse(QStringLiteral("%1 is installed already. Uninstall it first to use the one in %2.").arg(spec->name, QDir::toNativeSeparators(found.folder)));
+        return refuse(XT("%1 is installed already. Uninstall it first to use the one in %2.").arg(spec->name, QDir::toNativeSeparators(found.folder)));
     const QString own = clean(Paths::runnerDir(id));
     for (const QString& dir : {found.folder, found.program, found.home, found.cache}) {
         if (!dir.isEmpty() && inside(clean(dir), own))
-            return refuse(QStringLiteral("%1 is the launcher's own folder for %2.").arg(QDir::toNativeSeparators(dir), spec->name));
+            return refuse(XT("%1 is the launcher's own folder for %2.").arg(QDir::toNativeSeparators(dir), spec->name));
     }
     if (!QFileInfo(found.executable).isFile())
-        return refuse(QStringLiteral("%1 is not there any more.").arg(QDir::toNativeSeparators(found.executable)));
+        return refuse(XT("%1 is not there any more.").arg(QDir::toNativeSeparators(found.executable)));
     const QString version = found.version.isEmpty() ? QString::fromLatin1(Runners::kCustomVersion) : found.version;
 
     if (how == Adoption::InPlace) {
         if (found.program.isEmpty() || !QFileInfo(QDir(found.program).filePath(spec->executable)).isFile())
-            return refuse(QStringLiteral("The files in %1 are not laid out as %2's are (%3), so it cannot run from there. Copy it into XSEmu instead.")
+            return refuse(XT("The files in %1 are not laid out as %2's are (%3), so it cannot run from there. Copy it into XSEmu instead.")
                               .arg(QDir::toNativeSeparators(found.folder), spec->name, QDir::toNativeSeparators(spec->executable)));
         QJsonObject record{{QStringLiteral("program"), found.program}, {QStringLiteral("folder"), found.folder}, {QStringLiteral("home"), found.home}};
         if (!found.cache.isEmpty())
@@ -1426,7 +1427,7 @@ bool RunnerManager::adopt(const RunnerDetect::Install& found, Adoption how, QStr
         QSaveFile out(QDir(own).filePath(QStringLiteral("adopted.json")));
         QString why;
         if (!out.open(QIODevice::WriteOnly) || out.write(QJsonDocument(record).toJson()) <= 0 || !out.commit())
-            return refuse(QStringLiteral("Could not write %1.").arg(QDir::toNativeSeparators(out.fileName())));
+            return refuse(XT("Could not write %1.").arg(QDir::toNativeSeparators(out.fileName())));
         if (!writeRecord(id, version, QStringLiteral("adopted: ") + QDir::toNativeSeparators(found.folder), &why)) {
             QFile::remove(QDir(own).filePath(QStringLiteral("adopted.json")));
             return refuse(why);
@@ -1461,7 +1462,7 @@ bool RunnerManager::adopt(const RunnerDetect::Install& found, Adoption how, QStr
         const QString rel = QDir(found.folder).relativeFilePath(found.executable);
         const QString exe = QDir::cleanPath(spec->executable);
         if (rel.startsWith(QLatin1String("..")) || !(exe.compare(rel, kPathCase) == 0 || exe.endsWith(QLatin1Char('/') + rel, kPathCase)))
-            return refuse(QStringLiteral("The files in %1 are not laid out as %2's are (%3), so the launcher cannot tell where they go.")
+            return refuse(XT("The files in %1 are not laid out as %2's are (%3), so the launcher cannot tell where they go.")
                               .arg(QDir::toNativeSeparators(found.folder), spec->name, QDir::toNativeSeparators(spec->executable)));
         jobs.append({found.folder, QDir::cleanPath(QDir(app).filePath(exe.left(exe.size() - rel.size()))), kept});
     }
@@ -1473,7 +1474,7 @@ bool RunnerManager::adopt(const RunnerDetect::Install& found, Adoption how, QStr
     }
     for (const Job& job : jobs) {
         if (QFileInfo::exists(job.to))
-            return refuse(QStringLiteral("%1 is there already; uninstall %2 to clear it first.").arg(QDir::toNativeSeparators(job.to), spec->name));
+            return refuse(XT("%1 is there already; uninstall %2 to clear it first.").arg(QDir::toNativeSeparators(job.to), spec->name));
     }
     m_errors.remove(id);
     const auto stop = std::make_shared<std::atomic_bool>(false);

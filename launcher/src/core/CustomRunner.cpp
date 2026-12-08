@@ -1,4 +1,5 @@
 #include "CustomRunner.h"
+#include "core/Language.h"
 
 #include <QCryptographicHash>
 #include <QDir>
@@ -120,7 +121,7 @@ QString gitHubRepo(const QString& dir)
 // Shown on a fresh local runner until the user writes their own.
 QString defaultLocalSummary()
 {
-    return QStringLiteral("Local community-runtime source build.");
+    return XT("Local community-runtime source build.");
 }
 
 bool matchesVictory(const QJsonObject& tree, bool* needsTables)
@@ -187,13 +188,13 @@ static void applyVictoryCli(RunnerSpec& spec, const QString& contract, bool play
             // `warm` reads the game from the config the launcher writes before
             // the step; it takes no folder argument.
             spec.precache = {{{QStringLiteral("shaders"), QStringLiteral("--jobs"), QStringLiteral("{jobs}"), QStringLiteral("{gameDir}")},
-                              QStringLiteral("victory-shaders"), false, RunnerSpec::PrecacheCancel::Kill, QStringLiteral("Translating shaders")},
+                              QStringLiteral("victory-shaders"), false, RunnerSpec::PrecacheCancel::Kill, XT("Translating shaders")},
                              {{QStringLiteral("warm"), QStringLiteral("--used"), QStringLiteral("--jobs"), QStringLiteral("{jobs}")},
-                              QStringLiteral("victory-warm"), false, RunnerSpec::PrecacheCancel::Kill, QStringLiteral("Building pipelines")}};
+                              QStringLiteral("victory-warm"), false, RunnerSpec::PrecacheCancel::Kill, XT("Building pipelines")}};
             // A rebuild warms every known pipeline again, not just the ones earlier runs drew.
             spec.precache.back().rebuildArgs = {QStringLiteral("warm"), QStringLiteral("--again"), QStringLiteral("--jobs"), QStringLiteral("{jobs}")};
             spec.precacheMethod = QStringLiteral("victory.exe shaders + warm --used");
-            spec.precacheNote = QStringLiteral("Translates the game's shaders, then builds the pipelines earlier runs used. Run the game once first so warm --used has a used-pipeline list.");
+            spec.precacheNote = XT("Translates the game's shaders, then builds the pipelines earlier runs used. Run the game once first so warm --used has a used-pipeline list.");
             return;
         }
     }
@@ -204,15 +205,15 @@ static void applyVictoryPrecache(RunnerSpec& spec, const QString& contract)
 {
     if (contract == QLatin1String("warm")) {
         spec.precache = {{{QStringLiteral("warm"), QStringLiteral("--jobs"), QStringLiteral("{jobs}"), QStringLiteral("{gameDir}")},
-                          QStringLiteral("victory-dexnom"), false, RunnerSpec::PrecacheCancel::Kill, QStringLiteral("Translating shaders")}};
+                          QStringLiteral("victory-dexnom"), false, RunnerSpec::PrecacheCancel::Kill, XT("Translating shaders")}};
         spec.precacheMethod = QStringLiteral("victory.exe warm");
-        spec.precacheNote = QStringLiteral("Translates the game's shaders and builds its compute pipelines.");
+        spec.precacheNote = XT("Translates the game's shaders and builds its compute pipelines.");
     } else if (contract == QLatin1String("translate")) {
         spec.precache = {{{QStringLiteral("translate"), QStringLiteral("--cache"), QStringLiteral("--pipelines"), QStringLiteral("--jobs"),
                            QStringLiteral("{jobs}"), QStringLiteral("{gameDir}")},
-                          {}, false, RunnerSpec::PrecacheCancel::Kill, QStringLiteral("Translating shaders")}};
+                          {}, false, RunnerSpec::PrecacheCancel::Kill, XT("Translating shaders")}};
         spec.precacheMethod = QStringLiteral("victory.exe translate --cache --pipelines");
-        spec.precacheNote = QStringLiteral("Translates the game's shaders into its cache and builds their host pipelines here.");
+        spec.precacheNote = XT("Translates the game's shaders into its cache and builds their host pipelines here.");
     }
 }
 
@@ -231,7 +232,7 @@ std::optional<RunnerSpec> victory(const QString& repo, const QJsonObject& source
     spec.repo = repo;
     spec.source = {RunnerSpec::Source::Kind::GitHub, QStringLiteral("GitHub"), spec.repoUrl()};
     spec.badge = QStringLiteral("Custom");
-    spec.summary = QStringLiteral("User-added community-runtime source build.");
+    spec.summary = XT("User-added community-runtime source build.");
     spec.custom = true;
     spec.linuxBuild.support = RunnerSpec::LinuxSupport::None;
     spec.install = RunnerSpec::Install::BuildFromSource;
@@ -275,7 +276,7 @@ std::optional<RunnerSpec> victoryLocal(const QString& name, const QString& dir, 
     // instead of a fake URL; empty when it is no GitHub checkout (the card then shows
     // the folder).
     spec.repo = gitHubRepo(dir);
-    spec.badge = QStringLiteral("Custom local");
+    spec.badge = XT("Custom local");
     // The user's own words when they wrote some at import or later; the stock
     // line until then.
     const QString summary = source.value(QStringLiteral("summary")).toString().trimmed().left(kLocalSummaryMaxLength);

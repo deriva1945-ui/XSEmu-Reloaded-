@@ -1,4 +1,5 @@
 #include "RunProfileEditor.h"
+#include "core/Language.h"
 
 #include "core/LaunchConfig.h"
 #include "widgets/Text.h"
@@ -19,7 +20,7 @@ RunProfileEditor::RunProfileEditor(int visibleLines, QWidget* parent)
     m_text->setFont(Theme::mono(12));
     m_text->setLineWrapMode(QPlainTextEdit::NoWrap);
     m_text->setTabChangesFocus(true);
-    m_text->setPlaceholderText(QStringLiteral("XCL_EXAMPLE=1"));
+    m_text->setPlaceholderText(XT("XCL_EXAMPLE=1"));
     m_text->document()->setDocumentMargin(8);
     m_text->setFixedHeight(QFontMetrics(m_text->font()).lineSpacing() * visibleLines + 20);
     v->addWidget(m_text);
@@ -55,10 +56,10 @@ bool RunProfileEditor::check()
     }
     m_lines = parsed.lines();
     const qsizetype n = parsed.entries.size();
-    QStringList text{n == 1 ? QStringLiteral("1 variable.") : QStringLiteral("%1 variables.").arg(n)};
+    QStringList text{n == 1 ? XT("1 variable.") : XT("%1 variables.").arg(n)};
     for (const auto& e : parsed.entries) {
         if (const QString owner = LaunchConfig::settingOwning(e.first); !owner.isEmpty())
-            text << QStringLiteral("%1 comes from Settings (%2), so this line is not used.").arg(e.first, owner);
+            text << XT("%1 comes from Settings (%2), so this line is not used.").arg(e.first, owner);
     }
     m_status->setText(text.join(QLatin1Char(' ')));
     m_status->setRole(text.size() > 1 ? Theme::Role::Warning : Theme::Role::Text3);

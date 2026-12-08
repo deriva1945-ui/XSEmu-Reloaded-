@@ -1,4 +1,5 @@
 #include "GameOverrides.h"
+#include "core/Language.h"
 
 #include "AppSettings.h"
 #include "GraphicsPreset.h"
@@ -53,7 +54,7 @@ void pick(Row& row, const QVariant& stored)
 Row onOffRow(Kind kind, const QString& key, const QString& label, const QString& help, bool byDefault)
 {
     Row row{kind, key, {}, label, help};
-    row.labels = {QStringLiteral("Default (%1)").arg(onOff(byDefault)), QStringLiteral("On"), QStringLiteral("Off")};
+    row.labels = {XT("Default (%1)").arg(onOff(byDefault)), QStringLiteral("On"), QStringLiteral("Off")};
     row.values = {QVariant(), true, false};
     return row;
 }
@@ -66,12 +67,12 @@ std::optional<Row> coreRow(const Protocol::SettingDef& def, const QVariant& stor
     row.help = def.help.isEmpty() ? def.id : QStringLiteral("%1 (%2)").arg(def.help, def.id);
     switch (def.type) {
     case T::Bool:
-        row.labels = {QStringLiteral("Default (%1)").arg(onOff(def.defaultValue.toBool())), QStringLiteral("On"), QStringLiteral("Off")};
+        row.labels = {XT("Default (%1)").arg(onOff(def.defaultValue.toBool())), QStringLiteral("On"), QStringLiteral("Off")};
         row.values = {QVariant(), true, false};
         pick(row, stored);
         return row;
     case T::Choice:
-        row.labels = {QStringLiteral("Default (%1)").arg(def.defaultValue.toString())};
+        row.labels = {XT("Default (%1)").arg(def.defaultValue.toString())};
         row.values = {QVariant()};
         for (const QString& option : def.options) {
             row.labels << option;
@@ -86,7 +87,7 @@ std::optional<Row> coreRow(const Protocol::SettingDef& def, const QVariant& stor
         row.min = def.min.value_or(0);
         row.max = def.max.value_or(row.integer ? 2147483647.0 : 1e9);
         const QString unit = def.unit.isEmpty() ? QString() : QLatin1Char(' ') + def.unit;
-        row.numberDefault = QStringLiteral("Default (%1%2)").arg(numberText(def.defaultValue.toDouble(), row.integer), unit);
+        row.numberDefault = XT("Default (%1%2)").arg(numberText(def.defaultValue.toDouble(), row.integer), unit);
         if (stored.isValid() && stored.canConvert<double>() && stored.typeId() != QMetaType::QString && stored.typeId() != QMetaType::Bool)
             row.number = stored;
         return row;
@@ -105,9 +106,9 @@ QList<Row> rows(const AppSettings& settings, const QString& titleId, const Runne
     QList<Row> out;
 
     const QString deviceDefault = settings.defaultDeviceType();
-    Row console{Kind::Console, QStringLiteral("device_type"), {}, QStringLiteral("Console"), QStringLiteral("The console the game is told it runs on")};
+    Row console{Kind::Console, QStringLiteral("device_type"), {}, QStringLiteral("Console"), XT("The console the game is told it runs on")};
     console.labels = {deviceDefault == QLatin1String("anaconda") ? QStringLiteral("Default (X)") : QStringLiteral("Default (S)"), QStringLiteral("Series S"),
-                      QStringLiteral("Series X")};
+                      XT("Series X")};
     console.values = {QVariant(), QStringLiteral("lockhart"), QStringLiteral("anaconda")};
     const QVariant device = chosen.value(console.key);
     pick(console, device.isValid() && !sameValue(device, deviceDefault) ? device : QVariant());
@@ -136,12 +137,12 @@ QList<Row> rows(const AppSettings& settings, const QString& titleId, const Runne
     }
 
     if (runner->canOverlay) {
-        Row overlay = onOffRow(Kind::Launcher, QStringLiteral("overlay"), QStringLiteral("Overlay at start"),
-                               QStringLiteral("Opens the F3 overlay when the game starts"), settings.overlayDefault());
+        Row overlay = onOffRow(Kind::Launcher, QStringLiteral("overlay"), XT("Overlay at start"),
+                               XT("Opens the F3 overlay when the game starts"), settings.overlayDefault());
         pick(overlay, chosen.value(overlay.key));
         out << overlay;
     }
-    Row preset{Kind::Launcher, QStringLiteral("qualityPreset"), {}, QStringLiteral("Quality preset"), {}, {QStringLiteral("Default (blit)")}, {QVariant()}};
+    Row preset{Kind::Launcher, QStringLiteral("qualityPreset"), {}, XT("Quality preset"), {}, {XT("Default (blit)")}, {QVariant()}};
     for (const GraphicsPreset::Preset& p : GraphicsPreset::all()) {
         preset.labels << p.label;
         preset.values << p.key;
@@ -207,8 +208,8 @@ QJsonArray fallbackCoreSchema()
 {
     return {QJsonObject{{QStringLiteral("id"), QStringLiteral("gpu.raytracing")},
                         {QStringLiteral("group"), QStringLiteral("GPU")},
-                        {QStringLiteral("label"), QStringLiteral("Ray tracing")},
-                        {QStringLiteral("help"), QStringLiteral("Off: the title is told there's no ray tracing, builds and ray dispatches are dropped, and traversal finds an empty structure.")},
+                        {QStringLiteral("label"), XT("Ray tracing")},
+                        {QStringLiteral("help"), XT("Off: the title is told there's no ray tracing, builds and ray dispatches are dropped, and traversal finds an empty structure.")},
                         {QStringLiteral("apply"), QStringLiteral("restart")},
                         {QStringLiteral("default"), false},
                         {QStringLiteral("type"), QStringLiteral("bool")}}};

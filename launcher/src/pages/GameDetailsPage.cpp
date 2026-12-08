@@ -1,4 +1,5 @@
 #include "GameDetailsPage.h"
+#include "core/Language.h"
 
 #include "ArtworkCard.h"
 #include "ModsCard.h"
@@ -60,14 +61,14 @@ QString lowerFirst(const QString& s)
 QString when(const QDateTime& at)
 {
     if (!at.isValid())
-        return QStringLiteral("Never");
+        return XT("Never");
     const QDateTime local = at.toLocalTime();
     const qint64 days = local.date().daysTo(QDate::currentDate());
     const QString time = local.toString(QStringLiteral("HH:mm"));
     if (days == 0)
-        return QStringLiteral("Today %1").arg(time);
+        return XT("Today %1").arg(time);
     if (days == 1)
-        return QStringLiteral("Yesterday %1").arg(time);
+        return XT("Yesterday %1").arg(time);
     return QStringLiteral("%1 %2").arg(local.toString(QStringLiteral("d MMM")), time);
 }
 
@@ -86,7 +87,7 @@ public:
     explicit DetailsHero(QWidget* parent = nullptr)
         : QWidget(parent)
         , m_cover(new CoverThumb(QSize(96, 144), this))
-        , m_findArt(new Button(QStringLiteral("Find art"), Button::Variant::Ghost, Button::Size::Tiny, QStringLiteral("search"), this))
+        , m_findArt(new Button(XT("Find art"), Button::Variant::Ghost, Button::Size::Tiny, QStringLiteral("search"), this))
         , m_fade(new Tween(this, Motion::Slow, Motion::out()))
         , m_back(new Tween(this, Motion::Fast))
     {
@@ -186,7 +187,7 @@ protected:
         Icon::paint(p, QRectF(28 - 3 * hover, 20, 14, 24), QStringLiteral("back"), back, 14);
         p.setFont(Theme::font(13, 500));
         p.setPen(back);
-        p.drawText(QRectF(48, 20, 80, 24), Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("Library"));
+        p.drawText(QRectF(48, 20, 80, 24), Qt::AlignLeft | Qt::AlignVCenter, XT("Library"));
 
         const bool logoLeads = art && !m_logo.isNull();
         const qreal x = logoLeads ? 28 : 24 + 96 + 20;
@@ -480,20 +481,20 @@ GameDetailsPage::GameDetailsPage(Services& services, QWidget* parent)
     : QWidget(parent)
     , m_s(services)
     , m_hero(new DetailsHero)
-    , m_primary(new Button(QStringLiteral("Play"), Button::Variant::Primary, Button::Size::Large, QStringLiteral("play")))
-    , m_secondary(new Button(QStringLiteral("Warm up again"), Button::Variant::Secondary, Button::Size::Large, QStringLiteral("bolt")))
+    , m_primary(new Button(XT("Play"), Button::Variant::Primary, Button::Size::Large, QStringLiteral("play")))
+    , m_secondary(new Button(XT("Warm up again"), Button::Variant::Secondary, Button::Size::Large, QStringLiteral("bolt")))
     , m_state(new Badge)
     , m_runsWith(new RunsWithSelector(services))
-    , m_openFolder(new Button(QStringLiteral("Open folder"), Button::Variant::Ghost, Button::Size::Small, QStringLiteral("folder")))
+    , m_openFolder(new Button(XT("Open folder"), Button::Variant::Ghost, Button::Size::Small, QStringLiteral("folder")))
     , m_more(new Button({}, Button::Variant::Ghost, Button::Size::Small, QStringLiteral("more")))
-    , m_gameCard(new InfoCard(QStringLiteral("Game"), QStringLiteral("gamepad")))
-    , m_cacheCard(new InfoCard(QStringLiteral("Shader cache"), QStringLiteral("bolt")))
-    , m_runCard(new InfoCard(QStringLiteral("Last run"), QStringLiteral("clock")))
+    , m_gameCard(new InfoCard(XT("Game"), QStringLiteral("gamepad")))
+    , m_cacheCard(new InfoCard(XT("Shader cache"), QStringLiteral("bolt")))
+    , m_runCard(new InfoCard(XT("Last run"), QStringLiteral("clock")))
     , m_artCard(new ArtworkCard(services))
     , m_mods(new ModsCard(services, false))
-    , m_overrides(new InfoCard(QStringLiteral("Per-game overrides"), QStringLiteral("gear")))
+    , m_overrides(new InfoCard(XT("Per-game overrides"), QStringLiteral("gear")))
     , m_overridesNote(new Label({}, Label::Style::Caption, Theme::Role::Text3))
-    , m_profileCard(new InfoCard(QStringLiteral("Run profile"), QStringLiteral("runner")))
+    , m_profileCard(new InfoCard(XT("Run profile"), QStringLiteral("runner")))
     , m_ownProfile(new Toggle)
     , m_profileEditor(new RunProfileEditor(12))
     , m_profileNote(new Label({}, Label::Style::Caption, Theme::Role::Text3))
@@ -540,7 +541,7 @@ GameDetailsPage::GameDetailsPage(Services& services, QWidget* parent)
     bh->addItem(m_gapBeforeFolder);
     bh->addWidget(m_openFolder);
     connect(m_runsWith, &RunsWithSelector::manageRunners, this, &GameDetailsPage::manageRunners);
-    m_more->setToolTip(QStringLiteral("More"));
+    m_more->setToolTip(XT("More"));
     bh->addWidget(m_more);
     col->addWidget(bar);
 
@@ -552,7 +553,7 @@ GameDetailsPage::GameDetailsPage(Services& services, QWidget* parent)
     left->addWidget(m_gameCard);
     left->addWidget(m_runCard);
     left->addWidget(m_mods);
-    auto* modsLink = new Button(QStringLiteral("Mods page"), Button::Variant::Link, Button::Size::Tiny);
+    auto* modsLink = new Button(XT("Mods page"), Button::Variant::Link, Button::Size::Tiny);
     modsLink->setObjectName(QStringLiteral("manageMods"));
     m_mods->addFooterWidget(modsLink);
     connect(modsLink, &Button::clicked, this, [this] { emit manageMods(m_game.titleId()); });
@@ -560,7 +561,7 @@ GameDetailsPage::GameDetailsPage(Services& services, QWidget* parent)
     left->addStretch(1);
     QVBoxLayout* right = cols->right();
     right->addWidget(m_cacheCard);
-    m_cacheCard->setTrailing({new Label(QStringLiteral("Shared by all games"), Label::Style::Caption, Theme::Role::Text3)});
+    m_cacheCard->setTrailing({new Label(XT("Shared by all games"), Label::Style::Caption, Theme::Role::Text3)});
     m_overrides->setObjectName(QStringLiteral("overridesCard"));
     right->addWidget(m_overrides);
     m_overridesNote->setWordWrap(true);
@@ -572,7 +573,7 @@ GameDetailsPage::GameDetailsPage(Services& services, QWidget* parent)
     oh->setSpacing(10);
     m_ownProfile->setObjectName(QStringLiteral("ownRunProfile"));
     oh->addWidget(m_ownProfile);
-    auto* ownCaption = new Label(QStringLiteral("Use a custom run profile for this game"), Label::Style::Small);
+    auto* ownCaption = new Label(XT("Use a custom run profile for this game"), Label::Style::Small);
     ownCaption->setWordWrap(true);
     oh->addWidget(ownCaption, 1);
     auto* profileBody = new QWidget;
@@ -582,7 +583,7 @@ GameDetailsPage::GameDetailsPage(Services& services, QWidget* parent)
     m_profileNote->setWordWrap(true);
     pv->addWidget(m_profileNote);
     pv->addWidget(m_profileEditor);
-    m_profileCard->addRow(QStringLiteral("Custom profile"), own, profileBody);
+    m_profileCard->addRow(XT("Custom profile"), own, profileBody);
     right->addWidget(m_profileCard);
     right->addStretch(1);
     scroll->setWidget(inner);
@@ -607,15 +608,15 @@ GameDetailsPage::GameDetailsPage(Services& services, QWidget* parent)
         const QString toml = Paths::xclToml(m_game.titleId());
         QAction* openToml = menu.addAction(QStringLiteral("Open xcl.toml"));
         openToml->setEnabled(QFileInfo::exists(toml));
-        QAction* openLogs = menu.addAction(QStringLiteral("Open logs folder"));
+        QAction* openLogs = menu.addAction(XT("Open logs folder"));
         openLogs->setEnabled(QFileInfo(LaunchErrors::logsFolder(m_game)).isDir());
         QAction* findArt = nullptr;
         if (m_s.covers.canLookUp())
-            findArt = menu.addAction(QStringLiteral("Refresh artwork"));
+            findArt = menu.addAction(XT("Refresh artwork"));
         menu.addSeparator();
-        QAction* share = menu.addAction(QStringLiteral("Share settings..."));
-        QAction* paste = menu.addAction(QStringLiteral("Paste settings code\tCtrl+Shift+V"));
-        QAction* importFile = menu.addAction(QStringLiteral("Import settings file..."));
+        QAction* share = menu.addAction(XT("Share settings..."));
+        QAction* paste = menu.addAction(XT("Paste settings code\tCtrl+Shift+V"));
+        QAction* importFile = menu.addAction(XT("Import settings file..."));
         QAction* chosen = menu.exec(m_more->mapToGlobal(QPoint(0, m_more->height() + 4)));
         if (chosen == share)
             SettingsShare::openForGame(window(), m_s, m_game.titleId());
@@ -735,11 +736,11 @@ void GameDetailsPage::onExit(const EmulatorController::ExitInfo& info)
     const QString id = info.game.titleId();
     QString result;
     switch (info.kind) {
-    case K::Stopped: result = info.killed ? QStringLiteral("Stopped by you (forced after 5 s)") : QStringLiteral("Stopped by you"); break;
-    case K::TitleExit: result = QStringLiteral("The game exited"); break;
-    case K::Crash: result = QStringLiteral("Crashed (exit code %1)").arg(Format::exitCode(info.exitCode)); break;
-    case K::DeviceRemoved: result = QStringLiteral("GPU device removed"); break;
-    case K::Error: result = QStringLiteral("Couldn't start"); break;
+    case K::Stopped: result = info.killed ? XT("Stopped by you (forced after 5 s)") : XT("Stopped by you"); break;
+    case K::TitleExit: result = XT("The game exited"); break;
+    case K::Crash: result = XT("Crashed (exit code %1)").arg(Format::exitCode(info.exitCode)); break;
+    case K::DeviceRemoved: result = XT("GPU device removed"); break;
+    case K::Error: result = XT("Couldn't start"); break;
     }
     QVariantMap run{
         {QStringLiteral("result"), result},
@@ -772,9 +773,9 @@ void GameDetailsPage::refresh()
     if (!g.publisher.isEmpty())
         meta << g.publisher;
     if (played > 0)
-        meta << QStringLiteral("%1 played").arg(Format::playTime(played)) << QStringLiteral("last played %1").arg(lowerFirst(Format::ago(last)));
+        meta << XT("%1 played").arg(Format::playTime(played)) << XT("last played %1").arg(lowerFirst(Format::ago(last)));
     else
-        meta << QStringLiteral("Not played");
+        meta << XT("Not played");
     m_hero->set(g.title(), meta.join(QStringLiteral(" · ")), m_s.art(id, CoverCache::Kind::Grid), m_s.art(id, CoverCache::Kind::Hero),
                 m_s.art(id, CoverCache::Kind::Logo), m_s.covers.canLookUp());
     m_artCard->setGame(g);
@@ -795,17 +796,17 @@ void GameDetailsPage::refresh()
     m_primary->setProperty("warmup", cold && !playingThis);
     m_secondary->setProperty("warmup", !cold || playingThis);
     if (playingThis) {
-        m_primary->setText(QStringLiteral("Return to game"));
+        m_primary->setText(XT("Return to game"));
         m_primary->setIconName(QStringLiteral("play"));
     } else if (cold) {
-        m_primary->setText(QStringLiteral("Warm up"));
+        m_primary->setText(XT("Warm up"));
         m_primary->setIconName(QStringLiteral("bolt"));
-        m_secondary->setText(QStringLiteral("Play anyway"));
+        m_secondary->setText(XT("Play anyway"));
         m_secondary->setIconName(QStringLiteral("play"));
     } else {
-        m_primary->setText(QStringLiteral("Play"));
+        m_primary->setText(XT("Play"));
         m_primary->setIconName(QStringLiteral("play"));
-        m_secondary->setText(state == TitleShaderState::Ready ? QStringLiteral("Warm up again") : QStringLiteral("Warm up"));
+        m_secondary->setText(state == TitleShaderState::Ready ? XT("Warm up again") : XT("Warm up"));
         m_secondary->setIconName(QStringLiteral("bolt"));
     }
     m_secondary->setVisible(!playingThis && m_s.settings.xsemuWarmup());
@@ -815,7 +816,7 @@ void GameDetailsPage::refresh()
     if (!runner) {
         m_secondary->setVisible(false);
     } else if (!runner->speaksCoreProtocol()) {
-        m_secondary->setText(QStringLiteral("Pre-cache"));
+        m_secondary->setText(XT("Pre-cache"));
         m_secondary->setIconName(QStringLiteral("bolt"));
         m_secondary->setVisible(!playingThis && !runner->precache.isEmpty());
     }
@@ -825,23 +826,23 @@ void GameDetailsPage::refresh()
     Theme::Tone tone = Theme::Tone::Neutral;
     Theme::Role cacheRole = Theme::Role::Text2;
     switch (state) {
-    case TitleShaderState::Ready: stateText = QStringLiteral("Shaders ready"); cacheState = QStringLiteral("Ready"); tone = Theme::Tone::Success; cacheRole = Theme::Role::Success; break;
-    case TitleShaderState::NeverWarmed: stateText = QStringLiteral("Never warmed up"); cacheState = QStringLiteral("Empty"); cacheRole = Theme::Role::Text3; break;
-    case TitleShaderState::LastRunIncomplete: stateText = QStringLiteral("Warm-up needed"); cacheState = QStringLiteral("Last warm-up stopped part way"); tone = Theme::Tone::Warning; cacheRole = Theme::Role::Warning; break;
-    case TitleShaderState::LastRunFailed: stateText = QStringLiteral("Warm-up failed"); cacheState = QStringLiteral("Last warm-up failed"); tone = Theme::Tone::Danger; cacheRole = Theme::Role::Danger; break;
-    case TitleShaderState::ProfileChanged: stateText = QStringLiteral("Warm-up needed"); cacheState = QStringLiteral("Run profile changed since the last warm-up"); tone = Theme::Tone::Warning; cacheRole = Theme::Role::Warning; break;
+    case TitleShaderState::Ready: stateText = XT("Shaders ready"); cacheState = XT("Ready"); tone = Theme::Tone::Success; cacheRole = Theme::Role::Success; break;
+    case TitleShaderState::NeverWarmed: stateText = XT("Never warmed up"); cacheState = XT("Empty"); cacheRole = Theme::Role::Text3; break;
+    case TitleShaderState::LastRunIncomplete: stateText = XT("Warm-up needed"); cacheState = XT("Last warm-up stopped part way"); tone = Theme::Tone::Warning; cacheRole = Theme::Role::Warning; break;
+    case TitleShaderState::LastRunFailed: stateText = XT("Warm-up failed"); cacheState = XT("Last warm-up failed"); tone = Theme::Tone::Danger; cacheRole = Theme::Role::Danger; break;
+    case TitleShaderState::ProfileChanged: stateText = XT("Warm-up needed"); cacheState = XT("Run profile changed since the last warm-up"); tone = Theme::Tone::Warning; cacheRole = Theme::Role::Warning; break;
     case TitleShaderState::Unknown:
         if (m_s.settings.xsemuWarmup()) {
-            stateText = QStringLiteral("Not warmed up here");
-            cacheState = QStringLiteral("Not warmed up from this launcher");
+            stateText = XT("Not warmed up here");
+            cacheState = XT("Not warmed up from this launcher");
         } else {
-            cacheState = QStringLiteral("Built while the game runs");
+            cacheState = XT("Built while the game runs");
         }
         break;
     }
     if (!runner) {
-        stateText = QStringLiteral("No runner");
-        stateDetail = QStringLiteral("Pick a runner for this game in Runs with.");
+        stateText = XT("No runner");
+        stateDetail = XT("Pick a runner for this game in Runs with.");
         tone = Theme::Tone::Warning;
     } else if (!runner->speaksCoreProtocol()) {
         std::optional<WarmupRun> pre;
@@ -853,33 +854,33 @@ void GameDetailsPage::refresh()
         }
         const RunnerManager::State installState = m_s.runners.status(runner->id).state;
         if (installState == RunnerManager::State::Installing) {
-            stateText = QStringLiteral("Installing %1").arg(runner->name);
+            stateText = XT("Installing %1").arg(runner->name);
             tone = Theme::Tone::Accent;
         } else if (installState == RunnerManager::State::Failed) {
-            stateText = QStringLiteral("%1 install failed").arg(runner->name);
+            stateText = XT("%1 install failed").arg(runner->name);
             tone = Theme::Tone::Danger;
         } else if (!m_s.runners.isRunnable(runner->id)) {
-            stateText = QStringLiteral("%1 not installed").arg(runner->name);
+            stateText = XT("%1 not installed").arg(runner->name);
             tone = Theme::Tone::Warning;
         } else if (!runner->supportsPrecache()) {
             // the runner declares no shader pre-cache: say so in the summary badge and in the cache
             // card's State row rather than leaving unexplained gaps where XSEmu Core shows its own
             // warm-up state
-            stateText = QStringLiteral("Precaching unsupported");
-            cacheState = QStringLiteral("Precaching unsupported");
+            stateText = XT("Precaching unsupported");
+            cacheState = XT("Precaching unsupported");
             tone = Theme::Tone::Neutral;
             cacheRole = Theme::Role::Text3;
         } else if (pre && pre->result == WarmupRun::Result::Finished && pre->total > 0) {
-            stateText = QStringLiteral("Cache ready");
-            stateDetail = QStringLiteral("%1 cache ready").arg(runner->name);
+            stateText = XT("Cache ready");
+            stateDetail = XT("%1 cache ready").arg(runner->name);
             tone = Theme::Tone::Success;
         } else if (pre && pre->result == WarmupRun::Result::Failed) {
-            stateText = QStringLiteral("Pre-cache failed");
-            stateDetail = QStringLiteral("%1 pre-cache failed").arg(runner->name);
+            stateText = XT("Pre-cache failed");
+            stateDetail = XT("%1 pre-cache failed").arg(runner->name);
             tone = Theme::Tone::Danger;
         } else {
-            stateText = QStringLiteral("Not pre-cached");
-            stateDetail = QStringLiteral("%1 keeps its own cache; run Pre-cache to build it.").arg(runner->name);
+            stateText = XT("Not pre-cached");
+            stateDetail = XT("%1 keeps its own cache; run Pre-cache to build it.").arg(runner->name);
             tone = Theme::Tone::Neutral;
         }
     }
@@ -904,9 +905,9 @@ void GameDetailsPage::refresh()
     m_primary->setToolTip(held ? heldReason : QString());
     m_secondary->setToolTip(held ? heldReason
                           : !runner || runner->speaksCoreProtocol() ? QString()
-                                                        : QStringLiteral("Pre-cache with %1").arg(runner->name));
+                                                        : XT("Pre-cache with %1").arg(runner->name));
     if (held) {
-        stateText = tooOld ? QStringLiteral("XSEmu Core build too old") : QStringLiteral("Emulator busy");
+        stateText = tooOld ? XT("XSEmu Core build too old") : XT("Emulator busy");
         tone = tooOld ? Theme::Tone::Danger : Theme::Tone::Warning;
     }
     m_state->setText(stateText);
@@ -920,10 +921,10 @@ void GameDetailsPage::refresh()
 
     // GAME
     m_gameCard->begin();
-    m_gameCard->addText(QStringLiteral("Version"), g.version.isEmpty() ? QStringLiteral("Unknown") : g.version);
-    m_gameCard->addText(QStringLiteral("Publisher"), g.publisher.isEmpty() ? QStringLiteral("Unknown") : g.publisher);
-    m_gameCard->addText(QStringLiteral("Install size"), g.sizeBytes < 0 ? QStringLiteral("Not measured") : Format::bytes(g.sizeBytes));
-    if (!m_gameCard->reuse(QStringLiteral("Folder"), {})) {
+    m_gameCard->addText(XT("Version"), g.version.isEmpty() ? XT("Unknown") : g.version);
+    m_gameCard->addText(XT("Publisher"), g.publisher.isEmpty() ? XT("Unknown") : g.publisher);
+    m_gameCard->addText(XT("Install size"), g.sizeBytes < 0 ? XT("Not measured") : Format::bytes(g.sizeBytes));
+    if (!m_gameCard->reuse(XT("Folder"), {})) {
         auto* box = new QWidget;
         auto* h = new QHBoxLayout(box);
         h->setContentsMargins(0, 0, 0, 0);
@@ -931,24 +932,24 @@ void GameDetailsPage::refresh()
         m_folderPath = new ElidedLabel({}, Label::Style::Mono, Theme::Role::Text);
         m_folderPath->setFont(Theme::mono(12));
         h->addWidget(m_folderPath, 1);
-        auto* show = new Button(QStringLiteral("Show"), Button::Variant::Ghost, Button::Size::Tiny);
+        auto* show = new Button(XT("Show"), Button::Variant::Ghost, Button::Size::Tiny);
         connect(show, &Button::clicked, this, [this] { QDesktopServices::openUrl(QUrl::fromLocalFile(m_game.folder)); });
         h->addWidget(show);
-        m_gameCard->addRow(QStringLiteral("Folder"), box);
+        m_gameCard->addRow(XT("Folder"), box);
     }
     m_folderPath->setFullText(QDir::toNativeSeparators(g.folder));
     m_gameCard->end();
 
     // SHADER CACHE (machine-wide; per title only what this launcher's warm-ups recorded)
     m_cacheCard->begin();
-    m_cacheCard->addText(QStringLiteral("State"), cacheState, cacheRole);
+    m_cacheCard->addText(XT("State"), cacheState, cacheRole);
     if (lastWarmup && lastWarmup->total > 0)
-        m_cacheCard->addText(QStringLiteral("Pipelines"), QStringLiteral("%1 of %2 built · %3 failed")
+        m_cacheCard->addText(XT("Pipelines"), XT("%1 of %2 built · %3 failed")
                                                               .arg(Format::count(lastWarmup->done - lastWarmup->failed), Format::count(lastWarmup->total), Format::count(lastWarmup->failed)));
     else
-        m_cacheCard->addText(QStringLiteral("Pipelines"), cache.pipelines >= 0 ? QStringLiteral("%1 recorded on this PC").arg(Format::count(cache.pipelines)) : QStringLiteral("0 cached"));
-    m_cacheCard->addText(QStringLiteral("Last warm-up"), lastWarmup ? QStringLiteral("%1 · %2").arg(when(lastWarmup->finishedAt), lastWarmup->tookS >= 60 ? minutes(qint64(lastWarmup->tookS)) : Format::shortDuration(lastWarmup->tookS))
-                                                                   : QStringLiteral("Never"));
+        m_cacheCard->addText(XT("Pipelines"), cache.pipelines >= 0 ? XT("%1 recorded on this PC").arg(Format::count(cache.pipelines)) : XT("0 cached"));
+    m_cacheCard->addText(XT("Last warm-up"), lastWarmup ? QStringLiteral("%1 · %2").arg(when(lastWarmup->finishedAt), lastWarmup->tookS >= 60 ? minutes(qint64(lastWarmup->tookS)) : Format::shortDuration(lastWarmup->tookS))
+                                                                   : XT("Never"));
     m_cacheCard->end();
 
     // LAST RUN
@@ -959,24 +960,24 @@ void GameDetailsPage::refresh()
         m_runLog = log;
         QList<QWidget*> trailing;
         if (!log.isEmpty()) {
-            auto* open = new Button(QStringLiteral("Open log"), Button::Variant::Link, Button::Size::Tiny);
+            auto* open = new Button(XT("Open log"), Button::Variant::Link, Button::Size::Tiny);
             connect(open, &Button::clicked, this, [log] { QDesktopServices::openUrl(QUrl::fromLocalFile(log)); });
             trailing << open;
         }
         m_runCard->setTrailing(trailing);
     }
     if (run.isEmpty()) {
-        m_runCard->addText(QStringLiteral("Result"), played > 0 ? QStringLiteral("Not recorded") : QStringLiteral("Not played yet"), Theme::Role::Text3);
+        m_runCard->addText(XT("Result"), played > 0 ? XT("Not recorded") : XT("Not played yet"), Theme::Role::Text3);
     } else {
         m_runCard->addText(QStringLiteral("Result"), run.value(QStringLiteral("result")).toString());
         const QDateTime at = QDateTime::fromString(run.value(QStringLiteral("at")).toString(), Qt::ISODate);
         const qint64 secs = run.value(QStringLiteral("seconds")).toLongLong();
-        m_runCard->addText(QStringLiteral("When"), secs > 0 ? QStringLiteral("%1 · ran %2").arg(when(at), minutes(secs)) : when(at));
+        m_runCard->addText(XT("When"), secs > 0 ? XT("%1 · ran %2").arg(when(at), minutes(secs)) : when(at));
         if (run.contains(QStringLiteral("fpsAverage"))) {
             const qint64 stalls = run.value(QStringLiteral("stalls")).toLongLong();
-            m_runCard->addText(QStringLiteral("Frame rate"), QStringLiteral("%1 fps average · %2")
+            m_runCard->addText(XT("Frame rate"), XT("%1 fps average · %2")
                                                                  .arg(qRound(run.value(QStringLiteral("fpsAverage")).toDouble()))
-                                                                 .arg(stalls == 1 ? QStringLiteral("1 stall over 100 ms") : QStringLiteral("%1 stalls over 100 ms").arg(stalls)));
+                                                                 .arg(stalls == 1 ? XT("1 stall over 100 ms") : XT("%1 stalls over 100 ms").arg(stalls)));
         }
         QStringList ram;
         if (run.contains(QStringLiteral("heldPeakBytes")))
@@ -984,7 +985,7 @@ void GameDetailsPage::refresh()
         if (run.contains(QStringLiteral("freeMinMb")))
             ram << QStringLiteral("%1 free at lowest").arg(Format::gigabytesFromMb(run.value(QStringLiteral("freeMinMb")).toLongLong()));
         if (!ram.isEmpty())
-            m_runCard->addText(QStringLiteral("Peak RAM"), ram.join(QStringLiteral(" · ")));
+            m_runCard->addText(XT("Peak RAM"), ram.join(QStringLiteral(" · ")));
     }
     m_runCard->end();
 
@@ -1034,10 +1035,10 @@ void GameDetailsPage::refreshRunProfile()
         m_profileEditor->setLines(*own);
     const qsizetype global = m_s.settings.runProfile().size();
     const RunnerSpec* runner = m_s.emulator.runnerFor(m_game);
-    const QString applies = own ? QStringLiteral("Play and Warm-up for %1 use this profile instead of the one in Settings.").arg(m_game.title())
-                                : QStringLiteral("Play and Warm-up use the profile in Settings, Run profile (%1).")
-                                      .arg(global == 1 ? QStringLiteral("1 variable") : QStringLiteral("%1 variables").arg(global));
-    m_profileNote->setText(runner && runner->speaksCoreProtocol() ? applies : applies + QStringLiteral(" Runners keep their own environment, so it does not apply to them."));
+    const QString applies = own ? XT("Play and Warm-up for %1 use this profile instead of the one in Settings.").arg(m_game.title())
+                                : XT("Play and Warm-up use the profile in Settings, Run profile (%1).")
+                                      .arg(global == 1 ? XT("1 variable") : XT("%1 variables").arg(global));
+    m_profileNote->setText(runner && runner->speaksCoreProtocol() ? applies : applies + XT(" Runners keep their own environment, so it does not apply to them."));
 }
 
 namespace {
@@ -1162,7 +1163,7 @@ void GameDetailsPage::refreshOverrides()
                 seg->setItemEnabled(v, !pinned || v == pinnedIndex);
             if (pinned && pinnedIndex > 0)
                 seg->setCurrentIndex(pinnedIndex);
-            m_consoleNote->setText(pinned ? QStringLiteral("%1 supports %2 only, so this game always starts as %2.")
+            m_consoleNote->setText(pinned ? XT("%1 supports %2 only, so this game always starts as %2.")
                                                 .arg(runner->name, LaunchConfig::consoleLabel(runner->consoleOnly))
                                           : QString());
             m_consoleNote->setVisible(pinned);
@@ -1170,17 +1171,17 @@ void GameDetailsPage::refreshOverrides()
     }
 
     if (m_presetNote && !GraphicsPreset::supported()) {
-        m_presetNote->setText(QStringLiteral("Not in this XSEmu Core build yet"));
+        m_presetNote->setText(XT("Not in this XSEmu Core build yet"));
     } else if (m_presetNote) {
         if (const GraphicsPreset::Preset* preset = GraphicsPreset::find(m_s.settings.gameOverrides(id).value(QStringLiteral("qualityPreset")).toString()))
-            m_presetNote->setText(QStringLiteral("XCL_UPSCALER=dlss · XCL_DLSS_MODE=%1 · title memory %2 MB").arg(preset->dlssMode).arg(preset->titleMemoryMb));
+            m_presetNote->setText(XT("XCL_UPSCALER=dlss · XCL_DLSS_MODE=%1 · title memory %2 MB").arg(preset->dlssMode).arg(preset->titleMemoryMb));
         else
-            m_presetNote->setText(QStringLiteral("XCL_UPSCALER and XCL_DLSS_MODE unset"));
+            m_presetNote->setText(XT("XCL_UPSCALER and XCL_DLSS_MODE unset"));
     }
 
     if (!m_overrideCount) {
         m_overrideCount = new Label({}, Label::Style::Caption, Theme::Role::Text3);
-        m_overrideReset = new Button(QStringLiteral("Use defaults"), Button::Variant::Link, Button::Size::Tiny);
+        m_overrideReset = new Button(XT("Use defaults"), Button::Variant::Link, Button::Size::Tiny);
         connect(m_overrideReset, &Button::clicked, this, [this] {
             // a choice stored refreshes the card, which replaces m_overrideRows: walk a copy
             const QList<GameOverrides::Row> shown = m_overrideRows;
@@ -1190,29 +1191,29 @@ void GameDetailsPage::refreshOverrides()
                     failed << row.label;
             }
             m_overrideError = failed.isEmpty() ? QString()
-                                               : QStringLiteral("Could not reset %1 in %2.")
+                                               : XT("Could not reset %1 in %2.")
                                                      .arg(failed.join(QStringLiteral(", ")), QDir::toNativeSeparators(Paths::coreSettingsToml(m_game.titleId())));
             QTimer::singleShot(0, this, &GameDetailsPage::refreshOverrides);
         });
         m_overrides->setTrailing({m_overrideCount, m_overrideReset});
     }
-    m_overrideCount->setText(count == 0 ? QStringLiteral("None") : count == 1 ? QStringLiteral("1 override") : QStringLiteral("%1 overrides").arg(count));
+    m_overrideCount->setText(count == 0 ? XT("None") : count == 1 ? XT("1 override") : XT("%1 overrides").arg(count));
     m_overrideReset->setVisible(count > 0);
 
     const bool playingThis = m_s.emulator.isActive() && m_s.emulator.game().titleId() == id;
     QString note;
     if (playingThis)
-        note = QStringLiteral("Changes apply the next time %1 starts.").arg(m_game.title());
+        note = XT("Changes apply the next time %1 starts.").arg(m_game.title());
     else if (runner && runner->speaksCoreProtocol())
-        note = QStringLiteral("These choices apply when the game starts. The XSEmu Core reads its settings from %1, where changes made in F3 land too; Default leaves a setting at the Core's own value. The console goes there as console.profile.%2")
+        note = XT("These choices apply when the game starts. The XSEmu Core reads its settings from %1, where changes made in F3 land too; Default leaves a setting at the Core's own value. The console goes there as console.profile.%2")
                    .arg(QDir::toNativeSeparators(Paths::coreSettingsToml(id)),
-                        m_s.settings.coreSettingsSchema().isEmpty() ? QStringLiteral(" The Core's other settings show here once it has started a game.") : QString());
+                        m_s.settings.coreSettingsSchema().isEmpty() ? XT(" The Core's other settings show here once it has started a game.") : QString());
     else if (runner && (!runner->options.isEmpty() || !runner->settings.isEmpty()))
-        note = QStringLiteral("%1 gets the console and these choices when the game starts. Default is %1's own value, or for a switch its setting on the Runners page.").arg(runner->name);
+        note = XT("%1 gets the console and these choices when the game starts. Default is %1's own value, or for a switch its setting on the Runners page.").arg(runner->name);
     else if (runner)
-        note = QStringLiteral("%1 gets the console when the game starts; it has no other choices to make per game.").arg(runner->name);
+        note = XT("%1 gets the console when the game starts; it has no other choices to make per game.").arg(runner->name);
     else
-        note = QStringLiteral("Pick a runner for this game to start it; the runner gets the console when the game starts.");
+        note = XT("Pick a runner for this game to start it; the runner gets the console when the game starts.");
     m_overridesNote->setText(m_overrideError.isEmpty() ? note : m_overrideError + QLatin1Char(' ') + note);
 }
 
@@ -1224,7 +1225,7 @@ void GameDetailsPage::chooseOverride(int index, const QVariant& value)
     if (GameOverrides::choose(m_s.settings, m_game.titleId(), row, value)) {
         m_overrideError.clear();
     } else {
-        m_overrideError = QStringLiteral("Could not save %1 to %2.").arg(row.label, QDir::toNativeSeparators(Paths::coreSettingsToml(m_game.titleId())));
+        m_overrideError = XT("Could not save %1 to %2.").arg(row.label, QDir::toNativeSeparators(Paths::coreSettingsToml(m_game.titleId())));
         if (index < m_overrideControls.size())
             m_overrideControls[index]->clearFocus(); // so the refresh puts the stored value back in a field
     }

@@ -18,7 +18,8 @@ ROOT = Path(__file__).resolve().parent.parent
 I18N = ROOT / "launcher" / "i18n"
 MX = [("ratón", "mouse"), ("Ratón", "Mouse"), ("Mando", "Control"), ("mando", "control"),
       ("Ajustes", "Configuración"), ("vídeos", "videos"), ("este PC", "esta PC"), ("Este PC", "Esta PC"),
-      ("inténtalo", "inténtalo"), ("Pulsar", "Presionar"), ("pulsar", "presionar"), ("pulsa", "presiona")]
+      ("inténtalo", "inténtalo"), ("Pulsar", "Presionar"), ("pulsar", "presionar"), ("pulsa", "presiona"), ("Pulsa", "Presiona"),
+      ("ordenador", "computadora"), ("Ordenador", "Computadora")]
 
 
 def mexican(text: str) -> str:

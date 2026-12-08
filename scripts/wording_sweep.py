@@ -60,12 +60,20 @@ MIRROR_HOST = _decode(r"(?:tvg\.)?tgnuho\.fg")
 DOWNLOAD_MIRROR_HOST = re.compile(r"(?<![\w.-])(?:[\w-]+\.)*(?:r2\.dev|r2\.cloudflarestorage\.com)\b|(?<![\w.-])files\.zortos\.me\b", re.IGNORECASE)
 ENVIRONMENT_NAMES = _decode(r"IVPGBEL_XOZ_TGN")
 PROJECT_NAMES = _decode(r"yrbavqn", r"(?-v:IVpgbel)")
+# XSEmu Reloaded: the mod menu's loader is a project whose own name the credits and licences must give
+TOOL_NAMES = _decode(r"(?-v:FpevcgUbbx\f*IV)")
 USER_VISIBLE = _decode(r"tgn", r"tenaq\f*gursg")
 # project names built from the title's terms: they stay in ids, repositories and URLs, but no runner
 # name or other text people see uses them
 DISPLAY_NAMES = _decode(r"(?-v:IVpgbel)", r"(?-v:Ivpgbel)(?![\j.])", r"(?-v:Yrbavqn)")
 # the title's package identity name and title id, which the save code needs to find its save folders
 TITLE_IDENTIFIERS = _decode(r"ebpxfgnetnzrfvap\.28872443q20n7", r"7952987n")
+
+# XSEmu Reloaded: vendored third-party files, kept byte for byte as their authors publish them, whose
+# identifiers can hold the letters by chance (a frame-generation field of nvapi.h)
+VENDORED_FILES = {
+    "launcher/third_party/nvapi/nvapi.h",
+}
 
 IDENTIFIER_FILES = {
     "launcher/src/core/SaveTransfer.cpp",
@@ -107,6 +115,8 @@ def scan_text(text: str, identifiers_are_data: bool = False) -> FileHits:
     result.add(result.kept, "mirror hostname", hosts)
     text, names = _strip(ENVIRONMENT_NAMES, text)
     result.add(result.kept, "environment variable name", names)
+    text, tools = _strip(TOOL_NAMES, text)
+    result.add(result.kept, "project name", tools)
     result.add(result.kept, "project name", len(PROJECT_NAMES.findall(text)))
     for name, pattern in CATEGORIES.items():
         result.add(result.hits, name, len(pattern.findall(text)))
@@ -133,6 +143,8 @@ def sweep(root: Path = ROOT, files: list[str] | None = None) -> dict[str, FileHi
             continue
         text = read_text(path)
         if text is None:
+            continue
+        if rel in VENDORED_FILES:
             continue
         found = scan_text(text, identifiers_are_data=rel in IDENTIFIER_FILES)
         if found.hits or found.kept:

@@ -1,4 +1,5 @@
 #include "ModDeploy.h"
+#include "core/Language.h"
 
 #include "Game.h"
 
@@ -135,24 +136,24 @@ Applied apply(const RunnerSpec& spec, const Plan& plan, const QString& modsRoot,
     const QDir applied(QDir(modsRoot).filePath(QStringLiteral("applied")));
     for (const QFileInfo& f : applied.entryInfoList({QStringLiteral("*.json")}, QDir::Files)) {
         if (ownerRunning(modsRoot, f.completeBaseName())) {
-            a.error = QStringLiteral("Another XSEmu Reloaded is playing a game with mods; close it before Play.");
+            a.error = XT("Another XSEmu Reloaded is playing a game with mods; close it before Play.");
             return a;
         }
         QString why;
         if (!undo(modsRoot, f.completeBaseName(), &why)) {
-            a.error = QStringLiteral("The mods an earlier run put in place could not all be taken out: %1").arg(why);
+            a.error = XT("The mods an earlier run put in place could not all be taken out: %1").arg(why);
             return a;
         }
     }
     if (plan.isEmpty())
         return a;
     if (!spec.mods.loadsMods()) {
-        a.skipped << QStringLiteral("%1 doesn't load mods, so %2 plays without its %3 enabled.").arg(spec.name, game.title()).arg(plan.mods.size());
+        a.skipped << XT("%1 doesn't load mods, so %2 plays without its %3 enabled.").arg(spec.name, game.title()).arg(plan.mods.size());
         return a;
     }
     const bool linkFiles = spec.mods.gameFiles && !plan.files.isEmpty();
     if (!spec.mods.gameFiles && !plan.files.isEmpty())
-        a.skipped << QStringLiteral("%1 doesn't load mods that replace game files; %2 of them are left out.").arg(spec.name).arg(plan.files.size());
+        a.skipped << XT("%1 doesn't load mods that replace game files; %2 of them are left out.").arg(spec.name).arg(plan.files.size());
     QList<QPair<QString, QString>> plugins;
     for (const auto& plugin : plan.plugins) {
         if (spec.mods.pluginsInto.isEmpty())
@@ -160,10 +161,10 @@ Applied apply(const RunnerSpec& spec, const Plan& plan, const QString& modsRoot,
         if (spec.mods.pluginExtensions.contains(QFileInfo(plugin.first).suffix().toLower()))
             plugins << plugin;
         else
-            a.skipped << QStringLiteral("%1 loads only %2 plugins, so %3 is left out.").arg(spec.name, exts(spec.mods.pluginExtensions), plugin.first);
+            a.skipped << XT("%1 loads only %2 plugins, so %3 is left out.").arg(spec.name, exts(spec.mods.pluginExtensions), plugin.first);
     }
     if (spec.mods.pluginsInto.isEmpty() && !plan.plugins.isEmpty())
-        a.skipped << QStringLiteral("%1 doesn't load plugin mods; %2 of them are left out.").arg(spec.name).arg(plan.plugins.size());
+        a.skipped << XT("%1 doesn't load plugin mods; %2 of them are left out.").arg(spec.name).arg(plan.plugins.size());
     if (!linkFiles && plugins.isEmpty())
         return a;
 
@@ -180,7 +181,7 @@ Applied apply(const RunnerSpec& spec, const Plan& plan, const QString& modsRoot,
     journal.insert(QStringLiteral("createdInto"), !into.isEmpty() && !QFileInfo::exists(into));
     const QString record = journalPath(modsRoot, id);
     if (!writeJournal(record, journal)) {
-        a.error = QStringLiteral("Could not write %1.").arg(QDir::toNativeSeparators(record));
+        a.error = XT("Could not write %1.").arg(QDir::toNativeSeparators(record));
         return a;
     }
     const auto failed = [&](const QString& message) {
@@ -195,7 +196,7 @@ Applied apply(const RunnerSpec& spec, const Plan& plan, const QString& modsRoot,
     if (linkFiles) {
         QDir(linked).removeRecursively();
         if (!QDir().mkpath(linked))
-            return failed(QStringLiteral("Could not make %1 for the game's mods.").arg(QDir::toNativeSeparators(linked)));
+            return failed(XT("Could not make %1 for the game's mods.").arg(QDir::toNativeSeparators(linked)));
         QMap<QString, QString> replaced; // lowercase path -> the game's own spelling, else the mod's
         for (const auto& file : plan.files)
             replaced.insert(file.first.toLower(), file.first);
@@ -216,14 +217,14 @@ Applied apply(const RunnerSpec& spec, const Plan& plan, const QString& modsRoot,
             }
             QDir().mkpath(QFileInfo(to).absolutePath());
             if (!hardLink(info.isSymLink() ? info.canonicalFilePath() : info.filePath(), to))
-                return failed(QStringLiteral("Could not link %1 into %2: mods that replace game files need the game on %3 whose folder holding it can be written to.")
+                return failed(XT("Could not link %1 into %2: mods that replace game files need the game on %3 whose folder holding it can be written to.")
                                   .arg(QDir::toNativeSeparators(rel), QDir::toNativeSeparators(linked), kLinkingDrive));
         }
         for (const auto& file : plan.files) {
             const QString to = QDir(linked).filePath(replaced.value(file.first.toLower()));
             QDir().mkpath(QFileInfo(to).absolutePath());
             if (!hardLink(file.second, to) && !QFile::copy(file.second, to))
-                return failed(QStringLiteral("Could not put the mod file %1 into %2.").arg(QDir::toNativeSeparators(file.first), QDir::toNativeSeparators(linked)));
+                return failed(XT("Could not put the mod file %1 into %2.").arg(QDir::toNativeSeparators(file.first), QDir::toNativeSeparators(linked)));
             ++a.files;
         }
         a.gameFolder = linked;
@@ -237,10 +238,10 @@ Applied apply(const RunnerSpec& spec, const Plan& plan, const QString& modsRoot,
             if (QFileInfo::exists(target)) {
                 QDir().mkpath(backup);
                 if (!QFile::rename(target, QDir(backup).filePath(plugin.first)))
-                    return failed(QStringLiteral("Could not move %1 aside for the plugin of that name.").arg(QDir::toNativeSeparators(target)));
+                    return failed(XT("Could not move %1 aside for the plugin of that name.").arg(QDir::toNativeSeparators(target)));
             }
             if (!QFile::copy(plugin.second, target))
-                return failed(QStringLiteral("Could not copy the plugin %1 into %2.").arg(plugin.first, QDir::toNativeSeparators(into)));
+                return failed(XT("Could not copy the plugin %1 into %2.").arg(plugin.first, QDir::toNativeSeparators(into)));
             ++a.plugins;
         }
     }
@@ -262,7 +263,7 @@ bool undo(const QString& modsRoot, const QString& game, QString* error)
     f.close();
     if (o.isEmpty()) {
         if (error)
-            *error = QStringLiteral("%1 could not be read.").arg(QDir::toNativeSeparators(record));
+            *error = XT("%1 could not be read.").arg(QDir::toNativeSeparators(record));
         return false;
     }
     QStringList problems;
@@ -290,7 +291,7 @@ bool undo(const QString& modsRoot, const QString& game, QString* error)
     const QString linked = o.value(QLatin1String("linked")).toString();
     if (!linked.isEmpty()) {
         if (!isLinkedFolder(linked, game))
-            problems << QStringLiteral("%1 is not a linked folder the launcher makes").arg(QDir::toNativeSeparators(linked));
+            problems << XT("%1 is not a linked folder the launcher makes").arg(QDir::toNativeSeparators(linked));
         else if (QFileInfo::exists(linked) && !QDir(linked).removeRecursively())
             problems << QStringLiteral("could not remove %1").arg(QDir::toNativeSeparators(linked));
         else
@@ -368,14 +369,14 @@ QString describe(const RunnerSpec& spec)
     const RunnerSpec::ModLoading& m = spec.mods;
     QString text;
     if (!m.loadsMods())
-        text = QStringLiteral("This runner doesn't load mods.");
+        text = XT("This runner doesn't load mods.");
     else if (m.gameFiles && !m.pluginsInto.isEmpty())
-        text = QStringLiteral("Mods that replace game files play from a linked copy of the game's folder; plugin mods (%1) go in its %2 folder for the run.")
+        text = XT("Mods that replace game files play from a linked copy of the game's folder; plugin mods (%1) go in its %2 folder for the run.")
                    .arg(exts(m.pluginExtensions), pluginFolder(m.pluginsInto));
     else if (m.gameFiles)
-        text = QStringLiteral("Mods that replace game files play from a linked copy of the game's folder. It loads no plugin mods.");
+        text = XT("Mods that replace game files play from a linked copy of the game's folder. It loads no plugin mods.");
     else
-        text = QStringLiteral("Plugin mods (%1) go in its %2 folder for the run. It loads no mods that replace game files.")
+        text = XT("Plugin mods (%1) go in its %2 folder for the run. It loads no mods that replace game files.")
                    .arg(exts(m.pluginExtensions), pluginFolder(m.pluginsInto));
     return m.note.isEmpty() ? text : text + QLatin1Char(' ') + m.note;
 }

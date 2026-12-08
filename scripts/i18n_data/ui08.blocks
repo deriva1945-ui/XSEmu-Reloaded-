@@ -1,0 +1,1620 @@
+#761
+es: Sincronización automática para %1, %2: %3.
+fr: Synchronisation automatique pour %1, %2 : %3.
+de: Automatischer Abgleich für %1, %2: %3.
+it: Sincronizzazione automatica per %1, %2: %3.
+pt: Sincronização automática para %1, %2: %3.
+pl: Automatyczna synchronizacja dla %1, %2: %3.
+ru: Автосинхронизация для %1, %2: %3.
+ja: %1、%2 の自動同期: %3。
+ko: %1, %2 자동 동기화: %3.
+zh: %1、%2 的自动同步：%3。
+tw: %1、%2 的自動同步：%3。
+#762
+es: Partidas de %1
+fr: Sauvegardes de %1
+de: Spielstände von %1
+it: Salvataggi di %1
+pt: Saves de %1
+pl: Zapisy %1
+ru: Сохранения %1
+ja: %1 のセーブ
+ko: %1 세이브
+zh: %1 存档
+tw: %1 存檔
+#763
+es: Partidas de una instalación preparada antes de XSEmu Reloaded. Se quedan donde están; la sincronización las lee al iniciar un juego y puedes transferirlas a un runner.
+fr: Sauvegardes d'une installation antérieure à XSEmu Reloaded. Elles restent en place ; la synchronisation les lit au lancement d'un jeu et vous pouvez les transférer vers un runner.
+de: Spielstände einer Installation von vor XSEmu Reloaded. Sie bleiben, wo sie sind; der Abgleich liest sie beim Spielstart, und Sie können sie auf einen Runner übertragen.
+it: Salvataggi di un'installazione precedente a XSEmu Reloaded. Restano dove sono; la sincronizzazione li legge all'avvio di un gioco e puoi trasferirli a un runner.
+pt: Saves de uma instalação anterior ao XSEmu Reloaded. Ficam onde estão; a sincronização os lê quando um jogo inicia, e você pode transferi-los para um runner.
+pl: Zapisy z instalacji sprzed XSEmu Reloaded. Zostają na miejscu; synchronizacja odczytuje je przy starcie gry, a możesz je przenieść do runnera.
+ru: Сохранения установки, сделанной до XSEmu Reloaded. Они остаются на месте; синхронизация читает их при запуске игры, и их можно перенести в раннер.
+ja: XSEmu Reloaded より前に設定したインストールのセーブです。そのままの場所に残り、ゲーム開始時に同期が読み込みます。ランナーへ転送することもできます。
+ko: XSEmu Reloaded 이전에 설정한 설치의 세이브입니다. 그대로 두며, 게임 시작 시 동기화가 읽고, 러너로 옮길 수 있습니다.
+zh: 在 XSEmu Reloaded 之前设置的安装中的存档。它们保留在原处；游戏启动时同步会读取它们，你也可以把它们转移到运行器。
+tw: 在 XSEmu Reloaded 之前設定的安裝中的存檔。它們保留在原處；遊戲啟動時同步會讀取它們，你也可以把它們轉移到執行器。
+#764
+es: Este lanzador ya no ejecuta este runner. Sus partidas se quedan donde están; transfiérelas a un runner para seguir jugando.
+fr: Ce lanceur ne lance plus ce runner. Ses sauvegardes restent en place ; transférez-les vers un runner pour continuer à jouer.
+de: Dieser Launcher führt diesen Runner nicht mehr aus. Seine Spielstände bleiben, wo sie sind; übertragen Sie sie auf einen Runner, um weiterzuspielen.
+it: Questo launcher non esegue più questo runner. I suoi salvataggi restano dove sono; trasferiscili a un runner per continuare a giocare.
+pt: Este launcher não roda mais este runner. Os saves ficam onde estão; transfira-os para um runner para continuar jogando.
+pl: Ten launcher nie uruchamia już tego runnera. Jego zapisy zostają na miejscu; przenieś je do runnera, aby grać dalej.
+ru: Этот лаунчер больше не запускает этот раннер. Его сохранения остаются на месте; перенесите их в раннер, чтобы продолжить игру.
+ja: このランチャーはこのランナーをもう実行しません。セーブはそのまま残ります。プレイを続けるにはランナーへ転送してください。
+ko: 이 런처는 더 이상 이 러너를 실행하지 않습니다. 세이브는 그대로 남으니, 계속 플레이하려면 러너로 옮기세요.
+zh: 此启动器已不再运行此运行器。其存档保留在原处；转移到某个运行器即可继续游玩。
+tw: 此啟動器已不再執行此執行器。其存檔保留在原處；轉移到某個執行器即可繼續遊玩。
+#765
+es: Las partidas y transferencias de %1 aún no están verificadas para este runner.
+fr: Les sauvegardes et transferts de %1 ne sont pas encore vérifiés pour ce runner.
+de: Spielstände und Übertragungen von %1 sind für diesen Runner noch nicht verifiziert.
+it: Salvataggi e trasferimenti di %1 non sono ancora verificati per questo runner.
+pt: Saves e transferências de %1 ainda não foram verificados para este runner.
+pl: Zapisy i transfery %1 nie są jeszcze zweryfikowane dla tego runnera.
+ru: Сохранения и переносы %1 для этого раннера ещё не проверены.
+ja: %1 のセーブと転送は、このランナーではまだ確認されていません。
+ko: %1의 세이브와 전송은 이 러너에서 아직 확인되지 않았습니다.
+zh: %1 的存档和转移尚未针对此运行器验证。
+tw: %1 的存檔和轉移尚未針對此執行器驗證。
+#766
+es: Aún no hay partidas en la carpeta de este runner. Aparecerán aquí después de jugar con él.
+fr: Pas encore de sauvegardes dans le dossier de ce runner. Elles apparaîtront ici après avoir joué avec.
+de: Noch keine Spielstände im Speicherordner dieses Runners. Sie erscheinen hier, nachdem Sie damit gespielt haben.
+it: Ancora nessun salvataggio nella cartella di questo runner. Compariranno qui dopo averci giocato.
+pt: Ainda não há saves na pasta deste runner. Eles aparecem aqui depois que você jogar com ele.
+pl: Brak zapisów w folderze tego runnera. Pojawią się tutaj po zagraniu.
+ru: В папке сохранений этого раннера пока пусто. Сохранения появятся здесь после игры.
+ja: このランナーのセーブフォルダーにはまだセーブがありません。プレイ後にここに表示されます。
+ko: 이 러너의 세이브 폴더에 아직 세이브가 없습니다. 플레이하면 여기에 표시됩니다.
+zh: 此运行器的存档文件夹中还没有存档。用它游玩后会显示在这里。
+tw: 此執行器的存檔資料夾中還沒有存檔。用它遊玩後會顯示在這裡。
+#767
+es: Ranura %1  ·  %2  ·  %3
+fr: Emplacement %1  ·  %2  ·  %3
+de: Slot %1  ·  %2  ·  %3
+it: Slot %1  ·  %2  ·  %3
+pt: Slot %1  ·  %2  ·  %3
+pl: Slot %1  ·  %2  ·  %3
+ru: Слот %1  ·  %2  ·  %3
+ja: スロット %1  ·  %2  ·  %3
+ko: 슬롯 %1  ·  %2  ·  %3
+zh: 槽位 %1  ·  %2  ·  %3
+tw: 槽位 %1  ·  %2  ·  %3
+#768
+es: Transferir…
+fr: Transférer…
+de: Übertragen…
+it: Trasferisci…
+pt: Transferir…
+pl: Przenieś…
+ru: Перенести…
+ja: 転送…
+ko: 전송…
+zh: 转移…
+tw: 轉移…
+#769
+es: Compartir ZIP…
+fr: Partager un ZIP…
+de: ZIP teilen…
+it: Condividi ZIP…
+pt: Compartilhar ZIP…
+pl: Udostępnij ZIP…
+ru: Поделиться ZIP…
+ja: ZIP を共有…
+ko: ZIP 공유…
+zh: 分享 ZIP…
+tw: 分享 ZIP…
+#770
+es: Transferir partida
+fr: Transférer la sauvegarde
+de: Spielstand übertragen
+it: Trasferisci salvataggio
+pt: Transferir save
+pl: Przenieś zapis
+ru: Перенести сохранение
+ja: セーブを転送
+ko: 세이브 전송
+zh: 转移存档
+tw: 轉移存檔
+#771
+es: Copia la ranura %1 desde %2. El origen queda tal cual.
+fr: Copie l'emplacement %1 depuis %2. La source reste intacte.
+de: Kopiert Slot %1 von %2. Die Quelle bleibt unverändert.
+it: Copia lo slot %1 da %2. L'origine resta com'è.
+pt: Copia o slot %1 de %2. A origem fica como está.
+pl: Kopiuje slot %1 z %2. Źródło pozostaje bez zmian.
+ru: Копирует слот %1 из %2. Источник не изменяется.
+ja: %2 からスロット %1 をコピーします。コピー元はそのままです。
+ko: %2에서 슬롯 %1을(를) 복사합니다. 원본은 그대로 둡니다.
+zh: 从 %2 复制槽位 %1。来源保持不变。
+tw: 從 %2 複製槽位 %1。來源保持不變。
+#772
+es: Transfiriendo partida
+fr: Transfert de la sauvegarde
+de: Spielstand wird übertragen
+it: Trasferimento del salvataggio
+pt: Transferindo save
+pl: Przenoszenie zapisu
+ru: Перенос сохранения
+ja: セーブを転送中
+ko: 세이브 전송 중
+zh: 正在转移存档
+tw: 正在轉移存檔
+#773
+es: Transferida a %1.
+fr: Transférée vers %1.
+de: Auf %1 übertragen.
+it: Trasferito a %1.
+pt: Transferido para %1.
+pl: Przeniesiono do %1.
+ru: Перенесено в %1.
+ja: %1 に転送しました。
+ko: %1(으)로 전송했습니다.
+zh: 已转移到 %1。
+tw: 已轉移到 %1。
+#774
+es: Copia de seguridad
+fr: Sauvegarde de secours
+de: Sicherung
+it: Backup
+pt: Backup
+pl: Kopia zapasowa
+ru: Резервная копия
+ja: バックアップ
+ko: 백업
+zh: 备份
+tw: 備份
+#775
+es: Copia de seguridad de la ranura %1
+fr: Sauvegarde de secours de l'emplacement %1
+de: Sicherung von Slot %1
+it: Backup dello slot %1
+pt: Backup do slot %1
+pl: Kopia zapasowa slotu %1
+ru: Резервная копия слота %1
+ja: スロット %1 のバックアップ
+ko: 슬롯 %1 백업
+zh: 槽位 %1 的备份
+tw: 槽位 %1 的備份
+#776
+es: Hecha el %1, antes de que otra partida la sustituyera
+fr: Faite le %1, avant qu'une sauvegarde ne la remplace
+de: Erstellt am %1, bevor ein Spielstand ihn ersetzte
+it: Creato il %1, prima che un salvataggio lo sostituisse
+pt: Feito em %1, antes que um save o substituísse
+pl: Utworzona %1, zanim zastąpił ją inny zapis
+ru: Создана %1, до замены сохранением
+ja: %1 に作成（セーブで置き換えられる前）
+ko: %1에 만듦(세이브가 바꾸기 전)
+zh: 创建于 %1，在被存档替换之前
+tw: 建立於 %1，在被存檔取代之前
+#777
+es: Restaurar
+fr: Restaurer
+de: Wiederherstellen
+it: Ripristina
+pt: Restaurar
+pl: Przywróć
+ru: Восстановить
+ja: 復元
+ko: 복원
+zh: 恢复
+tw: 還原
+#778
+es: Restaurando copia de seguridad
+fr: Restauration de la sauvegarde
+de: Sicherung wird wiederhergestellt
+it: Ripristino del backup
+pt: Restaurando backup
+pl: Przywracanie kopii zapasowej
+ru: Восстановление резервной копии
+ja: バックアップを復元中
+ko: 백업 복원 중
+zh: 正在恢复备份
+tw: 正在還原備份
+#779
+es: Copia restaurada en %1.
+fr: Sauvegarde restaurée dans %1.
+de: Sicherung in %1 wiederhergestellt.
+it: Backup ripristinato in %1.
+pt: Backup restaurado em %1.
+pl: Przywrócono kopię do %1.
+ru: Резервная копия восстановлена в %1.
+ja: %1 にバックアップを復元しました。
+ko: %1에 백업을 복원했습니다.
+zh: 已将备份恢复到 %1。
+tw: 已將備份還原到 %1。
+#780
+es: Compartir una partida como ZIP
+fr: Partager une sauvegarde en ZIP
+de: Spielstand als ZIP teilen
+it: Condividi un salvataggio come ZIP
+pt: Compartilhar um save como ZIP
+pl: Udostępnij zapis jako ZIP
+ru: Поделиться сохранением в ZIP
+ja: セーブを ZIP で共有
+ko: 세이브를 ZIP으로 공유
+zh: 将存档分享为 ZIP
+tw: 將存檔分享為 ZIP
+#781
+es: Creando ZIP para compartir
+fr: Création du ZIP de partage
+de: Teil-ZIP wird erstellt
+it: Creazione dello ZIP da condividere
+pt: Criando ZIP para compartilhar
+pl: Tworzenie ZIP do udostępnienia
+ru: Создание ZIP для отправки
+ja: 共有用 ZIP を作成中
+ko: 공유용 ZIP 만드는 중
+zh: 正在创建分享 ZIP
+tw: 正在建立分享 ZIP
+#782
+es: ZIP guardado. Comparte el archivo solo con gente de confianza.
+fr: ZIP enregistré. Ne partagez le fichier qu'avec des personnes de confiance.
+de: ZIP gespeichert. Teilen Sie die Datei nur mit Menschen, denen Sie vertrauen.
+it: ZIP salvato. Condividi il file solo con persone di fiducia.
+pt: ZIP salvo. Compartilhe o arquivo só com pessoas de confiança.
+pl: ZIP zapisany. Udostępniaj plik tylko zaufanym osobom.
+ru: ZIP сохранён. Передавайте файл только тем, кому доверяете.
+ja: ZIP を保存しました。信頼できる相手とだけ共有してください。
+ko: ZIP을 저장했습니다. 신뢰하는 사람과만 공유하세요.
+zh: ZIP 已保存。请只与信任的人分享此文件。
+tw: ZIP 已儲存。請只與信任的人分享此檔案。
+#783
+es: Importar partidas
+fr: Importer des sauvegardes
+de: Spielstände importieren
+it: Importa salvataggi
+pt: Importar saves
+pl: Importuj zapisy
+ru: Импорт сохранений
+ja: セーブをインポート
+ko: 세이브 가져오기
+zh: 导入存档
+tw: 匯入存檔
+#784
+es: Elige un ZIP o carpeta de partidas de XSEmu, de un runner community-runtime o del almacenamiento conectado de Xbox. El lanzador detecta el formato y no toca el origen.
+fr: Choisissez un ZIP ou dossier de sauvegardes venant de XSEmu, d'un runner community-runtime ou du stockage connecté Xbox. Le lanceur détecte le format et laisse la source intacte.
+de: Wählen Sie ein Spielstand-ZIP oder einen Ordner aus XSEmu, einem community-runtime-Runner oder dem verbundenen Xbox-Speicher. Der Launcher erkennt das Format und lässt die Quelle unverändert.
+it: Scegli uno ZIP o una cartella di salvataggi da XSEmu, da un runner community-runtime o dall'archiviazione connessa Xbox. Il launcher riconosce il formato e lascia intatta l'origine.
+pt: Escolha um ZIP ou pasta de saves do XSEmu, de um runner community-runtime ou do armazenamento conectado do Xbox. O launcher detecta o formato e não mexe na origem.
+pl: Wybierz ZIP lub folder zapisów z XSEmu, runnera community-runtime lub pamięci połączonej Xbox. Launcher rozpozna format i nie zmieni źródła.
+ru: Выберите ZIP или папку сохранений из XSEmu, раннера community-runtime или подключённого хранилища Xbox. Лаунчер определит формат и не тронет источник.
+ja: XSEmu、community-runtime ランナー、または Xbox 接続ストレージのセーブ ZIP かフォルダーを選んでください。ランチャーが形式を判別し、元データには手を加えません。
+ko: XSEmu, community-runtime 러너, Xbox 연결 저장소의 세이브 ZIP이나 폴더를 고르세요. 런처가 형식을 감지하며 원본은 건드리지 않습니다.
+zh: 选择来自 XSEmu、community-runtime 运行器或 Xbox 连接存储的存档 ZIP 或文件夹。启动器会识别格式，且不改动来源。
+tw: 選擇來自 XSEmu、community-runtime 執行器或 Xbox 連線儲存空間的存檔 ZIP 或資料夾。啟動器會識別格式，且不改動來源。
+#785
+es: Elegir ZIP…
+fr: Choisir un ZIP…
+de: ZIP wählen…
+it: Scegli ZIP…
+pt: Escolher ZIP…
+pl: Wybierz ZIP…
+ru: Выбрать ZIP…
+ja: ZIP を選択…
+ko: ZIP 선택…
+zh: 选择 ZIP…
+tw: 選擇 ZIP…
+#786
+es: Elige una carpeta de partidas
+fr: Choisissez un dossier de sauvegardes
+de: Spielstand-Ordner wählen
+it: Scegli una cartella di salvataggi
+pt: Escolha uma pasta de saves
+pl: Wybierz folder zapisów
+ru: Выберите папку сохранений
+ja: セーブフォルダーを選択
+ko: 세이브 폴더 선택
+zh: 选择存档文件夹
+tw: 選擇存檔資料夾
+#787
+es: Elige un ZIP de partidas
+fr: Choisissez un ZIP de sauvegardes
+de: Spielstand-ZIP wählen
+it: Scegli uno ZIP di salvataggi
+pt: Escolha um ZIP de saves
+pl: Wybierz ZIP z zapisami
+ru: Выберите ZIP с сохранениями
+ja: セーブ ZIP を選択
+ko: 세이브 ZIP 선택
+zh: 选择存档 ZIP
+tw: 選擇存檔 ZIP
+#788
+es: Elige qué runner recibe las ranuras de partida encontradas en este origen.
+fr: Choisissez quel runner reçoit les emplacements trouvés dans cette source.
+de: Wählen Sie, welcher Runner die in dieser Quelle gefundenen Slots erhält.
+it: Scegli quale runner riceve gli slot trovati in questa origine.
+pt: Escolha qual runner recebe os slots encontrados nesta origem.
+pl: Wybierz, który runner otrzyma sloty znalezione w tym źródle.
+ru: Выберите, какой раннер получит слоты, найденные в этом источнике.
+ja: このソースで見つかったセーブスロットを受け取るランナーを選んでください。
+ko: 이 원본에서 찾은 세이브 슬롯을 받을 러너를 고르세요.
+zh: 选择由哪个运行器接收此来源中找到的存档槽位。
+tw: 選擇由哪個執行器接收此來源中找到的存檔槽位。
+#789
+es: Leyendo partidas
+fr: Lecture des sauvegardes
+de: Spielstände werden gelesen
+it: Lettura dei salvataggi
+pt: Lendo saves
+pl: Odczytywanie zapisów
+ru: Чтение сохранений
+ja: セーブを読み込み中
+ko: 세이브 읽는 중
+zh: 正在读取存档
+tw: 正在讀取存檔
+#790
+es: Importadas en %1.
+fr: Importées dans %1.
+de: In %1 importiert.
+it: Importati in %1.
+pt: Importados para %1.
+pl: Zaimportowano do %1.
+ru: Импортировано в %1.
+ja: %1 にインポートしました。
+ko: %1(으)로 가져왔습니다.
+zh: 已导入到 %1。
+tw: 已匯入到 %1。
+#791
+es: Si el runner tiene una ranura igual, el lanzador verifica una copia de seguridad antes de sustituirla.
+fr: Si le runner a un emplacement correspondant, le lanceur vérifie une sauvegarde de secours avant de le remplacer.
+de: Hat der Runner einen passenden Slot, prüft der Launcher vor dem Ersetzen eine Sicherung.
+it: Se il runner ha uno slot corrispondente, il launcher verifica un backup prima di sostituirlo.
+pt: Se o runner tiver um slot correspondente, o launcher confere um backup antes de substituí-lo.
+pl: Jeśli runner ma pasujący slot, launcher weryfikuje kopię zapasową przed jego zastąpieniem.
+ru: Если у раннера есть такой же слот, лаунчер проверяет резервную копию перед заменой.
+ja: ランナーに一致するスロットがある場合、ランチャーは置き換える前にバックアップを確認します。
+ko: 러너에 같은 슬롯이 있으면 런처가 바꾸기 전에 백업을 확인합니다.
+zh: 如果运行器有对应槽位，启动器会在替换前验证备份。
+tw: 如果執行器有對應槽位，啟動器會在取代前驗證備份。
+#792
+es: Espera a que el emulador se detenga.
+fr: Attendez l'arrêt de l'émulateur.
+de: Warten Sie, bis der Emulator stoppt.
+it: Attendi che l'emulatore si fermi.
+pt: Aguarde o emulador parar.
+pl: Poczekaj, aż emulator się zatrzyma.
+ru: Дождитесь остановки эмулятора.
+ja: エミュレーターが停止するまでお待ちください。
+ko: 에뮬레이터가 멈출 때까지 기다리세요.
+zh: 请等待模拟器停止。
+tw: 請等待模擬器停止。
+#793
+es: Preparando los archivos de partida locales
+fr: Préparation des fichiers de sauvegarde locaux
+de: Lokale Spielstanddateien werden vorbereitet
+it: Preparazione dei file di salvataggio locali
+pt: Preparando arquivos de save locais
+pl: Przygotowywanie lokalnych plików zapisu
+ru: Подготовка локальных файлов сохранений
+ja: ローカルのセーブファイルを準備中
+ko: 로컬 세이브 파일 준비 중
+zh: 正在准备本地存档文件
+tw: 正在準備本機存檔檔案
+#794
+es: Copiar versión
+fr: Copier la version
+de: Version kopieren
+it: Copia versione
+pt: Copiar versão
+pl: Kopiuj wersję
+ru: Копировать версию
+ja: バージョンをコピー
+ko: 버전 복사
+zh: 复制版本
+tw: 複製版本
+#795
+es: No encontrado.
+fr: Introuvable.
+de: Nicht gefunden.
+it: Non trovato.
+pt: Não encontrado.
+pl: Nie znaleziono.
+ru: Не найдено.
+ja: 見つかりません。
+ko: 찾을 수 없습니다.
+zh: 未找到。
+tw: 找不到。
+#796
+es: Preguntando al emulador su versión...
+fr: Demande de sa version à l'émulateur...
+de: Emulator wird nach seiner Version gefragt...
+it: Richiesta della versione all'emulatore...
+pt: Perguntando a versão ao emulador...
+pl: Pytanie emulatora o wersję...
+ru: Запрос версии у эмулятора...
+ja: エミュレーターにバージョンを問い合わせ中...
+ko: 에뮬레이터에 버전을 묻는 중...
+zh: 正在询问模拟器的版本...
+tw: 正在詢問模擬器的版本...
+#797
+es: No dijo qué versión es, así que el lanzador no lo iniciará.
+fr: Il n'a pas indiqué sa version, donc le lanceur ne le démarrera pas.
+de: Er hat seine Version nicht genannt, daher startet der Launcher ihn nicht.
+it: Non ha indicato la sua versione, quindi il launcher non lo avvierà.
+pt: Ele não disse qual versão é, então o launcher não vai iniciá-lo.
+pl: Nie podał swojej wersji, więc launcher go nie uruchomi.
+ru: Он не сообщил свою версию, поэтому лаунчер его не запустит.
+ja: バージョンが返されなかったため、ランチャーは起動しません。
+ko: 버전을 알려 주지 않아 런처가 시작하지 않습니다.
+zh: 它没有报告版本，因此启动器不会启动它。
+tw: 它沒有回報版本，因此啟動器不會啟動它。
+#798
+es: Versión aún no consultada: el emulador está ocupado.
+fr: Version pas encore demandée : l'émulateur est occupé.
+de: Version noch nicht abgefragt: Der Emulator ist beschäftigt.
+it: Versione non ancora richiesta: l'emulatore è occupato.
+pt: Versão ainda não consultada: o emulador está ocupado.
+pl: Jeszcze nie zapytano o wersję: emulator jest zajęty.
+ru: Версия ещё не запрошена: эмулятор занят.
+ja: まだバージョンを問い合わせていません: エミュレーターが使用中です。
+ko: 아직 버전을 묻지 않음: 에뮬레이터가 사용 중입니다.
+zh: 尚未询问版本：模拟器正忙。
+tw: 尚未詢問版本：模擬器正忙。
+#799
+es: No informó ninguna versión.
+fr: Aucune version signalée.
+de: Keine Version gemeldet.
+it: Nessuna versione segnalata.
+pt: Nenhuma versão informada.
+pl: Nie zgłoszono wersji.
+ru: Версия не сообщена.
+ja: バージョンの報告がありません。
+ko: 보고된 버전 없음.
+zh: 未报告版本。
+tw: 未回報版本。
+#800
+es: Listo para el lanzador.
+fr: Prêt pour le lanceur.
+de: Bereit für den Launcher.
+it: Pronto per il launcher.
+pt: Pronto para o launcher.
+pl: Gotowy dla launchera.
+ru: Готов к работе с лаунчером.
+ja: ランチャーの準備ができました。
+ko: 런처 사용 준비됨.
+zh: 已可供启动器使用。
+tw: 已可供啟動器使用。
+#801
+es: Esta compilación de XSEmu Core es demasiado antigua para el lanzador: Jugar y Precalentar quedan desactivados.
+fr: Cette version de XSEmu Core est trop ancienne pour le lanceur : Jouer et Préchauffer restent désactivés.
+de: Dieser XSEmu-Core-Build ist zu alt für den Launcher: Spielen und Aufwärmen bleiben aus.
+it: Questa build di XSEmu Core è troppo vecchia per il launcher: Gioca e Riscaldamento restano disattivati.
+pt: Esta build do XSEmu Core é antiga demais para o launcher: Jogar e Aquecimento ficam desligados.
+pl: Ta kompilacja XSEmu Core jest za stara dla launchera: Graj i Rozgrzewka pozostają wyłączone.
+ru: Эта сборка XSEmu Core слишком стара для лаунчера: «Играть» и «Прогрев» отключены.
+ja: この XSEmu Core ビルドはランチャーには古すぎるため、プレイとウォームアップは無効のままです。
+ko: 이 XSEmu Core 빌드는 런처에 비해 너무 오래되어 플레이와 워밍업이 꺼져 있습니다.
+zh: 此 XSEmu Core 构建对启动器来说太旧：“开始游戏”和“预热”保持关闭。
+tw: 此 XSEmu Core 建置對啟動器來說太舊：「開始遊戲」和「預熱」保持關閉。
+#802
+es: %1, lanzador %2
+fr: %1, lanceur %2
+de: %1, Launcher %2
+it: %1, launcher %2
+pt: %1, launcher %2
+pl: %1, launcher %2
+ru: %1, лаунчер %2
+ja: %1、ランチャー %2
+ko: %1, 런처 %2
+zh: %1，启动器 %2
+tw: %1，啟動器 %2
+#803
+es: Licencia GPL-3.0
+fr: Licence GPL-3.0
+de: GPL-3.0-Lizenz
+it: Licenza GPL-3.0
+pt: Licença GPL-3.0
+pl: Licencja GPL-3.0
+ru: Лицензия GPL-3.0
+ja: GPL-3.0 ライセンス
+ko: GPL-3.0 라이선스
+zh: GPL-3.0 许可证
+tw: GPL-3.0 授權條款
+#804
+es: Licencia de Qt (LGPL-3.0)
+fr: Licence de Qt (LGPL-3.0)
+de: Qt-Lizenz (LGPL-3.0)
+it: Licenza di Qt (LGPL-3.0)
+pt: Licença do Qt (LGPL-3.0)
+pl: Licencja Qt (LGPL-3.0)
+ru: Лицензия Qt (LGPL-3.0)
+ja: Qt ライセンス（LGPL-3.0）
+ko: Qt 라이선스(LGPL-3.0)
+zh: Qt 许可证（LGPL-3.0）
+tw: Qt 授權條款（LGPL-3.0）
+#805
+es: Código fuente de XCL
+fr: Source de XCL
+de: XCL-Quellcode
+it: Sorgente di XCL
+pt: Código-fonte do XCL
+pl: Źródła XCL
+ru: Исходники XCL
+ja: XCL のソース
+ko: XCL 소스
+zh: XCL 源码
+tw: XCL 原始碼
+#806
+es: Objetivos de menor resolución y asignaciones más pequeñas. El modelo para el que está ajustado XSEmu Core.
+fr: Cibles de résolution plus basses et allocations plus petites. Le modèle pour lequel XSEmu Core est optimisé.
+de: Niedrigere Auflösungsziele und kleinere Zuweisungen. Das Modell, auf das XSEmu Core abgestimmt ist.
+it: Target di risoluzione più bassi e allocazioni più piccole. Il modello per cui è ottimizzato XSEmu Core.
+pt: Alvos de resolução menores e alocações menores. O modelo para o qual o XSEmu Core é ajustado.
+pl: Niższe docelowe rozdzielczości i mniejsze przydziały. Model, do którego dostrojony jest XSEmu Core.
+ru: Меньшие целевые разрешения и выделения памяти. Модель, под которую настроен XSEmu Core.
+ja: 低い解像度ターゲットと小さな割り当て。XSEmu Core が最適化されているモデルです。
+ko: 낮은 해상도 목표와 작은 할당. XSEmu Core가 맞춰진 모델입니다.
+zh: 较低的分辨率目标和较小的分配。XSEmu Core 针对的机型。
+tw: 較低的解析度目標和較小的配置。XSEmu Core 針對的機型。
+#807
+es: Objetivos de mayor resolución y asignaciones más grandes. Necesita mucha más RAM y VRAM.
+fr: Cibles de résolution plus élevées et allocations plus grandes. Nécessite beaucoup plus de RAM et de VRAM.
+de: Höhere Auflösungsziele und größere Zuweisungen. Braucht viel mehr RAM und VRAM.
+it: Target di risoluzione più alti e allocazioni più grandi. Richiede molta più RAM e VRAM.
+pt: Alvos de resolução maiores e alocações maiores. Precisa de muito mais RAM e VRAM.
+pl: Wyższe docelowe rozdzielczości i większe przydziały. Wymaga znacznie więcej RAM i VRAM.
+ru: Большие целевые разрешения и выделения памяти. Нужно намного больше RAM и VRAM.
+ja: 高い解像度ターゲットと大きな割り当て。はるかに多くの RAM と VRAM が必要です。
+ko: 높은 해상도 목표와 큰 할당. 훨씬 많은 RAM과 VRAM이 필요합니다.
+zh: 较高的分辨率目标和较大的分配。需要多得多的内存和显存。
+tw: 較高的解析度目標和較大的配置。需要多得多的記憶體和顯示記憶體。
+#808
+es: El cambio se aplica en el siguiente arranque. La caché de shaders la comparten ambos modelos, y el ajuste propio de un juego en sus detalles prevalece sobre este predeterminado.
+fr: Le changement s'applique au prochain lancement. Le cache de shaders est partagé par les deux modèles, et le réglage propre d'un jeu dans ses détails prime sur ce défaut.
+de: Der Wechsel gilt ab dem nächsten Start. Der Shader-Cache wird von beiden Modellen geteilt, und die eigene Einstellung eines Spiels in seinen Details hat Vorrang vor diesem Standard.
+it: Il cambio si applica al prossimo avvio. La cache degli shader è condivisa da entrambi i modelli e l'impostazione propria di un gioco nei dettagli prevale su questo predefinito.
+pt: A troca vale a partir da próxima inicialização. O cache de shaders é compartilhado pelos dois modelos, e a configuração própria de um jogo nos detalhes prevalece sobre este padrão.
+pl: Zmiana działa od następnego uruchomienia. Pamięć shaderów jest wspólna dla obu modeli, a własne ustawienie gry w jej szczegółach ma pierwszeństwo przed tym domyślnym.
+ru: Изменение вступит в силу при следующем запуске. Кэш шейдеров общий для обеих моделей, а собственная настройка игры в её подробностях важнее этого значения по умолчанию.
+ja: 切り替えは次回起動時に反映されます。シェーダーキャッシュは両モデルで共有され、ゲーム詳細での個別設定がこの既定値より優先されます。
+ko: 전환은 다음 실행부터 적용됩니다. 셰이더 캐시는 두 모델이 공유하며, 게임 세부 정보의 개별 설정이 이 기본값보다 우선합니다.
+zh: 切换将在下次启动时生效。两种机型共用着色器缓存，游戏详情中的单独设置优先于此默认值。
+tw: 切換將在下次啟動時生效。兩種機型共用著色器快取，遊戲詳細資料中的單獨設定優先於此預設值。
+#809
+es: Añadir carpeta...
+fr: Ajouter un dossier...
+de: Ordner hinzufügen...
+it: Aggiungi cartella...
+pt: Adicionar pasta...
+pl: Dodaj folder...
+ru: Добавить папку...
+ja: フォルダーを追加...
+ko: 폴더 추가...
+zh: 添加文件夹...
+tw: 新增資料夾...
+#810
+es: Volver a examinar
+fr: Réanalyser
+de: Erneut durchsuchen
+it: Analizza di nuovo
+pt: Verificar de novo
+pl: Skanuj ponownie
+ru: Пересканировать
+ja: 再スキャン
+ko: 다시 검색
+zh: 重新扫描
+tw: 重新掃描
+#811
+es: Siempre activado en este lanzador.
+fr: Toujours activé dans ce lanceur.
+de: In diesem Launcher immer an.
+it: Sempre attivo in questo launcher.
+pt: Sempre ligado neste launcher.
+pl: Zawsze włączone w tym launcherze.
+ru: В этом лаунчере всегда включено.
+ja: このランチャーでは常にオンです。
+ko: 이 런처에서는 항상 켜져 있습니다.
+zh: 在此启动器中始终开启。
+tw: 在此啟動器中始終開啟。
+#812
+es: Usar predeterminado
+fr: Utiliser la valeur par défaut
+de: Standard verwenden
+it: Usa predefinito
+pt: Usar padrão
+pl: Użyj domyślnego
+ru: По умолчанию
+ja: 既定値を使用
+ko: 기본값 사용
+zh: 使用默认值
+tw: 使用預設值
+#813
+es: Los runners de la comunidad se descargan y compilan aquí, con el toolchain de Rust que necesitan. Los runners ya instalados se quedan donde están; usa Cambiar ubicación en la página Runners para mover uno.
+fr: Les runners communautaires sont téléchargés et compilés ici, avec la chaîne d'outils Rust nécessaire. Les runners déjà installés restent en place ; utilisez Changer l'emplacement dans la page Runners pour en déplacer un.
+de: Community-Runner werden hier heruntergeladen und gebaut, mit der nötigen Rust-Toolchain. Bereits installierte Runner bleiben, wo sie sind; verschieben Sie einen über Ort ändern auf der Seite Runner.
+it: I runner della community vengono scaricati e compilati qui, con la toolchain di Rust che serve. I runner già installati restano dove sono; usa Cambia posizione nella pagina Runner per spostarne uno.
+pt: Runners da comunidade são baixados e compilados aqui, com o toolchain do Rust que precisam. Runners já instalados ficam onde estão; use Mudar local na página Runners para mover um.
+pl: Runnery społeczności są tu pobierane i kompilowane, z potrzebnym toolchainem Rusta. Zainstalowane runnery zostają na miejscu; użyj Zmień lokalizację na stronie Runnery, aby przenieść któryś.
+ru: Раннеры сообщества загружаются и собираются здесь вместе с нужным тулчейном Rust. Уже установленные остаются на месте; чтобы переместить раннер, используйте «Изменить место» на странице «Раннеры».
+ja: コミュニティのランナーは、ビルドに必要な Rust ツールチェーンと一緒にここにダウンロード・ビルドされます。インストール済みのランナーはそのままです。移動するにはランナーページの「場所を変更」を使ってください。
+ko: 커뮤니티 러너는 필요한 Rust 툴체인과 함께 여기에 다운로드·빌드됩니다. 이미 설치된 러너는 그대로 두며, 옮기려면 러너 페이지의 위치 변경을 쓰세요.
+zh: 社区运行器会在此下载并构建，并附带其所需的 Rust 工具链。已安装的运行器保留在原处；要移动请使用运行器页面的“更改位置”。
+tw: 社群執行器會在此下載並建置，並附帶其所需的 Rust 工具鏈。已安裝的執行器保留在原處；要移動請使用執行器頁面的「變更位置」。
+#814
+es: Elige una carpeta para los runners
+fr: Choisissez un dossier pour les runners
+de: Ordner für Runner wählen
+it: Scegli una cartella per i runner
+pt: Escolha uma pasta para os runners
+pl: Wybierz folder na runnery
+ru: Выберите папку для раннеров
+ja: ランナー用のフォルダーを選択
+ko: 러너용 폴더 선택
+zh: 选择运行器文件夹
+tw: 選擇執行器資料夾
+#815
+es: Borrar
+fr: Effacer
+de: Leeren
+it: Cancella
+pt: Limpar
+pl: Wyczyść
+ru: Очистить
+ja: クリア
+ko: 지우기
+zh: 清除
+tw: 清除
+#816
+es: Opcional
+fr: Facultatif
+de: Optional
+it: Facoltativo
+pt: Opcional
+pl: Opcjonalnie
+ru: Необязательно
+ja: 任意
+ko: 선택 사항
+zh: 可选
+tw: 選填
+#817
+es: Probar
+fr: Tester
+de: Testen
+it: Prova
+pt: Testar
+pl: Testuj
+ru: Проверить
+ja: テスト
+ko: 테스트
+zh: 测试
+tw: 測試
+#818
+es: Introduce antes una clave.
+fr: Saisissez d'abord une clé.
+de: Geben Sie zuerst einen Schlüssel ein.
+it: Inserisci prima una chiave.
+pt: Digite uma chave antes.
+pl: Najpierw wpisz klucz.
+ru: Сначала введите ключ.
+ja: 先にキーを入力してください。
+ko: 먼저 키를 입력하세요.
+zh: 请先输入密钥。
+tw: 請先輸入金鑰。
+#819
+es: Preguntando a SteamGridDB...
+fr: Interrogation de SteamGridDB...
+de: SteamGridDB wird gefragt...
+it: Richiesta a SteamGridDB...
+pt: Consultando o SteamGridDB...
+pl: Pytanie SteamGridDB...
+ru: Запрос к SteamGridDB...
+ja: SteamGridDB に問い合わせ中...
+ko: SteamGridDB에 묻는 중...
+zh: 正在询问 SteamGridDB...
+tw: 正在詢問 SteamGridDB...
+#820
+es: La clave funciona: SteamGridDB respondió a una búsqueda.
+fr: La clé fonctionne : SteamGridDB a répondu à une recherche.
+de: Der Schlüssel funktioniert: SteamGridDB hat eine Suche beantwortet.
+it: La chiave funziona: SteamGridDB ha risposto a una ricerca.
+pt: A chave funciona: o SteamGridDB respondeu a uma pesquisa.
+pl: Klucz działa: SteamGridDB odpowiedział na wyszukiwanie.
+ru: Ключ работает: SteamGridDB ответил на поиск.
+ja: キーは有効です。SteamGridDB が検索に応答しました。
+ko: 키가 작동합니다: SteamGridDB가 검색에 응답했습니다.
+zh: 密钥有效：SteamGridDB 响应了搜索。
+tw: 金鑰有效：SteamGridDB 回應了搜尋。
+#821
+es: SteamGridDB rechazó esta clave.
+fr: SteamGridDB a refusé cette clé.
+de: SteamGridDB hat diesen Schlüssel abgelehnt.
+it: SteamGridDB ha rifiutato questa chiave.
+pt: O SteamGridDB recusou esta chave.
+pl: SteamGridDB odrzucił ten klucz.
+ru: SteamGridDB отклонил этот ключ.
+ja: SteamGridDB がこのキーを拒否しました。
+ko: SteamGridDB가 이 키를 거부했습니다.
+zh: SteamGridDB 拒绝了此密钥。
+tw: SteamGridDB 拒絕了此金鑰。
+#822
+es: No se pudo contactar con SteamGridDB: %1
+fr: Impossible de joindre SteamGridDB : %1
+de: SteamGridDB war nicht erreichbar: %1
+it: Impossibile raggiungere SteamGridDB: %1
+pt: Não foi possível acessar o SteamGridDB: %1
+pl: Nie udało się połączyć z SteamGridDB: %1
+ru: Не удалось связаться со SteamGridDB: %1
+ja: SteamGridDB に接続できませんでした: %1
+ko: SteamGridDB에 연결할 수 없습니다: %1
+zh: 无法连接 SteamGridDB：%1
+tw: 無法連線 SteamGridDB：%1
+#823
+es: Sistema
+fr: Système
+de: System
+it: Sistema
+pt: Sistema
+pl: System
+ru: Системная
+ja: システム
+ko: 시스템
+zh: 跟随系统
+tw: 跟隨系統
+#824
+es: Claro
+fr: Clair
+de: Hell
+it: Chiaro
+pt: Claro
+pl: Jasny
+ru: Светлая
+ja: ライト
+ko: 라이트
+zh: 浅色
+tw: 淺色
+#825
+es: Oscuro
+fr: Sombre
+de: Dunkel
+it: Scuro
+pt: Escuro
+pl: Ciemny
+ru: Тёмная
+ja: ダーク
+ko: 다크
+zh: 深色
+tw: 深色
+#826
+es: Los juegos empiezan en ventana; F11 cambia. Elegirlo aún no está en esta versión del lanzador.
+fr: Les jeux démarrent en fenêtre ; F11 bascule. Ce choix n'est pas encore dans cette version du lanceur.
+de: Spiele starten im Fenster; F11 wechselt. Die Auswahl ist in diesem Launcher-Build noch nicht enthalten.
+it: I giochi partono in finestra; F11 cambia. La scelta non è ancora in questa build del launcher.
+pt: Os jogos começam em janela; F11 alterna. Escolher ainda não está nesta build do launcher.
+pl: Gry startują w oknie; F11 przełącza. Wybór nie jest jeszcze dostępny w tej wersji launchera.
+ru: Игры запускаются в окне; F11 переключает. Выбор пока не доступен в этой сборке лаунчера.
+ja: ゲームはウィンドウで起動し、F11 で切り替えます。選択機能はこのランチャーのビルドにはまだありません。
+ko: 게임은 창 모드로 시작하며 F11로 전환합니다. 선택 기능은 이 런처 빌드에 아직 없습니다.
+zh: 游戏以窗口模式启动；按 F11 切换。此启动器版本尚不支持选择。
+tw: 遊戲以視窗模式啟動；按 F11 切換。此啟動器版本尚不支援選擇。
+#827
+es: Siempre visible
+fr: Toujours affiché
+de: Immer sichtbar
+it: Sempre visibile
+pt: Sempre visível
+pl: Zawsze widoczny
+ru: Всегда видна
+ja: 常に表示
+ko: 항상 표시
+zh: 始终显示
+tw: 始終顯示
+#828
+es: Ocultar automáticamente
+fr: Masquage automatique
+de: Automatisch ausblenden
+it: Nascondi automaticamente
+pt: Ocultar automaticamente
+pl: Ukrywaj automatycznie
+ru: Автоскрытие
+ja: 自動的に隠す
+ko: 자동 숨기기
+zh: 自动隐藏
+tw: 自動隱藏
+#829
+es: Bandas negras
+fr: Bandes noires
+de: Letterbox
+it: Bande nere
+pt: Barras pretas
+pl: Czarne pasy
+ru: С полосами
+ja: レターボックス
+ko: 레터박스
+zh: 黑边
+tw: 黑邊
+#830
+es: Estirar
+fr: Étirer
+de: Strecken
+it: Allunga
+pt: Esticar
+pl: Rozciągnij
+ru: Растянуть
+ja: 引き伸ばし
+ko: 늘이기
+zh: 拉伸
+tw: 拉伸
+#831
+es: XSEmu Core siempre mantiene 16:9 con bandas negras. Estirar aún no está en esta compilación de XSEmu Core.
+fr: XSEmu Core garde toujours le 16:9 avec des bandes noires. L'étirement n'est pas encore dans cette version de XSEmu Core.
+de: XSEmu Core hält immer 16:9 mit schwarzen Balken. Strecken ist in diesem XSEmu-Core-Build noch nicht enthalten.
+it: XSEmu Core mantiene sempre il 16:9 con bande nere. L'allungamento non è ancora in questa build di XSEmu Core.
+pt: O XSEmu Core sempre mantém 16:9 com barras pretas. Esticar ainda não está nesta build do XSEmu Core.
+pl: XSEmu Core zawsze zachowuje 16:9 z czarnymi pasami. Rozciąganie nie jest jeszcze dostępne w tej kompilacji XSEmu Core.
+ru: XSEmu Core всегда сохраняет 16:9 с чёрными полосами. Растяжение пока нет в этой сборке XSEmu Core.
+ja: XSEmu Core は常に黒帯付きで 16:9 を保ちます。引き伸ばしはこの XSEmu Core ビルドにはまだありません。
+ko: XSEmu Core는 항상 검은 띠로 16:9를 유지합니다. 늘이기는 이 XSEmu Core 빌드에 아직 없습니다.
+zh: XSEmu Core 始终保持 16:9 并加黑边。此 XSEmu Core 构建尚不支持拉伸。
+tw: XSEmu Core 始終保持 16:9 並加黑邊。此 XSEmu Core 建置尚不支援拉伸。
+#832
+es: Automático
+fr: Auto
+de: Auto
+it: Automatico
+pt: Automático
+pl: Automatycznie
+ru: Авто
+ja: 自動
+ko: 자동
+zh: 自动
+tw: 自動
+#833
+es: 1920×1080 · 60 Hz
+fr: 1920×1080 · 60 Hz
+de: 1920×1080 · 60 Hz
+it: 1920×1080 · 60 Hz
+pt: 1920×1080 · 60 Hz
+pl: 1920×1080 · 60 Hz
+ru: 1920×1080 · 60 Гц
+ja: 1920×1080 · 60 Hz
+ko: 1920×1080 · 60Hz
+zh: 1920×1080 · 60 Hz
+tw: 1920×1080 · 60 Hz
+#835
+es: 2560×1440 · 60 Hz
+fr: 2560×1440 · 60 Hz
+de: 2560×1440 · 60 Hz
+it: 2560×1440 · 60 Hz
+pt: 2560×1440 · 60 Hz
+pl: 2560×1440 · 60 Hz
+ru: 2560×1440 · 60 Гц
+ja: 2560×1440 · 60 Hz
+ko: 2560×1440 · 60Hz
+zh: 2560×1440 · 60 Hz
+tw: 2560×1440 · 60 Hz
+#837
+es: 3840×2160 · 60 Hz
+fr: 3840×2160 · 60 Hz
+de: 3840×2160 · 60 Hz
+it: 3840×2160 · 60 Hz
+pt: 3840×2160 · 60 Hz
+pl: 3840×2160 · 60 Hz
+ru: 3840×2160 · 60 Гц
+ja: 3840×2160 · 60 Hz
+ko: 3840×2160 · 60Hz
+zh: 3840×2160 · 60 Hz
+tw: 3840×2160 · 60 Hz
+#839
+es: 1920×1080 · 120 Hz
+fr: 1920×1080 · 120 Hz
+de: 1920×1080 · 120 Hz
+it: 1920×1080 · 120 Hz
+pt: 1920×1080 · 120 Hz
+pl: 1920×1080 · 120 Hz
+ru: 1920×1080 · 120 Гц
+ja: 1920×1080 · 120 Hz
+ko: 1920×1080 · 120Hz
+zh: 1920×1080 · 120 Hz
+tw: 1920×1080 · 120 Hz
+#841
+es: 2560×1440 · 120 Hz
+fr: 2560×1440 · 120 Hz
+de: 2560×1440 · 120 Hz
+it: 2560×1440 · 120 Hz
+pt: 2560×1440 · 120 Hz
+pl: 2560×1440 · 120 Hz
+ru: 2560×1440 · 120 Гц
+ja: 2560×1440 · 120 Hz
+ko: 2560×1440 · 120Hz
+zh: 2560×1440 · 120 Hz
+tw: 2560×1440 · 120 Hz
+#843
+es: Automático (GPU de alto rendimiento)
+fr: Auto (GPU haute performance)
+de: Auto (Hochleistungs-GPU)
+it: Automatico (GPU ad alte prestazioni)
+pt: Automático (GPU de alto desempenho)
+pl: Automatycznie (wydajne GPU)
+ru: Авто (производительный GPU)
+ja: 自動（高パフォーマンス GPU）
+ko: 자동(고성능 GPU)
+zh: 自动（高性能 GPU）
+tw: 自動（高效能 GPU）
+#844
+es: WARP (software, muy lento)
+fr: WARP (logiciel, très lent)
+de: WARP (Software, sehr langsam)
+it: WARP (software, molto lento)
+pt: WARP (software, muito lento)
+pl: WARP (programowy, bardzo wolny)
+ru: WARP (программный, очень медленный)
+ja: WARP（ソフトウェア、非常に低速）
+ko: WARP(소프트웨어, 매우 느림)
+zh: WARP（软件渲染，非常慢）
+tw: WARP（軟體算繪，非常慢）
+#845
+es: Lo que Windows informa de este PC. RAM: %1.
+fr: Ce que Windows indique pour ce PC. RAM : %1.
+de: Was Windows für diesen PC meldet. RAM: %1.
+it: Ciò che Windows riporta per questo PC. RAM: %1.
+pt: O que o Windows informa sobre este PC. RAM: %1.
+pl: Co Windows zgłasza dla tego komputera. RAM: %1.
+ru: Что Windows сообщает об этом ПК. ОЗУ: %1.
+ja: Windows が報告するこの PC の情報。RAM: %1。
+ko: Windows가 보고한 이 PC 정보. RAM: %1.
+zh: Windows 报告的这台电脑信息。内存：%1。
+tw: Windows 回報的這台電腦資訊。記憶體：%1。
+#846
+es: Lo que Windows informa de este PC.
+fr: Ce que Windows indique pour ce PC.
+de: Was Windows für diesen PC meldet.
+it: Ciò che Windows riporta per questo PC.
+pt: O que o Windows informa sobre este PC.
+pl: Co Windows zgłasza dla tego komputera.
+ru: Что Windows сообщает об этом ПК.
+ja: Windows が報告するこの PC の情報。
+ko: Windows가 보고한 이 PC 정보.
+zh: Windows 报告的这台电脑信息。
+tw: Windows 回報的這台電腦資訊。
+#847
+es: Automático (esta GPU)
+fr: Auto (ce GPU)
+de: Auto (diese GPU)
+it: Automatico (questa GPU)
+pt: Automático (esta GPU)
+pl: Automatycznie (to GPU)
+ru: Авто (этот GPU)
+ja: 自動（この GPU）
+ko: 자동(이 GPU)
+zh: 自动（此 GPU）
+tw: 自動（此 GPU）
+#848
+es: Nivel 1.1
+fr: Niveau 1.1
+de: Stufe 1.1
+it: Livello 1.1
+pt: Nível 1.1
+pl: Poziom 1.1
+ru: Уровень 1.1
+ja: Tier 1.1
+ko: 티어 1.1
+zh: 层级 1.1
+tw: 層級 1.1
+#849
+es: Nivel 1.0
+fr: Niveau 1.0
+de: Stufe 1.0
+it: Livello 1.0
+pt: Nível 1.0
+pl: Poziom 1.0
+ru: Уровень 1.0
+ja: Tier 1.0
+ko: 티어 1.0
+zh: 层级 1.0
+tw: 層級 1.0
+#850
+es: Esc
+fr: Échap
+de: Esc
+it: Esc
+pt: Esc
+pl: Esc
+ru: Esc
+ja: Esc
+ko: Esc
+zh: Esc
+tw: Esc
+#851
+es: No conectado
+fr: Non connecté
+de: Nicht verbunden
+it: Non connesso
+pt: Não conectado
+pl: Niepodłączony
+ru: Не подключён
+ja: 未接続
+ko: 연결 안 됨
+zh: 未连接
+tw: 未連線
+#852
+es: Conectado
+fr: Connecté
+de: Verbunden
+it: Connesso
+pt: Conectado
+pl: Podłączony
+ru: Подключён
+ja: 接続済み
+ko: 연결됨
+zh: 已连接
+tw: 已連線
+#853
+es: Conecta un mando de Xbox u otro XInput. XSEmu Core usa el primero como mando de la consola.
+fr: Connectez une manette Xbox ou une autre manette XInput. XSEmu Core utilise la première comme manette de la console.
+de: Schließen Sie einen Xbox- oder anderen XInput-Controller an. XSEmu Core nutzt den ersten als Gamepad der Konsole.
+it: Collega un controller Xbox o un altro XInput. XSEmu Core usa il primo come gamepad della console.
+pt: Conecte um controle de Xbox ou outro XInput. O XSEmu Core usa o primeiro como controle do console.
+pl: Podłącz kontroler Xbox lub inny XInput. XSEmu Core używa pierwszego jako pada konsoli.
+ru: Подключите геймпад Xbox или другой XInput. XSEmu Core использует первый как геймпад консоли.
+ja: Xbox などの XInput コントローラーを接続してください。XSEmu Core は最初のものをコンソールのゲームパッドとして使います。
+ko: Xbox 또는 다른 XInput 컨트롤러를 연결하세요. XSEmu Core는 첫 번째를 콘솔 게임패드로 씁니다.
+zh: 连接 Xbox 或其他 XInput 手柄。XSEmu Core 会把第一个用作主机手柄。
+tw: 連接 Xbox 或其他 XInput 控制器。XSEmu Core 會把第一個用作主機控制器。
+#854
+es: Conectado por XInput, ranura %1. Se usa como primer mando de la consola.
+fr: Connectée via XInput, emplacement %1. Utilisée comme première manette de la console.
+de: Über XInput verbunden, Slot %1. Wird als erstes Gamepad der Konsole verwendet.
+it: Connesso tramite XInput, slot %1. Usato come primo gamepad della console.
+pt: Conectado por XInput, slot %1. Usado como primeiro controle do console.
+pl: Podłączony przez XInput, slot %1. Używany jako pierwszy pad konsoli.
+ru: Подключён через XInput, слот %1. Используется как первый геймпад консоли.
+ja: XInput でスロット %1 に接続。コンソールの 1 台目のゲームパッドとして使用中。
+ko: XInput 슬롯 %1로 연결됨. 콘솔의 첫 번째 게임패드로 쓰입니다.
+zh: 通过 XInput 连接，槽位 %1。用作主机的第一个手柄。
+tw: 透過 XInput 連線，槽位 %1。用作主機的第一個控制器。
+#855
+es: Solo Windows
+fr: Windows uniquement
+de: Nur Windows
+it: Solo Windows
+pt: Só Windows
+pl: Tylko Windows
+ru: Только Windows
+ja: Windows のみ
+ko: Windows 전용
+zh: 仅限 Windows
+tw: 僅限 Windows
+#856
+es: Aún no está en esta versión del lanzador.
+fr: Pas encore dans cette version du lanceur.
+de: In diesem Launcher-Build noch nicht enthalten.
+it: Non ancora in questa build del launcher.
+pt: Ainda não está nesta build do launcher.
+pl: Jeszcze niedostępne w tej wersji launchera.
+ru: Пока нет в этой сборке лаунчера.
+ja: このランチャーのビルドにはまだありません。
+ko: 이 런처 빌드에는 아직 없습니다.
+zh: 此启动器版本尚不支持。
+tw: 此啟動器版本尚不支援。
+#857
+es: Automático
+fr: Automatique
+de: Automatisch
+it: Automatico
+pt: Automático
+pl: Automatycznie
+ru: Автоматически
+ja: 自動
+ko: 자동
+zh: 自动
+tw: 自動
+#858
+es: Proton
+fr: Proton
+de: Proton
+it: Proton
+pt: Proton
+pl: Proton
+ru: Proton
+ja: Proton
+ko: Proton
+zh: Proton
+tw: Proton
+#859
+es: Wine
+fr: Wine
+de: Wine
+it: Wine
+pt: Wine
+pl: Wine
+ru: Wine
+ja: Wine
+ko: Wine
+zh: Wine
+tw: Wine
+#860
+es: Elige una carpeta de Proton (la que contiene su script proton)
+fr: Choisissez un dossier Proton (celui qui contient son script proton)
+de: Proton-Ordner wählen (der mit seinem proton-Skript)
+it: Scegli una cartella di Proton (quella con il suo script proton)
+pt: Escolha uma pasta do Proton (a que contém o script proton)
+pl: Wybierz folder Protona (ten ze skryptem proton)
+ru: Выберите папку Proton (ту, где лежит скрипт proton)
+ja: Proton フォルダーを選択（proton スクリプトがあるもの）
+ko: Proton 폴더 선택(proton 스크립트가 있는 폴더)
+zh: 选择 Proton 文件夹（包含 proton 脚本的那个）
+tw: 選擇 Proton 資料夾（包含 proton 指令碼的那個）
+#861
+es: De umu-launcher. Se busca en el PATH salvo que elijas uno.
+fr: Fourni par umu-launcher. Trouvé dans le PATH sauf si vous en choisissez un.
+de: Aus umu-launcher. Wird im PATH gesucht, sofern Sie keinen wählen.
+it: Da umu-launcher. Cercato nel PATH a meno che tu ne scelga uno.
+pt: Do umu-launcher. Buscado no PATH a menos que você escolha um.
+pl: Z umu-launcher. Wyszukiwany w PATH, chyba że wybierzesz własny.
+ru: Из umu-launcher. Ищется в PATH, если не выбрать вручную.
+ja: umu-launcher 由来。指定しない限り PATH から探します。
+ko: umu-launcher에서 제공. 직접 고르지 않으면 PATH에서 찾습니다.
+zh: 来自 umu-launcher。除非你指定，否则在 PATH 中查找。
+tw: 來自 umu-launcher。除非你指定，否則在 PATH 中尋找。
+#862
+es: Solo se usa cuando la herramienta es Wine. Direct3D 12 necesita vkd3d-proton en ese Wine.
+fr: Utilisé uniquement quand l'outil est Wine. Direct3D 12 nécessite vkd3d-proton dans ce Wine.
+de: Nur verwendet, wenn Wine das Werkzeug ist. Direct3D 12 braucht vkd3d-proton in diesem Wine.
+it: Usato solo quando lo strumento è Wine. Direct3D 12 richiede vkd3d-proton in quel Wine.
+pt: Usado só quando a ferramenta é o Wine. O Direct3D 12 precisa do vkd3d-proton nesse Wine.
+pl: Używany tylko, gdy narzędziem jest Wine. Direct3D 12 wymaga vkd3d-proton w tym Wine.
+ru: Используется, только если инструмент — Wine. Для Direct3D 12 в этом Wine нужен vkd3d-proton.
+ja: ツールが Wine の場合のみ使用します。Direct3D 12 にはその Wine に vkd3d-proton が必要です。
+ko: 도구가 Wine일 때만 씁니다. Direct3D 12에는 그 Wine에 vkd3d-proton이 필요합니다.
+zh: 仅在工具为 Wine 时使用。Direct3D 12 需要该 Wine 中有 vkd3d-proton。
+tw: 僅在工具為 Wine 時使用。Direct3D 12 需要該 Wine 中有 vkd3d-proton。
+#863
+es: Elegir umu-run
+fr: Choisir umu-run
+de: umu-run wählen
+it: Scegli umu-run
+pt: Escolher umu-run
+pl: Wybierz umu-run
+ru: Выбрать umu-run
+ja: umu-run を選択
+ko: umu-run 선택
+zh: 选择 umu-run
+tw: 選擇 umu-run
+#864
+es: Elegir un programa wine
+fr: Choisir un programme wine
+de: wine-Programm wählen
+it: Scegli un programma wine
+pt: Escolher um programa wine
+pl: Wybierz program wine
+ru: Выбрать программу wine
+ja: wine プログラムを選択
+ko: wine 프로그램 선택
+zh: 选择 wine 程序
+tw: 選擇 wine 程式
+#865
+es: Abrir
+fr: Ouvrir
+de: Öffnen
+it: Apri
+pt: Abrir
+pl: Otwórz
+ru: Открыть
+ja: 開く
+ko: 열기
+zh: 打开
+tw: 開啟
+#866
+es: No encontrado en el PATH
+fr: Introuvable dans le PATH
+de: Nicht im PATH gefunden
+it: Non trovato nel PATH
+pt: Não encontrado no PATH
+pl: Nie znaleziono w PATH
+ru: Не найдено в PATH
+ja: PATH に見つかりません
+ko: PATH에서 찾을 수 없음
+zh: 在 PATH 中未找到
+tw: 在 PATH 中找不到
+#867
+es: En Linux un juego se abre en su propia ventana, con la barra del juego al lado. La tarjeta de cada runner dice cómo de bien se sabe que funciona allí.
+fr: Sous Linux, un jeu s'ouvre dans sa propre fenêtre, avec la barre de jeu à côté. La carte de chaque runner indique son niveau de fonctionnement connu.
+de: Unter Linux öffnet sich ein Spiel in einem eigenen Fenster, mit der Spielleiste daneben. Die Karte eines Runners sagt, wie gut er dort bekanntermaßen läuft.
+it: Su Linux un gioco si apre in una finestra propria, con la barra di gioco accanto. La scheda di ogni runner indica quanto bene funziona lì.
+pt: No Linux um jogo abre numa janela própria, com a barra do jogo ao lado. O cartão de cada runner diz o quão bem ele funciona lá.
+pl: W Linuksie gra otwiera się we własnym oknie, z paskiem gry obok. Karta runnera mówi, jak dobrze tam działa.
+ru: В Linux игра открывается в своём окне, рядом с игровой панелью. На карточке раннера указано, насколько хорошо он там работает.
+ja: Linux ではゲームは専用ウィンドウで開き、横にゲームバーが表示されます。各ランナーのカードに、そこでの動作状況が書かれています。
+ko: Linux에서는 게임이 자체 창에서 열리고 옆에 게임 바가 붙습니다. 러너 카드에 그곳에서 얼마나 잘 작동하는지 나옵니다.
+zh: 在 Linux 上游戏会在独立窗口中打开，旁边是游戏栏。每个运行器的卡片会说明它在那里的已知运行情况。
+tw: 在 Linux 上遊戲會在獨立視窗中開啟，旁邊是遊戲列。每個執行器的卡片會說明它在那裡的已知執行情況。
+#868
+es: Hoy
+fr: Aujourd'hui
+de: Heute
+it: Oggi
+pt: Hoje
+pl: Dziś
+ru: Сегодня
+ja: 今日
+ko: 오늘
+zh: 今天
+tw: 今天
+#869
+es: Ayer
+fr: Hier
+de: Gestern
+it: Ieri
+pt: Ontem
+pl: Wczoraj
+ru: Вчера
+ja: 昨日
+ko: 어제
+zh: 昨天
+tw: 昨天
+#870
+es: XSEmu Core guarda el registro más reciente de cada juego y el de la ejecución anterior.
+fr: XSEmu Core garde le journal le plus récent de chaque jeu et celui de la session précédente.
+de: XSEmu Core behält das neueste Protokoll jedes Spiels und das des Laufs davor.
+it: XSEmu Core conserva il log più recente di ogni gioco e quello della sessione precedente.
+pt: O XSEmu Core guarda o log mais recente de cada jogo e o da execução anterior.
+pl: XSEmu Core zachowuje najnowszy dziennik każdej gry i ten z poprzedniego uruchomienia.
+ru: XSEmu Core хранит последний журнал каждой игры и журнал предыдущего запуска.
+ja: XSEmu Core は各ゲームの最新ログと、その前の実行のログを保持します。
+ko: XSEmu Core는 게임마다 최신 로그와 그 이전 실행의 로그를 보관합니다.
+zh: XSEmu Core 会保留每个游戏的最新日志以及上一次运行的日志。
+tw: XSEmu Core 會保留每個遊戲的最新記錄以及上一次執行的記錄。
+#871
+es: Añade una carpeta de juegos y el registro de cada uno aparecerá aquí cuando se ejecute.
+fr: Ajoutez un dossier de jeux, et le journal de chaque jeu apparaîtra ici après son lancement.
+de: Fügen Sie einen Spieleordner hinzu, dann erscheint das Protokoll jedes Spiels hier nach seinem Start.
+it: Aggiungi una cartella di giochi e il log di ognuno comparirà qui dopo l'avvio.
+pt: Adicione uma pasta de jogos e o log de cada um aparece aqui depois que rodar.
+pl: Dodaj folder gier, a dziennik każdej pojawi się tutaj po jej uruchomieniu.
+ru: Добавьте папку с играми, и журнал каждой появится здесь после её запуска.
+ja: ゲームフォルダーを追加すると、実行後に各ゲームのログがここに表示されます。
+ko: 게임 폴더를 추가하면 실행 후 각 게임의 로그가 여기에 나타납니다.
+zh: 添加游戏文件夹后，每个游戏运行后其日志会显示在这里。
+tw: 新增遊戲資料夾後，每個遊戲執行後其記錄會顯示在這裡。
+#872
+es: Mostrar en la carpeta
+fr: Afficher dans le dossier
+de: Im Ordner anzeigen
+it: Mostra nella cartella
+pt: Mostrar na pasta
+pl: Pokaż w folderze
+ru: Показать в папке
+ja: フォルダーで表示
+ko: 폴더에서 보기
+zh: 在文件夹中显示
+tw: 在資料夾中顯示
+#873
+es: Aún no hay registro. XSEmu Core escribe uno la primera vez que se ejecuta el juego.
+fr: Pas encore de journal. XSEmu Core en écrit un au premier lancement du jeu.
+de: Noch kein Protokoll. XSEmu Core schreibt eines beim ersten Start des Spiels.
+it: Ancora nessun log. XSEmu Core ne scrive uno al primo avvio del gioco.
+pt: Ainda não há log. O XSEmu Core grava um na primeira vez que o jogo roda.
+pl: Brak dziennika. XSEmu Core zapisze go przy pierwszym uruchomieniu gry.
+ru: Журнала пока нет. XSEmu Core создаст его при первом запуске игры.
+ja: まだログはありません。ゲームの初回実行時に XSEmu Core が書き込みます。
+ko: 아직 로그가 없습니다. 게임을 처음 실행할 때 XSEmu Core가 씁니다.
+zh: 还没有日志。游戏首次运行时 XSEmu Core 会写入一份。
+tw: 還沒有記錄。遊戲首次執行時 XSEmu Core 會寫入一份。
+#874
+es: Normal
+fr: Normal
+de: Normal
+it: Normale
+pt: Normal
+pl: Normalny
+ru: Обычный
+ja: 標準
+ko: 보통
+zh: 普通
+tw: 一般
+#875
+es: Detallado
+fr: Détaillé
+de: Ausführlich
+it: Dettagliato
+pt: Detalhado
+pl: Szczegółowy
+ru: Подробный
+ja: 詳細
+ko: 상세
+zh: 详细
+tw: 詳細
+#876
+es: Ningún cierre inesperado hasta ahora.
+fr: Aucun plantage pour l'instant.
+de: Bisher keine Abstürze.
+it: Nessun crash finora.
+pt: Nenhum travamento até agora.
+pl: Jak dotąd brak awarii.
+ru: Сбоев пока не было.
+ja: これまでクラッシュはありません。
+ko: 지금까지 충돌 없음.
+zh: 目前没有崩溃。
+tw: 目前沒有當機。
+#877
+es: Error sin conexión
+fr: Erreur hors ligne
+de: Offline-Fehler
+it: Errore offline
+pt: Erro offline
+pl: Błąd offline
+ru: Ошибка «нет сети»
+ja: オフラインエラー
+ko: 오프라인 오류
+zh: 离线错误
+tw: 離線錯誤
+#878
+es: Funciona
+fr: Réussit
+de: Erfolgreich
+it: Riesce
+pt: Funciona
+pl: Działa
+ru: Успешно
+ja: 成功
+ko: 성공
+zh: 成功
+tw: 成功
+#879
+es: Rechazada
+fr: Refusée
+de: Abgelehnt
+it: Rifiutata
+pt: Recusada
+pl: Odrzucone
+ru: Отклонено
+ja: 拒否
+ko: 거부
+zh: 拒绝
+tw: 拒絕
+#880
+es: Se abre con normalidad para que el juego pueda comprobar sus derechos.
+fr: S'ouvre normalement pour que le jeu puisse vérifier ses droits.
+de: Öffnet normal, damit das Spiel seine Berechtigungen prüfen kann.
+it: Si apre normalmente così il gioco può controllare i diritti.
+pt: Abre normalmente para o jogo poder verificar os direitos.
+pl: Otwiera się normalnie, by gra mogła sprawdzić uprawnienia.
+ru: Открывается как обычно, чтобы игра могла проверить права.
+ja: ゲームが権利を確認できるよう通常どおり開きます。
+ko: 게임이 권한을 확인할 수 있도록 정상적으로 열립니다.
+zh: 正常打开，以便游戏检查授权。
+tw: 正常開啟，以便遊戲檢查授權。
+#881
+es: Se rechaza la API de la tienda, como si la consola no tuviera tienda.
+fr: L'API du magasin est refusée, comme si la console n'avait pas de boutique.
+de: Die Store-API wird abgelehnt, als hätte die Konsole keinen Store.
+it: L'API dello store viene rifiutata, come se la console non avesse uno store.
+pt: A API da loja é recusada, como se o console não tivesse loja.
+pl: API sklepu jest odrzucane, jakby konsola nie miała sklepu.
+ru: API магазина отклоняется, как будто у консоли нет магазина.
+ja: ストア API を拒否し、コンソールにストアがないかのように扱います。
+ko: 스토어 API를 거부해 콘솔에 스토어가 없는 것처럼 합니다.
+zh: 拒绝商店 API，就像主机没有商店一样。
+tw: 拒絕商店 API，就像主機沒有商店一樣。
+#882
+es: Cada consulta devuelve el error de red de la tienda.
+fr: Chaque requête renvoie l'erreur réseau du magasin.
+de: Jede Abfrage liefert den Netzwerkfehler des Stores.
+it: Ogni richiesta restituisce l'errore di rete dello store.
+pt: Toda consulta retorna o erro de rede da loja.
+pl: Każde zapytanie zwraca błąd sieci sklepu.
+ru: Каждый запрос возвращает сетевую ошибку магазина.
+ja: すべての問い合わせがストアのネットワークエラーを返します。
+ko: 모든 조회가 스토어 네트워크 오류를 반환합니다.
+zh: 每次查询都返回商店网络错误。
+tw: 每次查詢都傳回商店網路錯誤。
+#883
+es: Los juegos no ven ninguna tienda.
+fr: Les jeux ne voient aucune boutique.
+de: Spiele sehen überhaupt keinen Store.
+it: I giochi non vedono alcuno store.
+pt: Os jogos não veem loja nenhuma.
+pl: Gry nie widzą żadnego sklepu.
+ru: Игры вообще не видят магазин.
+ja: ゲームからはストアがまったく見えません。
+ko: 게임에는 스토어가 전혀 보이지 않습니다.
+zh: 游戏完全看不到商店。
+tw: 遊戲完全看不到商店。
+#884
+es: Arriba a la izquierda
+fr: En haut à gauche
+de: Oben links
+it: In alto a sinistra
+pt: Superior esquerdo
+pl: Lewy górny
+ru: Слева сверху
+ja: 左上
+ko: 왼쪽 위
+zh: 左上
+tw: 左上
+#885
+es: Arriba a la derecha
+fr: En haut à droite
+de: Oben rechts
+it: In alto a destra
+pt: Superior direito
+pl: Prawy górny
+ru: Справа сверху
+ja: 右上
+ko: 오른쪽 위
+zh: 右上
+tw: 右上
+#886
+es: Abajo a la izquierda
+fr: En bas à gauche
+de: Unten links
+it: In basso a sinistra
+pt: Inferior esquerdo
+pl: Lewy dolny
+ru: Слева снизу
+ja: 左下
+ko: 왼쪽 아래
+zh: 左下
+tw: 左下
+#887
+es: Abajo a la derecha
+fr: En bas à droite
+de: Unten rechts
+it: In basso a destra
+pt: Inferior direito
+pl: Prawy dolny
+ru: Справа снизу
+ja: 右下
+ko: 오른쪽 아래
+zh: 右下
+tw: 右下
+#888
+es: XSEmu Core lo dibuja en la esquina superior izquierda. Moverlo aún no está en esta compilación de XSEmu Core.
+fr: XSEmu Core l'affiche en haut à gauche. Le déplacer n'est pas encore possible dans cette version de XSEmu Core.
+de: XSEmu Core zeichnet es oben links. Verschieben ist in diesem XSEmu-Core-Build noch nicht enthalten.
+it: XSEmu Core lo disegna in alto a sinistra. Spostarlo non è ancora in questa build di XSEmu Core.
+pt: O XSEmu Core o desenha no canto superior esquerdo. Movê-lo ainda não está nesta build do XSEmu Core.
+pl: XSEmu Core rysuje go w lewym górnym rogu. Przenoszenie nie jest jeszcze dostępne w tej kompilacji XSEmu Core.
+ru: XSEmu Core рисует его в левом верхнем углу. Перемещение пока не поддерживается этой сборкой XSEmu Core.
+ja: XSEmu Core は左上隅に描画します。移動はこの XSEmu Core ビルドにはまだありません。
+ko: XSEmu Core는 왼쪽 위 모서리에 그립니다. 옮기기는 이 XSEmu Core 빌드에 아직 없습니다.
+zh: XSEmu Core 会将其绘制在左上角。此 XSEmu Core 构建尚不支持移动。
+tw: XSEmu Core 會將其繪製在左上角。此 XSEmu Core 建置尚不支援移動。
+#889
+es: Pequeño
+fr: Petit
+de: Klein
+it: Piccolo
+pt: Pequeno
+pl: Mały
+ru: Маленький
+ja: 小
+ko: 작게
+zh: 小
+tw: 小
+#890
+es: Mediano
+fr: Moyen
+de: Mittel
+it: Medio
+pt: Médio
+pl: Średni
+ru: Средний
+ja: 中
+ko: 보통
+zh: 中
+tw: 中
+#891
+es: Grande
+fr: Grand
+de: Groß
+it: Grande
+pt: Grande
+pl: Duży
+ru: Большой
+ja: 大
+ko: 크게
+zh: 大
+tw: 大
+#892
+es: Gráfica de tiempo por fotograma
+fr: Graphique des temps d'image
+de: Frametime-Diagramm
+it: Grafico dei tempi per frame
+pt: Gráfico de tempo de quadro
+pl: Wykres czasu klatki
+ru: График времени кадра
+ja: フレームタイムグラフ
+ko: 프레임 시간 그래프
+zh: 帧时间图
+tw: 影格時間圖
+#893
+es: Los últimos 120 tiempos por fotograma: verde hasta 60 fps, ámbar hasta 30, rojo más lento, con una línea en 16,7 ms.
+fr: Les 120 derniers temps d'image : vert jusqu'à 60 i/s, ambre jusqu'à 30, rouge en dessous, avec une ligne à 16,7 ms.
+de: Die letzten 120 Frametimes: grün bis 60 fps, gelb bis 30, rot langsamer, mit einer Linie bei 16,7 ms.
+it: Gli ultimi 120 tempi per frame: verde fino a 60 fps, ambra fino a 30, rosso più lento, con una linea a 16,7 ms.
+pt: Os últimos 120 tempos de quadro: verde até 60 fps, âmbar até 30, vermelho mais lento, com uma linha em 16,7 ms.
+pl: Ostatnie 120 czasów klatek: zielony do 60 kl./s, bursztynowy do 30, czerwony wolniej, z linią 16,7 ms.
+ru: Последние 120 значений времени кадра: зелёный до 60 к/с, жёлтый до 30, красный ниже, с линией 16,7 мс.
+ja: 直近 120 フレームの時間: 60 fps まで緑、30 まで琥珀、それより遅いと赤。16.7 ms に線あり。
+ko: 최근 120프레임 시간: 60fps까지 초록, 30까지 호박색, 그보다 느리면 빨강, 16.7ms 선 표시.
+zh: 最近 120 帧的帧时间：60 fps 以内为绿色，30 以内为琥珀色，更慢为红色，并有 16.7 ms 参考线。
+tw: 最近 120 影格的影格時間：60 fps 以內為綠色，30 以內為琥珀色，更慢為紅色，並有 16.7 ms 參考線。
+#894
+es: Tirones de shaders
+fr: Saccades de shaders
+de: Shader-Hänger
+it: Scatti da shader
+pt: Travadas de shader
+pl: Przycięcia shaderów
+ru: Фризы шейдеров
+ja: シェーダーのカクつき
+ko: 셰이더 끊김
+zh: 着色器卡顿
+tw: 著色器卡頓
+#895
+es: Número de tirones y el peor fotograma desde el último reinicio.
+fr: Nombre de saccades et pire image depuis la dernière réinitialisation.
+de: Anzahl der Hänger und der schlechteste Frame seit dem letzten Zurücksetzen.
+it: Numero di scatti e il frame peggiore dall'ultimo azzeramento.
+pt: Contagem de travadas e o pior quadro desde a última redefinição.
+pl: Liczba przycięć i najgorsza klatka od ostatniego resetu.
+ru: Число фризов и худший кадр с последнего сброса.
+ja: カクつきの回数と、前回のリセット以降で最悪のフレーム。
+ko: 끊김 횟수와 마지막 초기화 이후 가장 나쁜 프레임.
+zh: 卡顿次数以及自上次重置以来最差的一帧。
+tw: 卡頓次數以及自上次重設以來最差的一影格。
+#896
+es: Pipelines en caché y compilaciones en curso.
+fr: Pipelines en cache et compilations en cours.
+de: Zwischengespeicherte Pipelines und laufende Kompilierungen.
+it: Pipeline in cache e compilazioni in corso.
+pt: Pipelines em cache e compilações em andamento.
+pl: Potoki w pamięci podręcznej i trwające kompilacje.
+ru: Конвейеры в кэше и идущие компиляции.
+ja: キャッシュ済みパイプラインと進行中のコンパイル。
+ko: 캐시된 파이프라인과 진행 중인 컴파일.
+zh: 已缓存的管线和正在进行的编译。
+tw: 已快取的管線和正在進行的編譯。
+#897
+es: VRAM y RAM libre
+fr: VRAM et RAM libre
+de: VRAM und freier RAM
+it: VRAM e RAM libera
+pt: VRAM e RAM livre
+pl: VRAM i wolna pamięć RAM
+ru: VRAM и свободная ОЗУ
+ja: VRAM と空き RAM
+ko: VRAM과 여유 RAM
+zh: 显存和可用内存
+tw: 顯示記憶體和可用記憶體
+#898
+es: La RAM libre se pone ámbar por debajo de 2 GB.
+fr: La RAM libre passe à l'ambre sous 2 Go.
+de: Freier RAM wird unter 2 GB gelb.
+it: La RAM libera diventa ambra sotto i 2 GB.
+pt: A RAM livre fica âmbar abaixo de 2 GB.
+pl: Wolna pamięć RAM zmienia kolor na bursztynowy poniżej 2 GB.
+ru: Свободная ОЗУ становится жёлтой ниже 2 ГБ.
+ja: 空き RAM が 2 GB を下回ると琥珀色になります。
+ko: 여유 RAM이 2GB 아래로 내려가면 호박색이 됩니다.
+zh: 可用内存低于 2 GB 时变为琥珀色。
+tw: 可用記憶體低於 2 GB 時變為琥珀色。
+#899
+es: Siempre se dibuja. Elegir qué muestra la superposición aún no está en esta compilación de XSEmu Core.
+fr: Toujours affiché. Choisir le contenu de l'incrustation n'est pas encore dans cette version de XSEmu Core.
+de: Wird immer gezeichnet. Die Auswahl, was das Overlay zeigt, ist in diesem XSEmu-Core-Build noch nicht enthalten.
+it: Sempre disegnato. Scegliere cosa mostra l'overlay non è ancora in questa build di XSEmu Core.
+pt: Sempre desenhado. Escolher o que a sobreposição mostra ainda não está nesta build do XSEmu Core.
+pl: Zawsze rysowane. Wybór zawartości nakładki nie jest jeszcze dostępny w tej kompilacji XSEmu Core.
+ru: Рисуется всегда. Выбор содержимого оверлея пока нет в этой сборке XSEmu Core.
+ja: 常に描画されます。オーバーレイの表示内容の選択は、この XSEmu Core ビルドにはまだありません。
+ko: 항상 그려집니다. 오버레이 표시 항목 선택은 이 XSEmu Core 빌드에 아직 없습니다.
+zh: 始终绘制。此 XSEmu Core 构建尚不支持选择叠加层显示内容。
+tw: 始終繪製。此 XSEmu Core 建置尚不支援選擇疊加層顯示內容。
+#900
+es: La barra del juego muestra esto; la superposición en pantalla aún no.
+fr: La barre de jeu l'affiche ; l'incrustation à l'image pas encore.
+de: Die Spielleiste zeigt das; das Overlay im Bild noch nicht.
+it: La barra di gioco lo mostra; l'overlay nell'immagine non ancora.
+pt: A barra do jogo mostra isso; a sobreposição na tela ainda não.
+pl: Pasek gry to pokazuje; nakładka w obrazie jeszcze nie.
+ru: Игровая панель это показывает; оверлей в кадре — пока нет.
+ja: ゲームバーには表示されますが、画面内オーバーレイにはまだ表示されません。
+ko: 게임 바에는 표시되지만 화면 내 오버레이에는 아직 표시되지 않습니다.
+zh: 游戏栏会显示此项；画面内叠加层尚不显示。
+tw: 遊戲列會顯示此項；畫面內疊加層尚不顯示。

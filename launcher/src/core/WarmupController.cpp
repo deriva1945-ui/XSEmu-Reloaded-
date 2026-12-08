@@ -1,4 +1,5 @@
 #include "WarmupController.h"
+#include "core/Language.h"
 
 #include "EmulatorBuild.h"
 #include "HardwareInfo.h"
@@ -103,10 +104,10 @@ QString WarmupController::checkStart(const Game& forGame) const
 {
     const RunnerSpec* chosen = runnerFor(forGame);
     if (!chosen)
-        return QStringLiteral("No runner is installed. Pick and install one on the Runners page.");
+        return XT("No runner is installed. Pick and install one on the Runners page.");
     const RunnerSpec& spec = *chosen;
     if (spec.speaksCoreProtocol() && !m_settings.xsemuWarmup())
-        return QStringLiteral("The XSEmu Core warm-up is turned off in Settings.");
+        return XT("The XSEmu Core warm-up is turned off in Settings.");
     if (!m_gate.isFree())
         return m_gate.blockedReason(ProcessGate::Action::StartWarmup);
     if (const ProcessGate::External other = m_gate.external(); other.busy())
@@ -114,7 +115,7 @@ QString WarmupController::checkStart(const Game& forGame) const
     if (!spec.speaksCoreProtocol()) {
         // a program of its own: the pre-cache is its own steps, and nothing runs if it has none
         if (!m_runners || !m_runners->isRunnable(spec.id))
-            return QStringLiteral("%1 is not installed. Install it on the Runners page, or pick another runner for this game.").arg(spec.name);
+            return XT("%1 is not installed. Install it on the Runners page, or pick another runner for this game.").arg(spec.name);
         if (const RunnerManager::Status st = m_runners->status(spec.id); st.mustUpdate)
             return RunnerManager::mustUpdateReason(spec, st);
         // An update from before the carry, or a crash between the swap and the copy, can leave
@@ -129,7 +130,7 @@ QString WarmupController::checkStart(const Game& forGame) const
     }
     const QString emulator = m_settings.emulatorPath();
     if (!QFileInfo(emulator).isExecutable())
-        return QStringLiteral("%1 was not found at %2.").arg(spec.name, QDir::toNativeSeparators(emulator));
+        return XT("%1 was not found at %2.").arg(spec.name, QDir::toNativeSeparators(emulator));
     return EmulatorBuild::probe(emulator).problem();
 }
 
@@ -179,7 +180,7 @@ bool WarmupController::start(bool full, const Game& forGame, QString* error)
     connect(p, &QProcess::finished, this, [this](int code, QProcess::ExitStatus s) { onFinished(code, static_cast<int>(s)); });
     connect(p, &QProcess::errorOccurred, this, [this, p](QProcess::ProcessError e) {
         if (e == QProcess::FailedToStart) {
-            m_error = QStringLiteral("XSEmu Core could not be started: %1").arg(p->errorString());
+            m_error = XT("XSEmu Core could not be started: %1").arg(p->errorString());
             onFinished(-1, static_cast<int>(QProcess::CrashExit));
         }
     });
@@ -375,13 +376,13 @@ WarmupRun WarmupController::classify(int exitCode, bool crashed, const std::opti
     }
     if (cancelRequested && !done) {
         r.result = WarmupRun::Result::Cancelled;
-        r.message = QStringLiteral("Stopped before it reported a result.");
+        r.message = XT("Stopped before it reported a result.");
         return r;
     }
     r.result = WarmupRun::Result::Failed;
     r.message = error;
     if (r.message.isEmpty())
-        r.message = crashed ? QStringLiteral("XSEmu Core stopped unexpectedly.") : QStringLiteral("XSEmu Core ended with exit code %1.").arg(exitCode);
+        r.message = crashed ? XT("XSEmu Core stopped unexpectedly.") : XT("XSEmu Core ended with exit code %1.").arg(exitCode);
     return r;
 }
 
@@ -504,7 +505,7 @@ void WarmupController::startRunnerStep()
     connect(p, &QProcess::finished, this, [this](int code, QProcess::ExitStatus s) { onRunnerStepFinished(code, static_cast<int>(s)); });
     connect(p, &QProcess::errorOccurred, this, [this, p](QProcess::ProcessError e) {
         if (e == QProcess::FailedToStart) {
-            m_error = QStringLiteral("%1 could not be started: %2").arg(m_spec->name, p->errorString());
+            m_error = XT("%1 could not be started: %2").arg(m_spec->name, p->errorString());
             onRunnerStepFinished(-1, static_cast<int>(QProcess::CrashExit));
         }
     });
@@ -568,13 +569,13 @@ void WarmupController::onRunnerStepFinished(int exitCode, int exitStatus)
         if (m_error.isEmpty() && !m_stderr.isEmpty())
             m_error = m_stderr.last();
         run.message = !m_error.isEmpty() ? m_error
-                    : crashed           ? QStringLiteral("%1 stopped unexpectedly.").arg(m_spec->name)
-                                        : QStringLiteral("%1 ended with exit code %2.").arg(m_spec->name).arg(exitCode);
+                    : crashed           ? XT("%1 stopped unexpectedly.").arg(m_spec->name)
+                                        : XT("%1 ended with exit code %2.").arg(m_spec->name).arg(exitCode);
     } else if (step.check && m_progress.total <= 0 && !m_progress.full) {
         // An incremental pass stops when its check step finds nothing waiting; a full pass
         // runs on through the remaining steps instead.
         run.result = WarmupRun::Result::NothingToBuild;
-        run.message = step.nothingNote.isEmpty() ? QStringLiteral("Nothing is waiting to be built.") : step.nothingNote;
+        run.message = step.nothingNote.isEmpty() ? XT("Nothing is waiting to be built.") : step.nothingNote;
     } else if (m_step + 1 < m_spec->precache.size()) {
         if (m_process) {
             m_process->disconnect(this);
@@ -586,7 +587,7 @@ void WarmupController::onRunnerStepFinished(int exitCode, int exitStatus)
         return;
     } else if (m_built <= 0 && run.tookS < 2) {
         run.result = WarmupRun::Result::NothingToBuild;
-        run.message = QStringLiteral("%1 finished without building anything; its log may say why.").arg(m_spec->name);
+        run.message = XT("%1 finished without building anything; its log may say why.").arg(m_spec->name);
     }
     finish(run);
 }

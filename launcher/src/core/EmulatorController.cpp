@@ -1,4 +1,5 @@
 #include "EmulatorController.h"
+#include "core/Language.h"
 
 #include "AppSettings.h"
 #include "EmulatorBuild.h"
@@ -105,7 +106,7 @@ EmulatorController::LaunchCheck EmulatorController::checkLaunch(const Game& game
     const RunnerSpec* chosen = runnerFor(game);
     if (!chosen) {
         c.problem = LaunchCheck::Problem::NoRunner;
-        c.reason = QStringLiteral("No runner is installed to run %1. Pick and install one on the Runners page, or choose one for this game.").arg(game.title());
+        c.reason = XT("No runner is installed to run %1. Pick and install one on the Runners page, or choose one for this game.").arg(game.title());
         return c;
     }
     const RunnerSpec& spec = *chosen;
@@ -114,7 +115,7 @@ EmulatorController::LaunchCheck EmulatorController::checkLaunch(const Game& game
         // A protocol Core: the launcher's own protocol, found through the emulator path.
         if (!QFileInfo(emulator).isExecutable()) {
             c.problem = LaunchCheck::Problem::EmulatorMissing;
-            c.reason = QStringLiteral("%1 was not found at %2.").arg(spec.name, QDir::toNativeSeparators(emulator));
+            c.reason = XT("%1 was not found at %2.").arg(spec.name, QDir::toNativeSeparators(emulator));
             return c;
         }
         if (const EmulatorBuild build = EmulatorBuild::probe(emulator); !build.capable) {
@@ -124,7 +125,7 @@ EmulatorController::LaunchCheck EmulatorController::checkLaunch(const Game& game
         }
     } else if (!m_runners || !m_runners->isRunnable(spec.id)) {
         c.problem = LaunchCheck::Problem::RunnerNotInstalled;
-        c.reason = QStringLiteral("%1 runs with %2, which is not installed. Install it on the Runners page, or pick another runner for this game.").arg(game.title(), spec.name);
+        c.reason = XT("%1 runs with %2, which is not installed. Install it on the Runners page, or pick another runner for this game.").arg(game.title(), spec.name);
         return c;
     } else if (const RunnerManager::Status st = m_runners->status(spec.id); st.mustUpdate) {
         c.problem = LaunchCheck::Problem::RunnerMustUpdate;
@@ -136,7 +137,7 @@ EmulatorController::LaunchCheck EmulatorController::checkLaunch(const Game& game
         RunnerInstall::ensurePlacedRuntime(spec);
         if (const QString still = spec.runtimeProblem(); !still.isEmpty()) {
             c.problem = LaunchCheck::Problem::RunnerRuntimeMissing;
-            c.reason = QStringLiteral("%1 Nothing was started.").arg(still);
+            c.reason = XT("%1 Nothing was started.").arg(still);
             return c;
         }
     }
@@ -147,7 +148,7 @@ EmulatorController::LaunchCheck EmulatorController::checkLaunch(const Game& game
         if (const QString program = m_runners->status(spec.id).executable; WineLauncher::isWindowsProgram(program)) {
             if (const WineLauncher::Launch wine = WineLauncher::forRunner(spec, m_settings, QProcessEnvironment::systemEnvironment()); !wine.problem.isEmpty()) {
                 c.problem = LaunchCheck::Problem::RunnerRuntimeMissing;
-                c.reason = QStringLiteral("%1 Nothing was started.").arg(wine.problem);
+                c.reason = XT("%1 Nothing was started.").arg(wine.problem);
                 return c;
             }
         }
@@ -155,14 +156,14 @@ EmulatorController::LaunchCheck EmulatorController::checkLaunch(const Game& game
 #endif
     if (!QFileInfo(game.folder).isDir() || GameManifestMissing(game)) {
         c.problem = LaunchCheck::Problem::GameFilesMissing;
-        c.reason = QStringLiteral("The game folder %1 is missing or has no MicrosoftGame.config.").arg(QDir::toNativeSeparators(game.folder));
+        c.reason = XT("The game folder %1 is missing or has no MicrosoftGame.config.").arg(QDir::toNativeSeparators(game.folder));
         return c;
     }
     if (!game.exeExists) {
         c.problem = LaunchCheck::Problem::GameFilesMissing;
         c.reason = game.executables.isEmpty()
-            ? QStringLiteral("MicrosoftGame.config names no executable.")
-            : QStringLiteral("MicrosoftGame.config names %1, but there is no such file in the game folder.").arg(game.executables.join(QStringLiteral(", ")));
+            ? XT("MicrosoftGame.config names no executable.")
+            : XT("MicrosoftGame.config names %1, but there is no such file in the game folder.").arg(game.executables.join(QStringLiteral(", ")));
         return c;
     }
     const quint64 avail = HardwareInfo::availableRam();
@@ -170,7 +171,7 @@ EmulatorController::LaunchCheck EmulatorController::checkLaunch(const Game& game
     c.freeMb = static_cast<qint64>(avail / (1024 * 1024));
     if (avail > 0 && c.freeMb < c.needMb) {
         c.problem = LaunchCheck::Problem::NotEnoughRam;
-        c.reason = QStringLiteral("Not enough free memory to start: %1 needs about %2 GB free and this PC has %3 GB free.")
+        c.reason = XT("Not enough free memory to start: %1 needs about %2 GB free and this PC has %3 GB free.")
                        .arg(game.title(), QString::number(c.needMb / 1024.0, 'f', 1), QString::number(c.freeMb / 1024.0, 'f', 1));
     }
     return c;
@@ -219,7 +220,7 @@ bool EmulatorController::start(const Game& game, quintptr hostWindow, QString* e
     const QString console = LaunchConfig::deviceType(m_settings, game.titleId(), spec);
     const QString chosenConsole = LaunchConfig::chosenDeviceType(m_settings, game.titleId());
     if (!spec.consoleOnly.isEmpty() && console == spec.consoleOnly && chosenConsole != console) {
-        note(QStringLiteral("%1 runs as %2 only, so %3 starts as %2 instead of %4.").arg(
+        note(XT("%1 runs as %2 only, so %3 starts as %2 instead of %4.").arg(
             spec.name, LaunchConfig::consoleLabel(console), game.title(), LaunchConfig::consoleLabel(chosenConsole)));
     }
     m_stats = {};
@@ -239,7 +240,7 @@ bool EmulatorController::start(const Game& game, quintptr hostWindow, QString* e
         return startRunner(spec, game, error);
     LaunchConfig::prepareTitle(m_settings, game.titleId());
     if (!LaunchConfig::prepareCoreSettings(m_settings, game.titleId(), spec))
-        note(QStringLiteral("Could not write the console to %1; XSEmu Core starts with the console that file already names, or Series S without it.")
+        note(XT("Could not write the console to %1; XSEmu Core starts with the console that file already names, or Series S without it.")
                  .arg(QDir::toNativeSeparators(Paths::coreSettingsToml(game.titleId()))));
 
     m_pipeName = QStringLiteral("xsemu-%1-%2").arg(QCoreApplication::applicationPid()).arg(++g_pipeCounter);
@@ -249,7 +250,7 @@ bool EmulatorController::start(const Game& game, quintptr hostWindow, QString* e
     QLocalServer::removeServer(m_pipeName);
     if (!m_server->listen(m_pipeName)) {
         if (error)
-            *error = QStringLiteral("Could not open the control pipe: %1").arg(m_server->errorString());
+            *error = XT("Could not open the control pipe: %1").arg(m_server->errorString());
         m_gate.release(ProcessGate::Owner::Game);
         return false;
     }
@@ -340,7 +341,7 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
         return false;
     }
     if (mods.files > 0 || mods.plugins > 0)
-        note(QStringLiteral("Mods: %1 file(s) from a linked copy of the game's folder, %2 plugin(s).").arg(mods.files).arg(mods.plugins));
+        note(XT("Mods: %1 file(s) from a linked copy of the game's folder, %2 plugin(s).").arg(mods.files).arg(mods.plugins));
     for (const QString& line : mods.skipped)
         note(line);
     const QHash<QString, bool> choices = m_settings.runnerOptions(spec.id, game.titleId());
@@ -357,7 +358,7 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
             m_gate.release(ProcessGate::Owner::Game);
             return false;
         }
-        note(QStringLiteral("%1 runs through %2, in the prefix %3.").arg(spec.name, wine.choice.why, wine.prefix));
+        note(XT("%1 runs through %2, in the prefix %3.").arg(spec.name, wine.choice.why, wine.prefix));
         // the runner is a Windows program: every path it is given is on Wine's Z: drive
         const WineLauncher::RunnerCall call = WineLauncher::windowsCall(spec, tokens, choices, overrides);
         const WineLauncher::Wrapped w = WineLauncher::wrap(wine.choice, spec, wine.prefix, program, call.arguments, call.environment, wine.gpuVendorId,
@@ -421,7 +422,7 @@ void EmulatorController::saveCoreSetting(const QString& id, const QJsonValue& va
         return;
     }
     if (!TitleConfig(path).set(id, value.toVariant()))
-        note(QStringLiteral("Could not save the XSEmu Core setting %1 to %2.").arg(id, QDir::toNativeSeparators(path)));
+        note(XT("Could not save the XSEmu Core setting %1 to %2.").arg(id, QDir::toNativeSeparators(path)));
     LaunchConfig::followCoreSetting(m_settings, m_game.titleId(), id, value.toVariant());
 }
 
@@ -499,7 +500,7 @@ void EmulatorController::handle(const Protocol::Event& ev)
         m_helloAfterMs = m_launchClock.isValid() ? m_launchClock.elapsed() : 0;
         const QString console = LaunchConfig::deviceType(m_settings, m_game.titleId(), runner());
         if (h->proto >= 2 && !h->deviceType.isEmpty() && h->deviceType != console)
-            note(QStringLiteral("XSEmu Core started as %1, not the %2 this game's Console choice asks for: check console.profile in %3.")
+            note(XT("XSEmu Core started as %1, not the %2 this game's Console choice asks for: check console.profile in %3.")
                      .arg(LaunchConfig::consoleLabel(h->deviceType), LaunchConfig::consoleLabel(console),
                           QDir::toNativeSeparators(Paths::coreSettingsToml(m_game.titleId()))));
         emit helloReceived();
@@ -535,7 +536,7 @@ void EmulatorController::handle(const Protocol::Event& ev)
         saveCoreSetting(changed->id, changed->value);
         emit coreSettingsChanged();
     } else if (const auto* refused = std::get_if<Protocol::SettingError>(&ev)) {
-        note(QStringLiteral("XSEmu Core did not apply setting %1: %2").arg(refused->id, refused->message));
+        note(XT("XSEmu Core did not apply setting %1: %2").arg(refused->id, refused->message));
         emit coreSettingError(refused->id, refused->message);
     }
 }
@@ -578,7 +579,7 @@ void EmulatorController::onFinished(int exitCode, int exitStatus)
     if (!runner().speaksCoreProtocol()) {
         QString why;
         if (!ModDeploy::undo(Paths::modsDir(), m_game.titleId(), &why))
-            note(QStringLiteral("The mods could not all be taken out after the run (the next Play tries again): %1").arg(why));
+            note(XT("The mods could not all be taken out after the run (the next Play tries again): %1").arg(why));
     }
 
     ExitInfo info;
@@ -622,7 +623,7 @@ void EmulatorController::onFinished(int exitCode, int exitStatus)
         info.message = !error.isEmpty() ? error : (code == 0 ? QString() : m_recentOutput.mid(qMax(0, int(m_recentOutput.size()) - 3)).join(QLatin1Char('\n')));
     } else if (exitCode == -1 && exitStatus == static_cast<int>(QProcess::CrashExit) && m_process && m_process->error() == QProcess::FailedToStart) {
         info.kind = ExitInfo::Kind::Error;
-        info.message = QStringLiteral("XSEmu Core could not be started: %1").arg(m_process->errorString());
+        info.message = XT("XSEmu Core could not be started: %1").arg(m_process->errorString());
     } else {
         info.kind = ExitInfo::Kind::Crash;
     }

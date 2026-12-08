@@ -1,4 +1,5 @@
 #include "SaveArchive.h"
+#include "core/Language.h"
 
 #include <QCryptographicHash>
 #include <QDataStream>
@@ -263,14 +264,14 @@ bool SaveArchive::write(const QString& zipPath, const Saves::Package& package, c
         error->clear();
     const auto path = safeOutputPath(zipPath);
     if (path.isEmpty())
-        return fail(error, QStringLiteral("Choose a regular archive file in an existing directory without links."));
+        return fail(error, XT("Choose a regular archive file in an existing directory without links."));
     const auto& snapshot = package.snapshot;
     if (!metadataValid(package) || snapshot.blobs.size() > kMaxBlobs)
-        return fail(error, QStringLiteral("The save metadata is invalid or contains too many blobs."));
+        return fail(error, XT("The save metadata is invalid or contains too many blobs."));
 
     const auto mtime = snapshot.modified.toUTC().toString(Qt::ISODateWithMs);
     if (snapshot.modified.isValid() && mtime.isEmpty())
-        return fail(error, QStringLiteral("The save timestamp is out of range."));
+        return fail(error, XT("The save timestamp is out of range."));
     const QJsonObject container{{QStringLiteral("name"), snapshot.name}, {QStringLiteral("display"), snapshot.display},
                                 {QStringLiteral("mtime"), mtime.isEmpty() ? QJsonValue::Null : QJsonValue(mtime)}};
     QJsonObject manifest{{QStringLiteral("schema"), kSchema}, {QStringLiteral("version"), 1},
@@ -284,7 +285,7 @@ bool SaveArchive::write(const QString& zipPath, const Saves::Package& package, c
     for (auto it = snapshot.blobs.cbegin(); it != snapshot.blobs.cend(); ++it) {
         const auto& bytes = it.value();
         if (!validText(it.key(), 1024, false) || bytes.size() > qMin(kMaxBlob, kMaxPayload - payloadTotal))
-            return fail(error, QStringLiteral("A save blob has an invalid name or exceeds the save size limit."));
+            return fail(error, XT("A save blob has an invalid name or exceeds the save size limit."));
         payloadTotal += bytes.size();
         blobs.append(QJsonObject{{QStringLiteral("name"), it.key()},
                                  {QStringLiteral("entry"), QString::fromLatin1(blobEntry(blobs.size()))},
@@ -294,7 +295,7 @@ bool SaveArchive::write(const QString& zipPath, const Saves::Package& package, c
     manifest.insert(QStringLiteral("blobs"), blobs);
     payloads[0] = QJsonDocument(manifest).toJson(QJsonDocument::Compact);
     if (payloads[0].size() > kMaxManifest)
-        return fail(error, QStringLiteral("The archive manifest is too large."));
+        return fail(error, XT("The archive manifest is too large."));
 
     QList<Entry> entries;
     quint32 offset = 0;
@@ -323,7 +324,7 @@ bool SaveArchive::write(const QString& zipPath, const Saves::Package& package, c
     if (!io.write(central) || !io.write(end) || !file.commit())
         return fail(error, file.errorString());
     if (safeOutputPath(path) != path || !replaceFile(stagedPath, path))
-        return fail(error, QStringLiteral("Could not replace the archive at the selected path."));
+        return fail(error, XT("Could not replace the archive at the selected path."));
     return true;
 }
 
@@ -335,16 +336,16 @@ std::optional<Saves::Package> SaveArchive::read(const QString& zipPath, const Sa
         fail(error, message);
         return std::nullopt;
     };
-    const auto badZip = QStringLiteral("The save archive is damaged or uses an unsupported ZIP format.");
-    const auto badManifest = QStringLiteral("The save archive has invalid metadata or uses an unsupported schema.");
+    const auto badZip = XT("The save archive is damaged or uses an unsupported ZIP format.");
+    const auto badManifest = XT("The save archive has invalid metadata or uses an unsupported schema.");
     QFile file(zipPath);
     if (!QFileInfo(file).isFile())
-        return reject(QStringLiteral("Choose a regular archive file."));
+        return reject(XT("Choose a regular archive file."));
     if (!file.open(QIODevice::ReadOnly))
         return reject(file.errorString());
     const auto total = file.size();
     if (total <= 0 || total > kMaxArchive)
-        return reject(QStringLiteral("The save archive is empty or exceeds the archive size limit."));
+        return reject(XT("The save archive is empty or exceeds the archive size limit."));
 
     const auto first = file.peek(kLocalSize + kManifestName.size());
     if (first.size() >= kLocalSize && qFromLittleEndian<quint32>(first.constData()) == 0x04034b50) {
@@ -398,7 +399,7 @@ std::optional<Saves::Package> SaveArchive::read(const QString& zipPath, const Sa
         if (!readEntry(io, entry, quint32(qMin(kMaxBlob, kMaxPayload - payloadTotal)), entries, payload))
             return reject(badZip);
         if (digest != QString::fromLatin1(sha256(payload)))
-            return reject(QStringLiteral("A save blob failed its integrity check."));
+            return reject(XT("A save blob failed its integrity check."));
         payloadTotal += payload.size();
         package.snapshot.blobs.insert(blobName, std::move(payload));
     }

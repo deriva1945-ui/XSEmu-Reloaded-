@@ -17,10 +17,10 @@
 QWidget* SettingsSections::language(Services& s)
 {
     const SettingsKit::Section sec = SettingsKit::makeSection(
-        QStringLiteral("Language"),
-        QStringLiteral("The launcher speaks 13 languages. Texts not translated yet stay in English."));
+        XT("Language"),
+        XT("The launcher speaks 13 languages. Texts not translated yet stay in English."));
 
-    sec.caps(QStringLiteral("Launcher"));
+    sec.caps(XT("Launcher"));
     QList<QPair<QString, QVariant>> items;
     const Language::Info* system = Language::find(Language::systemCode());
     items << qMakePair(XT("System language") + (system ? QStringLiteral(" (%1)").arg(system->native) : QString()), QVariant(QString()));
@@ -28,12 +28,12 @@ QWidget* SettingsSections::language(Services& s)
         items << qMakePair(info.native, QVariant(info.code));
     auto* box = SettingsKit::dropdown(items, s.settings.language(), 240);
     box->setObjectName(QStringLiteral("languageBox"));
-    sec.row(QStringLiteral("Language"), QStringLiteral("Applies when the launcher starts again."), box);
+    sec.row(XT("Language"), XT("Applies when the launcher starts again."), box);
 
     auto* restart = new Button(XT("Restart now"), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("refresh"));
     restart->setObjectName(QStringLiteral("restartForLanguage"));
     restart->setEnabled(false);
-    sec.row(QStringLiteral("Restart the launcher"), QStringLiteral("Not while a game or a warm-up is running."), restart);
+    sec.row(XT("Restart the launcher"), XT("Not while a game or a warm-up is running."), restart);
 
     auto* note = new InfoNote({}, Theme::Tone::Neutral, QStringLiteral("info"));
     sec.add(note, 8);
@@ -63,8 +63,8 @@ QWidget* SettingsSections::language(Services& s)
     sync();
 
     sec.caps(QStringLiteral("larp"));
-    sec.row(QStringLiteral("F10 menu"),
-            QStringLiteral("larp's own menu (F10) is part of larp, not of the launcher. With its switch on the runner's card, larp starts in the launcher's language; larp has no Japanese or Korean yet, so those start in English."));
+    sec.row(XT("F10 menu"),
+            XT("larp's own menu (F10) is part of larp, not of the launcher. With its switch on the runner's card, larp starts in the launcher's language; larp has no Japanese or Korean yet, so those start in English."));
 
     sec.finish();
     return sec.page;

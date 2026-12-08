@@ -31,13 +31,22 @@ CODES = ["es", "es-mx", "en", "fr", "de", "it", "pt-br", "pl", "ru", "ja", "ko",
 
 STRING = r'"((?:[^"\\]|\\.)*)"'
 LIT = r'QStringLiteral\(\s*' + STRING + r'\s*\)'
-XT_RE = re.compile(r'\bXT\(\s*' + STRING + r'\s*\)')
+XT_RE = re.compile(r'\bXT\(\s*((?:"(?:[^"\\]|\\.)*"\s*)+)\)')  # one literal, or adjacent ones
 SETTINGS_CALLS = re.compile(r'\b(?:sec\.(?:row|caps)|makeSection|SettingsKit::makeSection)\(\s*' + LIT + r'(?:\s*,\s*' + LIT + r')?')
 SETHELP = re.compile(r'->setHelp\(\s*' + LIT)
 
 
+ESCAPES = {"n": "\n", "t": "\t", '"': '"', "\\": "\\", "'": "'", "r": "\r"}
+
+
 def unescape(text: str) -> str:
-    return bytes(text, "utf-8").decode("unicode_escape").encode("latin-1").decode("utf-8")
+    """A C++ string literal's text as the program sees it (UTF-8 source, \\uXXXX and simple escapes)."""
+    def one(m: re.Match[str]) -> str:
+        esc = m.group(1)
+        if esc[0] in "uUx" and len(esc) > 1:
+            return chr(int(esc[1:], 16))
+        return ESCAPES.get(esc, esc)
+    return re.sub(r'\\(u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8}|x[0-9A-Fa-f]{2}|.)', one, text)
 
 
 def collect() -> list[str]:
@@ -52,7 +61,7 @@ def collect() -> list[str]:
             continue
         source = path.read_text(encoding="utf-8")
         for m in XT_RE.finditer(source):
-            add(m.group(1))
+            add("".join(re.findall(STRING, m.group(1))))
         if "pages" in path.parts and "settings" in path.parts:
             for m in SETTINGS_CALLS.finditer(source):
                 add(m.group(1))

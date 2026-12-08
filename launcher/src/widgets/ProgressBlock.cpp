@@ -1,4 +1,5 @@
 #include "ProgressBlock.h"
+#include "core/Language.h"
 
 #include "Badge.h"
 #include "Button.h"
@@ -20,9 +21,9 @@ ProgressBlock::ProgressBlock(QWidget* parent)
     , m_spinner(new Spinner(16))
     , m_chip(new Badge({}, Theme::Tone::Neutral, Badge::Kind::Chip))
     , m_hero(new GameHero)
-    , m_action(new Button(QStringLiteral("Cancel"), Button::Variant::Secondary, Button::Size::Small))
+    , m_action(new Button(XT("Cancel"), Button::Variant::Secondary, Button::Size::Small))
     , m_progress(new QWidget)
-    , m_progressLabel(new Label(QStringLiteral("Progress"), Label::Style::Small, Theme::Role::Text2))
+    , m_progressLabel(new Label(XT("Progress"), Label::Style::Small, Theme::Role::Text2))
     , m_count(new Label({}, Label::Style::Number, Theme::Role::Text2))
     , m_percent(new Label({}, Label::Style::Number, Theme::Role::AccentText))
     , m_bar(new PixelBar(PixelBar::Size::Large))
@@ -91,27 +92,27 @@ void ProgressBlock::setState(State state)
         icon = QStringLiteral("bolt-bold");
         break;
     case State::Running:
-        chip = QStringLiteral("Running");
+        chip = XT("Running");
         tone = Theme::Tone::Success;
         break;
     case State::Paused:
         icon = QStringLiteral("pause-bold");
         role = Theme::Role::Warning;
-        chip = QStringLiteral("Paused");
+        chip = XT("Paused");
         tone = Theme::Tone::Warning;
         bar = Theme::color(Theme::Role::Warning);
         break;
     case State::Failed:
         icon = QStringLiteral("warning-bold");
         role = Theme::Role::Danger;
-        chip = QStringLiteral("Failed");
+        chip = XT("Failed");
         tone = Theme::Tone::Danger;
         bar = Theme::color(Theme::Role::Danger);
         break;
     case State::Finished:
         icon = QStringLiteral("tick-circle-bold");
         role = Theme::Role::Success;
-        chip = QStringLiteral("Finished");
+        chip = XT("Finished");
         tone = Theme::Tone::Success;
         bar = Theme::color(Theme::Role::Success);
         break;
@@ -122,7 +123,7 @@ void ProgressBlock::setState(State state)
         break;
     case State::Cancelled:
         icon = QStringLiteral("close-circle-bold");
-        chip = QStringLiteral("Cancelled");
+        chip = XT("Cancelled");
         bar = Theme::color(Theme::Role::Text3);
         break;
     }

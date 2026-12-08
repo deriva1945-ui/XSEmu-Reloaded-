@@ -1,4 +1,5 @@
 #include "CoverTile.h"
+#include "core/Language.h"
 
 #include "Icon.h"
 #include "Motion.h"
@@ -172,10 +173,10 @@ void CoverTile::paintEvent(QPaintEvent*)
         Icon::paint(p, QRectF(a.left(), cy - 34, a.width(), 20), QStringLiteral("plus"), c.text3, 20);
         p.setFont(Theme::font(13, 500));
         p.setPen(c.text2);
-        p.drawText(QRectF(a.left(), cy - 8, a.width(), 16), Qt::AlignCenter, QStringLiteral("Add games"));
+        p.drawText(QRectF(a.left(), cy - 8, a.width(), 16), Qt::AlignCenter, XT("Add games"));
         p.setFont(Theme::font(12));
         p.setPen(c.text3);
-        p.drawText(QRectF(a.left(), cy + 15, a.width(), 16), Qt::AlignCenter, QStringLiteral("or drop a folder here"));
+        p.drawText(QRectF(a.left(), cy + 15, a.width(), 16), Qt::AlignCenter, XT("or drop a folder here"));
         if (hasFocus()) {
             p.setPen(QPen(c.accent, 1.5));
             p.setBrush(Qt::NoBrush);
@@ -227,7 +228,7 @@ void CoverTile::paintEvent(QPaintEvent*)
         p.drawRoundedRect(a.adjusted(0.5, 0.5, -0.5, -0.5), radius - 0.5, radius - 0.5);
         p.setFont(Theme::font(12, 500, 0.06));
         p.setPen(c.text3);
-        p.drawText(QRectF(a.left() + 16, a.top() + 16, a.width() - 32, 16), Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("NO COVER ART"));
+        p.drawText(QRectF(a.left() + 16, a.top() + 16, a.width() - 32, 16), Qt::AlignLeft | Qt::AlignVCenter, XT("NO COVER ART"));
         // title, bottom-aligned, wrapped
         const QFont tf = Theme::font(22, 600, -0.02);
         QTextLayout layout(m_title, tf);

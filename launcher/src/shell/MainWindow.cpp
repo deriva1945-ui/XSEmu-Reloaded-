@@ -1,4 +1,5 @@
 #include "MainWindow.h"
+#include "core/Language.h"
 
 #include "FloatingBar.h"
 #include "InGameView.h"
@@ -60,7 +61,7 @@ MainWindow::MainWindow(Services& services, QWidget* parent)
     , m_firstLaunch(new FirstLaunchPage(services))
     , m_inGame(new InGameView(services))
 {
-    setWindowTitle(QStringLiteral("XSEmu Reloaded"));
+    setWindowTitle(XT("XSEmu Reloaded"));
     setWindowIcon(Icon::appIcon());
     setMinimumSize(960, 600);
 
@@ -173,7 +174,7 @@ void MainWindow::syncMode()
     const bool inGame = !setup && m_inGameMode;
     m_modes->setCurrentIndex(setup ? SetupMode : inGame ? InGameMode : ShellMode);
     m_titleBar->setVisible(!inGame);
-    m_titleBar->setCaption(setup ? QStringLiteral("XSEmu Reloaded \u00B7 Setup") : QString());
+    m_titleBar->setCaption(setup ? XT("XSEmu Reloaded \u00B7 Setup") : QString());
 }
 
 void MainWindow::showPage(Page page)
@@ -283,7 +284,7 @@ void MainWindow::toggleFullScreen()
 
 void MainWindow::addGameFolder()
 {
-    const QString dir = QFileDialog::getExistingDirectory(this, QStringLiteral("Add game folder"));
+    const QString dir = QFileDialog::getExistingDirectory(this, XT("Add game folder"));
     if (dir.isEmpty())
         return;
     QStringList folders = m_s.settings.gameFolders();

@@ -1,0 +1,1752 @@
+#151
+es: %1 terminó con el código %2.
+fr: %1 s'est arrêté avec le code %2.
+de: %1 wurde mit Code %2 beendet.
+it: %1 è terminato con il codice %2.
+pt: %1 saiu com o código %2.
+pl: %1 zakończył działanie z kodem %2.
+ru: %1 завершился с кодом %2.
+ja: %1 はコード %2 で終了しました。
+ko: %1이(가) 코드 %2(으)로 종료되었습니다.
+zh: %1 已退出，代码 %2。
+tw: %1 已結束，代碼 %2。
+#152
+es: Precarga cancelada
+fr: Préchargement annulé
+de: Vorab-Caching abgebrochen
+it: Precaching annullato
+pt: Pré-cache cancelado
+pl: Wstępne buforowanie anulowane
+ru: Предкэширование отменено
+ja: プリキャッシュをキャンセルしました
+ko: 미리 캐시 취소됨
+zh: 预缓存已取消
+tw: 預快取已取消
+#153
+es: Lo que compiló %1 se guarda en su propia caché.
+fr: Ce que %1 a compilé est gardé dans son propre cache.
+de: Was %1 gebaut hat, bleibt in seinem eigenen Cache.
+it: Ciò che %1 ha compilato resta nella sua cache.
+pt: O que %1 compilou fica no próprio cache.
+pl: To, co zbudował %1, zostaje w jego własnej pamięci podręcznej.
+ru: Собранное %1 хранится в его собственном кэше.
+ja: %1 がビルドしたものは専用のキャッシュに保持されます。
+ko: %1이(가) 빌드한 것은 자체 캐시에 보관됩니다.
+zh: %1 构建的内容保留在其自己的缓存中。
+tw: %1 建置的內容保留在其自己的快取中。
+#154
+es: %1 está precargado con %2
+fr: %1 est préchargé avec %2
+de: %1 ist mit %2 vorab gecacht
+it: %1 è precaricato con %2
+pt: %1 tem pré-cache com %2
+pl: %1 jest wstępnie zbuforowany z %2
+ru: %1 предкэширован с %2
+ja: %1 は %2 でプリキャッシュ済みです
+ko: %1은(는) %2(으)로 미리 캐시됨
+zh: %1 已使用 %2 预缓存
+tw: %1 已使用 %2 預快取
+#155
+es: La última precarga de %1 con %2 falló
+fr: Le dernier préchargement de %1 avec %2 a échoué
+de: Das letzte Vorab-Caching von %1 mit %2 ist fehlgeschlagen
+it: L'ultimo precaching di %1 con %2 non è riuscito
+pt: O último pré-cache de %1 com %2 falhou
+pl: Ostatnie buforowanie %1 z %2 nie powiodło się
+ru: Последнее предкэширование %1 с %2 не удалось
+ja: %2 による %1 の前回のプリキャッシュは失敗しました
+ko: %2(으)로 한 %1의 마지막 미리 캐시가 실패했습니다
+zh: %1 上次使用 %2 预缓存失败
+tw: %1 上次使用 %2 預快取失敗
+#156
+es: La última precarga de %1 con %2 no tenía nada que compilar
+fr: Le dernier préchargement de %1 avec %2 n'avait rien à compiler
+de: Das letzte Vorab-Caching von %1 mit %2 hatte nichts zu bauen
+it: L'ultimo precaching di %1 con %2 non aveva nulla da compilare
+pt: O último pré-cache de %1 com %2 não tinha nada para compilar
+pl: Ostatnie buforowanie %1 z %2 nie miało czego budować
+ru: Последнему предкэшированию %1 с %2 нечего было собирать
+ja: %2 による %1 の前回のプリキャッシュではビルドするものがありませんでした
+ko: %2(으)로 한 %1의 마지막 미리 캐시에는 빌드할 것이 없었습니다
+zh: %1 上次使用 %2 预缓存时没有可构建的内容
+tw: %1 上次使用 %2 預快取時沒有可建置的內容
+#157
+es: %1 se ejecuta con %2
+fr: %1 se lance avec %2
+de: %1 läuft mit %2
+it: %1 gira con %2
+pt: %1 roda com %2
+pl: %1 działa z %2
+ru: %1 запускается через %2
+ja: %1 は %2 で実行
+ko: %1은(는) %2(으)로 실행
+zh: %1 使用 %2 运行
+tw: %1 使用 %2 執行
+#158
+es: XSEmu Core
+fr: XSEmu Core
+de: XSEmu Core
+it: XSEmu Core
+pt: XSEmu Core
+pl: XSEmu Core
+ru: XSEmu Core
+ja: XSEmu Core
+ko: XSEmu Core
+zh: XSEmu Core
+tw: XSEmu Core
+#159
+es: En pausa · mínimo de RAM
+fr: En pause · plancher de RAM
+de: Pausiert · RAM-Untergrenze
+it: In pausa · soglia di RAM
+pt: Pausado · piso de RAM
+pl: Wstrzymano · próg RAM
+ru: Пауза · порог ОЗУ
+ja: 一時停止 · RAM 下限
+ko: 일시 정지 · RAM 하한
+zh: 已暂停 · 内存下限
+tw: 已暫停 · 記憶體下限
+#160
+es: Ejecutándose %1 min
+fr: En cours depuis %1 min
+de: Läuft seit %1 Min.
+it: In esecuzione da %1 min
+pt: Rodando há %1 min
+pl: Działa %1 min
+ru: Работает %1 мин
+ja: 実行中 %1 分
+ko: %1분째 실행 중
+zh: 已运行 %1 分钟
+tw: 已執行 %1 分鐘
+#161
+es: Ejecutándose %1 h %2 min
+fr: En cours depuis %1 h %2 min
+de: Läuft seit %1 Std. %2 Min.
+it: In esecuzione da %1 h %2 min
+pt: Rodando há %1 h %2 min
+pl: Działa %1 godz. %2 min
+ru: Работает %1 ч %2 мин
+ja: 実行中 %1 時間 %2 分
+ko: %1시간 %2분째 실행 중
+zh: 已运行 %1 小时 %2 分钟
+tw: 已執行 %1 小時 %2 分鐘
+#162
+es: Mostrar XSEmu Reloaded
+fr: Afficher XSEmu Reloaded
+de: XSEmu Reloaded anzeigen
+it: Mostra XSEmu Reloaded
+pt: Mostrar XSEmu Reloaded
+pl: Pokaż XSEmu Reloaded
+ru: Показать XSEmu Reloaded
+ja: XSEmu Reloaded を表示
+ko: XSEmu Reloaded 표시
+zh: 显示 XSEmu Reloaded
+tw: 顯示 XSEmu Reloaded
+#163
+es: · ventana propia
+fr: · fenêtre propre
+de: · eigenes Fenster
+it: · finestra propria
+pt: · janela própria
+pl: · własne okno
+ru: · своё окно
+ja: · 専用ウィンドウ
+ko: · 자체 창
+zh: · 独立窗口
+tw: · 獨立視窗
+#164
+es: Siempre encima mientras la ventana del runner tiene el foco. Arrastra para mover; Ctrl+Mayús+H la oculta.
+fr: Toujours au premier plan tant que la fenêtre du runner a le focus. Faites glisser pour déplacer ; Ctrl+Maj+H la masque.
+de: Immer im Vordergrund, solange das Fenster des Runners den Fokus hat. Zum Verschieben ziehen; Strg+Umschalt+H blendet sie aus.
+it: Sempre in primo piano mentre la finestra del runner è attiva. Trascina per spostare; Ctrl+Maiusc+H la nasconde.
+pt: Sempre no topo enquanto a janela do runner está em foco. Arraste para mover; Ctrl+Shift+H oculta.
+pl: Zawsze na wierzchu, gdy okno runnera jest aktywne. Przeciągnij, aby przenieść; Ctrl+Shift+H ukrywa.
+ru: Поверх всех окон, пока окно раннера активно. Перетащите, чтобы переместить; Ctrl+Shift+H скрывает.
+ja: ランナーのウィンドウにフォーカスがある間は常に手前に表示。ドラッグで移動、Ctrl+Shift+H で隠します。
+ko: 러너 창에 포커스가 있는 동안 항상 위에 표시됩니다. 드래그해 옮기고, Ctrl+Shift+H로 숨깁니다.
+zh: 当运行器窗口获得焦点时始终置顶。拖动可移动，Ctrl+Shift+H 可隐藏。
+tw: 當執行器視窗取得焦點時始終置頂。拖曳可移動，Ctrl+Shift+H 可隱藏。
+#165
+es: Arrastra para mover.
+fr: Faites glisser pour déplacer.
+de: Zum Verschieben ziehen.
+it: Trascina per spostare.
+pt: Arraste para mover.
+pl: Przeciągnij, aby przenieść.
+ru: Перетащите, чтобы переместить.
+ja: ドラッグで移動します。
+ko: 드래그해서 옮기세요.
+zh: 拖动可移动。
+tw: 拖曳可移動。
+#166
+es: Esperando el primer fotograma
+fr: En attente de la première image
+de: Warten auf den ersten Frame
+it: In attesa del primo frame
+pt: Aguardando o primeiro quadro
+pl: Oczekiwanie na pierwszą klatkę
+ru: Ожидание первого кадра
+ja: 最初のフレームを待機中
+ko: 첫 프레임을 기다리는 중
+zh: 正在等待第一帧
+tw: 正在等待第一個影格
+#167
+es: Iniciando %1
+fr: Démarrage de %1
+de: %1 wird gestartet
+it: Avvio di %1
+pt: Iniciando %1
+pl: Uruchamianie %1
+ru: Запуск %1
+ja: %1 を起動中
+ko: %1 시작 중
+zh: 正在启动 %1
+tw: 正在啟動 %1
+#168
+es: %1 s
+fr: %1 s
+de: %1 s
+it: %1 s
+pt: %1 s
+pl: %1 s
+ru: %1 с
+ja: %1 秒
+ko: %1초
+zh: %1 秒
+tw: %1 秒
+#169
+es: F1 reanuda · F3 superposición · F11 pantalla completa
+fr: F1 reprend · F3 incrustation · F11 plein écran
+de: F1 fortsetzen · F3 Overlay · F11 Vollbild
+it: F1 riprende · F3 overlay · F11 schermo intero
+pt: F1 retoma · F3 sobreposição · F11 tela cheia
+pl: F1 wznawia · F3 nakładka · F11 pełny ekran
+ru: F1 продолжить · F3 оверлей · F11 полный экран
+ja: F1 再開 · F3 オーバーレイ · F11 全画面
+ko: F1 재개 · F3 오버레이 · F11 전체 화면
+zh: F1 继续 · F3 叠加层 · F11 全屏
+tw: F1 繼續 · F3 疊加層 · F11 全螢幕
+#170
+es: El juego aún retiene %1. Detenlo para liberar memoria para un precalentamiento u otro juego.
+fr: Le jeu occupe encore %1. Arrêtez-le pour libérer de la mémoire pour un préchauffage ou un autre jeu.
+de: Das Spiel belegt noch %1. Beenden Sie es, um Speicher für ein Aufwärmen oder ein anderes Spiel freizugeben.
+it: Il gioco trattiene ancora %1. Fermalo per liberare memoria per un riscaldamento o un altro gioco.
+pt: O jogo ainda retém %1. Pare-o para liberar memória para um aquecimento ou outro jogo.
+pl: Gra wciąż zajmuje %1. Zatrzymaj ją, aby zwolnić pamięć na rozgrzewkę lub inną grę.
+ru: Игра всё ещё занимает %1. Остановите её, чтобы освободить память для прогрева или другой игры.
+ja: ゲームがまだ %1 を確保しています。ウォームアップや他のゲームのためにメモリを空けるには停止してください。
+ko: 게임이 아직 %1을(를) 점유하고 있습니다. 워밍업이나 다른 게임을 위해 메모리를 비우려면 멈추세요.
+zh: 游戏仍占用 %1。停止它即可为预热或其他游戏释放内存。
+tw: 遊戲仍占用 %1。停止它即可為預熱或其他遊戲釋放記憶體。
+#171
+es: El juego conserva su memoria mientras está en pausa. Detenlo para liberar memoria para un precalentamiento u otro juego.
+fr: Le jeu garde sa mémoire en pause. Arrêtez-le pour libérer de la mémoire pour un préchauffage ou un autre jeu.
+de: Das Spiel behält im Pausenzustand seinen Speicher. Beenden Sie es, um Speicher für ein Aufwärmen oder ein anderes Spiel freizugeben.
+it: Il gioco mantiene la memoria mentre è in pausa. Fermalo per liberare memoria per un riscaldamento o un altro gioco.
+pt: O jogo mantém a memória enquanto pausado. Pare-o para liberar memória para um aquecimento ou outro jogo.
+pl: Wstrzymana gra zachowuje pamięć. Zatrzymaj ją, aby zwolnić pamięć na rozgrzewkę lub inną grę.
+ru: На паузе игра удерживает память. Остановите её, чтобы освободить память для прогрева или другой игры.
+ja: 一時停止中もゲームはメモリを保持します。ウォームアップや他のゲームのためにメモリを空けるには停止してください。
+ko: 일시 정지 중에도 게임은 메모리를 유지합니다. 워밍업이나 다른 게임을 위해 메모리를 비우려면 멈추세요.
+zh: 暂停时游戏仍保留其内存。停止它即可为预热或其他游戏释放内存。
+tw: 暫停時遊戲仍保留其記憶體。停止它即可為預熱或其他遊戲釋放記憶體。
+#172
+es: Volver a abrir
+fr: Relancer
+de: Neu starten
+it: Riavvia
+pt: Reabrir
+pl: Uruchom ponownie
+ru: Перезапустить
+ja: 再起動
+ko: 다시 실행
+zh: 重新启动
+tw: 重新啟動
+#173
+es: Abrir informe de fallo
+fr: Ouvrir le rapport de plantage
+de: Absturzbericht öffnen
+it: Apri rapporto di crash
+pt: Abrir relatório de falha
+pl: Otwórz raport awarii
+ru: Открыть отчёт о сбое
+ja: クラッシュレポートを開く
+ko: 충돌 보고서 열기
+zh: 打开崩溃报告
+tw: 開啟當機報告
+#174
+es: Volver a la biblioteca
+fr: Retour à la bibliothèque
+de: Zurück zur Bibliothek
+it: Torna alla libreria
+pt: Voltar à biblioteca
+pl: Wróć do biblioteki
+ru: Назад в библиотеку
+ja: ライブラリに戻る
+ko: 라이브러리로 돌아가기
+zh: 返回游戏库
+tw: 返回遊戲庫
+#175
+es:  tras %1
+fr:  après %1
+de:  nach %1
+it:  dopo %1
+pt:  após %1
+pl:  po %1
+ru:  через %1
+ja: （%1 後）
+ko:  (%1 후)
+zh: （%1 后）
+tw: （%1 後）
+#176
+es: el tiempo de juego se guardó, y
+fr: le temps de jeu a été enregistré, et
+de: die Spielzeit wurde gespeichert, und
+it: il tempo di gioco è stato salvato, e
+pt: o tempo de jogo foi salvo, e
+pl: czas gry został zapisany, a
+ru: время игры сохранено, и
+ja: プレイ時間は保存され、
+ko: 플레이 시간이 저장되었고,
+zh: 游玩时间已保存，
+tw: 遊玩時間已儲存，
+#177
+es: El registro (xcl.log) y el informe de fallo (report.json). Se quedan en este PC, no se sube nada.
+fr: Le journal (xcl.log) et le rapport de plantage (report.json). Ils restent sur ce PC, rien n'est envoyé.
+de: Das Protokoll (xcl.log) und der Absturzbericht (report.json). Sie bleiben auf diesem PC, nichts wird hochgeladen.
+it: Il log (xcl.log) e il rapporto di crash (report.json). Restano su questo PC, nulla viene caricato.
+pt: O log (xcl.log) e o relatório de falha (report.json). Ficam neste PC, nada é enviado.
+pl: Dziennik (xcl.log) i raport awarii (report.json). Zostają na tym komputerze, nic nie jest wysyłane.
+ru: Журнал (xcl.log) и отчёт о сбое (report.json). Они остаются на этом ПК, ничего не отправляется.
+ja: ログ（xcl.log）とクラッシュレポート（report.json）。この PC に残り、アップロードはされません。
+ko: 로그(xcl.log)와 충돌 보고서(report.json). 이 PC에 남으며 아무것도 업로드되지 않습니다.
+zh: 日志（xcl.log）和崩溃报告（report.json）。它们保留在这台电脑上，不会上传任何内容。
+tw: 記錄（xcl.log）和當機報告（report.json）。它們保留在這台電腦上，不會上傳任何內容。
+#178
+es: El controlador gráfico se reinició
+fr: Le pilote graphique a redémarré
+de: Der Grafiktreiber wurde zurückgesetzt
+it: Il driver grafico si è reimpostato
+pt: O driver gráfico foi reiniciado
+pl: Sterownik graficzny został zresetowany
+ru: Графический драйвер перезапустился
+ja: グラフィックドライバーがリセットされました
+ko: 그래픽 드라이버가 재설정되었습니다
+zh: 显卡驱动已重置
+tw: 顯示卡驅動程式已重設
+#179
+es: Windows retiró el dispositivo GPU%1. Suele ser un tiempo de espera del controlador. %2la memoria vuelve a estar libre.
+fr: Windows a retiré le périphérique GPU%1. C'est généralement un délai dépassé du pilote. %2la mémoire est de nouveau libre.
+de: Windows hat das GPU-Gerät entfernt%1. Das ist meist eine Zeitüberschreitung des Treibers. %2der Speicher ist wieder frei.
+it: Windows ha rimosso il dispositivo GPU%1. Di solito è un timeout del driver. %2la memoria è di nuovo libera.
+pt: O Windows removeu o dispositivo da GPU%1. Isso costuma ser um tempo limite do driver. %2a memória está livre de novo.
+pl: Windows usunął urządzenie GPU%1. Zwykle to przekroczenie czasu sterownika. %2pamięć jest znów wolna.
+ru: Windows отключил устройство GPU%1. Обычно это тайм-аут драйвера. %2память снова свободна.
+ja: Windows が GPU デバイスを取り外しました%1。通常はドライバーのタイムアウトです。%2メモリは解放されています。
+ko: Windows가 GPU 장치를 제거했습니다%1. 보통 드라이버 시간 초과입니다. %2메모리는 다시 비었습니다.
+zh: Windows 移除了 GPU 设备%1。这通常是驱动超时。%2内存已再次释放。
+tw: Windows 移除了 GPU 裝置%1。這通常是驅動程式逾時。%2記憶體已再次釋放。
+#180
+es: Se guardó el tiempo de juego y
+fr: Le temps de jeu a été enregistré et
+de: Die Spielzeit wurde gespeichert und
+it: Il tempo di gioco è stato salvato e
+pt: O tempo de jogo foi salvo e
+pl: Czas gry został zapisany, a
+ru: Время игры сохранено, и
+ja: プレイ時間は保存され、
+ko: 플레이 시간이 저장되었고
+zh: 游玩时间已保存，
+tw: 遊玩時間已儲存，
+#181
+es: El lanzador está bien y
+fr: Le lanceur va bien et
+de: Der Launcher ist in Ordnung und
+it: Il launcher sta bene e
+pt: O launcher está bem e
+pl: Launcher działa, a
+ru: С лаунчером всё в порядке, и
+ja: ランチャーは正常で、
+ko: 런처는 정상이며
+zh: 启动器一切正常，
+tw: 啟動器一切正常，
+#182
+es: %1 no pudo iniciarse
+fr: %1 n'a pas pu démarrer
+de: %1 konnte nicht starten
+it: %1 non è riuscito ad avviarsi
+pt: %1 não conseguiu iniciar
+pl: Nie udało się uruchomić %1
+ru: Не удалось запустить %1
+ja: %1 を起動できませんでした
+ko: %1을(를) 시작할 수 없음
+zh: %1 无法启动
+tw: %1 無法啟動
+#183
+es: XSEmu Core se detuvo antes de que el juego mostrara un fotograma (código de salida %1). No se cambió nada, y la memoria vuelve a estar libre.
+fr: XSEmu Core s'est arrêté avant que le jeu n'affiche une image (code de sortie %1). Rien n'a été modifié, et la mémoire est de nouveau libre.
+de: XSEmu Core stoppte, bevor das Spiel einen Frame zeigte (Exitcode %1). Nichts wurde geändert, und der Speicher ist wieder frei.
+it: XSEmu Core si è fermato prima che il gioco mostrasse un frame (codice di uscita %1). Nulla è stato modificato e la memoria è di nuovo libera.
+pt: O XSEmu Core parou antes de o jogo mostrar um quadro (código de saída %1). Nada foi alterado, e a memória está livre de novo.
+pl: XSEmu Core zatrzymał się, zanim gra pokazała klatkę (kod wyjścia %1). Nic nie zmieniono, a pamięć jest znów wolna.
+ru: XSEmu Core остановился до того, как игра показала кадр (код выхода %1). Ничего не изменено, и память снова свободна.
+ja: ゲームがフレームを表示する前に XSEmu Core が停止しました（終了コード %1）。何も変更されておらず、メモリは解放されています。
+ko: 게임이 프레임을 보여 주기 전에 XSEmu Core가 멈췄습니다(종료 코드 %1). 바뀐 것은 없으며 메모리는 다시 비었습니다.
+zh: XSEmu Core 在游戏显示第一帧前就停止了（退出代码 %1）。没有任何更改，内存已再次释放。
+tw: XSEmu Core 在遊戲顯示第一個影格前就停止了（結束代碼 %1）。沒有任何變更，記憶體已再次釋放。
+#184
+es: El registro de XSEmu Core para este juego. Se queda en este PC, no se sube nada.
+fr: Le journal de XSEmu Core pour ce jeu. Il reste sur ce PC, rien n'est envoyé.
+de: Das Protokoll von XSEmu Core für dieses Spiel. Es bleibt auf diesem PC, nichts wird hochgeladen.
+it: Il log di XSEmu Core per questo gioco. Resta su questo PC, nulla viene caricato.
+pt: O log do XSEmu Core para este jogo. Fica neste PC, nada é enviado.
+pl: Dziennik XSEmu Core dla tej gry. Zostaje na tym komputerze, nic nie jest wysyłane.
+ru: Журнал XSEmu Core для этой игры. Он остаётся на этом ПК, ничего не отправляется.
+ja: このゲームの XSEmu Core のログ。この PC に残り、アップロードはされません。
+ko: 이 게임의 XSEmu Core 로그. 이 PC에 남으며 아무것도 업로드되지 않습니다.
+zh: 此游戏的 XSEmu Core 日志。保留在这台电脑上，不会上传任何内容。
+tw: 此遊戲的 XSEmu Core 記錄。保留在這台電腦上，不會上傳任何內容。
+#185
+es: %1 se detuvo
+fr: %1 s'est arrêté
+de: %1 wurde beendet
+it: %1 si è fermato
+pt: %1 parou
+pl: %1 zatrzymał się
+ru: %1 остановлен
+ja: %1 が停止しました
+ko: %1이(가) 멈췄습니다
+zh: %1 已停止
+tw: %1 已停止
+#186
+es: XSEmu Core terminó sin decir por qué, con el código %1%2%3. El lanzador está bien, %4la memoria vuelve a estar libre.
+fr: XSEmu Core s'est arrêté sans dire pourquoi, avec le code %1%2%3. Le lanceur va bien, %4la mémoire est de nouveau libre.
+de: XSEmu Core endete ohne Angabe von Gründen, mit Code %1%2%3. Der Launcher ist in Ordnung, %4der Speicher ist wieder frei.
+it: XSEmu Core è terminato senza dire perché, con il codice %1%2%3. Il launcher sta bene, %4la memoria è di nuovo libera.
+pt: O XSEmu Core terminou sem dizer por quê, com o código %1%2%3. O launcher está bem, %4a memória está livre de novo.
+pl: XSEmu Core zakończył działanie bez podania przyczyny, z kodem %1%2%3. Launcher działa, %4pamięć jest znów wolna.
+ru: XSEmu Core завершился без объяснения причин, с кодом %1%2%3. С лаунчером всё в порядке, %4память снова свободна.
+ja: XSEmu Core は理由を示さずにコード %1%2%3 で終了しました。ランチャーは正常で、%4メモリは解放されています。
+ko: XSEmu Core가 이유 없이 코드 %1%2%3(으)로 종료되었습니다. 런처는 정상이며, %4메모리는 다시 비었습니다.
+zh: XSEmu Core 未说明原因就结束了，代码 %1%2%3。启动器一切正常，%4内存已再次释放。
+tw: XSEmu Core 未說明原因就結束了，代碼 %1%2%3。啟動器一切正常，%4記憶體已再次釋放。
+#187
+es: XSEmu Core terminó con el código %1%2%3. El lanzador está bien, %4la memoria vuelve a estar libre.
+fr: XSEmu Core s'est arrêté avec le code %1%2%3. Le lanceur va bien, %4la mémoire est de nouveau libre.
+de: XSEmu Core wurde mit Code %1%2%3 beendet. Der Launcher ist in Ordnung, %4der Speicher ist wieder frei.
+it: XSEmu Core è terminato con il codice %1%2%3. Il launcher sta bene, %4la memoria è di nuovo libera.
+pt: O XSEmu Core saiu com o código %1%2%3. O launcher está bem, %4a memória está livre de novo.
+pl: XSEmu Core zakończył działanie z kodem %1%2%3. Launcher działa, %4pamięć jest znów wolna.
+ru: XSEmu Core завершился с кодом %1%2%3. С лаунчером всё в порядке, %4память снова свободна.
+ja: XSEmu Core はコード %1%2%3 で終了しました。ランチャーは正常で、%4メモリは解放されています。
+ko: XSEmu Core가 코드 %1%2%3(으)로 종료되었습니다. 런처는 정상이며, %4메모리는 다시 비었습니다.
+zh: XSEmu Core 已退出，代码 %1%2%3。启动器一切正常，%4内存已再次释放。
+tw: XSEmu Core 已結束，代碼 %1%2%3。啟動器一切正常，%4記憶體已再次釋放。
+#188
+es: sale de pantalla completa
+fr: quitte le plein écran
+de: verlässt den Vollbildmodus
+it: esce dallo schermo intero
+pt: sai da tela cheia
+pl: wyłącza pełny ekran
+ru: выход из полноэкранного режима
+ja: 全画面を終了
+ko: 전체 화면 종료
+zh: 退出全屏
+tw: 退出全螢幕
+#189
+es: RAM libre
+fr: RAM libre
+de: RAM frei
+it: RAM libera
+pt: RAM livre
+pl: Wolna RAM
+ru: Свободно ОЗУ
+ja: 空き RAM
+ko: 여유 RAM
+zh: 可用内存
+tw: 可用記憶體
+#190
+es: Superposición de rendimiento (F3)
+fr: Incrustation des performances (F3)
+de: Leistungs-Overlay (F3)
+it: Overlay delle prestazioni (F3)
+pt: Sobreposição de desempenho (F3)
+pl: Nakładka wydajności (F3)
+ru: Оверлей производительности (F3)
+ja: パフォーマンスオーバーレイ（F3）
+ko: 성능 오버레이(F3)
+zh: 性能叠加层（F3）
+tw: 效能疊加層（F3）
+#191
+es: Pantalla completa (F11)
+fr: Plein écran (F11)
+de: Vollbild (F11)
+it: Schermo intero (F11)
+pt: Tela cheia (F11)
+pl: Pełny ekran (F11)
+ru: Полный экран (F11)
+ja: 全画面（F11）
+ko: 전체 화면(F11)
+zh: 全屏（F11）
+tw: 全螢幕（F11）
+#192
+es: El runner con el que se ejecuta este juego
+fr: Le runner avec lequel ce jeu se lance
+de: Der Runner, mit dem dieses Spiel läuft
+it: Il runner con cui gira questo gioco
+pt: O runner com que este jogo roda
+pl: Runner, z którym działa ta gra
+ru: Раннер, через который запускается эта игра
+ja: このゲームを実行するランナー
+ko: 이 게임을 실행하는 러너
+zh: 此游戏使用的运行器
+tw: 此遊戲使用的執行器
+#193
+es: En pausa · %1 retenidos
+fr: En pause · %1 réservés
+de: Pausiert · %1 belegt
+it: In pausa · %1 trattenuti
+pt: Pausado · %1 retidos
+pl: Wstrzymano · zajęte %1
+ru: Пауза · занято %1
+ja: 一時停止 · %1 確保中
+ko: 일시 정지 · %1 점유
+zh: 已暂停 · 占用 %1
+tw: 已暫停 · 占用 %1
+#194
+es: Iniciando · %1
+fr: Démarrage · %1
+de: Startet · %1
+it: Avvio · %1
+pt: Iniciando · %1
+pl: Uruchamianie · %1
+ru: Запуск · %1
+ja: 起動中 · %1
+ko: 시작 중 · %1
+zh: 正在启动 · %1
+tw: 正在啟動 · %1
+#195
+es: Detenido · dispositivo GPU retirado
+fr: Arrêté · périphérique GPU retiré
+de: Gestoppt · GPU-Gerät entfernt
+it: Fermato · dispositivo GPU rimosso
+pt: Parado · dispositivo da GPU removido
+pl: Zatrzymano · usunięto urządzenie GPU
+ru: Остановлено · устройство GPU отключено
+ja: 停止 · GPU デバイスが取り外されました
+ko: 중지됨 · GPU 장치 제거됨
+zh: 已停止 · GPU 设备被移除
+tw: 已停止 · GPU 裝置被移除
+#196
+es: Detenido · salida %1
+fr: Arrêté · sortie %1
+de: Gestoppt · Exit %1
+it: Fermato · uscita %1
+pt: Parado · saída %1
+pl: Zatrzymano · wyjście %1
+ru: Остановлено · выход %1
+ja: 停止 · 終了 %1
+ko: 중지됨 · 종료 %1
+zh: 已停止 · 退出 %1
+tw: 已停止 · 結束 %1
+#197
+es: %1 fps
+fr: %1 i/s
+de: %1 fps
+it: %1 fps
+pt: %1 fps
+pl: %1 kl./s
+ru: %1 к/с
+ja: %1 fps
+ko: %1fps
+zh: %1 fps
+tw: %1 fps
+#198
+es:  · %1 ms
+fr:  · %1 ms
+de:  · %1 ms
+it:  · %1 ms
+pt:  · %1 ms
+pl:  · %1 ms
+ru:  · %1 мс
+ja:  · %1 ms
+ko:  · %1ms
+zh:  · %1 ms
+tw:  · %1 ms
+#199
+es: Reanudar (F1)
+fr: Reprendre (F1)
+de: Fortsetzen (F1)
+it: Riprendi (F1)
+pt: Retomar (F1)
+pl: Wznów (F1)
+ru: Продолжить (F1)
+ja: 再開（F1）
+ko: 재개(F1)
+zh: 继续（F1）
+tw: 繼續（F1）
+#200
+es: Pausa (F1)
+fr: Pause (F1)
+de: Pause (F1)
+it: Pausa (F1)
+pt: Pausar (F1)
+pl: Pauza (F1)
+ru: Пауза (F1)
+ja: 一時停止（F1）
+ko: 일시 정지(F1)
+zh: 暂停（F1）
+tw: 暫停（F1）
+#201
+es: Shaders sin precalentar
+fr: Shaders non préchauffés
+de: Shader nicht aufgewärmt
+it: Shader non riscaldati
+pt: Shaders não aquecidos
+pl: Shadery nierozgrzane
+ru: Шейдеры не прогреты
+ja: シェーダー未ウォームアップ
+ko: 셰이더 워밍업 안 됨
+zh: 着色器未预热
+tw: 著色器未預熱
+#202
+es: El último precalentamiento no terminó
+fr: Le dernier préchauffage n'a pas abouti
+de: Das letzte Aufwärmen wurde nicht fertig
+it: L'ultimo riscaldamento non è finito
+pt: O último aquecimento não terminou
+pl: Ostatnia rozgrzewka się nie skończyła
+ru: Последний прогрев не завершился
+ja: 前回のウォームアップは完了していません
+ko: 마지막 워밍업이 끝나지 않음
+zh: 上次预热未完成
+tw: 上次預熱未完成
+#203
+es: El perfil de ejecución cambió desde el precalentamiento
+fr: Le profil d'exécution a changé depuis le préchauffage
+de: Laufprofil seit dem Aufwärmen geändert
+it: Il profilo di esecuzione è cambiato dal riscaldamento
+pt: O perfil de execução mudou desde o aquecimento
+pl: Profil uruchomienia zmienił się od rozgrzewki
+ru: Профиль запуска изменился после прогрева
+ja: ウォームアップ後に実行プロファイルが変更されました
+ko: 워밍업 이후 실행 프로필이 바뀜
+zh: 自预热后运行配置已更改
+tw: 自預熱後執行設定檔已變更
+#204
+es: %1 pipelines en caché
+fr: %1 pipelines en cache
+de: %1 Pipelines im Cache
+it: %1 pipeline in cache
+pt: %1 pipelines em cache
+pl: Potoki w pamięci podręcznej: %1
+ru: Конвейеров в кэше: %1
+ja: キャッシュ済みパイプライン %1 個
+ko: 캐시된 파이프라인 %1개
+zh: 已缓存 %1 个管线
+tw: 已快取 %1 個管線
+#205
+es: XSEMU_EMULATOR en el entorno del lanzador fija esta ruta. Cámbiala allí, o abre el lanzador sin ella para elegir el emulador aquí.
+fr: XSEMU_EMULATOR dans l'environnement du lanceur définit ce chemin. Modifiez-le là, ou lancez le lanceur sans lui pour choisir l'émulateur ici.
+de: XSEMU_EMULATOR in der Umgebung des Launchers setzt diesen Pfad. Ändern Sie ihn dort oder starten Sie den Launcher ohne ihn, um den Emulator hier zu wählen.
+it: XSEMU_EMULATOR nell'ambiente del launcher imposta questo percorso. Cambialo lì, o avvia il launcher senza di esso per scegliere qui l'emulatore.
+pt: XSEMU_EMULATOR no ambiente do launcher define este caminho. Mude-o lá, ou abra o launcher sem ele para escolher o emulador aqui.
+pl: XSEMU_EMULATOR w środowisku launchera ustawia tę ścieżkę. Zmień ją tam lub uruchom launcher bez niej, aby wybrać emulator tutaj.
+ru: Этот путь задаёт XSEMU_EMULATOR в окружении лаунчера. Измените его там или запустите лаунчер без него, чтобы выбрать эмулятор здесь.
+ja: このパスはランチャーの環境変数 XSEMU_EMULATOR で設定されています。そちらで変更するか、これなしでランチャーを起動してここでエミュレーターを選んでください。
+ko: 런처 환경의 XSEMU_EMULATOR가 이 경로를 정합니다. 그곳에서 바꾸거나, 그것 없이 런처를 시작해 여기서 에뮬레이터를 고르세요.
+zh: 此路径由启动器环境中的 XSEMU_EMULATOR 设置。请在那里更改，或不带它启动启动器，以便在此处选择模拟器。
+tw: 此路徑由啟動器環境中的 XSEMU_EMULATOR 設定。請在那裡變更，或不帶它啟動啟動器，以便在此處選擇模擬器。
+#206
+es: Elegir emulador...
+fr: Choisir l'émulateur...
+de: Emulator wählen...
+it: Scegli emulatore...
+pt: Escolher emulador...
+pl: Wybierz emulator...
+ru: Выбрать эмулятор...
+ja: エミュレーターを選択...
+ko: 에뮬레이터 선택...
+zh: 选择模拟器...
+tw: 選擇模擬器...
+#207
+es: Hay una operación de partidas en curso
+fr: Une opération de sauvegarde est en cours
+de: Ein Spielstand-Vorgang läuft
+it: È in corso un'operazione sui salvataggi
+pt: Há uma operação de saves em andamento
+pl: Trwa operacja na zapisach
+ru: Идёт операция с сохранениями
+ja: セーブの処理を実行中です
+ko: 세이브 작업이 진행 중입니다
+zh: 正在进行存档操作
+tw: 正在進行存檔操作
+#208
+es: Espera a que termine la operación de partidas antes de iniciar %1.
+fr: Attendez la fin de l'opération de sauvegarde avant de lancer %1.
+de: Warten Sie, bis der Spielstand-Vorgang fertig ist, bevor Sie %1 starten.
+it: Attendi la fine dell'operazione sui salvataggi prima di avviare %1.
+pt: Aguarde a operação de saves terminar antes de iniciar %1.
+pl: Poczekaj na zakończenie operacji na zapisach przed uruchomieniem %1.
+ru: Дождитесь завершения операции с сохранениями, прежде чем запускать %1.
+ja: %1 を開始する前に、セーブの処理が終わるまでお待ちください。
+ko: %1을(를) 시작하기 전에 세이브 작업이 끝나길 기다리세요.
+zh: 请等待存档操作完成后再启动 %1。
+tw: 請等待存檔操作完成後再啟動 %1。
+#209
+es: ¿Cancelar antes el precalentamiento?
+fr: Annuler d'abord le préchauffage ?
+de: Zuerst das Aufwärmen abbrechen?
+it: Annullare prima il riscaldamento?
+pt: Cancelar o aquecimento antes?
+pl: Najpierw anulować rozgrzewkę?
+ru: Сначала отменить прогрев?
+ja: 先にウォームアップをキャンセルしますか?
+ko: 먼저 워밍업을 취소할까요?
+zh: 先取消预热吗？
+tw: 先取消預熱嗎？
+#210
+es: %1 no puede iniciarse mientras se precalientan los shaders de %2, porque XSEmu Core ejecuta un proceso a la vez. Las compilaciones en curso terminan antes de que se detenga.
+fr: %1 ne peut pas démarrer pendant le préchauffage des shaders de %2, car XSEmu Core n'exécute qu'un processus à la fois. Les compilations en cours se terminent avant l'arrêt.
+de: %1 kann nicht starten, während das Shader-Aufwärmen für %2 läuft, da XSEmu Core immer nur einen Prozess ausführt. Laufende Kompilierungen werden vor dem Stopp beendet.
+it: %1 non può avviarsi mentre è in corso il riscaldamento degli shader di %2, perché XSEmu Core esegue un processo alla volta. Le compilazioni in corso finiscono prima dell'arresto.
+pt: %1 não pode iniciar enquanto o aquecimento de shaders de %2 roda, porque o XSEmu Core roda um processo por vez. As compilações em andamento terminam antes de parar.
+pl: %1 nie może się uruchomić podczas rozgrzewki shaderów %2, bo XSEmu Core uruchamia naraz jeden proces. Trwające kompilacje kończą się przed zatrzymaniem.
+ru: %1 не может запуститься, пока идёт прогрев шейдеров %2, потому что XSEmu Core выполняет один процесс за раз. Текущие компиляции завершатся до остановки.
+ja: XSEmu Core は一度に 1 つのプロセスしか実行しないため、%2 のシェーダーのウォームアップ中は %1 を開始できません。停止前に進行中のコンパイルは完了します。
+ko: XSEmu Core는 한 번에 프로세스 하나만 실행하므로 %2의 셰이더 워밍업 중에는 %1을(를) 시작할 수 없습니다. 멈추기 전에 진행 중인 컴파일은 끝납니다.
+zh: 由于 XSEmu Core 同一时间只运行一个进程，%2 的着色器预热进行时无法启动 %1。停止前会先完成正在进行的编译。
+tw: 由於 XSEmu Core 同一時間只執行一個處理程序，%2 的著色器預熱進行時無法啟動 %1。停止前會先完成正在進行的編譯。
+#211
+es: Seguir precalentando
+fr: Continuer le préchauffage
+de: Weiter aufwärmen
+it: Continua il riscaldamento
+pt: Continuar aquecendo
+pl: Kontynuuj rozgrzewkę
+ru: Продолжить прогрев
+ja: ウォームアップを続ける
+ko: 워밍업 계속
+zh: 继续预热
+tw: 繼續預熱
+#212
+es: Cancelar y jugar a %1
+fr: Annuler et jouer à %1
+de: Abbrechen und %1 spielen
+it: Annulla e gioca a %1
+pt: Cancelar e jogar %1
+pl: Anuluj i graj w %1
+ru: Отменить и играть в %1
+ja: キャンセルして %1 をプレイ
+ko: 취소하고 %1 플레이
+zh: 取消并开始游玩 %1
+tw: 取消並開始遊玩 %1
+#213
+es: ¿Detener antes %1?
+fr: Arrêter d'abord %1 ?
+de: Zuerst %1 beenden?
+it: Fermare prima %1?
+pt: Parar %1 antes?
+pl: Najpierw zatrzymać %1?
+ru: Сначала остановить %1?
+ja: 先に %1 を停止しますか?
+ko: 먼저 %1을(를) 멈출까요?
+zh: 先停止 %1 吗？
+tw: 先停止 %1 嗎？
+#214
+es: %1 no puede iniciarse mientras %2 está %3.
+fr: %1 ne peut pas démarrer tant que %2 est %3.
+de: %1 kann nicht starten, solange %2 %3 ist.
+it: %1 non può avviarsi mentre %2 è %3.
+pt: %1 não pode iniciar enquanto %2 está %3.
+pl: %1 nie może się uruchomić, gdy %2 jest %3.
+ru: %1 не может запуститься, пока %2 %3.
+ja: %2 が%3の間は %1 を開始できません。
+ko: %2이(가) %3 상태인 동안 %1을(를) 시작할 수 없습니다.
+zh: %2 处于%3状态时无法启动 %1。
+tw: %2 處於%3狀態時無法啟動 %1。
+#215
+es:  Aún retiene %1, y XSEmu Core ejecuta un juego a la vez.
+fr:  Il occupe encore %1, et XSEmu Core n'exécute qu'un jeu à la fois.
+de:  Es belegt noch %1, und XSEmu Core führt immer nur ein Spiel aus.
+it:  Trattiene ancora %1 e XSEmu Core esegue un gioco alla volta.
+pt:  Ele ainda retém %1, e o XSEmu Core roda um jogo por vez.
+pl:  Wciąż zajmuje %1, a XSEmu Core uruchamia naraz jedną grę.
+ru:  Она всё ещё занимает %1, а XSEmu Core запускает одну игру за раз.
+ja: まだ %1 を確保しており、XSEmu Core は一度に 1 つのゲームしか実行しません。
+ko:  아직 %1을(를) 점유하고 있으며, XSEmu Core는 한 번에 게임 하나만 실행합니다.
+zh: 它仍占用 %1，且 XSEmu Core 同一时间只运行一个游戏。
+tw: 它仍占用 %1，且 XSEmu Core 同一時間只執行一個遊戲。
+#216
+es:  XSEmu Core ejecuta un juego a la vez.
+fr:  XSEmu Core n'exécute qu'un jeu à la fois.
+de:  XSEmu Core führt immer nur ein Spiel aus.
+it:  XSEmu Core esegue un gioco alla volta.
+pt:  O XSEmu Core roda um jogo por vez.
+pl:  XSEmu Core uruchamia naraz jedną grę.
+ru:  XSEmu Core запускает одну игру за раз.
+ja: XSEmu Core は一度に 1 つのゲームしか実行しません。
+ko:  XSEmu Core는 한 번에 게임 하나만 실행합니다.
+zh: XSEmu Core 同一时间只运行一个游戏。
+tw: XSEmu Core 同一時間只執行一個遊戲。
+#217
+es: Detener cierra el juego sin guardar. Usa antes el guardado del propio juego si lo necesitas.
+fr: Arrêter quitte le jeu sans sauvegarder. Utilisez d'abord la sauvegarde du jeu si nécessaire.
+de: Beenden schließt das Spiel ohne Speichern. Nutzen Sie bei Bedarf zuerst das Speichern im Spiel.
+it: Fermare chiude il gioco senza salvare. Usa prima il salvataggio del gioco se ti serve.
+pt: Parar fecha o jogo sem salvar. Use antes o save do próprio jogo se precisar.
+pl: Zatrzymanie zamyka grę bez zapisu. W razie potrzeby najpierw zapisz w grze.
+ru: Остановка закрывает игру без сохранения. Если нужно, сначала сохранитесь в самой игре.
+ja: 停止するとセーブせずにゲームを終了します。必要なら先にゲーム内でセーブしてください。
+ko: 중지하면 저장하지 않고 게임을 끝냅니다. 필요하면 먼저 게임 자체에서 저장하세요.
+zh: 停止会不保存就退出游戏。如有需要，请先使用游戏自身的存档功能。
+tw: 停止會不存檔就結束遊戲。如有需要，請先使用遊戲自身的存檔功能。
+#218
+es: Reanudar %1
+fr: Reprendre %1
+de: %1 fortsetzen
+it: Riprendi %1
+pt: Retomar %1
+pl: Wznów %1
+ru: Продолжить %1
+ja: %1 を再開
+ko: %1 재개
+zh: 继续 %1
+tw: 繼續 %1
+#219
+es: Detener y jugar
+fr: Arrêter et jouer
+de: Beenden und spielen
+it: Ferma e gioca
+pt: Parar e jogar
+pl: Zatrzymaj i graj
+ru: Остановить и играть
+ja: 停止してプレイ
+ko: 중지하고 플레이
+zh: 停止并开始游戏
+tw: 停止並開始遊戲
+#220
+es: Detener y jugar a %1
+fr: Arrêter et jouer à %1
+de: Beenden und %1 spielen
+it: Ferma e gioca a %1
+pt: Parar e jogar %1
+pl: Zatrzymaj i graj w %1
+ru: Остановить и играть в %1
+ja: 停止して %1 をプレイ
+ko: 중지하고 %1 플레이
+zh: 停止并开始游玩 %1
+tw: 停止並開始遊玩 %1
+#221
+es: %1 no puede iniciarse
+fr: %1 ne peut pas démarrer
+de: %1 kann nicht starten
+it: %1 non può avviarsi
+pt: %1 não pode iniciar
+pl: Nie można uruchomić %1
+ru: %1 не может запуститься
+ja: %1 を起動できません
+ko: %1을(를) 시작할 수 없음
+zh: 无法启动 %1
+tw: 無法啟動 %1
+#222
+es: Su carpeta ya no existe o hay una unidad desconectada. XSEmu Reloaded buscó MicrosoftGame.config aquí:
+fr: Son dossier a disparu ou un lecteur est déconnecté. XSEmu Reloaded a cherché MicrosoftGame.config ici :
+de: Sein Ordner ist verschwunden oder ein Laufwerk ist getrennt. XSEmu Reloaded hat hier nach MicrosoftGame.config gesucht:
+it: La sua cartella non esiste più o un'unità è scollegata. XSEmu Reloaded ha cercato MicrosoftGame.config qui:
+pt: A pasta sumiu ou uma unidade está desconectada. O XSEmu Reloaded procurou o MicrosoftGame.config aqui:
+pl: Jego folder zniknął lub dysk jest odłączony. XSEmu Reloaded szukał MicrosoftGame.config tutaj:
+ru: Его папка исчезла или диск отключён. XSEmu Reloaded искал MicrosoftGame.config здесь:
+ja: フォルダーが見つからないか、ドライブが切断されています。XSEmu Reloaded は次の場所で MicrosoftGame.config を探しました:
+ko: 폴더가 없어졌거나 드라이브가 분리되었습니다. XSEmu Reloaded가 여기서 MicrosoftGame.config를 찾았습니다:
+zh: 其文件夹已不存在或磁盘已断开。XSEmu Reloaded 在此处查找了 MicrosoftGame.config：
+tw: 其資料夾已不存在或磁碟已中斷連線。XSEmu Reloaded 在此處尋找了 MicrosoftGame.config：
+#223
+es: Su MicrosoftGame.config no indica ningún ejecutable, así que XSEmu Reloaded no tiene nada que iniciar en:
+fr: Son MicrosoftGame.config ne nomme aucun exécutable, donc XSEmu Reloaded n'a rien à lancer dans :
+de: Seine MicrosoftGame.config nennt keine Programmdatei, daher hat XSEmu Reloaded nichts zu starten in:
+it: Il suo MicrosoftGame.config non indica alcun eseguibile, quindi XSEmu Reloaded non ha nulla da avviare in:
+pt: O MicrosoftGame.config não indica nenhum executável, então o XSEmu Reloaded não tem o que iniciar em:
+pl: Jego MicrosoftGame.config nie wskazuje pliku wykonywalnego, więc XSEmu Reloaded nie ma czego uruchomić w:
+ru: Его MicrosoftGame.config не указывает исполняемый файл, поэтому XSEmu Reloaded нечего запускать в:
+ja: MicrosoftGame.config に実行ファイルが指定されていないため、XSEmu Reloaded は次の場所で起動するものがありません:
+ko: MicrosoftGame.config에 실행 파일이 없어 XSEmu Reloaded가 시작할 것이 없습니다:
+zh: 其 MicrosoftGame.config 未指定可执行文件，因此 XSEmu Reloaded 在此处没有可启动的内容：
+tw: 其 MicrosoftGame.config 未指定執行檔，因此 XSEmu Reloaded 在此處沒有可啟動的內容：
+#224
+es: Su MicrosoftGame.config indica %1, pero ese archivo no está en la carpeta del juego. XSEmu Reloaded buscó aquí:
+fr: Son MicrosoftGame.config nomme %1, mais ce fichier n'est pas dans le dossier du jeu. XSEmu Reloaded a cherché ici :
+de: Seine MicrosoftGame.config nennt %1, aber diese Datei ist nicht im Spieleordner. XSEmu Reloaded hat hier gesucht:
+it: Il suo MicrosoftGame.config indica %1, ma quel file non è nella cartella del gioco. XSEmu Reloaded ha cercato qui:
+pt: O MicrosoftGame.config indica %1, mas esse arquivo não está na pasta do jogo. O XSEmu Reloaded procurou aqui:
+pl: Jego MicrosoftGame.config wskazuje %1, ale tego pliku nie ma w folderze gry. XSEmu Reloaded szukał tutaj:
+ru: Его MicrosoftGame.config указывает %1, но этого файла нет в папке игры. XSEmu Reloaded искал здесь:
+ja: MicrosoftGame.config には %1 が指定されていますが、そのファイルはゲームフォルダーにありません。XSEmu Reloaded は次の場所を探しました:
+ko: MicrosoftGame.config에 %1이(가) 있지만 그 파일이 게임 폴더에 없습니다. XSEmu Reloaded가 여기를 찾았습니다:
+zh: 其 MicrosoftGame.config 指定了 %1，但该文件不在游戏文件夹中。XSEmu Reloaded 在此处查找过：
+tw: 其 MicrosoftGame.config 指定了 %1，但該檔案不在遊戲資料夾中。XSEmu Reloaded 在此處尋找過：
+#225
+es: Vuelve a conectar la unidad e inténtalo de nuevo, o indica a XSEmu Reloaded la carpeta nueva. La caché de shaders se mantiene en ambos casos.
+fr: Reconnectez le lecteur et réessayez, ou indiquez à XSEmu Reloaded le nouveau dossier. Le cache de shaders reste dans tous les cas.
+de: Schließen Sie das Laufwerk wieder an und versuchen Sie es erneut, oder zeigen Sie XSEmu Reloaded den neuen Ordner. Der Shader-Cache bleibt in jedem Fall.
+it: Ricollega l'unità e riprova, o indica a XSEmu Reloaded la nuova cartella. La cache degli shader resta in ogni caso.
+pt: Reconecte a unidade e tente de novo, ou aponte o XSEmu Reloaded para a nova pasta. O cache de shaders fica de qualquer forma.
+pl: Podłącz dysk ponownie i spróbuj jeszcze raz albo wskaż XSEmu Reloaded nowy folder. Pamięć shaderów zostaje w obu przypadkach.
+ru: Подключите диск и попробуйте снова или укажите XSEmu Reloaded новую папку. Кэш шейдеров сохранится в любом случае.
+ja: ドライブを再接続してやり直すか、XSEmu Reloaded に新しいフォルダーを指定してください。どちらの場合もシェーダーキャッシュは残ります。
+ko: 드라이브를 다시 연결하고 다시 시도하거나, XSEmu Reloaded에 새 폴더를 지정하세요. 셰이더 캐시는 어느 경우든 남습니다.
+zh: 重新连接磁盘后重试，或为 XSEmu Reloaded 指定新文件夹。无论哪种方式着色器缓存都会保留。
+tw: 重新連接磁碟後重試，或為 XSEmu Reloaded 指定新資料夾。無論哪種方式著色器快取都會保留。
+#226
+es: Quitar de la biblioteca
+fr: Retirer de la bibliothèque
+de: Aus der Bibliothek entfernen
+it: Rimuovi dalla libreria
+pt: Remover da biblioteca
+pl: Usuń z biblioteki
+ru: Удалить из библиотеки
+ja: ライブラリから削除
+ko: 라이브러리에서 제거
+zh: 从游戏库中移除
+tw: 從遊戲庫中移除
+#227
+es: Localizar carpeta…
+fr: Localiser le dossier…
+de: Ordner suchen…
+it: Individua cartella…
+pt: Localizar pasta…
+pl: Wskaż folder…
+ru: Указать папку…
+ja: フォルダーを指定…
+ko: 폴더 위치 지정…
+zh: 定位文件夹…
+tw: 定位資料夾…
+#228
+es: Localizar %1
+fr: Localiser %1
+de: %1 suchen
+it: Individua %1
+pt: Localizar %1
+pl: Wskaż %1
+ru: Указать %1
+ja: %1 を指定
+ko: %1 위치 지정
+zh: 定位 %1
+tw: 定位 %1
+#229
+es: No hay suficiente memoria libre para iniciar
+fr: Pas assez de mémoire libre pour démarrer
+de: Nicht genug freier Speicher zum Starten
+it: Memoria libera insufficiente per avviare
+pt: Memória livre insuficiente para iniciar
+pl: Za mało wolnej pamięci, aby uruchomić
+ru: Недостаточно свободной памяти для запуска
+ja: 起動に必要な空きメモリが足りません
+ko: 시작하기에 여유 메모리가 부족합니다
+zh: 可用内存不足，无法启动
+tw: 可用記憶體不足，無法啟動
+#230
+es: %1 necesita %2 libres para iniciarse: los %3 que fijaste en Ajustes, más el mínimo de 1 GB que XSEmu Core mantiene libre.
+fr: %1 a besoin de %2 libres pour démarrer : les %3 définis dans les Paramètres, plus le plancher de 1 Go que XSEmu Core garde libre.
+de: %1 braucht %2 frei zum Starten: die %3 aus den Einstellungen plus die 1-GB-Untergrenze, die XSEmu Core frei hält.
+it: %1 richiede %2 liberi per avviarsi: i %3 impostati nelle Impostazioni, più la soglia di 1 GB che XSEmu Core tiene libera.
+pt: %1 precisa de %2 livres para iniciar: os %3 que você definiu em Configurações, mais o piso de 1 GB que o XSEmu Core mantém livre.
+pl: %1 potrzebuje %2 wolnej pamięci: %3 ustawione w Ustawieniach plus próg 1 GB, który XSEmu Core utrzymuje wolny.
+ru: Для запуска %1 нужно %2 свободной памяти: %3 из настроек плюс порог 1 ГБ, который XSEmu Core держит свободным.
+ja: %1 の起動には %2 の空きが必要です（設定の %3 に、XSEmu Core が確保する 1 GB の下限を足したもの）。
+ko: %1을(를) 시작하려면 %2의 여유가 필요합니다: 설정에서 정한 %3에 XSEmu Core가 비워 두는 1GB 하한을 더한 양입니다.
+zh: %1 启动需要 %2 可用内存：你在设置中设定的 %3，加上 XSEmu Core 保留的 1 GB 下限。
+tw: %1 啟動需要 %2 可用記憶體：你在設定中設定的 %3，加上 XSEmu Core 保留的 1 GB 下限。
+#231
+es: XSEmu Core mantiene 1 GB de RAM libre mientras se ejecuta %1, y detiene el juego si baja de ahí.
+fr: XSEmu Core garde 1 Go de RAM libre pendant que %1 tourne, et arrête le jeu en dessous.
+de: XSEmu Core hält 1 GB RAM frei, während %1 läuft, und stoppt das Spiel darunter.
+it: XSEmu Core tiene 1 GB di RAM libera mentre gira %1, e ferma il gioco sotto quella soglia.
+pt: O XSEmu Core mantém 1 GB de RAM livre enquanto %1 roda, e para o jogo abaixo disso.
+pl: XSEmu Core utrzymuje 1 GB wolnej RAM podczas działania %1 i zatrzymuje grę poniżej tego progu.
+ru: XSEmu Core держит 1 ГБ ОЗУ свободным, пока работает %1, и останавливает игру ниже этого порога.
+ja: XSEmu Core は %1 の実行中 1 GB の RAM を空けておき、それを下回るとゲームを停止します。
+ko: XSEmu Core는 %1 실행 중 RAM 1GB를 비워 두며, 그 아래로 내려가면 게임을 멈춥니다.
+zh: XSEmu Core 在 %1 运行时保持 1 GB 可用内存，低于该值会停止游戏。
+tw: XSEmu Core 在 %1 執行時保持 1 GB 可用記憶體，低於該值會停止遊戲。
+#232
+es:  Este PC tiene ahora %1 libres.
+fr:  Ce PC a actuellement %1 libres.
+de:  Dieser PC hat gerade %1 frei.
+it:  Questo PC ha ora %1 liberi.
+pt:  Este PC tem %1 livres agora.
+pl:  Ten komputer ma teraz %1 wolnej pamięci.
+ru:  Сейчас на этом ПК свободно %1.
+ja: この PC の現在の空きは %1 です。
+ko:  이 PC에는 지금 %1의 여유가 있습니다.
+zh: 这台电脑当前有 %1 可用。
+tw: 這台電腦目前有 %1 可用。
+#233
+es: Necesario
+fr: Nécessaire
+de: Benötigt
+it: Necessario
+pt: Necessário
+pl: Potrzebne
+ru: Нужно
+ja: 必要
+ko: 필요
+zh: 需要
+tw: 需要
+#234
+es: Libre ahora
+fr: Libre maintenant
+de: Jetzt frei
+it: Libero ora
+pt: Livre agora
+pl: Wolne teraz
+ru: Свободно сейчас
+ja: 現在の空き
+ko: 현재 여유
+zh: 当前可用
+tw: 目前可用
+#235
+es: Mayor otra aplicación
+fr: Plus grosse autre application
+de: Größte andere App
+it: Altra app più grande
+pt: Maior outro app
+pl: Największa inna aplikacja
+ru: Крупнейшее другое приложение
+ja: 最大の他アプリ
+ko: 가장 큰 다른 앱
+zh: 占用最大的其他应用
+tw: 占用最大的其他應用程式
+#236
+es: Cierra otras aplicaciones y XSEmu Reloaded iniciará el juego en cuanto haya memoria suficiente.
+fr: Fermez d'autres applications et XSEmu Reloaded lancera le jeu dès qu'il y aura assez de mémoire.
+de: Schließen Sie andere Apps, dann startet XSEmu Reloaded das Spiel, sobald genug Speicher frei ist.
+it: Chiudi altre app e XSEmu Reloaded avvierà il gioco appena ci sarà abbastanza memoria.
+pt: Feche outros apps e o XSEmu Reloaded inicia o jogo assim que houver memória suficiente.
+pl: Zamknij inne aplikacje, a XSEmu Reloaded uruchomi grę, gdy zwolni się dość pamięci.
+ru: Закройте другие приложения, и XSEmu Reloaded запустит игру, как только освободится достаточно памяти.
+ja: 他のアプリを閉じれば、十分なメモリが空いた時点で XSEmu Reloaded がゲームを開始します。
+ko: 다른 앱을 닫으면 메모리가 충분히 비는 즉시 XSEmu Reloaded가 게임을 시작합니다.
+zh: 关闭其他应用后，一旦有足够内存 XSEmu Reloaded 就会启动游戏。
+tw: 關閉其他應用程式後，一旦有足夠記憶體 XSEmu Reloaded 就會啟動遊戲。
+#237
+es: Iniciar cuando haya memoria
+fr: Démarrer quand la mémoire se libère
+de: Starten, wenn Speicher frei wird
+it: Avvia quando la memoria si libera
+pt: Iniciar quando liberar memória
+pl: Uruchom po zwolnieniu pamięci
+ru: Запустить, когда освободится память
+ja: メモリが空いたら開始
+ko: 메모리가 비면 시작
+zh: 内存释放后启动
+tw: 記憶體釋放後啟動
+#238
+es: Esperando memoria…
+fr: En attente de mémoire…
+de: Warten auf Speicher…
+it: In attesa di memoria…
+pt: Aguardando memória…
+pl: Oczekiwanie na pamięć…
+ru: Ожидание памяти…
+ja: メモリを待機中…
+ko: 메모리를 기다리는 중…
+zh: 正在等待内存…
+tw: 正在等待記憶體…
+#239
+es: Esperando. El juego se iniciará solo cuando haya %1 libres; Cancelar deja de esperar.
+fr: En attente. Le jeu démarrera seul dès que %1 seront libres ; Annuler arrête l'attente.
+de: Warten. Das Spiel startet von selbst, sobald %1 frei sind; Abbrechen beendet das Warten.
+it: In attesa. Il gioco si avvierà da solo quando ci saranno %1 liberi; Annulla smette di attendere.
+pt: Aguardando. O jogo inicia sozinho quando houver %1 livres; Cancelar para de esperar.
+pl: Oczekiwanie. Gra uruchomi się sama, gdy będzie wolne %1; Anuluj przerywa czekanie.
+ru: Ожидание. Игра запустится сама, когда освободится %1; «Отмена» прекращает ожидание.
+ja: 待機中。%1 が空くとゲームが自動的に開始します。キャンセルで待機をやめます。
+ko: 기다리는 중. %1이(가) 비면 게임이 알아서 시작하며, 취소하면 기다리지 않습니다.
+zh: 等待中。一旦有 %1 可用游戏会自动启动；“取消”可停止等待。
+tw: 等待中。一旦有 %1 可用遊戲會自動啟動；「取消」可停止等待。
+#240
+es: ¿Precalentar antes %1?
+fr: Préchauffer d'abord %1 ?
+de: Zuerst %1 aufwärmen?
+it: Riscaldare prima %1?
+pt: Aquecer %1 antes?
+pl: Najpierw rozgrzać %1?
+ru: Сначала прогреть %1?
+ja: 先に %1 をウォームアップしますか?
+ko: 먼저 %1을(를) 워밍업할까요?
+zh: 先预热 %1 吗？
+tw: 先預熱 %1 嗎？
+#241
+es: El último precalentamiento de %1 se detuvo a medias, con %2 pipelines pendientes.
+fr: Le dernier préchauffage de %1 s'est arrêté en cours de route, avec %2 pipelines restants.
+de: Das letzte Aufwärmen von %1 stoppte teilweise, mit %2 übrigen Pipelines.
+it: L'ultimo riscaldamento di %1 si è interrotto a metà, con %2 pipeline rimanenti.
+pt: O último aquecimento de %1 parou no meio, com %2 pipelines restantes.
+pl: Ostatnia rozgrzewka %1 zatrzymała się w połowie; zostało %2 potoków.
+ru: Последний прогрев %1 остановился на полпути, осталось конвейеров: %2.
+ja: %1 の前回のウォームアップは途中で止まり、%2 個のパイプラインが残っています。
+ko: %1의 마지막 워밍업이 중간에 멈췄으며 파이프라인 %2개가 남았습니다.
+zh: %1 上次预热中途停止，还剩 %2 个管线。
+tw: %1 上次預熱中途停止，還剩 %2 個管線。
+#242
+es: El último precalentamiento de %1 se detuvo a medias, en %2 de %3 pipelines.
+fr: Le dernier préchauffage de %1 s'est arrêté en cours de route, à %2 pipelines sur %3.
+de: Das letzte Aufwärmen von %1 stoppte teilweise, bei %2 von %3 Pipelines.
+it: L'ultimo riscaldamento di %1 si è interrotto a metà, a %2 di %3 pipeline.
+pt: O último aquecimento de %1 parou no meio, em %2 de %3 pipelines.
+pl: Ostatnia rozgrzewka %1 zatrzymała się w połowie, na %2 z %3 potoków.
+ru: Последний прогрев %1 остановился на полпути, на %2 из %3 конвейеров.
+ja: %1 の前回のウォームアップは %3 個中 %2 個のパイプラインで止まりました。
+ko: %1의 마지막 워밍업이 파이프라인 %3개 중 %2개에서 멈췄습니다.
+zh: %1 上次预热在 %3 个管线中的第 %2 个处中途停止。
+tw: %1 上次預熱在 %3 個管線中的第 %2 個處中途停止。
+#243
+es: El último precalentamiento de %1 se detuvo a medias.
+fr: Le dernier préchauffage de %1 s'est arrêté en cours de route.
+de: Das letzte Aufwärmen von %1 stoppte teilweise.
+it: L'ultimo riscaldamento di %1 si è interrotto a metà.
+pt: O último aquecimento de %1 parou no meio.
+pl: Ostatnia rozgrzewka %1 zatrzymała się w połowie.
+ru: Последний прогрев %1 остановился на полпути.
+ja: %1 の前回のウォームアップは途中で止まりました。
+ko: %1의 마지막 워밍업이 중간에 멈췄습니다.
+zh: %1 上次预热中途停止。
+tw: %1 上次預熱中途停止。
+#244
+es: El perfil de ejecución de %1 cambió desde su último precalentamiento, así que sus shaders se vuelven a compilar.
+fr: Le profil d'exécution de %1 a changé depuis son dernier préchauffage, donc ses shaders se recompilent.
+de: Das Laufprofil von %1 hat sich seit dem letzten Aufwärmen geändert, daher werden seine Shader neu gebaut.
+it: Il profilo di esecuzione di %1 è cambiato dall'ultimo riscaldamento, quindi i suoi shader si ricompilano.
+pt: O perfil de execução de %1 mudou desde o último aquecimento, então os shaders são compilados de novo.
+pl: Profil uruchomienia %1 zmienił się od ostatniej rozgrzewki, więc jego shadery budują się od nowa.
+ru: Профиль запуска %1 изменился после последнего прогрева, поэтому шейдеры собираются заново.
+ja: %1 の実行プロファイルが前回のウォームアップ後に変わったため、シェーダーを再ビルドします。
+ko: %1의 실행 프로필이 마지막 워밍업 이후 바뀌어 셰이더를 다시 빌드합니다.
+zh: %1 的运行配置自上次预热后已更改，因此其着色器会重新构建。
+tw: %1 的執行設定檔自上次預熱後已變更，因此其著色器會重新建置。
+#245
+es: El último precalentamiento de %1 falló%2.
+fr: Le dernier préchauffage de %1 a échoué%2.
+de: Das letzte Aufwärmen von %1 ist fehlgeschlagen%2.
+it: L'ultimo riscaldamento di %1 non è riuscito%2.
+pt: O último aquecimento de %1 falhou%2.
+pl: Ostatnia rozgrzewka %1 nie powiodła się%2.
+ru: Последний прогрев %1 не удался%2.
+ja: %1 の前回のウォームアップは失敗しました%2。
+ko: %1의 마지막 워밍업이 실패했습니다%2.
+zh: %1 上次预热失败%2。
+tw: %1 上次預熱失敗%2。
+#246
+es:  (código de salida %1)
+fr:  (code de sortie %1)
+de:  (Exitcode %1)
+it:  (codice di uscita %1)
+pt:  (código de saída %1)
+pl:  (kod wyjścia %1)
+ru:  (код выхода %1)
+ja: （終了コード %1）
+ko:  (종료 코드 %1)
+zh: （退出代码 %1）
+tw: （結束代碼 %1）
+#247
+es: %1 pipelines que %2 compiló en ejecuciones anteriores aún no están precalentados en este PC.
+fr: %1 pipelines que %2 a compilés lors de sessions précédentes ne sont pas encore préchauffés sur ce PC.
+de: %1 Pipelines, die %2 in früheren Läufen gebaut hat, sind auf diesem PC noch nicht aufgewärmt.
+it: %1 pipeline che %2 ha compilato nelle sessioni precedenti non sono ancora riscaldate su questo PC.
+pt: %1 pipelines que %2 compilou em execuções anteriores ainda não foram aquecidos neste PC.
+pl: %1 potoków, które %2 zbudował wcześniej, nie jest jeszcze rozgrzanych na tym komputerze.
+ru: %1 конвейеров, собранных %2 в прошлых запусках, ещё не прогреты на этом ПК.
+ja: %2 が以前の実行でビルドした %1 個のパイプラインは、この PC ではまだウォームアップされていません。
+ko: %2이(가) 이전 실행에서 빌드한 파이프라인 %1개가 이 PC에서 아직 워밍업되지 않았습니다.
+zh: %2 在之前运行中构建的 %1 个管线尚未在这台电脑上预热。
+tw: %2 在之前執行中建置的 %1 個管線尚未在這台電腦上預熱。
+#248
+es: %1 aún no tiene shaders en este PC.
+fr: %1 n'a pas encore de shaders sur ce PC.
+de: %1 hat auf diesem PC noch keine Shader.
+it: %1 non ha ancora shader su questo PC.
+pt: %1 ainda não tem shaders neste PC.
+pl: %1 nie ma jeszcze shaderów na tym komputerze.
+ru: У %1 ещё нет шейдеров на этом ПК.
+ja: %1 にはこの PC でまだシェーダーがありません。
+ko: %1은(는) 이 PC에 아직 셰이더가 없습니다.
+zh: %1 在这台电脑上还没有着色器。
+tw: %1 在這台電腦上還沒有著色器。
+#249
+es:  Puedes jugar ya, pero espera tirones y parones largos mientras cada shader se compila la primera vez que el juego lo necesita.
+fr:  Vous pouvez jouer maintenant, mais attendez-vous à des saccades et de longs arrêts pendant que chaque shader se compile la première fois que le jeu en a besoin.
+de:  Sie können jetzt spielen, aber rechnen Sie mit Rucklern und langen Hängern, während jeder Shader beim ersten Bedarf kompiliert wird.
+it:  Puoi giocare ora, ma aspettati scatti e lunghe pause mentre ogni shader si compila la prima volta che il gioco ne ha bisogno.
+pt:  Você pode jogar agora, mas espere travadas e pausas longas enquanto cada shader compila na primeira vez que o jogo precisar.
+pl:  Możesz grać od razu, ale spodziewaj się przycięć i długich przestojów, gdy każdy shader kompiluje się przy pierwszej potrzebie.
+ru:  Играть можно сейчас, но ждите подтормаживаний и долгих фризов, пока каждый шейдер компилируется при первом использовании.
+ja: 今すぐプレイできますが、各シェーダーが初めて必要になったときにコンパイルされるため、カクつきや長い停止が起こります。
+ko:  지금 플레이할 수 있지만, 각 셰이더가 처음 필요할 때 컴파일되는 동안 끊김과 긴 멈춤이 생깁니다.
+zh: 你现在就可以玩，但每个着色器在游戏首次需要时编译，会出现卡顿和长时间停顿。
+tw: 你現在就可以玩，但每個著色器在遊戲首次需要時編譯，會出現卡頓和長時間停頓。
+#250
+es: %1 segundos
+fr: %1 secondes
+de: %1 Sekunden
+it: %1 secondi
+pt: %1 segundos
+pl: %1 s
+ru: %1 сек.
+ja: %1 秒
+ko: %1초
+zh: %1 秒
+tw: %1 秒
+#251
+es: %1 minutos
+fr: %1 minutes
+de: %1 Minuten
+it: %1 minuti
+pt: %1 minutos
+pl: %1 min
+ru: %1 мин.
+ja: %1 分
+ko: %1분
+zh: %1 分钟
+tw: %1 分鐘
+#252
+es: Unos %1 en este PC · %2%3
+fr: Environ %1 sur ce PC · %2%3
+de: Etwa %1 auf diesem PC · %2%3
+it: Circa %1 su questo PC · %2%3
+pt: Cerca de %1 neste PC · %2%3
+pl: Około %1 na tym komputerze · %2%3
+ru: Около %1 на этом ПК · %2%3
+ja: この PC で約 %1 · %2%3
+ko: 이 PC에서 약 %1 · %2%3
+zh: 在这台电脑上约 %1 · %2%3
+tw: 在這台電腦上約 %1 · %2%3
+#253
+es: Precalentar siempre antes este juego
+fr: Toujours préchauffer d'abord ce jeu
+de: Dieses Spiel immer zuerst aufwärmen
+it: Riscalda sempre prima questo gioco
+pt: Sempre aquecer antes este jogo
+pl: Zawsze najpierw rozgrzewaj tę grę
+ru: Всегда сначала прогревать эту игру
+ja: このゲームは常に先にウォームアップ
+ko: 이 게임은 항상 먼저 워밍업
+zh: 此游戏总是先预热
+tw: 此遊戲總是先預熱
+#254
+es: Precalentar antes
+fr: Préchauffer d'abord
+de: Zuerst aufwärmen
+it: Riscalda prima
+pt: Aquecer antes
+pl: Najpierw rozgrzej
+ru: Сначала прогреть
+ja: 先にウォームアップ
+ko: 먼저 워밍업
+zh: 先预热
+tw: 先預熱
+#255
+es: Hay otra tarea de partidas en curso.
+fr: Une autre tâche de sauvegarde est en cours.
+de: Ein anderer Spielstand-Vorgang läuft.
+it: È in corso un'altra operazione sui salvataggi.
+pt: Outra tarefa de saves está em andamento.
+pl: Trwa inne zadanie na zapisach.
+ru: Выполняется другая операция с сохранениями.
+ja: 別のセーブ処理が実行中です。
+ko: 다른 세이브 작업이 진행 중입니다.
+zh: 另一个存档任务正在进行。
+tw: 另一個存檔工作正在進行。
+#256
+es: Algunas partidas no se trajeron
+fr: Certaines sauvegardes n'ont pas été importées
+de: Einige Spielstände wurden nicht übernommen
+it: Alcuni salvataggi non sono stati portati
+pt: Alguns saves não foram trazidos
+pl: Niektóre zapisy nie zostały przeniesione
+ru: Некоторые сохранения не перенесены
+ja: 一部のセーブを取り込めませんでした
+ko: 일부 세이브를 가져오지 못했습니다
+zh: 部分存档未能带入
+tw: 部分存檔未能帶入
+#257
+es: El runner aún tiene su propia copia de estas partidas, y nada se sustituyó sin copia de seguridad. Puedes jugar con ellas tal cual o cancelar e intentarlo de nuevo.
+fr: Le runner a toujours sa propre copie de ces sauvegardes, et rien n'a été remplacé sans copie de secours. Vous pouvez jouer avec telles quelles ou annuler et réessayer.
+de: Der Runner hat noch seine eigene Kopie dieser Spielstände, und nichts wurde ohne Sicherung ersetzt. Sie können damit spielen, wie sie sind, oder abbrechen und es erneut versuchen.
+it: Il runner ha ancora la sua copia di questi salvataggi e nulla è stato sostituito senza backup. Puoi giocarci così come sono o annullare e riprovare.
+pt: O runner ainda tem a própria cópia desses saves, e nada foi substituído sem backup. Você pode jogar com eles como estão ou cancelar e tentar de novo.
+pl: Runner wciąż ma własną kopię tych zapisów i nic nie zastąpiono bez kopii zapasowej. Możesz grać z nimi takimi, jakie są, albo anulować i spróbować ponownie.
+ru: У раннера всё ещё есть своя копия этих сохранений, и ничего не заменено без резервной копии. Можно играть с ними как есть или отменить и попробовать снова.
+ja: ランナーにはこれらのセーブのコピーが残っており、バックアップなしで置き換えたものはありません。そのままプレイするか、キャンセルしてやり直せます。
+ko: 러너에는 이 세이브의 자체 사본이 남아 있으며 백업 없이 바뀐 것은 없습니다. 그대로 플레이하거나 취소하고 다시 시도할 수 있습니다.
+zh: 运行器仍保留这些存档的副本，没有任何内容在未备份的情况下被替换。你可以按现状游玩，或取消后重试。
+tw: 執行器仍保留這些存檔的副本，沒有任何內容在未備份的情況下被取代。你可以按現狀遊玩，或取消後重試。
+#258
+es: El runner aún tiene su propia copia de estas partidas, y nada se sustituyó sin copia de seguridad. Se volverán a intentar al Jugar.
+fr: Le runner a toujours sa propre copie de ces sauvegardes, et rien n'a été remplacé sans copie de secours. Elles seront réessayées au lancement.
+de: Der Runner hat noch seine eigene Kopie dieser Spielstände, und nichts wurde ohne Sicherung ersetzt. Beim Spielen wird es erneut versucht.
+it: Il runner ha ancora la sua copia di questi salvataggi e nulla è stato sostituito senza backup. Si riproverà su Gioca.
+pt: O runner ainda tem a própria cópia desses saves, e nada foi substituído sem backup. Eles serão tentados de novo ao Jogar.
+pl: Runner wciąż ma własną kopię tych zapisów i nic nie zastąpiono bez kopii zapasowej. Zostaną ponowione przy Graj.
+ru: У раннера всё ещё есть своя копия этих сохранений, и ничего не заменено без резервной копии. Попытка повторится при запуске.
+ja: ランナーにはこれらのセーブのコピーが残っており、バックアップなしで置き換えたものはありません。プレイ時に再試行します。
+ko: 러너에는 이 세이브의 자체 사본이 남아 있으며 백업 없이 바뀐 것은 없습니다. 플레이할 때 다시 시도합니다.
+zh: 运行器仍保留这些存档的副本，没有任何内容在未备份的情况下被替换。开始游戏时会再次尝试。
+tw: 執行器仍保留這些存檔的副本，沒有任何內容在未備份的情況下被取代。開始遊戲時會再次嘗試。
+#259
+es: en un momento desconocido
+fr: à un moment inconnu
+de: zu unbekannter Zeit
+it: in un momento sconosciuto
+pt: em um momento desconhecido
+pl: w nieznanym czasie
+ru: в неизвестное время
+ja: 日時不明
+ko: 알 수 없는 시간
+zh: 时间未知
+tw: 時間未知
+#260
+es: ¿Qué partidas debe usar %1?
+fr: Quelles sauvegardes %1 doit-il utiliser ?
+de: Welche Spielstände soll %1 verwenden?
+it: Quali salvataggi deve usare %1?
+pt: Quais saves %1 deve usar?
+pl: Których zapisów ma używać %1?
+ru: Какие сохранения использовать для %1?
+ja: %1 にどのセーブを使いますか?
+ko: %1에 어떤 세이브를 쓸까요?
+zh: %1 应使用哪些存档？
+tw: %1 應使用哪些存檔？
+#261
+es: Estas partidas de %1 cambiaron en %2 y en otro runner desde la última vez que se juntaron, así que el lanzador no adivina. La copia que no elijas se queda donde está: la de otro runner en su propia carpeta, y una ranura de %2 sustituida en las copias de seguridad de la página Partidas.
+fr: Ces sauvegardes de %1 ont changé dans %2 et dans un autre runner depuis leur dernière réunion, donc le lanceur ne devine pas. La copie non choisie reste en place : celle d'un autre runner dans son propre dossier, et un emplacement %2 remplacé dans les copies de secours de la page Sauvegardes.
+de: Diese Spielstände von %1 haben sich in %2 und in einem anderen Runner seit dem letzten Zusammenführen geändert, daher rät der Launcher nicht. Die nicht gewählte Kopie bleibt, wo sie ist: die eines anderen Runners in dessen Ordner, ein ersetzter %2-Slot in den Sicherungen auf der Seite Spielstände.
+it: Questi salvataggi di %1 sono cambiati in %2 e in un altro runner dall'ultima volta che sono stati uniti, quindi il launcher non tira a indovinare. La copia che non scegli resta dov'è: quella di un altro runner nella sua cartella, e uno slot %2 sostituito nei backup della pagina Salvataggi.
+pt: Estes saves de %1 mudaram em %2 e em outro runner desde a última vez que foram juntados, então o launcher não adivinha. A cópia que você não escolher fica onde está: a de outro runner na própria pasta, e um slot de %2 substituído nos backups da página Saves.
+pl: Te zapisy %1 zmieniły się w %2 i w innym runnerze od ostatniego połączenia, więc launcher nie zgaduje. Niewybrana kopia zostaje na miejscu: kopia innego runnera w jego folderze, a zastąpiony slot %2 w kopiach zapasowych na stronie Zapisy.
+ru: Эти сохранения %1 изменились и в %2, и в другом раннере с момента последнего объединения, поэтому лаунчер не угадывает. Невыбранная копия остаётся на месте: копия другого раннера — в его папке, а заменённый слот %2 — в резервных копиях на странице «Сохранения».
+ja: %1 のこれらのセーブは、前回まとめて以降に %2 と別のランナーの両方で変更されたため、ランチャーは推測しません。選ばなかったコピーはそのまま残ります（別ランナーのものはそのフォルダーに、置き換えた %2 のスロットはセーブページのバックアップに）。
+ko: %1의 이 세이브는 마지막으로 합친 뒤 %2와 다른 러너 양쪽에서 바뀌어 런처가 추측하지 않습니다. 고르지 않은 사본은 그대로 남습니다: 다른 러너 것은 그 폴더에, 바뀐 %2 슬롯은 세이브 페이지의 백업에.
+zh: %1 的这些存档自上次合并后在 %2 和另一个运行器中都有更改，因此启动器不会猜测。你未选择的副本会保留原处：另一个运行器的保留在其文件夹中，被替换的 %2 槽位保存在存档页面的备份中。
+tw: %1 的這些存檔自上次合併後在 %2 和另一個執行器中都有變更，因此啟動器不會猜測。你未選擇的副本會保留原處：另一個執行器的保留在其資料夾中，被取代的 %2 槽位保存在存檔頁面的備份中。
+#262
+es: %1 — %2: guardada %3 · %4: guardada %5
+fr: %1 — %2 : enregistrée %3 · %4 : enregistrée %5
+de: %1 — %2: gespeichert %3 · %4: gespeichert %5
+it: %1 — %2: salvato %3 · %4: salvato %5
+pt: %1 — %2: salvo %3 · %4: salvo %5
+pl: %1 — %2: zapisano %3 · %4: zapisano %5
+ru: %1 — %2: сохранено %3 · %4: сохранено %5
+ja: %1 — %2: %3 保存 · %4: %5 保存
+ko: %1 — %2: %3 저장 · %4: %5 저장
+zh: %1 — %2：保存于 %3 · %4：保存于 %5
+tw: %1 — %2：儲存於 %3 · %4：儲存於 %5
+#263
+es: Conservar las de %1
+fr: Garder celles de %1
+de: Die von %1 behalten
+it: Tieni quelli di %1
+pt: Manter os de %1
+pl: Zachowaj z %1
+ru: Оставить из %1
+ja: %1 のものを残す
+ko: %1 것 유지
+zh: 保留 %1 的
+tw: 保留 %1 的
+#264
+es: Usar las más recientes
+fr: Utiliser les plus récentes
+de: Die neuesten verwenden
+it: Usa i più recenti
+pt: Usar os mais recentes
+pl: Użyj najnowszych
+ru: Использовать самые новые
+ja: 最新のものを使う
+ko: 가장 최신 것 사용
+zh: 使用最新的
+tw: 使用最新的
+#265
+es: Elige el emulador
+fr: Choisissez l'émulateur
+de: Emulator wählen
+it: Scegli l'emulatore
+pt: Escolha o emulador
+pl: Wybierz emulator
+ru: Выберите эмулятор
+ja: エミュレーターを選択
+ko: 에뮬레이터 선택
+zh: 选择模拟器
+tw: 選擇模擬器
+#266
+es: XSEmu Reloaded ejecuta los juegos con runners. La página Runners recomienda uno para este PC y lo instala.
+fr: XSEmu Reloaded lance les jeux avec des runners. La page Runners en recommande un pour ce PC et l'installe.
+de: XSEmu Reloaded führt Spiele mit Runnern aus. Die Seite Runner empfiehlt einen für diesen PC und installiert ihn.
+it: XSEmu Reloaded esegue i giochi con i runner. La pagina Runner ne consiglia uno per questo PC e lo installa.
+pt: O XSEmu Reloaded roda os jogos com runners. A página Runners recomenda um para este PC e o instala.
+pl: XSEmu Reloaded uruchamia gry runnerami. Strona Runnery poleca jeden dla tego komputera i go instaluje.
+ru: XSEmu Reloaded запускает игры через раннеры. Страница «Раннеры» рекомендует подходящий для этого ПК и устанавливает его.
+ja: XSEmu Reloaded はランナーでゲームを実行します。ランナーページでこの PC に合うものを推奨してインストールします。
+ko: XSEmu Reloaded는 러너로 게임을 실행합니다. 러너 페이지에서 이 PC에 맞는 것을 추천하고 설치합니다.
+zh: XSEmu Reloaded 通过运行器运行游戏。运行器页面会为这台电脑推荐并安装一个。
+tw: XSEmu Reloaded 透過執行器執行遊戲。執行器頁面會為這台電腦推薦並安裝一個。
+#267
+es: Abrir Runners
+fr: Ouvrir Runners
+de: Runner öffnen
+it: Apri Runner
+pt: Abrir Runners
+pl: Otwórz Runnery
+ru: Открыть «Раннеры»
+ja: ランナーを開く
+ko: 러너 열기
+zh: 打开运行器
+tw: 開啟執行器
+#268
+es: Deja XSEmu.exe junto al lanzador, o elige dónde está. La elección se guarda, así que el lanzador arranca desde su acceso directo normal.
+fr: Gardez XSEmu.exe à côté du lanceur, ou choisissez où il se trouve. Le choix est conservé, donc le lanceur démarre depuis son raccourci normal.
+de: Legen Sie XSEmu.exe neben den Launcher oder wählen Sie, wo es liegt. Die Wahl bleibt erhalten, sodass der Launcher über seine normale Verknüpfung startet.
+it: Tieni XSEmu.exe accanto al launcher, o scegli dove si trova. La scelta viene ricordata, così il launcher parte dal suo collegamento normale.
+pt: Deixe o XSEmu.exe ao lado do launcher, ou escolha onde ele está. A escolha é guardada, então o launcher abre pelo atalho normal.
+pl: Trzymaj XSEmu.exe obok launchera lub wskaż, gdzie jest. Wybór jest zapamiętywany, więc launcher startuje ze zwykłego skrótu.
+ru: Держите XSEmu.exe рядом с лаунчером или укажите, где он. Выбор сохраняется, поэтому лаунчер запускается с обычного ярлыка.
+ja: XSEmu.exe をランチャーの横に置くか、場所を指定してください。選択は保存されるので、通常のショートカットから起動できます。
+ko: XSEmu.exe를 런처 옆에 두거나 위치를 지정하세요. 선택은 저장되므로 런처를 평소 바로 가기로 시작할 수 있습니다.
+zh: 将 XSEmu.exe 放在启动器旁边，或选择其位置。该选择会保存，因此启动器可从常规快捷方式启动。
+tw: 將 XSEmu.exe 放在啟動器旁邊，或選擇其位置。該選擇會保存，因此啟動器可從一般捷徑啟動。
+#269
+es: Esta compilación de XSEmu Core es demasiado antigua para el lanzador
+fr: Cette version de XSEmu Core est trop ancienne pour le lanceur
+de: Dieser XSEmu-Core-Build ist zu alt für den Launcher
+it: Questa build di XSEmu Core è troppo vecchia per il launcher
+pt: Esta build do XSEmu Core é antiga demais para o launcher
+pl: Ta kompilacja XSEmu Core jest za stara dla launchera
+ru: Эта сборка XSEmu Core слишком стара для лаунчера
+ja: この XSEmu Core ビルドはランチャーには古すぎます
+ko: 이 XSEmu Core 빌드는 런처에 비해 너무 오래되었습니다
+zh: 此 XSEmu Core 构建对启动器来说太旧
+tw: 此 XSEmu Core 建置對啟動器來說太舊
+#270
+es: El lanzador no lo inició. Pon un XSEmu.exe actual junto al lanzador, o elige otra compilación.
+fr: Le lanceur ne l'a pas démarré. Placez un XSEmu.exe récent à côté du lanceur, ou choisissez une autre version.
+de: Der Launcher hat es nicht gestartet. Legen Sie eine aktuelle XSEmu.exe neben den Launcher oder wählen Sie einen anderen Build.
+it: Il launcher non l'ha avviato. Metti un XSEmu.exe aggiornato accanto al launcher, o scegli un'altra build.
+pt: O launcher não o iniciou. Coloque um XSEmu.exe atual ao lado do launcher, ou escolha outra build.
+pl: Launcher go nie uruchomił. Umieść aktualny XSEmu.exe obok launchera lub wybierz inną kompilację.
+ru: Лаунчер его не запустил. Положите актуальный XSEmu.exe рядом с лаунчером или выберите другую сборку.
+ja: ランチャーは起動しませんでした。最新の XSEmu.exe をランチャーの横に置くか、別のビルドを選んでください。
+ko: 런처가 시작하지 않았습니다. 최신 XSEmu.exe를 런처 옆에 두거나 다른 빌드를 고르세요.
+zh: 启动器没有启动它。请将最新的 XSEmu.exe 放在启动器旁边，或选择其他构建。
+tw: 啟動器沒有啟動它。請將最新的 XSEmu.exe 放在啟動器旁邊，或選擇其他建置。
+#271
+es: %1 no está instalado
+fr: %1 n'est pas installé
+de: %1 ist nicht installiert
+it: %1 non è installato
+pt: %1 não está instalado
+pl: %1 nie jest zainstalowany
+ru: %1 не установлен
+ja: %1 はインストールされていません
+ko: %1이(가) 설치되지 않았습니다
+zh: 未安装 %1
+tw: 未安裝 %1
+#272
+es: %1 debe actualizarse
+fr: %1 doit être mis à jour
+de: %1 muss aktualisiert werden
+it: %1 deve essere aggiornato
+pt: %1 precisa ser atualizado
+pl: %1 wymaga aktualizacji
+ru: %1 нужно обновить
+ja: %1 を更新する必要があります
+ko: %1을(를) 업데이트해야 합니다
+zh: %1 必须更新
+tw: %1 必須更新
+#273
+es: Actualizar a %1
+fr: Mettre à jour vers %1
+de: Auf %1 aktualisieren
+it: Aggiorna a %1
+pt: Atualizar para %1
+pl: Zaktualizuj do %1
+ru: Обновить до %1
+ja: %1 に更新
+ko: %1(으)로 업데이트
+zh: 更新到 %1
+tw: 更新到 %1
+#274
+es: %1 necesita un Direct3D 12 más nuevo
+fr: %1 nécessite un Direct3D 12 plus récent
+de: %1 braucht ein neueres Direct3D 12
+it: %1 richiede un Direct3D 12 più recente
+pt: %1 precisa de um Direct3D 12 mais novo
+pl: %1 wymaga nowszego Direct3D 12
+ru: %1 нужен более новый Direct3D 12
+ja: %1 には新しい Direct3D 12 が必要です
+ko: %1에는 더 새로운 Direct3D 12가 필요합니다
+zh: %1 需要更新的 Direct3D 12
+tw: %1 需要更新的 Direct3D 12
+#275
+es: Windows 11 no necesita nada: su propio Direct3D 12 es lo bastante nuevo.
+fr: Windows 11 n'a besoin de rien : son propre Direct3D 12 est assez récent.
+de: Windows 11 braucht nichts: Sein eigenes Direct3D 12 ist neu genug.
+it: Windows 11 non ha bisogno di nulla: il suo Direct3D 12 è abbastanza recente.
+pt: O Windows 11 não precisa de nada: o próprio Direct3D 12 é novo o bastante.
+pl: Windows 11 niczego nie potrzebuje: jego własny Direct3D 12 jest wystarczająco nowy.
+ru: Windows 11 ничего не нужно: его собственный Direct3D 12 достаточно новый.
+ja: Windows 11 では不要です。標準の Direct3D 12 で十分新しいです。
+ko: Windows 11은 필요 없습니다: 자체 Direct3D 12가 충분히 최신입니다.
+zh: Windows 11 无需任何操作：其自带的 Direct3D 12 已足够新。
+tw: Windows 11 無需任何操作：其內建的 Direct3D 12 已足夠新。
+#276
+es: Jugar y Precalentar esperan hasta que el archivo desaparezca.
+fr: Jouer et Préchauffer attendent que le fichier disparaisse.
+de: Spielen und Aufwärmen warten, bis die Datei weg ist.
+it: Gioca e Riscaldamento attendono che il file sparisca.
+pt: Jogar e Aquecimento esperam até o arquivo sumir.
+pl: Graj i Rozgrzewka czekają, aż plik zniknie.
+ru: «Играть» и «Прогрев» ждут, пока файл не исчезнет.
+ja: ファイルがなくなるまで、プレイとウォームアップは待機します。
+ko: 파일이 없어질 때까지 플레이와 워밍업은 기다립니다.
+zh: “开始游戏”和“预热”会等到该文件消失。
+tw: 「開始遊戲」和「預熱」會等到該檔案消失。
+#277
+es: Solo se ejecuta un proceso de emulador a la vez. Deja que termine o ciérralo, y vuelve a intentarlo.
+fr: Un seul processus d'émulateur tourne à la fois. Laissez-le finir ou fermez-le, puis réessayez.
+de: Es läuft immer nur ein Emulatorprozess. Lassen Sie ihn fertig werden oder schließen Sie ihn, dann versuchen Sie es erneut.
+it: Gira un solo processo di emulatore alla volta. Lascialo finire o chiudilo, poi riprova.
+pt: Só um processo de emulador roda por vez. Deixe-o terminar ou feche-o e tente de novo.
+pl: Naraz działa tylko jeden proces emulatora. Poczekaj, aż się skończy, lub go zamknij i spróbuj ponownie.
+ru: Одновременно работает только один процесс эмулятора. Дождитесь завершения или закройте его и попробуйте снова.
+ja: エミュレーターのプロセスは一度に 1 つだけ実行されます。終わるのを待つか閉じてから、もう一度お試しください。
+ko: 에뮬레이터 프로세스는 한 번에 하나만 실행됩니다. 끝나길 기다리거나 닫은 뒤 다시 시도하세요.
+zh: 同一时间只能运行一个模拟器进程。请等待其完成或将其关闭，然后重试。
+tw: 同一時間只能執行一個模擬器處理程序。請等待其完成或將其關閉，然後重試。
+#278
+es:  Se guardó el tiempo de juego y la memoria vuelve a estar libre.
+fr:  Le temps de jeu a été enregistré et la mémoire est de nouveau libre.
+de:  Die Spielzeit wurde gespeichert, und der Speicher ist wieder frei.
+it:  Il tempo di gioco è stato salvato e la memoria è di nuovo libera.
+pt:  O tempo de jogo foi salvo e a memória está livre de novo.
+pl:  Czas gry został zapisany, a pamięć jest znów wolna.
+ru:  Время игры сохранено, и память снова свободна.
+ja: プレイ時間は保存され、メモリは解放されています。
+ko:  플레이 시간이 저장되었고 메모리는 다시 비었습니다.
+zh: 游玩时间已保存，内存已再次释放。
+tw: 遊玩時間已儲存，記憶體已再次釋放。
+#279
+es: Windows retiró el dispositivo GPU (%1)%2. Suele ser un tiempo de espera del controlador.
+fr: Windows a retiré le périphérique GPU (%1)%2. C'est généralement un délai dépassé du pilote.
+de: Windows hat das GPU-Gerät entfernt (%1)%2. Das ist meist eine Zeitüberschreitung des Treibers.
+it: Windows ha rimosso il dispositivo GPU (%1)%2. Di solito è un timeout del driver.
+pt: O Windows removeu o dispositivo da GPU (%1)%2. Isso costuma ser um tempo limite do driver.
+pl: Windows usunął urządzenie GPU (%1)%2. Zwykle to przekroczenie czasu sterownika.
+ru: Windows отключил устройство GPU (%1)%2. Обычно это тайм-аут драйвера.
+ja: Windows が GPU デバイスを取り外しました（%1）%2。通常はドライバーのタイムアウトです。
+ko: Windows가 GPU 장치를 제거했습니다(%1)%2. 보통 드라이버 시간 초과입니다.
+zh: Windows 移除了 GPU 设备（%1）%2。这通常是驱动超时。
+tw: Windows 移除了 GPU 裝置（%1）%2。這通常是驅動程式逾時。
+#280
+es: Detenido · cierre inesperado
+fr: Arrêté · plantage
+de: Gestoppt · abgestürzt
+it: Fermato · crash
+pt: Parado · falhou
+pl: Zatrzymano · awaria
+ru: Остановлено · сбой
+ja: 停止 · クラッシュ
+ko: 중지됨 · 충돌
+zh: 已停止 · 崩溃
+tw: 已停止 · 當機
+#281
+es: %1 se cerró inesperadamente
+fr: %1 a planté
+de: %1 ist abgestürzt
+it: %1 è andato in crash
+pt: %1 travou
+pl: %1 uległ awarii
+ru: %1 аварийно завершился
+ja: %1 がクラッシュしました
+ko: %1이(가) 충돌했습니다
+zh: %1 崩溃了
+tw: %1 當機了
+#282
+es: XSEmu Core se detuvo inesperadamente%1.
+fr: XSEmu Core s'est arrêté de façon inattendue%1.
+de: XSEmu Core wurde unerwartet beendet%1.
+it: XSEmu Core si è fermato inaspettatamente%1.
+pt: O XSEmu Core parou inesperadamente%1.
+pl: XSEmu Core nieoczekiwanie się zatrzymał%1.
+ru: XSEmu Core неожиданно остановился%1.
+ja: XSEmu Core が予期せず停止しました%1。
+ko: XSEmu Core가 예기치 않게 멈췄습니다%1.
+zh: XSEmu Core 意外停止%1。
+tw: XSEmu Core 意外停止%1。
+#283
+es: XSEmu Core informó de un error al iniciar el juego.
+fr: XSEmu Core a signalé une erreur au démarrage du jeu.
+de: XSEmu Core meldete beim Starten des Spiels einen Fehler.
+it: XSEmu Core ha segnalato un errore all'avvio del gioco.
+pt: O XSEmu Core relatou um erro ao iniciar o jogo.
+pl: XSEmu Core zgłosił błąd podczas uruchamiania gry.
+ru: XSEmu Core сообщил об ошибке при запуске игры.
+ja: XSEmu Core がゲームの起動中にエラーを報告しました。
+ko: XSEmu Core가 게임 시작 중 오류를 보고했습니다.
+zh: XSEmu Core 在启动游戏时报告了错误。
+tw: XSEmu Core 在啟動遊戲時回報了錯誤。
+#284
+es: Código de salida %1. El registro y este informe de fallo se quedan en este PC; no se sube nada.
+fr: Code de sortie %1. Le journal et ce rapport de plantage restent sur ce PC ; rien n'est envoyé.
+de: Exitcode %1. Das Protokoll und dieser Absturzbericht bleiben auf diesem PC; nichts wird hochgeladen.
+it: Codice di uscita %1. Il log e questo rapporto di crash restano su questo PC; nulla viene caricato.
+pt: Código de saída %1. O log e este relatório de falha ficam neste PC; nada é enviado.
+pl: Kod wyjścia %1. Dziennik i ten raport awarii zostają na tym komputerze; nic nie jest wysyłane.
+ru: Код выхода %1. Журнал и этот отчёт о сбое остаются на этом ПК; ничего не отправляется.
+ja: 終了コード %1。ログとこのクラッシュレポートはこの PC に残り、アップロードはされません。
+ko: 종료 코드 %1. 로그와 이 충돌 보고서는 이 PC에 남으며 아무것도 업로드되지 않습니다.
+zh: 退出代码 %1。日志和此崩溃报告保留在这台电脑上，不会上传任何内容。
+tw: 結束代碼 %1。記錄和此當機報告保留在這台電腦上，不會上傳任何內容。
+#285
+es: Código de salida %1. El registro se queda en este PC; no se sube nada.
+fr: Code de sortie %1. Le journal reste sur ce PC ; rien n'est envoyé.
+de: Exitcode %1. Das Protokoll bleibt auf diesem PC; nichts wird hochgeladen.
+it: Codice di uscita %1. Il log resta su questo PC; nulla viene caricato.
+pt: Código de saída %1. O log fica neste PC; nada é enviado.
+pl: Kod wyjścia %1. Dziennik zostaje na tym komputerze; nic nie jest wysyłane.
+ru: Код выхода %1. Журнал остаётся на этом ПК; ничего не отправляется.
+ja: 終了コード %1。ログはこの PC に残り、アップロードはされません。
+ko: 종료 코드 %1. 로그는 이 PC에 남으며 아무것도 업로드되지 않습니다.
+zh: 退出代码 %1。日志保留在这台电脑上，不会上传任何内容。
+tw: 結束代碼 %1。記錄保留在這台電腦上，不會上傳任何內容。
+#286
+es: Abrir registros
+fr: Ouvrir les journaux
+de: Protokolle öffnen
+it: Apri log
+pt: Abrir logs
+pl: Otwórz dzienniki
+ru: Открыть журналы
+ja: ログを開く
+ko: 로그 열기
+zh: 打开日志
+tw: 開啟記錄
+#287
+es: XSEmu Reloaded · Configuración
+fr: XSEmu Reloaded · Configuration
+de: XSEmu Reloaded · Einrichtung
+it: XSEmu Reloaded · Configurazione
+pt: XSEmu Reloaded · Configuração
+pl: XSEmu Reloaded · Konfiguracja
+ru: XSEmu Reloaded · Настройка
+ja: XSEmu Reloaded · セットアップ
+ko: XSEmu Reloaded · 설정
+zh: XSEmu Reloaded · 设置
+tw: XSEmu Reloaded · 設定
+#288
+es: Añadir carpeta de juegos
+fr: Ajouter un dossier de jeux
+de: Spieleordner hinzufügen
+it: Aggiungi cartella dei giochi
+pt: Adicionar pasta de jogos
+pl: Dodaj folder gier
+ru: Добавить папку с играми
+ja: ゲームフォルダーを追加
+ko: 게임 폴더 추가
+zh: 添加游戏文件夹
+tw: 新增遊戲資料夾
+#289
+es: 1 actualización
+fr: 1 mise à jour
+de: 1 Update
+it: 1 aggiornamento
+pt: 1 atualização
+pl: 1 aktualizacja
+ru: 1 обновление
+ja: 更新 1 件
+ko: 업데이트 1개
+zh: 1 个更新
+tw: 1 個更新
+#290
+es: %1 actualizaciones
+fr: %1 mises à jour
+de: %1 Updates
+it: %1 aggiornamenti
+pt: %1 atualizações
+pl: Aktualizacje: %1
+ru: Обновлений: %1
+ja: 更新 %1 件
+ko: 업데이트 %1개
+zh: %1 个更新
+tw: %1 個更新
+#291
+es:  · %1 retenidos
+fr:  · %1 réservés
+de:  · %1 belegt
+it:  · %1 trattenuti
+pt:  · %1 retidos
+pl:  · zajęte %1
+ru:  · занято %1
+ja:  · %1 確保中
+ko:  · %1 점유
+zh:  · 占用 %1
+tw:  · 占用 %1
+#292
+es: Minimizar
+fr: Réduire
+de: Minimieren
+it: Riduci a icona
+pt: Minimizar
+pl: Minimalizuj
+ru: Свернуть
+ja: 最小化
+ko: 최소화
+zh: 最小化
+tw: 最小化
+#293
+es: Maximizar
+fr: Agrandir
+de: Maximieren
+it: Ingrandisci
+pt: Maximizar
+pl: Maksymalizuj
+ru: Развернуть
+ja: 最大化
+ko: 최대화
+zh: 最大化
+tw: 最大化
+#294
+es: o suelta una carpeta aquí
+fr: ou déposez un dossier ici
+de: oder hier einen Ordner ablegen
+it: o trascina qui una cartella
+pt: ou solte uma pasta aqui
+pl: lub upuść tu folder
+ru: или перетащите сюда папку
+ja: またはここにフォルダーをドロップ
+ko: 또는 여기에 폴더를 놓으세요
+zh: 或将文件夹拖放到这里
+tw: 或將資料夾拖放到這裡
+#295
+es: SIN PORTADA
+fr: PAS DE JAQUETTE
+de: KEIN COVER
+it: NESSUNA COPERTINA
+pt: SEM CAPA
+pl: BRAK OKŁADKI
+ru: НЕТ ОБЛОЖКИ
+ja: カバーアートなし
+ko: 커버 아트 없음
+zh: 无封面图
+tw: 無封面圖
+#296
+es: Ctrl K
+fr: Ctrl K
+de: Strg K
+it: Ctrl K
+pt: Ctrl K
+pl: Ctrl K
+ru: Ctrl K
+ja: Ctrl K
+ko: Ctrl K
+zh: Ctrl K
+tw: Ctrl K

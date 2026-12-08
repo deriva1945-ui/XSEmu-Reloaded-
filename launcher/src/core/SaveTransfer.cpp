@@ -1,4 +1,5 @@
 #include "SaveTransfer.h"
+#include "core/Language.h"
 
 #include "AppSettings.h"
 #include "LaunchConfig.h"
@@ -88,11 +89,11 @@ QString coreDataRoot(const SaveTransfer::Title& title, const AppSettings& settin
 QString SaveTransfer::retiredName(const QString& runner)
 {
     if (runner == QLatin1String("xsemu-core"))
-        return QStringLiteral("XSEmu Core (removed)");
+        return XT("XSEmu Core (removed)");
     if (runner == QLatin1String("xsemu"))
-        return QStringLiteral("XSEmu Core legacy (removed)");
+        return XT("XSEmu Core legacy (removed)");
     if (runner.startsWith(QLatin1String("removed:")))
-        return QStringLiteral("%1 (removed)").arg(runner.mid(8));
+        return XT("%1 (removed)").arg(runner.mid(8));
     if (runner.startsWith(QLatin1String("found:")))
         return runner.mid(6);
     return {};
@@ -192,14 +193,14 @@ bool SaveTransfer::install(const Target& target, const Saves::Snapshot& snapshot
                            const Saves::Progress& progress, QString* error)
 {
     if (!target.format)
-        return fail(error, QStringLiteral("This runner doesn't have a verified save format for this title."));
+        return fail(error, XT("This runner doesn't have a verified save format for this title."));
     if (SaveStore::exists(target.root, *target.format, snapshot.name)) {
         const auto old = SaveStore::read(target.root, *target.format, snapshot.name, error);
         if (!old)
             return false;
         const QString folder = backupFolder(target, launcherData);
         if (!cleanParents(folder) || !QDir().mkpath(folder))
-            return fail(error, QStringLiteral("Couldn't create a safe backup folder. The target save wasn't changed."));
+            return fail(error, XT("Couldn't create a safe backup folder. The target save wasn't changed."));
         const QString slot = QString::fromLatin1(old->name.left(40).toUtf8().toBase64(QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals));
         const QString path = QDir(folder).filePath(QUuid::createUuid().toString(QUuid::WithoutBraces) + QLatin1Char('_') + slot + QStringLiteral(".zip"));
         if (!SaveArchive::write(path, {target.runner, {}, *old}, progress, error))
@@ -207,7 +208,7 @@ bool SaveTransfer::install(const Target& target, const Saves::Snapshot& snapshot
         const auto verified = SaveArchive::read(path, {}, error);
         if (!verified || verified->sourceRunner != target.runner || verified->snapshot.name != old->name
             || verified->snapshot.display != old->display || verified->snapshot.blobs != old->blobs)
-            return fail(error, QStringLiteral("Couldn't verify the backup. The target save wasn't changed."));
+            return fail(error, XT("Couldn't verify the backup. The target save wasn't changed."));
     }
     return SaveStore::write(target.root, *target.format, snapshot, error);
 }
@@ -219,11 +220,11 @@ bool SaveTransfer::restore(const Target& target, const Backup& backup, const QSt
     const QFileInfo file(backup.path);
     if (!target.format || file.absolutePath() != folder || !cleanParents(folder) || !file.isFile()
         || file.isSymLink() || file.isJunction() || file.suffix() != QLatin1String("zip"))
-        return fail(error, QStringLiteral("This isn't a backup for the selected runner and save folder."));
+        return fail(error, XT("This isn't a backup for the selected runner and save folder."));
     const auto package = SaveArchive::read(backup.path, progress, error);
     if (!package)
         return false;
     if (package->sourceRunner != target.runner)
-        return fail(error, QStringLiteral("This backup belongs to another runner."));
+        return fail(error, XT("This backup belongs to another runner."));
     return install(target, package->snapshot, launcherData, {}, error);
 }

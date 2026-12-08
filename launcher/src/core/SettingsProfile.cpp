@@ -1,4 +1,5 @@
 #include "SettingsProfile.h"
+#include "core/Language.h"
 
 #include "AppSettings.h"
 #include "LaunchConfig.h"
@@ -116,7 +117,7 @@ QVariant canonical(const KeySpec& spec, const QVariant& v, QString* why)
                 return c.first;
         }
         if (numeric)
-            *why = QStringLiteral("%1 is outside what the launcher offers (%2 to %3)")
+            *why = XT("%1 is outside what the launcher offers (%2 to %3)")
                        .arg(shown(v), spec.choices.first().second, spec.choices.last().second);
         else
             *why = QStringLiteral("\"%1\" isn't a value this launcher knows").arg(shown(v));
@@ -214,7 +215,7 @@ QString profileChanges(const QVariant& from, const QVariant& to)
     const auto part = [&parts](const char* verb, const QStringList& keys) {
         if (keys.isEmpty())
             return;
-        const QString shownKeys = keys.size() > 3 ? QStringLiteral("%1 and %2 more").arg(keys.mid(0, 3).join(QStringLiteral(", "))).arg(keys.size() - 3)
+        const QString shownKeys = keys.size() > 3 ? XT("%1 and %2 more").arg(keys.mid(0, 3).join(QStringLiteral(", "))).arg(keys.size() - 3)
                                                   : keys.join(QStringLiteral(", "));
         parts << QStringLiteral("%1 %2").arg(QLatin1String(verb), shownKeys);
     };
@@ -229,9 +230,9 @@ QString forbiddenReason(const KeySpec& spec, const QVariant& v)
     if (!spec.unavailable.isEmpty())
         return spec.unavailable;
     if (spec.key == QLatin1String("offline") && !v.toBool())
-        return QStringLiteral("XSEmu Core runs games offline. Online play isn't available.");
+        return XT("XSEmu Core runs games offline. Online play isn't available.");
     if (spec.key == QLatin1String("store") && v.toString() != QLatin1String("offline-error"))
-        return QStringLiteral("Games always get the store's offline error. XSEmu Core never reports a licence it doesn't have.");
+        return XT("Games always get the store's offline error. XSEmu Core never reports a licence it doesn't have.");
     return {};
 }
 
@@ -410,7 +411,7 @@ QString valueLabel(const QString& key, const QVariant& value)
     const KeySpec* spec = find(key);
     const QVariant v = spec ? valid(*spec, value) : QVariant();
     if (!v.isValid())
-        return QStringLiteral("Not set");
+        return XT("Not set");
     switch (spec->kind) {
     case KeySpec::Kind::Bool: return v.toBool() ? QStringLiteral("On") : QStringLiteral("Off");
     case KeySpec::Kind::Choice:
@@ -424,11 +425,11 @@ QString valueLabel(const QString& key, const QVariant& value)
         if (mode == QLatin1String("auto"))
             return QStringLiteral("Auto");
         if (mode == QLatin1String("host"))
-            return QStringLiteral("This display");
+            return XT("This display");
         const QStringList parts = mode.split(QLatin1Char('@'));
         QString size = parts.first();
         size.replace(QLatin1Char('x'), QChar(0x00D7));
-        return parts.size() > 1 ? QStringLiteral("%1 · %2 Hz").arg(size, parts[1]) : size;
+        return parts.size() > 1 ? XT("%1 · %2 Hz").arg(size, parts[1]) : size;
     }
     case KeySpec::Kind::Runner: return Runners::find(v.toString())->name;
     case KeySpec::Kind::RunProfile: {
@@ -451,7 +452,7 @@ Profile fromGame(const AppSettings& settings, const QString& titleId, const QStr
     Profile p;
     p.titleId = titleId;
     p.title = title;
-    p.name = clean(QStringLiteral("%1 settings").arg(title), kNameMax, false);
+    p.name = clean(XT("%1 settings").arg(title), kNameMax, false);
     const QVariantMap own = settings.gameOverrides(titleId);
     for (const KeySpec& spec : keys()) {
         if (!spec.game || !spec.unavailable.isEmpty())
@@ -468,7 +469,7 @@ Profile fromGame(const AppSettings& settings, const QString& titleId, const QStr
 Profile fromDefaults(const AppSettings& settings)
 {
     Profile p;
-    p.name = QStringLiteral("XSEmu defaults");
+    p.name = XT("XSEmu defaults");
     for (const KeySpec& spec : keys()) {
         if (!spec.defaults || !spec.unavailable.isEmpty())
             continue;
@@ -497,7 +498,7 @@ QString toCode(const Profile& profile)
 Parsed parse(const QByteArray& input)
 {
     if (input.size() > kMaxInput)
-        return failed(QStringLiteral("This is too large to be an XSEmu settings profile."));
+        return failed(XT("This is too large to be an XSEmu settings profile."));
     QByteArray json = input.trimmed();
     if (json.startsWith("\xEF\xBB\xBF"))
         json = json.mid(3).trimmed();
@@ -507,40 +508,40 @@ Parsed parse(const QByteArray& input)
         const QString text = QString::fromUtf8(input);
         const QRegularExpressionMatch m = codeRe.match(text);
         if (!m.hasMatch())
-            return failed(QStringLiteral("This isn't an XSEmu settings code or file. A share code starts with XSEMU1:"));
+            return failed(XT("This isn't an XSEmu settings code or file. A share code starts with XSEMU1:"));
         if (m.captured(1).toInt() > 1)
-            return failed(QStringLiteral("These settings were made with a newer launcher. Update XSEmu to import them."));
+            return failed(XT("These settings were made with a newer launcher. Update XSEmu to import them."));
         QString payload = m.captured(2);
         payload.remove(QLatin1Char('\r')).remove(QLatin1Char('\n'));
         const qsizetype end = m.capturedEnd(0);
         if (end < text.size() && !text.at(end).isSpace() && !QStringLiteral(".,;!?)\"'").contains(text.at(end)))
-            return failed(QStringLiteral("This share code is damaged: it has characters a share code never contains."));
+            return failed(XT("This share code is damaged: it has characters a share code never contains."));
         const QByteArray::FromBase64Result decoded = QByteArray::fromBase64Encoding(
             payload.toLatin1(), QByteArray::Base64UrlEncoding | QByteArray::AbortOnBase64DecodingErrors);
         if (!decoded || payload.size() % 4 == 1)
-            return failed(QStringLiteral("This share code is incomplete or damaged. Copy the whole code, from XSEMU1: to its last character."));
+            return failed(XT("This share code is incomplete or damaged. Copy the whole code, from XSEMU1: to its last character."));
         const QByteArray& packed = *decoded;
         const quint32 expected = packed.size() >= 4 ? qFromBigEndian<quint32>(packed.constData()) : 0;
         json = expected > 0 && expected <= kMaxJson ? inflateExact(packed, expected) : QByteArray();
         if (json.isEmpty())
-            return failed(QStringLiteral("This share code is incomplete or damaged. Copy the whole code, from XSEMU1: to its last character."));
+            return failed(XT("This share code is incomplete or damaged. Copy the whole code, from XSEMU1: to its last character."));
     }
 
     QJsonParseError error;
     const QJsonDocument doc = QJsonDocument::fromJson(json, &error);
     if (error.error != QJsonParseError::NoError || !doc.isObject())
-        return failed(fromCode ? QStringLiteral("This share code is damaged: what it holds isn't readable.")
+        return failed(fromCode ? XT("This share code is damaged: what it holds isn't readable.")
                                : error.error != QJsonParseError::NoError
-                               ? QStringLiteral("This file isn't readable: %1 at character %2.").arg(error.errorString()).arg(error.offset)
-                               : QStringLiteral("This file isn't an XSEmu settings profile."));
+                               ? XT("This file isn't readable: %1 at character %2.").arg(error.errorString()).arg(error.offset)
+                               : XT("This file isn't an XSEmu settings profile."));
     const QJsonObject o = doc.object();
     if (o.value(QStringLiteral("schema")).toString() != QLatin1String(kSchema))
-        return failed(QStringLiteral("This isn't an XSEmu settings profile."));
+        return failed(XT("This isn't an XSEmu settings profile."));
     const QJsonValue version = o.value(QStringLiteral("version"));
     if (!version.isDouble() || version.toDouble() != std::floor(version.toDouble()) || version.toDouble() < 1)
         return failed(QStringLiteral("This settings profile is malformed: \"version\" must be a whole number from 1."));
     if (version.toDouble() > kVersion)
-        return failed(QStringLiteral("These settings were made with a newer launcher. Update XSEmu to import them."));
+        return failed(XT("These settings were made with a newer launcher. Update XSEmu to import them."));
     const QJsonValue settings = o.value(QStringLiteral("settings"));
     if (!settings.isUndefined() && !settings.isObject())
         return failed(QStringLiteral("This settings profile is malformed: \"settings\" must be an object."));
@@ -643,9 +644,9 @@ QList<Line> preview(const Parsed& parsed, const AppSettings& settings, Target ta
                     l.reason = n.text;
             }
         } else if (target == Target::Game && !spec.game) {
-            l.reason = QStringLiteral("Only applies as a launcher default.");
+            l.reason = XT("Only applies as a launcher default.");
         } else if (target == Target::Defaults && !spec.defaults) {
-            l.reason = QStringLiteral("Only applies to a game.");
+            l.reason = XT("Only applies to a game.");
         } else if (target == Target::Defaults) {
             l.reason = environmentReason(spec.key);
         }

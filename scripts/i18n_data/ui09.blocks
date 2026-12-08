@@ -1,0 +1,1560 @@
+#901
+es: Restablecer valores predeterminados
+fr: Rétablir les valeurs par défaut
+de: Auf Standard zurücksetzen
+it: Ripristina predefiniti
+pt: Restaurar padrões
+pl: Przywróć domyślne
+ru: Сбросить по умолчанию
+ja: 既定値に戻す
+ko: 기본값으로 재설정
+zh: 恢复默认值
+tw: 還原預設值
+#902
+es: Este es el perfil con el que viene el lanzador.
+fr: C'est le profil fourni avec le lanceur.
+de: Das ist das Profil, mit dem der Launcher ausgeliefert wird.
+it: Questo è il profilo fornito con il launcher.
+pt: Este é o perfil que vem com o launcher.
+pl: To profil dostarczany z launcherem.
+ru: Это профиль, поставляемый с лаунчером.
+ja: これはランチャーに付属するプロファイルです。
+ko: 런처와 함께 제공되는 프로필입니다.
+zh: 这是启动器自带的配置。
+tw: 這是啟動器內建的設定檔。
+#903
+es: Volver a las variables de %1 con las que viene el lanzador.
+fr: Revenir aux variables de %1 fournies avec le lanceur.
+de: Zu den %1-Variablen zurückkehren, mit denen der Launcher ausgeliefert wird.
+it: Torna alle variabili di %1 fornite con il launcher.
+pt: Voltar às variáveis de %1 que vêm com o launcher.
+pl: Wróć do zmiennych %1 dostarczanych z launcherem.
+ru: Вернуться к переменным %1, поставляемым с лаунчером.
+ja: ランチャー付属の %1 変数に戻します。
+ko: 런처와 함께 제공되는 %1 변수로 돌아갑니다.
+zh: 恢复为启动器自带的 %1 变量。
+tw: 還原為啟動器內建的 %1 變數。
+#904
+es: Aún no está en esta compilación de XSEmu Core.
+fr: Pas encore dans cette version de XSEmu Core.
+de: In diesem XSEmu-Core-Build noch nicht enthalten.
+it: Non ancora in questa build di XSEmu Core.
+pt: Ainda não está nesta build do XSEmu Core.
+pl: Jeszcze niedostępne w tej kompilacji XSEmu Core.
+ru: Пока нет в этой сборке XSEmu Core.
+ja: この XSEmu Core ビルドにはまだありません。
+ko: 이 XSEmu Core 빌드에는 아직 없습니다.
+zh: 此 XSEmu Core 构建尚不支持。
+tw: 此 XSEmu Core 建置尚不支援。
+#905
+es: XSEmu Core aún no informa al lanzador de la versión de su traductor.
+fr: XSEmu Core ne communique pas encore la version de son traducteur au lanceur.
+de: XSEmu Core meldet dem Launcher seine Übersetzer-Version noch nicht.
+it: XSEmu Core non comunica ancora al launcher la versione del suo traduttore.
+pt: O XSEmu Core ainda não informa ao launcher a versão do tradutor.
+pl: XSEmu Core nie zgłasza jeszcze launcherowi wersji swojego translatora.
+ru: XSEmu Core пока не сообщает лаунчеру версию своего транслятора.
+ja: XSEmu Core はまだトランスレーターのバージョンをランチャーに報告しません。
+ko: XSEmu Core는 아직 변환기 버전을 런처에 알려 주지 않습니다.
+zh: XSEmu Core 尚未向启动器报告其转译器版本。
+tw: XSEmu Core 尚未向啟動器回報其轉譯器版本。
+#906
+es: 1 GB libre
+fr: 1 Go libre
+de: 1 GB frei
+it: 1 GB libero
+pt: 1 GB livre
+pl: 1 GB wolne
+ru: 1 ГБ свободно
+ja: 1 GB 空き
+ko: 1GB 여유
+zh: 1 GB 可用
+tw: 1 GB 可用
+#907
+es: XSEmu Core usa tanta memoria como necesita. Cada compilación empieza cuando su pico estimado cabe en la RAM libre menos el mínimo de 1 GB; si no, espera en cola hasta que se libere memoria. No hay límite fijo para compilaciones gigantes.
+fr: XSEmu Core utilise autant de mémoire que nécessaire. Chaque compilation démarre quand son pic estimé tient dans la RAM libre moins le plancher de 1 Go, sinon elle attend en file que la mémoire se libère. Il n'y a pas de limite fixe pour les compilations géantes.
+de: XSEmu Core nutzt so viel Speicher wie nötig. Jede Kompilierung startet, wenn ihre geschätzte Spitze in den freien RAM abzüglich der 1-GB-Untergrenze passt, und wartet sonst in einer Warteschlange, bis Speicher frei wird. Für riesige Kompilierungen gibt es kein festes Limit.
+it: XSEmu Core usa tutta la memoria che serve. Ogni compilazione parte quando il suo picco stimato rientra nella RAM libera meno la soglia di 1 GB, altrimenti attende in coda che la memoria si liberi. Non c'è un limite fisso per le compilazioni giganti.
+pt: O XSEmu Core usa a memória que precisar. Cada compilação começa quando o pico estimado cabe na RAM livre menos o piso de 1 GB; senão espera na fila até liberar memória. Não há limite fixo para compilações gigantes.
+pl: XSEmu Core używa tyle pamięci, ile potrzebuje. Każda kompilacja startuje, gdy jej szacowany szczyt mieści się w wolnej pamięci RAM minus próg 1 GB; w przeciwnym razie czeka w kolejce na zwolnienie pamięci. Nie ma stałego limitu dla ogromnych kompilacji.
+ru: XSEmu Core использует столько памяти, сколько нужно. Каждая компиляция начинается, когда её ожидаемый пик помещается в свободную ОЗУ за вычетом порога 1 ГБ, иначе ждёт в очереди освобождения памяти. Фиксированного лимита для гигантских компиляций нет.
+ja: XSEmu Core は必要なだけメモリを使います。各コンパイルは、推定ピークが空き RAM から 1 GB の下限を引いた量に収まると開始し、収まらなければメモリが空くまで待機します。巨大なコンパイルにも固定の上限はありません。
+ko: XSEmu Core는 필요한 만큼 메모리를 씁니다. 각 컴파일은 예상 최대치가 여유 RAM에서 1GB 하한을 뺀 양에 들어갈 때 시작하며, 아니면 메모리가 풀릴 때까지 대기열에서 기다립니다. 거대 컴파일에도 고정 한도는 없습니다.
+zh: XSEmu Core 按需使用内存。每次编译在其预估峰值能放入“可用内存减去 1 GB 下限”时开始，否则排队等待内存释放。超大编译没有固定上限。
+tw: XSEmu Core 依需求使用記憶體。每次編譯在其預估峰值能放入「可用記憶體減去 1 GB 下限」時開始，否則排隊等待記憶體釋放。超大編譯沒有固定上限。
+#908
+es: Borrar caché...
+fr: Vider le cache...
+de: Cache leeren...
+it: Svuota cache...
+pt: Limpar cache...
+pl: Wyczyść pamięć podręczną...
+ru: Очистить кэш...
+ja: キャッシュを消去...
+ko: 캐시 지우기...
+zh: 清除缓存...
+tw: 清除快取...
+#909
+es: Midiendo...
+fr: Mesure...
+de: Wird gemessen...
+it: Misurazione...
+pt: Medindo...
+pl: Mierzenie...
+ru: Измерение...
+ja: 計測中...
+ko: 측정 중...
+zh: 正在测量...
+tw: 正在測量...
+#910
+es: Aún no hay pipelines registrados
+fr: Aucun pipeline enregistré pour l'instant
+de: Noch keine Pipelines aufgezeichnet
+it: Ancora nessuna pipeline registrata
+pt: Nenhum pipeline registrado ainda
+pl: Brak zarejestrowanych potoków
+ru: Конвейеры ещё не записаны
+ja: まだパイプラインは記録されていません
+ko: 아직 기록된 파이프라인 없음
+zh: 尚未记录管线
+tw: 尚未記錄管線
+#911
+es: %1 pipelines registrados
+fr: %1 pipelines enregistrés
+de: %1 Pipelines aufgezeichnet
+it: %1 pipeline registrate
+pt: %1 pipelines registrados
+pl: Zarejestrowane potoki: %1
+ru: Записано конвейеров: %1
+ja: %1 個のパイプラインを記録済み
+ko: 파이프라인 %1개 기록됨
+zh: 已记录 %1 个管线
+tw: 已記錄 %1 個管線
+#912
+es: Elige una carpeta para la caché de shaders
+fr: Choisissez un dossier pour le cache de shaders
+de: Ordner für den Shader-Cache wählen
+it: Scegli una cartella per la cache degli shader
+pt: Escolha uma pasta para o cache de shaders
+pl: Wybierz folder na pamięć shaderów
+ru: Выберите папку для кэша шейдеров
+ja: シェーダーキャッシュ用のフォルダーを選択
+ko: 셰이더 캐시용 폴더 선택
+zh: 选择着色器缓存文件夹
+tw: 選擇著色器快取資料夾
+#913
+es: Elige una carpeta vacía o una caché de shaders de XSEmu Core existente.
+fr: Choisissez un dossier vide ou un cache de shaders XSEmu Core existant.
+de: Wählen Sie einen leeren Ordner oder einen vorhandenen XSEmu-Core-Shader-Cache.
+it: Scegli una cartella vuota o una cache degli shader di XSEmu Core esistente.
+pt: Escolha uma pasta vazia ou um cache de shaders do XSEmu Core existente.
+pl: Wybierz pusty folder lub istniejącą pamięć shaderów XSEmu Core.
+ru: Выберите пустую папку или существующий кэш шейдеров XSEmu Core.
+ja: 空のフォルダーか、既存の XSEmu Core シェーダーキャッシュを選んでください。
+ko: 빈 폴더나 기존 XSEmu Core 셰이더 캐시를 고르세요.
+zh: 选择空文件夹或现有的 XSEmu Core 着色器缓存。
+tw: 選擇空資料夾或現有的 XSEmu Core 著色器快取。
+#914
+es: ¿Borrar la caché de shaders?
+fr: Vider le cache de shaders ?
+de: Shader-Cache leeren?
+it: Svuotare la cache degli shader?
+pt: Limpar o cache de shaders?
+pl: Wyczyścić pamięć shaderów?
+ru: Очистить кэш шейдеров?
+ja: シェーダーキャッシュを消去しますか?
+ko: 셰이더 캐시를 지울까요?
+zh: 清除着色器缓存？
+tw: 清除著色器快取？
+#915
+es: %1 pipelines
+fr: %1 pipelines
+de: %1 Pipelines
+it: %1 pipeline
+pt: %1 pipelines
+pl: Potoki: %1
+ru: Конвейеров: %1
+ja: %1 個のパイプライン
+ko: 파이프라인 %1개
+zh: %1 个管线
+tw: %1 個管線
+#916
+es: Esto borra %1%2 de todos tus juegos. Cada juego tendrá tirones en su siguiente ejecución hasta que lo vuelvas a precalentar.
+fr: Cela supprime %1%2 pour tous vos jeux. Chaque jeu saccadera à son prochain lancement jusqu'à un nouveau préchauffage.
+de: Das löscht %1%2 für alle Ihre Spiele. Jedes Spiel hängt beim nächsten Start, bis Sie es erneut aufwärmen.
+it: Questo elimina %1%2 per tutti i tuoi giochi. Ogni gioco avrà scatti al prossimo avvio finché non lo riscaldi di nuovo.
+pt: Isto apaga %1%2 de todos os seus jogos. Cada jogo vai travar na próxima execução até você aquecê-lo de novo.
+pl: To usuwa %1%2 dla wszystkich gier. Każda gra będzie się przycinać przy następnym uruchomieniu, dopóki jej ponownie nie rozgrzejesz.
+ru: Это удалит %1%2 для всех ваших игр. Каждая игра будет подтормаживать при следующем запуске, пока вы снова её не прогреете.
+ja: すべてのゲームの %1%2 を削除します。再度ウォームアップするまで、各ゲームは次回の実行でカクつきます。
+ko: 모든 게임의 %1%2을(를) 삭제합니다. 다시 워밍업할 때까지 각 게임은 다음 실행에서 끊깁니다.
+zh: 这将删除你所有游戏的 %1%2。每个游戏下次运行时会卡顿，直到你再次预热。
+tw: 這將刪除你所有遊戲的 %1%2。每個遊戲下次執行時會卡頓，直到你再次預熱。
+#917
+es: La caché propia del controlador gráfico no se toca.
+fr: Le cache propre du pilote graphique n'est pas touché.
+de: Der eigene Cache des Grafiktreibers bleibt unberührt.
+it: La cache propria del driver grafico non viene toccata.
+pt: O cache do próprio driver gráfico não é mexido.
+pl: Własna pamięć podręczna sterownika graficznego pozostaje nietknięta.
+ru: Собственный кэш графического драйвера не затрагивается.
+ja: グラフィックドライバー自体のキャッシュには触れません。
+ko: 그래픽 드라이버 자체 캐시는 건드리지 않습니다.
+zh: 不会改动显卡驱动自身的缓存。
+tw: 不會改動顯示卡驅動程式自身的快取。
+#918
+es: Borrar caché
+fr: Vider le cache
+de: Cache leeren
+it: Svuota cache
+pt: Limpar cache
+pl: Wyczyść pamięć podręczną
+ru: Очистить кэш
+ja: キャッシュを消去
+ko: 캐시 지우기
+zh: 清除缓存
+tw: 清除快取
+#919
+es: Borrando...
+fr: Effacement...
+de: Wird geleert...
+it: Svuotamento...
+pt: Limpando...
+pl: Czyszczenie...
+ru: Очистка...
+ja: 消去中...
+ko: 지우는 중...
+zh: 正在清除...
+tw: 正在清除...
+#920
+es: Borrada. Estos no son de XSEmu Core, así que se conservaron: %1.
+fr: Vidé. Ceux-ci n'appartiennent pas à XSEmu Core, ils ont donc été conservés : %1.
+de: Geleert. Diese gehören nicht zu XSEmu Core und wurden behalten: %1.
+it: Svuotata. Questi non sono di XSEmu Core, quindi sono stati conservati: %1.
+pt: Limpo. Estes não são do XSEmu Core, então foram mantidos: %1.
+pl: Wyczyszczono. Te nie należą do XSEmu Core, więc zostały zachowane: %1.
+ru: Очищено. Эти файлы не от XSEmu Core, поэтому сохранены: %1.
+ja: 消去しました。次のものは XSEmu Core のものではないため残しました: %1。
+ko: 지웠습니다. 다음은 XSEmu Core 것이 아니어서 남겨 두었습니다: %1.
+zh: 已清除。以下不属于 XSEmu Core，因此保留：%1。
+tw: 已清除。以下不屬於 XSEmu Core，因此保留：%1。
+#921
+es: Comprobar ahora
+fr: Vérifier maintenant
+de: Jetzt prüfen
+it: Controlla ora
+pt: Verificar agora
+pl: Sprawdź teraz
+ru: Проверить сейчас
+ja: 今すぐ確認
+ko: 지금 확인
+zh: 立即检查
+tw: 立即檢查
+#922
+es: Actualizar el lanzador
+fr: Mettre à jour le lanceur
+de: Launcher aktualisieren
+it: Aggiorna il launcher
+pt: Atualizar o launcher
+pl: Zaktualizuj launcher
+ru: Обновить лаунчер
+ja: ランチャーを更新
+ko: 런처 업데이트
+zh: 更新启动器
+tw: 更新啟動器
+#923
+es: %1 · %2 disponible
+fr: %1 · %2 disponible
+de: %1 · %2 verfügbar
+it: %1 · %2 disponibile
+pt: %1 · %2 disponível
+pl: %1 · dostępna %2
+ru: %1 · доступна %2
+ja: %1 · %2 が利用可能
+ko: %1 · %2 사용 가능
+zh: %1 · %2 可用
+tw: %1 · %2 可用
+#924
+es: Las actualizaciones se comprueban unos segundos después de abrir el lanzador.
+fr: Les mises à jour sont vérifiées quelques secondes après le démarrage du lanceur.
+de: Updates werden einige Sekunden nach dem Start des Launchers geprüft.
+it: Gli aggiornamenti vengono controllati pochi secondi dopo l'avvio del launcher.
+pt: As atualizações são verificadas alguns segundos após o launcher abrir.
+pl: Aktualizacje są sprawdzane kilka sekund po uruchomieniu launchera.
+ru: Обновления проверяются через несколько секунд после запуска лаунчера.
+ja: 更新はランチャー起動から数秒後に確認されます。
+ko: 업데이트는 런처 시작 몇 초 후에 확인합니다.
+zh: 启动器启动几秒后会检查更新。
+tw: 啟動器啟動幾秒後會檢查更新。
+#925
+es: Cualquiera con XSEmu Reloaded puede pegar el código o abrir el archivo. Verá exactamente qué cambiaría antes de aplicar nada.
+fr: Toute personne ayant XSEmu Reloaded peut coller le code ou ouvrir le fichier. Elle voit exactement ce qui changerait avant toute application.
+de: Jeder mit XSEmu Reloaded kann den Code einfügen oder die Datei öffnen und sieht genau, was sich ändern würde, bevor etwas übernommen wird.
+it: Chiunque abbia XSEmu Reloaded può incollare il codice o aprire il file. Vede esattamente cosa cambierebbe prima che venga applicato qualcosa.
+pt: Quem tiver o XSEmu Reloaded pode colar o código ou abrir o arquivo. Vê exatamente o que mudaria antes de qualquer coisa ser aplicada.
+pl: Każdy z XSEmu Reloaded może wkleić kod lub otworzyć plik. Zobaczy dokładnie, co się zmieni, zanim cokolwiek zostanie zastosowane.
+ru: Любой с XSEmu Reloaded может вставить код или открыть файл и увидит, что именно изменится, прежде чем что-либо применится.
+ja: XSEmu Reloaded があれば誰でもコードを貼り付けるかファイルを開けます。適用前に何が変わるかを正確に確認できます。
+ko: XSEmu Reloaded가 있으면 누구나 코드를 붙여넣거나 파일을 열 수 있습니다. 적용 전에 무엇이 바뀌는지 정확히 봅니다.
+zh: 任何安装了 XSEmu Reloaded 的人都可以粘贴代码或打开文件。应用前会准确看到将更改的内容。
+tw: 任何安裝了 XSEmu Reloaded 的人都可以貼上代碼或開啟檔案。套用前會準確看到將變更的內容。
+#926
+es: Para qué sirven estos ajustes (opcional)
+fr: À quoi servent ces réglages (facultatif)
+de: Wofür diese Einstellungen gut sind (optional)
+it: A cosa servono queste impostazioni (facoltativo)
+pt: Para que servem estas configurações (opcional)
+pl: Do czego służą te ustawienia (opcjonalnie)
+ru: Для чего эти настройки (необязательно)
+ja: この設定の用途（任意）
+ko: 이 설정의 용도(선택 사항)
+zh: 这些设置的用途（可选）
+tw: 這些設定的用途（選填）
+#927
+es: Nota
+fr: Note
+de: Notiz
+it: Nota
+pt: Nota
+pl: Notatka
+ru: Заметка
+ja: メモ
+ko: 메모
+zh: 备注
+tw: 備註
+#928
+es: Incluido
+fr: Inclus
+de: Enthalten
+it: Incluso
+pt: Incluído
+pl: Uwzględnione
+ru: Включено
+ja: 含まれる
+ko: 포함됨
+zh: 已包含
+tw: 已包含
+#929
+es: %1 · fijado %2
+fr: %1 · épinglé %2
+de: %1 · festgelegt %2
+it: %1 · fissato %2
+pt: %1 · fixado %2
+pl: %1 · przypięte %2
+ru: %1 · закреплено %2
+ja: %1 · 固定 %2
+ko: %1 · 고정 %2
+zh: %1 · 固定为 %2
+tw: %1 · 固定為 %2
+#930
+es: Aún no hay nada que compartir: este juego sigue los valores predeterminados del lanzador. Elige antes ajustes propios en sus detalles.
+fr: Rien à partager pour l'instant : ce jeu suit les réglages par défaut du lanceur. Choisissez d'abord des réglages propres dans ses détails.
+de: Noch nichts zu teilen: Dieses Spiel folgt den Launcher-Standards. Wählen Sie zuerst Anpassungen in seinen Details.
+it: Ancora niente da condividere: questo gioco segue i predefiniti del launcher. Scegli prima delle impostazioni proprie nei suoi dettagli.
+pt: Nada para compartilhar ainda: este jogo segue os padrões do launcher. Escolha antes ajustes próprios nos detalhes dele.
+pl: Nie ma jeszcze czego udostępnić: gra używa domyślnych ustawień launchera. Najpierw wybierz własne ustawienia w jej szczegółach.
+ru: Пока нечем делиться: игра использует настройки лаунчера по умолчанию. Сначала выберите свои настройки в её подробностях.
+ja: まだ共有するものはありません。このゲームはランチャーの既定値に従っています。先に詳細ページで上書きを選んでください。
+ko: 아직 공유할 것이 없습니다. 이 게임은 런처 기본값을 따릅니다. 먼저 세부 정보에서 개별 설정을 고르세요.
+zh: 暂无可分享内容：此游戏沿用启动器默认值。请先在其详情中选择覆盖设置。
+tw: 暫無可分享內容：此遊戲沿用啟動器預設值。請先在其詳細資料中選擇覆寫設定。
+#931
+es: Código para compartir
+fr: Code de partage
+de: Teilcode
+it: Codice di condivisione
+pt: Código para compartilhar
+pl: Kod do udostępnienia
+ru: Код для обмена
+ja: 共有コード
+ko: 공유 코드
+zh: 分享代码
+tw: 分享代碼
+#932
+es: Solo se comparten los ajustes de arriba. Rutas, claves, tu biblioteca, tiempo de juego e historial de precalentamientos se quedan en este PC.
+fr: Seuls les réglages ci-dessus sont partagés. Chemins, clés, bibliothèque, temps de jeu et historique de préchauffage restent sur ce PC.
+de: Nur die Einstellungen oben werden geteilt. Pfade, Schlüssel, Ihre Bibliothek, Spielzeit und Aufwärm-Verlauf bleiben auf diesem PC.
+it: Si condividono solo le impostazioni sopra. Percorsi, chiavi, libreria, tempo di gioco e cronologia dei riscaldamenti restano su questo PC.
+pt: Só as configurações acima são compartilhadas. Caminhos, chaves, sua biblioteca, tempo de jogo e histórico de aquecimento ficam neste PC.
+pl: Udostępniane są tylko powyższe ustawienia. Ścieżki, klucze, biblioteka, czas gry i historia rozgrzewek zostają na tym komputerze.
+ru: Передаются только настройки выше. Пути, ключи, библиотека, время игры и история прогревов остаются на этом ПК.
+ja: 共有されるのは上の設定だけです。パス、キー、ライブラリ、プレイ時間、ウォームアップ履歴はこの PC に残ります。
+ko: 위 설정만 공유됩니다. 경로, 키, 라이브러리, 플레이 시간, 워밍업 기록은 이 PC에 남습니다.
+zh: 只分享上面的设置。路径、密钥、游戏库、游玩时间和预热记录都保留在这台电脑上。
+tw: 只分享上面的設定。路徑、金鑰、遊戲庫、遊玩時間和預熱記錄都保留在這台電腦上。
+#933
+es: Guardar archivo...
+fr: Enregistrer le fichier...
+de: Datei speichern...
+it: Salva file...
+pt: Salvar arquivo...
+pl: Zapisz plik...
+ru: Сохранить файл...
+ja: ファイルに保存...
+ko: 파일 저장...
+zh: 保存文件...
+tw: 儲存檔案...
+#934
+es: Copiar código
+fr: Copier le code
+de: Code kopieren
+it: Copia codice
+pt: Copiar código
+pl: Kopiuj kod
+ru: Копировать код
+ja: コードをコピー
+ko: 코드 복사
+zh: 复制代码
+tw: 複製代碼
+#935
+es: %1 caracteres · cabe en un mensaje de chat
+fr: %1 caractères · tient dans un message de discussion
+de: %1 Zeichen · passt in eine Chatnachricht
+it: %1 caratteri · sta in un messaggio di chat
+pt: %1 caracteres · cabe em uma mensagem de chat
+pl: Znaki: %1 · mieści się w jednej wiadomości czatu
+ru: Символов: %1 · помещается в одно сообщение чата
+ja: %1 文字 · チャット 1 通に収まります
+ko: %1자 · 채팅 메시지 하나에 들어감
+zh: %1 个字符 · 可放入一条聊天消息
+tw: %1 個字元 · 可放入一則聊天訊息
+#936
+es: %1 caracteres · demasiado largo para un mensaje de chat: guarda un archivo
+fr: %1 caractères · trop long pour un message de discussion : enregistrez un fichier
+de: %1 Zeichen · zu lang für eine Chatnachricht: speichern Sie stattdessen eine Datei
+it: %1 caratteri · troppo lungo per un messaggio di chat: salva un file
+pt: %1 caracteres · longo demais para uma mensagem de chat: salve um arquivo
+pl: Znaki: %1 · za długie na jedną wiadomość czatu: zapisz plik
+ru: Символов: %1 · слишком длинно для сообщения чата: сохраните файл
+ja: %1 文字 · チャット 1 通には長すぎます。ファイルに保存してください
+ko: %1자 · 채팅 메시지 하나에는 너무 김: 파일로 저장하세요
+zh: %1 个字符 · 一条聊天消息放不下：请保存为文件
+tw: %1 個字元 · 一則聊天訊息放不下：請儲存為檔案
+#937
+es: Copiado
+fr: Copié
+de: Kopiert
+it: Copiato
+pt: Copiado
+pl: Skopiowano
+ru: Скопировано
+ja: コピーしました
+ko: 복사됨
+zh: 已复制
+tw: 已複製
+#938
+es: Ajustes de XSEmu
+fr: Réglages XSEmu
+de: XSEmu-Einstellungen
+it: Impostazioni di XSEmu
+pt: Configurações do XSEmu
+pl: Ustawienia XSEmu
+ru: Настройки XSEmu
+ja: XSEmu の設定
+ko: XSEmu 설정
+zh: XSEmu 设置
+tw: XSEmu 設定
+#939
+es: Guardar ajustes
+fr: Enregistrer les réglages
+de: Einstellungen speichern
+it: Salva impostazioni
+pt: Salvar configurações
+pl: Zapisz ustawienia
+ru: Сохранить настройки
+ja: 設定を保存
+ko: 설정 저장
+zh: 保存设置
+tw: 儲存設定
+#940
+es: Compartir ajustes de %1
+fr: Partager les réglages de %1
+de: Einstellungen von %1 teilen
+it: Condividi impostazioni di %1
+pt: Compartilhar configurações de %1
+pl: Udostępnij ustawienia %1
+ru: Поделиться настройками %1
+ja: %1 の設定を共有
+ko: %1 설정 공유
+zh: 分享 %1 的设置
+tw: 分享 %1 的設定
+#941
+es: Compartir tus valores predeterminados de XSEmu
+fr: Partager vos réglages XSEmu par défaut
+de: Ihre XSEmu-Standards teilen
+it: Condividi i tuoi predefiniti di XSEmu
+pt: Compartilhar seus padrões do XSEmu
+pl: Udostępnij swoje domyślne ustawienia XSEmu
+ru: Поделиться своими настройками XSEmu по умолчанию
+ja: XSEmu の既定値を共有
+ko: 내 XSEmu 기본값 공유
+zh: 分享你的 XSEmu 默认值
+tw: 分享你的 XSEmu 預設值
+#942
+es: Compartir ajustes
+fr: Partager les réglages
+de: Einstellungen teilen
+it: Condividi impostazioni
+pt: Compartilhar configurações
+pl: Udostępnij ustawienia
+ru: Поделиться настройками
+ja: 設定を共有
+ko: 설정 공유
+zh: 分享设置
+tw: 分享設定
+#943
+es: Compartir...
+fr: Partager...
+de: Teilen...
+it: Condividi...
+pt: Compartilhar...
+pl: Udostępnij...
+ru: Поделиться...
+ja: 共有...
+ko: 공유...
+zh: 分享...
+tw: 分享...
+#944
+es: Tus valores predeterminados del emulador como un código para pegar en un chat, o un archivo .xsemu-settings. Nunca se incluyen rutas ni claves.
+fr: Vos réglages d'émulateur par défaut sous forme de code à coller dans une discussion, ou d'un fichier .xsemu-settings. Les chemins et clés ne sont jamais inclus.
+de: Ihre Emulator-Standards als Code zum Einfügen in einen Chat oder als .xsemu-settings-Datei. Pfade und Schlüssel sind nie enthalten.
+it: I tuoi predefiniti dell'emulatore come codice da incollare in una chat o come file .xsemu-settings. Percorsi e chiavi non sono mai inclusi.
+pt: Seus padrões do emulador como código para colar num chat, ou um arquivo .xsemu-settings. Caminhos e chaves nunca são incluídos.
+pl: Twoje domyślne ustawienia emulatora jako kod do wklejenia na czacie lub plik .xsemu-settings. Ścieżki i klucze nigdy nie są dołączane.
+ru: Ваши настройки эмулятора по умолчанию в виде кода для чата или файла .xsemu-settings. Пути и ключи никогда не включаются.
+ja: エミュレーターの既定値を、チャットに貼るコードまたは .xsemu-settings ファイルにします。パスやキーは含まれません。
+ko: 에뮬레이터 기본값을 채팅에 붙일 코드나 .xsemu-settings 파일로 만듭니다. 경로와 키는 절대 포함되지 않습니다.
+zh: 将你的模拟器默认值导出为可粘贴到聊天中的代码，或 .xsemu-settings 文件。绝不包含路径和密钥。
+tw: 將你的模擬器預設值匯出為可貼到聊天中的代碼，或 .xsemu-settings 檔案。絕不包含路徑和金鑰。
+#945
+es: Pegar código
+fr: Coller un code
+de: Code einfügen
+it: Incolla codice
+pt: Colar código
+pl: Wklej kod
+ru: Вставить код
+ja: コードを貼り付け
+ko: 코드 붙여넣기
+zh: 粘贴代码
+tw: 貼上代碼
+#946
+es: Ctrl+Mayús+V
+fr: Ctrl+Maj+V
+de: Strg+Umschalt+V
+it: Ctrl+Maiusc+V
+pt: Ctrl+Shift+V
+pl: Ctrl+Shift+V
+ru: Ctrl+Shift+V
+ja: Ctrl+Shift+V
+ko: Ctrl+Shift+V
+zh: Ctrl+Shift+V
+tw: Ctrl+Shift+V
+#947
+es: Abrir archivo...
+fr: Ouvrir un fichier...
+de: Datei öffnen...
+it: Apri file...
+pt: Abrir arquivo...
+pl: Otwórz plik...
+ru: Открыть файл...
+ja: ファイルを開く...
+ko: 파일 열기...
+zh: 打开文件...
+tw: 開啟檔案...
+#948
+es: Pega un código para compartir (Ctrl+Mayús+V), abre un archivo o suéltalo en la ventana. Primero verás qué cambiaría.
+fr: Collez un code de partage (Ctrl+Maj+V), ouvrez un fichier ou déposez-le sur la fenêtre. Vous verrez d'abord ce qui changerait.
+de: Fügen Sie einen Teilcode ein (Strg+Umschalt+V), öffnen Sie eine Datei oder ziehen Sie sie auf das Fenster. Sie sehen zuerst, was sich ändern würde.
+it: Incolla un codice di condivisione (Ctrl+Maiusc+V), apri un file o trascinalo sulla finestra. Vedrai prima cosa cambierebbe.
+pt: Cole um código de compartilhamento (Ctrl+Shift+V), abra um arquivo ou solte-o na janela. Você vê primeiro o que mudaria.
+pl: Wklej kod (Ctrl+Shift+V), otwórz plik lub upuść go na okno. Najpierw zobaczysz, co się zmieni.
+ru: Вставьте код (Ctrl+Shift+V), откройте файл или перетащите его в окно. Сначала вы увидите, что изменится.
+ja: 共有コードを貼り付ける（Ctrl+Shift+V）か、ファイルを開くかウィンドウにドロップしてください。先に変更内容が表示されます。
+ko: 공유 코드를 붙여넣거나(Ctrl+Shift+V) 파일을 열거나 창에 놓으세요. 먼저 바뀔 내용을 보여 줍니다.
+zh: 粘贴分享代码（Ctrl+Shift+V）、打开文件，或把文件拖放到窗口上。你会先看到将更改的内容。
+tw: 貼上分享代碼（Ctrl+Shift+V）、開啟檔案，或把檔案拖放到視窗上。你會先看到將變更的內容。
+#949
+es: Tardó
+fr: Durée
+de: Dauer
+it: Durata
+pt: Levou
+pl: Trwało
+ru: Заняло
+ja: 所要時間
+ko: 소요 시간
+zh: 耗时
+tw: 耗時
+#950
+es: %1 · fase %2 de %3
+fr: %1 · phase %2 sur %3
+de: %1 · Phase %2 von %3
+it: %1 · fase %2 di %3
+pt: %1 · fase %2 de %3
+pl: %1 · faza %2 z %3
+ru: %1 · этап %2 из %3
+ja: %1 · フェーズ %2/%3
+ko: %1 · %3단계 중 %2단계
+zh: %1 · 第 %2/%3 阶段
+tw: %1 · 第 %2/%3 階段
+#951
+es: Terminado
+fr: Terminé
+de: Fertig
+it: Completato
+pt: Concluído
+pl: Zakończono
+ru: Завершено
+ja: 完了
+ko: 완료
+zh: 已完成
+tw: 已完成
+#952
+es: Cancelado
+fr: Annulé
+de: Abgebrochen
+it: Annullato
+pt: Cancelado
+pl: Anulowano
+ru: Отменено
+ja: キャンセル済み
+ko: 취소됨
+zh: 已取消
+tw: 已取消
+#953
+es: Detenido · RAM libre por debajo de 1 GB
+fr: Arrêté · RAM libre sous 1 Go
+de: Gestoppt · freier RAM unter 1 GB
+it: Interrotto · RAM libera sotto 1 GB
+pt: Parado · RAM livre abaixo de 1 GB
+pl: Zatrzymano · wolna RAM poniżej 1 GB
+ru: Остановлено · свободная ОЗУ ниже 1 ГБ
+ja: 停止 · 空き RAM が 1 GB 未満
+ko: 중지됨 · 여유 RAM 1GB 미만
+zh: 已停止 · 可用内存低于 1 GB
+tw: 已停止 · 可用記憶體低於 1 GB
+#954
+es: Detenido a medias
+fr: Arrêté en cours de route
+de: Teilweise gestoppt
+it: Interrotto a metà
+pt: Parado no meio
+pl: Zatrzymano w połowie
+ru: Остановлено на полпути
+ja: 途中で停止
+ko: 중간에 중지됨
+zh: 中途停止
+tw: 中途停止
+#955
+es: Falló · código de salida %1
+fr: Échec · code de sortie %1
+de: Fehlgeschlagen · Exitcode %1
+it: Non riuscito · codice di uscita %1
+pt: Falhou · código de saída %1
+pl: Niepowodzenie · kod wyjścia %1
+ru: Ошибка · код выхода %1
+ja: 失敗 · 終了コード %1
+ko: 실패 · 종료 코드 %1
+zh: 失败 · 退出代码 %1
+tw: 失敗 · 結束代碼 %1
+#956
+es: Aún no hay nada que compilar
+fr: Rien à compiler pour l'instant
+de: Noch nichts zu bauen
+it: Ancora niente da compilare
+pt: Nada para compilar ainda
+pl: Jeszcze nie ma czego budować
+ru: Пока нечего собирать
+ja: まだビルドするものはありません
+ko: 아직 빌드할 것 없음
+zh: 暂无可构建内容
+tw: 暫無可建置內容
+#957
+es: %1 está listo
+fr: %1 est prêt
+de: %1 ist bereit
+it: %1 è pronto
+pt: %1 está pronto
+pl: %1 jest gotowy
+ru: %1 готов
+ja: %1 の準備ができました
+ko: %1 준비 완료
+zh: %1 已就绪
+tw: %1 已就緒
+#958
+es: %1 nunca se ha precalentado
+fr: %1 n'a jamais été préchauffé
+de: %1 wurde noch nie aufgewärmt
+it: %1 non è mai stato riscaldato
+pt: %1 nunca foi aquecido
+pl: %1 nigdy nie był rozgrzewany
+ru: %1 ещё ни разу не прогревался
+ja: %1 はまだウォームアップされていません
+ko: %1은(는) 아직 워밍업한 적이 없습니다
+zh: %1 从未预热过
+tw: %1 從未預熱過
+#959
+es: El último precalentamiento de %1 se detuvo a medias
+fr: Le dernier préchauffage de %1 s'est arrêté en cours de route
+de: Das letzte Aufwärmen von %1 wurde teilweise gestoppt
+it: L'ultimo riscaldamento di %1 si è interrotto a metà
+pt: O último aquecimento de %1 parou no meio
+pl: Ostatnia rozgrzewka %1 zatrzymała się w połowie
+ru: Последний прогрев %1 остановился на полпути
+ja: %1 の前回のウォームアップは途中で停止しました
+ko: %1의 마지막 워밍업이 중간에 멈췄습니다
+zh: %1 上次预热中途停止
+tw: %1 上次預熱中途停止
+#960
+es: El último precalentamiento de %1 falló
+fr: Le dernier préchauffage de %1 a échoué
+de: Das letzte Aufwärmen von %1 ist fehlgeschlagen
+it: L'ultimo riscaldamento di %1 non è riuscito
+pt: O último aquecimento de %1 falhou
+pl: Ostatnia rozgrzewka %1 nie powiodła się
+ru: Последний прогрев %1 не удался
+ja: %1 の前回のウォームアップは失敗しました
+ko: %1의 마지막 워밍업이 실패했습니다
+zh: %1 上次预热失败
+tw: %1 上次預熱失敗
+#961
+es: El perfil de ejecución de %1 cambió desde su último precalentamiento
+fr: Le profil d'exécution de %1 a changé depuis son dernier préchauffage
+de: Das Laufprofil von %1 hat sich seit dem letzten Aufwärmen geändert
+it: Il profilo di esecuzione di %1 è cambiato dall'ultimo riscaldamento
+pt: O perfil de execução de %1 mudou desde o último aquecimento
+pl: Profil uruchomienia %1 zmienił się od ostatniej rozgrzewki
+ru: Профиль запуска %1 изменился с последнего прогрева
+ja: %1 の実行プロファイルは前回のウォームアップ以降に変更されています
+ko: %1의 실행 프로필이 마지막 워밍업 이후 바뀌었습니다
+zh: %1 的运行配置自上次预热后已更改
+tw: %1 的執行設定檔自上次預熱後已變更
+#962
+es: Iniciar precalentamiento
+fr: Lancer le préchauffage
+de: Aufwärmen starten
+it: Avvia riscaldamento
+pt: Iniciar aquecimento
+pl: Rozpocznij rozgrzewkę
+ru: Начать прогрев
+ja: ウォームアップを開始
+ko: 워밍업 시작
+zh: 开始预热
+tw: 開始預熱
+#963
+es: Mostrar registro
+fr: Afficher le journal
+de: Protokoll anzeigen
+it: Mostra log
+pt: Mostrar log
+pl: Pokaż dziennik
+ru: Показать журнал
+ja: ログを表示
+ko: 로그 보기
+zh: 显示日志
+tw: 顯示記錄
+#964
+es: Descartar
+fr: Ignorer
+de: Verwerfen
+it: Ignora
+pt: Dispensar
+pl: Odrzuć
+ru: Скрыть
+ja: 閉じる
+ko: 닫기
+zh: 关闭
+tw: 關閉
+#965
+es: Ejecuciones recientes
+fr: Exécutions récentes
+de: Letzte Läufe
+it: Esecuzioni recenti
+pt: Execuções recentes
+pl: Ostatnie uruchomienia
+ru: Последние запуски
+ja: 最近の実行
+ko: 최근 실행
+zh: 最近运行
+tw: 最近執行
+#966
+es: Aún no hay precalentamientos. Cada ejecución aparecerá aquí con lo que compiló y cómo terminó.
+fr: Pas encore de préchauffage. Chaque exécution apparaîtra ici avec ce qu'elle a compilé et comment elle s'est terminée.
+de: Noch kein Aufwärmen. Ein Lauf erscheint hier mit dem, was er gebaut hat und wie er endete.
+it: Ancora nessun riscaldamento. Ogni esecuzione comparirà qui con ciò che ha compilato e come è finita.
+pt: Ainda não há aquecimentos. Cada execução aparece aqui com o que compilou e como terminou.
+pl: Brak rozgrzewek. Każde uruchomienie pojawi się tutaj z tym, co zbudowało i jak się zakończyło.
+ru: Прогревов ещё не было. Каждый запуск появится здесь с тем, что он собрал и чем закончился.
+ja: まだウォームアップはありません。実行するとビルドした内容と結果がここに表示されます。
+ko: 아직 워밍업이 없습니다. 실행하면 빌드한 내용과 결과가 여기에 표시됩니다.
+zh: 还没有预热。每次运行都会在这里显示它构建了什么以及如何结束。
+tw: 還沒有預熱。每次執行都會在這裡顯示它建置了什麼以及如何結束。
+#967
+es: Precalentamiento de shaders
+fr: Préchauffage des shaders
+de: Shader-Aufwärmen
+it: Riscaldamento degli shader
+pt: Aquecimento de shaders
+pl: Rozgrzewka shaderów
+ru: Прогрев шейдеров
+ja: シェーダーのウォームアップ
+ko: 셰이더 워밍업
+zh: 着色器预热
+tw: 著色器預熱
+#968
+es: Precompila cada pipeline con el runner del juego para que la primera ejecución no tenga tirones.
+fr: Précompile chaque pipeline avec le runner du jeu pour éviter les saccades au premier lancement.
+de: Baut jede Pipeline vorab mit dem Runner des Spiels, damit der erste Start nicht hängt.
+it: Precompila ogni pipeline con il runner del gioco così il primo avvio non ha scatti.
+pt: Pré-compila cada pipeline com o runner do jogo para a primeira execução não travar.
+pl: Wstępnie buduje każdy potok runnerem gry, by pierwsze uruchomienie się nie przycinało.
+ru: Заранее собирает каждый конвейер раннером игры, чтобы первый запуск не тормозил.
+ja: ゲームのランナーですべてのパイプラインを事前ビルドし、初回実行のカクつきを防ぎます。
+ko: 게임 러너로 모든 파이프라인을 미리 빌드해 첫 실행에서 끊기지 않게 합니다.
+zh: 用游戏的运行器预先构建每个管线，避免首次运行卡顿。
+tw: 用遊戲的執行器預先建置每個管線，避免首次執行卡頓。
+#969
+es: Acciones de precarga para este juego
+fr: Actions de préchargement pour ce jeu
+de: Vorab-Caching-Aktionen für dieses Spiel
+it: Azioni di precaching per questo gioco
+pt: Ações de pré-cache para este jogo
+pl: Działania wstępnego buforowania dla tej gry
+ru: Действия предкэширования для этой игры
+ja: このゲームのプリキャッシュ操作
+ko: 이 게임의 미리 캐시 작업
+zh: 此游戏的预缓存操作
+tw: 此遊戲的預快取操作
+#970
+es: Se guardan las últimas 20
+fr: Les 20 dernières sont conservées
+de: Die letzten 20 werden behalten
+it: Si conservano le ultime 20
+pt: As últimas 20 são mantidas
+pl: Zachowywane jest ostatnie 20
+ru: Хранятся последние 20
+ja: 直近 20 件を保持
+ko: 최근 20개 보관
+zh: 保留最近 20 条
+tw: 保留最近 20 筆
+#971
+es: Rehacer la precarga
+fr: Refaire le préchargement
+de: Vorab-Caching neu erstellen
+it: Rifai il precaching
+pt: Refazer o pré-cache
+pl: Przebuduj wstępne buforowanie
+ru: Пересоздать предкэш
+ja: プリキャッシュを再構築
+ko: 미리 캐시 다시 만들기
+zh: 重建预缓存
+tw: 重建預快取
+#972
+es: Vuelve a precargar todos los pipelines desde cero, incluidos los ya compilados.
+fr: Précharge à nouveau tous les pipelines depuis zéro, y compris ceux déjà compilés.
+de: Alle Pipelines erneut von Grund auf vorab cachen, auch bereits gebaute.
+it: Rifà il precaching di ogni pipeline da zero, comprese quelle già compilate.
+pt: Faz o pré-cache de todos os pipelines de novo do zero, incluindo os já compilados.
+pl: Ponownie buforuje wszystkie potoki od zera, także już zbudowane.
+ru: Заново предкэширует все конвейеры с нуля, включая уже собранные.
+ja: ビルド済みのものも含め、すべてのパイプラインを最初からプリキャッシュし直します。
+ko: 이미 빌드한 것을 포함해 모든 파이프라인을 처음부터 다시 미리 캐시합니다.
+zh: 从头重新预缓存所有管线，包括已构建的。
+tw: 從頭重新預快取所有管線，包括已建置的。
+#973
+es: Jugar a %1
+fr: Jouer à %1
+de: %1 spielen
+it: Gioca a %1
+pt: Jogar %1
+pl: Graj w %1
+ru: Играть в %1
+ja: %1 をプレイ
+ko: %1 플레이
+zh: 开始游玩 %1
+tw: 開始遊玩 %1
+#974
+es: Precalentando...
+fr: Préchauffage...
+de: Wird aufgewärmt...
+it: Riscaldamento...
+pt: Aquecendo...
+pl: Rozgrzewanie...
+ru: Прогрев...
+ja: ウォームアップ中...
+ko: 워밍업 중...
+zh: 正在预热...
+tw: 正在預熱...
+#975
+es: Precargando...
+fr: Préchargement...
+de: Vorab-Caching läuft...
+it: Precaching...
+pt: Fazendo pré-cache...
+pl: Wstępne buforowanie...
+ru: Предкэширование...
+ja: プリキャッシュ中...
+ko: 미리 캐시 중...
+zh: 正在预缓存...
+tw: 正在預快取...
+#976
+es: Iniciar precarga
+fr: Lancer le préchargement
+de: Vorab-Caching starten
+it: Avvia precaching
+pt: Iniciar pré-cache
+pl: Rozpocznij wstępne buforowanie
+ru: Начать предкэширование
+ja: プリキャッシュを開始
+ko: 미리 캐시 시작
+zh: 开始预缓存
+tw: 開始預快取
+#977
+es: El precalentamiento espera a %1
+fr: Le préchauffage attend %1
+de: Aufwärmen wartet auf %1
+it: Il riscaldamento attende %1
+pt: O aquecimento espera %1
+pl: Rozgrzewka czeka na %1
+ru: Прогрев ждёт %1
+ja: ウォームアップは %1 を待っています
+ko: 워밍업이 %1을(를) 기다립니다
+zh: 预热正在等待 %1
+tw: 預熱正在等待 %1
+#978
+es: El juego %1 aún retiene %2, y solo funciona un emulador a la vez.
+fr: Le jeu %1 occupe encore %2, et un seul émulateur tourne à la fois.
+de: Das Spiel %1 belegt noch %2, und es läuft immer nur ein Emulator.
+it: Il gioco %1 trattiene ancora %2 e gira un solo emulatore alla volta.
+pt: O jogo %1 ainda retém %2, e só um emulador roda por vez.
+pl: Gra %1 wciąż zajmuje %2, a naraz działa tylko jeden emulator.
+ru: Игра %1 всё ещё занимает %2, а одновременно работает только один эмулятор.
+ja: %1 のゲームがまだ %2 を確保しており、同時に動くエミュレーターは 1 つだけです。
+ko: %1 게임이 아직 %2을(를) 점유하고 있으며, 에뮬레이터는 한 번에 하나만 실행됩니다.
+zh: %1 游戏仍占用 %2，且同一时间只能运行一个模拟器。
+tw: %1 遊戲仍占用 %2，且同一時間只能執行一個模擬器。
+#979
+es: XSEmu Core ejecuta un proceso a la vez.
+fr: XSEmu Core exécute un processus à la fois.
+de: XSEmu Core führt immer nur einen Prozess aus.
+it: XSEmu Core esegue un processo alla volta.
+pt: O XSEmu Core roda um processo por vez.
+pl: XSEmu Core uruchamia naraz jeden proces.
+ru: XSEmu Core выполняет один процесс за раз.
+ja: XSEmu Core は一度に 1 つのプロセスしか実行しません。
+ko: XSEmu Core는 한 번에 프로세스 하나만 실행합니다.
+zh: XSEmu Core 同一时间只运行一个进程。
+tw: XSEmu Core 同一時間只執行一個處理程序。
+#980
+es: No se puede iniciar el precalentamiento
+fr: Impossible de lancer le préchauffage
+de: Aufwärmen kann nicht starten
+it: Impossibile avviare il riscaldamento
+pt: Não é possível iniciar o aquecimento
+pl: Nie można rozpocząć rozgrzewki
+ru: Невозможно начать прогрев
+ja: ウォームアップを開始できません
+ko: 워밍업을 시작할 수 없음
+zh: 无法开始预热
+tw: 無法開始預熱
+#981
+es: Progreso
+fr: Progression
+de: Fortschritt
+it: Avanzamento
+pt: Progresso
+pl: Postęp
+ru: Прогресс
+ja: 進行状況
+ko: 진행률
+zh: 进度
+tw: 進度
+#982
+es: Velocidad
+fr: Vitesse
+de: Geschwindigkeit
+it: Velocità
+pt: Velocidade
+pl: Szybkość
+ru: Скорость
+ja: 速度
+ko: 속도
+zh: 速度
+tw: 速度
+#983
+es: Tiempo restante
+fr: Temps restant
+de: Verbleibende Zeit
+it: Tempo rimanente
+pt: Tempo restante
+pl: Pozostały czas
+ru: Осталось времени
+ja: 残り時間
+ko: 남은 시간
+zh: 剩余时间
+tw: 剩餘時間
+#984
+es: RAM libre
+fr: RAM libre
+de: Freier RAM
+it: RAM libera
+pt: RAM livre
+pl: Wolna RAM
+ru: Свободная ОЗУ
+ja: 空き RAM
+ko: 여유 RAM
+zh: 可用内存
+tw: 可用記憶體
+#985
+es: Compilaciones gigantes
+fr: Compilations géantes
+de: Riesige Kompilierungen
+it: Compilazioni giganti
+pt: Compilações gigantes
+pl: Ogromne kompilacje
+ru: Гигантские компиляции
+ja: 巨大なコンパイル
+ko: 거대 컴파일
+zh: 超大编译
+tw: 超大編譯
+#986
+es: Precalentando shaders
+fr: Préchauffage des shaders
+de: Shader werden aufgewärmt
+it: Riscaldamento degli shader
+pt: Aquecendo shaders
+pl: Rozgrzewanie shaderów
+ru: Прогрев шейдеров
+ja: シェーダーをウォームアップ中
+ko: 셰이더 워밍업 중
+zh: 正在预热着色器
+tw: 正在預熱著色器
+#987
+es: Cancelando...
+fr: Annulation...
+de: Wird abgebrochen...
+it: Annullamento...
+pt: Cancelando...
+pl: Anulowanie...
+ru: Отмена...
+ja: キャンセル中...
+ko: 취소 중...
+zh: 正在取消...
+tw: 正在取消...
+#988
+es: No empieza ninguna compilación nueva. Las que están en curso terminan antes, lo que puede tardar unos minutos con shaders gigantes.
+fr: Aucune nouvelle compilation ne démarre. Celles en cours se terminent d'abord, ce qui peut prendre quelques minutes pour les shaders géants.
+de: Es starten keine neuen Kompilierungen. Die laufenden werden erst beendet, was bei riesigen Shadern einige Minuten dauern kann.
+it: Non partono nuove compilazioni. Quelle in corso finiscono prima, il che può richiedere qualche minuto per shader giganti.
+pt: Nenhuma compilação nova começa. As em andamento terminam antes, o que pode levar alguns minutos com shaders gigantes.
+pl: Nowe kompilacje się nie zaczynają. Trwające kończą się najpierw, co przy ogromnych shaderach może potrwać kilka minut.
+ru: Новые компиляции не начинаются. Текущие сначала завершаются, что для гигантских шейдеров может занять несколько минут.
+ja: 新しいコンパイルは開始しません。進行中のものが先に終わるため、巨大なシェーダーでは数分かかることがあります。
+ko: 새 컴파일은 시작하지 않습니다. 진행 중인 것이 먼저 끝나며, 거대 셰이더는 몇 분 걸릴 수 있습니다.
+zh: 不会开始新的编译。正在进行的编译会先完成，超大着色器可能需要几分钟。
+tw: 不會開始新的編譯。正在進行的編譯會先完成，超大著色器可能需要幾分鐘。
+#989
+es: La RAM libre bajó a %1, por debajo del mínimo de 1 GB.
+fr: La RAM libre est tombée à %1, sous le plancher de 1 Go.
+de: Freier RAM fiel auf %1, unter die 1-GB-Untergrenze.
+it: La RAM libera è scesa a %1, sotto la soglia di 1 GB.
+pt: A RAM livre caiu para %1, abaixo do piso de 1 GB.
+pl: Wolna RAM spadła do %1, poniżej progu 1 GB.
+ru: Свободная ОЗУ упала до %1, ниже порога 1 ГБ.
+ja: 空き RAM が %1 に減り、1 GB の下限を下回りました。
+ko: 여유 RAM이 %1(으)로 떨어져 1GB 하한 아래입니다.
+zh: 可用内存降至 %1，低于 1 GB 下限。
+tw: 可用記憶體降至 %1，低於 1 GB 下限。
+#990
+es: La RAM libre está por debajo del mínimo de 1 GB.
+fr: La RAM libre est sous le plancher de 1 Go.
+de: Freier RAM liegt unter der 1-GB-Untergrenze.
+it: La RAM libera è sotto la soglia di 1 GB.
+pt: A RAM livre está abaixo do piso de 1 GB.
+pl: Wolna RAM jest poniżej progu 1 GB.
+ru: Свободная ОЗУ ниже порога 1 ГБ.
+ja: 空き RAM が 1 GB の下限を下回っています。
+ko: 여유 RAM이 1GB 하한 아래입니다.
+zh: 可用内存低于 1 GB 下限。
+tw: 可用記憶體低於 1 GB 下限。
+#991
+es: Las compilaciones esperan y siguen solas cuando se libera memoria; cerrar otras aplicaciones ayuda. Los pipelines terminados se conservan.
+fr: Les compilations attendent et reprennent seules quand la mémoire se libère ; fermer d'autres applications aide. Les pipelines terminés sont conservés.
+de: Kompilierungen warten und laufen von selbst weiter, sobald Speicher frei wird; andere Apps zu schließen hilft. Fertige Pipelines bleiben erhalten.
+it: Le compilazioni attendono e riprendono da sole quando la memoria si libera; chiudere altre app aiuta. Le pipeline completate vengono conservate.
+pt: As compilações esperam e continuam sozinhas quando a memória libera; fechar outros apps ajuda. Pipelines concluídos são mantidos.
+pl: Kompilacje czekają i same wznawiają się po zwolnieniu pamięci; zamknięcie innych aplikacji pomaga. Ukończone potoki są zachowywane.
+ru: Компиляции ждут и сами продолжаются, когда память освободится; закрытие других приложений помогает. Готовые конвейеры сохраняются.
+ja: コンパイルはメモリが空くまで待ち、自動的に再開します。他のアプリを閉じると効果があります。完了したパイプラインは保持されます。
+ko: 컴파일은 메모리가 풀리면 알아서 이어집니다. 다른 앱을 닫으면 도움이 됩니다. 완료된 파이프라인은 보관됩니다.
+zh: 编译会等待，并在内存释放后自动继续；关闭其他应用会有帮助。已完成的管线会保留。
+tw: 編譯會等待，並在記憶體釋放後自動繼續；關閉其他應用程式會有幫助。已完成的管線會保留。
+#992
+es: %1 compilados · faltan %2
+fr: %1 compilés · %2 restants
+de: %1 gebaut · %2 übrig
+it: %1 compilate · %2 rimanenti
+pt: %1 compilados · faltam %2
+pl: Zbudowano %1 · zostało %2
+ru: Собрано %1 · осталось %2
+ja: %1 ビルド済み · 残り %2
+ko: %1 빌드됨 · %2 남음
+zh: 已构建 %1 · 剩余 %2
+tw: 已建置 %1 · 剩餘 %2
+#993
+es: Reintentar
+fr: Réessayer
+de: Erneut versuchen
+it: Riprova
+pt: Tentar de novo
+pl: Ponów
+ru: Повторить
+ja: 再試行
+ko: 다시 시도
+zh: 重试
+tw: 重試
+#994
+es: Compila los %1 pipelines que dejó esta pasada. Todo lo que compiló se conserva.
+fr: Compile les %1 pipelines laissés par ce passage. Tout ce qu'il a compilé est conservé.
+de: Baut die %1 Pipelines, die dieser Durchgang übrig ließ. Alles bereits Gebaute bleibt erhalten.
+it: Compila le %1 pipeline lasciate da questo passaggio. Tutto ciò che ha compilato viene conservato.
+pt: Compila os %1 pipelines que esta passada deixou. Tudo o que ela compilou é mantido.
+pl: Buduje %1 potoków pozostawionych przez ten przebieg. Wszystko, co zbudował, zostaje zachowane.
+ru: Собирает %1 конвейеров, оставшихся после этого прохода. Всё собранное сохраняется.
+ja: このパスで残った %1 個のパイプラインをビルドします。ビルド済みのものはすべて保持されます。
+ko: 이번 단계에서 남은 파이프라인 %1개를 빌드합니다. 이미 빌드한 것은 모두 보관됩니다.
+zh: 构建本轮剩余的 %1 个管线。本轮已构建的全部保留。
+tw: 建置本輪剩餘的 %1 個管線。本輪已建置的全部保留。
+#995
+es: Sigue desde lo que compiló esta pasada. Todo lo que compiló se conserva.
+fr: Reprend à partir de ce que ce passage a compilé. Tout ce qu'il a compilé est conservé.
+de: Macht dort weiter, wo dieser Durchgang aufhörte. Alles bereits Gebaute bleibt erhalten.
+it: Riprende da ciò che ha compilato questo passaggio. Tutto ciò che ha compilato viene conservato.
+pt: Continua a partir do que esta passada compilou. Tudo o que ela compilou é mantido.
+pl: Kontynuuje od tego, co zbudował ten przebieg. Wszystko, co zbudował, zostaje zachowane.
+ru: Продолжает с того, что собрал этот проход. Всё собранное сохраняется.
+ja: このパスでビルドしたところから続けます。ビルド済みのものはすべて保持されます。
+ko: 이번 단계에서 빌드한 데서 이어 갑니다. 이미 빌드한 것은 모두 보관됩니다.
+zh: 从本轮已构建的部分继续。本轮已构建的全部保留。
+tw: 從本輪已建置的部分繼續。本輪已建置的全部保留。
+#996
+es: Pasada completa
+fr: Passage complet
+de: Vollständiger Durchgang
+it: Passaggio completo
+pt: Passada completa
+pl: Pełny przebieg
+ru: Полный проход
+ja: 完全パス
+ko: 전체 단계
+zh: 完整一轮
+tw: 完整一輪
+#997
+es: Todos los pipelines sin límite de tiempo, incluidos los que deja una pasada con presupuesto.
+fr: Tous les pipelines sans limite de temps, y compris ceux qu'un passage limité laisse de côté.
+de: Jede Pipeline ohne Zeitlimit, auch die, die ein begrenzter Durchgang übrig lässt.
+it: Tutte le pipeline senza limite di tempo, comprese quelle lasciate da un passaggio a budget.
+pt: Todos os pipelines sem limite de tempo, incluindo os que uma passada com orçamento deixa.
+pl: Każdy potok bez limitu czasu, także te pozostawione przez przebieg z budżetem.
+ru: Все конвейеры без ограничения времени, включая оставленные проходом с лимитом.
+ja: 時間制限なしですべてのパイプライン。時間枠つきのパスで残ったものも含みます。
+ko: 시간 제한 없이 모든 파이프라인. 시간 예산이 있는 단계가 남긴 것도 포함합니다.
+zh: 不限时构建全部管线，包括限时一轮遗留的管线。
+tw: 不限時建置全部管線，包括限時一輪遺留的管線。
+#998
+es: XSEmu Core conserva todos los pipelines que compiló.
+fr: XSEmu Core conserve tous les pipelines qu'il a compilés.
+de: XSEmu Core behält jede Pipeline, die es gebaut hat.
+it: XSEmu Core conserva ogni pipeline che ha compilato.
+pt: O XSEmu Core mantém todos os pipelines que compilou.
+pl: XSEmu Core zachowuje każdy zbudowany potok.
+ru: XSEmu Core сохраняет все собранные конвейеры.
+ja: XSEmu Core はビルドしたパイプラインをすべて保持します。
+ko: XSEmu Core는 빌드한 파이프라인을 모두 보관합니다.
+zh: XSEmu Core 会保留它构建的所有管线。
+tw: XSEmu Core 會保留它建置的所有管線。
+#999
+es: Continuar sigue desde donde se detuvo esta pasada.
+fr: Continuer reprend là où ce passage s'est arrêté.
+de: Fortsetzen macht dort weiter, wo dieser Durchgang aufhörte.
+it: Continua riprende da dove si è fermato questo passaggio.
+pt: Continuar segue de onde esta passada parou.
+pl: Kontynuuj wznawia od miejsca, w którym przebieg się zatrzymał.
+ru: «Продолжить» возобновит с места остановки этого прохода.
+ja: 「続行」はこのパスが止まったところから続けます。
+ko: 계속하기는 이번 단계가 멈춘 곳에서 이어 갑니다.
+zh: “继续”会从本轮停止处接着进行。
+tw: 「繼續」會從本輪停止處接著進行。
+#1000
+es: Continuar compila solo los %1 que faltan.
+fr: Continuer compile seulement les %1 restants.
+de: Fortsetzen baut nur die %1 übrigen.
+it: Continua compila solo le %1 rimanenti.
+pt: Continuar compila só os %1 que faltam.
+pl: Kontynuuj buduje tylko pozostałe %1.
+ru: «Продолжить» соберёт только оставшиеся %1.
+ja: 「続行」は残りの %1 だけをビルドします。
+ko: 계속하기는 남은 %1만 빌드합니다.
+zh: “继续”只构建剩余的 %1。
+tw: 「繼續」只建置剩餘的 %1。
+#1001
+es: Nada se compila dos veces.
+fr: Rien n'est compilé deux fois.
+de: Nichts wird doppelt gebaut.
+it: Niente viene compilato due volte.
+pt: Nada é compilado duas vezes.
+pl: Nic nie jest budowane dwa razy.
+ru: Ничего не собирается дважды.
+ja: 同じものを 2 回ビルドすることはありません。
+ko: 같은 것을 두 번 빌드하지 않습니다.
+zh: 不会重复构建。
+tw: 不會重複建置。
+#1002
+es: Los %1 que faltan se vuelven a compilar cuando el juego los necesita.
+fr: Les %1 restants se compilent quand le jeu en a besoin.
+de: Die %1 übrigen werden gebaut, wenn das Spiel sie braucht.
+it: Le %1 rimanenti si compilano quando il gioco ne ha bisogno.
+pt: Os %1 que faltam são compilados quando o jogo precisar.
+pl: Pozostałe %1 zbudują się, gdy gra ich potrzebuje.
+ru: Оставшиеся %1 соберутся, когда они понадобятся игре.
+ja: 残りの %1 はゲームが必要なときにビルドされます。
+ko: 남은 %1은(는) 게임이 필요할 때 빌드됩니다.
+zh: 剩余的 %1 会在游戏需要时构建。
+tw: 剩餘的 %1 會在遊戲需要時建置。
+#1003
+es: Precalentamiento terminado
+fr: Préchauffage terminé
+de: Aufwärmen abgeschlossen
+it: Riscaldamento completato
+pt: Aquecimento concluído
+pl: Rozgrzewka zakończona
+ru: Прогрев завершён
+ja: ウォームアップ完了
+ko: 워밍업 완료
+zh: 预热完成
+tw: 預熱完成
+#1004
+es: %1 pipelines en %2
+fr: %1 pipelines en %2
+de: %1 Pipelines in %2
+it: %1 pipeline in %2
+pt: %1 pipelines em %2
+pl: %1 potoków w %2
+ru: %1 конвейеров за %2
+ja: %2 で %1 個のパイプライン
+ko: %2에 파이프라인 %1개
+zh: %2 内完成 %1 个管线
+tw: %2 內完成 %1 個管線
+#1005
+es: %1 pipelines no se pudieron compilar; el juego los compilará cuando los necesite. El registro los nombra.
+fr: %1 pipelines n'ont pas pu être compilés ; le jeu les compilera au besoin. Le journal les nomme.
+de: %1 Pipelines ließen sich nicht bauen; das Spiel kompiliert sie bei Bedarf. Das Protokoll nennt sie.
+it: %1 pipeline non sono state compilate; il gioco le compilerà quando servono. Il log le elenca.
+pt: %1 pipelines não puderam ser compilados; o jogo os compila quando precisar. O log os lista.
+pl: Nie udało się zbudować %1 potoków; gra skompiluje je, gdy będą potrzebne. Dziennik je wymienia.
+ru: Не удалось собрать %1 конвейеров; игра соберёт их, когда понадобится. Они перечислены в журнале.
+ja: %1 個のパイプラインをビルドできませんでした。ゲームが必要なときにコンパイルします。ログに名前があります。
+ko: 파이프라인 %1개를 빌드하지 못했습니다. 게임이 필요할 때 컴파일합니다. 로그에 이름이 나옵니다.
+zh: %1 个管线构建失败；游戏会在需要时编译它们。日志中列出了它们。
+tw: %1 個管線建置失敗；遊戲會在需要時編譯它們。記錄中列出了它們。
+#1006
+es: Vuelve a intentar los %1 pipelines que esta pasada no pudo compilar. Todo lo que compiló se conserva.
+fr: Réessaie les %1 pipelines que ce passage n'a pas pu compiler. Tout ce qu'il a compilé est conservé.
+de: Versucht die %1 Pipelines erneut, die dieser Durchgang nicht bauen konnte. Alles Gebaute bleibt erhalten.
+it: Riprova le %1 pipeline che questo passaggio non è riuscito a compilare. Tutto ciò che ha compilato viene conservato.
+pt: Tenta de novo os %1 pipelines que esta passada não conseguiu compilar. Tudo o que ela compilou é mantido.
+pl: Ponawia %1 potoków, których ten przebieg nie zbudował. Wszystko, co zbudował, zostaje zachowane.
+ru: Повторяет %1 конвейеров, которые этот проход не смог собрать. Всё собранное сохраняется.
+ja: このパスでビルドできなかった %1 個のパイプラインを再試行します。ビルド済みのものはすべて保持されます。
+ko: 이번 단계에서 빌드하지 못한 파이프라인 %1개를 다시 시도합니다. 이미 빌드한 것은 모두 보관됩니다.
+zh: 重新尝试本轮未能构建的 %1 个管线。本轮已构建的全部保留。
+tw: 重新嘗試本輪未能建置的 %1 個管線。本輪已建置的全部保留。
+#1007
+es: Precalentamiento cancelado
+fr: Préchauffage annulé
+de: Aufwärmen abgebrochen
+it: Riscaldamento annullato
+pt: Aquecimento cancelado
+pl: Rozgrzewka anulowana
+ru: Прогрев отменён
+ja: ウォームアップをキャンセルしました
+ko: 워밍업 취소됨
+zh: 预热已取消
+tw: 預熱已取消
+#1008
+es: Precalentamiento detenido a medias
+fr: Préchauffage arrêté en cours de route
+de: Aufwärmen teilweise gestoppt
+it: Riscaldamento interrotto a metà
+pt: Aquecimento parado no meio
+pl: Rozgrzewka zatrzymana w połowie
+ru: Прогрев остановлен на полпути
+ja: ウォームアップが途中で停止しました
+ko: 워밍업이 중간에 멈춤
+zh: 预热中途停止
+tw: 預熱中途停止
+#1009
+es: La RAM libre siguió por debajo del mínimo de 1 GB; cierra otras aplicaciones y luego continúa.
+fr: La RAM libre est restée sous le plancher de 1 Go ; fermez d'autres applications, puis continuez.
+de: Freier RAM blieb unter der 1-GB-Untergrenze; schließen Sie andere Apps und fahren Sie dann fort.
+it: La RAM libera è rimasta sotto la soglia di 1 GB; chiudi altre app, poi continua.
+pt: A RAM livre ficou abaixo do piso de 1 GB; feche outros apps e continue.
+pl: Wolna RAM pozostała poniżej progu 1 GB; zamknij inne aplikacje i kontynuuj.
+ru: Свободная ОЗУ оставалась ниже порога 1 ГБ; закройте другие приложения и продолжите.
+ja: 空き RAM が 1 GB の下限を下回ったままでした。他のアプリを閉じてから続行してください。
+ko: 여유 RAM이 1GB 하한 아래에 머물렀습니다. 다른 앱을 닫고 계속하세요.
+zh: 可用内存一直低于 1 GB 下限；请关闭其他应用后继续。
+tw: 可用記憶體一直低於 1 GB 下限；請關閉其他應用程式後繼續。
+#1010
+es: Se agotó el presupuesto de 20 minutos, y una pasada completa no tiene límite.
+fr: Le budget de 20 minutes est épuisé, et un passage complet n'a pas de limite.
+de: Das 20-Minuten-Budget ist aufgebraucht, und ein vollständiger Durchgang hat kein Limit.
+it: Il budget di 20 minuti è esaurito e un passaggio completo non ha limiti.
+pt: O orçamento de 20 minutos acabou, e uma passada completa não tem limite.
+pl: Budżet 20 minut się wyczerpał, a pełny przebieg nie ma limitu.
+ru: Лимит в 20 минут исчерпан, а у полного прохода ограничения нет.
+ja: 20 分の時間枠を使い切りました。完全パスには制限がありません。
+ko: 20분 예산이 다 되었으며, 전체 단계에는 제한이 없습니다.
+zh: 20 分钟的时间预算已用完，完整一轮则没有限制。
+tw: 20 分鐘的時間預算已用完，完整一輪則沒有限制。
+#1011
+es: XSEmu Core terminó con el código %1.
+fr: XSEmu Core s'est arrêté avec le code %1.
+de: XSEmu Core wurde mit Code %1 beendet.
+it: XSEmu Core è terminato con il codice %1.
+pt: O XSEmu Core saiu com o código %1.
+pl: XSEmu Core zakończył działanie z kodem %1.
+ru: XSEmu Core завершился с кодом %1.
+ja: XSEmu Core はコード %1 で終了しました。
+ko: XSEmu Core가 코드 %1(으)로 종료되었습니다.
+zh: XSEmu Core 已退出，代码 %1。
+tw: XSEmu Core 已結束，代碼 %1。
+#1012
+es: %1 está precalentado
+fr: %1 est préchauffé
+de: %1 ist aufgewärmt
+it: %1 è riscaldato
+pt: %1 está aquecido
+pl: %1 jest rozgrzany
+ru: %1 прогрет
+ja: %1 はウォームアップ済みです
+ko: %1 워밍업 완료
+zh: %1 已预热
+tw: %1 已預熱
+#1013
+es: Precalentar shaders
+fr: Préchauffer les shaders
+de: Shader aufwärmen
+it: Riscalda gli shader
+pt: Aquecer shaders
+pl: Rozgrzej shadery
+ru: Прогреть шейдеры
+ja: シェーダーをウォームアップ
+ko: 셰이더 워밍업
+zh: 预热着色器
+tw: 預熱著色器
+#1014
+es: %1 necesita un precalentamiento
+fr: %1 a besoin d'un préchauffage
+de: %1 braucht ein Aufwärmen
+it: %1 ha bisogno di un riscaldamento
+pt: %1 precisa de um aquecimento
+pl: %1 wymaga rozgrzewki
+ru: %1 нужен прогрев
+ja: %1 にはウォームアップが必要です
+ko: %1에 워밍업이 필요합니다
+zh: %1 需要预热
+tw: %1 需要預熱
+#1015
+es: Faltan %1
+fr: %1 restants
+de: %1 übrig
+it: %1 rimanenti
+pt: Faltam %1
+pl: Zostało %1
+ru: Осталось %1
+ja: 残り %1
+ko: %1 남음
+zh: 剩余 %1
+tw: 剩餘 %1
+#1016
+es: XSEmu Core registra cada pipeline que compila un juego; juega una vez y un precalentamiento los compilará todos por adelantado.
+fr: XSEmu Core enregistre chaque pipeline compilé par un jeu ; jouez une fois et un préchauffage les compilera tous à l'avance.
+de: XSEmu Core zeichnet jede Pipeline auf, die ein Spiel baut; spielen Sie einmal, und ein Aufwärmen baut sie alle im Voraus.
+it: XSEmu Core registra ogni pipeline che un gioco compila; gioca una volta e un riscaldamento le compilerà tutte in anticipo.
+pt: O XSEmu Core registra cada pipeline que um jogo compila; jogue uma vez e um aquecimento compila todos com antecedência.
+pl: XSEmu Core zapisuje każdy potok budowany przez grę; zagraj raz, a rozgrzewka zbuduje je wszystkie z wyprzedzeniem.
+ru: XSEmu Core записывает каждый конвейер, который собирает игра; сыграйте один раз, и прогрев соберёт их все заранее.
+ja: XSEmu Core はゲームがビルドする各パイプラインを記録します。一度プレイすれば、ウォームアップですべてを事前にビルドできます。
+ko: XSEmu Core는 게임이 빌드하는 파이프라인을 모두 기록합니다. 한 번 플레이하면 워밍업이 미리 모두 빌드합니다.
+zh: XSEmu Core 会记录游戏构建的每个管线；玩一次后，预热就能提前构建全部管线。
+tw: XSEmu Core 會記錄遊戲建置的每個管線；玩一次後，預熱就能提前建置全部管線。
+#1017
+es: Continuar %1
+fr: Continuer %1
+de: %1 fortsetzen
+it: Continua %1
+pt: Continuar %1
+pl: Kontynuuj %1
+ru: Продолжить %1
+ja: %1 を続行
+ko: %1 계속
+zh: 继续 %1
+tw: 繼續 %1
+#1018
+es: Precalentar %1
+fr: Préchauffer %1
+de: %1 aufwärmen
+it: Riscalda %1
+pt: Aquecer %1
+pl: Rozgrzej %1
+ru: Прогреть %1
+ja: %1 をウォームアップ
+ko: %1 워밍업
+zh: 预热 %1
+tw: 預熱 %1
+#1019
+es: Compila solo lo que dejó la última pasada; todo lo que compiló se conserva.
+fr: Compile seulement ce que le dernier passage a laissé ; tout ce qu'il a compilé est conservé.
+de: Baut nur, was der letzte Durchgang übrig ließ; alles Gebaute bleibt erhalten.
+it: Compila solo ciò che ha lasciato l'ultimo passaggio; tutto ciò che ha compilato viene conservato.
+pt: Compila só o que a última passada deixou; tudo o que ela compilou é mantido.
+pl: Buduje tylko to, co zostawił ostatni przebieg; wszystko, co zbudował, zostaje zachowane.
+ru: Собирает только оставшееся после последнего прохода; всё собранное сохраняется.
+ja: 前回のパスで残ったものだけをビルドします。ビルド済みのものはすべて保持されます。
+ko: 마지막 단계가 남긴 것만 빌드합니다. 이미 빌드한 것은 모두 보관됩니다.
+zh: 只构建上一轮遗留的部分；已构建的全部保留。
+tw: 只建置上一輪遺留的部分；已建置的全部保留。
+#1020
+es: Precargando shaders con %1
+fr: Préchargement des shaders avec %1
+de: Shader werden mit %1 vorab gecacht
+it: Precaching degli shader con %1
+pt: Fazendo pré-cache de shaders com %1
+pl: Wstępne buforowanie shaderów za pomocą %1
+ru: Предкэширование шейдеров с %1
+ja: %1 でシェーダーをプリキャッシュ中
+ko: %1(으)로 셰이더 미리 캐시 중
+zh: 正在使用 %1 预缓存着色器
+tw: 正在使用 %1 預快取著色器
+#1021
+es: %1, paso %2 de %3
+fr: %1, étape %2 sur %3
+de: %1, Schritt %2 von %3
+it: %1, passo %2 di %3
+pt: %1, etapa %2 de %3
+pl: %1, krok %2 z %3
+ru: %1, шаг %2 из %3
+ja: %1、ステップ %2/%3
+ko: %1, %3단계 중 %2단계
+zh: %1，第 %2/%3 步
+tw: %1，第 %2/%3 步
+#1022
+es: Midiendo
+fr: Mesure
+de: Wird gemessen
+it: Misurazione
+pt: Medindo
+pl: Mierzenie
+ru: Измерение
+ja: 計測中
+ko: 측정 중
+zh: 正在测量
+tw: 正在測量
+#1023
+es: %1 se ejecuta en segundo plano sin ventana de consola. XSEmu Core lee su progreso; su salida va a la carpeta de registros.
+fr: %1 s'exécute en arrière-plan sans fenêtre de console. XSEmu Core lit sa progression ; sa sortie va dans le dossier des journaux.
+de: %1 läuft im Hintergrund ohne Konsolenfenster. XSEmu Core liest seinen Fortschritt; seine Ausgabe geht in den Protokollordner.
+it: %1 gira in background senza finestra di console. XSEmu Core ne legge l'avanzamento; il suo output va nella cartella dei log.
+pt: %1 roda em segundo plano sem janela de console. O XSEmu Core lê o progresso; a saída vai para a pasta de logs.
+pl: %1 działa w tle bez okna konsoli. XSEmu Core odczytuje postęp; wyjście trafia do folderu dzienników.
+ru: %1 работает в фоне без окна консоли. XSEmu Core читает его прогресс; вывод идёт в папку журналов.
+ja: %1 はコンソールウィンドウなしでバックグラウンド実行されます。XSEmu Core が進行状況を読み、出力はログフォルダーに保存されます。
+ko: %1은(는) 콘솔 창 없이 백그라운드에서 실행됩니다. XSEmu Core가 진행 상황을 읽으며 출력은 로그 폴더로 갑니다.
+zh: %1 在后台运行，没有控制台窗口。XSEmu Core 读取其进度；输出写入日志文件夹。
+tw: %1 在背景執行，沒有主控台視窗。XSEmu Core 讀取其進度；輸出寫入記錄資料夾。
+#1024
+es: %1 termina los pipelines en curso y luego se detiene.
+fr: %1 termine les pipelines en cours, puis s'arrête.
+de: %1 beendet die laufenden Pipelines und stoppt dann.
+it: %1 completa le pipeline in corso, poi si ferma.
+pt: %1 termina os pipelines em andamento e depois para.
+pl: %1 kończy trwające potoki, a potem się zatrzymuje.
+ru: %1 завершает текущие конвейеры, затем останавливается.
+ja: %1 は進行中のパイプラインを終えてから停止します。
+ko: %1은(는) 진행 중인 파이프라인을 마친 뒤 멈춥니다.
+zh: %1 会先完成正在进行的管线，然后停止。
+tw: %1 會先完成正在進行的管線，然後停止。
+#1025
+es: Deteniendo %1.
+fr: Arrêt de %1.
+de: %1 wird gestoppt.
+it: Arresto di %1.
+pt: Parando %1.
+pl: Zatrzymywanie %1.
+ru: Остановка %1.
+ja: %1 を停止中。
+ko: %1 중지 중.
+zh: 正在停止 %1。
+tw: 正在停止 %1。
+#1026
+es: Volver a ejecutar
+fr: Relancer
+de: Erneut ausführen
+it: Esegui di nuovo
+pt: Executar de novo
+pl: Uruchom ponownie
+ru: Запустить снова
+ja: 再実行
+ko: 다시 실행
+zh: 再次运行
+tw: 再次執行
+#1027
+es: Aún no hay nada que precargar
+fr: Rien à précharger pour l'instant
+de: Noch nichts vorab zu cachen
+it: Ancora niente da precaricare
+pt: Nada para pré-cache ainda
+pl: Jeszcze nie ma czego buforować
+ru: Пока нечего предкэшировать
+ja: まだプリキャッシュするものはありません
+ko: 아직 미리 캐시할 것 없음
+zh: 暂无可预缓存内容
+tw: 暫無可預快取內容
+#1028
+es: Precarga terminada
+fr: Préchargement terminé
+de: Vorab-Caching abgeschlossen
+it: Precaching completato
+pt: Pré-cache concluído
+pl: Wstępne buforowanie zakończone
+ru: Предкэширование завершено
+ja: プリキャッシュ完了
+ko: 미리 캐시 완료
+zh: 预缓存完成
+tw: 預快取完成
+#1029
+es: %1 pipelines en %2 con %3
+fr: %1 pipelines en %2 avec %3
+de: %1 Pipelines in %2 mit %3
+it: %1 pipeline in %2 con %3
+pt: %1 pipelines em %2 com %3
+pl: %1 potoków w %2 z %3
+ru: %1 конвейеров за %2 с %3
+ja: %3 で %2 に %1 個のパイプライン
+ko: %3(으)로 %2에 파이프라인 %1개
+zh: 使用 %3 在 %2 内完成 %1 个管线
+tw: 使用 %3 在 %2 內完成 %1 個管線
+#1030
+es: %1 pipelines no se pudieron compilar; %2 los compila cuando el juego los necesita. El registro los nombra.
+fr: %1 pipelines n'ont pas pu être compilés ; %2 les compile quand le jeu en a besoin. Le journal les nomme.
+de: %1 Pipelines ließen sich nicht bauen; %2 baut sie, wenn das Spiel sie braucht. Das Protokoll nennt sie.
+it: %1 pipeline non sono state compilate; %2 le compila quando il gioco ne ha bisogno. Il log le elenca.
+pt: %1 pipelines não puderam ser compilados; %2 os compila quando o jogo precisar. O log os lista.
+pl: Nie udało się zbudować %1 potoków; %2 zbuduje je, gdy gra będzie ich potrzebować. Dziennik je wymienia.
+ru: Не удалось собрать %1 конвейеров; %2 соберёт их, когда они понадобятся игре. Они перечислены в журнале.
+ja: %1 個のパイプラインをビルドできませんでした。ゲームが必要なときに %2 がビルドします。ログに名前があります。
+ko: 파이프라인 %1개를 빌드하지 못했습니다. 게임이 필요할 때 %2이(가) 빌드합니다. 로그에 이름이 나옵니다.
+zh: %1 个管线构建失败；游戏需要时 %2 会构建它们。日志中列出了它们。
+tw: %1 個管線建置失敗；遊戲需要時 %2 會建置它們。記錄中列出了它們。

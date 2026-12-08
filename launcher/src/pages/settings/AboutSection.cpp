@@ -1,4 +1,5 @@
 #include "Sections.h"
+#include "core/Language.h"
 #include "SettingsKit.h"
 
 #include "app/Services.h"
@@ -38,8 +39,8 @@ QWidget* SettingsSections::about(Services& s)
     auto* names = new QVBoxLayout;
     names->setSpacing(2);
     names->addStretch(1);
-    names->addWidget(new Label(QStringLiteral("XSEmu Reloaded"), Label::Style::SectionTitle));
-    auto* build = new Label(QStringLiteral("launcher %1 · Qt %2").arg(QStringLiteral(XSEMU_VERSION), QString::fromLatin1(qVersion())), Label::Style::Mono, Theme::Role::Text2);
+    names->addWidget(new Label(XT("XSEmu Reloaded"), Label::Style::SectionTitle));
+    auto* build = new Label(XT("launcher %1 · Qt %2").arg(QStringLiteral(XSEMU_VERSION), QString::fromLatin1(qVersion())), Label::Style::Mono, Theme::Role::Text2);
     build->setFont(Theme::mono(12));
     names->addWidget(build);
     names->addStretch(1);
@@ -47,11 +48,11 @@ QWidget* SettingsSections::about(Services& s)
     sec.body->addWidget(brand);
     sec.body->addSpacing(4);
 
-    sec.caps(QStringLiteral("Version"));
-    auto* copy = new Button(QStringLiteral("Copy version"), Button::Variant::Secondary, Button::Size::Small);
-    auto* choose = new Button(QStringLiteral("Choose..."), Button::Variant::Secondary, Button::Size::Small);
+    sec.caps(XT("Version"));
+    auto* copy = new Button(XT("Copy version"), Button::Variant::Secondary, Button::Size::Small);
+    auto* choose = new Button(XT("Choose..."), Button::Variant::Secondary, Button::Size::Small);
     choose->setObjectName(QStringLiteral("chooseEmulator"));
-    SettingsKit::Row* emu = sec.row(QStringLiteral("Emulator"), {}, choose);
+    SettingsKit::Row* emu = sec.row(XT("Emulator"), {}, choose);
     emu->setObjectName(QStringLiteral("emulatorRow"));
     emu->addControl(copy);
     // a protocol Core is a runner only while XSEMU_EMULATOR names it (Runners::kProtocolCore), so
@@ -101,20 +102,20 @@ QWidget* SettingsSections::about(Services& s)
             }
             QStringList lines{QDir::toNativeSeparators(exe)};
             if (!executable)
-                lines << QStringLiteral("Not found.");
+                lines << XT("Not found.");
             else if (!answer.found && *asking)
-                lines << QStringLiteral("Asking the emulator for its version...");
+                lines << XT("Asking the emulator for its version...");
             else if (!answer.found && key == *asked)
-                lines << QStringLiteral("It did not say which version it is, so the launcher will not start it.");
+                lines << XT("It did not say which version it is, so the launcher will not start it.");
             else if (!answer.found)
-                lines << QStringLiteral("Version not asked yet: the emulator is busy.");
+                lines << XT("Version not asked yet: the emulator is busy.");
             else
-                lines << (answer.version.isEmpty() ? QStringLiteral("No version reported.") : answer.version)
-                      << (answer.capable ? QStringLiteral("Ready for the launcher.") : QStringLiteral("This XSEmu Core build is too old for the launcher: Play and Warm-up stay off."));
+                lines << (answer.version.isEmpty() ? XT("No version reported.") : answer.version)
+                      << (answer.capable ? XT("Ready for the launcher.") : XT("This XSEmu Core build is too old for the launcher: Play and Warm-up stay off."));
             if (other.busy())
                 lines << other.reason();
             if (AppSettings::emulatorPathFromEnvironment())
-                lines << QStringLiteral("Set by XSEMU_EMULATOR in the environment, which wins over Choose.");
+                lines << XT("Set by XSEMU_EMULATOR in the environment, which wins over Choose.");
             emu->setHelp(lines.join(QLatin1Char('\n')));
             copy->setEnabled(!answer.version.isEmpty());
             copy->setProperty("version", answer.version);
@@ -128,25 +129,25 @@ QWidget* SettingsSections::about(Services& s)
         });
         QObject::connect(choose, &Button::clicked, choose, [&s, choose] { LaunchErrors::chooseEmulator(choose->window(), s.settings); });
         QObject::connect(copy, &Button::clicked, copy, [copy] {
-            QGuiApplication::clipboard()->setText(QStringLiteral("%1, launcher %2").arg(copy->property("version").toString(), QStringLiteral(XSEMU_VERSION)));
+            QGuiApplication::clipboard()->setText(XT("%1, launcher %2").arg(copy->property("version").toString(), QStringLiteral(XSEMU_VERSION)));
         });
     }
-    sec.row(QStringLiteral("Launcher"), QStringLiteral("%1. New code under the GNU General Public License v3 or later.").arg(QStringLiteral(XSEMU_VERSION)));
+    sec.row(XT("Launcher"), XT("%1. New code under the GNU General Public License v3 or later.").arg(QStringLiteral(XSEMU_VERSION)));
     SettingsShare::addSettingsRows(sec, s);
 
-    sec.caps(QStringLiteral("Credits"));
-    auto* credits = new Label(QStringLiteral("Games run with community <b>runners</b>; each runner's card names its authors and licence. "
+    sec.caps(XT("Credits"));
+    auto* credits = new Label(XT("Games run with community <b>runners</b>; each runner's card names its authors and licence. "
                                              "XSEmu started from <b>XCL</b>, the Xbox Series compatibility layer by the xcl-dev contributors (GPL-3.0-or-later)."),
                               Label::Style::Body);
     credits->setTextFormat(Qt::RichText);
     credits->setWordWrap(true);
     sec.add(credits, 8);
-    auto* licences = new Label(QStringLiteral("XSEmu and this launcher are licensed under the GNU General Public License v3 or later. The launcher uses Qt under the "
+    auto* licences = new Label(XT("XSEmu and this launcher are licensed under the GNU General Public License v3 or later. The launcher uses Qt under the "
                                               "GNU Lesser General Public License v3, linked dynamically."),
                                Label::Style::Small, Theme::Role::Text2);
     licences->setWordWrap(true);
     sec.add(licences, 8);
-    auto* art = new Label(QStringLiteral("Game art (covers, banners, logos and icons) comes from <b>SteamGridDB</b> and is made by its community; "
+    auto* art = new Label(XT("Game art (covers, banners, logos and icons) comes from <b>SteamGridDB</b> and is made by its community; "
                                          "each image's artist is named on the game's details page. XSEmu ships no game art and is not affiliated with "
                                          "SteamGridDB. Art is fetched through XSEmu's art service, or with your own SteamGridDB key when you set one, and "
                                          "cached on this PC."),
@@ -159,10 +160,10 @@ QWidget* SettingsSections::about(Services& s)
     lh->setContentsMargins(0, 16, 0, 0);
     lh->setSpacing(6);
     const QList<QPair<QString, QString>> urls = {
-        {QStringLiteral("GPL-3.0 licence"), QStringLiteral("https://www.gnu.org/licenses/gpl-3.0.html")},
-        {QStringLiteral("Qt licence (LGPL-3.0)"), QStringLiteral("https://www.gnu.org/licenses/lgpl-3.0.html")},
-        {QStringLiteral("XCL source"), QStringLiteral("https://github.com/ivall/xcl")},
-        {QStringLiteral("SteamGridDB"), QStringLiteral("https://www.steamgriddb.com")},
+        {XT("GPL-3.0 licence"), QStringLiteral("https://www.gnu.org/licenses/gpl-3.0.html")},
+        {XT("Qt licence (LGPL-3.0)"), QStringLiteral("https://www.gnu.org/licenses/lgpl-3.0.html")},
+        {XT("XCL source"), QStringLiteral("https://github.com/ivall/xcl")},
+        {XT("SteamGridDB"), QStringLiteral("https://www.steamgriddb.com")},
     };
     for (const auto& u : urls) {
         auto* b = new Button(u.first, Button::Variant::Secondary, Button::Size::Small, QStringLiteral("external"));
@@ -170,7 +171,7 @@ QWidget* SettingsSections::about(Services& s)
         QObject::connect(b, &Button::clicked, b, [url] { QDesktopServices::openUrl(url); });
         lh->addWidget(b);
     }
-    auto* logs = new Button(QStringLiteral("Open logs folder"), Button::Variant::Secondary, Button::Size::Small);
+    auto* logs = new Button(XT("Open logs folder"), Button::Variant::Secondary, Button::Size::Small);
     QObject::connect(logs, &Button::clicked, logs, [] { QDesktopServices::openUrl(QUrl::fromLocalFile(Paths::dataRoot())); });
     lh->addWidget(logs);
     lh->addStretch(1);

@@ -1,0 +1,1728 @@
+#1
+es: GitHub no encontró un repositorio público en esta URL.
+fr: GitHub n'a trouvé aucun dépôt public à cette URL.
+de: GitHub hat unter dieser URL kein öffentliches Repository gefunden.
+it: GitHub non ha trovato un repository pubblico a questo URL.
+pt: O GitHub não encontrou um repositório público nesta URL.
+pl: GitHub nie znalazł publicznego repozytorium pod tym adresem.
+ru: GitHub не нашёл публичный репозиторий по этому адресу.
+ja: GitHub はこの URL で公開リポジトリを見つけられませんでした。
+ko: GitHub에서 이 URL의 공개 저장소를 찾지 못했습니다.
+zh: GitHub 在此 URL 未找到公开仓库。
+tw: GitHub 在此 URL 找不到公開儲存庫。
+#2
+es: Usa una URL de repositorio como https://github.com/owner/repository.
+fr: Utilisez une URL de dépôt comme https://github.com/owner/repository.
+de: Verwenden Sie eine Repository-URL wie https://github.com/owner/repository.
+it: Usa un URL di repository come https://github.com/owner/repository.
+pt: Use uma URL de repositório como https://github.com/owner/repository.
+pl: Użyj adresu repozytorium, np. https://github.com/owner/repository.
+ru: Укажите адрес репозитория, например https://github.com/owner/repository.
+ja: https://github.com/owner/repository のようなリポジトリ URL を使ってください。
+ko: https://github.com/owner/repository 같은 저장소 URL을 쓰세요.
+zh: 请使用类似 https://github.com/owner/repository 的仓库 URL。
+tw: 請使用類似 https://github.com/owner/repository 的儲存庫 URL。
+#6
+es: Compilar e instalar compila victory.exe en este PC. El proyecto y sus dependencias pueden ejecutar código durante la compilación. Continúa solo si confías en este origen. El ejecutable no se abrirá solo.
+fr: Compiler et installer compile victory.exe sur ce PC. Le projet et ses dépendances peuvent exécuter du code pendant la compilation. Continuez seulement si vous faites confiance à cette source. L'exécutable ne se lancera pas automatiquement.
+de: Bauen und installieren kompiliert victory.exe auf diesem PC. Das Projekt und seine Abhängigkeiten können beim Build Code ausführen. Fahren Sie nur fort, wenn Sie dieser Quelle vertrauen. Die Programmdatei startet nicht automatisch.
+it: Compila e installa compila victory.exe su questo PC. Il progetto e le sue dipendenze possono eseguire codice durante la build. Continua solo se ti fidi di questa fonte. L'eseguibile non si avvierà da solo.
+pt: Compilar e instalar compila o victory.exe neste PC. O projeto e suas dependências podem executar código durante a compilação. Continue só se confiar nesta origem. O executável não abrirá sozinho.
+pl: Skompiluj i zainstaluj kompiluje victory.exe na tym komputerze. Projekt i jego zależności mogą uruchamiać kod podczas kompilacji. Kontynuuj tylko, jeśli ufasz temu źródłu. Plik wykonywalny nie uruchomi się sam.
+ru: «Собрать и установить» собирает victory.exe на этом ПК. Проект и его зависимости могут выполнять код при сборке. Продолжайте, только если доверяете этому источнику. Программа не запустится сама.
+ja: 「ビルドしてインストール」はこの PC で victory.exe をビルドします。プロジェクトと依存関係はビルド中にコードを実行できます。このソースを信頼できる場合のみ続行してください。実行ファイルは自動では起動しません。
+ko: 빌드 및 설치는 이 PC에서 victory.exe를 컴파일합니다. 프로젝트와 의존성은 빌드 중에 코드를 실행할 수 있습니다. 이 소스를 신뢰할 때만 계속하세요. 실행 파일은 자동으로 실행되지 않습니다.
+zh: “构建并安装”会在这台电脑上编译 victory.exe。项目及其依赖可能在构建期间运行代码。仅在信任此来源时继续。可执行文件不会自动启动。
+tw: 「建置並安裝」會在這台電腦上編譯 victory.exe。專案及其相依項可能在建置期間執行程式碼。僅在信任此來源時繼續。執行檔不會自動啟動。
+#7
+es: Usa una URL de repositorio como https://github.com/owner/repository, o elige una carpeta con la estructura de workspace de Rust del community runtime.
+fr: Utilisez une URL de dépôt comme https://github.com/owner/repository, ou choisissez un dossier avec la structure de workspace Rust du community runtime.
+de: Verwenden Sie eine Repository-URL wie https://github.com/owner/repository oder wählen Sie einen Ordner mit dem Rust-Workspace-Aufbau der community runtime.
+it: Usa un URL di repository come https://github.com/owner/repository, o scegli una cartella con la struttura del workspace Rust della community runtime.
+pt: Use uma URL de repositório como https://github.com/owner/repository, ou escolha uma pasta com a estrutura de workspace Rust do community runtime.
+pl: Użyj adresu repozytorium, np. https://github.com/owner/repository, lub wybierz folder z układem workspace Rusta community runtime.
+ru: Укажите адрес репозитория, например https://github.com/owner/repository, или выберите папку со структурой Rust-workspace community runtime.
+ja: https://github.com/owner/repository のようなリポジトリ URL を使うか、community runtime の Rust ワークスペース構成を持つフォルダーを選んでください。
+ko: https://github.com/owner/repository 같은 저장소 URL을 쓰거나, community runtime의 Rust 워크스페이스 구조를 가진 폴더를 고르세요.
+zh: 请使用类似 https://github.com/owner/repository 的仓库 URL，或选择具有 community runtime Rust 工作区结构的文件夹。
+tw: 請使用類似 https://github.com/owner/repository 的儲存庫 URL，或選擇具有 community runtime Rust 工作區結構的資料夾。
+#8
+es: No se pudo leer apps/victory/src/main.rs en esta carpeta.
+fr: Impossible de lire apps/victory/src/main.rs dans ce dossier.
+de: apps/victory/src/main.rs in diesem Ordner konnte nicht gelesen werden.
+it: Impossibile leggere apps/victory/src/main.rs in questa cartella.
+pt: Não foi possível ler apps/victory/src/main.rs nesta pasta.
+pl: Nie udało się odczytać apps/victory/src/main.rs w tym folderze.
+ru: Не удалось прочитать apps/victory/src/main.rs в этой папке.
+ja: このフォルダーの apps/victory/src/main.rs を読み込めませんでした。
+ko: 이 폴더의 apps/victory/src/main.rs를 읽을 수 없습니다.
+zh: 无法读取此文件夹中的 apps/victory/src/main.rs。
+tw: 無法讀取此資料夾中的 apps/victory/src/main.rs。
+#12
+es: Los juegos eligen su presupuesto de memoria y resolución según el modelo de consola. Puedes cambiarlo después en Ajustes → Consola.
+fr: Les jeux choisissent leur budget mémoire et leur résolution selon le modèle de console. Vous pourrez le changer plus tard dans Paramètres → Console.
+de: Spiele wählen Speicherbudget und Auflösung nach dem Konsolenmodell. Sie können das später unter Einstellungen → Konsole ändern.
+it: I giochi scelgono budget di memoria e risoluzione in base al modello di console. Puoi cambiarlo più tardi in Impostazioni → Console.
+pt: Os jogos escolhem orçamento de memória e resolução pelo modelo de console. Você pode mudar depois em Configurações → Console.
+pl: Gry dobierają budżet pamięci i rozdzielczość według modelu konsoli. Możesz to później zmienić w Ustawienia → Konsola.
+ru: Игры выбирают бюджет памяти и разрешение по модели консоли. Это можно изменить позже в «Настройки → Консоль».
+ja: ゲームはコンソールのモデルに応じてメモリ予算と解像度を選びます。あとで「設定 → コンソール」で変更できます。
+ko: 게임은 콘솔 모델에 따라 메모리 예산과 해상도를 정합니다. 나중에 설정 → 콘솔에서 바꿀 수 있습니다.
+zh: 游戏会根据主机型号选择内存预算和分辨率。之后可在“设置 → 主机”中更改。
+tw: 遊戲會依主機型號選擇記憶體預算和解析度。之後可在「設定 → 主機」中變更。
+#13
+es: , y XSEmu Core no pudo leer su GPU.
+fr: , et XSEmu Core n'a pas pu lire son GPU.
+de: , und XSEmu Core konnte seine GPU nicht lesen.
+it: , e XSEmu Core non è riuscito a leggere la sua GPU.
+pt: , e o XSEmu Core não conseguiu ler a GPU.
+pl: , a XSEmu Core nie odczytał jego GPU.
+ru: , и XSEmu Core не смог определить его GPU.
+ja: 。XSEmu Core は GPU を読み取れませんでした。
+ko: , XSEmu Core가 GPU를 읽지 못했습니다.
+zh: ，XSEmu Core 无法读取其 GPU。
+tw: ，XSEmu Core 無法讀取其 GPU。
+#14
+es:  y una %1 con %2.
+fr:  et un %1 avec %2.
+de:  und eine %1 mit %2.
+it:  e una %1 con %2.
+pt:  e uma %1 com %2.
+pl:  oraz %1 z %2.
+ru:  и %1 с %2.
+ja: 、%1（%2）を搭載しています。
+ko: , %1(%2)을(를) 갖추고 있습니다.
+zh: ，以及 %1（%2）。
+tw: ，以及 %1（%2）。
+#15
+es:  y una %1.
+fr:  et un %1.
+de:  und eine %1.
+it:  e una %1.
+pt:  e uma %1.
+pl:  oraz %1.
+ru:  и %1.
+ja: 、%1 を搭載しています。
+ko: , %1을(를) 갖추고 있습니다.
+zh: ，以及 %1。
+tw: ，以及 %1。
+#16
+es:  Cabe cualquiera de las dos consolas; Series S es la opción segura.
+fr:  Les deux consoles conviennent ; la Series S est le choix sûr.
+de:  Beide Konsolen passen; Series S ist die sichere Wahl.
+it:  Va bene qualsiasi console; Series S è la scelta sicura.
+pt:  Qualquer console serve; Series S é a escolha segura.
+pl:  Pasuje każda konsola; Series S to bezpieczny wybór.
+ru:  Подойдёт любая консоль; Series S — надёжный выбор.
+ja: どちらのコンソールでも動きます。Series S が無難な選択です。
+ko:  두 콘솔 모두 맞으며, Series S가 안전한 선택입니다.
+zh: 两种主机都可以；Series S 是稳妥的选择。
+tw: 兩種主機都可以；Series S 是穩妥的選擇。
+#17
+es:  Series S es la opción segura.
+fr:  La Series S est le choix sûr.
+de:  Series S ist die sichere Wahl.
+it:  Series S è la scelta sicura.
+pt:  Series S é a escolha segura.
+pl:  Series S to bezpieczny wybór.
+ru:  Series S — надёжный выбор.
+ja: Series S が無難な選択です。
+ko:  Series S가 안전한 선택입니다.
+zh: Series S 是稳妥的选择。
+tw: Series S 是穩妥的選擇。
+#18
+es: Puedes añadir más carpetas después en Ajustes → Carpetas de juegos.
+fr: Vous pourrez ajouter d'autres dossiers plus tard dans Paramètres → Dossiers de jeux.
+de: Weitere Ordner können Sie später unter Einstellungen → Spieleordner hinzufügen.
+it: Puoi aggiungere altre cartelle più tardi in Impostazioni → Cartelle dei giochi.
+pt: Você pode adicionar mais pastas depois em Configurações → Pastas de jogos.
+pl: Więcej folderów dodasz później w Ustawienia → Foldery gier.
+ru: Другие папки можно добавить позже в «Настройки → Папки с играми».
+ja: あとで「設定 → ゲームフォルダー」でフォルダーを追加できます。
+ko: 나중에 설정 → 게임 폴더에서 폴더를 더 추가할 수 있습니다.
+zh: 之后可在“设置 → 游戏文件夹”中添加更多文件夹。
+tw: 之後可在「設定 → 遊戲資料夾」中新增更多資料夾。
+#19
+es: 1 juego encontrado
+fr: 1 jeu trouvé
+de: 1 Spiel gefunden
+it: 1 gioco trovato
+pt: 1 jogo encontrado
+pl: Znaleziono 1 grę
+ru: Найдена 1 игра
+ja: 1 本のゲームが見つかりました
+ko: 게임 1개 찾음
+zh: 找到 1 个游戏
+tw: 找到 1 個遊戲
+#20
+es: %1 juegos encontrados
+fr: %1 jeux trouvés
+de: %1 Spiele gefunden
+it: %1 giochi trovati
+pt: %1 jogos encontrados
+pl: Znaleziono gier: %1
+ru: Найдено игр: %1
+ja: %1 本のゲームが見つかりました
+ko: 게임 %1개 찾음
+zh: 找到 %1 个游戏
+tw: 找到 %1 個遊戲
+#21
+es: +%1 más
+fr: +%1 de plus
+de: +%1 weitere
+it: +%1 altri
+pt: +%1 mais
+pl: +%1 więcej
+ru: ещё +%1
+ja: 他 %1 件
+ko: +%1개 더
+zh: 另有 %1 个
+tw: 另有 %1 個
+#22
+es:  Puedes iniciarlo desde la biblioteca.
+fr:  Vous pouvez le lancer depuis la bibliothèque.
+de:  Sie können es in der Bibliothek starten.
+it:  Puoi avviarlo dalla libreria.
+pt:  Você pode iniciá-lo pela biblioteca.
+pl:  Możesz go uruchomić z biblioteki.
+ru:  Его можно запустить из библиотеки.
+ja: ライブラリから開始できます。
+ko:  라이브러리에서 시작할 수 있습니다.
+zh: 你可以从游戏库中启动它。
+tw: 你可以從遊戲庫中啟動它。
+#23
+es: Instalando…
+fr: Installation…
+de: Wird installiert…
+it: Installazione…
+pt: Instalando…
+pl: Instalowanie…
+ru: Установка…
+ja: インストール中…
+ko: 설치 중…
+zh: 正在安装…
+tw: 正在安裝…
+#24
+es: Reintentar la instalación…
+fr: Réessayer l'installation…
+de: Installation erneut versuchen…
+it: Riprova l'installazione…
+pt: Tentar instalar de novo…
+pl: Ponów instalację…
+ru: Повторить установку…
+ja: もう一度インストール…
+ko: 설치 다시 시도…
+zh: 重新尝试安装…
+tw: 重新嘗試安裝…
+#25
+es: Compilar el runner…
+fr: Compiler le runner…
+de: Runner bauen…
+it: Compila il runner…
+pt: Compilar o runner…
+pl: Skompiluj runnera…
+ru: Собрать раннер…
+ja: ランナーをビルド…
+ko: 러너 빌드…
+zh: 构建运行器…
+tw: 建置執行器…
+#26
+es: Se añadió 1 carpeta de juegos a tu biblioteca.
+fr: 1 dossier de jeux ajouté à votre bibliothèque.
+de: 1 Spieleordner zur Bibliothek hinzugefügt.
+it: Aggiunta 1 cartella di giochi alla libreria.
+pt: 1 pasta de jogos adicionada à sua biblioteca.
+pl: Dodano 1 folder gier do biblioteki.
+ru: В библиотеку добавлена 1 папка с играми.
+ja: ライブラリに 1 個のゲームフォルダーを追加しました。
+ko: 라이브러리에 게임 폴더 1개를 추가했습니다.
+zh: 已向游戏库添加 1 个游戏文件夹。
+tw: 已向遊戲庫新增 1 個遊戲資料夾。
+#27
+es: Se añadieron %1 carpetas de juegos a tu biblioteca.
+fr: %1 dossiers de jeux ajoutés à votre bibliothèque.
+de: %1 Spieleordner zur Bibliothek hinzugefügt.
+it: Aggiunte %1 cartelle di giochi alla libreria.
+pt: %1 pastas de jogos adicionadas à sua biblioteca.
+pl: Dodano foldery gier do biblioteki: %1.
+ru: В библиотеку добавлено папок с играми: %1.
+ja: ライブラリに %1 個のゲームフォルダーを追加しました。
+ko: 라이브러리에 게임 폴더 %1개를 추가했습니다.
+zh: 已向游戏库添加 %1 个游戏文件夹。
+tw: 已向遊戲庫新增 %1 個遊戲資料夾。
+#28
+es: 1 carpeta
+fr: 1 dossier
+de: 1 Ordner
+it: 1 cartella
+pt: 1 pasta
+pl: 1 folderze
+ru: 1 папке
+ja: 1 個のフォルダー
+ko: 폴더 1개
+zh: 1 个文件夹
+tw: 1 個資料夾
+#29
+es: %1 carpetas
+fr: %1 dossiers
+de: %1 Ordnern
+it: %1 cartelle
+pt: %1 pastas
+pl: %1 folderach
+ru: %1 папках
+ja: %1 個のフォルダー
+ko: 폴더 %1개
+zh: %1 个文件夹
+tw: %1 個資料夾
+#30
+es: Se encontró 1 runner en este PC.
+fr: 1 runner trouvé sur ce PC.
+de: 1 Runner auf diesem PC gefunden.
+it: Trovato 1 runner su questo PC.
+pt: 1 runner encontrado neste PC.
+pl: Znaleziono 1 runnera na tym komputerze.
+ru: На этом ПК найден 1 раннер.
+ja: この PC で 1 個のランナーが見つかりました。
+ko: 이 PC에서 러너 1개를 찾았습니다.
+zh: 在这台电脑上找到 1 个运行器。
+tw: 在這台電腦上找到 1 個執行器。
+#31
+es: Se encontraron %1 runners en este PC.
+fr: %1 runners trouvés sur ce PC.
+de: %1 Runner auf diesem PC gefunden.
+it: Trovati %1 runner su questo PC.
+pt: %1 runners encontrados neste PC.
+pl: Znaleziono runnerów na tym komputerze: %1.
+ru: На этом ПК найдено раннеров: %1.
+ja: この PC で %1 個のランナーが見つかりました。
+ko: 이 PC에서 러너 %1개를 찾았습니다.
+zh: 在这台电脑上找到 %1 个运行器。
+tw: 在這台電腦上找到 %1 個執行器。
+#32
+es: Aún sin partidas
+fr: Pas encore de sauvegardes
+de: Noch keine Spielstände
+it: Ancora nessun salvataggio
+pt: Ainda sem saves
+pl: Jeszcze brak zapisów
+ru: Сохранений пока нет
+ja: まだセーブはありません
+ko: 아직 세이브 없음
+zh: 还没有存档
+tw: 還沒有存檔
+#33
+es: 1 partida
+fr: 1 sauvegarde
+de: 1 Spielstand
+it: 1 salvataggio
+pt: 1 save
+pl: 1 zapis
+ru: 1 сохранение
+ja: セーブ 1 件
+ko: 세이브 1개
+zh: 1 个存档
+tw: 1 個存檔
+#34
+es: partidas y ajustes en %1
+fr: sauvegardes et réglages dans %1
+de: Spielstände und Einstellungen in %1
+it: salvataggi e impostazioni in %1
+pt: saves e configurações em %1
+pl: zapisy i ustawienia w %1
+ru: сохранения и настройки в %1
+ja: セーブと設定は %1
+ko: 세이브와 설정 위치 %1
+zh: 存档和设置位于 %1
+tw: 存檔和設定位於 %1
+#35
+es: caché de shaders en %1
+fr: cache de shaders dans %1
+de: Shader-Cache in %1
+it: cache degli shader in %1
+pt: cache de shaders em %1
+pl: pamięć shaderów w %1
+ru: кэш шейдеров в %1
+ja: シェーダーキャッシュは %1
+ko: 셰이더 캐시 위치 %1
+zh: 着色器缓存位于 %1
+tw: 著色器快取位於 %1
+#36
+es: la versión fijada %1 se ofrece como actualización, conservándolas
+fr: la version épinglée %1 est proposée en mise à jour, en les conservant
+de: das festgelegte %1 wird als Update angeboten und behält sie
+it: la versione fissata %1 viene proposta come aggiornamento, conservandoli
+pt: a versão fixada %1 é oferecida como atualização, mantendo-os
+pl: przypięta wersja %1 jest proponowana jako aktualizacja, z ich zachowaniem
+ru: закреплённая %1 предлагается как обновление с их сохранением
+ja: 固定版 %1 をそれらを保ったまま更新として提供します
+ko: 고정된 %1을(를) 그것들을 유지한 채 업데이트로 제공합니다
+zh: 固定版本 %1 将作为更新提供，并保留它们
+tw: 固定版本 %1 將作為更新提供，並保留它們
+#37
+es: Pegar código de ajustes	Ctrl+Mayús+V
+fr: Coller un code de réglages	Ctrl+Maj+V
+de: Einstellungscode einfügen	Strg+Umschalt+V
+it: Incolla codice impostazioni	Ctrl+Maiusc+V
+pt: Colar código de configurações	Ctrl+Shift+V
+pl: Wklej kod ustawień	Ctrl+Shift+V
+ru: Вставить код настроек	Ctrl+Shift+V
+ja: 設定コードを貼り付け	Ctrl+Shift+V
+ko: 설정 코드 붙여넣기	Ctrl+Shift+V
+zh: 粘贴设置代码	Ctrl+Shift+V
+tw: 貼上設定代碼	Ctrl+Shift+V
+#38
+es: última partida %1
+fr: dernière partie %1
+de: zuletzt gespielt %1
+it: ultima partita %1
+pt: jogado por último %1
+pl: ostatnio grano %1
+ru: последний запуск %1
+ja: 最終プレイ %1
+ko: 마지막 플레이 %1
+zh: 上次游玩 %1
+tw: 上次遊玩 %1
+#39
+es: 1 tirón de más de 100 ms
+fr: 1 saccade de plus de 100 ms
+de: 1 Hänger über 100 ms
+it: 1 scatto oltre 100 ms
+pt: 1 travada acima de 100 ms
+pl: 1 przycięcie ponad 100 ms
+ru: 1 фриз дольше 100 мс
+ja: 100 ms 超のカクつき 1 回
+ko: 100ms 넘는 끊김 1회
+zh: 1 次超过 100 ms 的卡顿
+tw: 1 次超過 100 ms 的卡頓
+#40
+es: %1 tirones de más de 100 ms
+fr: %1 saccades de plus de 100 ms
+de: %1 Hänger über 100 ms
+it: %1 scatti oltre 100 ms
+pt: %1 travadas acima de 100 ms
+pl: Przycięcia ponad 100 ms: %1
+ru: Фризов дольше 100 мс: %1
+ja: 100 ms 超のカクつき %1 回
+ko: 100ms 넘는 끊김 %1회
+zh: %1 次超过 100 ms 的卡顿
+tw: %1 次超過 100 ms 的卡頓
+#41
+es: 1 variable
+fr: 1 variable
+de: 1 Variable
+it: 1 variabile
+pt: 1 variável
+pl: 1 zmienna
+ru: 1 переменная
+ja: 変数 1 個
+ko: 변수 1개
+zh: 1 个变量
+tw: 1 個變數
+#42
+es: %1 variables
+fr: %1 variables
+de: %1 Variablen
+it: %1 variabili
+pt: %1 variáveis
+pl: Zmienne: %1
+ru: Переменных: %1
+ja: 変数 %1 個
+ko: 변수 %1개
+zh: %1 个变量
+tw: %1 個變數
+#43
+es:  Los runners conservan su propio entorno, así que no se les aplica.
+fr:  Les runners gardent leur propre environnement, donc il ne s'applique pas à eux.
+de:  Runner behalten ihre eigene Umgebung, daher gilt es nicht für sie.
+it:  I runner mantengono il proprio ambiente, quindi non si applica a loro.
+pt:  Os runners mantêm o próprio ambiente, então não se aplica a eles.
+pl:  Runnery mają własne środowisko, więc ich to nie dotyczy.
+ru:  Раннеры сохраняют своё окружение, поэтому к ним это не применяется.
+ja: ランナーは独自の環境を保つため、これは適用されません。
+ko:  러너는 자체 환경을 유지하므로 적용되지 않습니다.
+zh: 运行器保留自己的环境，因此不适用于它们。
+tw: 執行器保留自己的環境，因此不適用於它們。
+#44
+es: 1 ajuste propio
+fr: 1 réglage propre
+de: 1 Anpassung
+it: 1 impostazione propria
+pt: 1 ajuste próprio
+pl: 1 własne ustawienie
+ru: 1 своя настройка
+ja: 上書き 1 件
+ko: 개별 설정 1개
+zh: 1 项覆盖
+tw: 1 項覆寫
+#45
+es: %1 ajustes propios
+fr: %1 réglages propres
+de: %1 Anpassungen
+it: %1 impostazioni proprie
+pt: %1 ajustes próprios
+pl: Własne ustawienia: %1
+ru: Своих настроек: %1
+ja: 上書き %1 件
+ko: 개별 설정 %1개
+zh: %1 项覆盖
+tw: %1 項覆寫
+#46
+es:  El resto de ajustes del Core aparecen aquí cuando haya iniciado un juego.
+fr:  Les autres réglages du Core apparaissent ici une fois qu'il a lancé un jeu.
+de:  Die übrigen Einstellungen des Core erscheinen hier, sobald er ein Spiel gestartet hat.
+it:  Le altre impostazioni del Core compaiono qui dopo che ha avviato un gioco.
+pt:  As outras configurações do Core aparecem aqui depois que ele iniciar um jogo.
+pl:  Pozostałe ustawienia Core pojawią się tu, gdy uruchomi grę.
+ru:  Остальные настройки Core появятся здесь после запуска игры.
+ja: Core のその他の設定は、ゲームを一度起動すると表示されます。
+ko:  Core의 다른 설정은 게임을 한 번 시작하면 여기에 표시됩니다.
+zh: Core 的其他设置会在它启动过游戏后显示在这里。
+tw: Core 的其他設定會在它啟動過遊戲後顯示在這裡。
+#47
+es: Se ignoró %1: este lanzador no lo conoce.
+fr: %1 ignoré : ce lanceur ne le connaît pas.
+de: %1 ignoriert: Dieser Launcher kennt es nicht.
+it: %1 ignorato: questo launcher non lo conosce.
+pt: %1 ignorado: este launcher não o conhece.
+pl: Pominięto %1: ten launcher go nie zna.
+ru: %1 пропущено: этот лаунчер его не знает.
+ja: %1 を無視しました。このランチャーは対応していません。
+ko: %1을(를) 무시했습니다: 이 런처가 모르는 항목입니다.
+zh: 已忽略 %1：此启动器不认识它。
+tw: 已忽略 %1：此啟動器不認得它。
+#48
+es: lanzador %1
+fr: lanceur %1
+de: Launcher %1
+it: launcher %1
+pt: launcher %1
+pl: launcher %1
+ru: лаунчер %1
+ja: ランチャー %1
+ko: 런처 %1
+zh: 启动器 %1
+tw: 啟動器 %1
+#49
+es: valores predeterminados del lanzador
+fr: réglages par défaut du lanceur
+de: Launcher-Standards
+it: predefiniti del launcher
+pt: padrões do launcher
+pl: domyślne ustawienia launchera
+ru: настройки лаунчера по умолчанию
+ja: ランチャーの既定値
+ko: 런처 기본값
+zh: 启动器默认值
+tw: 啟動器預設值
+#50
+es: para %1
+fr: pour %1
+de: für %1
+it: per %1
+pt: para %1
+pl: dla %1
+ru: для %1
+ja: %1 用
+ko: %1용
+zh: 适用于 %1
+tw: 適用於 %1
+#51
+es: Aún no instalado. Los juegos no pueden usarlo hasta que lo esté.
+fr: Pas encore installé. Les jeux ne peuvent pas l'utiliser avant.
+de: Noch nicht installiert. Spiele können es erst danach nutzen.
+it: Non ancora installato. I giochi non possono usarlo finché non lo è.
+pt: Ainda não instalado. Os jogos não podem usá-lo até que esteja.
+pl: Jeszcze niezainstalowany. Gry nie mogą go używać, dopóki nie będzie.
+ru: Ещё не установлен. Игры не смогут его использовать до установки.
+ja: まだインストールされていません。インストールするまでゲームでは使えません。
+ko: 아직 설치되지 않았습니다. 설치하기 전에는 게임에서 쓸 수 없습니다.
+zh: 尚未安装。安装前游戏无法使用它。
+tw: 尚未安裝。安裝前遊戲無法使用它。
+#52
+es: 1 cambio
+fr: 1 modification
+de: 1 Änderung
+it: 1 modifica
+pt: 1 alteração
+pl: 1 zmiana
+ru: 1 изменение
+ja: 変更 1 件
+ko: 변경 1개
+zh: 1 项更改
+tw: 1 項變更
+#53
+es: %1 cambios
+fr: %1 modifications
+de: %1 Änderungen
+it: %1 modifiche
+pt: %1 alterações
+pl: Zmiany: %1
+ru: Изменений: %1
+ja: 変更 %1 件
+ko: 변경 %1개
+zh: %1 项更改
+tw: %1 項變更
+#54
+es: 1 ajuste ya coincide.
+fr: 1 réglage correspond déjà.
+de: 1 Einstellung stimmt bereits überein.
+it: 1 impostazione coincide già.
+pt: 1 configuração já coincide.
+pl: 1 ustawienie już się zgadza.
+ru: 1 настройка уже совпадает.
+ja: 1 件の設定はすでに一致しています。
+ko: 설정 1개가 이미 같습니다.
+zh: 1 项设置已一致。
+tw: 1 項設定已一致。
+#55
+es: %1 ajustes ya coinciden.
+fr: %1 réglages correspondent déjà.
+de: %1 Einstellungen stimmen bereits überein.
+it: %1 impostazioni coincidono già.
+pt: %1 configurações já coincidem.
+pl: Już zgodne ustawienia: %1.
+ru: Уже совпадает настроек: %1.
+ja: %1 件の設定はすでに一致しています。
+ko: 설정 %1개가 이미 같습니다.
+zh: %1 项设置已一致。
+tw: %1 項設定已一致。
+#56
+es: 1 juego
+fr: 1 jeu
+de: 1 Spiel
+it: 1 gioco
+pt: 1 jogo
+pl: 1 gra
+ru: 1 игра
+ja: 1 本
+ko: 게임 1개
+zh: 1 个游戏
+tw: 1 個遊戲
+#57
+es: %1 juegos
+fr: %1 jeux
+de: %1 Spiele
+it: %1 giochi
+pt: %1 jogos
+pl: Gry: %1
+ru: Игр: %1
+ja: %1 本
+ko: 게임 %1개
+zh: %1 个游戏
+tw: %1 個遊戲
+#58
+es: Espera a que termine el precalentamiento
+fr: Attendez la fin du préchauffage
+de: Warten Sie auf das Aufwärmen
+it: Attendi il riscaldamento
+pt: Aguarde o aquecimento
+pl: Poczekaj na rozgrzewkę
+ru: Дождитесь прогрева
+ja: ウォームアップの完了を待ってください
+ko: 워밍업을 기다리세요
+zh: 请等待预热完成
+tw: 請等待預熱完成
+#59
+es: %1 no puede integrarse en el lanzador, así que el juego tiene una ventana aparte. Pausa y la superposición no están disponibles aquí; Detener juego lo cierra. Otros juegos y precalentamientos esperan hasta que se detenga.
+fr: %1 ne peut pas s'intégrer au lanceur, donc le jeu a une fenêtre séparée. La pause et l'incrustation ne sont pas disponibles ici ; Arrêter le jeu le ferme. Les autres jeux et préchauffages attendent son arrêt.
+de: %1 kann nicht in den Launcher eingebettet werden, daher hat das Spiel ein eigenes Fenster. Pause und Overlay sind hier nicht verfügbar; Spiel beenden schließt es. Andere Spiele und Aufwärmvorgänge warten, bis es stoppt.
+it: %1 non può essere incorporato nel launcher, quindi il gioco ha una finestra separata. Pausa e overlay non sono disponibili qui; Ferma il gioco lo chiude. Altri giochi e riscaldamenti attendono che si fermi.
+pt: %1 não pode ser incorporado ao launcher, então o jogo tem uma janela separada. Pausa e sobreposição não estão disponíveis aqui; Parar jogo o encerra. Outros jogos e aquecimentos esperam até ele parar.
+pl: %1 nie może być osadzony w launcherze, więc gra ma osobne okno. Pauza i nakładka nie są tu dostępne; Zatrzymaj grę ją kończy. Inne gry i rozgrzewki czekają, aż się zatrzyma.
+ru: %1 нельзя встроить в лаунчер, поэтому у игры отдельное окно. Пауза и оверлей здесь недоступны; «Остановить игру» завершает её. Другие игры и прогревы ждут её остановки.
+ja: %1 はランチャーに埋め込めないため、ゲームは別ウィンドウで動きます。一時停止とオーバーレイは使えません。「ゲームを停止」で終了します。停止するまで他のゲームやウォームアップは待機します。
+ko: %1은(는) 런처에 넣을 수 없어 게임이 별도 창에서 실행됩니다. 일시 정지와 오버레이는 쓸 수 없으며, 게임 중지로 끝냅니다. 멈출 때까지 다른 게임과 워밍업은 기다립니다.
+zh: %1 无法嵌入启动器，因此游戏使用单独窗口。此处无法暂停或使用叠加层；“停止游戏”会结束它。其他游戏和预热会等到它停止。
+tw: %1 無法嵌入啟動器，因此遊戲使用單獨視窗。此處無法暫停或使用疊加層；「停止遊戲」會結束它。其他遊戲和預熱會等到它停止。
+#60
+es: 1 archivo
+fr: 1 fichier
+de: 1 Datei
+it: 1 file
+pt: 1 arquivo
+pl: 1 plik
+ru: 1 файл
+ja: 1 ファイル
+ko: 파일 1개
+zh: 1 个文件
+tw: 1 個檔案
+#61
+es: %1 archivos
+fr: %1 fichiers
+de: %1 Dateien
+it: %1 file
+pt: %1 arquivos
+pl: Pliki: %1
+ru: Файлов: %1
+ja: %1 ファイル
+ko: 파일 %1개
+zh: %1 个文件
+tw: %1 個檔案
+#62
+es:  El juego se ejecuta sin ellos.
+fr:  Le jeu se lance sans eux.
+de:  Das Spiel läuft ohne sie.
+it:  Il gioco gira senza di esse.
+pt:  O jogo roda sem eles.
+pl:  Gra działa bez nich.
+ru:  Игра запустится без них.
+ja: ゲームはそれらなしで動きます。
+ko:  게임은 그것들 없이 실행됩니다.
+zh: 游戏将不加载它们运行。
+tw: 遊戲將不載入它們執行。
+#63
+es: Aún no hay mods para este juego. Añade uno desde un .zip o una carpeta.
+fr: Pas encore de mods pour ce jeu. Ajoutez-en un depuis un .zip ou un dossier.
+de: Noch keine Mods für dieses Spiel. Fügen Sie eine aus einer .zip oder einem Ordner hinzu.
+it: Ancora nessuna mod per questo gioco. Aggiungine una da un .zip o una cartella.
+pt: Ainda não há mods para este jogo. Adicione um de um .zip ou pasta.
+pl: Brak modów dla tej gry. Dodaj go z pliku .zip lub folderu.
+ru: Модов для этой игры пока нет. Добавьте мод из .zip или папки.
+ja: このゲームの Mod はまだありません。.zip かフォルダーから追加してください。
+ko: 이 게임의 모드가 아직 없습니다. .zip이나 폴더에서 추가하세요.
+zh: 此游戏还没有模组。请从 .zip 或文件夹添加。
+tw: 此遊戲還沒有模組。請從 .zip 或資料夾新增。
+#64
+es: Un mod se guarda según dónde van sus archivos en el juego, así que funciona con cualquier runner que cargue mods. Al Jugar, el lanzador da al runner una copia enlazada de la carpeta del juego con los archivos de los mods, y pone los DLL de complementos donde ese runner los carga; todo se retira después de la partida.
+fr: Un mod est rangé selon l'emplacement de ses fichiers dans le jeu, donc il marche avec tout runner qui charge des mods. Au lancement, le lanceur donne au runner une copie liée du dossier du jeu contenant les fichiers des mods, et place les DLL de plugin là où ce runner les charge ; tout est retiré après la session.
+de: Eine Mod wird danach abgelegt, wohin ihre Dateien im Spiel gehören, daher funktioniert sie mit jedem Runner, der Mods lädt. Bei Spielen gibt der Launcher dem Runner eine verknüpfte Kopie des Spielordners mit den Mod-Dateien und legt Plugin-DLLs dort ab, wo dieser Runner sie lädt; alles wird nach dem Lauf entfernt.
+it: Una mod è conservata in base a dove vanno i suoi file nel gioco, quindi funziona con ogni runner che carica mod. Su Gioca il launcher dà al runner una copia collegata della cartella del gioco con i file delle mod, e mette le DLL dei plugin dove quel runner le carica; tutto viene rimosso dopo la sessione.
+pt: Um mod é guardado conforme onde seus arquivos vão no jogo, então funciona com qualquer runner que carrega mods. Ao Jogar, o launcher dá ao runner uma cópia vinculada da pasta do jogo com os arquivos dos mods, e coloca as DLLs de plugin onde esse runner as carrega; tudo é removido depois da execução.
+pl: Mod jest przechowywany według tego, gdzie trafiają jego pliki w grze, więc działa z każdym runnerem wczytującym mody. Przy Graj launcher daje runnerowi połączoną kopię folderu gry z plikami modów i umieszcza DLL wtyczek tam, skąd runner je wczytuje; wszystko jest usuwane po sesji.
+ru: Мод хранится по тому, куда его файлы ложатся в игре, поэтому он работает с любым раннером, который загружает моды. При запуске лаунчер даёт раннеру связанную копию папки игры с файлами модов и кладёт DLL плагинов туда, откуда раннер их загружает; после игры всё убирается.
+ja: Mod はファイルがゲーム内のどこに入るかで管理されるため、Mod を読み込むどのランナーでも動きます。プレイ時、ランチャーは Mod のファイルを含むゲームフォルダーのリンクコピーをランナーに渡し、プラグイン DLL をそのランナーが読み込む場所に置きます。終了後にすべて片付けます。
+ko: 모드는 파일이 게임의 어디에 들어가는지 기준으로 보관되므로 모드를 불러오는 모든 러너에서 작동합니다. 플레이 시 런처는 모드 파일이 든 게임 폴더의 링크 복사본을 러너에 주고, 플러그인 DLL을 그 러너가 불러오는 곳에 둡니다. 실행이 끝나면 모두 치웁니다.
+zh: 模组按其文件在游戏中的位置保存，因此适用于所有能加载模组的运行器。开始游戏时，启动器会给运行器一个包含模组文件的游戏文件夹链接副本，并把插件 DLL 放到该运行器加载的位置；运行结束后全部移除。
+tw: 模組依其檔案在遊戲中的位置保存，因此適用於所有能載入模組的執行器。開始遊戲時，啟動器會給執行器一個包含模組檔案的遊戲資料夾連結副本，並把外掛 DLL 放到該執行器載入的位置；執行結束後全部移除。
+#65
+es: Reintentar
+fr: Réessayer
+de: Erneut versuchen
+it: Riprova
+pt: Tentar de novo
+pl: Spróbuj ponownie
+ru: Повторить
+ja: 再試行
+ko: 다시 시도
+zh: 重试
+tw: 重試
+#66
+es: La última actualización falló: %1
+fr: La dernière mise à jour a échoué : %1
+de: Das letzte Update ist fehlgeschlagen: %1
+it: L'ultimo aggiornamento non è riuscito: %1
+pt: A última atualização falhou: %1
+pl: Ostatnia aktualizacja nie powiodła się: %1
+ru: Последнее обновление не удалось: %1
+ja: 前回の更新に失敗しました: %1
+ko: 마지막 업데이트 실패: %1
+zh: 上次更新失败：%1
+tw: 上次更新失敗：%1
+#67
+es:  Windows pide permisos de administrador cuando los necesita; nada más se ejecuta como administrador.
+fr:  Windows demande les droits d'administrateur quand il en a besoin ; rien d'autre ne s'exécute en administrateur.
+de:  Windows fragt nach Administratorrechten, wenn es sie braucht; sonst läuft nichts als Administrator.
+it:  Windows chiede i diritti di amministratore quando servono; per il resto nulla gira come amministratore.
+pt:  O Windows pede direitos de administrador quando precisa; nada mais roda como administrador.
+pl:  Windows prosi o uprawnienia administratora, gdy są potrzebne; poza tym nic nie działa jako administrator.
+ru:  Windows запрашивает права администратора, когда они нужны; иначе ничего не запускается от администратора.
+ja: Windows は必要なときだけ管理者権限を求めます。それ以外は管理者として実行されません。
+ko:  Windows는 필요할 때만 관리자 권한을 요청하며, 그 밖에는 관리자로 실행되지 않습니다.
+zh: Windows 会在需要时请求管理员权限；其他情况下不会以管理员身份运行任何内容。
+tw: Windows 會在需要時要求系統管理員權限；其他情況下不會以系統管理員身分執行任何內容。
+#68
+es: Pregunta al repositorio de cada runner instalado, en GitHub o la forja donde esté, por su versión o commit más reciente. Un runner compartido en Fluxer, Discord o una web recibe sus versiones nuevas con la lista de runners. Nada se instala sin un clic.
+fr: Interroge le dépôt de chaque runner installé, sur GitHub ou sa forge, pour sa dernière version ou son dernier commit. Un runner partagé sur Fluxer, Discord ou un site reçoit ses nouvelles versions avec la liste des runners. Rien ne s'installe sans clic.
+de: Fragt das Repository jedes installierten Runners, auf GitHub oder seiner Forge, nach dem neuesten Release oder Commit. Ein auf Fluxer, Discord oder einer Website geteilter Runner bekommt neue Versionen mit der Runner-Liste. Nichts wird ohne Klick installiert.
+it: Chiede al repository di ogni runner installato, su GitHub o sulla sua forge, la release o il commit più recente. Un runner condiviso su Fluxer, Discord o un sito riceve le nuove versioni con l'elenco dei runner. Nulla si installa senza un clic.
+pt: Pergunta ao repositório de cada runner instalado, no GitHub ou na forja onde está, pela versão ou commit mais recente. Um runner compartilhado no Fluxer, Discord ou num site recebe as versões novas com a lista de runners. Nada é instalado sem um clique.
+pl: Pyta repozytorium każdego zainstalowanego runnera, na GitHubie lub innej platformie, o najnowsze wydanie lub commit. Runner udostępniany na Fluxer, Discordzie lub stronie dostaje nowe wersje z listą runnerów. Nic nie instaluje się bez kliknięcia.
+ru: Запрашивает у репозитория каждого установленного раннера, на GitHub или другой платформе, новейший релиз или коммит. Раннер с Fluxer, Discord или сайта получает новые версии вместе со списком раннеров. Ничего не устанавливается без щелчка.
+ja: インストール済みの各ランナーのリポジトリ（GitHub など）に最新のリリースやコミットを問い合わせます。Fluxer、Discord、Web サイトで配布されているランナーは、ランナー一覧と一緒に新しいバージョンを受け取ります。クリックしない限り何もインストールされません。
+ko: 설치된 각 러너의 저장소(GitHub 또는 해당 포지)에 최신 릴리스나 커밋을 묻습니다. Fluxer, Discord, 웹사이트에서 공유되는 러너는 러너 목록과 함께 새 버전을 받습니다. 클릭 없이는 아무것도 설치되지 않습니다.
+zh: 向每个已安装运行器的仓库（GitHub 或其所在平台）查询最新版本或提交。在 Fluxer、Discord 或网站上分享的运行器会随运行器列表获得新版本。不点击就不会安装任何内容。
+tw: 向每個已安裝執行器的儲存庫（GitHub 或其所在平台）查詢最新版本或提交。在 Fluxer、Discord 或網站上分享的執行器會隨執行器清單取得新版本。不點擊就不會安裝任何內容。
+#69
+es: Obtiene la lista de runners del repositorio de XSEmu: runners nuevos y versiones fijadas más recientes. Luego pregunta a los repositorios de los runners instalados por actualizaciones. Nada se instala sin un clic.
+fr: Récupère la liste des runners depuis le dépôt de XSEmu : nouveaux runners et versions épinglées plus récentes. Interroge ensuite les dépôts des runners installés pour les mises à jour. Rien ne s'installe sans clic.
+de: Holt die Runner-Liste aus dem Repository von XSEmu: neue Runner und neuere Festlegungen. Fragt dann die Repositorys der installierten Runner nach Updates. Nichts wird ohne Klick installiert.
+it: Recupera l'elenco dei runner dal repository di XSEmu: nuovi runner e versioni fissate più recenti. Poi chiede aggiornamenti ai repository dei runner installati. Nulla si installa senza un clic.
+pt: Busca a lista de runners no repositório do XSEmu: runners novos e versões fixadas mais recentes. Depois pergunta aos repositórios dos runners instalados por atualizações. Nada é instalado sem um clique.
+pl: Pobiera listę runnerów z repozytorium XSEmu: nowe runnery i nowsze przypięcia. Potem pyta repozytoria zainstalowanych runnerów o aktualizacje. Nic nie instaluje się bez kliknięcia.
+ru: Загружает список раннеров из репозитория XSEmu: новые раннеры и более новые закреплённые версии. Затем запрашивает обновления у репозиториев установленных раннеров. Ничего не устанавливается без щелчка.
+ja: XSEmu のリポジトリからランナー一覧（新しいランナーと新しい固定版）を取得し、インストール済みランナーのリポジトリに更新を問い合わせます。クリックしない限り何もインストールされません。
+ko: XSEmu 저장소에서 러너 목록(새 러너와 새 고정 버전)을 가져온 뒤, 설치된 러너의 저장소에 업데이트를 묻습니다. 클릭 없이는 아무것도 설치되지 않습니다.
+zh: 从 XSEmu 的仓库获取运行器列表：新的运行器和更新的固定版本。然后向已安装运行器的仓库查询更新。不点击就不会安装任何内容。
+tw: 從 XSEmu 的儲存庫取得執行器清單：新的執行器和更新的固定版本。然後向已安裝執行器的儲存庫查詢更新。不點擊就不會安裝任何內容。
+#70
+es: Lista de runners guardada %1
+fr: Liste des runners enregistrée %1
+de: Runner-Liste gespeichert %1
+it: Elenco dei runner salvato %1
+pt: Lista de runners salva %1
+pl: Lista runnerów zapisana %1
+ru: Список раннеров сохранён %1
+ja: ランナー一覧を保存 %1
+ko: 러너 목록 저장됨 %1
+zh: 运行器列表已保存 %1
+tw: 執行器清單已儲存 %1
+#71
+es: Lista de runners obtenida %1
+fr: Liste des runners récupérée %1
+de: Runner-Liste abgerufen %1
+it: Elenco dei runner recuperato %1
+pt: Lista de runners obtida %1
+pl: Lista runnerów pobrana %1
+ru: Список раннеров получен %1
+ja: ランナー一覧を取得 %1
+ko: 러너 목록 가져옴 %1
+zh: 运行器列表已获取 %1
+tw: 執行器清單已取得 %1
+#72
+es: Lista de runners obtenida %1 desde %2
+fr: Liste des runners récupérée %1 depuis %2
+de: Runner-Liste abgerufen %1 von %2
+it: Elenco dei runner recuperato %1 da %2
+pt: Lista de runners obtida %1 de %2
+pl: Lista runnerów pobrana %1 z %2
+ru: Список раннеров получен %1 из %2
+ja: ランナー一覧を取得 %1（%2 から）
+ko: 러너 목록 가져옴 %1 (%2에서)
+zh: 运行器列表已获取 %1，来自 %2
+tw: 執行器清單已取得 %1，來自 %2
+#73
+es:  · no se pudo actualizar
+fr:  · actualisation impossible
+de:  · Aktualisierung fehlgeschlagen
+it:  · aggiornamento non riuscito
+pt:  · não foi possível atualizar
+pl:  · nie udało się odświeżyć
+ru:  · не удалось обновить
+ja:  · 更新できませんでした
+ko:  · 새로 고칠 수 없음
+zh:  · 无法刷新
+tw:  · 無法重新整理
+#74
+es: Elige un runner por juego en sus detalles. Los runners de la comunidad son proyectos de sus autores y se ejecutan como programas aparte. XSEmu Reloaded instala la versión fijada; cuando el repositorio del runner tiene una versión o commit más nuevo, su tarjeta ofrece esa actualización con un clic.
+fr: Choisissez un runner par jeu dans ses détails. Les runners communautaires sont des projets de leurs auteurs, lancés comme programmes séparés. XSEmu Reloaded installe la version épinglée ; quand le dépôt du runner a une version ou un commit plus récent, sa carte propose cette mise à jour en un clic.
+de: Wählen Sie den Runner pro Spiel in dessen Details. Community-Runner sind Projekte ihrer Autoren und laufen als eigene Programme. XSEmu Reloaded installiert die festgelegte Version; hat das Repository des Runners ein neueres Release oder einen neueren Commit, bietet seine Karte dieses Update per Klick an.
+it: Scegli un runner per ogni gioco nei suoi dettagli. I runner della community sono progetti dei loro autori, eseguiti come programmi separati. XSEmu Reloaded installa la versione fissata; quando il repository del runner ha una release o un commit più recente, la sua scheda offre l'aggiornamento con un clic.
+pt: Escolha um runner por jogo nos detalhes dele. Runners da comunidade são projetos dos autores, rodando como programas separados. O XSEmu Reloaded instala a versão fixada; quando o repositório do runner tem versão ou commit mais novo, o cartão oferece essa atualização com um clique.
+pl: Wybierz runnera dla każdej gry w jej szczegółach. Runnery społeczności to projekty ich autorów, uruchamiane jako osobne programy. XSEmu Reloaded instaluje przypiętą wersję; gdy repozytorium runnera ma nowsze wydanie lub commit, jego karta oferuje aktualizację jednym kliknięciem.
+ru: Раннер для каждой игры выбирается в её подробностях. Раннеры сообщества — проекты своих авторов, они запускаются как отдельные программы. XSEmu Reloaded ставит закреплённую версию; если в репозитории раннера есть новый релиз или коммит, карточка предложит обновление одним щелчком.
+ja: ランナーは各ゲームの詳細で選びます。コミュニティのランナーは作者のプロジェクトで、別プログラムとして動きます。XSEmu Reloaded は固定版をインストールし、ランナーのリポジトリに新しいリリースやコミットがあれば、カードからワンクリックで更新できます。
+ko: 러너는 게임마다 세부 정보에서 고릅니다. 커뮤니티 러너는 작성자의 프로젝트로, 별도 프로그램으로 실행됩니다. XSEmu Reloaded는 고정 버전을 설치하며, 러너 저장소에 새 릴리스나 커밋이 있으면 카드에서 클릭 한 번으로 업데이트할 수 있습니다.
+zh: 在每个游戏的详情中选择运行器。社区运行器是其作者的项目，作为独立程序运行。XSEmu Reloaded 安装固定版本；当运行器仓库有更新的版本或提交时，其卡片会提供一键更新。
+tw: 在每個遊戲的詳細資料中選擇執行器。社群執行器是其作者的專案，作為獨立程式執行。XSEmu Reloaded 安裝固定版本；當執行器儲存庫有更新的版本或提交時，其卡片會提供一鍵更新。
+#75
+es: el Windows SDK
+fr: le SDK Windows
+de: das Windows SDK
+it: il Windows SDK
+pt: o Windows SDK
+pl: Windows SDK
+ru: Windows SDK
+ja: Windows SDK
+ko: Windows SDK
+zh: Windows SDK
+tw: Windows SDK
+#76
+es: integrado
+fr: intégré
+de: eingebaut
+it: integrato
+pt: embutido
+pl: wbudowany
+ru: встроен
+ja: 組み込み
+ko: 내장
+zh: 内置
+tw: 內建
+#77
+es: carpeta local
+fr: dossier local
+de: lokaler Ordner
+it: cartella locale
+pt: pasta local
+pl: folder lokalny
+ru: локальная папка
+ja: ローカルフォルダー
+ko: 로컬 폴더
+zh: 本地文件夹
+tw: 本機資料夾
+#78
+es: de %1
+fr: par %1
+de: von %1
+it: di %1
+pt: de %1
+pl: autor: %1
+ru: автор: %1
+ja: 作者 %1
+ko: 제작 %1
+zh: 作者 %1
+tw: 作者 %1
+#79
+es: fijada %1
+fr: épinglée %1
+de: festgelegt %1
+it: fissata %1
+pt: fixada %1
+pl: przypięta %1
+ru: закреплена %1
+ja: 固定 %1
+ko: 고정 %1
+zh: 固定为 %1
+tw: 固定為 %1
+#80
+es: fijada %1, disponible la última %2
+fr: épinglée %1, dernière %2 disponible
+de: festgelegt %1, neueste %2 verfügbar
+it: fissata %1, disponibile l'ultima %2
+pt: fixada %1, última %2 disponível
+pl: przypięta %1, dostępna najnowsza %2
+ru: закреплена %1, доступна новейшая %2
+ja: 固定 %1、最新 %2 あり
+ko: 고정 %1, 최신 %2 있음
+zh: 固定为 %1，最新 %2 可用
+tw: 固定為 %1，最新 %2 可用
+#81
+es:  (desactivado en Ajustes)
+fr:  (désactivé dans les Paramètres)
+de:  (in den Einstellungen aus)
+it:  (disattivato nelle Impostazioni)
+pt:  (desligado nas Configurações)
+pl:  (wyłączone w Ustawieniach)
+ru:  (выключено в настройках)
+ja: （設定でオフ）
+ko:  (설정에서 끔)
+zh: （已在设置中关闭）
+tw: （已在設定中關閉）
+#82
+es: commit %1
+fr: commit %1
+de: Commit %1
+it: commit %1
+pt: commit %1
+pl: commit %1
+ru: коммит %1
+ja: コミット %1
+ko: 커밋 %1
+zh: 提交 %1
+tw: 提交 %1
+#83
+es: instalado %1
+fr: installé %1
+de: installiert %1
+it: installato %1
+pt: instalado %1
+pl: zainstalowano %1
+ru: установлено %1
+ja: インストール %1
+ko: 설치됨 %1
+zh: 安装于 %1
+tw: 安裝於 %1
+#84
+es: Se compila desde el código en este PC; tiempo de compilación aún sin medir.
+fr: Compilé depuis les sources sur ce PC ; durée de compilation pas encore mesurée.
+de: Wird auf diesem PC aus dem Quellcode gebaut; Build-Dauer noch nicht gemessen.
+it: Compilato dai sorgenti su questo PC; tempo di build non ancora misurato.
+pt: Compilado do código neste PC; tempo de compilação ainda não medido.
+pl: Kompilowany ze źródeł na tym komputerze; czas kompilacji jeszcze nie zmierzony.
+ru: Собирается из исходников на этом ПК; время сборки ещё не измерено.
+ja: この PC でソースからビルドします。ビルド時間は未計測です。
+ko: 이 PC에서 소스로 빌드합니다. 빌드 시간은 아직 측정되지 않았습니다.
+zh: 在这台电脑上从源码构建；构建时间尚未测量。
+tw: 在這台電腦上從原始碼建置；建置時間尚未測量。
+#85
+es: SHA-256
+fr: SHA-256
+de: SHA-256
+it: SHA-256
+pt: SHA-256
+pl: SHA-256
+ru: SHA-256
+ja: SHA-256
+ko: SHA-256
+zh: SHA-256
+tw: SHA-256
+#86
+es: Esta versión no publica SHA-256, así que la descarga no se puede comprobar con el hash del autor. XSEmu Reloaded conserva tu copia funcional hasta que la nueva se descomprime y se encuentra su programa.
+fr: Cette version ne publie pas de SHA-256, donc le téléchargement ne peut pas être vérifié avec l'empreinte de l'éditeur. XSEmu Reloaded garde votre copie fonctionnelle jusqu'à ce que la nouvelle soit décompressée et son programme trouvé.
+de: Dieses Release veröffentlicht keinen SHA-256, daher kann der Download nicht mit dem Hash des Herausgebers geprüft werden. XSEmu Reloaded behält Ihre funktionierende Kopie, bis die neue entpackt und ihr Programm gefunden ist.
+it: Questa release non pubblica lo SHA-256, quindi il download non si può verificare con l'hash dell'autore. XSEmu Reloaded conserva la tua copia funzionante finché la nuova non è decompressa e il suo programma trovato.
+pt: Esta versão não publica SHA-256, então o download não pode ser conferido com o hash do autor. O XSEmu Reloaded mantém sua cópia funcional até a nova ser descompactada e o programa encontrado.
+pl: To wydanie nie publikuje SHA-256, więc pobranego pliku nie da się sprawdzić hashem wydawcy. XSEmu Reloaded zachowuje działającą kopię, dopóki nowa nie zostanie rozpakowana i nie znajdzie jej programu.
+ru: Этот релиз не публикует SHA-256, поэтому загрузку нельзя сверить с хешем автора. XSEmu Reloaded сохраняет рабочую копию, пока новая не распакуется и её программа не будет найдена.
+ja: このリリースは SHA-256 を公開していないため、ダウンロードを公開者のハッシュで確認できません。新しいものが展開されプログラムが見つかるまで、XSEmu Reloaded は動作中のコピーを保持します。
+ko: 이 릴리스는 SHA-256을 게시하지 않아 다운로드를 게시자의 해시로 확인할 수 없습니다. 새 것이 압축 해제되고 프로그램이 확인될 때까지 XSEmu Reloaded가 작동 중인 사본을 유지합니다.
+zh: 此版本未公布 SHA-256，因此无法用发布者的哈希校验下载内容。在新版本解压并找到其程序之前，XSEmu Reloaded 会保留你可用的副本。
+tw: 此版本未公布 SHA-256，因此無法用發布者的雜湊驗證下載內容。在新版本解壓縮並找到其程式之前，XSEmu Reloaded 會保留你可用的副本。
+#87
+es: preguntando de nuevo…
+fr: nouvelle demande…
+de: erneute Anfrage…
+it: nuova richiesta…
+pt: perguntando de novo…
+pl: ponowne zapytanie…
+ru: повторный запрос…
+ja: 再度問い合わせ中…
+ko: 다시 묻는 중…
+zh: 正在重新询问…
+tw: 正在重新詢問…
+#88
+es: no se pudo actualizar: %1
+fr: actualisation impossible : %1
+de: Aktualisierung fehlgeschlagen: %1
+it: aggiornamento non riuscito: %1
+pt: não foi possível atualizar: %1
+pl: nie udało się odświeżyć: %1
+ru: не удалось обновить: %1
+ja: 更新できませんでした: %1
+ko: 새로 고칠 수 없음: %1
+zh: 无法刷新：%1
+tw: 無法重新整理：%1
+#89
+es: XSEmu Reloaded deja de mostrarlo, y los juegos que lo eligieron vuelven a usar el runner predeterminado, que es el recomendado para este PC. Sus archivos se quedan donde están: no se borra ni se mueve nada del disco, así que puedes volver a añadirlo desde su repositorio.
+fr: XSEmu Reloaded cesse de le lister, et les jeux qui l'avaient choisi reprennent le runner par défaut, celui recommandé pour ce PC. Ses fichiers restent en place : rien n'est supprimé ni déplacé, vous pouvez donc le rajouter depuis son dépôt.
+de: XSEmu Reloaded listet ihn nicht mehr, und Spiele, die ihn gewählt hatten, laufen wieder mit dem Standard-Runner, dem für diesen PC empfohlenen. Seine Dateien bleiben, wo sie sind: Nichts wird gelöscht oder verschoben, Sie können ihn also aus seinem Repository erneut hinzufügen.
+it: XSEmu Reloaded smette di elencarlo e i giochi che lo avevano scelto tornano al runner predefinito, quello consigliato per questo PC. I suoi file restano dove sono: nulla viene eliminato o spostato, quindi puoi riaggiungerlo dal suo repository.
+pt: O XSEmu Reloaded deixa de listá-lo, e os jogos que o escolheram voltam a usar o runner padrão, o recomendado para este PC. Os arquivos ficam onde estão: nada é apagado ou movido, então você pode adicioná-lo de novo pelo repositório.
+pl: XSEmu Reloaded przestaje go wyświetlać, a gry, które go wybrały, wracają do domyślnego runnera, zalecanego dla tego komputera. Jego pliki zostają na miejscu: nic nie jest usuwane ani przenoszone, więc możesz go znów dodać z repozytorium.
+ru: XSEmu Reloaded перестаёт его показывать, и игры, выбравшие его, снова используют основной раннер — рекомендованный для этого ПК. Его файлы остаются на месте: на диске ничего не удаляется и не перемещается, так что его можно снова добавить из репозитория.
+ja: XSEmu Reloaded の一覧から外れ、これを選んでいたゲームは既定のランナー（この PC の推奨）に戻ります。ファイルはそのまま残り、ディスク上で削除や移動はしないので、リポジトリから再度追加できます。
+ko: XSEmu Reloaded 목록에서 빠지며, 이것을 고른 게임은 이 PC에 권장되는 기본 러너로 돌아갑니다. 파일은 그대로 남고 디스크에서 삭제·이동되지 않으므로 저장소에서 다시 추가할 수 있습니다.
+zh: XSEmu Reloaded 将不再列出它，选择它的游戏会改回使用默认运行器（即推荐给这台电脑的那个）。其文件保留原处：磁盘上不会删除或移动任何内容，你可以从其仓库再次添加。
+tw: XSEmu Reloaded 將不再列出它，選擇它的遊戲會改回使用預設執行器（即推薦給這台電腦的那個）。其檔案保留原處：磁碟上不會刪除或移動任何內容，你可以從其儲存庫再次新增。
+#90
+es: XCL_EXAMPLE=1
+fr: XCL_EXAMPLE=1
+de: XCL_EXAMPLE=1
+it: XCL_EXAMPLE=1
+pt: XCL_EXAMPLE=1
+pl: XCL_EXAMPLE=1
+ru: XCL_EXAMPLE=1
+ja: XCL_EXAMPLE=1
+ko: XCL_EXAMPLE=1
+zh: XCL_EXAMPLE=1
+tw: XCL_EXAMPLE=1
+#91
+es: 1 variable.
+fr: 1 variable.
+de: 1 Variable.
+it: 1 variabile.
+pt: 1 variável.
+pl: 1 zmienna.
+ru: 1 переменная.
+ja: 変数 1 個。
+ko: 변수 1개.
+zh: 1 个变量。
+tw: 1 個變數。
+#92
+es: %1 variables.
+fr: %1 variables.
+de: %1 Variablen.
+it: %1 variabili.
+pt: %1 variáveis.
+pl: Zmienne: %1.
+ru: Переменных: %1.
+ja: 変数 %1 個。
+ko: 변수 %1개.
+zh: %1 个变量。
+tw: %1 個變數。
+#93
+es: integra el juego en esta ventana
+fr: intègre le jeu dans cette fenêtre
+de: bettet das Spiel in dieses Fenster ein
+it: incorpora il gioco in questa finestra
+pt: incorpora o jogo nesta janela
+pl: osadza grę w tym oknie
+ru: встраивает игру в это окно
+ja: このウィンドウにゲームを埋め込みます
+ko: 이 창에 게임을 넣습니다
+zh: 将游戏嵌入此窗口
+tw: 將遊戲嵌入此視窗
+#94
+es: abre su propia ventana
+fr: ouvre sa propre fenêtre
+de: öffnet ein eigenes Fenster
+it: apre una finestra propria
+pt: abre uma janela própria
+pl: otwiera własne okno
+ru: открывает своё окно
+ja: 専用ウィンドウを開きます
+ko: 자체 창을 엽니다
+zh: 打开独立窗口
+tw: 開啟獨立視窗
+#95
+es: No instalado · se compila desde el código en este PC
+fr: Non installé · compilé depuis les sources sur ce PC
+de: Nicht installiert · wird auf diesem PC aus dem Quellcode gebaut
+it: Non installato · compilato dai sorgenti su questo PC
+pt: Não instalado · compila do código neste PC
+pl: Niezainstalowany · kompiluje się ze źródeł na tym komputerze
+ru: Не установлен · собирается из исходников на этом ПК
+ja: 未インストール · この PC でソースからビルド
+ko: 설치 안 됨 · 이 PC에서 소스로 빌드
+zh: 未安装 · 在这台电脑上从源码构建
+tw: 未安裝 · 在這台電腦上從原始碼建置
+#96
+es:  · solo %1
+fr:  · %1 uniquement
+de:  · nur %1
+it:  · solo %1
+pt:  · só %1
+pl:  · tylko %1
+ru:  · только %1
+ja:  · %1 のみ
+ko:  · %1 전용
+zh:  · 仅限 %1
+tw:  · 僅限 %1
+#97
+es: Las partidas se agrupan por runner. Exporta una ranura para compartir un ZIP o transferirla a otro runner. Si la ranura de destino coincide, se hace antes una copia de seguridad. El lanzador no puede leer misiones, progreso ni tiempo de juego de estas partidas.
+fr: Les sauvegardes sont regroupées par runner. Exportez un emplacement pour partager un ZIP ou le transférer vers un autre runner. Un emplacement cible correspondant est sauvegardé d'abord. Le lanceur ne peut pas lire missions, progression ou temps de jeu dans ces sauvegardes.
+de: Spielstände sind nach Runner gruppiert. Exportieren Sie einen Slot, um ein ZIP zu teilen oder ihn auf einen anderen Runner zu übertragen. Ein passender Ziel-Slot wird vorher gesichert. Der Launcher kann aus diesen Spielständen weder Missionen, Fortschritt noch Spielzeit lesen.
+it: I salvataggi sono raggruppati per runner. Esporta uno slot per condividere uno ZIP o trasferirlo a un altro runner. Uno slot di destinazione corrispondente viene prima salvato. Il launcher non può leggere missioni, completamento o tempo di gioco da questi salvataggi.
+pt: Os saves são agrupados por runner. Exporte um slot para compartilhar um ZIP ou transferi-lo para outro runner. Um slot de destino correspondente recebe backup antes. O launcher não lê missões, progresso nem tempo de jogo desses saves.
+pl: Zapisy są pogrupowane według runnera. Wyeksportuj slot, aby udostępnić ZIP lub przenieść go do innego runnera. Pasujący slot docelowy jest najpierw kopiowany. Launcher nie odczytuje z tych zapisów misji, ukończenia ani czasu gry.
+ru: Сохранения сгруппированы по раннерам. Экспортируйте слот, чтобы поделиться ZIP или перенести его в другой раннер. Совпадающий целевой слот сначала копируется. Лаунчер не читает из этих сохранений миссии, прогресс или время игры.
+ja: セーブはランナーごとにまとめられています。スロットをエクスポートして ZIP で共有したり、別のランナーへ転送したりできます。一致する転送先スロットは先にバックアップされます。ランチャーはこれらのセーブからミッション、進行度、プレイ時間を読み取れません。
+ko: 세이브는 러너별로 묶여 있습니다. 슬롯을 내보내 ZIP으로 공유하거나 다른 러너로 옮길 수 있습니다. 같은 대상 슬롯은 먼저 백업됩니다. 런처는 이 세이브에서 미션, 진행도, 플레이 시간을 읽을 수 없습니다.
+zh: 存档按运行器分组。导出槽位可分享 ZIP 或转移到其他运行器。对应的目标槽位会先备份。启动器无法从这些存档读取任务、完成度或游玩时间。
+tw: 存檔依執行器分組。匯出槽位可分享 ZIP 或轉移到其他執行器。對應的目標槽位會先備份。啟動器無法從這些存檔讀取任務、完成度或遊玩時間。
+#98
+es: Partidas de cada runner, con copias de seguridad y transferencias
+fr: Sauvegardes de chaque runner, avec copies de secours et transferts
+de: Spielstände jedes Runners, mit Sicherungen und Übertragungen
+it: Salvataggi di ogni runner, con backup e trasferimenti
+pt: Saves de cada runner, com backups e transferências
+pl: Zapisy każdego runnera, z kopiami zapasowymi i transferami
+ru: Сохранения каждого раннера с резервными копиями и переносами
+ja: ランナーごとのセーブ（バックアップと転送つき）
+ko: 러너별 세이브, 백업과 전송 포함
+zh: 各运行器的存档，含备份和转移
+tw: 各執行器的存檔，含備份和轉移
+#99
+es: Ningún juego de la biblioteca indica su title id en su MicrosoftGame.config, así que no hay carpetas de partidas que revisar. Añade una carpeta de juegos en la página Biblioteca.
+fr: Aucun jeu de la bibliothèque n'indique son title id dans son MicrosoftGame.config, il n'y a donc aucun dossier de sauvegardes à examiner. Ajoutez un dossier de jeux dans la page Bibliothèque.
+de: Kein Spiel der Bibliothek nennt seine Title-ID in seiner MicrosoftGame.config, daher gibt es keine Spielstandordner zum Durchsuchen. Fügen Sie auf der Seite Bibliothek einen Spieleordner hinzu.
+it: Nessun gioco della libreria indica il suo title id nel MicrosoftGame.config, quindi non ci sono cartelle di salvataggi da esaminare. Aggiungi una cartella di giochi nella pagina Libreria.
+pt: Nenhum jogo da biblioteca informa o title id no MicrosoftGame.config, então não há pastas de saves para olhar. Adicione uma pasta de jogos na página Biblioteca.
+pl: Żadna gra w bibliotece nie podaje title id w MicrosoftGame.config, więc nie ma folderów zapisów do przejrzenia. Dodaj folder gier na stronie Biblioteka.
+ru: Ни одна игра в библиотеке не указывает title id в MicrosoftGame.config, поэтому искать папки сохранений негде. Добавьте папку с играми на странице «Библиотека».
+ja: ライブラリのどのゲームも MicrosoftGame.config に title id を記載していないため、探すセーブフォルダーがありません。ライブラリページでゲームフォルダーを追加してください。
+ko: 라이브러리의 어떤 게임도 MicrosoftGame.config에 title id를 적지 않아 살펴볼 세이브 폴더가 없습니다. 라이브러리 페이지에서 게임 폴더를 추가하세요.
+zh: 游戏库中没有任何游戏在其 MicrosoftGame.config 中注明 title id，因此没有可查找的存档文件夹。请在游戏库页面添加游戏文件夹。
+tw: 遊戲庫中沒有任何遊戲在其 MicrosoftGame.config 中註明 title id，因此沒有可尋找的存檔資料夾。請在遊戲庫頁面新增遊戲資料夾。
+#100
+es: trajo %1 desde %2%3
+fr: a importé %1 depuis %2%3
+de: hat %1 von %2 übernommen%3
+it: ha portato %1 da %2%3
+pt: trouxe %1 de %2%3
+pl: przeniesiono %1 z %2%3
+ru: перенесено %1 из %2%3
+ja: %2 から %1 を取り込みました%3
+ko: %2에서 %1을(를) 가져왔습니다%3
+zh: 已从 %2 带来 %1%3
+tw: 已從 %2 帶來 %1%3
+#101
+es: , con copia de seguridad de la ranura sustituida
+fr: , en sauvegardant l'emplacement remplacé
+de: , mit Sicherung des ersetzten Slots
+it: , con backup dello slot sostituito
+pt: , com backup do slot substituído
+pl: , z kopią zapasową zastąpionego slotu
+ru: , с резервной копией заменённого слота
+ja: （置き換えたスロットはバックアップ済み）
+ko: , 바뀐 슬롯은 백업함
+zh: ，并备份了被替换的槽位
+tw: ，並備份了被取代的槽位
+#102
+es: conservó su propia %1
+fr: a gardé son propre %1
+de: hat sein eigenes %1 behalten
+it: ha mantenuto il proprio %1
+pt: manteve o próprio %1
+pl: zachowano własny %1
+ru: сохранён свой %1
+ja: 自身の %1 を保持しました
+ko: 자체 %1을(를) 유지했습니다
+zh: 保留了自己的 %1
+tw: 保留了自己的 %1
+#103
+es: dejó %1 para que elijas al Jugar (también cambió en %2)
+fr: a laissé %1 à choisir au lancement (il a aussi changé dans %2)
+de: hat %1 zur Wahl beim Spielen gelassen (es änderte sich auch in %2)
+it: ha lasciato %1 da scegliere su Gioca (è cambiato anche in %2)
+pt: deixou %1 para você escolher ao Jogar (mudou também em %2)
+pl: zostawiono %1 do wyboru przy Graj (zmienił się też w %2)
+ru: оставлен %1 на выбор при запуске (он изменился и в %2)
+ja: %1 はプレイ時に選べるよう残しました（%2 でも変更あり）
+ko: %1은(는) 플레이 시 고를 수 있게 남겼습니다(%2에서도 바뀜)
+zh: 留下 %1 供你在开始游戏时选择（它在 %2 中也有更改）
+tw: 留下 %1 供你在開始遊戲時選擇（它在 %2 中也有變更）
+#104
+es: no se pudo sincronizar %1
+fr: synchronisation de %1 impossible
+de: %1 konnte nicht abgeglichen werden
+it: impossibile sincronizzare %1
+pt: não foi possível sincronizar %1
+pl: nie udało się zsynchronizować %1
+ru: не удалось синхронизировать %1
+ja: %1 を同期できませんでした
+ko: %1을(를) 동기화할 수 없음
+zh: 无法同步 %1
+tw: 無法同步 %1
+#105
+es: este juego
+fr: ce jeu
+de: dieses Spiel
+it: questo gioco
+pt: este jogo
+pl: tej gry
+ru: этой игры
+ja: このゲーム
+ko: 이 게임
+zh: 此游戏
+tw: 此遊戲
+#106
+es: La importación se detuvo tras %1 de %2 ranuras: %3
+fr: Importation arrêtée après %1 emplacements sur %2 : %3
+de: Import nach %1 von %2 Slots gestoppt: %3
+it: Importazione interrotta dopo %1 di %2 slot: %3
+pt: Importação parada após %1 de %2 slots: %3
+pl: Import zatrzymany po %1 z %2 slotów: %3
+ru: Импорт остановлен после %1 из %2 слотов: %3
+ja: %2 スロット中 %1 で取り込みが止まりました: %3
+ko: 슬롯 %2개 중 %1개 후 가져오기 중지: %3
+zh: 导入在 %2 个槽位中的第 %1 个后停止：%3
+tw: 匯入在 %2 個槽位中的第 %1 個後停止：%3
+#107
+es: lanzador %1 · Qt %2
+fr: lanceur %1 · Qt %2
+de: Launcher %1 · Qt %2
+it: launcher %1 · Qt %2
+pt: launcher %1 · Qt %2
+pl: launcher %1 · Qt %2
+ru: лаунчер %1 · Qt %2
+ja: ランチャー %1 · Qt %2
+ko: 런처 %1 · Qt %2
+zh: 启动器 %1 · Qt %2
+tw: 啟動器 %1 · Qt %2
+#108
+es: Lo fija XSEMU_EMULATOR en el entorno, que prevalece sobre Elegir.
+fr: Défini par XSEMU_EMULATOR dans l'environnement, qui l'emporte sur Choisir.
+de: Durch XSEMU_EMULATOR in der Umgebung gesetzt, das Vorrang vor Wählen hat.
+it: Impostato da XSEMU_EMULATOR nell'ambiente, che prevale su Scegli.
+pt: Definido por XSEMU_EMULATOR no ambiente, que prevalece sobre Escolher.
+pl: Ustawione przez XSEMU_EMULATOR w środowisku, które ma pierwszeństwo przed Wybierz.
+ru: Задано XSEMU_EMULATOR в окружении, оно важнее «Выбрать».
+ja: 環境変数 XSEMU_EMULATOR で設定されており、「選択」より優先されます。
+ko: 환경의 XSEMU_EMULATOR가 정하며, 선택보다 우선합니다.
+zh: 由环境中的 XSEMU_EMULATOR 设置，优先于“选择”。
+tw: 由環境中的 XSEMU_EMULATOR 設定，優先於「選擇」。
+#109
+es: Los juegos se ejecutan con <b>runners</b> de la comunidad; la tarjeta de cada runner nombra a sus autores y su licencia. XSEmu partió de <b>XCL</b>, la capa de compatibilidad de Xbox Series de los colaboradores de xcl-dev (GPL-3.0-or-later).
+fr: Les jeux se lancent avec des <b>runners</b> communautaires ; la carte de chaque runner nomme ses auteurs et sa licence. XSEmu est parti de <b>XCL</b>, la couche de compatibilité Xbox Series des contributeurs de xcl-dev (GPL-3.0-or-later).
+de: Spiele laufen mit Community-<b>Runnern</b>; die Karte jedes Runners nennt Autoren und Lizenz. XSEmu entstand aus <b>XCL</b>, der Xbox-Series-Kompatibilitätsschicht der xcl-dev-Mitwirkenden (GPL-3.0-or-later).
+it: I giochi girano con <b>runner</b> della community; la scheda di ogni runner indica autori e licenza. XSEmu è nato da <b>XCL</b>, il livello di compatibilità Xbox Series dei contributori di xcl-dev (GPL-3.0-or-later).
+pt: Os jogos rodam com <b>runners</b> da comunidade; o cartão de cada runner cita autores e licença. O XSEmu começou a partir do <b>XCL</b>, a camada de compatibilidade de Xbox Series dos colaboradores do xcl-dev (GPL-3.0-or-later).
+pl: Gry działają z <b>runnerami</b> społeczności; karta każdego runnera podaje autorów i licencję. XSEmu wywodzi się z <b>XCL</b>, warstwy zgodności Xbox Series autorstwa współtwórców xcl-dev (GPL-3.0-or-later).
+ru: Игры запускаются через <b>раннеры</b> сообщества; на карточке каждого раннера указаны авторы и лицензия. XSEmu вырос из <b>XCL</b> — слоя совместимости Xbox Series от участников xcl-dev (GPL-3.0-or-later).
+ja: ゲームはコミュニティの<b>ランナー</b>で動きます。各ランナーのカードに作者とライセンスが記載されています。XSEmu は xcl-dev の貢献者による Xbox Series 互換レイヤー <b>XCL</b> から始まりました（GPL-3.0-or-later）。
+ko: 게임은 커뮤니티 <b>러너</b>로 실행되며, 각 러너 카드에 작성자와 라이선스가 나옵니다. XSEmu는 xcl-dev 기여자들의 Xbox Series 호환 레이어 <b>XCL</b>에서 출발했습니다(GPL-3.0-or-later).
+zh: 游戏通过社区<b>运行器</b>运行；每个运行器的卡片都注明其作者和许可证。XSEmu 源自 xcl-dev 贡献者开发的 Xbox Series 兼容层 <b>XCL</b>（GPL-3.0-or-later）。
+tw: 遊戲透過社群<b>執行器</b>執行；每個執行器的卡片都註明其作者和授權條款。XSEmu 源自 xcl-dev 貢獻者開發的 Xbox Series 相容層 <b>XCL</b>（GPL-3.0-or-later）。
+#110
+es: XSEmu y este lanzador tienen licencia GNU General Public License v3 o posterior. El lanzador usa Qt bajo la GNU Lesser General Public License v3, enlazada dinámicamente.
+fr: XSEmu et ce lanceur sont sous licence GNU General Public License v3 ou ultérieure. Le lanceur utilise Qt sous GNU Lesser General Public License v3, lié dynamiquement.
+de: XSEmu und dieser Launcher stehen unter der GNU General Public License v3 oder neuer. Der Launcher nutzt Qt unter der GNU Lesser General Public License v3, dynamisch gelinkt.
+it: XSEmu e questo launcher sono distribuiti con licenza GNU General Public License v3 o successiva. Il launcher usa Qt con la GNU Lesser General Public License v3, collegato dinamicamente.
+pt: O XSEmu e este launcher são licenciados sob a GNU General Public License v3 ou posterior. O launcher usa Qt sob a GNU Lesser General Public License v3, com vínculo dinâmico.
+pl: XSEmu i ten launcher są objęte licencją GNU General Public License v3 lub nowszą. Launcher używa Qt na licencji GNU Lesser General Public License v3, linkowanego dynamicznie.
+ru: XSEmu и этот лаунчер распространяются по GNU General Public License v3 или новее. Лаунчер использует Qt по GNU Lesser General Public License v3 с динамической компоновкой.
+ja: XSEmu とこのランチャーは GNU General Public License v3 以降でライセンスされています。ランチャーは GNU Lesser General Public License v3 の Qt を動的リンクで使用しています。
+ko: XSEmu와 이 런처는 GNU General Public License v3 이상으로 배포됩니다. 런처는 GNU Lesser General Public License v3의 Qt를 동적 링크로 사용합니다.
+zh: XSEmu 和此启动器采用 GNU General Public License v3 或更高版本授权。启动器以动态链接方式使用 GNU Lesser General Public License v3 下的 Qt。
+tw: XSEmu 和此啟動器採用 GNU General Public License v3 或更新版本授權。啟動器以動態連結方式使用 GNU Lesser General Public License v3 下的 Qt。
+#111
+es: Las imágenes de los juegos (portadas, banners, logos e iconos) vienen de <b>SteamGridDB</b> y las hace su comunidad; el artista de cada imagen aparece en la página de detalles del juego. XSEmu no incluye imágenes de juegos y no está afiliado a SteamGridDB. Las imágenes se obtienen mediante el servicio de imágenes de XSEmu, o con tu propia clave de SteamGridDB si pones una, y se guardan en este PC.
+fr: Les visuels des jeux (jaquettes, bannières, logos et icônes) viennent de <b>SteamGridDB</b> et sont faits par sa communauté ; l'artiste de chaque image est nommé dans la page de détails du jeu. XSEmu ne fournit aucun visuel et n'est pas affilié à SteamGridDB. Les visuels passent par le service d'images de XSEmu, ou par votre propre clé SteamGridDB si vous en définissez une, et sont mis en cache sur ce PC.
+de: Spielgrafiken (Cover, Banner, Logos und Icons) stammen von <b>SteamGridDB</b> und werden von dessen Community erstellt; der Künstler jedes Bildes steht auf der Detailseite des Spiels. XSEmu liefert keine Spielgrafiken und ist nicht mit SteamGridDB verbunden. Grafiken werden über den Grafikdienst von XSEmu oder mit Ihrem eigenen SteamGridDB-Schlüssel geholt und auf diesem PC zwischengespeichert.
+it: Le immagini dei giochi (copertine, banner, loghi e icone) provengono da <b>SteamGridDB</b> e sono create dalla sua community; l'artista di ogni immagine è indicato nella pagina dei dettagli del gioco. XSEmu non include immagini dei giochi e non è affiliato a SteamGridDB. Le immagini arrivano tramite il servizio di XSEmu, o con la tua chiave SteamGridDB se la imposti, e sono salvate su questo PC.
+pt: As artes dos jogos (capas, banners, logos e ícones) vêm do <b>SteamGridDB</b> e são feitas pela comunidade; o artista de cada imagem aparece na página de detalhes do jogo. O XSEmu não traz artes de jogos e não é afiliado ao SteamGridDB. As artes vêm pelo serviço de artes do XSEmu, ou pela sua própria chave do SteamGridDB se você definir uma, e ficam em cache neste PC.
+pl: Grafiki gier (okładki, banery, logo i ikony) pochodzą z <b>SteamGridDB</b> i tworzy je jego społeczność; autor każdego obrazu jest podany na stronie szczegółów gry. XSEmu nie dostarcza grafik gier i nie jest powiązany z SteamGridDB. Grafiki są pobierane przez usługę grafik XSEmu lub Twoim kluczem SteamGridDB, jeśli go ustawisz, i przechowywane na tym komputerze.
+ru: Изображения игр (обложки, баннеры, логотипы и значки) берутся из <b>SteamGridDB</b> и созданы его сообществом; автор каждого изображения указан на странице игры. XSEmu не поставляет изображения игр и не связан со SteamGridDB. Изображения загружаются через сервис XSEmu или по вашему ключу SteamGridDB, если он задан, и кэшируются на этом ПК.
+ja: ゲームのアート（カバー、バナー、ロゴ、アイコン）は <b>SteamGridDB</b> のもので、そのコミュニティが作成しています。各画像の作者はゲームの詳細ページに記載されています。XSEmu はゲームアートを同梱しておらず、SteamGridDB とは無関係です。アートは XSEmu のアートサービス経由、または自分の SteamGridDB キーを設定した場合はそれで取得し、この PC にキャッシュします。
+ko: 게임 아트(커버, 배너, 로고, 아이콘)는 <b>SteamGridDB</b>에서 오며 그 커뮤니티가 만듭니다. 각 이미지의 작가는 게임 세부 정보 페이지에 나옵니다. XSEmu는 게임 아트를 포함하지 않으며 SteamGridDB와 관련이 없습니다. 아트는 XSEmu 아트 서비스나, 직접 설정한 SteamGridDB 키로 가져와 이 PC에 캐시합니다.
+zh: 游戏图片（封面、横幅、标志和图标）来自 <b>SteamGridDB</b>，由其社区制作；每张图片的作者会在游戏详情页中注明。XSEmu 不附带任何游戏图片，与 SteamGridDB 无关联。图片通过 XSEmu 的图片服务获取，若你设置了自己的 SteamGridDB 密钥则用它获取，并缓存在这台电脑上。
+tw: 遊戲圖片（封面、橫幅、標誌和圖示）來自 <b>SteamGridDB</b>，由其社群製作；每張圖片的作者會在遊戲詳細資料頁中註明。XSEmu 不附帶任何遊戲圖片，與 SteamGridDB 無關聯。圖片透過 XSEmu 的圖片服務取得，若你設定了自己的 SteamGridDB 金鑰則用它取得，並快取在這台電腦上。
+#112
+es: examinada %1
+fr: analysé %1
+de: durchsucht %1
+it: analizzata %1
+pt: verificada %1
+pl: przeskanowano %1
+ru: просканировано %1
+ja: スキャン %1
+ko: 검색됨 %1
+zh: 扫描于 %1
+tw: 掃描於 %1
+#113
+es: carpeta no encontrada
+fr: dossier introuvable
+de: Ordner nicht gefunden
+it: cartella non trovata
+pt: pasta não encontrada
+pl: nie znaleziono folderu
+ru: папка не найдена
+ja: フォルダーが見つかりません
+ko: 폴더를 찾을 수 없음
+zh: 未找到文件夹
+tw: 找不到資料夾
+#114
+es: 0 juegos · no se encontró ningún MicrosoftGame.config
+fr: 0 jeu · aucun MicrosoftGame.config trouvé
+de: 0 Spiele · keine MicrosoftGame.config gefunden
+it: 0 giochi · nessun MicrosoftGame.config trovato
+pt: 0 jogos · nenhum MicrosoftGame.config encontrado
+pl: 0 gier · nie znaleziono MicrosoftGame.config
+ru: 0 игр · MicrosoftGame.config не найден
+ja: 0 本 · MicrosoftGame.config が見つかりません
+ko: 게임 0개 · MicrosoftGame.config 없음
+zh: 0 个游戏 · 未找到 MicrosoftGame.config
+tw: 0 個遊戲 · 找不到 MicrosoftGame.config
+#115
+es: Lo fija XSEMU_RUNNERS_DIR en el entorno.
+fr: Défini par XSEMU_RUNNERS_DIR dans l'environnement.
+de: Durch XSEMU_RUNNERS_DIR in der Umgebung gesetzt.
+it: Impostato da XSEMU_RUNNERS_DIR nell'ambiente.
+pt: Definido por XSEMU_RUNNERS_DIR no ambiente.
+pl: Ustawione przez XSEMU_RUNNERS_DIR w środowisku.
+ru: Задано XSEMU_RUNNERS_DIR в окружении.
+ja: 環境変数 XSEMU_RUNNERS_DIR で設定されています。
+ko: 환경의 XSEMU_RUNNERS_DIR가 정합니다.
+zh: 由环境中的 XSEMU_RUNNERS_DIR 设置。
+tw: 由環境中的 XSEMU_RUNNERS_DIR 設定。
+#116
+es: Activado por defecto. XSEmu busca cada juego en SteamGridDB por su nombre y descarga su portada, banner, logo e icono, y los guarda en este PC. No hace falta clave. Desactivado: no se descarga nada y los juegos muestran la ficha Sin portada.
+fr: Activé par défaut. XSEmu cherche chaque jeu sur SteamGridDB par son nom et télécharge sa jaquette, sa bannière, son logo et son icône, puis les garde sur ce PC. Aucune clé requise. Désactivé : rien n'est téléchargé et les jeux affichent la vignette Sans jaquette.
+de: Standardmäßig an. XSEmu sucht jedes Spiel per Name auf SteamGridDB, lädt Cover, Banner, Logo und Icon herunter und behält sie auf diesem PC. Kein Schlüssel nötig. Aus: Nichts wird geladen, und Spiele zeigen die Kachel Kein Cover.
+it: Attivo per impostazione predefinita. XSEmu cerca ogni gioco su SteamGridDB per nome e ne scarica copertina, banner, logo e icona, poi li conserva su questo PC. Nessuna chiave necessaria. Disattivato: non si scarica nulla e i giochi mostrano il riquadro Nessuna copertina.
+pt: Ligado por padrão. O XSEmu procura cada jogo no SteamGridDB pelo nome e baixa capa, banner, logo e ícone, guardando-os neste PC. Não precisa de chave. Desligado: nada é baixado e os jogos mostram o bloco Sem capa.
+pl: Domyślnie włączone. XSEmu wyszukuje każdą grę w SteamGridDB po nazwie i pobiera okładkę, baner, logo i ikonę, a potem trzyma je na tym komputerze. Klucz nie jest potrzebny. Wyłączone: nic nie jest pobierane, a gry pokazują kafelek Brak okładki.
+ru: Включено по умолчанию. XSEmu ищет каждую игру в SteamGridDB по названию, загружает обложку, баннер, логотип и значок и хранит их на этом ПК. Ключ не нужен. Выключено: ничего не загружается, и у игр плитка «Нет обложки».
+ja: 既定でオン。XSEmu は各ゲームを名前で SteamGridDB から探し、カバー、バナー、ロゴ、アイコンをダウンロードしてこの PC に保存します。キーは不要です。オフ: 何もダウンロードせず、ゲームには「カバーアートなし」タイルが表示されます。
+ko: 기본으로 켜짐. XSEmu가 이름으로 SteamGridDB에서 게임을 찾아 커버, 배너, 로고, 아이콘을 받아 이 PC에 보관합니다. 키는 필요 없습니다. 끄면 아무것도 받지 않고 게임에 커버 아트 없음 타일이 표시됩니다.
+zh: 默认开启。XSEmu 会按名称在 SteamGridDB 上查找每个游戏，下载其封面、横幅、标志和图标并保存在这台电脑上。无需密钥。关闭：不下载任何内容，游戏显示“无封面图”方块。
+tw: 預設開啟。XSEmu 會依名稱在 SteamGridDB 上尋找每個遊戲，下載其封面、橫幅、標誌和圖示並儲存在這台電腦上。無需金鑰。關閉：不下載任何內容，遊戲顯示「無封面圖」方塊。
+#117
+es: Avanzado. Con una clave propia (steamgriddb.com, Preferences, API) XSEmu consulta SteamGridDB directamente en vez de usar el servicio de imágenes de XSEmu. Déjalo vacío para usar el servicio.
+fr: Avancé. Avec votre propre clé (steamgriddb.com, Preferences, API), XSEmu interroge SteamGridDB directement au lieu de passer par le service d'images de XSEmu. Laissez vide pour utiliser le service.
+de: Erweitert. Mit einem eigenen Schlüssel (steamgriddb.com, Preferences, API) fragt XSEmu SteamGridDB direkt statt über den Grafikdienst von XSEmu. Leer lassen, um den Dienst zu nutzen.
+it: Avanzato. Con una chiave tua (steamgriddb.com, Preferences, API) XSEmu interroga SteamGridDB direttamente invece del servizio di immagini di XSEmu. Lascialo vuoto per usare il servizio.
+pt: Avançado. Com uma chave própria (steamgriddb.com, Preferences, API) o XSEmu consulta o SteamGridDB diretamente em vez de usar o serviço de artes do XSEmu. Deixe vazio para usar o serviço.
+pl: Zaawansowane. Z własnym kluczem (steamgriddb.com, Preferences, API) XSEmu pyta SteamGridDB bezpośrednio zamiast przez usługę grafik XSEmu. Zostaw puste, aby używać usługi.
+ru: Дополнительно. Со своим ключом (steamgriddb.com, Preferences, API) XSEmu обращается к SteamGridDB напрямую, а не через сервис изображений XSEmu. Оставьте пустым, чтобы использовать сервис.
+ja: 上級者向け。自分のキー（steamgriddb.com の Preferences → API）があれば、XSEmu はアートサービスを通さず SteamGridDB に直接問い合わせます。サービスを使うなら空のままにしてください。
+ko: 고급. 자신의 키(steamgriddb.com, Preferences, API)가 있으면 XSEmu가 아트 서비스 대신 SteamGridDB에 직접 묻습니다. 서비스를 쓰려면 비워 두세요.
+zh: 高级。使用你自己的密钥（steamgriddb.com 的 Preferences → API）时，XSEmu 会直接查询 SteamGridDB，而不经过 XSEmu 的图片服务。留空则使用该服务。
+tw: 進階。使用你自己的金鑰（steamgriddb.com 的 Preferences → API）時，XSEmu 會直接查詢 SteamGridDB，而不經過 XSEmu 的圖片服務。留空則使用該服務。
+#118
+es:  · %1 de VRAM
+fr:  · %1 de VRAM
+de:  · %1 VRAM
+it:  · %1 di VRAM
+pt:  · %1 de VRAM
+pl:  · %1 VRAM
+ru:  · %1 VRAM
+ja:  · VRAM %1
+ko:  · VRAM %1
+zh:  · %1 显存
+tw:  · %1 顯示記憶體
+#119
+es: El menú propio de larp (F10) es parte de larp, no del lanzador. Con su interruptor activado en la tarjeta del runner, larp arranca en el idioma del lanzador; larp aún no tiene japonés ni coreano, así que esos arrancan en inglés.
+fr: Le menu propre de larp (F10) fait partie de larp, pas du lanceur. Avec son interrupteur activé sur la carte du runner, larp démarre dans la langue du lanceur ; larp n'a pas encore de japonais ni de coréen, ceux-ci démarrent donc en anglais.
+de: Das eigene Menü von larp (F10) gehört zu larp, nicht zum Launcher. Mit seinem Schalter auf der Karte des Runners startet larp in der Sprache des Launchers; larp hat noch kein Japanisch oder Koreanisch, diese starten daher auf Englisch.
+it: Il menu di larp (F10) fa parte di larp, non del launcher. Con il suo interruttore attivo sulla scheda del runner, larp parte nella lingua del launcher; larp non ha ancora giapponese né coreano, quindi questi partono in inglese.
+pt: O menu do próprio larp (F10) faz parte do larp, não do launcher. Com a chave ligada no cartão do runner, o larp inicia no idioma do launcher; o larp ainda não tem japonês nem coreano, então esses iniciam em inglês.
+pl: Własne menu larp (F10) jest częścią larp, nie launchera. Z włączonym przełącznikiem na karcie runnera larp startuje w języku launchera; larp nie ma jeszcze japońskiego ani koreańskiego, więc te startują po angielsku.
+ru: Собственное меню larp (F10) — часть larp, а не лаунчера. Если включить его переключатель на карточке раннера, larp запускается на языке лаунчера; японского и корейского в larp пока нет, поэтому они запускаются на английском.
+ja: larp 自身のメニュー（F10）は larp の一部で、ランチャーのものではありません。ランナーのカードでスイッチをオンにすると、larp はランチャーの言語で起動します。larp はまだ日本語と韓国語に対応していないため、これらは英語で起動します。
+ko: larp 자체 메뉴(F10)는 런처가 아니라 larp의 일부입니다. 러너 카드에서 스위치를 켜면 larp가 런처 언어로 시작합니다. larp에는 아직 일본어와 한국어가 없어 이 언어들은 영어로 시작합니다.
+zh: larp 自带的菜单（F10）属于 larp，而非启动器。在运行器卡片上打开其开关后，larp 会以启动器的语言启动；larp 尚无日语和韩语，因此这两种语言会以英语启动。
+tw: larp 內建的選單（F10）屬於 larp，而非啟動器。在執行器卡片上開啟其開關後，larp 會以啟動器的語言啟動；larp 尚無日文和韓文，因此這兩種語言會以英文啟動。
+#120
+es: Automático elige Proton - Experimental en NVIDIA, y el GE-Proton más nuevo (11-16 o posterior) o proton-cachyos en AMD. Elegir carpeta... indica una versión instalada en otro sitio.
+fr: Automatique choisit Proton - Experimental sur NVIDIA, et le GE-Proton le plus récent (11-16 ou plus) ou proton-cachyos sur AMD. Choisir un dossier... désigne une version installée ailleurs.
+de: Automatisch wählt Proton - Experimental bei NVIDIA und das neueste GE-Proton (11-16 oder neuer) oder proton-cachyos bei AMD. Ordner wählen... nennt einen anderswo installierten Build.
+it: Automatico sceglie Proton - Experimental su NVIDIA, e il GE-Proton più recente (11-16 o successivo) o proton-cachyos su AMD. Scegli cartella... indica una build installata altrove.
+pt: Automático escolhe Proton - Experimental na NVIDIA, e o GE-Proton mais novo (11-16 ou posterior) ou proton-cachyos na AMD. Escolher pasta... aponta uma build instalada em outro lugar.
+pl: Automatycznie wybiera Proton - Experimental na NVIDIA oraz najnowszy GE-Proton (11-16 lub nowszy) albo proton-cachyos na AMD. Wybierz folder... wskazuje wersję zainstalowaną gdzie indziej.
+ru: «Автоматически» выбирает Proton - Experimental на NVIDIA и новейший GE-Proton (11-16 или новее) либо proton-cachyos на AMD. «Выбрать папку...» указывает сборку, установленную в другом месте.
+ja: 自動では NVIDIA なら Proton - Experimental、AMD なら最新の GE-Proton（11-16 以降）か proton-cachyos を選びます。「フォルダーを選択...」で他の場所にあるビルドを指定できます。
+ko: 자동은 NVIDIA에서 Proton - Experimental을, AMD에서 최신 GE-Proton(11-16 이상)이나 proton-cachyos를 고릅니다. 폴더 선택...으로 다른 곳에 설치된 빌드를 지정합니다.
+zh: “自动”在 NVIDIA 上选择 Proton - Experimental，在 AMD 上选择最新的 GE-Proton（11-16 或更新）或 proton-cachyos。“选择文件夹...”可指定安装在其他位置的版本。
+tw: 「自動」在 NVIDIA 上選擇 Proton - Experimental，在 AMD 上選擇最新的 GE-Proton（11-16 或更新）或 proton-cachyos。「選擇資料夾...」可指定安裝在其他位置的版本。
+#121
+es: (no encontrado)
+fr: (introuvable)
+de: (nicht gefunden)
+it: (non trovato)
+pt: (não encontrado)
+pl: (nie znaleziono)
+ru: (не найдено)
+ja: （見つかりません）
+ko: (찾을 수 없음)
+zh: （未找到）
+tw: （找不到）
+#122
+es: xcl.log  ·  %1  ·  %2
+fr: xcl.log  ·  %1  ·  %2
+de: xcl.log  ·  %1  ·  %2
+it: xcl.log  ·  %1  ·  %2
+pt: xcl.log  ·  %1  ·  %2
+pl: xcl.log  ·  %1  ·  %2
+ru: xcl.log  ·  %1  ·  %2
+ja: xcl.log  ·  %1  ·  %2
+ko: xcl.log  ·  %1  ·  %2
+zh: xcl.log  ·  %1  ·  %2
+tw: xcl.log  ·  %1  ·  %2
+#123
+es: Las variables de entorno con las que arranca XSEmu Core, una KEY=VALUE por línea. Jugar y Precalentar usan el mismo perfil, así que el precalentamiento llena la caché de shaders que lee el juego. Un juego puede tener su propio perfil en sus detalles.
+fr: Les variables d'environnement avec lesquelles démarre XSEmu Core, une KEY=VALUE par ligne. Jouer et Préchauffer utilisent le même profil, donc le préchauffage remplit le cache de shaders que le jeu lit. Un jeu peut avoir son propre profil dans ses détails.
+de: Die Umgebungsvariablen, mit denen XSEmu Core startet, eine KEY=VALUE pro Zeile. Spielen und Aufwärmen nutzen dasselbe Profil, also füllt das Aufwärmen den Shader-Cache, den das Spiel liest. Ein Spiel kann in seinen Details ein eigenes Profil haben.
+it: Le variabili d'ambiente con cui parte XSEmu Core, una KEY=VALUE per riga. Gioca e Riscaldamento usano lo stesso profilo, così il riscaldamento riempie la cache degli shader letta dal gioco. Un gioco può avere un profilo proprio nei suoi dettagli.
+pt: As variáveis de ambiente com que o XSEmu Core inicia, uma KEY=VALUE por linha. Jogar e Aquecimento usam o mesmo perfil, então o aquecimento preenche o cache de shaders que o jogo lê. Um jogo pode ter perfil próprio nos detalhes.
+pl: Zmienne środowiskowe, z którymi startuje XSEmu Core, jedna KEY=VALUE na wiersz. Graj i Rozgrzewka używają tego samego profilu, więc rozgrzewka wypełnia pamięć shaderów czytaną przez grę. Gra może mieć własny profil w szczegółach.
+ru: Переменные окружения, с которыми запускается XSEmu Core, по одной KEY=VALUE на строку. «Играть» и «Прогрев» используют один профиль, поэтому прогрев заполняет кэш шейдеров, который читает игра. У игры может быть свой профиль в её подробностях.
+ja: XSEmu Core の起動時の環境変数で、1 行に KEY=VALUE を 1 つ書きます。プレイとウォームアップは同じプロファイルを使うため、ウォームアップはゲームが読むシェーダーキャッシュを埋めます。ゲームの詳細で個別のプロファイルを持てます。
+ko: XSEmu Core가 시작할 때 쓰는 환경 변수로, 한 줄에 KEY=VALUE 하나씩입니다. 플레이와 워밍업이 같은 프로필을 쓰므로 워밍업이 게임이 읽는 셰이더 캐시를 채웁니다. 게임은 세부 정보에서 자체 프로필을 가질 수 있습니다.
+zh: XSEmu Core 启动时使用的环境变量，每行一个 KEY=VALUE。“开始游戏”和“预热”使用同一配置，因此预热会填充游戏读取的着色器缓存。游戏可在其详情中拥有自己的配置。
+tw: XSEmu Core 啟動時使用的環境變數，每行一個 KEY=VALUE。「開始遊戲」和「預熱」使用同一設定檔，因此預熱會填入遊戲讀取的著色器快取。遊戲可在其詳細資料中擁有自己的設定檔。
+#124
+es: Los interruptores del traductor como XCL_SHADER_BACKEND, XCL_RECOMP_* y XCL_LOOP_* forman parte de la identidad de la caché de shaders. Cambiar uno inicia una nueva generación de caché, así que el siguiente precalentamiento lo compila todo de nuevo.
+fr: Les interrupteurs du traducteur comme XCL_SHADER_BACKEND, XCL_RECOMP_* et XCL_LOOP_* font partie de l'identité du cache de shaders. En changer un démarre une nouvelle génération de cache, et le prochain préchauffage recompile tout.
+de: Übersetzer-Schalter wie XCL_SHADER_BACKEND, XCL_RECOMP_* und XCL_LOOP_* gehören zur Identität des Shader-Caches. Ändert man einen, beginnt eine neue Cache-Generation, und das nächste Aufwärmen baut alles neu.
+it: Gli interruttori del traduttore come XCL_SHADER_BACKEND, XCL_RECOMP_* e XCL_LOOP_* fanno parte dell'identità della cache degli shader. Cambiarne uno avvia una nuova generazione di cache, quindi il prossimo riscaldamento ricompila tutto.
+pt: Chaves do tradutor como XCL_SHADER_BACKEND, XCL_RECOMP_* e XCL_LOOP_* fazem parte da identidade do cache de shaders. Mudar uma inicia uma nova geração de cache, então o próximo aquecimento compila tudo de novo.
+pl: Przełączniki translatora, takie jak XCL_SHADER_BACKEND, XCL_RECOMP_* i XCL_LOOP_*, są częścią tożsamości pamięci shaderów. Zmiana jednego rozpoczyna nową generację pamięci, więc następna rozgrzewka buduje wszystko od nowa.
+ru: Переключатели транслятора, такие как XCL_SHADER_BACKEND, XCL_RECOMP_* и XCL_LOOP_*, входят в идентичность кэша шейдеров. Изменение любого начинает новое поколение кэша, и следующий прогрев соберёт всё заново.
+ja: XCL_SHADER_BACKEND、XCL_RECOMP_*、XCL_LOOP_* などのトランスレーターのスイッチはシェーダーキャッシュの識別に含まれます。1 つでも変えると新しいキャッシュ世代になり、次のウォームアップですべて再ビルドされます。
+ko: XCL_SHADER_BACKEND, XCL_RECOMP_*, XCL_LOOP_* 같은 변환기 스위치는 셰이더 캐시 식별에 포함됩니다. 하나라도 바꾸면 새 캐시 세대가 시작되어 다음 워밍업이 모두 다시 빌드합니다.
+zh: XCL_SHADER_BACKEND、XCL_RECOMP_*、XCL_LOOP_* 等转译器开关是着色器缓存标识的一部分。更改任意一个都会开始新一代缓存，因此下次预热会全部重新构建。
+tw: XCL_SHADER_BACKEND、XCL_RECOMP_*、XCL_LOOP_* 等轉譯器開關是著色器快取識別的一部分。變更任意一個都會開始新一代快取，因此下次預熱會全部重新建置。
+#125
+es: El perfil se aplica encima del xcl.toml de cada juego y del entorno propio del lanzador: XCL_DISPLAY_MODE y XCL_ADAPTER aquí prevalecen sobre Gráficos, Modo de pantalla y Adaptador D3D12. %1 vienen de sus propios ajustes; una línea que nombre alguno de ellos no se usa.
+fr: Le profil s'applique par-dessus le xcl.toml de chaque jeu et l'environnement propre du lanceur : XCL_DISPLAY_MODE et XCL_ADAPTER ici l'emportent sur Graphismes, Mode d'affichage et Adaptateur D3D12. %1 viennent de leurs propres réglages ; une ligne en nommant un n'est pas utilisée.
+de: Das Profil gilt über der xcl.toml jedes Spiels und der eigenen Umgebung des Launchers: XCL_DISPLAY_MODE und XCL_ADAPTER hier haben Vorrang vor Grafik, Anzeigemodus und D3D12-Adapter. %1 kommen aus ihren eigenen Einstellungen; eine Zeile, die eines davon nennt, wird nicht verwendet.
+it: Il profilo si applica sopra l'xcl.toml di ogni gioco e l'ambiente proprio del launcher: XCL_DISPLAY_MODE e XCL_ADAPTER qui prevalgono su Grafica, Modalità di visualizzazione e Adattatore D3D12. %1 provengono dalle proprie impostazioni; una riga che ne nomina uno non viene usata.
+pt: O perfil se aplica por cima do xcl.toml de cada jogo e do ambiente do próprio launcher: XCL_DISPLAY_MODE e XCL_ADAPTER aqui prevalecem sobre Gráficos, Modo de exibição e Adaptador D3D12. %1 vêm das próprias configurações; uma linha que cite um deles não é usada.
+pl: Profil działa na wierzchu xcl.toml każdej gry i własnego środowiska launchera: XCL_DISPLAY_MODE i XCL_ADAPTER tutaj mają pierwszeństwo przed Grafika, Tryb wyświetlania i Karta D3D12. %1 pochodzą z własnych ustawień; wiersz wymieniający któreś z nich nie jest używany.
+ru: Профиль применяется поверх xcl.toml каждой игры и окружения самого лаунчера: XCL_DISPLAY_MODE и XCL_ADAPTER здесь важнее «Графики», «Режима экрана» и «Адаптера D3D12». %1 берутся из своих настроек; строка с любым из них не используется.
+ja: プロファイルは各ゲームの xcl.toml とランチャー自身の環境の上に適用されます。ここでの XCL_DISPLAY_MODE と XCL_ADAPTER は「グラフィックス」「ディスプレイモード」「D3D12 アダプター」より優先されます。%1 は専用の設定から取られ、それらを指定した行は使われません。
+ko: 프로필은 각 게임의 xcl.toml과 런처 자체 환경 위에 적용됩니다. 여기의 XCL_DISPLAY_MODE와 XCL_ADAPTER가 그래픽, 디스플레이 모드, D3D12 어댑터보다 우선합니다. %1은(는) 각자의 설정에서 오며, 그중 하나를 지정한 줄은 쓰이지 않습니다.
+zh: 此配置叠加在每个游戏的 xcl.toml 和启动器自身环境之上：此处的 XCL_DISPLAY_MODE 和 XCL_ADAPTER 优先于“图形”“显示模式”和“D3D12 适配器”。%1 来自各自的设置；包含其中任一项的行不会被使用。
+tw: 此設定檔疊加在每個遊戲的 xcl.toml 和啟動器自身環境之上：此處的 XCL_DISPLAY_MODE 和 XCL_ADAPTER 優先於「圖形」「顯示模式」和「D3D12 介面卡」。%1 來自各自的設定；包含其中任一項的行不會被使用。
+#126
+es: Antes de jugar, y al cambiar su Se ejecuta con, las partidas más nuevas de la carpeta de cualquier otro runner se convierten a las del runner elegido y se colocan. Si ambos lados cambiaron desde la última sincronización, se te pregunta cuál conservar.
+fr: Avant de jouer, et quand vous changez son Se lance avec, les sauvegardes plus récentes du dossier d'un autre runner sont converties pour le runner choisi et mises en place. Si les deux côtés ont changé depuis la dernière synchronisation, on vous demande laquelle garder.
+de: Vor dem Spielen und beim Ändern von Läuft mit werden neuere Spielstände im Ordner eines anderen Runners in die des gewählten Runners umgewandelt und eingesetzt. Haben sich beide Seiten seit dem letzten Abgleich geändert, werden Sie gefragt, welche bleibt.
+it: Prima di giocare, e quando cambi il suo Gira con, i salvataggi più recenti nella cartella di un altro runner vengono convertiti per il runner scelto e messi al loro posto. Se entrambi i lati sono cambiati dall'ultima sincronizzazione, ti viene chiesto quale tenere.
+pt: Antes de jogar, e quando você muda o Roda com, saves mais novos na pasta de qualquer outro runner são convertidos para os do runner escolhido e colocados no lugar. Se os dois lados mudaram desde a última sincronização, você escolhe qual manter.
+pl: Przed grą, i gdy zmieniasz jej Działa z, nowsze zapisy z folderu innego runnera są konwertowane na zapisy wybranego runnera i umieszczane na miejscu. Jeśli obie strony zmieniły się od ostatniej synchronizacji, zostaniesz zapytany, którą zachować.
+ru: Перед игрой и при смене «Запускается через» более новые сохранения из папки любого другого раннера конвертируются для выбранного раннера и кладутся на место. Если с последней синхронизации изменились обе стороны, вас спросят, что оставить.
+ja: プレイ前、および「実行に使う」を変更したときに、他のランナーのフォルダーにある新しいセーブを選択中のランナー用に変換して配置します。前回の同期以降に双方が変更されていれば、どちらを残すか確認します。
+ko: 플레이 전, 그리고 실행 러너를 바꿀 때 다른 러너 폴더의 더 새로운 세이브를 고른 러너용으로 변환해 넣습니다. 마지막 동기화 이후 양쪽 모두 바뀌었다면 어느 쪽을 유지할지 묻습니다.
+zh: 开始游戏前，以及更改其“运行方式”时，其他运行器文件夹中较新的存档会被转换为所选运行器的存档并放置到位。如果双方自上次同步后都有更改，会询问你保留哪一个。
+tw: 開始遊戲前，以及變更其「執行方式」時，其他執行器資料夾中較新的存檔會被轉換為所選執行器的存檔並放置到位。如果雙方自上次同步後都有變更，會詢問你保留哪一個。
+#127
+es: Cada ranura que sustituye una sincronización se copia antes; restáurala desde la página Partidas. Desactivado, las partidas se quedan donde las escribió cada runner, y Transferir en la página Partidas las sigue copiando a mano.
+fr: Chaque emplacement remplacé par une synchronisation est sauvegardé d'abord ; restaurez-le depuis la page Sauvegardes. Désactivé, les sauvegardes restent là où chaque runner les a écrites, et Transférer dans la page Sauvegardes les copie toujours à la main.
+de: Jeder Slot, den ein Abgleich ersetzt, wird vorher gesichert; stellen Sie ihn auf der Seite Spielstände wieder her. Aus: Spielstände bleiben, wo jeder Runner sie schrieb, und Übertragen auf der Seite Spielstände kopiert sie weiterhin von Hand.
+it: Ogni slot sostituito da una sincronizzazione viene prima salvato; ripristinalo dalla pagina Salvataggi. Disattivato, i salvataggi restano dove li ha scritti ogni runner, e Trasferisci nella pagina Salvataggi li copia ancora a mano.
+pt: Cada slot que uma sincronização substitui recebe backup antes; restaure-o pela página Saves. Desligado, os saves ficam onde cada runner os gravou, e Transferir na página Saves ainda os copia manualmente.
+pl: Każdy slot zastępowany przez synchronizację jest najpierw kopiowany; przywróć go ze strony Zapisy. Po wyłączeniu zapisy zostają tam, gdzie zapisał je runner, a Przenieś na stronie Zapisy nadal kopiuje je ręcznie.
+ru: Каждый слот, заменяемый синхронизацией, сначала копируется; восстановите его на странице «Сохранения». Если выключено, сохранения остаются там, где их записал раннер, а «Перенести» на странице «Сохранения» по-прежнему копирует их вручную.
+ja: 同期で置き換えるスロットは先にバックアップされ、セーブページから復元できます。オフにすると、セーブは各ランナーが書いた場所に残り、セーブページの「転送」で手動コピーできます。
+ko: 동기화가 바꾸는 슬롯은 먼저 백업되며 세이브 페이지에서 복원할 수 있습니다. 끄면 세이브는 각 러너가 쓴 곳에 남고, 세이브 페이지의 전송으로 직접 복사할 수 있습니다.
+zh: 同步替换的每个槽位都会先备份；可在存档页面恢复。关闭后，存档保留在各运行器写入的位置，存档页面的“转移”仍可手动复制。
+tw: 同步取代的每個槽位都會先備份；可在存檔頁面還原。關閉後，存檔保留在各執行器寫入的位置，存檔頁面的「轉移」仍可手動複製。
+#128
+es: Lo fija XCL_DXIL_CACHE en el entorno.
+fr: Défini par XCL_DXIL_CACHE dans l'environnement.
+de: Durch XCL_DXIL_CACHE in der Umgebung gesetzt.
+it: Impostato da XCL_DXIL_CACHE nell'ambiente.
+pt: Definido por XCL_DXIL_CACHE no ambiente.
+pl: Ustawione przez XCL_DXIL_CACHE w środowisku.
+ru: Задано XCL_DXIL_CACHE в окружении.
+ja: 環境変数 XCL_DXIL_CACHE で設定されています。
+ko: 환경의 XCL_DXIL_CACHE가 정합니다.
+zh: 由环境中的 XCL_DXIL_CACHE 设置。
+tw: 由環境中的 XCL_DXIL_CACHE 設定。
+#129
+es: , %1 blobs del controlador
+fr: , %1 blobs du pilote
+de: , %1 Treiber-Blobs
+it: , %1 blob del driver
+pt: , %1 blobs do driver
+pl: , blobów sterownika: %1
+ru: , блобов драйвера: %1
+ja: 、ドライバー blob %1 個
+ko: , 드라이버 blob %1개
+zh: ，%1 个驱动 blob
+tw: ，%1 個驅動程式 blob
+#130
+es: , compartido por todos tus juegos.
+fr: , partagé par tous vos jeux.
+de: , von allen Ihren Spielen geteilt.
+it: , condiviso da tutti i tuoi giochi.
+pt: , compartilhado por todos os seus jogos.
+pl: , wspólne dla wszystkich gier.
+ru: , общий для всех ваших игр.
+ja: 。すべてのゲームで共有されます。
+ko: , 모든 게임이 공유합니다.
+zh: ，由你的所有游戏共用。
+tw: ，由你的所有遊戲共用。
+#131
+es: todos los shaders compilados
+fr: tous les shaders compilés
+de: jeden kompilierten Shader
+it: tutti gli shader compilati
+pt: todos os shaders compilados
+pl: wszystkie skompilowane shadery
+ru: все скомпилированные шейдеры
+ja: コンパイル済みのすべてのシェーダー
+ko: 컴파일된 모든 셰이더
+zh: 所有已编译的着色器
+tw: 所有已編譯的著色器
+#132
+es:  · las rutas de este PC se quedan aquí
+fr:  · les chemins de ce PC restent ici
+de:  · Pfade auf diesem PC bleiben hier
+it:  · i percorsi di questo PC restano qui
+pt:  · os caminhos deste PC ficam aqui
+pl:  · ścieżki z tego komputera zostają tutaj
+ru:  · пути на этом ПК остаются здесь
+ja:  · この PC のパスはここに残ります
+ko:  · 이 PC의 경로는 여기에 남음
+zh:  · 这台电脑上的路径保留在本地
+tw:  · 這台電腦上的路徑保留在本機
+#133
+es: 1 ajuste
+fr: 1 réglage
+de: 1 Einstellung
+it: 1 impostazione
+pt: 1 configuração
+pl: 1 ustawienie
+ru: 1 настройка
+ja: 設定 1 件
+ko: 설정 1개
+zh: 1 项设置
+tw: 1 項設定
+#134
+es: %1 MB
+fr: %1 Mo
+de: %1 MB
+it: %1 MB
+pt: %1 MB
+pl: %1 MB
+ru: %1 МБ
+ja: %1 MB
+ko: %1MB
+zh: %1 MB
+tw: %1 MB
+#135
+es:  y
+fr:  et
+de:  und
+it:  e
+pt:  e
+pl:  i
+ru:  и
+ja: 、
+ko: ,
+zh: 和
+tw: 和
+#136
+es:  Detén el juego para precalentar.
+fr:  Arrêtez le jeu pour préchauffer.
+de:  Beenden Sie das Spiel zum Aufwärmen.
+it:  Ferma il gioco per il riscaldamento.
+pt:  Pare o jogo para aquecer.
+pl:  Zatrzymaj grę, aby rozgrzać.
+ru:  Остановите игру для прогрева.
+ja: ウォームアップするにはゲームを停止してください。
+ko:  워밍업하려면 게임을 멈추세요.
+zh: 停止游戏后才能预热。
+tw: 停止遊戲後才能預熱。
+#137
+es:  Detén el juego para precalentar %1.
+fr:  Arrêtez le jeu pour préchauffer %1.
+de:  Beenden Sie das Spiel, um %1 aufzuwärmen.
+it:  Ferma il gioco per riscaldare %1.
+pt:  Pare o jogo para aquecer %1.
+pl:  Zatrzymaj grę, aby rozgrzać %1.
+ru:  Остановите игру, чтобы прогреть %1.
+ja: %1 をウォームアップするにはゲームを停止してください。
+ko:  %1을(를) 워밍업하려면 게임을 멈추세요.
+zh: 停止游戏后才能预热 %1。
+tw: 停止遊戲後才能預熱 %1。
+#138
+es: %1 claves/s
+fr: %1 clés/s
+de: %1 Schlüssel/s
+it: %1 chiavi/s
+pt: %1 chaves/s
+pl: %1 kluczy/s
+ru: %1 ключей/с
+ja: %1 キー/秒
+ko: %1키/초
+zh: %1 键/秒
+tw: %1 鍵/秒
+#139
+es: en %1 de %2
+fr: à %1 sur %2
+de: bei %1 von %2
+it: a %1 di %2
+pt: em %1 de %2
+pl: na %1 z %2
+ru: на %1 из %2
+ja: %1/%2 の時点
+ko: %2 중 %1 지점
+zh: 在 %1/%2 处
+tw: 在 %1/%2 處
+#140
+es: %1 compilados · no falta nada
+fr: %1 compilés · rien ne reste
+de: %1 gebaut · nichts übrig
+it: %1 compilate · niente rimanente
+pt: %1 compilados · nada faltando
+pl: Zbudowano %1 · nic nie zostało
+ru: Собрано %1 · ничего не осталось
+ja: %1 ビルド済み · 残りなし
+ko: %1 빌드됨 · 남은 것 없음
+zh: 已构建 %1 · 无剩余
+tw: 已建置 %1 · 無剩餘
+#141
+es: detenido en %1 en %2 de %3
+fr: arrêté pendant %1 à %2 sur %3
+de: in %1 bei %2 von %3 gestoppt
+it: interrotto in %1 a %2 di %3
+pt: parado em %1 em %2 de %3
+pl: zatrzymano w %1 na %2 z %3
+ru: остановлено на этапе %1 на %2 из %3
+ja: %1 で %2/%3 の時点で停止
+ko: %1 단계 %3 중 %2에서 멈춤
+zh: 在 %1 阶段的 %2/%3 处停止
+tw: 在 %1 階段的 %2/%3 處停止
+#142
+es: %1 claves/s de media
+fr: %1 clés/s en moyenne
+de: %1 Schlüssel/s im Schnitt
+it: %1 chiavi/s in media
+pt: %1 chaves/s em média
+pl: średnio %1 kluczy/s
+ru: в среднем %1 ключей/с
+ja: 平均 %1 キー/秒
+ko: 평균 %1키/초
+zh: 平均 %1 键/秒
+tw: 平均 %1 鍵/秒
+#143
+es:  Continuar vuelve a intentarlos.
+fr:  Continuer les réessaie.
+de:  Fortsetzen versucht sie erneut.
+it:  Continua li riprova.
+pt:  Continuar tenta de novo.
+pl:  Kontynuuj ponowi je.
+ru:  «Продолжить» попробует их снова.
+ja: 「続行」で再試行します。
+ko:  계속하기가 다시 시도합니다.
+zh: “继续”会再次尝试它们。
+tw: 「繼續」會再次嘗試它們。
+#144
+es: última ejecución %1
+fr: dernière exécution %1
+de: letzter Lauf %1
+it: ultima esecuzione %1
+pt: última execução %1
+pl: ostatnie uruchomienie %1
+ru: последний запуск %1
+ja: 前回の実行 %1
+ko: 마지막 실행 %1
+zh: 上次运行 %1
+tw: 上次執行 %1
+#145
+es: una pasada se detuvo en %1
+fr: un passage s'est arrêté pendant %1
+de: ein Durchgang stoppte in %1
+it: un passaggio si è fermato in %1
+pt: uma passada parou em %1
+pl: przebieg zatrzymał się w %1
+ru: проход остановился на этапе %1
+ja: パスが %1 で停止
+ko: 단계가 %1에서 멈춤
+zh: 一轮在 %1 阶段停止
+tw: 一輪在 %1 階段停止
+#146
+es: una pasada se interrumpió
+fr: un passage a été interrompu
+de: ein Durchgang wurde unterbrochen
+it: un passaggio è stato interrotto
+pt: uma passada foi interrompida
+pl: przebieg został przerwany
+ru: проход был прерван
+ja: パスが中断されました
+ko: 단계가 중단됨
+zh: 一轮被中断
+tw: 一輪被中斷
+#147
+es: nunca precalentado
+fr: jamais préchauffé
+de: nie aufgewärmt
+it: mai riscaldato
+pt: nunca aquecido
+pl: nigdy nie rozgrzany
+ru: ни разу не прогрет
+ja: 未ウォームアップ
+ko: 워밍업한 적 없음
+zh: 从未预热
+tw: 從未預熱
+#148
+es: , unos %1 en este PC
+fr: , environ %1 sur ce PC
+de: , etwa %1 auf diesem PC
+it: , circa %1 su questo PC
+pt: , cerca de %1 neste PC
+pl: , około %1 na tym komputerze
+ru: , около %1 на этом ПК
+ja: 、この PC で約 %1
+ko: , 이 PC에서 약 %1
+zh: ，在这台电脑上约 %1
+tw: ，在這台電腦上約 %1
+#149
+es: %1 / unos %2
+fr: %1 / environ %2
+de: %1 / etwa %2
+it: %1 / circa %2
+pt: %1 / cerca de %2
+pl: %1 / około %2
+ru: %1 / около %2
+ja: %1 / 約 %2
+ko: %1 / 약 %2
+zh: %1 / 约 %2
+tw: %1 / 約 %2
+#150
+es: %1/s de media
+fr: %1/s en moyenne
+de: %1/s im Schnitt
+it: %1/s in media
+pt: %1/s em média
+pl: średnio %1/s
+ru: в среднем %1/с
+ja: 平均 %1/秒
+ko: 평균 %1/초
+zh: 平均 %1/秒
+tw: 平均 %1/秒
