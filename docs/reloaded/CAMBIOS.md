@@ -76,6 +76,20 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
 ## Aspecto
 
 - Paleta roja, negra y gris (claro y oscuro); logotipo en rojo.
+- Icono del programa (`assets/logo/XSEmu.ico`) en rojo, generado por `scripts/make_icon.py` a partir
+  del logotipo.
+
+## Publicación
+
+- El programa y los archivos de publicación se llaman `XSEmuReloaded` (zip de Windows, AppImage,
+  workflows), y la autoactualización busca `XSEmuReloaded.exe` dentro del zip.
+- El zip lleva `mods\AlicuecanoV6`, comprobado contra su `paquete.json`, y el manifiesto lo anota
+  (`modMenu`).
+
+## Limpieza
+
+- `RunnerDetect.cpp` y `DevLever.cpp` ya no tienen código de los runners quitados; la búsqueda de
+  partidas de runners antiguos se mantiene para poder recuperarlas.
 
 ## Errores corregidos
 

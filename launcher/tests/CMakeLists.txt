@@ -1,8 +1,14 @@
 find_package(Qt6 REQUIRED COMPONENTS Test)
 
+# xsemu_test(name [catalog]): the built-in runner list is upstream XSEmu's (scripts/test_data), or the
+# catalog target given (xsemu_catalog_real: runners/catalog.json)
 function(xsemu_test name)
+    set(catalog xsemu_catalog_upstream)
+    if(ARGC GREATER 1)
+        set(catalog ${ARGV1})
+    endif()
     add_executable(${name} ${name}.cpp)
-    target_link_libraries(${name} PRIVATE xsemu_core xsemu_catalog_upstream Qt6::Test)
+    target_link_libraries(${name} PRIVATE xsemu_core ${catalog} Qt6::Test)
     target_compile_definitions(${name} PRIVATE
         XSEMU_FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures"
         XSEMU_PROTOCOL_DOC="${CMAKE_CURRENT_SOURCE_DIR}/../../docs/launcher-protocol.md")
@@ -27,7 +33,7 @@ xsemu_test(tst_toolchains)
 xsemu_test(tst_settings)
 xsemu_test(tst_runners)
 xsemu_test(tst_runnercatalog)
-xsemu_test(tst_runnerdetect)
+xsemu_test(tst_runnerdetect xsemu_catalog_real)
 target_compile_definitions(tst_runnercatalog PRIVATE XSEMU_RUNNER_CATALOG_FILE="${XSEMU_UPSTREAM_CATALOG}" XSEMU_REAL_RUNNER_CATALOG_FILE="${XSEMU_RUNNER_CATALOG}")
 xsemu_test(tst_settingsprofile)
 xsemu_test(tst_quickstart)

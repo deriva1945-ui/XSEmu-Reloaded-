@@ -57,13 +57,12 @@ arreglo del botón Quitar) llegaron en la v0.7.0 y ya están en la base.
    código de larp o proponer los cambios a LarpCity. Mientras, el lanzador ya abre el F10 en tu
    idioma cuando larp lo tiene (sin japonés ni coreano).
 4. ~~Integrar AlicuecanoV6~~: hecho en la segunda sesión (ver abajo).
-5. **Icono `.ico`** aún azul (falta una herramienta para regenerarlo).
+5. ~~Icono `.ico` aún azul~~: hecho en la tercera sesión (ver abajo).
 6. **Paquete AMD**: la ruta `Larp/bin/larp.exe` dentro del zip AMD no está verificada con una
    descarga real.
 7. **Portadas**: el proxy de SteamGridDB que usa el lanzador es de XSEmu; habría que tener uno propio
    o usar la clave personal.
-8. Código muerto de los runners quitados en `RunnerDetect.cpp` y en las herramientas de desarrollo
-   (`DevLever.cpp`): no afecta al uso, se limpiará.
+8. ~~Código muerto de los runners quitados~~: hecho en la tercera sesión (ver abajo).
 9. El **XSEmu Core** (descontinuado por XSEmu) sigue en el repositorio sin cambios.
 
 ## Segunda sesión (8 de diciembre de 2026): mod menu y traducciones
@@ -80,12 +79,33 @@ arreglo del botón Quitar) llegaron en la v0.7.0 y ya están en la base.
 - **No se ha tocado** la instalación de larp en `%LOCALAPPDATA%\XSEmu\runners\larp` ni las partidas:
   XSEmu Reloaded guarda sus runners en `%LOCALAPPDATA%\XSEmuReloaded\`, y el instalador solo actúa
   cuando pulsas el botón.
-- `scripts/package_release.py` aún no mete `mods\AlicuecanoV6` en el zip de publicación: para
-  repartir el lanzador, copia la carpeta `build\Release` entera.
+- ~~`scripts/package_release.py` aún no mete `mods\AlicuecanoV6` en el zip~~: hecho en la tercera
+  sesión (ver abajo).
 - Créditos y licencias de ScriptHook VI (modpapi, GPL-3.0) y AlicuecanoV6 (GPL-3.0) en `CREDITOS.md` y
   `THIRD_PARTY.md`, con la obligación de compartir el código fuente junto a los binarios.
 - `scripts/wording_sweep.py --check` pasa: el nombre "ScriptHook VI" cuenta como nombre de proyecto,
   `nvapi.h` (de NVIDIA, sin cambios) no se revisa, y los créditos ya no nombran el juego ni su editora.
+
+## Tercera sesión (8 de diciembre de 2026): publicación, icono y limpieza
+
+- **El zip de publicación lleva el mod menu**: `scripts/package_release.py` comprueba el SHA-256 de cada
+  archivo de `mods\AlicuecanoV6` con su `paquete.json` (si no cuadra, no empaqueta) y lo anota en
+  `xsemu-manifest.json` (`modMenu`). Pruebas en `scripts/test_package_release.py`.
+- **Nombres de publicación corregidos**: el programa se llama `XSEmuReloaded.exe`, pero el empaquetado,
+  los workflows y la AppImage seguían buscando `XSEmuLauncher`; la autoactualización no habría
+  encontrado el programa dentro del zip. Ahora todo usa `XSEmuReloaded` (los workflows de GitHub no se
+  han podido ejecutar todavía).
+- **Icono rojo**: `scripts/make_icon.py` dibuja `assets/logo/XSEmu.ico` (16 a 256 px) a partir de
+  `xsemu-mark.svg` sin instalar nada; `--check` y `scripts/test_make_icon.py` comprueban que está al día.
+- **Código de los runners quitados**: `RunnerDetect.cpp` ya solo reconoce paquetes larp y larp-amd, y
+  las herramientas de desarrollo (`DevLever.cpp`) muestran larp en vez de los runners quitados. La
+  búsqueda de partidas de runners antiguos se queda a propósito: sirve para recuperar partidas viejas.
+  `tst_runnerdetect` se ha reescrito sobre la lista real de runners (`xsemu_catalog_real`).
+- **Copia cancelada**: al cancelar la copia de un paquete larp (carpeta `Larp\`), quedaba una carpeta
+  `app\` vacía en el runner; ahora se quita también (`RunnerManager.cpp`). Lo encontró el test nuevo.
+- **Carpetas de runner de un XSEmu anterior**: una carpeta de larp copiada de otro XSEmu
+  (`app\Larp\bin\larp.exe`) no se reconocía como tal, porque su `runner.json` queda cuatro carpetas
+  por encima del programa y solo se buscaba tres (`RunnerDetect.cpp`).
 
 ## Aviso
 

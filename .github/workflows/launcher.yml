@@ -120,10 +120,10 @@ jobs:
             Get-Content "$name.log"
             if ($code -ne 0) { exit $code }
           }
-      - name: Upload XSEmuLauncher
+      - name: Upload XSEmuReloaded
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: XSEmuLauncher-windows
+          name: XSEmuReloaded-windows
           path: dist/
           if-no-files-found: error
       - name: Test release updater and marker policy
@@ -219,13 +219,13 @@ jobs:
         shell: pwsh
         run: ./scripts/configure-launcher-release.ps1 -Version 0.0.0-ci
       - name: Build the launcher
-        run: cmake --build build --target XSEmuLauncher
+        run: cmake --build build --target XSEmuReloaded
       - name: Package the AppImage
-        run: QMAKE="$QT_ROOT_DIR/bin/qmake" scripts/build-linux-appimage.sh build out/XSEmuLauncher-linux-x86_64.AppImage
+        run: QMAKE="$QT_ROOT_DIR/bin/qmake" scripts/build-linux-appimage.sh build out/XSEmuReloaded-linux-x86_64.AppImage
       - name: Check the AppImage starts
         run: |
           set +e
-          XSEMU_LAUNCHER_DATA="$RUNNER_TEMP/launcher-data" APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a timeout 20 out/XSEmuLauncher-linux-x86_64.AppImage
+          XSEMU_LAUNCHER_DATA="$RUNNER_TEMP/launcher-data" APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a timeout 20 out/XSEmuReloaded-linux-x86_64.AppImage
           code=$?
           [ "$code" -eq 124 ] || { echo "the AppImage exited with $code before 20 s" >&2; exit 1; }
 
@@ -268,7 +268,7 @@ jobs:
         run: |
           mkdir -p grabs
           for theme in light dark; do
-            for state in $(./XSEmuLauncher --list-states); do
-              ./XSEmuLauncher --theme "$theme" --state "$state" --grab "grabs/$theme-$state.png"
+            for state in $(./XSEmuReloaded --list-states); do
+              ./XSEmuReloaded --theme "$theme" --state "$state" --grab "grabs/$theme-$state.png"
             done
           done

@@ -56,20 +56,20 @@ jobs:
           LAUNCHER_VERSION: ${{ steps.version.outputs.version }}
         run: ./scripts/configure-launcher-release.ps1 -Version $env:LAUNCHER_VERSION
       - name: Build the launcher
-        run: cmake --build build --target XSEmuLauncher
+        run: cmake --build build --target XSEmuReloaded
       - name: Package the AppImage
-        run: QMAKE="$QT_ROOT_DIR/bin/qmake" scripts/build-linux-appimage.sh build out/XSEmuLauncher-linux-x86_64.AppImage
+        run: QMAKE="$QT_ROOT_DIR/bin/qmake" scripts/build-linux-appimage.sh build out/XSEmuReloaded-linux-x86_64.AppImage
       - name: Check the AppImage starts
         run: |
           set +e
-          XSEMU_LAUNCHER_DATA="$RUNNER_TEMP/launcher-data" APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a timeout 20 out/XSEmuLauncher-linux-x86_64.AppImage
+          XSEMU_LAUNCHER_DATA="$RUNNER_TEMP/launcher-data" APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a timeout 20 out/XSEmuReloaded-linux-x86_64.AppImage
           code=$?
           [ "$code" -eq 124 ] || { echo "the AppImage exited with $code before 20 s" >&2; exit 1; }
       - name: Upload the AppImage for the release job
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: linux-appimage
-          path: out/XSEmuLauncher-linux-x86_64.AppImage
+          path: out/XSEmuReloaded-linux-x86_64.AppImage
           if-no-files-found: error
 
   release:
@@ -138,7 +138,7 @@ jobs:
                     '--version', '${{ steps.version.outputs.version }}', '--tag', '${{ steps.version.outputs.tag }}',
                     '--notes', 'out\notes.md')
           if (Test-Path $redist) { $args += @('--vc-redist', $redist) }
-          $appimage = 'linux\XSEmuLauncher-linux-x86_64.AppImage'
+          $appimage = 'linux\XSEmuReloaded-linux-x86_64.AppImage'
           if (Test-Path $appimage) { $args += @('--linux-appimage', $appimage) } else { Write-Warning 'no Linux AppImage this run' }
           # docs/releases/<tag>.md, when there is one, opens the release body with what is new
           $changes = "docs\releases\$env:TAG.md"
@@ -149,15 +149,15 @@ jobs:
       - name: Check the packaged launcher is the launcher alone
         shell: pwsh
         run: |
-          if (-not (Test-Path 'out\XSEmuLauncher\bin\XSEmuLauncher.exe')) { throw 'the bundle has no launcher' }
-          if (Test-Path 'out\XSEmuLauncher\bin\core') { throw 'the bundle carries a core folder' }
+          if (-not (Test-Path 'out\XSEmuReloaded\bin\XSEmuReloaded.exe')) { throw 'the bundle has no launcher' }
+          if (Test-Path 'out\XSEmuReloaded\bin\core') { throw 'the bundle carries a core folder' }
       - name: Upload the assets as job artifacts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: XSEmu-${{ steps.version.outputs.version }}
           path: |
-            out/XSEmuLauncher-windows.zip
-            out/XSEmuLauncher-linux-x86_64.AppImage
+            out/XSEmuReloaded-windows.zip
+            out/XSEmuReloaded-linux-x86_64.AppImage
             out/xsemu-manifest.json
             out/notes.md
           if-no-files-found: error
@@ -169,8 +169,8 @@ jobs:
           PRERELEASE: ${{ steps.version.outputs.prerelease }}
         run: |
           $tag = $env:TAG
-          $assets = @('out\XSEmuLauncher-windows.zip', 'out\xsemu-manifest.json')
-          if (Test-Path 'out\XSEmuLauncher-linux-x86_64.AppImage') { $assets += 'out\XSEmuLauncher-linux-x86_64.AppImage' }
+          $assets = @('out\XSEmuReloaded-windows.zip', 'out\xsemu-manifest.json')
+          if (Test-Path 'out\XSEmuReloaded-linux-x86_64.AppImage') { $assets += 'out\XSEmuReloaded-linux-x86_64.AppImage' }
           # A real array, filled in place: `$flags = if (...) { @('--prerelease') } else { @() }` collapses
           # to the bare string on one branch, and splatting a string passes it one character at a time.
           $flags = @('--repo', $env:GITHUB_REPOSITORY)
@@ -181,11 +181,11 @@ jobs:
             gh release upload $tag @assets --clobber --repo $env:GITHUB_REPOSITORY
             if ($LASTEXITCODE -ne 0) { throw 'uploading the assets failed' }
             # an AppImage from an earlier run that this run's manifest does not name is taken off
-            if (-not (Test-Path 'out\XSEmuLauncher-linux-x86_64.AppImage')) {
+            if (-not (Test-Path 'out\XSEmuReloaded-linux-x86_64.AppImage')) {
               $names = gh release view $tag --repo $env:GITHUB_REPOSITORY --json assets --jq '.assets[].name'
               if ($LASTEXITCODE -ne 0) { throw 'listing the release assets failed' }
-              if ($names | Where-Object { $_ -eq 'XSEmuLauncher-linux-x86_64.AppImage' }) {
-                gh release delete-asset $tag 'XSEmuLauncher-linux-x86_64.AppImage' --yes --repo $env:GITHUB_REPOSITORY
+              if ($names | Where-Object { $_ -eq 'XSEmuReloaded-linux-x86_64.AppImage' }) {
+                gh release delete-asset $tag 'XSEmuReloaded-linux-x86_64.AppImage' --yes --repo $env:GITHUB_REPOSITORY
                 if ($LASTEXITCODE -ne 0) { throw 'removing the earlier AppImage failed' }
               }
             }

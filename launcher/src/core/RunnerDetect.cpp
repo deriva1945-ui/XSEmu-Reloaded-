@@ -79,30 +79,17 @@ bool says(const QString& dir, const QString& name, const QString& text) { return
 
 // What a runner's package carries beside its program, by catalog id: how two builds with the same
 // program name (bin\larp.exe) are told apart when the program is not the pinned one.
+// XSEmu Reloaded: "larp" and "larp-amd" are LarpCity's NVIDIA and AMD packages (BUILD.txt names the
+// build: "Windows NVIDIA" or "Windows AMD"; older ones say "Community"). The other runners' marks went
+// with them (upstream XSEmu's RunnerDetect.cpp at 56518da0 has them).
 bool marked(const QString& id, const QString& pkg)
 {
-    if (id == QLatin1String("larp-gimzzy"))
-        return has(pkg, QStringLiteral("COPYRIGHT-GIMZZY.txt")) || has(pkg, QStringLiteral("change-cache.cmd"));
-    // Upstream XSEmu's list (which the tests build in) has larp-community beside XSEmu's own larp and
-    // iceboerg00's larp-amd: its marks stand as they were
-    if (Runners::find(QStringLiteral("larp-community"))) {
-        if (id == QLatin1String("larp-community"))
-            return has(pkg, QStringLiteral("controls.example.ini")) || says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("Community"));
-        if (id == QLatin1String("larp-amd"))
-            return has(pkg, QStringLiteral("launcher.cmd")) || says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("larp-amd"));
-        if (id == QLatin1String("larp"))
-            return says(pkg, QStringLiteral("XSEMU-PACKAGE.txt"), QStringLiteral("repackaging of larp ")) || says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("cross-built"));
-    }
-    // XSEmu Reloaded: "larp" and "larp-amd" are LarpCity's NVIDIA and AMD packages (BUILD.txt names
-    // the build: "Windows NVIDIA" or "Windows AMD"; older ones say "Community")
     if (id == QLatin1String("larp-amd"))
         return says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("AMD"));
     if (id == QLatin1String("larp"))
         return !says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("AMD"))
             && (has(pkg, QStringLiteral("controls.example.ini")) || says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("Community"))
                 || says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("NVIDIA")));
-    if (id == QLatin1String("sandbar"))
-        return says(pkg, QStringLiteral("SOURCE.txt"), QStringLiteral("SandBar"));
     return false;
 }
 
@@ -112,39 +99,13 @@ bool isDir(const QString& path) { return !path.isEmpty() && QFileInfo(path).isDi
 void placeHome(Install& found, const Places& places)
 {
     found.home = found.folder;
-    // an install inside a Wine prefix keeps its home in that prefix's AppData, as on Windows
-    const std::optional<Places::Prefix> prefix = places.prefixOf(found.folder);
-    const QString appData = prefix ? prefix->appData : places.appData;
-    const QString localAppData = prefix ? prefix->localAppData : places.localAppData;
-    const QString victory = localAppData.isEmpty() ? QString() : QDir(localAppData).filePath(QStringLiteral("victory"));
-    if (found.runnerId.startsWith(QLatin1String("larp")) && found.runnerId != QLatin1String("larp-gimzzy") && isDir(QDir(found.folder).filePath(QStringLiteral("linux")))
+    if (found.runnerId.startsWith(QLatin1String("larp")) && isDir(QDir(found.folder).filePath(QStringLiteral("linux")))
         && !places.larpLinuxHome.isEmpty() && isDir(QDir(places.larpLinuxHome).filePath(QStringLiteral("data")))) {
         // a Linux package run by its own linux/run.sh: LARP_DATA_DIR is <LARP_LINUX_DATA>/data and
         // LARP_CACHE_DIR is LARP_LINUX_CACHE
         found.home = places.larpLinuxHome;
         if (isDir(places.larpLinuxCache) && pathKey(places.larpLinuxCache) != pathKey(QDir(found.home).filePath(QStringLiteral("cache"))))
             found.cache = clean(places.larpLinuxCache);
-    } else if (found.runnerId == QLatin1String("larp-gimzzy")) {
-        // bin\launch.ps1: LARP_DATA_DIR is %APPDATA%\GimzzyLarp\data (data\ beside the package is copied
-        // there at its first start); the shader cache is the folder %APPDATA%\GimzzyLarp\cache-dir.txt
-        // names, or cache\ in the package ("default", or not asked yet)
-        const QString gimzzy = appData.isEmpty() ? QString() : QDir(appData).filePath(QStringLiteral("GimzzyLarp"));
-        if (isDir(QDir(gimzzy).filePath(QStringLiteral("data"))))
-            found.home = gimzzy;
-        QString cache = QDir(found.folder).filePath(QStringLiteral("cache"));
-        const QString saved = head(gimzzy, QStringLiteral("cache-dir.txt")).section(QLatin1Char('\n'), 0, 0).trimmed();
-        if (!saved.isEmpty() && saved.compare(QLatin1String("default"), Qt::CaseInsensitive) != 0 && QDir::isAbsolutePath(QDir::fromNativeSeparators(saved)))
-            cache = saved;
-        if (pathKey(cache) != pathKey(QDir(found.home).filePath(QStringLiteral("cache"))))
-            found.cache = clean(cache);
-    } else if (found.runnerId == QLatin1String("darner")) {
-        // DARNER_HOME's default; its first start moves %LOCALAPPDATA%\victory there
-        const QString darner = localAppData.isEmpty() ? QString() : QDir(localAppData).filePath(QStringLiteral("darner"));
-        found.home = isDir(darner) ? darner : isDir(victory) ? victory : found.folder;
-    } else if (found.runnerId == QLatin1String("sandbar") || found.runnerId == QLatin1String("victory-lite")) {
-        // VICTORY_HOME's default, which every VIctory build shares
-        if (isDir(victory))
-            found.home = victory;
     }
     found.home = clean(found.home);
 }
@@ -386,9 +347,10 @@ std::optional<RunnerDetect::Install> RunnerDetect::identify(const QString& exe, 
     found.executable = path;
     found.folder = QFileInfo(dir).fileName().compare(QLatin1String("bin"), Qt::CaseInsensitive) == 0 ? clean(QFileInfo(dir).absolutePath()) : dir;
 
-    // a runner folder an XSEmu copy kept: its install record says what it is
+    // a runner folder an XSEmu copy kept: its install record says what it is (larp's program is
+    // app\Larp\bin\larp.exe, four folders below it)
     QString up = dir;
-    for (int i = 0; i < 3 && !up.isEmpty(); ++i, up = clean(QFileInfo(up).absolutePath())) {
+    for (int i = 0; i < 4 && !up.isEmpty(); ++i, up = clean(QFileInfo(up).absolutePath())) {
         if (!has(up, QStringLiteral("runner.json")))
             continue;
         QFile f(QDir(up).filePath(QStringLiteral("runner.json")));

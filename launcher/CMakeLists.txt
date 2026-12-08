@@ -92,6 +92,11 @@ set_source_files_properties("${XSEMU_UPSTREAM_CATALOG_CPP}" PROPERTIES SKIP_AUTO
 add_library(xsemu_catalog_upstream OBJECT "${XSEMU_UPSTREAM_CATALOG_CPP}")
 target_link_libraries(xsemu_catalog_upstream PRIVATE Qt6::Core)
 set_target_properties(xsemu_catalog_upstream PROPERTIES AUTOMOC OFF AUTORCC OFF)
+# XSEmu Reloaded: the real runner list for the tests whose subject is it (RunnerDetect's marks are
+# LarpCity's packages only)
+add_library(xsemu_catalog_real OBJECT "${XSEMU_RUNNER_CATALOG_CPP}")
+target_link_libraries(xsemu_catalog_real PRIVATE Qt6::Core)
+set_target_properties(xsemu_catalog_real PROPERTIES AUTOMOC OFF AUTORCC OFF)
 
 # ---- core: services without any UI (tested) ----
 add_library(xsemu_core STATIC

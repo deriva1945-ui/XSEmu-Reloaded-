@@ -4,8 +4,10 @@
 A release publishes the launcher only; the launcher updates itself from it
 (launcher/src/core/UpdateService.cpp). The manifest names the launcher's asset with its SHA-256:
 
-  XSEmuLauncher-windows.zip            XSEmuLauncher/bin/**  the launcher and its Qt runtime
-  XSEmuLauncher-linux-x86_64.AppImage  the Linux launcher, when the release workflow's linux job built it
+  XSEmuReloaded-windows.zip            XSEmuReloaded/bin/**  the launcher and its Qt runtime, and
+                                       bin/mods/AlicuecanoV6/ (the optional mod menu's package, which
+                                       cmake --install puts there when XSEMU_MODMENU_DIR has it)
+  XSEmuReloaded-linux-x86_64.AppImage  the Linux launcher, when the release workflow's linux job built it
   xsemu-manifest.json                  schema 1: the tag, the launcher's entry and, with the AppImage,
                                        its "launcherLinux" entry (docs/launcher-linux.md)
 
@@ -30,11 +32,14 @@ import sys
 import zipfile
 from pathlib import Path
 
-LAUNCHER_ASSET = "XSEmuLauncher-windows.zip"
-LINUX_ASSET = "XSEmuLauncher-linux-x86_64.AppImage"
+LAUNCHER_ASSET = "XSEmuReloaded-windows.zip"
+LINUX_ASSET = "XSEmuReloaded-linux-x86_64.AppImage"
 LINUX_ENTRY = "launcherLinux"
 MANIFEST_ASSET = "xsemu-manifest.json"
-BUNDLE_DIR = "XSEmuLauncher"
+BUNDLE_DIR = "XSEmuReloaded"
+PROGRAM = "XSEmuReloaded.exe"
+# XSEmu Reloaded: the mod menu's package, inside the launcher's folder (launcher/src/core/ModMenu.h)
+MOD_MENU_DIR = Path("mods") / "AlicuecanoV6"
 # A zip entry from before 1980 upsets some unpackers; a fixed stamp also keeps the archive
 # byte-identical between runs, so the SHA-256 in the manifest is reproducible.
 STAMP = (2026, 1, 1, 0, 0, 0)
@@ -67,10 +72,24 @@ def assemble(bundle: Path, dist: Path, vc_redist: Path | None) -> None:
     if bin_dir.exists():
         shutil.rmtree(bin_dir)
     shutil.copytree(dist, bin_dir)
-    if not (bin_dir / "XSEmuLauncher.exe").is_file():
-        raise SystemExit(f"{dist} has no XSEmuLauncher.exe; run cmake --install first")
+    if not (bin_dir / PROGRAM).is_file():
+        raise SystemExit(f"{dist} has no {PROGRAM}; run cmake --install first")
     if vc_redist is not None:
         shutil.copy2(vc_redist, bin_dir / vc_redist.name)
+
+
+def mod_menu(bin_dir: Path) -> dict | None:
+    """The mod menu's package the bundle carries: its name, version and file count, or None."""
+    manifest = bin_dir / MOD_MENU_DIR / "paquete.json"
+    if not manifest.is_file():
+        return None
+    data = json.loads(manifest.read_text(encoding="utf-8-sig"))
+    files = data.get("archivos", [])
+    for entry in files:
+        path = bin_dir / MOD_MENU_DIR / entry["ruta"]
+        if not path.is_file() or sha256_of(path) != entry["sha256"].lower():
+            raise SystemExit(f"the mod menu's {entry['ruta']} does not match its paquete.json")
+    return {"name": data.get("nombre", "AlicuecanoV6"), "version": data.get("version", ""), "files": len(files)}
 
 
 def build(version: str, tag: str, dist: Path, out: Path, vc_redist: Path | None, notes: Path | None,
@@ -79,6 +98,7 @@ def build(version: str, tag: str, dist: Path, out: Path, vc_redist: Path | None,
         shutil.rmtree(out)
     bundle = out / BUNDLE_DIR
     assemble(bundle, dist, vc_redist)
+    menu = mod_menu(bundle / "bin")
 
     launcher_zip = out / LAUNCHER_ASSET
     write_zip(launcher_zip, [(str(p.relative_to(out)).replace("\\", "/"), p) for p in tree_files(bundle)])
@@ -95,6 +115,8 @@ def build(version: str, tag: str, dist: Path, out: Path, vc_redist: Path | None,
             "size": launcher_zip.stat().st_size,
         },
     }
+    if menu is not None:
+        manifest["modMenu"] = {"name": menu["name"], "version": menu["version"]}
     if linux_appimage is not None:
         appimage = out / LINUX_ASSET
         shutil.copyfile(linux_appimage, appimage)
@@ -117,7 +139,7 @@ def release_notes(manifest: dict, with_redist: bool, what_is_new: str = "") -> s
     version = manifest["version"]
     install = [
         "1. Unzip **%s** anywhere; it holds `%s/bin/`." % (launcher["asset"], BUNDLE_DIR),
-        "2. Start `%s/bin/XSEmuLauncher.exe`." % BUNDLE_DIR,
+        "2. Start `%s/bin/%s`." % (BUNDLE_DIR, PROGRAM),
         "3. Add your game folder in the launcher.",
     ]
     if with_redist:
@@ -128,6 +150,14 @@ def release_notes(manifest: dict, with_redist: bool, what_is_new: str = "") -> s
         "| --- | --- | --- |",
         "| %s | The launcher, Qt 6 / MSVC x64 | `%s` |" % (launcher["asset"], launcher["sha256"]),
     ]
+    menu = manifest.get("modMenu")
+    if menu:
+        install += [
+            "",
+            "The zip also carries the %s mod menu (version %s, ScriptHook VI and the menu, both GPL-3.0) in "
+            "`%s/bin/mods/%s/`. Nothing installs it until you choose to, from larp's details on the Runners page; "
+            "its source is shared as `THIRD_PARTY.md` says." % (menu["name"], menu["version"], BUNDLE_DIR, menu["name"]),
+        ]
     linux = manifest.get(LINUX_ENTRY)
     if linux:
         install += [
@@ -137,7 +167,7 @@ def release_notes(manifest: dict, with_redist: bool, what_is_new: str = "") -> s
         ]
         table.append("| %s | The launcher for Linux, Qt 6 / x86_64 AppImage | `%s` |" % (linux["asset"], linux["sha256"]))
     return "\n".join([
-        "# XSEmu %s" % version,
+        "# XSEmu Reloaded %s" % version,
         "",
         "The launcher, built from this tag by the release workflow.",
         "",
@@ -179,6 +209,10 @@ def main(argv: list[str]) -> int:
     args = parser.parse_args(argv)
     manifest = build(args.version, args.tag, args.dist, args.out, args.vc_redist, args.notes, args.changes,
                      args.linux_appimage)
+    if manifest.get("modMenu"):
+        print("mod menu %(name)s %(version)s included" % manifest["modMenu"])
+    else:
+        print("mod menu not included: the install tree has no mods/AlicuecanoV6/paquete.json")
     for entry in (manifest["launcher"], manifest.get(LINUX_ENTRY)):
         if entry:
             print("%-48s %8d bytes  %s" % (entry["asset"], entry["size"], entry["sha256"]))

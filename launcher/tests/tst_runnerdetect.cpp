@@ -20,6 +20,7 @@
 #include <QTest>
 #include <QUrl>
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <filesystem>
@@ -83,12 +84,12 @@ bool game(const QString& dir)
         && put(QDir(dir).filePath(u"game.exe"_s), "MZ fixture game");
 }
 
-// A PC with every kind of install set up before the launcher, laid out as the packages on XSEmu's R2
-// bucket and the runners' GitHub releases unpack (their file names; the programs are stand-ins).
+// A PC with LarpCity's packages set up before the launcher, laid out as their GitHub releases unpack
+// (their file names; the programs are stand-ins), and the homes older runners left behind.
 struct Pc {
     RunnerDetect::Places places;
     QString downloads, desktop, drive, appData, localAppData, runners;
-    QString larp, larpAmd, community, gimzzy, gimzzyCache, sandbar, darner, older;
+    QString larp, larpProgram, larpAmd, larpAmdProgram, older;
     QString configuredGame, foundGame;
 };
 
@@ -101,65 +102,44 @@ Pc buildPc(const QTemporaryDir& temp)
     pc.drive = at(u"D"_s);
     pc.appData = at(u"Users/player/AppData/Roaming"_s);
     pc.localAppData = at(u"Users/player/AppData/Local"_s);
-    pc.runners = at(u"Users/player/AppData/Local/XSEmu/runners"_s);
+    pc.runners = at(u"Users/player/AppData/Local/XSEmuReloaded/runners"_s);
 
-    // larp, XSEmu's repackaging of its author's larp-win64.zip, unpacked in Downloads and set up once
-    pc.larp = pc.downloads + u"/larp-win64-xsemu"_s;
+    // LarpCity's NVIDIA FULL zip unpacked in Downloads (one Larp\ folder) and set up once
+    pc.larpProgram = pc.downloads + u"/larp-v1.2.3-windows-FULL"_s;
+    pc.larp = pc.larpProgram + u"/Larp"_s;
     pc.configuredGame = at(u"E/Deep/folders/the/game/lives/here"_s);
     put(pc.larp + u"/bin/larp.exe"_s, "larp stand-in");
     put(pc.larp + u"/bin/launch.ps1"_s, "");
-    put(pc.larp + u"/BUILD.txt"_s, "larp.exe built 2026-12-05 18:12:45; checkout at commit 67a25de (cross-built and packed on Linux)\n");
-    put(pc.larp + u"/XSEMU-PACKAGE.txt"_s, "XSEmu repackaging of larp 2026.12.06 (larp-win64.zip).\n");
+    put(pc.larp + u"/controls.example.ini"_s, "");
+    put(pc.larp + u"/BUILD.txt"_s, "Larp Community Enhanced Fork v1.2.3 (Windows NVIDIA)\n");
     put(pc.larp + u"/options.ini"_s, ("frame_rate = 60\ngame_dir = " + QDir::toNativeSeparators(pc.configuredGame) + "\n").toUtf8());
     put(pc.larp + u"/cache/shaders/a.bin"_s, "translated");
     put(pc.larp + u"/cache/dstorage/b.bin"_s, "kept");
     save(pc.larp + u"/data"_s, slot(u"slot_1"_s, "larp"));
     game(pc.configuredGame);
 
-    // larp-amd-fix-4.2.zip on the Desktop: everything under bin\, launcher.cmd beside it
-    pc.larpAmd = pc.desktop + u"/larp-amd-fix-4.2"_s;
+    // its AMD FULL zip on another drive's games folder
+    pc.larpAmdProgram = pc.drive + u"/Games/larp-v1.2.4-amd"_s;
+    pc.larpAmd = pc.larpAmdProgram + u"/Larp"_s;
     put(pc.larpAmd + u"/bin/larp.exe"_s, "larp-amd stand-in");
-    put(pc.larpAmd + u"/launcher.cmd"_s, "");
-    put(pc.larpAmd + u"/BUILD.txt"_s, "larp.exe built 2026-12-05 from github.com/iceboerg00/larp-amd, commit f6954fc\n");
+    put(pc.larpAmd + u"/controls.example.ini"_s, "");
+    put(pc.larpAmd + u"/BUILD.txt"_s, "Larp Community Enhanced Fork v1.2.4 (Windows AMD)\n");
+    put(pc.larpAmd + u"/cache/pipelines/p.bin"_s, "pipelines");
+    save(pc.larpAmd + u"/data"_s, slot(u"slot_2"_s, "amd"));
 
-    // larp (Community)'s FULL zip in a games folder on another drive: one Larp\ folder
-    pc.community = pc.drive + u"/Games/larp-v1.1.12/Larp"_s;
-    put(pc.community + u"/bin/larp.exe"_s, "community stand-in");
-    put(pc.community + u"/controls.example.ini"_s, "");
-    put(pc.community + u"/BUILD.txt"_s, "Larp Community Enhanced Fork v1.1.12 (Windows NVIDIA)\n");
-
-    // GIMZZY's own install: Gimzzy-Larp1\ with play.cmd; saves in %APPDATA%\GimzzyLarp\data and the
-    // shader cache where change-cache.cmd was told to put it
-    pc.gimzzy = pc.downloads + u"/Gimzzy-Larp_3/Gimzzy-Larp1"_s;
-    pc.gimzzyCache = pc.drive + u"/LarpCache/GimzzyLarpCache"_s;
-    put(pc.gimzzy + u"/bin/larp.exe"_s, "gimzzy stand-in");
-    put(pc.gimzzy + u"/play.cmd"_s, "");
-    put(pc.gimzzy + u"/COPYRIGHT-GIMZZY.txt"_s, "");
-    put(pc.gimzzy + u"/options.ini"_s, "frame_rate = 60\n");
-    put(pc.appData + u"/GimzzyLarp/cache-dir.txt"_s, (QDir::toNativeSeparators(pc.gimzzyCache) + "\r\n").toUtf8());
-    put(pc.gimzzyCache + u"/pipelines/p.bin"_s, "pipelines");
-    save(pc.appData + u"/GimzzyLarp/data"_s, slot(u"slot_1"_s, "gimzzy"));
-
-    // the SandBar release zip at a drive's root, its home the one every build of its lineage shares
-    pc.sandbar = pc.drive + u"/VIctory-SandBar-0.3.2"_s;
-    put(pc.sandbar + u"/victory.exe"_s, "sandbar stand-in");
-    put(pc.sandbar + u"/SOURCE.txt"_s, "VIctory-SandBar 0.3.2\nBuilt from commit 5f53e6a5\n");
-    save(pc.localAppData + u"/victory/data"_s, slot(u"slot_2"_s, "lineage"));
-
-    // Darner's release is its program alone
-    pc.darner = pc.downloads + u"/darner"_s;
-    put(pc.darner + u"/darner.exe"_s, "darner stand-in");
+    // the home every VIctory build shared, left by a runner played before
+    save(pc.localAppData + u"/victory/data"_s, slot(u"slot_4"_s, "lineage"));
 
     // the runner folder of an earlier XSEmu copy, kept on the Desktop
-    pc.older = pc.desktop + u"/xsemu-runners/larp-amd"_s;
-    put(pc.older + u"/app/bin/larp.exe"_s, "older stand-in");
-    put(pc.older + u"/runner.json"_s, R"({"id": "larp-amd", "version": "v2026.12.05-amd-3", "executable": "bin/larp.exe"})");
+    pc.older = pc.desktop + u"/xsemu-larp-amd"_s;
+    put(pc.older + u"/app/Larp/bin/larp.exe"_s, "older stand-in");
+    put(pc.older + u"/runner.json"_s, R"({"id": "larp-amd", "version": "v1.2.2-amd", "executable": "Larp/bin/larp.exe"})");
     save(pc.older + u"/data"_s, slot(u"slot_3"_s, "older"));
 
     // a game in a games folder, and the launcher's own runner folder, which is never searched
     pc.foundGame = pc.drive + u"/Games/Contoso"_s;
     game(pc.foundGame);
-    put(pc.runners + u"/larp/app/bin/larp.exe"_s, "the launcher's own");
+    put(pc.runners + u"/larp/app/Larp/bin/larp.exe"_s, "the launcher's own");
 
     pc.places.shallow = {pc.downloads, pc.desktop, pc.drive + u"/Games"_s};
     pc.places.drives = {pc.drive};
@@ -233,9 +213,19 @@ private slots:
 
     void init() { reset(); }
 
+    // The built-in list is XSEmu Reloaded's: LarpCity's larp for NVIDIA and for AMD.
+    void theListIsLarpCitys()
+    {
+        QStringList ids;
+        for (const RunnerSpec* s : specs())
+            ids << s->id;
+        QVERIFY2(ids.contains(u"larp"_s) && ids.contains(u"larp-amd"_s), qPrintable(ids.join(u' ')));
+    }
+
     // Linux (docs/launcher-linux.md): installs inside Wine prefixes (Steam's compatdata, the launcher's
-    // own) keep their homes in that prefix's AppData, larp's Linux package keeps its own under
-    // ~/.local/share/larp and ~/.cache/larp, and Steam's game folders are never walked.
+    // own) are found, larp's Linux package keeps its home under ~/.local/share/larp and ~/.cache/larp,
+    // the homes of runners played before are save sources in each prefix, and Steam's game folders are
+    // never walked.
     void findsInstallsThroughWinePrefixesAndLinuxHomes()
     {
         QTemporaryDir root;
@@ -243,25 +233,22 @@ private slots:
         const QString launcher = root.filePath(u"launcher"_s);
         const QString steam = home + u"/.local/share/Steam"_s;
         const QString user = steam + u"/steamapps/compatdata/4242/pfx/drive_c/users/steamuser"_s;
-        // Darner unpacked in a Proton prefix's Downloads, its home where it puts it on Windows
-        const QString darner = user + u"/Downloads/darner"_s;
-        QVERIFY(put(darner + u"/darner.exe"_s, "darner stand-in"));
-        QVERIFY(save(user + u"/AppData/Local/darner/data"_s, slot(u"slot_1"_s, "darner in a prefix")));
-        // larp (Community)'s Linux package in ~/Games, run by its own linux/run.sh before the launcher
-        const QString community = home + u"/Games/larp-linux/Larp"_s;
-        QVERIFY(put(community + u"/bin/larp.exe"_s, "community stand-in"));
-        QVERIFY(put(community + u"/linux/run.sh"_s, "#!/usr/bin/env bash\n"));
-        QVERIFY(put(community + u"/controls.example.ini"_s, ""));
-        QVERIFY(put(community + u"/BUILD.txt"_s, "Larp Community Enhanced Fork v1.2.3 (Linux / Proton)\n"));
+        // the AMD package unpacked in a Proton prefix's Downloads, its home beside its program
+        const QString amd = user + u"/Downloads/larp-v1.2.4-amd/Larp"_s;
+        QVERIFY(put(amd + u"/bin/larp.exe"_s, "larp-amd stand-in"));
+        QVERIFY(put(amd + u"/BUILD.txt"_s, "Larp Community Enhanced Fork v1.2.4 (Windows AMD)\n"));
+        QVERIFY(save(amd + u"/data"_s, slot(u"slot_1"_s, "amd in a prefix")));
+        // the Linux package in ~/Games, run by its own linux/run.sh before the launcher
+        const QString linux = home + u"/Games/larp-linux/Larp"_s;
+        QVERIFY(put(linux + u"/bin/larp.exe"_s, "larp stand-in"));
+        QVERIFY(put(linux + u"/linux/run.sh"_s, "#!/usr/bin/env bash\n"));
+        QVERIFY(put(linux + u"/controls.example.ini"_s, ""));
+        QVERIFY(put(linux + u"/BUILD.txt"_s, "Larp Community Enhanced Fork v1.2.3 (Linux / Proton)\n"));
         QVERIFY(save(home + u"/.local/share/larp/data"_s, slot(u"slot_2"_s, "larp on Linux")));
         QVERIFY(QDir().mkpath(home + u"/.cache/larp/pipelines"_s));
-        // the launcher's own prefix for SandBar, with the lineage's home in it and a copy of SandBar
-        // the player unpacked into its drive_c\Games; the launcher's other data is never searched
-        QVERIFY(save(launcher + u"/prefixes/sandbar/pfx/drive_c/users/steamuser/AppData/Local/victory/data"_s, slot(u"slot_3"_s, "sandbar's prefix")));
-        const QString sandbar = launcher + u"/prefixes/sandbar/pfx/drive_c/Games/VIctory-SandBar-0.3.2"_s;
-        QVERIFY(put(sandbar + u"/victory.exe"_s, "sandbar stand-in"));
-        QVERIFY(put(sandbar + u"/SOURCE.txt"_s, "VIctory-SandBar 0.3.2\nBuilt from commit 5f53e6a5\n"));
-        QVERIFY(put(launcher + u"/mods/m/darner.exe"_s, "a file in the mod library"));
+        // the launcher's own prefix with an older runner's home in it; the launcher's other data is never searched
+        QVERIFY(save(launcher + u"/prefixes/larp/pfx/drive_c/users/steamuser/AppData/Local/victory/data"_s, slot(u"slot_3"_s, "victory's prefix")));
+        QVERIFY(put(launcher + u"/mods/m/bin/larp.exe"_s, "a file in the mod library"));
         // a game Steam installed is not walked into
         QVERIFY(game(steam + u"/steamapps/common/Contoso"_s));
         QVERIFY(game(home + u"/Games/Fabrikam"_s));
@@ -272,7 +259,7 @@ private slots:
         QVERIFY(QDir().mkpath(copied + u"/drive_c/users/alice/AppData/Local"_s));
         for (const QString& shared : {u"Public"_s, u"Default"_s, u"Default User"_s, u"All Users"_s})
             QVERIFY(QDir().mkpath(copied + u"/drive_c/users/"_s + shared));
-        QVERIFY(QDir().mkpath(copied + u"/drive_c/Games/darner"_s));
+        QVERIFY(QDir().mkpath(copied + u"/drive_c/Games/larp"_s));
         const QString wine = home + u"/.wine"_s;
 #ifdef Q_OS_WIN
         QVERIFY(QDir().rename(copied, wine));
@@ -287,39 +274,36 @@ private slots:
         env.insert(u"USER"_s, u"player"_s);
         const RunnerDetect::Places places = RunnerDetect::Places::linuxPc(env, launcher);
         QCOMPARE(places.prefixes.size(), 3);
-        const auto alice = places.prefixOf(scanned + u"/drive_c/Games/darner"_s); // the folder a scan was pointed at
+        const auto alice = places.prefixOf(scanned + u"/drive_c/Games/larp"_s); // the folder a scan was pointed at
         QVERIFY(alice);
         QCOMPARE(alice->localAppData, QDir::cleanPath(home + u"/.wine/drive_c/users/alice/AppData/Local"_s));
         QVERIFY(places.shallow.contains(QDir::cleanPath(user + u"/Downloads"_s)));
-        QVERIFY(places.prefixOf(darner));
-        QVERIFY(!places.prefixOf(community));
+        QVERIFY(places.prefixOf(amd));
+        QVERIFY(!places.prefixOf(linux));
 
         const auto found = RunnerDetect::scan(places, specs());
-        const auto* d = byId(found, u"darner"_s);
-        QVERIFY(d);
-        QCOMPARE(d->folder, QDir::cleanPath(darner));
-        QCOMPARE(d->home, QDir::cleanPath(user + u"/AppData/Local/darner"_s));
-        QCOMPARE(d->saves, 1);
-        const auto* sb = byId(found, u"sandbar"_s);
-        QVERIFY(sb);
-        QCOMPARE(sb->folder, QDir::cleanPath(sandbar));
-        QCOMPARE(sb->home, QDir::cleanPath(launcher + u"/prefixes/sandbar/pfx/drive_c/users/steamuser/AppData/Local/victory"_s));
-        QVERIFY(!byId(found, u"darner"_s, QDir::cleanPath(launcher + u"/mods/m"_s)));
-        const auto* c = byId(found, u"larp-community"_s);
-        QVERIFY(c);
-        QCOMPARE(c->home, QDir::cleanPath(home + u"/.local/share/larp"_s));
-        QCOMPARE(c->cache, QDir::cleanPath(home + u"/.cache/larp"_s));
-        QCOMPARE(c->saves, 1);
+        const auto* a = byId(found, u"larp-amd"_s);
+        QVERIFY(a);
+        QCOMPARE(a->folder, QDir::cleanPath(amd));
+        QCOMPARE(a->home, QDir::cleanPath(amd));
+        QCOMPARE(a->saves, 1);
+        QVERIFY(!byId(found, u"larp"_s, QDir::cleanPath(launcher + u"/mods/m"_s)));
+        const auto* l = byId(found, u"larp"_s);
+        QVERIFY(l);
+        QCOMPARE(l->home, QDir::cleanPath(home + u"/.local/share/larp"_s));
+        QCOMPARE(l->cache, QDir::cleanPath(home + u"/.cache/larp"_s));
+        QCOMPARE(l->saves, 1);
         QStringList saveHomes;
         for (const RunnerDetect::SaveHome& s : found.saves)
             saveHomes << s.data;
-        QVERIFY2(saveHomes.contains(QDir::cleanPath(launcher + u"/prefixes/sandbar/pfx/drive_c/users/steamuser/AppData/Local/victory/data"_s)),
+        QVERIFY2(saveHomes.contains(QDir::cleanPath(launcher + u"/prefixes/larp/pfx/drive_c/users/steamuser/AppData/Local/victory/data"_s)),
                  qPrintable(saveHomes.join(u'\n')));
         QVERIFY(found.games.contains(QDir::cleanPath(home + u"/Games/Fabrikam"_s)));
         QVERIFY(!found.games.contains(QDir::cleanPath(steam + u"/steamapps/common/Contoso"_s)));
     }
 
-    // Every kind of install is found where its player left it and named as the runner it is.
+    // Each package is found where its player left it and named as the runner it is: BUILD.txt tells
+    // the NVIDIA build from the AMD one.
     void findsEachKind()
     {
         const auto found = RunnerDetect::scan(m_pc.places, specs());
@@ -328,7 +312,8 @@ private slots:
         const auto* larp = byId(found, u"larp"_s);
         QVERIFY(larp);
         QCOMPARE(larp->folder, m_pc.larp);
-        QCOMPARE(larp->program, m_pc.larp);
+        // the catalog's program is Larp/bin/larp.exe: the folder above Larp\ plays {installDir}
+        QCOMPARE(larp->program, m_pc.larpProgram);
         QCOMPARE(larp->home, m_pc.larp);
         QVERIFY(larp->cache.isEmpty());
         QCOMPARE(larp->version, QString::fromLatin1(Runners::kCustomVersion));
@@ -337,84 +322,69 @@ private slots:
 
         const auto* amd = byId(found, u"larp-amd"_s, m_pc.larpAmd);
         QVERIFY(amd);
-        QCOMPARE(amd->program, m_pc.larpAmd);
-
-        const auto* community = byId(found, u"larp-community"_s);
-        QVERIFY(community);
-        QCOMPARE(community->folder, m_pc.community);
-        // the catalog's program is Larp/bin/larp.exe: the folder above Larp\ plays {installDir}
-        QCOMPARE(community->program, QFileInfo(m_pc.community).absolutePath());
-        QCOMPARE(community->home, m_pc.community);
-
-        const auto* gimzzy = byId(found, u"larp-gimzzy"_s);
-        QVERIFY(gimzzy);
-        QCOMPARE(gimzzy->folder, m_pc.gimzzy);
-        QCOMPARE(gimzzy->program, QFileInfo(m_pc.gimzzy).absolutePath());
-        QCOMPARE(gimzzy->home, m_pc.appData + u"/GimzzyLarp"_s);
-        QCOMPARE(gimzzy->cache, m_pc.gimzzyCache);
-        QCOMPARE(gimzzy->saves, 1);
-
-        const auto* sandbar = byId(found, u"sandbar"_s);
-        QVERIFY(sandbar);
-        QCOMPARE(sandbar->program, m_pc.sandbar);
-        QCOMPARE(sandbar->home, m_pc.localAppData + u"/victory"_s);
-        QCOMPARE(sandbar->saves, 1);
-
-        const auto* darner = byId(found, u"darner"_s);
-        QVERIFY(darner);
-        QCOMPARE(darner->program, m_pc.darner);
+        QCOMPARE(amd->program, m_pc.larpAmdProgram);
+        QCOMPARE(amd->home, m_pc.larpAmd);
+        QCOMPARE(amd->saves, 1);
 
         // an earlier XSEmu copy's runner folder says what it holds in its install record
         const auto* older = byId(found, u"larp-amd"_s, m_pc.older);
         QVERIFY(older);
         QCOMPARE(older->program, m_pc.older + u"/app"_s);
         QCOMPARE(older->home, m_pc.older);
-        QCOMPARE(older->version, u"v2026.12.05-amd-3"_s);
+        QCOMPARE(older->version, u"v1.2.2-amd"_s);
         QVERIFY(!older->pinned);
 
         // the launcher's own runner folder is not an install found on the PC
         for (const auto& i : found.installs)
             QVERIFY2(!i.folder.startsWith(m_pc.runners), qPrintable(i.folder));
-        QCOMPARE(found.installs.size(), 7);
+        QCOMPARE(found.installs.size(), 3);
 
         // the game in a games folder, and the one larp's options.ini names far below any searched level
         QVERIFY(found.games.contains(m_pc.foundGame));
         QVERIFY(found.games.contains(m_pc.configuredGame));
 
-        // every data folder with saves, the found installs' homes and the lineage's shared one
+        // every data folder with saves: the found installs' homes and the one an older runner left
         QStringList data;
         for (const auto& home : found.saves)
             data << home.data;
         QVERIFY(data.contains(m_pc.larp + u"/data"_s));
-        QVERIFY(data.contains(m_pc.appData + u"/GimzzyLarp/data"_s));
+        QVERIFY(data.contains(m_pc.larpAmd + u"/data"_s));
         QVERIFY(data.contains(m_pc.localAppData + u"/victory/data"_s));
         QVERIFY(data.contains(m_pc.older + u"/data"_s));
         QCOMPARE(data.size(), 4);
     }
 
-    // A program whose SHA-256 is the catalog's is the pinned version; a runner whose asset is its program
-    // matches on the asset's SHA-256.
+    // A package whose BUILD.txt names neither build is larp when it carries LarpCity's controls file.
+    void tellsThePackagesApart()
+    {
+        const QString plain = m_temp.filePath(u"plain/Larp"_s);
+        put(plain + u"/bin/larp.exe"_s, "another larp");
+        put(plain + u"/controls.example.ini"_s, "");
+        const auto nvidia = RunnerDetect::identify(plain + u"/bin/larp.exe"_s, m_pc.places, specs());
+        QVERIFY(nvidia);
+        QCOMPARE(nvidia->runnerId, u"larp"_s);
+        put(plain + u"/BUILD.txt"_s, "Larp Community Enhanced Fork v1.2.4 (Windows AMD)\n");
+        const auto amd = RunnerDetect::identify(plain + u"/bin/larp.exe"_s, m_pc.places, specs());
+        QVERIFY(amd);
+        QCOMPARE(amd->runnerId, u"larp-amd"_s);
+    }
+
+    // A program whose SHA-256 is the catalog's is the pinned version, and the hash wins over every mark.
     void pinnedProgramsMatch()
     {
         const QString larpSha = sha(read(m_pc.larp + u"/bin/larp.exe"_s));
-        const QString darnerSha = sha(read(m_pc.darner + u"/darner.exe"_s));
         Catalog catalog([&](RunnerSpec& r) {
             if (r.id == u"larp"_s)
-                r.fileSha256 = {{u"bin/larp.exe"_s, larpSha}};
-            if (r.id == u"darner"_s)
-                r.assetSha256 = darnerSha;
+                r.fileSha256 = {{u"Larp/bin/larp.exe"_s, larpSha}};
         });
         const auto found = RunnerDetect::scan(m_pc.places, specs());
         const auto* larp = byId(found, u"larp"_s);
         QVERIFY(larp && larp->pinned);
         QCOMPARE(larp->version, Runners::find(u"larp"_s)->pinnedVersion());
-        const auto* darner = byId(found, u"darner"_s);
-        QVERIFY(darner && darner->pinned);
-        QCOMPARE(darner->version, Runners::find(u"darner"_s)->pinnedVersion());
-        // the hash wins over every other mark: larp-amd's package with larp's program is larp
-        const QString amd = m_temp.filePath(u"amd-with-larp"_s);
+        // the AMD package with larp's program is larp
+        const QString amd = m_temp.filePath(u"amd-with-larp/Larp"_s);
         put(amd + u"/bin/larp.exe"_s, read(m_pc.larp + u"/bin/larp.exe"_s));
-        put(amd + u"/launcher.cmd"_s, "");
+        put(amd + u"/BUILD.txt"_s, "Larp Community Enhanced Fork v1.2.4 (Windows AMD)\n");
         const auto swapped = RunnerDetect::identify(amd + u"/bin/larp.exe"_s, m_pc.places, specs());
         QVERIFY(swapped);
         QCOMPARE(swapped->runnerId, u"larp"_s);
@@ -432,9 +402,9 @@ private slots:
     // "Scan a folder…" walks deeper than the known places.
     void scansAPickedFolder()
     {
-        const QString deep = m_temp.filePath(u"F/a/b/c/d/larp-amd-fix-4.2"_s);
+        const QString deep = m_temp.filePath(u"F/a/b/c/larp-amd/Larp"_s);
         put(deep + u"/bin/larp.exe"_s, "larp-amd stand-in");
-        put(deep + u"/launcher.cmd"_s, "");
+        put(deep + u"/BUILD.txt"_s, "Larp Community Enhanced Fork v1.2.4 (Windows AMD)\n");
         RunnerDetect::Places places = m_pc.places;
         places.shallow = {m_temp.filePath(u"F"_s)};
         places.drives.clear();
@@ -459,7 +429,7 @@ private slots:
         QCOMPARE(adopted.count(), 1);
 
         const auto status = runners.status(u"larp"_s);
-        // a custom version is offered the pin (larp is pinned on Windows only)
+        // a custom version is offered the pin
         QCOMPARE(status.state, runners.spec(u"larp"_s)->isPinned() ? RunnerManager::State::UpdateAvailable : RunnerManager::State::Installed);
         QCOMPARE(status.installedVersion, QString::fromLatin1(Runners::kCustomVersion));
         QCOMPARE(QDir::cleanPath(status.executable), m_pc.larp + u"/bin/larp.exe"_s);
@@ -467,7 +437,7 @@ private slots:
         QVERIFY(runners.isRunnable(u"larp"_s));
 
         const RunnerSpec& spec = *runners.spec(u"larp"_s);
-        QCOMPARE(QDir::cleanPath(spec.installDir()), m_pc.larp);
+        QCOMPARE(QDir::cleanPath(spec.installDir()), m_pc.larpProgram);
         QCOMPARE(env(spec, u"LARP_DATA_DIR"_s), m_pc.larp + u"/data"_s);
         QCOMPARE(env(spec, u"LARP_CACHE_DIR"_s), m_pc.larp + u"/cache"_s);
         QCOMPARE(env(spec, u"LARP_DLSS_PATH"_s), m_pc.larp + u"/bin/dlss"_s);
@@ -496,26 +466,6 @@ private slots:
         QCOMPARE(QDir::cleanPath(runners.spec(u"larp"_s)->installDir()), QDir::cleanPath(m_pc.runners + u"/larp/app"_s));
     }
 
-    // GIMZZY's install runs with its saves in %APPDATA% and the shader cache it was given.
-    void usesGimzzyInPlace()
-    {
-        AppSettings settings(m_temp.filePath(u"settings.ini"_s));
-        RunnerManager runners;
-        runners.setSettings(&settings);
-        const auto found = RunnerDetect::scan(m_pc.places, specs());
-        QString error;
-        QVERIFY2(runners.adopt(*byId(found, u"larp-gimzzy"_s), RunnerManager::Adoption::InPlace, &error), qPrintable(error));
-        const RunnerSpec& spec = *runners.spec(u"larp-gimzzy"_s);
-        QCOMPARE(QDir::cleanPath(runners.status(spec.id).executable), m_pc.gimzzy + u"/bin/larp.exe"_s);
-        QCOMPARE(env(spec, u"LARP_DATA_DIR"_s), m_pc.appData + u"/GimzzyLarp/data"_s);
-        QCOMPARE(env(spec, u"LARP_CACHE_DIR"_s), m_pc.gimzzyCache);
-        QCOMPARE(env(spec, u"LARP_DLSS_PATH"_s), m_pc.gimzzy + u"/bin/dlss"_s);
-        QVERIFY(spec.clearCachesOfOtherVersions().isEmpty());
-        QVERIFY(QFileInfo::exists(m_pc.gimzzyCache + u"/pipelines/p.bin"_s));
-        const auto targets = SaveTransfer::targets(kTitle, settings, {&spec});
-        QCOMPARE(QDir::cleanPath(targets.first().root), QDir::cleanPath(m_pc.appData + u"/GimzzyLarp/data/"_s + kProfile));
-    }
-
     // Copy into XSEmu: the package as the catalog lays it out, its saves and cache beside it; the
     // original stays as it was.
     void copiesAnInstall()
@@ -524,29 +474,30 @@ private slots:
         RunnerManager runners;
         runners.setSettings(&settings);
         const auto found = RunnerDetect::scan(m_pc.places, specs());
+        const auto* amd = byId(found, u"larp-amd"_s, m_pc.larpAmd);
+        QVERIFY(amd);
         QSignalSpy adopted(&runners, &RunnerManager::adopted);
         QString error;
-        QVERIFY2(runners.adopt(*byId(found, u"larp-gimzzy"_s), RunnerManager::Adoption::Copy, &error), qPrintable(error));
-        QCOMPARE(runners.status(u"larp-gimzzy"_s).state, RunnerManager::State::Installing);
-        QVERIFY(!runners.busyReason(u"larp-gimzzy"_s).isEmpty());
+        QVERIFY2(runners.adopt(*amd, RunnerManager::Adoption::Copy, &error), qPrintable(error));
+        QCOMPARE(runners.status(u"larp-amd"_s).state, RunnerManager::State::Installing);
+        QVERIFY(!runners.busyReason(u"larp-amd"_s).isEmpty());
         QVERIFY(adopted.wait(20000));
         QVERIFY2(adopted.first().at(1).toBool(), qPrintable(adopted.first().at(2).toString()));
-        const QString own = m_pc.runners + u"/larp-gimzzy"_s;
-        const auto status = runners.status(u"larp-gimzzy"_s);
-        QCOMPARE(QDir::cleanPath(status.executable), own + u"/app/Gimzzy-Larp1/bin/larp.exe"_s);
+        const QString own = m_pc.runners + u"/larp-amd"_s;
+        const auto status = runners.status(u"larp-amd"_s);
+        QCOMPARE(QDir::cleanPath(status.executable), own + u"/app/Larp/bin/larp.exe"_s);
         QVERIFY(status.adoptedProgram.isEmpty());
-        QCOMPARE(read(status.executable), QByteArray("gimzzy stand-in"));
-        QVERIFY(QFileInfo::exists(own + u"/app/Gimzzy-Larp1/play.cmd"_s));
+        QCOMPARE(read(status.executable), QByteArray("larp-amd stand-in"));
         QVERIFY(QFileInfo::exists(own + u"/data/"_s + kProfile));
         QCOMPARE(read(own + u"/cache/pipelines/p.bin"_s), QByteArray("pipelines"));
-        const RunnerSpec& spec = *runners.spec(u"larp-gimzzy"_s);
+        const RunnerSpec& spec = *runners.spec(u"larp-amd"_s);
         QCOMPARE(env(spec, u"LARP_DATA_DIR"_s), own + u"/data"_s);
         // nothing of the original moved
-        QVERIFY(QFileInfo::exists(m_pc.gimzzy + u"/bin/larp.exe"_s));
-        QVERIFY(QFileInfo::exists(m_pc.appData + u"/GimzzyLarp/data/"_s + kProfile));
-        QVERIFY(QFileInfo::exists(m_pc.gimzzyCache + u"/pipelines/p.bin"_s));
+        QVERIFY(QFileInfo::exists(m_pc.larpAmd + u"/bin/larp.exe"_s));
+        QVERIFY(QFileInfo::exists(m_pc.larpAmd + u"/data/"_s + kProfile));
+        QVERIFY(QFileInfo::exists(m_pc.larpAmd + u"/cache/pipelines/p.bin"_s));
         // a second adoption of an installed runner is refused
-        QVERIFY(!runners.adopt(*byId(found, u"larp-gimzzy"_s), RunnerManager::Adoption::InPlace, &error));
+        QVERIFY(!runners.adopt(*amd, RunnerManager::Adoption::InPlace, &error));
     }
 
     // An earlier XSEmu copy's runner folder copies as it is laid out: its app\ is the program, its data folder
@@ -565,19 +516,19 @@ private slots:
         QVERIFY(adopted.wait(20000));
         QVERIFY2(adopted.first().at(1).toBool(), qPrintable(adopted.first().at(2).toString()));
         const QString own = m_pc.runners + u"/larp-amd"_s;
-        QCOMPARE(QDir::cleanPath(runners.status(u"larp-amd"_s).executable), own + u"/app/bin/larp.exe"_s);
-        QCOMPARE(read(own + u"/app/bin/larp.exe"_s), QByteArray("older stand-in"));
+        QCOMPARE(QDir::cleanPath(runners.status(u"larp-amd"_s).executable), own + u"/app/Larp/bin/larp.exe"_s);
+        QCOMPARE(read(own + u"/app/Larp/bin/larp.exe"_s), QByteArray("older stand-in"));
         QVERIFY(QFileInfo::exists(own + u"/data/"_s + kProfile));
-        QCOMPARE(runners.status(u"larp-amd"_s).installedVersion, u"v2026.12.05-amd-3"_s);
-        QVERIFY(QFileInfo::exists(m_pc.older + u"/app/bin/larp.exe"_s));
+        QCOMPARE(runners.status(u"larp-amd"_s).installedVersion, u"v1.2.2-amd"_s);
+        QVERIFY(QFileInfo::exists(m_pc.older + u"/app/Larp/bin/larp.exe"_s));
     }
 
     // Cancel stops a copy between files and takes away what it made; the original is untouched.
     void cancelStopsACopy()
     {
-        const QString big = m_temp.filePath(u"big/larp-amd-fix"_s);
+        const QString big = m_temp.filePath(u"big/Larp"_s);
         put(big + u"/bin/larp.exe"_s, "larp-amd stand-in");
-        put(big + u"/launcher.cmd"_s, "");
+        put(big + u"/BUILD.txt"_s, "Larp Community Enhanced Fork v1.2.4 (Windows AMD)\n");
         for (int i = 0; i < 3000; ++i)
             put(big + u"/cache/shaders/"_s + QString::number(i) + u".bin"_s, QByteArray(256, 'x'));
         AppSettings settings(m_temp.filePath(u"settings.ini"_s));
@@ -608,20 +559,20 @@ private slots:
         RunnerManager runners;
         runners.setSettings(&settings);
         const QString renamed = m_temp.filePath(u"renamed/MyLarp"_s);
-        put(renamed + u"/bin/larp.exe"_s, "community stand-in");
-        put(renamed + u"/controls.example.ini"_s, "");
+        put(renamed + u"/bin/larp.exe"_s, "renamed stand-in");
+        put(renamed + u"/BUILD.txt"_s, "Larp Community Enhanced Fork v1.2.3 (Windows NVIDIA)\n");
         const auto found = RunnerDetect::identify(renamed + u"/bin/larp.exe"_s, m_pc.places, specs());
         QVERIFY(found);
-        QCOMPARE(found->runnerId, u"larp-community"_s);
+        QCOMPARE(found->runnerId, u"larp"_s);
         QVERIFY(found->program.isEmpty());
         QString error;
         QVERIFY(!runners.adopt(*found, RunnerManager::Adoption::InPlace, &error));
-        QVERIFY2(error.contains(u"Copy it into XSEmu"_s), qPrintable(error));
-        QVERIFY(!runners.hasInstall(u"larp-community"_s));
+        QVERIFY2(error.contains(u"Copy it into"_s), qPrintable(error));
+        QVERIFY(!runners.hasInstall(u"larp"_s));
     }
 
     // An install used in place and older than the pin updates to the launcher's own copy and keeps its
-    // saves and settings; the shaders the old version translated are emptied as for any version change.
+    // saves, settings and cache: larp's catalog empties no cache at a version change.
     void updateKeepsTheData()
     {
         const QString asset = m_temp.filePath(u"assets/larp.exe"_s);
@@ -638,6 +589,7 @@ private slots:
         });
         const QString player = m_temp.filePath(u"player-larp"_s);
         put(player + u"/larp.exe"_s, "an older larp");
+        put(player + u"/controls.example.ini"_s, "");
         put(player + u"/cache/shaders/old.bin"_s, "old translation");
         put(player + u"/cache/dstorage/keep.bin"_s, "kept");
         QVERIFY(save(player + u"/data"_s, slot(u"slot_1"_s, "progress")));
@@ -645,7 +597,7 @@ private slots:
         RunnerManager runners;
         runners.setSettings(&settings);
         const auto found = RunnerDetect::identify(player + u"/larp.exe"_s, m_pc.places, specs());
-        QVERIFY(found && !found->pinned);
+        QVERIFY(found && found->runnerId == u"larp"_s && !found->pinned);
         QString error;
         QVERIFY2(runners.adopt(*found, RunnerManager::Adoption::InPlace, &error), qPrintable(error));
         QCOMPARE(runners.status(u"larp"_s).updateVersion, runners.spec(u"larp"_s)->pinnedVersion());
@@ -663,7 +615,7 @@ private slots:
         const RunnerSpec& spec = *runners.spec(u"larp"_s);
         QCOMPARE(env(spec, u"LARP_DATA_DIR"_s), QDir::cleanPath(player + u"/data"_s));
         QVERIFY(spec.clearCachesOfOtherVersions().isEmpty());
-        QVERIFY(!QFileInfo::exists(player + u"/cache/shaders/old.bin"_s));
+        QVERIFY(QFileInfo::exists(player + u"/cache/shaders/old.bin"_s)); // larp reuses its cache across versions
         QVERIFY(QFileInfo::exists(player + u"/cache/dstorage/keep.bin"_s));
         QVERIFY(QFileInfo::exists(player + u"/data/"_s + kProfile));
 
@@ -686,48 +638,48 @@ private slots:
         settings.addFoundSaves(homes); // a second scan adds nothing
         QCOMPARE(settings.foundSaves().size(), 4);
 
-        const RunnerSpec* community = Runners::find(u"larp-community"_s);
-        const auto target = SaveTransfer::targets(kTitle, settings, {community}).first();
-        QVERIFY(save(QDir(Paths::runnerDir(community->id)).filePath(u"data"_s), slot(u"slot_1"_s, "older in the runner")));
+        // the AMD runner the launcher installed has its own slot_1, older than the found larp's
+        const RunnerSpec* amd = Runners::find(u"larp-amd"_s);
+        const auto target = SaveTransfer::targets(kTitle, settings, {amd}).first();
+        QVERIFY(save(QDir(Paths::runnerDir(amd->id)).filePath(u"data"_s), slot(u"slot_1"_s, "older in the runner")));
         const QList<SaveTransfer::Target> sources = SaveTransfer::retiredTargets(kTitle, settings, specs());
-        QStringList names;
-        for (const auto& s : sources)
-            names << SaveTransfer::retiredName(s.runner);
-        QVERIFY2(names.join(u'|').contains(u"GimzzyLarp"_s), qPrintable(names.join(u'|')));
+        const auto fromLarp = [this](const SaveTransfer::Target& t) { return QDir::cleanPath(t.root).startsWith(m_pc.larp + u"/data"_s); };
+        QVERIFY(std::any_of(sources.cbegin(), sources.cend(), fromLarp));
 
         // the found copy is the newer one
         for (const auto& s : sources) {
-            if (s.root.contains(u"GimzzyLarp"_s))
+            if (fromLarp(s))
                 stamp(s.root, QDateTime::currentDateTimeUtc().addSecs(3600));
         }
         // the two copies differ and were never synced: the newer one wins when the player says so (the
         // dialog at Play), and the slot it replaces is backed up
         const auto plan = SaveSync::plan(kTitle, target, sources, m_launcherData);
         QVERIFY(plan.hasConflicts());
-        // every found folder offers what it has: GIMZZY's slot_1 against the runner's own, the lineage's
-        // slot_2 and the earlier XSEmu folder's slot_3
-        QCOMPARE(plan.steps.size(), 3);
+        // every found folder offers what it has: larp's slot_1 against the runner's own, the AMD package's
+        // slot_2, the earlier XSEmu folder's slot_3 and the older runner's home's slot_4
+        QCOMPARE(plan.steps.size(), 4);
         for (const auto& step : plan.steps) {
             if (step.container == u"slot_1"_s) {
                 QCOMPARE(step.kind, SaveSync::Step::Kind::Conflict);
-                QVERIFY2(SaveTransfer::retiredName(step.source.runner).contains(u"GimzzyLarp"_s), qPrintable(step.source.runner));
+                const auto larpSource = std::find_if(sources.cbegin(), sources.cend(), fromLarp);
+                QCOMPARE(step.source.runner, larpSource->runner);
             } else {
                 QCOMPARE(step.kind, SaveSync::Step::Kind::Copy);
             }
         }
         const auto result = SaveSync::apply(plan, SaveSync::Resolve::Newest, m_launcherData);
         QVERIFY2(result.errors.isEmpty(), qPrintable(result.errors.join(u'\n')));
-        QCOMPARE(result.copied.size(), 3);
+        QCOMPARE(result.copied.size(), 4);
         QCOMPARE(std::count_if(result.copied.cbegin(), result.copied.cend(), [](const SaveSync::Outcome& o) { return o.replaced; }), 1);
         QString error;
         const auto now = SaveStore::read(target.root, SaveStore::Format::Victory, u"slot_1"_s, &error);
         QVERIFY2(now, qPrintable(error));
-        QCOMPARE(now->blobs.value(u"Save Game Data"_s), QByteArray("gimzzy"));
+        QCOMPARE(now->blobs.value(u"Save Game Data"_s), QByteArray("larp"));
         // the slot it replaced is in a backup
         QCOMPARE(SaveTransfer::backups(target, m_launcherData).size(), 1);
         // and the found copy is as it was
-        const auto kept = SaveStore::read(QDir(m_pc.appData).filePath(u"GimzzyLarp/data/"_s + kProfile), SaveStore::Format::Victory, u"slot_1"_s, &error);
-        QVERIFY(kept && kept->blobs.value(u"Save Game Data"_s) == QByteArray("gimzzy"));
+        const auto kept = SaveStore::read(QDir(m_pc.larp).filePath(u"data/"_s + kProfile), SaveStore::Format::Victory, u"slot_1"_s, &error);
+        QVERIFY(kept && kept->blobs.value(u"Save Game Data"_s) == QByteArray("larp"));
     }
 
     // A runner the catalog no longer lists leaves its folder in the Runners folder: its saves are a source.

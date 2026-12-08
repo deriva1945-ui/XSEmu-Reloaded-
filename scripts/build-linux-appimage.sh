@@ -4,7 +4,7 @@
 #
 #   cmake -S launcher -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DXSEMU_LAUNCHER_RELEASED=ON ...
 #   cmake --build build
-#   scripts/build-linux-appimage.sh build out/XSEmuLauncher-linux-x86_64.AppImage
+#   scripts/build-linux-appimage.sh build out/XSEmuReloaded-linux-x86_64.AppImage
 #
 # QMAKE names the Qt the launcher was built with (default: qmake6, else qmake, on PATH). The tools are
 # kept in XSEMU_APPIMAGE_TOOLS (default: ~/.cache/xsemu-appimage-tools) and checked by SHA-256.
@@ -43,7 +43,7 @@ export APPIMAGE_EXTRACT_AND_RUN=1 # no FUSE needed on the build machine
 export OUTPUT=$work/out.AppImage
 export PATH=$tools:$PATH
 linuxdeploy-x86_64.AppImage --appdir "$appdir" \
-    --executable "$appdir/usr/bin/XSEmuLauncher" \
+    --executable "$appdir/usr/bin/XSEmuReloaded" \
     --desktop-file "$repo/launcher/packaging/linux/xsemu-launcher.desktop" \
     --icon-file "$work/xsemu-launcher.svg" \
     --plugin qt --output appimage

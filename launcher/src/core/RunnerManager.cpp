@@ -1482,7 +1482,7 @@ bool RunnerManager::adopt(const RunnerDetect::Install& found, Adoption how, QStr
     emit changed(id);
     emit stateChanged(id);
     const QPointer<RunnerManager> self = this;
-    QThreadPool::globalInstance()->start([self, id, jobs, version, folder = found.folder, stop] {
+    QThreadPool::globalInstance()->start([self, id, jobs, version, folder = found.folder, stop, own] {
         qint64 total = 0;
         for (const Job& job : jobs)
             total += RunnerDetect::treeBytes(job.from, job.skip);
@@ -1500,12 +1500,12 @@ bool RunnerManager::adopt(const RunnerDetect::Install& found, Adoption how, QStr
                     emit self->changed(id);
                 });
             }, stop.get(), &why);
+            made << job.to; // a copy that stops takes away its own part; the folders above it are made already
             if (!ok)
                 break;
-            made << job.to;
             base += RunnerDetect::treeBytes(job.from, job.skip);
         }
-        QMetaObject::invokeMethod(qApp, [self, id, ok, why, made, version, folder, stop] {
+        QMetaObject::invokeMethod(qApp, [self, id, ok, why, made, version, folder, stop, own] {
             if (!self)
                 return;
             QString reason = why;
@@ -1513,8 +1513,15 @@ bool RunnerManager::adopt(const RunnerDetect::Install& found, Adoption how, QStr
             const bool done = ok && !cancelled && self->writeRecord(id, version, QStringLiteral("copied from ") + QDir::toNativeSeparators(folder), &reason);
             if (!done) {
                 // what this copy made goes; what was there before it is the player's and stays
-                for (const QString& dir : made)
+                for (const QString& dir : made) {
                     QDir(dir).removeRecursively();
+                    // and the folders it made above it (app\ above app\Larp\), when nothing else is in them
+                    for (QString up = QFileInfo(dir).absolutePath(); inside(clean(up), own) && !samePath(up, own);
+                         up = QFileInfo(up).absolutePath()) {
+                        if (!QDir().rmdir(up))
+                            break;
+                    }
+                }
                 if (!cancelled)
                     self->m_errors.insert(id, QStringLiteral("Could not copy %1 into XSEmu: %2").arg(QDir::toNativeSeparators(folder), reason));
             }
