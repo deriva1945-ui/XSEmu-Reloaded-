@@ -107,6 +107,27 @@ arreglo del botón Quitar) llegaron en la v0.7.0 y ya están en la base.
   (`app\Larp\bin\larp.exe`) no se reconocía como tal, porque su `runner.json` queda cuatro carpetas
   por encima del programa y solo se buscaba tres (`RunnerDetect.cpp`).
 
+## Cuarta sesión (8 de diciembre de 2026): mod menu preinstalado y lo que le faltaba a XSEmu
+
+- **Mod menu como mod preinstalado** y **barra del juego compacta** (ver CAMBIOS.md). Fallo de la
+  actualización de larp a v1.2.4: el menú y `bindings.ini` quedaron en `app.old`; ahora el menú se pone
+  en cada partida y no depende de la carpeta de larp. Se pasaron a mano (comprobado por hash, sin borrar
+  nada) los ajustes del menú a `mods\data\AlicuecanoV6` y `bindings.ini` a `app\Larp`.
+- **Fase 2**: importar desde XSEmu, copias de partidas antes de cada sesión, gestión de la caché de
+  larp, aviso de cambio de driver, cierres en la ficha del juego y resumen de rendimiento.
+- **Error encontrado por los tests**: dos copias de partidas en el mismo segundo podían ordenarse al
+  revés y borrarse la más nueva al quedarse con las 10 últimas (`SaveSnapshots.cpp`); corregido.
+- **Cierre al salir del primer arranque**: si la búsqueda de instalaciones seguía en marcha al cerrar
+  la página, avisaba a un widget a medio destruir (`FoundInstalls.cpp`); lo encontró `tst_quickstart`.
+- **Pruebas nuevas**: `tst_modmenuplay` y `tst_reloaded` (título de la ventana, resumen de rendimiento,
+  parones, cierres, copias comprobadas, copias de partidas, caché, aviso de driver, versión del driver,
+  importación desde XSEmu). Traducciones al 100 % en los 13 idiomas. ctest 32/33 (falla solo
+  `tst_perf`, por tiempos) y los 119 tests de scripts en verde.
+- **Sin probar** (la regla es no lanzar el juego ni el lanzador para probar): el menú puesto y quitado
+  en una partida real, la lectura de FPS y del progreso de pipelines en el título real de larp (el
+  formato del progreso de pipelines es una suposición), la versión del driver leída de DXGI en este PC,
+  e importar desde el XSEmu real de este PC (15 GB de caché). En Linux no se pone `ALICUECANOV6_DATOS`.
+
 ## Aviso
 
 Durante la sesión se instaló el paquete de Python `jsonschema` (con `pip`) para ejecutar el

@@ -18,12 +18,18 @@ struct HardwareInfo {
     quint32 gpuVendorId = 0;    // PCI vendor of that GPU (DXGI VendorId, Vulkan vendorID, /sys .../vendor); 0: unknown
     // asked of an NVIDIA GPU only; %XSEMU_GPU_UPLOAD_HEAPS% (1 or 0) stands in for the answer
     GpuUploadHeaps gpuUploadHeaps = GpuUploadHeaps::Unknown;
+    // the GPU driver's version: NVIDIA's own number (566.36), else the four parts; empty: unknown.
+    // %XSEMU_GPU_DRIVER% stands in for it.
+    QString driverVersion;
 
     static HardwareInfo read();
     static quint64 availableRam(); // cheap, for polling
 
     QString gpuNameOrUnknown() const { return gpuName.isEmpty() ? QStringLiteral("Unknown GPU") : gpuName; }
 };
+
+// The version text for a user-mode driver version (DXGI CheckInterfaceSupport); empty for 0.
+QString driverVersionText(quint32 vendorId, quint64 umd);
 
 #ifdef Q_OS_LINUX
 #include <QList>

@@ -93,6 +93,20 @@ quint64 HardwareInfo::availableRam()
 #endif
 }
 
+QString driverVersionText(quint32 vendorId, quint64 umd)
+{
+    const quint32 a = quint32(umd >> 48), b = quint32((umd >> 32) & 0xFFFF), c = quint32((umd >> 16) & 0xFFFF),
+                  d = quint32(umd & 0xFFFF);
+    if (umd == 0)
+        return {};
+    // NVIDIA's own number (566.36) is the last five digits of the last two parts: 32.0.15.6636
+    if (vendorId == 0x10DE) {
+        const quint32 n = (c % 10) * 10000 + d;
+        return QStringLiteral("%1.%2").arg(n / 100).arg(n % 100, 2, 10, QLatin1Char('0'));
+    }
+    return QStringLiteral("%1.%2.%3.%4").arg(a).arg(b).arg(c).arg(d);
+}
+
 HardwareInfo HardwareInfo::read()
 {
     HardwareInfo hw;
@@ -124,6 +138,13 @@ HardwareInfo HardwareInfo::read()
         // only a runner for NVIDIA cards asks (Runners::gpuUploadHeapsProblem), so no other GPU gets a device made on it
         if (hw.gpuVendorId == 0x10DE && chosen != UINT(-1) && SUCCEEDED(factory->EnumAdapters1(chosen, &adapter))) {
             hw.gpuUploadHeaps = askUploadHeaps(adapter);
+            adapter->Release();
+        }
+        // the user-mode driver's version (XSEmu Reloaded: the driver-change warning and the cache backups)
+        if (chosen != UINT(-1) && SUCCEEDED(factory->EnumAdapters1(chosen, &adapter))) {
+            LARGE_INTEGER umd{};
+            if (SUCCEEDED(adapter->CheckInterfaceSupport(__uuidof(IDXGIDevice), &umd)))
+                hw.driverVersion = driverVersionText(hw.gpuVendorId, quint64(umd.QuadPart));
             adapter->Release();
         }
         factory->Release();
@@ -166,6 +187,9 @@ HardwareInfo HardwareInfo::read()
         if (!vramGb.isEmpty())
             hw.dedicatedVramBytes = vramGb.toULongLong() * 1024ULL * 1024 * 1024;
     }
+    // XSEMU_GPU_DRIVER stands in for the driver version (tests)
+    if (qEnvironmentVariableIsSet("XSEMU_GPU_DRIVER"))
+        hw.driverVersion = qEnvironmentVariable("XSEMU_GPU_DRIVER");
     const QString heaps = qEnvironmentVariable("XSEMU_GPU_UPLOAD_HEAPS");
     if (!heaps.isEmpty())
         hw.gpuUploadHeaps = heaps == QLatin1String("1") ? GpuUploadHeaps::Supported : GpuUploadHeaps::Unsupported;

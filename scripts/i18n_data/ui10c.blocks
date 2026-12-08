@@ -1,0 +1,492 @@
+#91
+es: El driver de la GPU cambió (%1 → %2): %3 vuelve a compilar los pipelines en las próximas sesiones, y el juego puede dar tirones hasta que termine. Sus pasos de configuración se comprobaron de nuevo.
+fr: Le pilote du GPU a changé (%1 → %2) : %3 recompile les pipelines lors des prochaines sessions, et le jeu peut saccader d'ici là. Ses étapes de configuration ont été revérifiées.
+de: Der GPU-Treiber hat sich geändert (%1 → %2): %3 kompiliert die Pipelines in den nächsten Sitzungen neu, und das Spiel kann bis dahin ruckeln. Seine Einrichtungsschritte wurden erneut geprüft.
+it: Il driver della GPU è cambiato (%1 → %2): %3 ricompila le pipeline nelle prossime sessioni e il gioco può scattare finché non ha finito. I suoi passaggi di configurazione sono stati ricontrollati.
+pt: O driver da GPU mudou (%1 → %2): o %3 compila os pipelines de novo nas próximas sessões, e o jogo pode engasgar até terminar. Seus passos de configuração foram verificados de novo.
+pl: Sterownik GPU się zmienił (%1 → %2): %3 skompiluje potoki od nowa w kolejnych sesjach, a gra może się do tego czasu przycinać. Jego kroki konfiguracji sprawdzono ponownie.
+ru: Драйвер GPU изменился (%1 → %2): %3 перекомпилирует конвейеры в следующих сеансах, и до тех пор игра может подтормаживать. Его шаги настройки проверены заново.
+ja: GPU ドライバーが変わりました(%1 → %2)。%3 は次回以降のセッションでパイプラインを再コンパイルし、それまでゲームがカクつくことがあります。セットアップ手順は再確認しました。
+ko: GPU 드라이버가 바뀌었습니다(%1 → %2). %3이(가) 다음 세션들에서 파이프라인을 다시 컴파일하며, 그때까지 게임이 끊길 수 있습니다. 설정 단계를 다시 확인했습니다.
+zh: GPU 驱动已更改(%1 → %2):%3 会在接下来的会话中重新编译管线,完成前游戏可能卡顿。其设置步骤已重新检查。
+tw: GPU 驅動程式已變更(%1 → %2):%3 會在接下來的工作階段中重新編譯管線,完成前遊戲可能卡頓。其設定步驟已重新檢查。
+#92
+es: Midiendo…
+fr: Mesure…
+de: Wird gemessen …
+it: Misurazione…
+pt: Medindo…
+pl: Mierzenie…
+ru: Измерение…
+ja: 計測中…
+ko: 측정 중…
+zh: 正在测量…
+tw: 正在測量…
+#93
+es: Vacía.
+fr: Vide.
+de: Leer.
+it: Vuota.
+pt: Vazio.
+pl: Pusta.
+ru: Пусто.
+ja: 空です。
+ko: 비어 있음.
+zh: 空。
+tw: 空。
+#94
+es: %1 en disco.
+fr: %1 sur le disque.
+de: %1 auf dem Datenträger.
+it: %1 su disco.
+pt: %1 no disco.
+pl: %1 na dysku.
+ru: %1 на диске.
+ja: ディスク上 %1。
+ko: 디스크에서 %1.
+zh: 磁盘上 %1。
+tw: 磁碟上 %1。
+#95
+es: Copia: %1, %2, hecha con %3 (driver %4).
+fr: Sauvegarde : %1, %2, faite avec %3 (pilote %4).
+de: Sicherung: %1, %2, erstellt mit %3 (Treiber %4).
+it: Backup: %1, %2, fatto con %3 (driver %4).
+pt: Backup: %1, %2, feito com %3 (driver %4).
+pl: Kopia: %1, %2, wykonana z %3 (sterownik %4).
+ru: Копия: %1, %2, сделана с %3 (драйвер %4).
+ja: バックアップ:%1、%2、%3(ドライバー %4)で作成。
+ko: 백업: %1, %2, %3(드라이버 %4)(으)로 만듦.
+zh: 备份:%1,%2,使用 %3(驱动 %4)制作。
+tw: 備份:%1,%2,使用 %3(驅動程式 %4)製作。
+#96
+es: una GPU desconocida
+fr: un GPU inconnu
+de: einer unbekannten GPU
+it: una GPU sconosciuta
+pt: uma GPU desconhecida
+pl: nieznanym GPU
+ru: неизвестным GPU
+ja: 不明な GPU
+ko: 알 수 없는 GPU
+zh: 未知 GPU
+tw: 未知 GPU
+#97
+es: desconocido
+fr: inconnu
+de: unbekannt
+it: sconosciuto
+pt: desconhecido
+pl: nieznany
+ru: неизвестен
+ja: 不明
+ko: 알 수 없음
+zh: 未知
+tw: 未知
+#98
+es: La GPU o el driver de este PC son distintos ahora: sus pipelines se volverían a compilar.
+fr: Le GPU ou le pilote de ce PC a changé : ses pipelines seraient recompilés.
+de: GPU oder Treiber dieses PCs sind jetzt anders: Ihre Pipelines würden neu kompiliert.
+it: La GPU o il driver di questo PC ora sono diversi: le sue pipeline verrebbero ricompilate.
+pt: A GPU ou o driver deste PC agora são outros: os pipelines seriam compilados de novo.
+pl: GPU lub sterownik tego PC są teraz inne: jej potoki zostałyby skompilowane od nowa.
+ru: GPU или драйвер этого ПК теперь другие: её конвейеры будут перекомпилированы.
+ja: この PC の GPU またはドライバーが変わっています。パイプラインは再コンパイルされます。
+ko: 이 PC의 GPU나 드라이버가 이제 다릅니다. 파이프라인이 다시 컴파일됩니다.
+zh: 此电脑的 GPU 或驱动现在不同:其管线会重新编译。
+tw: 此電腦的 GPU 或驅動程式現在不同:其管線會重新編譯。
+#99
+es: Haciendo copia
+fr: Sauvegarde
+de: Sicherung
+it: Backup in corso
+pt: Fazendo backup
+pl: Tworzenie kopii
+ru: Копирование
+ja: バックアップ中
+ko: 백업 중
+zh: 正在备份
+tw: 正在備份
+#100
+es: Restaurando
+fr: Restauration
+de: Wiederherstellung
+it: Ripristino
+pt: Restaurando
+pl: Przywracanie
+ru: Восстановление
+ja: 復元中
+ko: 복원 중
+zh: 正在恢复
+tw: 正在還原
+#101
+es: Vaciando
+fr: Vidage
+de: Wird geleert
+it: Svuotamento
+pt: Limpando
+pl: Czyszczenie
+ru: Очистка
+ja: 空にしています
+ko: 비우는 중
+zh: 正在清空
+tw: 正在清空
+#102
+es: %1: %2 de %3, cada archivo comprobado…
+fr: %1 : %2 sur %3, chaque fichier vérifié…
+de: %1: %2 von %3, jede Datei geprüft …
+it: %1: %2 di %3, ogni file verificato…
+pt: %1: %2 de %3, cada arquivo verificado…
+pl: %1: %2 z %3, każdy plik sprawdzony…
+ru: %1: %2 из %3, каждый файл проверен…
+ja: %1:%3 中 %2、各ファイルを確認済み…
+ko: %1: %3 중 %2, 파일마다 확인함…
+zh: %1:%2 / %3,每个文件都已校验…
+tw: %1:%2 / %3,每個檔案都已驗證…
+#103
+es: Copia hecha, cada archivo comprobado.
+fr: Sauvegardé, chaque fichier vérifié.
+de: Gesichert, jede Datei geprüft.
+it: Backup fatto, ogni file verificato.
+pt: Backup feito, cada arquivo verificado.
+pl: Kopia gotowa, każdy plik sprawdzony.
+ru: Копия готова, каждый файл проверен.
+ja: バックアップしました。各ファイルを確認済みです。
+ko: 백업했습니다. 파일마다 확인했습니다.
+zh: 已备份,每个文件都已校验。
+tw: 已備份,每個檔案都已驗證。
+#104
+es: Restaurada, cada archivo comprobado.
+fr: Restauré, chaque fichier vérifié.
+de: Wiederhergestellt, jede Datei geprüft.
+it: Ripristinata, ogni file verificato.
+pt: Restaurado, cada arquivo verificado.
+pl: Przywrócono, każdy plik sprawdzony.
+ru: Восстановлено, каждый файл проверен.
+ja: 復元しました。各ファイルを確認済みです。
+ko: 복원했습니다. 파일마다 확인했습니다.
+zh: 已恢复,每个文件都已校验。
+tw: 已還原,每個檔案都已驗證。
+#105
+es: Vaciada.
+fr: Vidé.
+de: Geleert.
+it: Svuotata.
+pt: Limpo.
+pl: Wyczyszczono.
+ru: Очищено.
+ja: 空にしました。
+ko: 비웠습니다.
+zh: 已清空。
+tw: 已清空。
+#106
+es: Copia las partidas, la caché, los controles, los ajustes del menú de mods y el tiempo de juego que el lanzador XSEmu original guardó en este PC.
+fr: Copie les sauvegardes, le cache, les commandes, les réglages du menu de mods et le temps de jeu que le lanceur XSEmu d'origine a gardés sur ce PC.
+de: Kopiert Spielstände, Cache, Steuerung, Mod-Menü-Einstellungen und Spielzeit, die der ursprüngliche XSEmu-Launcher auf diesem PC gespeichert hat.
+it: Copia salvataggi, cache, comandi, impostazioni del menu mod e tempo di gioco che il launcher XSEmu originale ha tenuto su questo PC.
+pt: Copia os saves, o cache, os controles, as configurações do menu de mods e o tempo de jogo que o launcher XSEmu original guardou neste PC.
+pl: Kopiuje zapisy, pamięć podręczną, sterowanie, ustawienia menu modów i czas gry, które oryginalny launcher XSEmu zachował na tym PC.
+ru: Копирует сохранения, кэш, управление, настройки меню модов и время игры, которые исходный лаунчер XSEmu хранил на этом ПК.
+ja: 元の XSEmu ランチャーがこの PC に保存したセーブ、キャッシュ、操作設定、モッドメニューの設定、プレイ時間をコピーします。
+ko: 원래 XSEmu 런처가 이 PC에 보관한 저장, 캐시, 조작, 모드 메뉴 설정, 플레이 시간을 복사합니다.
+zh: 复制原版 XSEmu 启动器在此电脑上保存的存档、缓存、控制、模组菜单设置和游戏时间。
+tw: 複製原版 XSEmu 啟動器在此電腦上保存的存檔、快取、控制、模組選單設定和遊戲時間。
+#107
+es: Copias antes de cada sesión
+fr: Copies avant chaque session
+de: Kopien vor jeder Sitzung
+it: Copie prima di ogni sessione
+pt: Cópias antes de cada sessão
+pl: Kopie przed każdą sesją
+ru: Копии перед каждым сеансом
+ja: 各セッション前のコピー
+ko: 세션 전 사본
+zh: 每次会话前的副本
+tw: 每次工作階段前的副本
+#108
+es: Se guardan las %1 más recientes
+fr: Les %1 plus récentes gardées
+de: Die neuesten %1 bleiben
+it: Si tengono le %1 più recenti
+pt: As %1 mais recentes ficam
+pl: Zachowywanych jest %1 najnowszych
+ru: Хранятся %1 последних
+ja: 最新 %1 件を保持
+ko: 최신 %1개 보관
+zh: 保留最新 %1 份
+tw: 保留最新 %1 份
+#109
+es: Antes de una restauración
+fr: Avant une restauration
+de: Vor einer Wiederherstellung
+it: Prima di un ripristino
+pt: Antes de uma restauração
+pl: Przed przywróceniem
+ru: Перед восстановлением
+ja: 復元の前
+ko: 복원 전
+zh: 恢复之前
+tw: 還原之前
+#110
+es: Antes de una sesión
+fr: Avant une session
+de: Vor einer Sitzung
+it: Prima di una sessione
+pt: Antes de uma sessão
+pl: Przed sesją
+ru: Перед сеансом
+ja: セッションの前
+ko: 세션 전
+zh: 会话之前
+tw: 工作階段之前
+#111
+es: %1 con %2
+fr: %1 avec %2
+de: %1 mit %2
+it: %1 con %2
+pt: %1 com %2
+pl: %1 z %2
+ru: %1 с %2
+ja: %1(%2)
+ko: %1 · %2
+zh: %1(%2)
+tw: %1(%2)
+#112
+es: %1  ·  %2
+fr: %1  ·  %2
+de: %1  ·  %2
+it: %1  ·  %2
+pt: %1  ·  %2
+pl: %1  ·  %2
+ru: %1  ·  %2
+ja: %1  ·  %2
+ko: %1  ·  %2
+zh: %1  ·  %2
+tw: %1  ·  %2
+#113
+es: Restaurando las partidas
+fr: Restauration des sauvegardes
+de: Spielstände werden wiederhergestellt
+it: Ripristino dei salvataggi
+pt: Restaurando os saves
+pl: Przywracanie zapisów
+ru: Восстановление сохранений
+ja: セーブを復元中
+ko: 저장 복원 중
+zh: 正在恢复存档
+tw: 正在還原存檔
+#114
+es: Las partidas están como estaban %1. Lo que había también se guarda como copia.
+fr: Les sauvegardes sont comme elles étaient %1. Ce qui s'y trouvait est aussi gardé en copie.
+de: Die Spielstände sind wie %1. Was vorher da war, ist auch als Kopie aufbewahrt.
+it: I salvataggi sono com'erano %1. Ciò che c'era è conservato anche come copia.
+pt: Os saves estão como estavam %1. O que havia também fica guardado como cópia.
+pl: Zapisy są takie jak %1. To, co było, też zachowano jako kopię.
+ru: Сохранения вернулись к состоянию на %1. Прежние тоже сохранены как копия.
+ja: セーブは %1 の状態に戻りました。元のものもコピーとして保存してあります。
+ko: 저장이 %1 상태로 돌아갔습니다. 있던 것도 사본으로 보관했습니다.
+zh: 存档已恢复到 %1 时的状态。原有内容也已保存为副本。
+tw: 存檔已還原到 %1 時的狀態。原有內容也已保存為副本。
+#115
+es: Copia en XSEmu Reloaded lo que el lanzador XSEmu original guardó en este PC: partidas, la caché, los controles, los ajustes del menú de mods, el tiempo de juego y los ajustes por juego. Las carpetas de XSEmu solo se leen. Si ambos tienen un archivo, se queda el más nuevo y del otro se hace copia antes; las partidas se copian antes de nada (página Partidas).
+fr: Copie dans XSEmu Reloaded ce que le lanceur XSEmu d'origine a gardé sur ce PC : sauvegardes, cache, commandes, réglages du menu de mods, temps de jeu et réglages par jeu. Les dossiers de XSEmu sont seulement lus. Si les deux ont un fichier, le plus récent reste et l'autre est d'abord sauvegardé ; les sauvegardes sont copiées avant tout (page Sauvegardes).
+de: Kopiert, was der ursprüngliche XSEmu-Launcher auf diesem PC gespeichert hat, nach XSEmu Reloaded: Spielstände, Cache, Steuerung, Mod-Menü-Einstellungen, Spielzeit und Einstellungen pro Spiel. Die Ordner von XSEmu werden nur gelesen. Haben beide eine Datei, bleibt die neuere, und die andere wird vorher gesichert; die Spielstände werden vor allem anderen kopiert (Seite Spielstände).
+it: Copia in XSEmu Reloaded ciò che il launcher XSEmu originale ha tenuto su questo PC: salvataggi, cache, comandi, impostazioni del menu mod, tempo di gioco e impostazioni per gioco. Le cartelle di XSEmu vengono solo lette. Se entrambi hanno un file, resta il più recente e dell'altro si fa prima un backup; i salvataggi vengono copiati prima di tutto (pagina Salvataggi).
+pt: Copia para o XSEmu Reloaded o que o launcher XSEmu original guardou neste PC: saves, cache, controles, configurações do menu de mods, tempo de jogo e configurações por jogo. As pastas do XSEmu só são lidas. Se os dois têm um arquivo, fica o mais novo e o outro ganha backup antes; os saves são copiados antes de tudo (página Saves).
+pl: Kopiuje do XSEmu Reloaded to, co oryginalny launcher XSEmu zachował na tym PC: zapisy, pamięć podręczną, sterowanie, ustawienia menu modów, czas gry i ustawienia gier. Foldery XSEmu są tylko odczytywane. Gdy oba mają plik, zostaje nowszy, a z drugiego najpierw robiona jest kopia; zapisy są kopiowane przed wszystkim (strona Zapisy).
+ru: Копирует в XSEmu Reloaded то, что исходный лаунчер XSEmu хранил на этом ПК: сохранения, кэш, управление, настройки меню модов, время игры и настройки игр. Папки XSEmu только читаются. Если файл есть в обоих местах, остаётся более новый, а с другого сначала делается копия; сохранения копируются прежде всего (страница «Сохранения»).
+ja: 元の XSEmu ランチャーがこの PC に保存したもの(セーブ、キャッシュ、操作設定、モッドメニューの設定、プレイ時間、ゲームごとの設定)を XSEmu Reloaded にコピーします。XSEmu のフォルダーは読み取るだけです。両方にファイルがある場合は新しい方を残し、もう一方は先にバックアップします。セーブは最初にコピーします(セーブページ)。
+ko: 원래 XSEmu 런처가 이 PC에 보관한 것(저장, 캐시, 조작, 모드 메뉴 설정, 플레이 시간, 게임별 설정)을 XSEmu Reloaded로 복사합니다. XSEmu 폴더는 읽기만 합니다. 양쪽에 파일이 있으면 더 새것이 남고 다른 것은 먼저 백업합니다. 저장은 무엇보다 먼저 복사합니다(저장 페이지).
+zh: 将原版 XSEmu 启动器在此电脑上保存的内容复制到 XSEmu Reloaded:存档、缓存、控制、模组菜单设置、游戏时间和各游戏设置。XSEmu 的文件夹只会被读取。两边都有同一文件时保留较新的,另一个先备份;存档会最先复制(存档页面)。
+tw: 將原版 XSEmu 啟動器在此電腦上保存的內容複製到 XSEmu Reloaded:存檔、快取、控制、模組選單設定、遊戲時間和各遊戲設定。XSEmu 的資料夾只會被讀取。兩邊都有同一檔案時保留較新的,另一個先備份;存檔會最先複製(存檔頁面)。
+#116
+es: Mirando %1…
+fr: Examen de %1…
+de: %1 wird angesehen …
+it: Controllo di %1…
+pt: Olhando %1…
+pl: Sprawdzanie %1…
+ru: Просмотр %1…
+ja: %1 を確認中…
+ko: %1 확인 중…
+zh: 正在查看 %1…
+tw: 正在查看 %1…
+#117
+es: Importar
+fr: Importer
+de: Importieren
+it: Importa
+pt: Importar
+pl: Importuj
+ru: Импорт
+ja: インポート
+ko: 가져오기
+zh: 导入
+tw: 匯入
+#118
+es: Nada que traer: no hay carpeta de XSEmu en %1.
+fr: Rien à reprendre : pas de dossier XSEmu dans %1.
+de: Nichts zu übernehmen: kein XSEmu-Ordner unter %1.
+it: Niente da portare: nessuna cartella XSEmu in %1.
+pt: Nada a trazer: não há pasta do XSEmu em %1.
+pl: Nic do przeniesienia: brak folderu XSEmu w %1.
+ru: Переносить нечего: в %1 нет папки XSEmu.
+ja: 取り込むものはありません:%1 に XSEmu のフォルダーがありません。
+ko: 가져올 것이 없습니다: %1에 XSEmu 폴더가 없습니다.
+zh: 没有可导入的内容:%1 中没有 XSEmu 文件夹。
+tw: 沒有可匯入的內容:%1 中沒有 XSEmu 資料夾。
+#119
+es: Hasta %1 que copiar, en este disco.
+fr: Jusqu'à %1 à copier, sur ce disque.
+de: Bis zu %1 zu kopieren, auf diesem Laufwerk.
+it: Fino a %1 da copiare, su questo disco.
+pt: Até %1 para copiar, neste disco.
+pl: Do %1 do skopiowania, na tym dysku.
+ru: До %1 к копированию, на этом диске.
+ja: このディスク上で最大 %1 をコピーします。
+ko: 이 디스크에 최대 %1 복사.
+zh: 最多需复制 %1,在此磁盘上。
+tw: 最多需複製 %1,在此磁碟上。
+#120
+es: Copiando…
+fr: Copie…
+de: Wird kopiert …
+it: Copia in corso…
+pt: Copiando…
+pl: Kopiowanie…
+ru: Копирование…
+ja: コピー中…
+ko: 복사 중…
+zh: 正在复制…
+tw: 正在複製…
+#121
+es: Copiando, cada archivo comprobado: %1 de %2…
+fr: Copie, chaque fichier vérifié : %1 sur %2…
+de: Wird kopiert, jede Datei geprüft: %1 von %2 …
+it: Copia in corso, ogni file verificato: %1 di %2…
+pt: Copiando, cada arquivo verificado: %1 de %2…
+pl: Kopiowanie, każdy plik sprawdzony: %1 z %2…
+ru: Копирование, каждый файл проверяется: %1 из %2…
+ja: コピー中(各ファイルを確認):%2 中 %1…
+ko: 복사 중, 파일마다 확인: %2 중 %1…
+zh: 正在复制,每个文件都校验:%1 / %2…
+tw: 正在複製,每個檔案都驗證:%1 / %2…
+#122
+es: %1 archivo(s) copiados (%2), %3 ya iguales, %4 más nuevos aquí y conservados.
+fr: %1 fichier(s) copiés (%2), %3 déjà identiques, %4 plus récents ici et gardés.
+de: %1 Datei(en) kopiert (%2), %3 bereits gleich, %4 hier neuer und behalten.
+it: %1 file copiati (%2), %3 già uguali, %4 più recenti qui e conservati.
+pt: %1 arquivo(s) copiados (%2), %3 já iguais, %4 mais novos aqui e mantidos.
+pl: Skopiowano %1 plików (%2), %3 już takich samych, %4 nowszych tutaj i zachowanych.
+ru: Скопировано файлов: %1 (%2), уже совпадали: %3, здесь новее и оставлены: %4.
+ja: %1 ファイルをコピー(%2)、%3 は同一、%4 はこちらが新しいため保持。
+ko: 파일 %1개 복사(%2), %3개는 이미 같음, %4개는 여기가 더 새로워 유지.
+zh: 已复制 %1 个文件(%2),%3 个已相同,%4 个此处较新而保留。
+tw: 已複製 %1 個檔案(%2),%3 個已相同,%4 個此處較新而保留。
+#123
+es: Las partidas se copiaron primero (%1 copia(s), en la página Partidas).
+fr: Les sauvegardes ont été copiées d'abord (%1 copie(s), sur la page Sauvegardes).
+de: Die Spielstände wurden zuerst kopiert (%1 Kopie(n), auf der Seite Spielstände).
+it: I salvataggi sono stati copiati prima (%1 copia/e, nella pagina Salvataggi).
+pt: Os saves foram copiados primeiro (%1 cópia(s), na página Saves).
+pl: Zapisy skopiowano najpierw (%1 kopii, na stronie Zapisy).
+ru: Сохранения скопированы первыми (копий: %1, на странице «Сохранения»).
+ja: セーブを最初にコピーしました(%1 件、セーブページ)。
+ko: 저장을 먼저 복사했습니다(사본 %1개, 저장 페이지).
+zh: 存档已先复制(%1 份,见存档页面)。
+tw: 存檔已先複製(%1 份,見存檔頁面)。
+#124
+es: Lo reemplazado está en %1.
+fr: Ce qui a été remplacé est dans %1.
+de: Was ersetzt wurde, liegt in %1.
+it: Ciò che è stato sostituito è in %1.
+pt: O que foi substituído está em %1.
+pl: To, co zastąpiono, jest w %1.
+ru: Заменённое лежит в %1.
+ja: 置き換えたものは %1 にあります。
+ko: 바뀐 것은 %1에 있습니다.
+zh: 被替换的内容位于 %1。
+tw: 被取代的內容位於 %1。
+#125
+es: Detener el juego
+fr: Arrêter le jeu
+de: Spiel beenden
+it: Ferma il gioco
+pt: Parar o jogo
+pl: Zatrzymaj grę
+ru: Остановить игру
+ja: ゲームを停止
+ko: 게임 중지
+zh: 停止游戏
+tw: 停止遊戲
+#126
+es: Se oculta sola tras unos segundos; lleva el ratón a la parte superior de la ventana del juego, o pulsa Ctrl+Mayús+H, para que vuelva. Arrástrala para moverla.
+fr: Elle se masque seule après quelques secondes ; amenez la souris en haut de la fenêtre du jeu, ou appuyez sur Ctrl+Maj+H, pour la faire revenir. Faites-la glisser pour la déplacer.
+de: Sie blendet sich nach ein paar Sekunden selbst aus; bewege die Maus an den oberen Rand des Spielfensters oder drücke Strg+Umschalt+H, um sie zurückzuholen. Ziehen, um sie zu verschieben.
+it: Si nasconde da sola dopo qualche secondo; porta il mouse in cima alla finestra del gioco, o premi Ctrl+Maiusc+H, per farla tornare. Trascinala per spostarla.
+pt: Ela se esconde sozinha após alguns segundos; leve o mouse ao topo da janela do jogo, ou pressione Ctrl+Shift+H, para trazê-la de volta. Arraste para movê-la.
+pl: Chowa się sama po kilku sekundach; przesuń mysz na górę okna gry lub naciśnij Ctrl+Shift+H, aby ją przywrócić. Przeciągnij, aby ją przesunąć.
+ru: Она прячется сама через несколько секунд; наведите мышь на верх окна игры или нажмите Ctrl+Shift+H, чтобы вернуть её. Перетащите, чтобы переместить.
+ja: 数秒後に自動で隠れます。ゲームウィンドウの上端にマウスを移すか、Ctrl+Shift+H で再表示します。ドラッグで移動できます。
+ko: 몇 초 후 저절로 숨겨집니다. 게임 창 위쪽으로 마우스를 옮기거나 Ctrl+Shift+H를 누르면 다시 나타납니다. 끌어서 옮길 수 있습니다.
+zh: 几秒后会自动隐藏;将鼠标移到游戏窗口顶部或按 Ctrl+Shift+H 即可再次显示。拖动可移动它。
+tw: 幾秒後會自動隱藏;將滑鼠移到遊戲視窗頂部或按 Ctrl+Shift+H 即可再次顯示。拖曳可移動它。
+#127
+es: Se oculta sola tras unos segundos; lleva el ratón a la parte superior de la ventana del juego para que vuelva. Arrástrala para moverla.
+fr: Elle se masque seule après quelques secondes ; amenez la souris en haut de la fenêtre du jeu pour la faire revenir. Faites-la glisser pour la déplacer.
+de: Sie blendet sich nach ein paar Sekunden selbst aus; bewege die Maus an den oberen Rand des Spielfensters, um sie zurückzuholen. Ziehen, um sie zu verschieben.
+it: Si nasconde da sola dopo qualche secondo; porta il mouse in cima alla finestra del gioco per farla tornare. Trascinala per spostarla.
+pt: Ela se esconde sozinha após alguns segundos; leve o mouse ao topo da janela do jogo para trazê-la de volta. Arraste para movê-la.
+pl: Chowa się sama po kilku sekundach; przesuń mysz na górę okna gry, aby ją przywrócić. Przeciągnij, aby ją przesunąć.
+ru: Она прячется сама через несколько секунд; наведите мышь на верх окна игры, чтобы вернуть её. Перетащите, чтобы переместить.
+ja: 数秒後に自動で隠れます。ゲームウィンドウの上端にマウスを移すと再表示します。ドラッグで移動できます。
+ko: 몇 초 후 저절로 숨겨집니다. 게임 창 위쪽으로 마우스를 옮기면 다시 나타납니다. 끌어서 옮길 수 있습니다.
+zh: 几秒后会自动隐藏;将鼠标移到游戏窗口顶部即可再次显示。拖动可移动它。
+tw: 幾秒後會自動隱藏;將滑鼠移到遊戲視窗頂部即可再次顯示。拖曳可移動它。
+#128
+es: Pipelines %1%
+fr: Pipelines %1 %
+de: Pipelines %1 %
+it: Pipeline %1%
+pt: Pipelines %1%
+pl: Potoki %1%
+ru: Конвейеры %1%
+ja: パイプライン %1%
+ko: 파이프라인 %1%
+zh: 管线 %1%
+tw: 管線 %1%
+#129
+es: Pipelines %1/%2
+fr: Pipelines %1/%2
+de: Pipelines %1/%2
+it: Pipeline %1/%2
+pt: Pipelines %1/%2
+pl: Potoki %1/%2
+ru: Конвейеры %1/%2
+ja: パイプライン %1/%2
+ko: 파이프라인 %1/%2
+zh: 管线 %1/%2
+tw: 管線 %1/%2
+#130
+es: Cargando pipelines
+fr: Chargement des pipelines
+de: Pipelines werden geladen
+it: Caricamento pipeline
+pt: Carregando pipelines
+pl: Wczytywanie potoków
+ru: Загрузка конвейеров
+ja: パイプラインを読み込み中
+ko: 파이프라인 불러오는 중
+zh: 正在加载管线
+tw: 正在載入管線
+#131
+es: %1 fps · %2 ms
+fr: %1 fps · %2 ms
+de: %1 fps · %2 ms
+it: %1 fps · %2 ms
+pt: %1 fps · %2 ms
+pl: %1 fps · %2 ms
+ru: %1 fps · %2 мс
+ja: %1 fps · %2 ms
+ko: %1 fps · %2 ms
+zh: %1 fps · %2 ms
+tw: %1 fps · %2 ms

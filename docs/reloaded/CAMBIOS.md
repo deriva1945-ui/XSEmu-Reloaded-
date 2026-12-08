@@ -51,22 +51,55 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
 
 - El lanzador lleva el paquete del menú (ScriptHook VI + AlicuecanoV6, GPL-3.0) en
   `mods\AlicuecanoV6\`, copiado al compilar desde `XSEMU_MODMENU_DIR` (no se guarda en el repositorio).
-- Runners → larp (NVIDIA o AMD) → detalles: fila "AlicuecanoV6 (mod menu)" con su estado (no
-  instalado, instalado y versión, instalado a mano, versión nueva disponible) y los botones Instalar /
-  Actualizar / Quitar. Nada se instala sin pulsarlos, y no se puede con el juego abierto.
-- Comprueba el SHA-256 de cada archivo con `paquete.json`, copia a archivos temporales, los verifica y
-  luego los cambia de sitio; si algo falla, deja la carpeta como estaba. Guarda el registro en
-  `shvi\alicuecanov6\paquete.json` (versión instalada y lista de archivos).
-- Un `xinput1_4.dll` que no sea el proxy de ScriptHook VI se guarda como `xinput1_4.dll.bak` (o
-  `.bak1`… si ya existe) y vuelve a su sitio al quitar el menú. Quitar borra solo los archivos de la
-  lista y las carpetas que queden vacías: ajustes del menú, registros, copias propias y partidas se
-  quedan.
-- Avisa si `shvi\plugins\trainer.asi` (el trainer de ejemplo) sigue ahí, porque también abre con F4,
-  y recuerda que el menú tiene su propio selector de idioma (F4).
-- Código: `launcher/src/core/ModMenu.{h,cpp}`; pruebas: `launcher/tests/tst_modmenu.cpp`.
+- Es un **mod preinstalado** de la página Mods (insignia «Preinstalado», sin botón de quitar), activado
+  por defecto, con su interruptor y su orden de carga. Cada Jugar con larp o larp-amd lo pone junto a
+  `larp.exe` y al cerrar el juego se retira (registro en `mods\applied\<juego>.json`), así que
+  actualizar larp ya no lo pierde. Con otro runner se juega sin él.
+- Comprueba el SHA-256 de cada archivo con `paquete.json` al ponerlo; un `xinput1_4.dll` ajeno se guarda
+  como `.bak` y vuelve a su sitio. Una instalación hecha a mano se deja como está (se juega con ella).
+- Sus ajustes, coches y lugares guardados (`ajustes.ini`, `garaje.txt`, `lugares.txt`, `ordenes.txt`)
+  viven en `<datos del lanzador>\mods\data\AlicuecanoV6`: el lanzador se lo dice al menú con la
+  variable `ALICUECANOV6_DATOS` (cambio en el `src\main.cpp` del menú, que copia los suyos la primera
+  vez).
+- Runners → larp: la fila del menú enlaza con Mods y ofrece «Pasar al lanzador» para una instalación a
+  mano (sus archivos van a los datos del lanzador, nada se borra) o para los ajustes que quedaron en
+  `app.old` tras una actualización de larp (se copian).
+- Avisa si `shvi\plugins\trainer.asi` (el trainer de ejemplo) sigue ahí, porque también abre con F4.
+- Código: `ModMenu`, `ModLibrary`, `ModDeploy`, `EmulatorController`; pruebas: `tst_modmenu`,
+  `tst_modmenuplay`.
 - `scripts/wording_sweep.py`: el nombre "ScriptHook VI" cuenta como nombre de proyecto (los créditos
-  y licencias tienen que darlo) y la cabecera vendorizada `nvapi.h` no se revisa (un campo suyo
-  contiene esas letras por casualidad).
+  y licencias tienen que darlo) y la cabecera vendorizada `nvapi.h` no se revisa.
+
+## Barra del juego
+
+- Compacta y sólida, pegada al borde superior de la ventana de larp; se oculta sola a los 4 s y vuelve
+  con el ratón arriba o con Ctrl+Mayús+H, con fundido. Muestra los FPS que larp pone en el título de su
+  ventana y el progreso de carga de pipelines. La ayuda está en un tooltip.
+
+## Lo que le faltaba al XSEmu original
+
+- **Importar desde XSEmu** (Runners y primer arranque, en «Instalaciones encontradas»): copia de
+  `%LOCALAPPDATA%\XSEmu` las partidas y datos de larp, la caché (copiada, nunca movida),
+  `controls.ini`, los ajustes del menú de mods, el tiempo de juego, los ajustes por juego y la
+  sincronización de partidas. Antes de nada copia las partidas (página Partidas); si un archivo está en
+  los dos sitios, gana el más nuevo y el otro se guarda en `import-backups\<fecha>`; cada copia se
+  comprueba por SHA-256 y XSEmu solo se lee. Código: `XsemuImport`, `XsemuImportDialog`.
+- **Copias de partidas antes de cada sesión**: al pulsar Jugar se copian las partidas del juego en
+  `<datos del lanzador>\save-snapshots` (las 10 últimas por juego y runner); la página Partidas tiene
+  «Copias antes de cada sesión» con «Restaurar», que antes copia lo que hay. Código: `SaveSnapshots`.
+- **Caché de larp** (Runners → larp → Caché): tamaño, «Hacer copia» (en `cache-backups`, comprobada por
+  hash, con la GPU y el driver con que se hizo), «Restaurar copia» y «Vaciar» (con confirmación). Avisa
+  de que los pipelines solo sirven con la misma GPU y driver. Código: `CacheTools`.
+- **Aviso de cambio de driver**: el lanzador lee la versión del driver (DXGI; la de NVIDIA, como
+  566.36) y, si cambia, avisa en la tarjeta de larp de que se recompilarán los pipelines y vuelve a
+  comprobar el perfil NVIDIA de larp. Código: `HardwareInfo::driverVersion`, `CacheTools::driverChanged`.
+- **Cierres** (ficha del juego): el registro de larp (`crashes.log`, agrupado por tipo), los registros
+  de cierre del juego (`temp\*.crash.log`, con su fecha y tiempo de juego) y los volcados `.dmp`, con
+  «Limpiar volcados», que manda los viejos a la Papelera (se queda el más reciente). Código:
+  `RunnerReports`.
+- **Resumen de rendimiento** (ficha del juego → Última partida): FPS medios, FPS en el 1 % más lento y
+  bajones, leídos cada segundo del título de la ventana de larp, y los parones que larp anotó en
+  `stalls.log` durante la sesión.
 
 ## Actualizaciones del lanzador
 

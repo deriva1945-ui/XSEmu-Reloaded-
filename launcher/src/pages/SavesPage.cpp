@@ -6,6 +6,9 @@
 #include "app/Services.h"
 #include "core/Format.h"
 #include "core/Paths.h"
+#include "core/SaveSnapshots.h"
+
+#include <QFileInfo>
 #include "core/SaveArchive.h"
 #include "core/SaveImport.h"
 #include "core/SaveSync.h"
@@ -385,6 +388,36 @@ void SavesPage::render(const QList<Inventory>& inventory)
                        {target.runner}, [target, backup, appData](const Saves::Progress& progress) {
                     QString error;
                     SaveTransfer::restore(target, backup, appData, progress, &error);
+                    return error;
+                });
+            });
+        }
+        m_rows->addWidget(card);
+    }
+    // XSEmu Reloaded: the copies of the saves taken before each session (SaveSnapshots), newest first
+    const QList<SaveSnapshots::Snapshot> snapshots = SaveSnapshots::list(Paths::launcherDataDir(), m_title->package);
+    if (!snapshots.isEmpty()) {
+        auto* card = new Shell(XT("Copies before each session"), QStringLiteral("clock"));
+        card->setObjectName(QStringLiteral("saveSnapshots"));
+        card->addHeaderWidget(new Badge(XT("Newest %1 kept").arg(SaveSnapshots::kKeep), Theme::Tone::Neutral, Badge::Kind::Chip));
+        QVBoxLayout* layout = card->body();
+        bool first = true;
+        for (const SaveSnapshots::Snapshot& snap : snapshots) {
+            if (!std::exchange(first, false))
+                layout->addWidget(Panel::rule());
+            const QString what = snap.reason == QLatin1String("restore") ? XT("Before a restore") : XT("Before a session");
+            auto* row = new SaveRow(QStringLiteral("clock"), XT("%1 with %2").arg(what, runnerName(snap.runner)),
+                                    XT("%1  ·  %2").arg(when(snap.at), Format::bytes(snap.bytes)));
+            auto* restore = new Button(XT("Restore"), Button::Variant::Secondary, Button::Size::Tiny);
+            restore->setObjectName(QStringLiteral("restoreSnapshot-") + QFileInfo(snap.path).fileName());
+            row->addButton(restore);
+            layout->addWidget(row);
+            connect(restore, &Button::clicked, this, [this, snap] {
+                const QString appData = Paths::launcherDataDir();
+                runJob(XT("Restoring the saves"), XT("The saves are as they were %1. What was there is kept as a copy too.").arg(when(snap.at)),
+                       {snap.runner}, [snap, appData](const Saves::Progress&) {
+                    QString error;
+                    SaveSnapshots::restore(appData, snap, &error);
                     return error;
                 });
             });

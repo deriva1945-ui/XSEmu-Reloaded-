@@ -128,6 +128,8 @@ public:
     ~AppSettings() override;
 
     QString fileName() const;
+    // Reads the file again: another QSettings on it wrote (XsemuImport); what this one set is kept.
+    void reload();
 
     ThemeMode theme() const;
     void setTheme(ThemeMode mode);

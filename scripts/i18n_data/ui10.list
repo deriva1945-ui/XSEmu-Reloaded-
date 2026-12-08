@@ -1,0 +1,131 @@
+Not a runner the launcher knows.
+The runner has no cache yet.
+Could not create %1.
+Could not finish the backup in %1.
+%1 is not a runner's cache folder.
+The cache is in use: close the game and try again.
+Could not put the backup in place of the cache.
+Some files in the cache could not be deleted: close the game and try again.
+Could not read %1.
+Could not write %1 (is the drive full?).
+The copy of %1 does not match the original.
+%1 is not there.
+%1 is there already.
+Could not make %1.
+Could not put the copy in place at %1.
+Could not replace %1.
+Mods: the mod menu is beside %1 for this run (F4 opens it).
+Saves: copied before the session to %1.
+Saves: the copy before the session could not be made: %1
+A mod menu installed by hand is in %1's folder and plays as it is; Runners > %1 moves it to the launcher.
+The mod menu is off, but its files beside %1 could not be taken away: %2
+The mod menu plays only with larp, so %1 plays without it.
+Could not put the mod menu beside %1: %2
+the mod menu beside the runner: %1
+%1 comes with the launcher: turn it off instead.
+Could not keep the earlier %1 aside.
+Could not copy %1 to %2.
+Could not move %1 to %2. Close the game and try again; what was moved stays there.
+Could not move %1 to the Recycle Bin (the game may still have it open).
+Not a game or runner the launcher knows.
+This copy of the saves is incomplete.
+%1 is in use: close the game and try again.
+Cancelled. What was copied so far stays; nothing was lost.
+%1: saves and data
+%1: cache
+%1: controls
+%1: the mod menu's settings
+Play time and per-game settings
+The save sync's records
+Play time of %1 game(s) taken from XSEmu (the larger of the two).
+%1 per-game setting(s) taken from XSEmu.
+%1 runner switch(es) taken from XSEmu.
+The copy of the saves before the import could not be made, so nothing was imported: %1
+The mod menu's settings taken from XSEmu: %1.
+XSEmu (the original launcher) is on this PC: its saves, cache, controls, mod menu settings and play time can be copied here.
+Import from XSEmu
+Crashes
+%1 fps average
+%1 fps at the slowest 1%
+1 drop
+%1 drops
+Stutters
+1 stall in the runner's log
+%1 stalls in the runner's log
+Recorded
+%1 in %2's record · last %3
+%1 in %2's record
+Most often
+%1 · newest %2
+after %1 of play
+Game's crash logs
+Crash dumps
+%1 files · %2
+Clean up dumps
+Clean up crash dumps
+%1 older crash dumps (%2) go to the Recycle Bin. The newest stays, and the crash logs are kept.
+Move to Recycle Bin
+Preinstalled
+Comes with the launcher. Each Play puts it beside larp's program, and closing the game takes it away.
+Mod menu, F4 in the game; larp only
+A mod menu that opens in the game with F4, with ScriptHook VI, which loads it. It is on the Mods page, on by default: each Play puts it beside %1's program and closing the game takes it away, so updating %1 never loses it. Its settings, saved cars and places are kept with the launcher's data. Both are free software under the GPL-3.0.
+Open Mods
+Move to the launcher
+A mod menu installed by hand is in %1's folder: it plays as it is, and the launcher's does not. Move to the launcher puts its files in the launcher's data (nothing is deleted) and keeps its settings.
+The copy of %1 kept from before its update has the mod menu's settings (%2). Move to the launcher copies them; the copy stays as it is.
+Turn it on or off, and set its load order, on the Mods page.
+Moves its files to %1 and copies its settings beside the launcher's mod menu.
+Copies %1 to %2.
+Settings taken: %1.
+%1 file(s) of the install by hand are in %2.
+Done.
+The pipelines and shaders %1 compiled, so the game does not stutter building them again. They only work with the same GPU and driver: after a driver update %1 compiles them again.
+Back up
+Restore backup
+Got it
+The cache as it was %1 (%2) takes the place of the cache %3 has now.
+It was made with %1, driver %2, and this PC now has %3, driver %4: its pipelines will be compiled again anyway.
+Restore the cache backup
+Clear the cache
+Deletes everything in %1. It cannot be undone (back it up first to keep it): %2 builds it again as you play, and the first sessions stutter while it does.
+The GPU driver changed (%1 → %2): %3 compiles the pipelines again in the next sessions, and the game may stutter until it has. Its setup steps were checked again.
+Measuring…
+Empty.
+%1 on disk.
+Backup: %1, %2, made with %3 (driver %4).
+an unknown GPU
+unknown
+This PC's GPU or driver is different now: its pipelines would be compiled again.
+Backing up
+Restoring
+Clearing
+%1: %2 of %3, each file checked…
+Backed up, every file checked.
+Restored, every file checked.
+Cleared.
+Copies the saves, cache, controls, mod menu settings and play time the original XSEmu launcher kept on this PC.
+Copies before each session
+Newest %1 kept
+Before a restore
+Before a session
+%1 with %2
+%1  ·  %2
+Restoring the saves
+The saves are as they were %1. What was there is kept as a copy too.
+Copies what the original XSEmu launcher kept on this PC into XSEmu Reloaded: saves, the cache, the controls, the mod menu's settings, play time and per-game settings. XSEmu's folders are only read. Where both have a file, the newer one stays and the other is backed up first; the saves get a copy before anything (Saves page).
+Looking at %1…
+Import
+Nothing to bring over: no XSEmu folder at %1.
+Up to %1 to copy, on this disk.
+Copying…
+Copying, each file checked: %1 of %2…
+%1 file(s) copied (%2), %3 already the same, %4 newer here and kept.
+The saves were copied first (%1 copy/copies, on the Saves page).
+What was replaced is in %1.
+Stop the game
+It hides by itself after a few seconds; move the mouse to the top of the game's window, or press Ctrl+Shift+H, to bring it back. Drag to move it.
+It hides by itself after a few seconds; move the mouse to the top of the game's window to bring it back. Drag to move it.
+Pipelines %1%
+Pipelines %1/%2
+Loading pipelines
+%1 fps · %2 ms

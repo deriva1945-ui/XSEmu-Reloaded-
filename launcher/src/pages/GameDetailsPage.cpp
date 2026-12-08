@@ -15,6 +15,7 @@
 #include "core/GraphicsPreset.h"
 #include "core/LaunchConfig.h"
 #include "core/Paths.h"
+#include "core/RunnerReports.h"
 #include "core/ShaderCacheInfo.h"
 #include "shell/LaunchErrors.h"
 #include "widgets/Badge.h"
@@ -23,6 +24,7 @@
 #include "widgets/PixelBar.h"
 #include "widgets/Shell.h"
 #include "widgets/CoverThumb.h"
+#include "widgets/Dialog.h"
 #include "widgets/Icon.h"
 #include "widgets/SegmentedControl.h"
 #include "widgets/Text.h"
@@ -490,6 +492,7 @@ GameDetailsPage::GameDetailsPage(Services& services, QWidget* parent)
     , m_gameCard(new InfoCard(XT("Game"), QStringLiteral("gamepad")))
     , m_cacheCard(new InfoCard(XT("Shader cache"), QStringLiteral("bolt")))
     , m_runCard(new InfoCard(XT("Last run"), QStringLiteral("clock")))
+    , m_crashCard(new InfoCard(XT("Crashes"), QStringLiteral("warning")))
     , m_artCard(new ArtworkCard(services))
     , m_mods(new ModsCard(services, false))
     , m_overrides(new InfoCard(XT("Per-game overrides"), QStringLiteral("gear")))
@@ -552,6 +555,8 @@ GameDetailsPage::GameDetailsPage(Services& services, QWidget* parent)
     QVBoxLayout* left = cols->left();
     left->addWidget(m_gameCard);
     left->addWidget(m_runCard);
+    left->addWidget(m_crashCard);
+    m_crashCard->setObjectName(QStringLiteral("crashCard"));
     left->addWidget(m_mods);
     auto* modsLink = new Button(XT("Mods page"), Button::Variant::Link, Button::Size::Tiny);
     modsLink->setObjectName(QStringLiteral("manageMods"));
@@ -757,6 +762,16 @@ void GameDetailsPage::onExit(const EmulatorController::ExitInfo& info)
         if (m_freeMinMb >= 0)
             run.insert(QStringLiteral("freeMinMb"), m_freeMinMb);
     }
+    // a third-party runner's session (XSEmu Reloaded): its window title's rate and its stalls.log
+    if (info.fpsAverage >= 0) {
+        run.insert(QStringLiteral("fpsAverage"), info.fpsAverage);
+        run.insert(QStringLiteral("fpsLow1"), info.fpsLow1);
+        run.insert(QStringLiteral("dips"), info.dips);
+        if (info.worstMs > 0)
+            run.insert(QStringLiteral("worstMs"), info.worstMs);
+    }
+    if (info.stalls >= 0)
+        run.insert(QStringLiteral("runnerStalls"), info.stalls);
     m_runId.clear();
     m_s.settings.setLastRun(id, run);
 }
@@ -973,7 +988,18 @@ void GameDetailsPage::refresh()
         const QDateTime at = QDateTime::fromString(run.value(QStringLiteral("at")).toString(), Qt::ISODate);
         const qint64 secs = run.value(QStringLiteral("seconds")).toLongLong();
         m_runCard->addText(XT("When"), secs > 0 ? XT("%1 · ran %2").arg(when(at), minutes(secs)) : when(at));
-        if (run.contains(QStringLiteral("fpsAverage"))) {
+        if (run.contains(QStringLiteral("fpsLow1"))) {
+            // a third-party runner's session: the rate its window showed, and larp's own stall record
+            QStringList perf{XT("%1 fps average").arg(qRound(run.value(QStringLiteral("fpsAverage")).toDouble())),
+                             XT("%1 fps at the slowest 1%").arg(qRound(run.value(QStringLiteral("fpsLow1")).toDouble()))};
+            const int dips = run.value(QStringLiteral("dips")).toInt();
+            perf << (dips == 1 ? XT("1 drop") : XT("%1 drops").arg(dips));
+            m_runCard->addText(XT("Frame rate"), perf.join(QStringLiteral(" · ")));
+            if (run.contains(QStringLiteral("runnerStalls"))) {
+                const int stalls = run.value(QStringLiteral("runnerStalls")).toInt();
+                m_runCard->addText(XT("Stutters"), stalls == 1 ? XT("1 stall in the runner's log") : XT("%1 stalls in the runner's log").arg(stalls));
+            }
+        } else if (run.contains(QStringLiteral("fpsAverage"))) {
             const qint64 stalls = run.value(QStringLiteral("stalls")).toLongLong();
             m_runCard->addText(XT("Frame rate"), XT("%1 fps average · %2")
                                                                  .arg(qRound(run.value(QStringLiteral("fpsAverage")).toDouble()))
@@ -989,6 +1015,7 @@ void GameDetailsPage::refresh()
     }
     m_runCard->end();
 
+    refreshCrashes();
     refreshOverrides();
     refreshRunProfile();
 }
@@ -1230,4 +1257,85 @@ void GameDetailsPage::chooseOverride(int index, const QVariant& value)
             m_overrideControls[index]->clearFocus(); // so the refresh puts the stored value back in a field
     }
     QTimer::singleShot(0, this, &GameDetailsPage::refreshOverrides);
+}
+
+// CRASHES (XSEmu Reloaded): what a third-party runner keeps about the game's crashes: larp's own
+// record (crashes.log), the game's crash logs and the crash dumps beside them (RunnerReports).
+void GameDetailsPage::refreshCrashes()
+{
+    const RunnerSpec* runner = m_game.isValid() ? m_s.emulator.runnerFor(m_game) : nullptr;
+    const QString dir = runner && !runner->speaksCoreProtocol()
+                            ? RunnerReports::titleDataDir(QDir(runner->homeDir()).filePath(QStringLiteral("data")), m_game.xboxTitleId)
+                            : QString();
+    m_crashCard->setVisible(!dir.isEmpty());
+    if (dir.isEmpty())
+        return;
+    const RunnerReports::CrashReport r = RunnerReports::crashes(dir);
+    m_crashCard->begin();
+    if (r.total == 0 && r.gameLogs.isEmpty() && r.dumps.isEmpty()) {
+        m_crashCard->addText(XT("Recorded"), XT("None"), Theme::Role::Text3);
+        m_crashCard->setTrailing({});
+        m_crashCard->end();
+        return;
+    }
+    if (r.total > 0) {
+        m_crashCard->addText(XT("Recorded"), r.lastLogged.isValid() ? XT("%1 in %2's record · last %3").arg(r.total).arg(runner->name, when(r.lastLogged))
+                                                                   : XT("%1 in %2's record").arg(r.total).arg(runner->name));
+        for (int i = 0; i < qMin<qsizetype>(3, r.kinds.size()); ++i)
+            m_crashCard->addText(i == 0 ? XT("Most often") : QStringLiteral(" "), QStringLiteral("%1× %2").arg(r.kinds.at(i).count).arg(r.kinds.at(i).summary));
+    }
+    if (!r.gameLogs.isEmpty()) {
+        const RunnerReports::GameLog& last = r.gameLogs.first();
+        QString text = XT("%1 · newest %2").arg(r.gameLogs.size()).arg(when(last.at));
+        if (!last.runningTime.isEmpty())
+            text += QStringLiteral(" · ") + XT("after %1 of play").arg(last.runningTime);
+        m_crashCard->addText(XT("Game's crash logs"), text);
+    }
+    if (!r.dumps.isEmpty())
+        m_crashCard->addText(XT("Crash dumps"), XT("%1 files · %2").arg(r.dumps.size()).arg(Format::bytes(r.dumps.size() > 0 ? r.dumpBytes : 0)));
+    m_crashCard->end();
+
+    QList<QWidget*> trailing;
+    auto* open = new Button(XT("Open folder"), Button::Variant::Link, Button::Size::Tiny);
+    connect(open, &Button::clicked, this, [dir] {
+        const QString temp = QDir(dir).filePath(QStringLiteral("temp"));
+        QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(temp).isDir() ? temp : dir));
+    });
+    trailing << open;
+    if (r.dumps.size() > 1) {
+        auto* clean = new Button(XT("Clean up dumps"), Button::Variant::Link, Button::Size::Tiny);
+        clean->setObjectName(QStringLiteral("cleanDumps"));
+        const qint64 old = r.dumpBytes - r.dumps.first().bytes;
+        const int count = int(r.dumps.size()) - 1;
+        connect(clean, &Button::clicked, this, [this, dir, old, count] {
+            auto* d = new Dialog(window(), 460);
+            d->setObjectName(QStringLiteral("cleanDumpsDialog"));
+            d->setTitle(XT("Clean up crash dumps"));
+            auto* lead = new Label(XT("%1 older crash dumps (%2) go to the Recycle Bin. The newest stays, and the crash logs are kept.")
+                                       .arg(count).arg(Format::bytes(old)),
+                                   Label::Style::Small, Theme::Role::Text2);
+            lead->setWordWrap(true);
+            d->body()->addWidget(lead);
+            auto* go = new Button(XT("Move to Recycle Bin"), Button::Variant::Primary, Button::Size::Small);
+            auto* cancel = new Button(XT("Cancel"), Button::Variant::Secondary, Button::Size::Small);
+            connect(cancel, &Button::clicked, d, &Dialog::dismiss);
+            connect(go, &Button::clicked, d, [this, d, dir, lead] {
+                qint64 freed = 0;
+                QString error;
+                if (RunnerReports::deleteOldDumps(dir, 1, &freed, &error)) {
+                    d->dismiss();
+                    refreshCrashes();
+                } else {
+                    lead->setText(error);
+                    lead->setRole(Theme::Role::Danger);
+                    refreshCrashes();
+                }
+            });
+            d->addButton(cancel);
+            d->addButton(go);
+            d->open();
+        });
+        trailing << clean;
+    }
+    m_crashCard->setTrailing(trailing);
 }

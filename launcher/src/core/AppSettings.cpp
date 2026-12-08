@@ -126,6 +126,11 @@ QString AppSettings::fileName() const
     return m_settings->fileName();
 }
 
+void AppSettings::reload()
+{
+    m_settings->sync();
+}
+
 void AppSettings::write(const char* key, const QVariant& value)
 {
     const QString k = QLatin1String(key);

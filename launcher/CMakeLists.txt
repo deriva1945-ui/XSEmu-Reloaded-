@@ -107,6 +107,8 @@ add_library(xsemu_core STATIC
     src/core/DiskSpace.cpp src/core/DiskSpace.h
     src/core/EmulatorController.cpp src/core/EmulatorController.h
     src/core/Format.cpp src/core/Format.h
+    src/core/CacheTools.cpp src/core/CacheTools.h
+    src/core/CopyVerify.cpp src/core/CopyVerify.h
     src/core/Game.cpp src/core/Game.h
     src/core/GameManifest.cpp src/core/GameManifest.h
     src/core/GameOverrides.cpp src/core/GameOverrides.h
@@ -132,13 +134,16 @@ add_library(xsemu_core STATIC
     src/core/RunnerDetect.cpp src/core/RunnerDetect.h
     src/core/RunnerInstall.cpp src/core/RunnerInstall.h
     src/core/RunnerManager.cpp src/core/RunnerManager.h
+    src/core/RunnerReports.cpp src/core/RunnerReports.h
     src/core/RunnerSetup.cpp src/core/RunnerSetup.h
     src/core/RunnerUpdate.cpp src/core/RunnerUpdate.h
     src/core/SaveArchive.cpp src/core/SaveArchive.h src/core/SaveData.h
     src/core/SaveImport.cpp src/core/SaveImport.h
     src/core/SaveNativeZip.cpp src/core/SaveNativeZip.h
     src/core/SaveStore.cpp src/core/SaveStore.h
+    src/core/SaveSnapshots.cpp src/core/SaveSnapshots.h
     src/core/SaveSync.cpp src/core/SaveSync.h
+    src/core/XsemuImport.cpp src/core/XsemuImport.h
     src/core/SaveTransfer.cpp src/core/SaveTransfer.h
     src/core/SaveWgs.cpp src/core/SaveWgs.h
     src/core/Protocol.cpp src/core/Protocol.h

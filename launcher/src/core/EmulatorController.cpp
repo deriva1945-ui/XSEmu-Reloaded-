@@ -11,6 +11,8 @@
 #include "ModDeploy.h"
 #include "ModMenu.h"
 #include "NativeWindow.h"
+#include "ProgressParsers.h"
+#include "SaveSnapshots.h"
 #include "RunnerInstall.h"
 #include "RunnerManager.h"
 #include "TitleConfig.h"
@@ -53,6 +55,8 @@ EmulatorController::EmulatorController(AppSettings& settings, ProcessGate& gate,
     connect(&m_windowTimer, &QTimer::timeout, this, &EmulatorController::pollGameWindow);
     m_memoryTimer.setInterval(2000);
     connect(&m_memoryTimer, &QTimer::timeout, this, &EmulatorController::pollMemory);
+    m_titleTimer.setInterval(1000);
+    connect(&m_titleTimer, &QTimer::timeout, this, &EmulatorController::pollTitle);
 }
 
 EmulatorController::~EmulatorController()
@@ -347,6 +351,25 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
         note(XT("Mods: the mod menu is beside %1 for this run (F4 opens it).").arg(spec.name));
     for (const QString& line : mods.skipped + mods.notes)
         note(line);
+    // a copy of the saves before the session, the newest ten kept (SaveSnapshots; Saves page restores)
+    m_saveSnapshot.clear();
+    const QString titleData = RunnerReports::titleDataDir(QDir(spec.homeDir()).filePath(QStringLiteral("data")), game.xboxTitleId);
+    if (!titleData.isEmpty()) {
+        QString snapWhy;
+        SaveSnapshots::Snapshot made;
+        if (SaveSnapshots::take(Paths::launcherDataDir(), game.titleId(), spec.id, QDir(titleData).filePath(QStringLiteral("saves")),
+                                QStringLiteral("session"), &snapWhy, &made)) {
+            if (!made.path.isEmpty()) {
+                m_saveSnapshot = made.path;
+                note(XT("Saves: copied before the session to %1.").arg(QDir::toNativeSeparators(made.path)));
+            }
+        } else {
+            note(XT("Saves: the copy before the session could not be made: %1").arg(snapWhy));
+        }
+    }
+    m_perf.clear();
+    m_stallsLog = QDir(spec.homeDir()).filePath(QStringLiteral("data/stalls.log"));
+    m_stallsFrom = RunnerReports::sizeOf(m_stallsLog);
     const QHash<QString, bool> choices = m_settings.runnerOptions(spec.id, game.titleId());
     QProcessEnvironment environment = spec.processEnvironment(tokens, choices, true, overrides);
 #ifdef Q_OS_WIN
@@ -399,8 +422,34 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
     p->startTree(start, arguments);
     m_windowTimer.start();
     m_memoryTimer.start();
+    m_titleTimer.start();
     pollMemory();
     return true;
+}
+
+void EmulatorController::pollTitle()
+{
+    if (!m_process || !m_gameWindow || m_state != State::Running)
+        return;
+    const ProgressParsers::TitleStats t = ProgressParsers::windowTitle(NativeWindow::title(m_gameWindow));
+    bool changed = false;
+    if (t.fps >= 0) {
+        m_stats.fps = t.fps;
+        m_stats.frameMs = t.msPerFrame >= 0 ? std::optional<double>(t.msPerFrame) : std::nullopt;
+        // while it loads pipelines the rate says nothing about play
+        if (!t.loadingPipelines)
+            m_perf.add(t.fps, t.msPerFrame);
+        changed = true;
+    }
+    if (t.pipelinesTotal > 0) {
+        m_stats.pipelines = t.pipelinesTotal;
+        m_stats.compiling = t.loadingPipelines ? std::optional<qint64>(qMax<qint64>(0, t.pipelinesTotal - t.pipelinesDone)) : std::optional<qint64>(0);
+        changed = true;
+    }
+    if (changed) {
+        m_stats.sample = ++m_statsSamples;
+        emit statsChanged();
+    }
 }
 
 void EmulatorController::onRunnerOutput(const QString& line)
@@ -582,6 +631,7 @@ void EmulatorController::onFinished(int exitCode, int exitStatus)
     m_killTimer.setInterval(kStopGraceMs);
     m_memoryTimer.stop();
     m_windowTimer.stop();
+    m_titleTimer.stop();
     if (m_gameWindow) {
         m_gameWindow = 0;
         emit gameWindowChanged();
@@ -600,6 +650,19 @@ void EmulatorController::onFinished(int exitCode, int exitStatus)
     info.at = QDateTime::currentDateTime();
     if (m_playClock.isValid())
         info.playedSeconds = m_playClock.elapsed() / 1000;
+    if (!runner().speaksCoreProtocol()) {
+        const RunnerReports::SessionPerf::Summary perf = m_perf.summary();
+        if (perf.samples > 0) {
+            info.fpsAverage = perf.average;
+            info.fpsLow1 = perf.low1;
+            info.dips = perf.dips;
+            info.worstMs = perf.worstMs;
+        }
+        if (!m_stallsLog.isEmpty() && QFileInfo::exists(m_stallsLog))
+            info.stalls = RunnerReports::stallsSince(m_stallsLog, m_stallsFrom);
+        info.saveSnapshot = m_saveSnapshot;
+        m_perf.clear();
+    }
     if (m_exitLine) {
         info.sawExitLine = true;
         info.message = m_exitLine->message;

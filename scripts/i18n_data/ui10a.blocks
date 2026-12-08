@@ -1,0 +1,540 @@
+#1
+es: No es un runner que el lanzador conozca.
+fr: Ce n'est pas un runner que le lanceur connaît.
+de: Kein Runner, den der Launcher kennt.
+it: Non è un runner che il launcher conosce.
+pt: Não é um runner que o launcher conheça.
+pl: To nie jest runner znany launcherowi.
+ru: Лаунчер не знает такого раннера.
+ja: ランチャーが知らないランナーです。
+ko: 런처가 모르는 러너입니다.
+zh: 启动器不认识此运行器。
+tw: 啟動器不認識此執行器。
+#2
+es: El runner aún no tiene caché.
+fr: Le runner n'a pas encore de cache.
+de: Der Runner hat noch keinen Cache.
+it: Il runner non ha ancora una cache.
+pt: O runner ainda não tem cache.
+pl: Runner nie ma jeszcze pamięci podręcznej.
+ru: У раннера ещё нет кэша.
+ja: ランナーにはまだキャッシュがありません。
+ko: 러너에 아직 캐시가 없습니다.
+zh: 运行器还没有缓存。
+tw: 執行器還沒有快取。
+#3
+es: No se pudo crear %1.
+fr: Impossible de créer %1.
+de: %1 konnte nicht erstellt werden.
+it: Impossibile creare %1.
+pt: Não foi possível criar %1.
+pl: Nie udało się utworzyć %1.
+ru: Не удалось создать %1.
+ja: %1 を作成できませんでした。
+ko: %1을(를) 만들 수 없습니다.
+zh: 无法创建 %1。
+tw: 無法建立 %1。
+#4
+es: No se pudo terminar la copia en %1.
+fr: Impossible de terminer la sauvegarde dans %1.
+de: Die Sicherung in %1 konnte nicht abgeschlossen werden.
+it: Impossibile completare il backup in %1.
+pt: Não foi possível concluir o backup em %1.
+pl: Nie udało się dokończyć kopii w %1.
+ru: Не удалось завершить резервную копию в %1.
+ja: %1 へのバックアップを完了できませんでした。
+ko: %1에 백업을 완료할 수 없습니다.
+zh: 无法在 %1 完成备份。
+tw: 無法在 %1 完成備份。
+#5
+es: %1 no es la carpeta de caché de un runner.
+fr: %1 n'est pas le dossier de cache d'un runner.
+de: %1 ist kein Cache-Ordner eines Runners.
+it: %1 non è la cartella cache di un runner.
+pt: %1 não é a pasta de cache de um runner.
+pl: %1 nie jest folderem pamięci podręcznej runnera.
+ru: %1 — не папка кэша раннера.
+ja: %1 はランナーのキャッシュフォルダーではありません。
+ko: %1은(는) 러너의 캐시 폴더가 아닙니다.
+zh: %1 不是运行器的缓存文件夹。
+tw: %1 不是執行器的快取資料夾。
+#6
+es: La caché está en uso: cierra el juego y vuelve a intentarlo.
+fr: Le cache est utilisé : fermez le jeu et réessayez.
+de: Der Cache wird verwendet: Schließe das Spiel und versuche es erneut.
+it: La cache è in uso: chiudi il gioco e riprova.
+pt: O cache está em uso: feche o jogo e tente de novo.
+pl: Pamięć podręczna jest w użyciu: zamknij grę i spróbuj ponownie.
+ru: Кэш используется: закройте игру и повторите попытку.
+ja: キャッシュが使用中です。ゲームを閉じてからやり直してください。
+ko: 캐시가 사용 중입니다. 게임을 닫고 다시 시도하세요.
+zh: 缓存正在使用:关闭游戏后重试。
+tw: 快取正在使用:關閉遊戲後重試。
+#7
+es: No se pudo poner la copia en lugar de la caché.
+fr: Impossible de mettre la sauvegarde à la place du cache.
+de: Die Sicherung konnte nicht an die Stelle des Caches gesetzt werden.
+it: Impossibile mettere il backup al posto della cache.
+pt: Não foi possível colocar o backup no lugar do cache.
+pl: Nie udało się umieścić kopii w miejscu pamięci podręcznej.
+ru: Не удалось поставить копию на место кэша.
+ja: バックアップをキャッシュの代わりに置けませんでした。
+ko: 백업을 캐시 자리에 넣을 수 없습니다.
+zh: 无法用备份替换缓存。
+tw: 無法用備份取代快取。
+#8
+es: Algunos archivos de la caché no se pudieron borrar: cierra el juego y vuelve a intentarlo.
+fr: Certains fichiers du cache n'ont pas pu être supprimés : fermez le jeu et réessayez.
+de: Einige Dateien im Cache konnten nicht gelöscht werden: Schließe das Spiel und versuche es erneut.
+it: Alcuni file della cache non sono stati eliminati: chiudi il gioco e riprova.
+pt: Alguns arquivos do cache não puderam ser excluídos: feche o jogo e tente de novo.
+pl: Nie udało się usunąć niektórych plików pamięci podręcznej: zamknij grę i spróbuj ponownie.
+ru: Некоторые файлы кэша не удалось удалить: закройте игру и повторите попытку.
+ja: キャッシュの一部のファイルを削除できませんでした。ゲームを閉じてからやり直してください。
+ko: 캐시의 일부 파일을 삭제할 수 없습니다. 게임을 닫고 다시 시도하세요.
+zh: 缓存中的部分文件无法删除:关闭游戏后重试。
+tw: 快取中的部分檔案無法刪除:關閉遊戲後重試。
+#9
+es: No se pudo leer %1.
+fr: Impossible de lire %1.
+de: %1 konnte nicht gelesen werden.
+it: Impossibile leggere %1.
+pt: Não foi possível ler %1.
+pl: Nie udało się odczytać %1.
+ru: Не удалось прочитать %1.
+ja: %1 を読み取れませんでした。
+ko: %1을(를) 읽을 수 없습니다.
+zh: 无法读取 %1。
+tw: 無法讀取 %1。
+#10
+es: No se pudo escribir %1 (¿está lleno el disco?).
+fr: Impossible d'écrire %1 (le disque est-il plein ?).
+de: %1 konnte nicht geschrieben werden (ist das Laufwerk voll?).
+it: Impossibile scrivere %1 (il disco è pieno?).
+pt: Não foi possível gravar %1 (o disco está cheio?).
+pl: Nie udało się zapisać %1 (czy dysk jest pełny?).
+ru: Не удалось записать %1 (диск заполнен?).
+ja: %1 を書き込めませんでした(ドライブがいっぱいですか?)。
+ko: %1을(를) 쓸 수 없습니다(드라이브가 가득 찼나요?).
+zh: 无法写入 %1(磁盘已满?)。
+tw: 無法寫入 %1(磁碟已滿?)。
+#11
+es: La copia de %1 no coincide con el original.
+fr: La copie de %1 ne correspond pas à l'original.
+de: Die Kopie von %1 stimmt nicht mit dem Original überein.
+it: La copia di %1 non corrisponde all'originale.
+pt: A cópia de %1 não corresponde ao original.
+pl: Kopia %1 nie zgadza się z oryginałem.
+ru: Копия %1 не совпадает с оригиналом.
+ja: %1 のコピーが元と一致しません。
+ko: %1의 사본이 원본과 일치하지 않습니다.
+zh: %1 的副本与原件不一致。
+tw: %1 的副本與原件不一致。
+#12
+es: %1 no está.
+fr: %1 est introuvable.
+de: %1 ist nicht vorhanden.
+it: %1 non c'è.
+pt: %1 não está lá.
+pl: Brak %1.
+ru: %1 отсутствует.
+ja: %1 がありません。
+ko: %1이(가) 없습니다.
+zh: %1 不存在。
+tw: %1 不存在。
+#13
+es: %1 ya existe.
+fr: %1 existe déjà.
+de: %1 ist bereits vorhanden.
+it: %1 esiste già.
+pt: %1 já existe.
+pl: %1 już istnieje.
+ru: %1 уже существует.
+ja: %1 はすでにあります。
+ko: %1이(가) 이미 있습니다.
+zh: %1 已存在。
+tw: %1 已存在。
+#14
+es: No se pudo crear %1.
+fr: Impossible de créer %1.
+de: %1 konnte nicht angelegt werden.
+it: Impossibile creare %1.
+pt: Não foi possível criar %1.
+pl: Nie udało się utworzyć %1.
+ru: Не удалось создать %1.
+ja: %1 を作成できませんでした。
+ko: %1을(를) 만들 수 없습니다.
+zh: 无法创建 %1。
+tw: 無法建立 %1。
+#15
+es: No se pudo poner la copia en su sitio en %1.
+fr: Impossible de mettre la copie en place dans %1.
+de: Die Kopie konnte nicht in %1 eingesetzt werden.
+it: Impossibile mettere la copia al suo posto in %1.
+pt: Não foi possível colocar a cópia no lugar em %1.
+pl: Nie udało się umieścić kopii w %1.
+ru: Не удалось поставить копию на место в %1.
+ja: %1 にコピーを配置できませんでした。
+ko: %1에 사본을 넣을 수 없습니다.
+zh: 无法将副本放到 %1。
+tw: 無法將副本放到 %1。
+#16
+es: No se pudo reemplazar %1.
+fr: Impossible de remplacer %1.
+de: %1 konnte nicht ersetzt werden.
+it: Impossibile sostituire %1.
+pt: Não foi possível substituir %1.
+pl: Nie udało się zastąpić %1.
+ru: Не удалось заменить %1.
+ja: %1 を置き換えられませんでした。
+ko: %1을(를) 바꿀 수 없습니다.
+zh: 无法替换 %1。
+tw: 無法取代 %1。
+#17
+es: Mods: el menú de mods está junto a %1 en esta partida (F4 lo abre).
+fr: Mods : le menu de mods est à côté de %1 pour cette partie (F4 l'ouvre).
+de: Mods: Das Mod-Menü liegt für diesen Start neben %1 (F4 öffnet es).
+it: Mod: il menu mod è accanto a %1 per questa sessione (F4 lo apre).
+pt: Mods: o menu de mods está ao lado de %1 nesta sessão (F4 o abre).
+pl: Mody: menu modów jest obok %1 w tej sesji (otwiera je F4).
+ru: Моды: меню модов лежит рядом с %1 на этот запуск (открывается F4).
+ja: Mod: このプレイではモッドメニューが %1 の横にあります(F4 で開きます)。
+ko: 모드: 이번 실행에서 모드 메뉴가 %1 옆에 있습니다(F4로 엽니다).
+zh: 模组:本次运行模组菜单位于 %1 旁(按 F4 打开)。
+tw: 模組:本次執行模組選單位於 %1 旁(按 F4 開啟)。
+#18
+es: Partidas: copiadas antes de la sesión en %1.
+fr: Sauvegardes : copiées avant la session dans %1.
+de: Spielstände: vor der Sitzung nach %1 kopiert.
+it: Salvataggi: copiati prima della sessione in %1.
+pt: Saves: copiados antes da sessão em %1.
+pl: Zapisy: skopiowane przed sesją do %1.
+ru: Сохранения: скопированы перед сеансом в %1.
+ja: セーブ:セッション前に %1 へコピーしました。
+ko: 저장: 세션 전에 %1에 복사했습니다.
+zh: 存档:已在本次会话前复制到 %1。
+tw: 存檔:已在本次工作階段前複製到 %1。
+#19
+es: Partidas: no se pudo hacer la copia antes de la sesión: %1
+fr: Sauvegardes : la copie avant la session n'a pas pu être faite : %1
+de: Spielstände: Die Kopie vor der Sitzung konnte nicht erstellt werden: %1
+it: Salvataggi: impossibile fare la copia prima della sessione: %1
+pt: Saves: não foi possível fazer a cópia antes da sessão: %1
+pl: Zapisy: nie udało się wykonać kopii przed sesją: %1
+ru: Сохранения: не удалось сделать копию перед сеансом: %1
+ja: セーブ:セッション前のコピーを作成できませんでした:%1
+ko: 저장: 세션 전 사본을 만들 수 없습니다: %1
+zh: 存档:无法在会话前复制:%1
+tw: 存檔:無法在工作階段前複製:%1
+#20
+es: Hay un menú de mods instalado a mano en la carpeta de %1 y se juega tal cual; Runners > %1 lo pasa al lanzador.
+fr: Un menu de mods installé à la main est dans le dossier de %1 et joue tel quel ; Runners > %1 le déplace vers le lanceur.
+de: Ein von Hand installiertes Mod-Menü liegt im Ordner von %1 und läuft so, wie es ist; Runner > %1 verschiebt es in den Launcher.
+it: Un menu mod installato a mano è nella cartella di %1 e funziona così com'è; Runner > %1 lo sposta nel launcher.
+pt: Um menu de mods instalado à mão está na pasta de %1 e roda como está; Runners > %1 o move para o launcher.
+pl: W folderze %1 jest ręcznie zainstalowane menu modów i działa tak, jak jest; Runnery > %1 przenosi je do launchera.
+ru: В папке %1 есть меню модов, установленное вручную, и оно работает как есть; Раннеры > %1 переносит его в лаунчер.
+ja: %1 のフォルダーに手動でインストールしたモッドメニューがあり、そのまま動作します。ランナー > %1 でランチャーへ移せます。
+ko: %1 폴더에 수동으로 설치한 모드 메뉴가 있으며 그대로 실행됩니다. 러너 > %1에서 런처로 옮깁니다.
+zh: %1 的文件夹中有手动安装的模组菜单,将按原样运行;运行器 > %1 可将其移到启动器。
+tw: %1 的資料夾中有手動安裝的模組選單,將按原樣執行;執行器 > %1 可將其移到啟動器。
+#21
+es: El menú de mods está desactivado, pero no se pudieron quitar sus archivos junto a %1: %2
+fr: Le menu de mods est désactivé, mais ses fichiers à côté de %1 n'ont pas pu être retirés : %2
+de: Das Mod-Menü ist aus, aber seine Dateien neben %1 konnten nicht entfernt werden: %2
+it: Il menu mod è disattivato, ma i suoi file accanto a %1 non sono stati rimossi: %2
+pt: O menu de mods está desligado, mas seus arquivos ao lado de %1 não puderam ser retirados: %2
+pl: Menu modów jest wyłączone, ale nie udało się usunąć jego plików obok %1: %2
+ru: Меню модов выключено, но его файлы рядом с %1 не удалось убрать: %2
+ja: モッドメニューはオフですが、%1 の横にあるファイルを取り除けませんでした:%2
+ko: 모드 메뉴가 꺼져 있지만 %1 옆의 파일을 제거할 수 없습니다: %2
+zh: 模组菜单已关闭,但无法移除 %1 旁的文件:%2
+tw: 模組選單已關閉,但無法移除 %1 旁的檔案:%2
+#22
+es: El menú de mods solo funciona con larp, así que %1 juega sin él.
+fr: Le menu de mods ne fonctionne qu'avec larp, donc %1 joue sans.
+de: Das Mod-Menü läuft nur mit larp, daher spielt %1 ohne es.
+it: Il menu mod funziona solo con larp, quindi %1 gioca senza.
+pt: O menu de mods só funciona com o larp, então %1 roda sem ele.
+pl: Menu modów działa tylko z larp, więc %1 gra bez niego.
+ru: Меню модов работает только с larp, поэтому %1 запускается без него.
+ja: モッドメニューは larp でのみ動作するため、%1 はなしで実行します。
+ko: 모드 메뉴는 larp에서만 작동하므로 %1은(는) 없이 실행됩니다.
+zh: 模组菜单只适用于 larp,因此 %1 将不带它运行。
+tw: 模組選單只適用於 larp,因此 %1 將不帶它執行。
+#23
+es: No se pudo poner el menú de mods junto a %1: %2
+fr: Impossible de mettre le menu de mods à côté de %1 : %2
+de: Das Mod-Menü konnte nicht neben %1 gelegt werden: %2
+it: Impossibile mettere il menu mod accanto a %1: %2
+pt: Não foi possível colocar o menu de mods ao lado de %1: %2
+pl: Nie udało się umieścić menu modów obok %1: %2
+ru: Не удалось положить меню модов рядом с %1: %2
+ja: モッドメニューを %1 の横に置けませんでした:%2
+ko: 모드 메뉴를 %1 옆에 둘 수 없습니다: %2
+zh: 无法将模组菜单放到 %1 旁:%2
+tw: 無法將模組選單放到 %1 旁:%2
+#24
+es: el menú de mods junto al runner: %1
+fr: le menu de mods à côté du runner : %1
+de: das Mod-Menü neben dem Runner: %1
+it: il menu mod accanto al runner: %1
+pt: o menu de mods ao lado do runner: %1
+pl: menu modów obok runnera: %1
+ru: меню модов рядом с раннером: %1
+ja: ランナーの横のモッドメニュー:%1
+ko: 러너 옆의 모드 메뉴: %1
+zh: 运行器旁的模组菜单:%1
+tw: 執行器旁的模組選單:%1
+#25
+es: %1 viene con el lanzador: desactívalo en su lugar.
+fr: %1 est fourni avec le lanceur : désactivez-le plutôt.
+de: %1 gehört zum Launcher: Schalte es stattdessen aus.
+it: %1 è incluso nel launcher: disattivalo invece.
+pt: %1 vem com o launcher: desligue-o em vez disso.
+pl: %1 jest dołączony do launchera: zamiast tego go wyłącz.
+ru: %1 входит в лаунчер: лучше выключите его.
+ja: %1 はランチャーに付属しています。代わりにオフにしてください。
+ko: %1은(는) 런처에 포함되어 있습니다. 대신 끄세요.
+zh: %1 随启动器附带:请改为关闭它。
+tw: %1 隨啟動器附帶:請改為關閉它。
+#26
+es: No se pudo apartar el %1 anterior.
+fr: Impossible de mettre de côté l'ancien %1.
+de: Das frühere %1 konnte nicht beiseitegelegt werden.
+it: Impossibile mettere da parte il %1 precedente.
+pt: Não foi possível guardar o %1 anterior.
+pl: Nie udało się odłożyć wcześniejszego %1.
+ru: Не удалось отложить прежний %1.
+ja: 以前の %1 を退避できませんでした。
+ko: 이전 %1을(를) 따로 보관할 수 없습니다.
+zh: 无法保留之前的 %1。
+tw: 無法保留之前的 %1。
+#27
+es: No se pudo copiar %1 en %2.
+fr: Impossible de copier %1 vers %2.
+de: %1 konnte nicht nach %2 kopiert werden.
+it: Impossibile copiare %1 in %2.
+pt: Não foi possível copiar %1 para %2.
+pl: Nie udało się skopiować %1 do %2.
+ru: Не удалось скопировать %1 в %2.
+ja: %1 を %2 にコピーできませんでした。
+ko: %1을(를) %2에 복사할 수 없습니다.
+zh: 无法将 %1 复制到 %2。
+tw: 無法將 %1 複製到 %2。
+#28
+es: No se pudo mover %1 a %2. Cierra el juego y vuelve a intentarlo; lo que ya se movió se queda allí.
+fr: Impossible de déplacer %1 vers %2. Fermez le jeu et réessayez ; ce qui a été déplacé y reste.
+de: %1 konnte nicht nach %2 verschoben werden. Schließe das Spiel und versuche es erneut; was verschoben wurde, bleibt dort.
+it: Impossibile spostare %1 in %2. Chiudi il gioco e riprova; ciò che è stato spostato resta lì.
+pt: Não foi possível mover %1 para %2. Feche o jogo e tente de novo; o que já foi movido fica lá.
+pl: Nie udało się przenieść %1 do %2. Zamknij grę i spróbuj ponownie; to, co przeniesiono, tam zostaje.
+ru: Не удалось переместить %1 в %2. Закройте игру и повторите; перемещённое останется там.
+ja: %1 を %2 に移動できませんでした。ゲームを閉じてからやり直してください。移動済みのものはそこに残ります。
+ko: %1을(를) %2(으)로 옮길 수 없습니다. 게임을 닫고 다시 시도하세요. 이미 옮긴 것은 그대로 있습니다.
+zh: 无法将 %1 移到 %2。关闭游戏后重试;已移动的内容会留在那里。
+tw: 無法將 %1 移到 %2。關閉遊戲後重試;已移動的內容會留在那裡。
+#29
+es: No se pudo mover %1 a la Papelera de reciclaje (puede que el juego aún lo tenga abierto).
+fr: Impossible de déplacer %1 vers la Corbeille (le jeu l'a peut-être encore ouvert).
+de: %1 konnte nicht in den Papierkorb verschoben werden (das Spiel hat es vielleicht noch geöffnet).
+it: Impossibile spostare %1 nel Cestino (il gioco potrebbe averlo ancora aperto).
+pt: Não foi possível mover %1 para a Lixeira (o jogo pode ainda estar com ele aberto).
+pl: Nie udało się przenieść %1 do Kosza (gra może mieć go nadal otwarty).
+ru: Не удалось переместить %1 в корзину (возможно, игра его ещё держит открытым).
+ja: %1 をごみ箱に移動できませんでした(ゲームがまだ開いている可能性があります)。
+ko: %1을(를) 휴지통으로 옮길 수 없습니다(게임이 아직 열고 있을 수 있습니다).
+zh: 无法将 %1 移到回收站(游戏可能仍在使用它)。
+tw: 無法將 %1 移到資源回收筒(遊戲可能仍在使用它)。
+#30
+es: No es un juego o runner que el lanzador conozca.
+fr: Ce n'est pas un jeu ou un runner que le lanceur connaît.
+de: Kein Spiel oder Runner, den der Launcher kennt.
+it: Non è un gioco o un runner che il launcher conosce.
+pt: Não é um jogo ou runner que o launcher conheça.
+pl: To nie jest gra ani runner znany launcherowi.
+ru: Лаунчер не знает такой игры или раннера.
+ja: ランチャーが知らないゲームまたはランナーです。
+ko: 런처가 모르는 게임 또는 러너입니다.
+zh: 启动器不认识此游戏或运行器。
+tw: 啟動器不認識此遊戲或執行器。
+#31
+es: Esta copia de las partidas está incompleta.
+fr: Cette copie des sauvegardes est incomplète.
+de: Diese Kopie der Spielstände ist unvollständig.
+it: Questa copia dei salvataggi è incompleta.
+pt: Esta cópia dos saves está incompleta.
+pl: Ta kopia zapisów jest niekompletna.
+ru: Эта копия сохранений неполная.
+ja: このセーブのコピーは不完全です。
+ko: 이 저장 사본은 불완전합니다.
+zh: 此存档副本不完整。
+tw: 此存檔副本不完整。
+#32
+es: %1 está en uso: cierra el juego y vuelve a intentarlo.
+fr: %1 est utilisé : fermez le jeu et réessayez.
+de: %1 wird verwendet: Schließe das Spiel und versuche es erneut.
+it: %1 è in uso: chiudi il gioco e riprova.
+pt: %1 está em uso: feche o jogo e tente de novo.
+pl: %1 jest w użyciu: zamknij grę i spróbuj ponownie.
+ru: %1 используется: закройте игру и повторите попытку.
+ja: %1 は使用中です。ゲームを閉じてからやり直してください。
+ko: %1이(가) 사용 중입니다. 게임을 닫고 다시 시도하세요.
+zh: %1 正在使用:关闭游戏后重试。
+tw: %1 正在使用:關閉遊戲後重試。
+#33
+es: Cancelado. Lo copiado hasta ahora se queda; no se perdió nada.
+fr: Annulé. Ce qui a été copié reste ; rien n'a été perdu.
+de: Abgebrochen. Was bisher kopiert wurde, bleibt; nichts ging verloren.
+it: Annullato. Ciò che è stato copiato resta; non si è perso nulla.
+pt: Cancelado. O que foi copiado até agora fica; nada foi perdido.
+pl: Anulowano. To, co skopiowano, zostaje; nic nie przepadło.
+ru: Отменено. Скопированное остаётся; ничего не потеряно.
+ja: キャンセルしました。ここまでのコピーは残ります。失われたものはありません。
+ko: 취소했습니다. 지금까지 복사한 것은 남고, 잃은 것은 없습니다.
+zh: 已取消。已复制的内容保留,没有丢失任何东西。
+tw: 已取消。已複製的內容保留,沒有遺失任何東西。
+#34
+es: %1: partidas y datos
+fr: %1 : sauvegardes et données
+de: %1: Spielstände und Daten
+it: %1: salvataggi e dati
+pt: %1: saves e dados
+pl: %1: zapisy i dane
+ru: %1: сохранения и данные
+ja: %1:セーブとデータ
+ko: %1: 저장 및 데이터
+zh: %1:存档和数据
+tw: %1:存檔和資料
+#35
+es: %1: caché
+fr: %1 : cache
+de: %1: Cache
+it: %1: cache
+pt: %1: cache
+pl: %1: pamięć podręczna
+ru: %1: кэш
+ja: %1:キャッシュ
+ko: %1: 캐시
+zh: %1:缓存
+tw: %1:快取
+#36
+es: %1: controles
+fr: %1 : commandes
+de: %1: Steuerung
+it: %1: comandi
+pt: %1: controles
+pl: %1: sterowanie
+ru: %1: управление
+ja: %1:操作設定
+ko: %1: 조작
+zh: %1:控制
+tw: %1:控制
+#37
+es: %1: los ajustes del menú de mods
+fr: %1 : les réglages du menu de mods
+de: %1: die Einstellungen des Mod-Menüs
+it: %1: le impostazioni del menu mod
+pt: %1: as configurações do menu de mods
+pl: %1: ustawienia menu modów
+ru: %1: настройки меню модов
+ja: %1:モッドメニューの設定
+ko: %1: 모드 메뉴 설정
+zh: %1:模组菜单的设置
+tw: %1:模組選單的設定
+#38
+es: Tiempo de juego y ajustes por juego
+fr: Temps de jeu et réglages par jeu
+de: Spielzeit und Einstellungen pro Spiel
+it: Tempo di gioco e impostazioni per gioco
+pt: Tempo de jogo e configurações por jogo
+pl: Czas gry i ustawienia gier
+ru: Время игры и настройки игр
+ja: プレイ時間とゲームごとの設定
+ko: 플레이 시간 및 게임별 설정
+zh: 游戏时间和各游戏设置
+tw: 遊戲時間和各遊戲設定
+#39
+es: Los registros de la sincronización de partidas
+fr: Les relevés de la synchronisation des sauvegardes
+de: Die Aufzeichnungen der Spielstand-Synchronisierung
+it: I registri della sincronizzazione dei salvataggi
+pt: Os registros da sincronização de saves
+pl: Zapisy synchronizacji zapisów gry
+ru: Записи синхронизации сохранений
+ja: セーブ同期の記録
+ko: 저장 동기화 기록
+zh: 存档同步的记录
+tw: 存檔同步的紀錄
+#40
+es: Tiempo de juego de %1 juego(s) tomado de XSEmu (el mayor de los dos).
+fr: Temps de jeu de %1 jeu(x) repris de XSEmu (le plus grand des deux).
+de: Spielzeit von %1 Spiel(en) aus XSEmu übernommen (die größere der beiden).
+it: Tempo di gioco di %1 gioco/giochi preso da XSEmu (il maggiore dei due).
+pt: Tempo de jogo de %1 jogo(s) trazido do XSEmu (o maior dos dois).
+pl: Czas gry %1 gier przejęty z XSEmu (większy z dwóch).
+ru: Время игры для %1 игр(ы) взято из XSEmu (большее из двух).
+ja: %1 本のゲームのプレイ時間を XSEmu から取り込みました(大きい方)。
+ko: 게임 %1개의 플레이 시간을 XSEmu에서 가져왔습니다(둘 중 큰 값).
+zh: 已从 XSEmu 取得 %1 个游戏的游戏时间(取两者中较大者)。
+tw: 已從 XSEmu 取得 %1 個遊戲的遊戲時間(取兩者中較大者)。
+#41
+es: %1 ajuste(s) por juego tomados de XSEmu.
+fr: %1 réglage(s) par jeu repris de XSEmu.
+de: %1 Einstellung(en) pro Spiel aus XSEmu übernommen.
+it: %1 impostazione/i per gioco prese da XSEmu.
+pt: %1 configuração(ões) por jogo trazidas do XSEmu.
+pl: %1 ustawień gier przejętych z XSEmu.
+ru: %1 настроек игр взято из XSEmu.
+ja: ゲームごとの設定 %1 件を XSEmu から取り込みました。
+ko: 게임별 설정 %1개를 XSEmu에서 가져왔습니다.
+zh: 已从 XSEmu 取得 %1 项游戏设置。
+tw: 已從 XSEmu 取得 %1 項遊戲設定。
+#42
+es: %1 interruptor(es) de runner tomados de XSEmu.
+fr: %1 option(s) de runner reprises de XSEmu.
+de: %1 Runner-Schalter aus XSEmu übernommen.
+it: %1 opzione/i del runner prese da XSEmu.
+pt: %1 opção(ões) de runner trazidas do XSEmu.
+pl: %1 przełączników runnera przejętych z XSEmu.
+ru: %1 переключателей раннера взято из XSEmu.
+ja: ランナーのスイッチ %1 件を XSEmu から取り込みました。
+ko: 러너 스위치 %1개를 XSEmu에서 가져왔습니다.
+zh: 已从 XSEmu 取得 %1 个运行器开关。
+tw: 已從 XSEmu 取得 %1 個執行器開關。
+#43
+es: No se pudo hacer la copia de las partidas antes de importar, así que no se importó nada: %1
+fr: La copie des sauvegardes avant l'import n'a pas pu être faite, donc rien n'a été importé : %1
+de: Die Kopie der Spielstände vor dem Import konnte nicht erstellt werden, daher wurde nichts importiert: %1
+it: Impossibile fare la copia dei salvataggi prima dell'importazione, quindi non è stato importato nulla: %1
+pt: Não foi possível copiar os saves antes de importar, então nada foi importado: %1
+pl: Nie udało się skopiować zapisów przed importem, więc nic nie zaimportowano: %1
+ru: Не удалось скопировать сохранения перед импортом, поэтому ничего не импортировано: %1
+ja: インポート前のセーブのコピーを作成できなかったため、何もインポートしていません:%1
+ko: 가져오기 전 저장 사본을 만들 수 없어 아무것도 가져오지 않았습니다: %1
+zh: 导入前无法复制存档,因此未导入任何内容:%1
+tw: 匯入前無法複製存檔,因此未匯入任何內容:%1
+#44
+es: Ajustes del menú de mods tomados de XSEmu: %1.
+fr: Réglages du menu de mods repris de XSEmu : %1.
+de: Einstellungen des Mod-Menüs aus XSEmu übernommen: %1.
+it: Impostazioni del menu mod prese da XSEmu: %1.
+pt: Configurações do menu de mods trazidas do XSEmu: %1.
+pl: Ustawienia menu modów przejęte z XSEmu: %1.
+ru: Настройки меню модов взяты из XSEmu: %1.
+ja: XSEmu から取り込んだモッドメニューの設定:%1。
+ko: XSEmu에서 가져온 모드 메뉴 설정: %1.
+zh: 已从 XSEmu 取得模组菜单设置:%1。
+tw: 已從 XSEmu 取得模組選單設定:%1。
+#45
+es: XSEmu (el lanzador original) está en este PC: sus partidas, caché, controles, ajustes del menú de mods y tiempo de juego se pueden copiar aquí.
+fr: XSEmu (le lanceur d'origine) est sur ce PC : ses sauvegardes, son cache, ses commandes, les réglages du menu de mods et le temps de jeu peuvent être copiés ici.
+de: XSEmu (der ursprüngliche Launcher) ist auf diesem PC: Spielstände, Cache, Steuerung, Mod-Menü-Einstellungen und Spielzeit lassen sich hierher kopieren.
+it: XSEmu (il launcher originale) è su questo PC: salvataggi, cache, comandi, impostazioni del menu mod e tempo di gioco si possono copiare qui.
+pt: O XSEmu (o launcher original) está neste PC: os saves, o cache, os controles, as configurações do menu de mods e o tempo de jogo podem ser copiados para cá.
+pl: XSEmu (oryginalny launcher) jest na tym PC: jego zapisy, pamięć podręczną, sterowanie, ustawienia menu modów i czas gry można skopiować tutaj.
+ru: На этом ПК есть XSEmu (исходный лаунчер): его сохранения, кэш, управление, настройки меню модов и время игры можно скопировать сюда.
+ja: この PC に XSEmu(元のランチャー)があります。セーブ、キャッシュ、操作設定、モッドメニューの設定、プレイ時間をここにコピーできます。
+ko: 이 PC에 XSEmu(원래 런처)가 있습니다. 저장, 캐시, 조작, 모드 메뉴 설정, 플레이 시간을 여기로 복사할 수 있습니다.
+zh: 此电脑上有 XSEmu(原版启动器):可将其存档、缓存、控制、模组菜单设置和游戏时间复制到这里。
+tw: 此電腦上有 XSEmu(原版啟動器):可將其存檔、快取、控制、模組選單設定和遊戲時間複製到這裡。

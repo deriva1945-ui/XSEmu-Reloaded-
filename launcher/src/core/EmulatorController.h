@@ -14,6 +14,8 @@
 #include <QProcessEnvironment>
 #include <QTimer>
 
+#include "RunnerReports.h"
+
 #include <optional>
 
 class AppSettings;
@@ -64,6 +66,14 @@ public:
         qint64 playedSeconds = 0;
         QDateTime at;
         QString hint;        // what may help, known outside the run (a runner's setup step not set); said after the message
+        // XSEmu Reloaded: a third-party runner's session, from its window title once a second and its
+        // stalls.log (RunnerReports); -1 when nothing was measured
+        double fpsAverage = -1;
+        double fpsLow1 = -1;
+        int dips = 0;
+        double worstMs = -1;
+        int stalls = -1;
+        QString saveSnapshot; // the copy of the saves taken before the session, when one was
     };
 
     struct LaunchCheck {
@@ -193,6 +203,14 @@ private:
     bool m_windowReady = false;
     QTimer m_windowTimer;
     QStringList m_recentOutput; // a runner's last output lines, for its exit message
+    // XSEmu Reloaded: a runner's window title once a second (frame rate, pipeline loading), its
+    // stalls.log from where it ended at the start, and the save copy taken before the session
+    void pollTitle();
+    QTimer m_titleTimer;
+    RunnerReports::SessionPerf m_perf;
+    QString m_stallsLog;
+    qint64 m_stallsFrom = 0;
+    QString m_saveSnapshot;
 };
 
 Q_DECLARE_METATYPE(EmulatorController::ExitInfo)

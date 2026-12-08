@@ -3,10 +3,12 @@
 
 #include "CustomRunnerDialog.h"
 #include "FoundInstalls.h"
+#include "XsemuImportDialog.h"
 #include "PageScaffold.h"
 #include "RunnerUi.h"
 #include "app/Services.h"
 #include "core/CustomRunner.h"
+#include "core/CacheTools.h"
 #include "core/Format.h"
 #include "core/HardwareInfo.h"
 #include "core/LaunchConfig.h"
@@ -34,6 +36,8 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QLineEdit>
+#include <QLocale>
+#include <QApplication>
 #include <QPointer>
 #include <QThread>
 #include <functional>
@@ -368,6 +372,9 @@ public:
         // XSEmu Reloaded: the AlicuecanoV6 mod menu, a preinstalled mod: a link to the Mods page
         if (ModMenu::appliesTo(spec.id))
             buildModMenu();
+        // XSEmu Reloaded: the runner's own cache (size, backup, restore, clear) and the driver watch
+        if (ModMenu::appliesTo(spec.id) || QFileInfo(CacheTools::cacheDir(spec.homeDir())).isDir())
+            buildCache();
 
         // what its keys do in the game
         if (!spec.keys.isEmpty()) {
@@ -848,6 +855,235 @@ private:
         worker->start();
     }
 
+    // the runner's cache folder: compiled pipelines and shaders, kept between sessions
+    void buildCache()
+    {
+        body()->addWidget(Panel::rule());
+        auto* row = new QWidget;
+        row->setObjectName(QStringLiteral("runnerCache-") + m_spec.id);
+        auto* rh = new QHBoxLayout(row);
+        rh->setContentsMargins(20, 14, 20, 14);
+        rh->setSpacing(24);
+        auto* text = new QVBoxLayout;
+        text->setSpacing(3);
+        text->addWidget(new Label(XT("Cache"), Label::Style::BodyMedium, Theme::Role::Text));
+        auto* what = new Label(XT("The pipelines and shaders %1 compiled, so the game does not stutter building them again. "
+                                  "They only work with the same GPU and driver: after a driver update %1 compiles them again.")
+                                   .arg(m_spec.name),
+                               Label::Style::Small, Theme::Role::Text3);
+        what->setWordWrap(true);
+        text->addWidget(what);
+        m_cacheStatus = new Label({}, Label::Style::SmallMedium, Theme::Role::Text2);
+        m_cacheStatus->setObjectName(QStringLiteral("runnerCacheStatus-") + m_spec.id);
+        m_cacheStatus->setWordWrap(true);
+        m_cacheStatus->setTextInteractionFlags(Qt::TextSelectableByMouse);
+        text->addWidget(m_cacheStatus);
+        rh->addLayout(text, 1);
+        auto* buttons = new QVBoxLayout;
+        buttons->setSpacing(6);
+        m_cacheBackup = new Button(XT("Back up"), Button::Variant::Secondary, Button::Size::Small);
+        m_cacheBackup->setObjectName(QStringLiteral("cacheBackup-") + m_spec.id);
+        m_cacheRestore = new Button(XT("Restore backup"), Button::Variant::Ghost, Button::Size::Small);
+        m_cacheRestore->setObjectName(QStringLiteral("cacheRestore-") + m_spec.id);
+        m_cacheClear = new Button(XT("Clear"), Button::Variant::Ghost, Button::Size::Small);
+        m_cacheClear->setObjectName(QStringLiteral("cacheClear-") + m_spec.id);
+        m_cacheCancel = new Button(XT("Cancel"), Button::Variant::Ghost, Button::Size::Small);
+        m_driverOk = new Button(XT("Got it"), Button::Variant::Ghost, Button::Size::Small);
+        m_driverOk->setObjectName(QStringLiteral("driverNoticeOk-") + m_spec.id);
+        for (Button* b : {m_cacheBackup, m_cacheRestore, m_cacheClear, m_cacheCancel, m_driverOk})
+            buttons->addWidget(b, 0, Qt::AlignRight);
+        buttons->addStretch(1);
+        rh->addLayout(buttons);
+        body()->addWidget(row);
+        connect(m_cacheBackup, &Button::clicked, this, [this] { cacheJob(Job::Backup); });
+        connect(m_cacheRestore, &Button::clicked, this, [this] {
+            const QList<CacheTools::Backup> all = CacheTools::backups(Paths::launcherDataDir(), m_spec.id);
+            if (all.isEmpty())
+                return;
+            const CacheTools::Backup& b = all.first();
+            const HardwareInfo& hw = m_s.hardware.info();
+            QString body = XT("The cache as it was %1 (%2) takes the place of the cache %3 has now.")
+                               .arg(QLocale().toString(b.at, QLocale::ShortFormat), Format::bytes(b.bytes), m_spec.name);
+            if (!CacheTools::fits(b, hw.gpuName, hw.driverVersion))
+                body += QStringLiteral("\n\n") + XT("It was made with %1, driver %2, and this PC now has %3, driver %4: its pipelines will be compiled again anyway.")
+                                                    .arg(b.gpu, b.driver, hw.gpuNameOrUnknown(), hw.driverVersion);
+            confirm(XT("Restore the cache backup"), body, XT("Restore"), [this] { cacheJob(Job::Restore); });
+        });
+        connect(m_cacheClear, &Button::clicked, this, [this] {
+            confirm(XT("Clear the cache"),
+                    XT("Deletes everything in %1. It cannot be undone (back it up first to keep it): %2 builds it again as you play, "
+                       "and the first sessions stutter while it does.")
+                        .arg(QDir::toNativeSeparators(CacheTools::cacheDir(m_spec.homeDir())), m_spec.name),
+                    XT("Clear"), [this] { cacheJob(Job::Clear); });
+        });
+        connect(m_cacheCancel, &Button::clicked, this, [this] {
+            if (m_cacheStop)
+                m_cacheStop->store(true);
+        });
+        connect(m_driverOk, &Button::clicked, this, [this] {
+            CacheTools::dismissDriverNotice(Paths::launcherDataDir());
+            refreshCache();
+        });
+        connect(&m_s.emulator, &EmulatorController::stateChanged, this, [this] { refreshCache(); });
+        connect(&m_s.hardware, &HardwareMonitor::changed, this, [this] { watchDriver(); });
+        watchDriver();
+        measureCache();
+    }
+
+    // once the hardware is known: a changed driver is noted, and the runner's setup steps (larp's
+    // NVIDIA driver profile) are checked again, quietly
+    void watchDriver()
+    {
+        if (!m_s.hardware.ready())
+            return;
+        const HardwareInfo& hw = m_s.hardware.info();
+        if (CacheTools::driverChanged(Paths::launcherDataDir(), hw.gpuName, hw.driverVersion)) {
+            for (const RunnerSpec::SetupStep& step : m_spec.setup) {
+                if (RunnerSetup::applies(step, hw.gpuVendorId) && m_s.runners.isRunnable(m_spec.id))
+                    m_s.runnerSetup.run(m_spec, step, RunnerSetup::Mode::Quiet, false);
+            }
+        }
+        refreshCache();
+    }
+
+    void confirm(const QString& title, const QString& text, const QString& action, std::function<void()> go)
+    {
+        auto* d = new Dialog(window(), 480);
+        d->setTitle(title);
+        auto* lead = new Label(text, Label::Style::Small, Theme::Role::Text2);
+        lead->setWordWrap(true);
+        d->body()->addWidget(lead);
+        auto* ok = new Button(action, Button::Variant::Primary, Button::Size::Small);
+        auto* cancel = new Button(XT("Cancel"), Button::Variant::Secondary, Button::Size::Small);
+        connect(cancel, &Button::clicked, d, &Dialog::dismiss);
+        connect(ok, &Button::clicked, d, [d, go = std::move(go)] {
+            d->dismiss();
+            go();
+        });
+        d->addButton(cancel);
+        d->addButton(ok);
+        d->open();
+    }
+
+    void measureCache()
+    {
+        const QString dir = CacheTools::cacheDir(m_spec.homeDir());
+        QPointer<QObject> self(this);
+        auto size = std::make_shared<CacheTools::Size>();
+        QThread* worker = QThread::create([dir, size] { *size = CacheTools::size(dir); });
+        connect(worker, &QThread::finished, worker, &QObject::deleteLater);
+        connect(worker, &QThread::finished, this, [this, self, size] {
+            if (!self)
+                return;
+            m_cacheBytes = size->bytes;
+            refreshCache();
+        });
+        worker->start();
+    }
+
+    void refreshCache()
+    {
+        if (!m_cacheStatus)
+            return;
+        const HardwareInfo& hw = m_s.hardware.info();
+        QStringList lines;
+        Theme::Role role = Theme::Role::Text2;
+        const QString notice = CacheTools::driverNotice(Paths::launcherDataDir());
+        if (!notice.isEmpty()) {
+            lines << XT("The GPU driver changed (%1 → %2): %3 compiles the pipelines again in the next sessions, and the game may stutter until it has. "
+                        "Its setup steps were checked again.")
+                         .arg(notice, hw.driverVersion, m_spec.name);
+            role = Theme::Role::Warning;
+        }
+        if (m_cacheBusy)
+            lines << m_cacheProgress;
+        else
+            lines << (m_cacheBytes < 0 ? XT("Measuring…") : m_cacheBytes == 0 ? XT("Empty.") : XT("%1 on disk.").arg(Format::bytes(m_cacheBytes)));
+        const QList<CacheTools::Backup> all = CacheTools::backups(Paths::launcherDataDir(), m_spec.id);
+        if (!all.isEmpty()) {
+            const CacheTools::Backup& b = all.first();
+            QString line = XT("Backup: %1, %2, made with %3 (driver %4).")
+                               .arg(QLocale().toString(b.at, QLocale::ShortFormat), Format::bytes(b.bytes), b.gpu.isEmpty() ? XT("an unknown GPU") : b.gpu,
+                                    b.driver.isEmpty() ? XT("unknown") : b.driver);
+            if (m_s.hardware.ready() && !CacheTools::fits(b, hw.gpuName, hw.driverVersion))
+                line += QLatin1Char(' ') + XT("This PC's GPU or driver is different now: its pipelines would be compiled again.");
+            lines << line;
+        }
+        if (!m_cacheNote.isEmpty())
+            lines << m_cacheNote;
+        m_cacheStatus->setText(lines.join(QLatin1Char('\n')));
+        m_cacheStatus->setRole(m_cacheNoteError ? Theme::Role::Danger : role);
+
+        const bool playing = m_s.emulator.isActive();
+        const QString inUse = m_s.runners.busyReason(m_spec.id);
+        const QString why = playing ? XT("Close the game first.") : inUse;
+        for (Button* b : {m_cacheBackup, m_cacheRestore, m_cacheClear}) {
+            b->setVisible(!m_cacheBusy);
+            b->setEnabled(why.isEmpty());
+            b->setToolTip(why);
+        }
+        m_cacheRestore->setVisible(!m_cacheBusy && !all.isEmpty());
+        m_cacheClear->setEnabled(why.isEmpty() && m_cacheBytes > 0);
+        m_cacheBackup->setEnabled(why.isEmpty() && m_cacheBytes > 0);
+        m_cacheCancel->setVisible(m_cacheBusy && m_cacheJob != Job::Clear);
+        m_driverOk->setVisible(!notice.isEmpty() && !m_cacheBusy);
+    }
+
+    enum class Job { Backup, Restore, Clear };
+    // a backup, restore or clear on a worker thread, with its progress in the status line
+    void cacheJob(Job job)
+    {
+        if (m_cacheBusy || m_s.emulator.isActive())
+            return;
+        m_cacheBusy = true;
+        m_cacheJob = job;
+        m_cacheNote.clear();
+        m_cacheNoteError = false;
+        m_cacheProgress = XT("Working…");
+        m_cacheStop = std::make_shared<std::atomic_bool>(false);
+        refreshCache();
+        const QString launcherData = Paths::launcherDataDir();
+        const QString dir = CacheTools::cacheDir(m_spec.homeDir());
+        const QString runner = m_spec.id;
+        const HardwareInfo hw = m_s.hardware.info();
+        const QList<CacheTools::Backup> all = CacheTools::backups(launcherData, runner);
+        struct Result { bool ok = false; QString error; };
+        auto result = std::make_shared<Result>();
+        auto stop = m_cacheStop;
+        QPointer<QObject> self(this);
+        const QString verb = job == Job::Backup ? XT("Backing up") : job == Job::Restore ? XT("Restoring") : XT("Clearing");
+        const CopyVerify::Progress progress = [self, this, verb](qint64 done, qint64 total) {
+            QMetaObject::invokeMethod(qApp, [self, this, verb, done, total] {
+                if (!self)
+                    return;
+                m_cacheProgress = XT("%1: %2 of %3, each file checked…").arg(verb, Format::bytes(done), Format::bytes(total));
+                refreshCache();
+            });
+        };
+        QThread* worker = QThread::create([=] {
+            switch (job) {
+            case Job::Backup: result->ok = CacheTools::backup(launcherData, runner, dir, hw.gpuName, hw.driverVersion, progress, stop.get(), &result->error); break;
+            case Job::Restore: result->ok = !all.isEmpty() && CacheTools::restore(all.first(), dir, progress, stop.get(), &result->error); break;
+            case Job::Clear: result->ok = CacheTools::clear(dir, &result->error); break;
+            }
+        });
+        connect(worker, &QThread::finished, worker, &QObject::deleteLater);
+        connect(worker, &QThread::finished, this, [this, self, result, job] {
+            if (!self)
+                return;
+            m_cacheBusy = false;
+            m_cacheNoteError = !result->ok;
+            m_cacheNote = !result->ok ? result->error
+                          : job == Job::Backup ? XT("Backed up, every file checked.")
+                          : job == Job::Restore ? XT("Restored, every file checked.")
+                                                : XT("Cleared.");
+            m_cacheBytes = -1;
+            measureCache();
+            refreshCache();
+        });
+        worker->start();
+    }
+
     // each setup step's status, and whether its buttons may run it now
     void refreshSetup()
     {
@@ -937,6 +1173,19 @@ private:
     };
     QList<SetupRow> m_setup;
     Label* m_modStatus = nullptr;
+    Label* m_cacheStatus = nullptr;
+    Button* m_cacheBackup = nullptr;
+    Button* m_cacheRestore = nullptr;
+    Button* m_cacheClear = nullptr;
+    Button* m_cacheCancel = nullptr;
+    Button* m_driverOk = nullptr;
+    bool m_cacheBusy = false;
+    bool m_cacheNoteError = false;
+    Job m_cacheJob = Job::Backup;
+    qint64 m_cacheBytes = -1;
+    QString m_cacheNote;
+    QString m_cacheProgress;
+    std::shared_ptr<std::atomic_bool> m_cacheStop;
     Button* m_modInstall = nullptr; // Move to the launcher
     bool m_modBusy = false;
     bool m_modNoteError = false;
@@ -959,6 +1208,13 @@ RunnersPage::RunnersPage(Services& services, QWidget* parent)
     find->setToolTip(XT("Looks for runners you set up before XSEmu Reloaded, and the games and saves that go with them."));
     connect(find, &Button::clicked, this, [this] { openFoundInstalls(window(), m_s); });
     page.header->addAction(find);
+    if (xsemuImportAvailable()) {
+        auto* import = new Button(XT("Import from XSEmu"), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("download"));
+        import->setObjectName(QStringLiteral("xsemuImportButton"));
+        import->setToolTip(XT("Copies the saves, cache, controls, mod menu settings and play time the original XSEmu launcher kept on this PC."));
+        connect(import, &Button::clicked, this, [this] { openXsemuImport(window(), m_s); });
+        page.header->addAction(import);
+    }
     auto* add = new Button(XT("Add custom runner"), Button::Variant::Secondary, Button::Size::Small);
     add->setObjectName(QStringLiteral("addCustomRunner"));
     connect(add, &Button::clicked, this, [this] { openCustomRunnerDialog(window(), m_s); });

@@ -49,6 +49,7 @@ protected:
 private:
     void refresh();
     void refreshOverrides();
+    void refreshCrashes();
     void chooseOverride(int index, const QVariant& value);
     void refreshRunProfile();
     void requestPlay();
@@ -68,6 +69,7 @@ private:
     InfoCard* m_gameCard;
     InfoCard* m_cacheCard;
     InfoCard* m_runCard;
+    InfoCard* m_crashCard; // XSEmu Reloaded: a third-party runner's crash record for the game
     ArtworkCard* m_artCard;
     ModsCard* m_mods;
     InfoCard* m_overrides;

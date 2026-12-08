@@ -1,0 +1,540 @@
+#46
+es: Importar desde XSEmu
+fr: Importer depuis XSEmu
+de: Aus XSEmu importieren
+it: Importa da XSEmu
+pt: Importar do XSEmu
+pl: Importuj z XSEmu
+ru: Импорт из XSEmu
+ja: XSEmu からインポート
+ko: XSEmu에서 가져오기
+zh: 从 XSEmu 导入
+tw: 從 XSEmu 匯入
+#47
+es: Cierres
+fr: Plantages
+de: Abstürze
+it: Crash
+pt: Travamentos
+pl: Awarie
+ru: Вылеты
+ja: クラッシュ
+ko: 충돌
+zh: 崩溃
+tw: 當機
+#48
+es: %1 fps de media
+fr: %1 fps en moyenne
+de: %1 fps im Schnitt
+it: %1 fps di media
+pt: %1 fps de média
+pl: średnio %1 fps
+ru: в среднем %1 fps
+ja: 平均 %1 fps
+ko: 평균 %1 fps
+zh: 平均 %1 fps
+tw: 平均 %1 fps
+#49
+es: %1 fps en el 1% más lento
+fr: %1 fps sur le 1 % le plus lent
+de: %1 fps bei den langsamsten 1 %
+it: %1 fps nell'1% più lento
+pt: %1 fps no 1% mais lento
+pl: %1 fps w najwolniejszym 1%
+ru: %1 fps в самом медленном 1%
+ja: 最も遅い 1% で %1 fps
+ko: 가장 느린 1%에서 %1 fps
+zh: 最慢 1% 时为 %1 fps
+tw: 最慢 1% 時為 %1 fps
+#50
+es: 1 bajón
+fr: 1 chute
+de: 1 Einbruch
+it: 1 calo
+pt: 1 queda
+pl: 1 spadek
+ru: 1 просадка
+ja: 落ち込み 1 回
+ko: 하락 1회
+zh: 1 次掉帧
+tw: 1 次掉幀
+#51
+es: %1 bajones
+fr: %1 chutes
+de: %1 Einbrüche
+it: %1 cali
+pt: %1 quedas
+pl: %1 spadków
+ru: просадок: %1
+ja: 落ち込み %1 回
+ko: 하락 %1회
+zh: %1 次掉帧
+tw: %1 次掉幀
+#52
+es: Tirones
+fr: Saccades
+de: Ruckler
+it: Scatti
+pt: Engasgos
+pl: Przycięcia
+ru: Фризы
+ja: カクつき
+ko: 끊김
+zh: 卡顿
+tw: 卡頓
+#53
+es: 1 parón en el registro del runner
+fr: 1 blocage dans le journal du runner
+de: 1 Hänger im Protokoll des Runners
+it: 1 blocco nel registro del runner
+pt: 1 travada no log do runner
+pl: 1 zacięcie w dzienniku runnera
+ru: 1 зависание в журнале раннера
+ja: ランナーのログに停止 1 回
+ko: 러너 로그에 멈춤 1회
+zh: 运行器日志中有 1 次停顿
+tw: 執行器記錄中有 1 次停頓
+#54
+es: %1 parones en el registro del runner
+fr: %1 blocages dans le journal du runner
+de: %1 Hänger im Protokoll des Runners
+it: %1 blocchi nel registro del runner
+pt: %1 travadas no log do runner
+pl: %1 zacięć w dzienniku runnera
+ru: зависаний в журнале раннера: %1
+ja: ランナーのログに停止 %1 回
+ko: 러너 로그에 멈춤 %1회
+zh: 运行器日志中有 %1 次停顿
+tw: 執行器記錄中有 %1 次停頓
+#55
+es: Registrados
+fr: Enregistrés
+de: Erfasst
+it: Registrati
+pt: Registrados
+pl: Zapisane
+ru: Записано
+ja: 記録
+ko: 기록됨
+zh: 已记录
+tw: 已記錄
+#56
+es: %1 en el registro de %2 · el último %3
+fr: %1 dans le relevé de %2 · le dernier %3
+de: %1 im Protokoll von %2 · zuletzt %3
+it: %1 nel registro di %2 · l'ultimo %3
+pt: %1 no registro de %2 · o último %3
+pl: %1 w rejestrze %2 · ostatni %3
+ru: %1 в записях %2 · последний %3
+ja: %2 の記録に %1 件 · 最新 %3
+ko: %2 기록에 %1건 · 마지막 %3
+zh: %2 的记录中有 %1 次 · 最近一次 %3
+tw: %2 的紀錄中有 %1 次 · 最近一次 %3
+#57
+es: %1 en el registro de %2
+fr: %1 dans le relevé de %2
+de: %1 im Protokoll von %2
+it: %1 nel registro di %2
+pt: %1 no registro de %2
+pl: %1 w rejestrze %2
+ru: %1 в записях %2
+ja: %2 の記録に %1 件
+ko: %2 기록에 %1건
+zh: %2 的记录中有 %1 次
+tw: %2 的紀錄中有 %1 次
+#58
+es: Más frecuente
+fr: Le plus fréquent
+de: Am häufigsten
+it: Più frequente
+pt: Mais frequente
+pl: Najczęściej
+ru: Чаще всего
+ja: 最多
+ko: 가장 잦음
+zh: 最常见
+tw: 最常見
+#59
+es: %1 · el más reciente %2
+fr: %1 · le plus récent %2
+de: %1 · neuester %2
+it: %1 · il più recente %2
+pt: %1 · o mais recente %2
+pl: %1 · najnowszy %2
+ru: %1 · самый новый %2
+ja: %1 · 最新 %2
+ko: %1 · 최신 %2
+zh: %1 · 最新 %2
+tw: %1 · 最新 %2
+#60
+es: tras %1 de juego
+fr: après %1 de jeu
+de: nach %1 Spielzeit
+it: dopo %1 di gioco
+pt: após %1 de jogo
+pl: po %1 gry
+ru: после %1 игры
+ja: プレイ %1 後
+ko: 플레이 %1 후
+zh: 游戏 %1 后
+tw: 遊戲 %1 後
+#61
+es: Registros de cierre del juego
+fr: Journaux de plantage du jeu
+de: Absturzprotokolle des Spiels
+it: Registri di crash del gioco
+pt: Logs de travamento do jogo
+pl: Dzienniki awarii gry
+ru: Журналы вылетов игры
+ja: ゲームのクラッシュログ
+ko: 게임 충돌 로그
+zh: 游戏的崩溃日志
+tw: 遊戲的當機記錄
+#62
+es: Volcados de memoria
+fr: Vidages mémoire
+de: Absturzabbilder
+it: Dump di crash
+pt: Dumps de memória
+pl: Zrzuty awarii
+ru: Дампы памяти
+ja: クラッシュダンプ
+ko: 크래시 덤프
+zh: 崩溃转储
+tw: 當機傾印
+#63
+es: %1 archivos · %2
+fr: %1 fichiers · %2
+de: %1 Dateien · %2
+it: %1 file · %2
+pt: %1 arquivos · %2
+pl: %1 plików · %2
+ru: файлов: %1 · %2
+ja: %1 ファイル · %2
+ko: 파일 %1개 · %2
+zh: %1 个文件 · %2
+tw: %1 個檔案 · %2
+#64
+es: Limpiar volcados
+fr: Nettoyer les vidages
+de: Abbilder aufräumen
+it: Pulisci i dump
+pt: Limpar dumps
+pl: Wyczyść zrzuty
+ru: Очистить дампы
+ja: ダンプを整理
+ko: 덤프 정리
+zh: 清理转储
+tw: 清理傾印
+#65
+es: Limpiar los volcados de memoria
+fr: Nettoyer les vidages mémoire
+de: Absturzabbilder aufräumen
+it: Pulisci i dump di crash
+pt: Limpar os dumps de memória
+pl: Wyczyść zrzuty awarii
+ru: Очистить дампы памяти
+ja: クラッシュダンプを整理
+ko: 크래시 덤프 정리
+zh: 清理崩溃转储
+tw: 清理當機傾印
+#66
+es: %1 volcados antiguos (%2) van a la Papelera de reciclaje. El más reciente se queda, y los registros de cierre se conservan.
+fr: %1 anciens vidages (%2) vont à la Corbeille. Le plus récent reste, et les journaux de plantage sont gardés.
+de: %1 ältere Absturzabbilder (%2) kommen in den Papierkorb. Das neueste bleibt, und die Absturzprotokolle werden behalten.
+it: %1 dump più vecchi (%2) vanno nel Cestino. Il più recente resta e i registri di crash vengono conservati.
+pt: %1 dumps antigos (%2) vão para a Lixeira. O mais recente fica, e os logs de travamento são mantidos.
+pl: %1 starszych zrzutów (%2) trafia do Kosza. Najnowszy zostaje, a dzienniki awarii są zachowane.
+ru: %1 старых дампов (%2) отправятся в корзину. Самый новый останется, журналы вылетов сохранятся.
+ja: 古いクラッシュダンプ %1 件(%2)をごみ箱に移します。最新のものは残し、クラッシュログも保持します。
+ko: 오래된 크래시 덤프 %1개(%2)를 휴지통으로 옮깁니다. 최신 것은 남고 충돌 로그는 유지됩니다.
+zh: %1 个较旧的崩溃转储(%2)将移到回收站。最新的保留,崩溃日志也会保留。
+tw: %1 個較舊的當機傾印(%2)將移到資源回收筒。最新的保留,當機記錄也會保留。
+#67
+es: Mover a la Papelera
+fr: Mettre à la Corbeille
+de: In den Papierkorb
+it: Sposta nel Cestino
+pt: Mover para a Lixeira
+pl: Przenieś do Kosza
+ru: В корзину
+ja: ごみ箱に移動
+ko: 휴지통으로 이동
+zh: 移到回收站
+tw: 移到資源回收筒
+#68
+es: Preinstalado
+fr: Préinstallé
+de: Vorinstalliert
+it: Preinstallato
+pt: Pré-instalado
+pl: Preinstalowany
+ru: Предустановлен
+ja: プリインストール
+ko: 사전 설치됨
+zh: 预装
+tw: 預先安裝
+#69
+es: Viene con el lanzador. Cada Jugar lo pone junto al programa de larp, y al cerrar el juego se quita.
+fr: Fourni avec le lanceur. Chaque Jouer le place à côté du programme de larp, et fermer le jeu le retire.
+de: Gehört zum Launcher. Jedes Spielen legt es neben das Programm von larp, und beim Schließen des Spiels wird es entfernt.
+it: Incluso nel launcher. Ogni Gioca lo mette accanto al programma di larp e chiudere il gioco lo toglie.
+pt: Vem com o launcher. Cada Jogar o coloca ao lado do programa do larp, e fechar o jogo o retira.
+pl: Dołączony do launchera. Każde Graj kładzie go obok programu larp, a zamknięcie gry go zabiera.
+ru: Входит в лаунчер. Каждый запуск кладёт его рядом с программой larp, а закрытие игры убирает.
+ja: ランチャーに付属しています。プレイのたびに larp のプログラムの横に置かれ、ゲームを閉じると取り除かれます。
+ko: 런처에 포함되어 있습니다. 플레이할 때마다 larp 프로그램 옆에 놓이고, 게임을 닫으면 제거됩니다.
+zh: 随启动器附带。每次开始游戏都会放到 larp 程序旁,关闭游戏时移除。
+tw: 隨啟動器附帶。每次開始遊戲都會放到 larp 程式旁,關閉遊戲時移除。
+#70
+es: Menú de mods, F4 en el juego; solo larp
+fr: Menu de mods, F4 en jeu ; larp uniquement
+de: Mod-Menü, F4 im Spiel; nur larp
+it: Menu mod, F4 nel gioco; solo larp
+pt: Menu de mods, F4 no jogo; só larp
+pl: Menu modów, F4 w grze; tylko larp
+ru: Меню модов, F4 в игре; только larp
+ja: モッドメニュー、ゲーム内で F4、larp のみ
+ko: 모드 메뉴, 게임에서 F4, larp 전용
+zh: 模组菜单,游戏中按 F4;仅限 larp
+tw: 模組選單,遊戲中按 F4;僅限 larp
+#71
+es: Un menú de mods que se abre en el juego con F4, con ScriptHook VI, que lo carga. Está en la página Mods, activado por defecto: cada Jugar lo pone junto al programa de %1 y al cerrar el juego se quita, así que actualizar %1 nunca lo pierde. Sus ajustes, coches guardados y lugares se guardan con los datos del lanzador. Ambos son software libre bajo la GPL-3.0.
+fr: Un menu de mods qui s'ouvre en jeu avec F4, avec ScriptHook VI, qui le charge. Il est sur la page Mods, activé par défaut : chaque Jouer le place à côté du programme de %1 et fermer le jeu le retire, donc mettre à jour %1 ne le perd jamais. Ses réglages, voitures et lieux enregistrés sont gardés avec les données du lanceur. Les deux sont des logiciels libres sous GPL-3.0.
+de: Ein Mod-Menü, das sich im Spiel mit F4 öffnet, mit ScriptHook VI, das es lädt. Es steht auf der Mods-Seite, standardmäßig an: Jedes Spielen legt es neben das Programm von %1, und beim Schließen des Spiels wird es entfernt, sodass ein Update von %1 es nie verliert. Seine Einstellungen, gespeicherten Autos und Orte liegen bei den Daten des Launchers. Beide sind freie Software unter der GPL-3.0.
+it: Un menu mod che si apre nel gioco con F4, con ScriptHook VI, che lo carica. È nella pagina Mod, attivo di default: ogni Gioca lo mette accanto al programma di %1 e chiudere il gioco lo toglie, quindi aggiornare %1 non lo perde mai. Impostazioni, auto salvate e luoghi restano con i dati del launcher. Entrambi sono software libero sotto GPL-3.0.
+pt: Um menu de mods que abre no jogo com F4, com o ScriptHook VI, que o carrega. Fica na página Mods, ligado por padrão: cada Jogar o coloca ao lado do programa do %1 e fechar o jogo o retira, então atualizar o %1 nunca o perde. Suas configurações, carros salvos e locais ficam com os dados do launcher. Ambos são software livre sob a GPL-3.0.
+pl: Menu modów otwierane w grze klawiszem F4, z ScriptHook VI, który je ładuje. Jest na stronie Mody, domyślnie włączone: każde Graj kładzie je obok programu %1, a zamknięcie gry je zabiera, więc aktualizacja %1 nigdy go nie gubi. Jego ustawienia, zapisane auta i miejsca są przechowywane z danymi launchera. Oba są wolnym oprogramowaniem na licencji GPL-3.0.
+ru: Меню модов, которое открывается в игре клавишей F4, вместе с ScriptHook VI, который его загружает. Оно на странице «Моды», включено по умолчанию: каждый запуск кладёт его рядом с программой %1, а закрытие игры убирает, так что обновление %1 его не теряет. Его настройки, сохранённые машины и места хранятся с данными лаунчера. Оба — свободное ПО под GPL-3.0.
+ja: ゲーム内で F4 で開くモッドメニューと、それを読み込む ScriptHook VI です。Mod ページにあり、既定でオンです。プレイのたびに %1 のプログラムの横に置かれ、ゲームを閉じると取り除かれるため、%1 を更新しても失われません。設定、保存した車、場所はランチャーのデータに保存されます。どちらも GPL-3.0 のフリーソフトウェアです。
+ko: 게임에서 F4로 여는 모드 메뉴와 이를 불러오는 ScriptHook VI입니다. 모드 페이지에 있으며 기본으로 켜져 있습니다. 플레이할 때마다 %1 프로그램 옆에 놓이고 게임을 닫으면 제거되므로 %1을(를) 업데이트해도 사라지지 않습니다. 설정, 저장한 차량과 장소는 런처 데이터에 보관됩니다. 둘 다 GPL-3.0 자유 소프트웨어입니다.
+zh: 一个在游戏中按 F4 打开的模组菜单,由 ScriptHook VI 加载。它在“模组”页面,默认开启:每次开始游戏都会放到 %1 的程序旁,关闭游戏时移除,因此更新 %1 不会丢失它。它的设置、保存的车辆和地点保存在启动器的数据中。两者都是 GPL-3.0 下的自由软件。
+tw: 一個在遊戲中按 F4 開啟的模組選單,由 ScriptHook VI 載入。它在「模組」頁面,預設開啟:每次開始遊戲都會放到 %1 的程式旁,關閉遊戲時移除,因此更新 %1 不會遺失它。它的設定、儲存的車輛和地點保存在啟動器的資料中。兩者都是 GPL-3.0 下的自由軟體。
+#72
+es: Abrir Mods
+fr: Ouvrir Mods
+de: Mods öffnen
+it: Apri Mod
+pt: Abrir Mods
+pl: Otwórz Mody
+ru: Открыть моды
+ja: Mod を開く
+ko: 모드 열기
+zh: 打开模组
+tw: 開啟模組
+#73
+es: Pasar al lanzador
+fr: Déplacer vers le lanceur
+de: In den Launcher verschieben
+it: Sposta nel launcher
+pt: Mover para o launcher
+pl: Przenieś do launchera
+ru: Перенести в лаунчер
+ja: ランチャーへ移す
+ko: 런처로 옮기기
+zh: 移到启动器
+tw: 移到啟動器
+#74
+es: Hay un menú de mods instalado a mano en la carpeta de %1: se juega tal cual, y el del lanzador no. Pasar al lanzador pone sus archivos en los datos del lanzador (no se borra nada) y conserva sus ajustes.
+fr: Un menu de mods installé à la main est dans le dossier de %1 : il joue tel quel, et celui du lanceur non. Déplacer vers le lanceur met ses fichiers dans les données du lanceur (rien n'est supprimé) et garde ses réglages.
+de: Ein von Hand installiertes Mod-Menü liegt im Ordner von %1: Es läuft so, wie es ist, das des Launchers nicht. In den Launcher verschieben legt seine Dateien in die Daten des Launchers (nichts wird gelöscht) und behält seine Einstellungen.
+it: Un menu mod installato a mano è nella cartella di %1: funziona così com'è, e quello del launcher no. Sposta nel launcher mette i suoi file nei dati del launcher (non si elimina nulla) e conserva le impostazioni.
+pt: Um menu de mods instalado à mão está na pasta de %1: ele roda como está, e o do launcher não. Mover para o launcher coloca seus arquivos nos dados do launcher (nada é excluído) e mantém as configurações.
+pl: W folderze %1 jest ręcznie zainstalowane menu modów: działa tak, jak jest, a to z launchera nie. Przenieś do launchera kładzie jego pliki w danych launchera (nic nie jest usuwane) i zachowuje ustawienia.
+ru: В папке %1 есть меню модов, установленное вручную: работает оно, а меню лаунчера — нет. «Перенести в лаунчер» кладёт его файлы в данные лаунчера (ничего не удаляется) и сохраняет настройки.
+ja: %1 のフォルダーに手動でインストールしたモッドメニューがあります。そちらがそのまま動作し、ランチャーのものは動作しません。「ランチャーへ移す」でファイルをランチャーのデータへ移し(何も削除しません)、設定を引き継ぎます。
+ko: %1 폴더에 수동으로 설치한 모드 메뉴가 있습니다. 그것이 그대로 실행되고 런처의 것은 실행되지 않습니다. 런처로 옮기기는 파일을 런처 데이터로 옮기고(아무것도 삭제하지 않음) 설정을 유지합니다.
+zh: %1 的文件夹中有手动安装的模组菜单:它会按原样运行,启动器的则不会。“移到启动器”会把它的文件放到启动器的数据中(不删除任何东西)并保留其设置。
+tw: %1 的資料夾中有手動安裝的模組選單:它會按原樣執行,啟動器的則不會。「移到啟動器」會把它的檔案放到啟動器的資料中(不刪除任何東西)並保留其設定。
+#75
+es: La copia de %1 guardada de antes de su actualización tiene los ajustes del menú de mods (%2). Pasar al lanzador los copia; la copia se queda como está.
+fr: La copie de %1 gardée d'avant sa mise à jour a les réglages du menu de mods (%2). Déplacer vers le lanceur les copie ; la copie reste telle quelle.
+de: Die vor dem Update aufbewahrte Kopie von %1 hat die Einstellungen des Mod-Menüs (%2). In den Launcher verschieben kopiert sie; die Kopie bleibt, wie sie ist.
+it: La copia di %1 conservata da prima dell'aggiornamento ha le impostazioni del menu mod (%2). Sposta nel launcher le copia; la copia resta com'è.
+pt: A cópia do %1 guardada de antes da atualização tem as configurações do menu de mods (%2). Mover para o launcher as copia; a cópia fica como está.
+pl: Kopia %1 zachowana sprzed aktualizacji ma ustawienia menu modów (%2). Przenieś do launchera je kopiuje; kopia zostaje bez zmian.
+ru: Копия %1, сохранённая до обновления, содержит настройки меню модов (%2). «Перенести в лаунчер» копирует их; копия остаётся как есть.
+ja: 更新前に保管した %1 のコピーにモッドメニューの設定(%2)があります。「ランチャーへ移す」でコピーします。保管コピーはそのまま残ります。
+ko: 업데이트 전에 보관한 %1 사본에 모드 메뉴 설정(%2)이 있습니다. 런처로 옮기기는 이를 복사하며, 사본은 그대로 남습니다.
+zh: 更新前保留的 %1 副本中有模组菜单的设置(%2)。“移到启动器”会复制它们;该副本保持不变。
+tw: 更新前保留的 %1 副本中有模組選單的設定(%2)。「移到啟動器」會複製它們;該副本保持不變。
+#76
+es: Actívalo o desactívalo, y fija su orden de carga, en la página Mods.
+fr: Activez-le ou désactivez-le, et réglez son ordre de chargement, sur la page Mods.
+de: Schalte es auf der Mods-Seite an oder aus und lege dort seine Ladereihenfolge fest.
+it: Attivalo o disattivalo, e imposta l'ordine di caricamento, nella pagina Mod.
+pt: Ligue ou desligue, e defina a ordem de carregamento, na página Mods.
+pl: Włącz lub wyłącz je i ustaw kolejność ładowania na stronie Mody.
+ru: Включайте и выключайте его и задавайте порядок загрузки на странице «Моды».
+ja: オン・オフと読み込み順は Mod ページで設定します。
+ko: 켜기/끄기와 로드 순서는 모드 페이지에서 설정하세요.
+zh: 在“模组”页面开关它并设置加载顺序。
+tw: 在「模組」頁面開關它並設定載入順序。
+#77
+es: Mueve sus archivos a %1 y copia sus ajustes junto al menú de mods del lanzador.
+fr: Déplace ses fichiers vers %1 et copie ses réglages à côté du menu de mods du lanceur.
+de: Verschiebt seine Dateien nach %1 und kopiert seine Einstellungen zum Mod-Menü des Launchers.
+it: Sposta i suoi file in %1 e copia le impostazioni accanto al menu mod del launcher.
+pt: Move os arquivos para %1 e copia as configurações para junto do menu de mods do launcher.
+pl: Przenosi jego pliki do %1 i kopiuje ustawienia obok menu modów launchera.
+ru: Перемещает его файлы в %1 и копирует настройки к меню модов лаунчера.
+ja: ファイルを %1 に移し、設定をランチャーのモッドメニューの横にコピーします。
+ko: 파일을 %1(으)로 옮기고 설정을 런처의 모드 메뉴 옆에 복사합니다.
+zh: 将其文件移到 %1,并把设置复制到启动器的模组菜单旁。
+tw: 將其檔案移到 %1,並把設定複製到啟動器的模組選單旁。
+#78
+es: Copia %1 en %2.
+fr: Copie %1 vers %2.
+de: Kopiert %1 nach %2.
+it: Copia %1 in %2.
+pt: Copia %1 para %2.
+pl: Kopiuje %1 do %2.
+ru: Копирует %1 в %2.
+ja: %1 を %2 にコピーします。
+ko: %1을(를) %2에 복사합니다.
+zh: 将 %1 复制到 %2。
+tw: 將 %1 複製到 %2。
+#79
+es: Ajustes tomados: %1.
+fr: Réglages repris : %1.
+de: Übernommene Einstellungen: %1.
+it: Impostazioni prese: %1.
+pt: Configurações trazidas: %1.
+pl: Przejęte ustawienia: %1.
+ru: Взяты настройки: %1.
+ja: 取り込んだ設定:%1。
+ko: 가져온 설정: %1.
+zh: 已取得设置:%1。
+tw: 已取得設定:%1。
+#80
+es: %1 archivo(s) de la instalación a mano están en %2.
+fr: %1 fichier(s) de l'installation manuelle sont dans %2.
+de: %1 Datei(en) der Installation von Hand liegen in %2.
+it: %1 file dell'installazione a mano sono in %2.
+pt: %1 arquivo(s) da instalação manual estão em %2.
+pl: %1 plików ręcznej instalacji jest w %2.
+ru: Файлов ручной установки в %2: %1.
+ja: 手動インストールのファイル %1 個は %2 にあります。
+ko: 수동 설치 파일 %1개가 %2에 있습니다.
+zh: 手动安装的 %1 个文件位于 %2。
+tw: 手動安裝的 %1 個檔案位於 %2。
+#81
+es: Hecho.
+fr: Terminé.
+de: Fertig.
+it: Fatto.
+pt: Pronto.
+pl: Gotowe.
+ru: Готово.
+ja: 完了しました。
+ko: 완료했습니다.
+zh: 完成。
+tw: 完成。
+#82
+es: Los pipelines y shaders que %1 compiló, para que el juego no dé tirones al volver a construirlos. Solo sirven con la misma GPU y el mismo driver: tras actualizar el driver, %1 los vuelve a compilar.
+fr: Les pipelines et shaders que %1 a compilés, pour que le jeu ne saccade pas en les reconstruisant. Ils ne servent qu'avec le même GPU et le même pilote : après une mise à jour du pilote, %1 les recompile.
+de: Die Pipelines und Shader, die %1 kompiliert hat, damit das Spiel beim erneuten Erstellen nicht ruckelt. Sie gelten nur für dieselbe GPU und denselben Treiber: Nach einem Treiberupdate kompiliert %1 sie neu.
+it: Le pipeline e gli shader che %1 ha compilato, così il gioco non scatta ricostruendoli. Valgono solo con la stessa GPU e lo stesso driver: dopo un aggiornamento del driver %1 li ricompila.
+pt: Os pipelines e shaders que o %1 compilou, para o jogo não engasgar ao refazê-los. Só servem com a mesma GPU e o mesmo driver: após atualizar o driver, o %1 os compila de novo.
+pl: Potoki i shadery skompilowane przez %1, aby gra nie przycinała się przy ich ponownym budowaniu. Działają tylko z tym samym GPU i sterownikiem: po aktualizacji sterownika %1 kompiluje je od nowa.
+ru: Конвейеры и шейдеры, скомпилированные %1, чтобы игра не подтормаживала, собирая их заново. Они подходят только для того же GPU и драйвера: после обновления драйвера %1 компилирует их снова.
+ja: %1 がコンパイルしたパイプラインとシェーダーです。作り直しでゲームがカクつかないようにします。同じ GPU とドライバーでのみ有効で、ドライバーを更新すると %1 が再コンパイルします。
+ko: %1이(가) 컴파일한 파이프라인과 셰이더로, 다시 만들 때 게임이 끊기지 않게 합니다. 같은 GPU와 드라이버에서만 쓸 수 있으며, 드라이버를 업데이트하면 %1이(가) 다시 컴파일합니다.
+zh: %1 编译的管线和着色器,让游戏不必因重新构建而卡顿。它们只适用于同一 GPU 和驱动:更新驱动后,%1 会重新编译。
+tw: %1 編譯的管線和著色器,讓遊戲不必因重新建置而卡頓。它們只適用於同一 GPU 和驅動程式:更新驅動程式後,%1 會重新編譯。
+#83
+es: Hacer copia
+fr: Sauvegarder
+de: Sichern
+it: Esegui backup
+pt: Fazer backup
+pl: Utwórz kopię
+ru: Сделать копию
+ja: バックアップ
+ko: 백업
+zh: 备份
+tw: 備份
+#84
+es: Restaurar copia
+fr: Restaurer la sauvegarde
+de: Sicherung wiederherstellen
+it: Ripristina backup
+pt: Restaurar backup
+pl: Przywróć kopię
+ru: Восстановить копию
+ja: バックアップを復元
+ko: 백업 복원
+zh: 恢复备份
+tw: 還原備份
+#85
+es: Entendido
+fr: Compris
+de: Verstanden
+it: Ho capito
+pt: Entendi
+pl: Rozumiem
+ru: Понятно
+ja: 了解
+ko: 확인
+zh: 知道了
+tw: 知道了
+#86
+es: La caché tal como estaba %1 (%2) ocupa el lugar de la caché que %3 tiene ahora.
+fr: Le cache tel qu'il était %1 (%2) remplace le cache que %3 a maintenant.
+de: Der Cache, wie er %1 war (%2), ersetzt den Cache, den %3 jetzt hat.
+it: La cache com'era %1 (%2) prende il posto della cache che %3 ha ora.
+pt: O cache como estava %1 (%2) toma o lugar do cache que o %3 tem agora.
+pl: Pamięć podręczna z %1 (%2) zastępuje tę, którą %3 ma teraz.
+ru: Кэш в состоянии на %1 (%2) заменит текущий кэш %3.
+ja: %1 時点のキャッシュ(%2)が、%3 の現在のキャッシュに置き換わります。
+ko: %1 당시의 캐시(%2)가 %3의 현재 캐시를 대신합니다.
+zh: %1 时的缓存(%2)将替换 %3 现在的缓存。
+tw: %1 時的快取(%2)將取代 %3 現在的快取。
+#87
+es: Se hizo con %1, driver %2, y este PC tiene ahora %3, driver %4: sus pipelines se volverán a compilar de todos modos.
+fr: Elle a été faite avec %1, pilote %2, et ce PC a maintenant %3, pilote %4 : ses pipelines seront recompilés de toute façon.
+de: Sie wurde mit %1, Treiber %2, erstellt, und dieser PC hat jetzt %3, Treiber %4: Ihre Pipelines werden ohnehin neu kompiliert.
+it: È stato fatto con %1, driver %2, e questo PC ora ha %3, driver %4: le pipeline verranno ricompilate comunque.
+pt: Foi feito com %1, driver %2, e este PC agora tem %3, driver %4: os pipelines serão compilados de novo de qualquer forma.
+pl: Wykonano ją z %1, sterownik %2, a ten PC ma teraz %3, sterownik %4: jej potoki i tak zostaną skompilowane od nowa.
+ru: Она сделана с %1, драйвер %2, а сейчас на этом ПК %3, драйвер %4: её конвейеры всё равно будут перекомпилированы.
+ja: %1(ドライバー %2)で作成されましたが、この PC は現在 %3(ドライバー %4)です。パイプラインはいずれにせよ再コンパイルされます。
+ko: %1, 드라이버 %2(으)로 만든 것이며 이 PC는 현재 %3, 드라이버 %4입니다. 파이프라인은 어차피 다시 컴파일됩니다.
+zh: 它是用 %1(驱动 %2)制作的,而此电脑现在是 %3(驱动 %4):其管线无论如何都会重新编译。
+tw: 它是用 %1(驅動程式 %2)製作的,而此電腦現在是 %3(驅動程式 %4):其管線無論如何都會重新編譯。
+#88
+es: Restaurar la copia de la caché
+fr: Restaurer la sauvegarde du cache
+de: Cache-Sicherung wiederherstellen
+it: Ripristina il backup della cache
+pt: Restaurar o backup do cache
+pl: Przywróć kopię pamięci podręcznej
+ru: Восстановить копию кэша
+ja: キャッシュのバックアップを復元
+ko: 캐시 백업 복원
+zh: 恢复缓存备份
+tw: 還原快取備份
+#89
+es: Vaciar la caché
+fr: Vider le cache
+de: Cache leeren
+it: Svuota la cache
+pt: Limpar o cache
+pl: Wyczyść pamięć podręczną
+ru: Очистить кэш
+ja: キャッシュを空にする
+ko: 캐시 비우기
+zh: 清空缓存
+tw: 清空快取
+#90
+es: Borra todo lo que hay en %1. No se puede deshacer (haz una copia antes para conservarla): %2 la vuelve a construir mientras juegas, y las primeras sesiones dan tirones mientras tanto.
+fr: Supprime tout ce qui est dans %1. C'est irréversible (sauvegardez d'abord pour le garder) : %2 le reconstruit pendant que vous jouez, et les premières sessions saccadent pendant ce temps.
+de: Löscht alles in %1. Das lässt sich nicht rückgängig machen (vorher sichern, um ihn zu behalten): %2 baut ihn beim Spielen neu auf, und die ersten Sitzungen ruckeln währenddessen.
+it: Elimina tutto ciò che è in %1. Non si può annullare (fai prima un backup per conservarla): %2 la ricostruisce mentre giochi e le prime sessioni scattano nel frattempo.
+pt: Exclui tudo em %1. Não dá para desfazer (faça backup antes para manter): o %2 o reconstrói enquanto você joga, e as primeiras sessões engasgam enquanto isso.
+pl: Usuwa wszystko w %1. Nie da się tego cofnąć (najpierw zrób kopię, aby ją zachować): %2 odbuduje ją podczas gry, a pierwsze sesje będą się w tym czasie przycinać.
+ru: Удаляет всё в %1. Это необратимо (сначала сделайте копию, чтобы сохранить): %2 соберёт его заново во время игры, и первые сеансы будут подтормаживать.
+ja: %1 の中身をすべて削除します。元に戻せません(残すには先にバックアップしてください)。%2 がプレイ中に作り直し、その間、最初の数回はカクつきます。
+ko: %1의 모든 내용을 삭제합니다. 되돌릴 수 없습니다(보관하려면 먼저 백업하세요). %2이(가) 플레이하는 동안 다시 만들며, 그동안 처음 몇 세션은 끊깁니다.
+zh: 删除 %1 中的所有内容。无法撤销(要保留请先备份):%2 会在你游玩时重新构建,期间最初几次会卡顿。
+tw: 刪除 %1 中的所有內容。無法復原(要保留請先備份):%2 會在你遊玩時重新建置,期間最初幾次會卡頓。

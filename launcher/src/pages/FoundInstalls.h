@@ -19,6 +19,8 @@ class FoundInstalls : public QWidget {
     Q_OBJECT
 public:
     explicit FoundInstalls(Services& services, QWidget* parent = nullptr);
+    // A scan still running is stopped without telling this (half destroyed) widget or its page.
+    ~FoundInstalls() override;
     // The usual places, a few levels down.
     void scan();
     // One folder the player picked, deeper.

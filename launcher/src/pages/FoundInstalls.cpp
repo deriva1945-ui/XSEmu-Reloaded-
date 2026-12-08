@@ -1,4 +1,5 @@
 #include "FoundInstalls.h"
+#include "XsemuImportDialog.h"
 #include "core/Language.h"
 
 #include "app/Services.h"
@@ -53,6 +54,20 @@ FoundInstalls::FoundInstalls(Services& services, QWidget* parent)
     line->addWidget(m_status, 1);
     line->addWidget(m_cancel);
     v->addLayout(line);
+    // XSEmu Reloaded: the original XSEmu launcher's data on this PC, brought over by copy
+    if (xsemuImportAvailable()) {
+        auto* from = new QHBoxLayout;
+        from->setSpacing(8);
+        auto* say = new Label(XT("XSEmu (the original launcher) is on this PC: its saves, cache, controls, mod menu settings and play time can be copied here."),
+                              Label::Style::Small, Theme::Role::Text2);
+        say->setWordWrap(true);
+        auto* import = new Button(XT("Import from XSEmu"), Button::Variant::Secondary, Button::Size::Tiny);
+        import->setObjectName(QStringLiteral("foundInstallsXsemuImport"));
+        connect(import, &Button::clicked, this, [this] { openXsemuImport(window(), m_s); });
+        from->addWidget(say, 1);
+        from->addWidget(import);
+        v->addLayout(from);
+    }
     m_rows = new QVBoxLayout;
     m_rows->setSpacing(8);
     v->addLayout(m_rows);
@@ -102,10 +117,17 @@ void FoundInstalls::pickFolder()
         scanFolder(dir);
 }
 
+FoundInstalls::~FoundInstalls()
+{
+    QObject::disconnect(&m_scan, nullptr, this, nullptr);
+    blockSignals(true);
+    m_scan.cancel();
+}
+
 bool FoundInstalls::hasSomething() const
 {
     const auto& r = m_scan.result();
-    return m_scan.running() || !r.installs.isEmpty() || !r.games.isEmpty() || !r.saves.isEmpty();
+    return xsemuImportAvailable() || m_scan.running() || !r.installs.isEmpty() || !r.games.isEmpty() || !r.saves.isEmpty();
 }
 
 void FoundInstalls::keep(const RunnerDetect::Result& result)
