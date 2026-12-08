@@ -5,6 +5,7 @@
 #include "Protocol.h"
 #include "Runner.h"
 
+#include <functional>
 #include <QLocalSocket>
 
 #include <QDateTime>
@@ -94,6 +95,8 @@ public:
 
     // Runners come from here, custom ones included; without it only the curated list is known.
     void setRunners(RunnerManager* runners) { m_runners = runners; }
+    // XSEmu Reloaded: the public address of a game's cover, for Discord's presence (CoverArtService).
+    void setCoverUrl(std::function<QString(const QString& titleId)> coverUrl) { m_coverUrl = std::move(coverUrl); }
     // The runner a game would start with now (RunnerManager::runnerFor); nullptr when there is none,
     // so the player has to pick one first. Without a RunnerManager: the game's choice, if curated.
     const RunnerSpec* runnerFor(const Game& game) const;
@@ -183,6 +186,7 @@ private:
     DiscordPresence* m_discord = nullptr;
     SessionScripts* m_scripts = nullptr;
     class GamepadInput* m_pad = nullptr; // the pause menu's chord while a game runs
+    std::function<QString(const QString&)> m_coverUrl;
     QStringList m_runMods; // the run's enabled mods, for the scripts' XSEMU_MODS
     bool m_keptAwake = false;
     QPointer<ProcessTree> m_process;

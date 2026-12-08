@@ -1,0 +1,108 @@
+#1
+es: Imagen de portada
+fr: Image de jaquette
+de: Coverbild
+it: Immagine di copertina
+pt: Imagem de capa
+pl: Obraz okładki
+ru: Изображение обложки
+ja: カバー画像
+ko: 표지 이미지
+zh: 封面图片
+tw: 封面圖片
+#2
+es: El nombre del recurso gráfico que se muestra cuando la portada del juego no tiene dirección pública (una portada elegida por ti, o ninguna encontrada). La portada de SteamGridDB se muestra por su propia dirección y no necesita nada aquí.
+fr: Le nom de la ressource graphique affichée quand la jaquette du jeu n'a pas d'adresse publique (une jaquette choisie par vous, ou aucune trouvée). La jaquette de SteamGridDB s'affiche par sa propre adresse et n'a besoin de rien ici.
+de: Der Name des Bild-Assets, das gezeigt wird, wenn das Cover des Spiels keine öffentliche Adresse hat (ein selbst gewähltes Cover oder keines gefunden). Das Cover von SteamGridDB wird über seine eigene Adresse gezeigt und braucht hier nichts.
+it: Il nome della risorsa grafica mostrata quando la copertina del gioco non ha un indirizzo pubblico (una copertina scelta da te, o nessuna trovata). La copertina di SteamGridDB viene mostrata dal suo indirizzo e qui non serve nulla.
+pt: O nome do recurso de arte mostrado quando a capa do jogo não tem endereço público (uma capa escolhida por você, ou nenhuma encontrada). A capa do SteamGridDB é mostrada pelo próprio endereço e não precisa de nada aqui.
+pl: Nazwa zasobu graficznego pokazywanego, gdy okładka gry nie ma publicznego adresu (okładka wybrana przez ciebie lub żadna nie znaleziona). Okładka z SteamGridDB jest pokazywana pod własnym adresem i nic tu nie trzeba.
+ru: Имя графического ресурса, который показывается, когда у обложки игры нет публичного адреса (обложка, выбранная вами, или ничего не найдено). Обложка из SteamGridDB показывается по своему адресу, и здесь ничего не нужно.
+ja: ゲームのカバーに公開アドレスがないとき (自分で選んだカバー、または見つからなかったとき) に表示するアート アセットの名前。SteamGridDB のカバーは自身のアドレスで表示されるので、ここでは何も必要ありません。
+ko: 게임 표지에 공개 주소가 없을 때(직접 고른 표지이거나 찾지 못한 경우) 표시할 아트 에셋 이름입니다. SteamGridDB 표지는 자체 주소로 표시되므로 여기서는 필요 없습니다.
+zh: 当游戏封面没有公开地址时（你自己选的封面，或未找到封面）显示的美术资源名称。来自 SteamGridDB 的封面通过其自身地址显示，这里无需设置。
+tw: 當遊戲封面沒有公開位址時（你自己選的封面，或找不到封面）顯示的美術資源名稱。來自 SteamGridDB 的封面透過其自身位址顯示，這裡不需設定。
+#3
+es: Imagen del logo
+fr: Image du logo
+de: Logobild
+it: Immagine del logo
+pt: Imagem do logo
+pl: Obraz logo
+ru: Изображение логотипа
+ja: ロゴ画像
+ko: 로고 이미지
+zh: 徽标图片
+tw: 標誌圖片
+#4
+es: El nombre del recurso gráfico que se muestra en pequeño, con "XSEmu Reloaded" al lado.
+fr: Le nom de la ressource graphique affichée en petit, avec « XSEmu Reloaded » à côté.
+de: Der Name des Bild-Assets, das klein gezeigt wird, mit „XSEmu Reloaded“ daneben.
+it: Il nome della risorsa grafica mostrata in piccolo, con "XSEmu Reloaded" accanto.
+pt: O nome do recurso de arte mostrado em tamanho pequeno, com "XSEmu Reloaded" ao lado.
+pl: Nazwa zasobu graficznego pokazywanego w małym rozmiarze, z „XSEmu Reloaded” obok.
+ru: Имя графического ресурса, который показывается маленьким, с надписью «XSEmu Reloaded» рядом.
+ja: 小さく表示するアート アセットの名前。横に「XSEmu Reloaded」と表示されます。
+ko: 작게 표시할 아트 에셋 이름입니다. 옆에 "XSEmu Reloaded"가 표시됩니다.
+zh: 以小图显示的美术资源名称，旁边显示“XSEmu Reloaded”。
+tw: 以小圖顯示的美術資源名稱，旁邊顯示「XSEmu Reloaded」。
+#5
+es: Para mostrar las imágenes: en el Discord Developer Portal, abre tu aplicación y ve a Rich Presence → Art Assets. Sube el logo del lanzador (Guardar logo… más abajo, un PNG de 512 × 512) con el nombre logo, y cualquier imagen de portada cuadrada con el nombre cover. Discord puede tardar unos minutos en mostrar los recursos nuevos. Sin ellos la presencia sigue funcionando, sin esas imágenes.
+fr: Pour afficher les images : dans le Discord Developer Portal, ouvrez votre application, puis Rich Presence → Art Assets. Envoyez le logo du lanceur (Enregistrer le logo… ci-dessous, un PNG de 512 × 512) avec le nom logo, et une image de jaquette carrée avec le nom cover. Discord peut mettre quelques minutes à afficher les nouvelles ressources. Sans elles, la présence fonctionne toujours, sans ces images.
+de: So werden die Bilder angezeigt: Öffne im Discord Developer Portal deine Anwendung, dann Rich Presence → Art Assets. Lade das Logo des Launchers (Logo speichern… unten, ein PNG mit 512 × 512) mit dem Namen logo hoch und ein beliebiges quadratisches Coverbild mit dem Namen cover. Discord kann ein paar Minuten brauchen, bis neue Assets erscheinen. Ohne sie funktioniert die Präsenz trotzdem, nur ohne diese Bilder.
+it: Per mostrare le immagini: nel Discord Developer Portal apri la tua applicazione, poi Rich Presence → Art Assets. Carica il logo del launcher (Salva logo… qui sotto, un PNG 512 × 512) con il nome logo, e un'immagine di copertina quadrata qualsiasi con il nome cover. Discord può impiegare qualche minuto a mostrare le nuove risorse. Senza di esse la presenza funziona comunque, senza quelle immagini.
+pt: Para mostrar as imagens: no Discord Developer Portal, abra sua aplicação e vá em Rich Presence → Art Assets. Envie o logo do launcher (Salvar logo… abaixo, um PNG de 512 × 512) com o nome logo, e qualquer imagem de capa quadrada com o nome cover. O Discord pode levar alguns minutos para mostrar recursos novos. Sem eles a presença continua funcionando, sem essas imagens.
+pl: Aby pokazać obrazy: w Discord Developer Portal otwórz swoją aplikację, a potem Rich Presence → Art Assets. Prześlij logo launchera (Zapisz logo… poniżej, PNG 512 × 512) pod nazwą logo oraz dowolny kwadratowy obraz okładki pod nazwą cover. Discord może potrzebować kilku minut, by pokazać nowe zasoby. Bez nich obecność nadal działa, tylko bez tych obrazów.
+ru: Чтобы показывать изображения: в Discord Developer Portal откройте своё приложение, затем Rich Presence → Art Assets. Загрузите логотип лаунчера («Сохранить логотип…» ниже, PNG 512 × 512) с именем logo и любую квадратную обложку с именем cover. Discord может показать новые ресурсы через несколько минут. Без них статус всё равно работает, только без этих изображений.
+ja: 画像を表示するには: Discord Developer Portal で自分のアプリケーションを開き、Rich Presence → Art Assets を開きます。ランチャーのロゴ (下の「ロゴを保存…」、512 × 512 の PNG) を logo という名前で、好きな正方形のカバー画像を cover という名前でアップロードします。新しいアセットが表示されるまで数分かかることがあります。なくてもプレゼンスは動作し、これらの画像が表示されないだけです。
+ko: 이미지를 표시하려면: Discord Developer Portal에서 애플리케이션을 열고 Rich Presence → Art Assets로 이동하세요. 런처 로고(아래의 로고 저장…, 512 × 512 PNG)를 logo라는 이름으로, 아무 정사각형 표지 이미지를 cover라는 이름으로 업로드하세요. 새 에셋이 표시되기까지 몇 분 걸릴 수 있습니다. 에셋이 없어도 프레즌스는 작동하며, 이 이미지들만 표시되지 않습니다.
+zh: 要显示图片：在 Discord Developer Portal 中打开你的应用，然后进入 Rich Presence → Art Assets。以 logo 为名上传启动器的徽标（下方的“保存徽标…”，512 × 512 PNG），再以 cover 为名上传任意正方形封面图片。Discord 可能需要几分钟才会显示新资源。没有它们，状态仍然可用，只是不显示这些图片。
+tw: 要顯示圖片：在 Discord Developer Portal 中開啟你的應用程式，然後進入 Rich Presence → Art Assets。以 logo 為名上傳啟動器的標誌（下方的「儲存標誌…」，512 × 512 PNG），再以 cover 為名上傳任意正方形封面圖片。Discord 可能需要幾分鐘才會顯示新資源。沒有它們，狀態仍然可用，只是不顯示這些圖片。
+#6
+es: Guardar logo…
+fr: Enregistrer le logo…
+de: Logo speichern…
+it: Salva logo…
+pt: Salvar logo…
+pl: Zapisz logo…
+ru: Сохранить логотип…
+ja: ロゴを保存…
+ko: 로고 저장…
+zh: 保存徽标…
+tw: 儲存標誌…
+#7
+es: Logo para Discord
+fr: Logo pour Discord
+de: Logo für Discord
+it: Logo per Discord
+pt: Logo para o Discord
+pl: Logo dla Discorda
+ru: Логотип для Discord
+ja: Discord 用ロゴ
+ko: Discord용 로고
+zh: Discord 用徽标
+tw: Discord 用標誌
+#8
+es: La marca del lanzador como PNG de 512 × 512, para subirla como recurso logo.
+fr: La marque du lanceur en PNG de 512 × 512, à envoyer comme ressource logo.
+de: Das Zeichen des Launchers als PNG mit 512 × 512, zum Hochladen als Asset logo.
+it: Il marchio del launcher come PNG 512 × 512, da caricare come risorsa logo.
+pt: A marca do launcher como PNG de 512 × 512, para enviar como recurso logo.
+pl: Znak launchera jako PNG 512 × 512 do przesłania jako zasób logo.
+ru: Знак лаунчера в виде PNG 512 × 512, чтобы загрузить его как ресурс logo.
+ja: logo アセットとしてアップロードする、ランチャーのマーク (512 × 512 の PNG)。
+ko: logo 에셋으로 업로드할 런처 마크(512 × 512 PNG)입니다.
+zh: 启动器标志的 512 × 512 PNG，用于上传为 logo 资源。
+tw: 啟動器標誌的 512 × 512 PNG，用於上傳為 logo 資源。
+#9
+es: Guardar logo
+fr: Enregistrer le logo
+de: Logo speichern
+it: Salva logo
+pt: Salvar logo
+pl: Zapisz logo
+ru: Сохранить логотип
+ja: ロゴを保存
+ko: 로고 저장
+zh: 保存徽标
+tw: 儲存標誌

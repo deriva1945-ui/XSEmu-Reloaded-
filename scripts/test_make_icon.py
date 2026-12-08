@@ -16,6 +16,12 @@ class MakeIcon(unittest.TestCase):
             _, _, _, _, _, _, size, offset = struct.unpack("<BBBBHHII", data[6 + 16 * i:22 + 16 * i])
             self.assertEqual(data[offset:offset + 8], b"\x89PNG\r\n\x1a\n")
 
+    def test_the_discord_logo_is_a_512_png(self):
+        data = make_icon.DISCORD_PNG.read_bytes()
+        self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
+        width, height = struct.unpack(">II", data[16:24])
+        self.assertEqual((width, height), (512, 512))
+
 
 if __name__ == "__main__":
     unittest.main()

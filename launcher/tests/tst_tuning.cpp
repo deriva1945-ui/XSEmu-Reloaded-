@@ -4,6 +4,7 @@
 
 #include "AppSettings.h"
 #include "BugReport.h"
+#include "CoverArtService.h"
 #include "DiscordPresence.h"
 #include "GameOverrides.h"
 #include "ControlsIni.h"
@@ -571,7 +572,12 @@ private slots:
         DiscordPresence presence;
         presence.setPipeNames({QStringLiteral("xsemu-test-no-such-pipe-") + QUuid::createUuid().toString(QUuid::Id128), name});
         QSignalSpy ready(&presence, &DiscordPresence::ready);
-        presence.start(QStringLiteral("123456789012345678"), QStringLiteral("A Game"), QDateTime::fromSecsSinceEpoch(1700000000));
+        DiscordPresence::Art art;
+        art.largeImage = QStringLiteral("https://cdn2.steamgriddb.com/grid/abc123.png");
+        art.largeText = QStringLiteral("A Game");
+        art.smallImage = QStringLiteral("logo");
+        art.smallText = QStringLiteral("XSEmu Reloaded");
+        presence.start(QStringLiteral("123456789012345678"), QStringLiteral("A Game"), QDateTime::fromSecsSinceEpoch(1700000000), art);
         QTRY_VERIFY_WITH_TIMEOUT(server.hasPendingConnections(), 5000); // after the first name fails
         QLocalSocket* client = server.nextPendingConnection();
         QByteArray in;
@@ -589,10 +595,48 @@ private slots:
         const QJsonObject activity = body.value(QStringLiteral("args")).toObject().value(QStringLiteral("activity")).toObject();
         QCOMPARE(activity.value(QStringLiteral("details")).toString(), QStringLiteral("A Game"));
         QCOMPARE(activity.value(QStringLiteral("timestamps")).toObject().value(QStringLiteral("start")).toInteger(), qint64(1700000000));
+        // the pictures, exactly these four fields
+        const QJsonObject assets = activity.value(QStringLiteral("assets")).toObject();
+        QCOMPARE(assets, (QJsonObject{{QStringLiteral("large_image"), QStringLiteral("https://cdn2.steamgriddb.com/grid/abc123.png")},
+                                      {QStringLiteral("large_text"), QStringLiteral("A Game")},
+                                      {QStringLiteral("small_image"), QStringLiteral("logo")},
+                                      {QStringLiteral("small_text"), QStringLiteral("XSEmu Reloaded")}}));
         presence.stop();
         QVERIFY(nextFrame(client, in, &op, &body));
         QVERIFY(body.value(QStringLiteral("args")).toObject().value(QStringLiteral("activity")).isNull());
         QVERIFY(!presence.connected());
+    }
+
+    void discordPicturesAreOnlyNamesOrPublicAddresses()
+    {
+        QCOMPARE(DiscordPresence::imageKey(QStringLiteral(" Cover ")), QStringLiteral("cover"));
+        QCOMPARE(DiscordPresence::imageKey(QStringLiteral("my_logo-2")), QStringLiteral("my_logo-2"));
+        QVERIFY(DiscordPresence::imageKey(QStringLiteral("http://example.com/a.png")).isEmpty());
+        QVERIFY(DiscordPresence::imageKey(QStringLiteral("https://user:pw@example.com/a.png")).isEmpty());
+        QVERIFY(DiscordPresence::imageKey(QStringLiteral(R"(C:\Users\me\cover.png)")).isEmpty());
+        QVERIFY(DiscordPresence::imageKey(QStringLiteral("two words")).isEmpty());
+        // no pictures: no assets field at all
+        const QJsonObject plain = DiscordPresence::setActivity(42, QStringLiteral("A Game"), {}, QStringLiteral("1"));
+        QVERIFY(!plain.value(QStringLiteral("args")).toObject().value(QStringLiteral("activity")).toObject().contains(QStringLiteral("assets")));
+        // a cover's address goes out bare: https, no query, no user info
+        QCOMPARE(CoverArtService::publicUrl(QStringLiteral("https://cdn2.steamgriddb.com/grid/abc.png")), QStringLiteral("https://cdn2.steamgriddb.com/grid/abc.png"));
+        QVERIFY(CoverArtService::publicUrl(QStringLiteral("https://cdn2.steamgriddb.com/grid/abc.png?key=1")).isEmpty());
+        QVERIFY(CoverArtService::publicUrl(QStringLiteral("https://a:b@cdn2.steamgriddb.com/grid/abc.png")).isEmpty());
+        QVERIFY(CoverArtService::publicUrl(QStringLiteral("http://cdn2.steamgriddb.com/grid/abc.png")).isEmpty());
+        QVERIFY(CoverArtService::publicUrl(QStringLiteral("file:///C:/cover.png")).isEmpty());
+        // the cover cache keeps each fetched image's address, and drops it with the image
+        QTemporaryDir dir;
+        {
+            CoverCache cache(dir.path());
+            CoverCache::Entry e;
+            e.file(CoverCache::Kind::Grid) = QStringLiteral("1234ABCD-grid.png");
+            e.urls[size_t(CoverCache::Kind::Grid)] = QStringLiteral("https://cdn2.steamgriddb.com/grid/abc.png");
+            e.urls[size_t(CoverCache::Kind::Hero)] = QStringLiteral("https://cdn2.steamgriddb.com/hero/x.png"); // no file: not kept
+            cache.put(QStringLiteral("1234ABCD"), e);
+        }
+        const CoverCache again(dir.path());
+        QCOMPARE(again.entry(QStringLiteral("1234ABCD")).urls[size_t(CoverCache::Kind::Grid)], QStringLiteral("https://cdn2.steamgriddb.com/grid/abc.png"));
+        QVERIFY(again.entry(QStringLiteral("1234ABCD")).urls[size_t(CoverCache::Kind::Hero)].isEmpty());
     }
 
     void discordNeedsAnIdAndDiscord()

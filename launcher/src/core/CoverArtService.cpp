@@ -87,6 +87,7 @@ void CoverCache::load()
         const QJsonObject o = it.value().toObject();
         const QJsonObject custom = o.value(QStringLiteral("custom")).toObject();
         const QJsonObject authors = o.value(QStringLiteral("authors")).toObject();
+        const QJsonObject urls = o.value(QStringLiteral("urls")).toObject();
         Entry e;
         e.version = o.value(QStringLiteral("v")).toInt(1);
         e.gameId = static_cast<qint64>(o.value(QStringLiteral("gameId")).toDouble());
@@ -96,6 +97,7 @@ void CoverCache::load()
             e.file(kind) = o.value(kindName(kind)).toString();
             e.customFile(kind) = custom.value(kindName(kind)).toString();
             e.authors[size_t(kind)] = authors.value(kindName(kind)).toString();
+            e.urls[size_t(kind)] = urls.value(kindName(kind)).toString();
         }
         e.fetchedAt = QDateTime::fromString(o.value(QStringLiteral("fetchedAt")).toString(), Qt::ISODate);
         e.notFound = o.value(QStringLiteral("notFound")).toBool();
@@ -119,7 +121,10 @@ void CoverCache::save() const
         };
         QJsonObject custom;
         QJsonObject authors;
+        QJsonObject urls;
         for (Kind kind : kKinds) {
+            if (!e.urls[size_t(kind)].isEmpty() && !e.file(kind).isEmpty())
+                urls.insert(kindName(kind), e.urls[size_t(kind)]);
             o.insert(kindName(kind), e.file(kind));
             if (!e.customFile(kind).isEmpty())
                 custom.insert(kindName(kind), e.customFile(kind));
@@ -130,6 +135,8 @@ void CoverCache::save() const
             o.insert(QStringLiteral("custom"), custom);
         if (!authors.isEmpty())
             o.insert(QStringLiteral("authors"), authors);
+        if (!urls.isEmpty())
+            o.insert(QStringLiteral("urls"), urls);
         root.insert(it.key(), o);
     }
     QSaveFile f(QDir(m_dir).filePath(QStringLiteral("index.json")));
@@ -356,6 +363,31 @@ QString CoverArtService::lastError(const QString& titleId) const
 QString CoverArtService::artPath(const QString& titleId, CoverCache::Kind kind) const
 {
     return m_cache.path(titleId, kind);
+}
+
+QString CoverArtService::publicUrl(const QString& url)
+{
+    const QUrl u(url, QUrl::StrictMode);
+    if (!u.isValid() || u.scheme() != QLatin1String("https") || u.host().isEmpty() || !u.userInfo().isEmpty() || u.hasQuery() || u.hasFragment()
+        || u.toString().size() > 256)
+        return {};
+    return u.toString(QUrl::FullyEncoded);
+}
+
+QString CoverArtService::publicArtUrl(const QString& titleId, CoverCache::Kind kind) const
+{
+    if (m_cache.isCustom(titleId, kind) || m_cache.path(titleId, kind).isEmpty())
+        return {}; // the player's own image, or none: nothing public to point at
+    const CoverCache::Entry e = m_cache.entry(titleId);
+    if (const QString kept = publicUrl(e.urls[size_t(kind)]); !kept.isEmpty())
+        return kept;
+    // an entry from before the addresses were kept: the cached answer the image was picked from
+    if (e.gameId <= 0)
+        return {};
+    const ArtApiCache::Answer answer = m_apiCache.get(cacheKey(artUrl(base(), kind, e.gameId)));
+    if (answer.status != 200)
+        return {};
+    return publicUrl(parseFirstImage(answer.body, base()).url.toString());
 }
 
 QString CoverArtService::searchTerm(const Game& game)
@@ -777,6 +809,7 @@ void CoverArtService::fetchKind(size_t index)
         if (!old.file(kind).isEmpty() && QFileInfo(QDir(m_cache.dir()).filePath(old.file(kind))).isFile()) {
             m_found.file(kind) = old.file(kind);
             m_found.authors[size_t(kind)] = old.authors[size_t(kind)];
+            m_found.urls[size_t(kind)] = old.urls[size_t(kind)];
             fetchKind(index + 1);
             return;
         }
@@ -852,6 +885,7 @@ void CoverArtService::downloadImage(CoverCache::Kind kind, const Image& image, s
         }
         m_found.file(kind) = name;
         m_found.authors[size_t(kind)] = image.author;
+        m_found.urls[size_t(kind)] = publicUrl(image.url.toString());
         m_staged[size_t(kind)] = true;
         next();
     });
@@ -873,15 +907,18 @@ void CoverArtService::finishCurrent()
             // disk (the cache was cleared under this job) is not art any more.
             if (e.file(kind).isEmpty()) {
                 e.authors[size_t(kind)].clear();
+                e.urls[size_t(kind)].clear();
                 continue;
             }
             if (!QFileInfo(dir.filePath(e.file(kind))).isFile()) {
                 e.file(kind).clear();
                 e.authors[size_t(kind)].clear();
+                e.urls[size_t(kind)].clear();
                 stale = true;
                 continue;
             }
             e.authors[size_t(kind)] = old.authors[size_t(kind)];
+            e.urls[size_t(kind)] = old.urls[size_t(kind)];
             continue;
         }
         QString& name = e.file(kind);
@@ -901,6 +938,7 @@ void CoverArtService::finishCurrent()
         QFile::remove(part);
         name = old.file(kind);
         e.authors[size_t(kind)] = old.authors[size_t(kind)];
+        e.urls[size_t(kind)] = old.urls[size_t(kind)];
         kept = true;
     }
     if (kept || stale)

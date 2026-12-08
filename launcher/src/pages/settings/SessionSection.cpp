@@ -9,6 +9,7 @@
 #include "widgets/Toggle.h"
 
 #include <QDir>
+#include <QFile>
 #include <QFileDialog>
 #include <QLineEdit>
 
@@ -51,6 +52,48 @@ QWidget* SettingsSections::session(Services& s)
         problem->setVisible(!ok);
         if (ok)
             s.settings.setDiscordClientId(text);
+    });
+    // the pictures: art assets of the player's application (Rich Presence → Art Assets)
+    const auto assetRow = [&sec](const QString& title, const QString& what, const QString& value, auto set) {
+        auto* edit = new QLineEdit(value);
+        edit->setProperty("framed", true);
+        edit->setFixedWidth(140);
+        edit->setMaxLength(64);
+        edit->setAccessibleName(title);
+        SettingsKit::Row* row = sec.row(title, what);
+        row->addControl(edit);
+        QObject::connect(edit, &QLineEdit::editingFinished, edit, [edit, set] {
+            const QString name = edit->text().trimmed();
+            const QString key = DiscordPresence::imageKey(name);
+            if (!name.isEmpty() && key.isEmpty())
+                return; // not a name Discord could have
+            set(key);
+            edit->setText(key);
+        });
+    };
+    assetRow(XT("Cover picture"),
+             XT("The name of the art asset shown when the game's cover has no public address (a cover you chose yourself, or none found). The cover from SteamGridDB is shown by its own address and needs nothing here."),
+             s.settings.discordCoverAsset(), [&s](const QString& v) { s.settings.setDiscordCoverAsset(v); });
+    assetRow(XT("Logo picture"), XT("The name of the art asset shown small, with \"XSEmu Reloaded\" beside it."),
+             s.settings.discordLogoAsset(), [&s](const QString& v) { s.settings.setDiscordLogoAsset(v); });
+    auto* help = new Label(XT("To show the pictures: in the Discord Developer Portal, open your application, then Rich Presence → Art Assets. "
+                              "Upload the launcher's logo (Save logo… below, a 512 × 512 PNG) with the name logo, and any square cover image with the name cover. "
+                              "Discord can take a few minutes to show new assets. Without them the presence still works, without those pictures."),
+                           Label::Style::Caption, Theme::Role::Text3);
+    help->setWordWrap(true);
+    sec.add(help);
+    auto* saveLogo = new Button(XT("Save logo…"), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("download"));
+    saveLogo->setObjectName(QStringLiteral("saveDiscordLogo"));
+    SettingsKit::Row* logoRow = sec.row(XT("Logo for Discord"), XT("The launcher's mark as a 512 × 512 PNG, to upload as the logo asset."));
+    logoRow->addControl(saveLogo);
+    QObject::connect(saveLogo, &Button::clicked, saveLogo, [saveLogo] {
+        const QString path = QFileDialog::getSaveFileName(saveLogo->window(), XT("Save logo"),
+                                                          QDir::home().filePath(QStringLiteral("logo.png")), QStringLiteral("PNG (*.png)"));
+        if (path.isEmpty())
+            return;
+        QFile::remove(path);
+        QFile::copy(QStringLiteral(":/branding/discord-logo.png"), path);
+        QFile::setPermissions(path, QFile::permissions(path) | QFileDevice::WriteOwner);
     });
 
     // XSEmu Reloaded, block 3: the gamepad's menu during a game, and the memory budget that learns

@@ -4,6 +4,7 @@
 #include <QJsonDocument>
 #include <QLocalSocket>
 #include <QRegularExpression>
+#include <QUrl>
 #include <QtEndian>
 
 DiscordPresence::DiscordPresence(QObject* parent)
@@ -54,7 +55,19 @@ QJsonObject DiscordPresence::handshake(const QString& clientId)
     return QJsonObject{{QStringLiteral("v"), 1}, {QStringLiteral("client_id"), clientId}};
 }
 
-QJsonObject DiscordPresence::setActivity(qint64 pid, const QString& title, const QDateTime& start, const QString& nonce)
+QString DiscordPresence::imageKey(const QString& value)
+{
+    static const QRegularExpression asset(QStringLiteral("^[A-Za-z0-9_-]{1,64}$"));
+    const QString v = value.trimmed();
+    if (asset.match(v).hasMatch())
+        return v.toLower(); // Discord keeps asset names in lower case
+    const QUrl url(v, QUrl::StrictMode);
+    if (url.isValid() && url.scheme() == QLatin1String("https") && !url.host().isEmpty() && url.userInfo().isEmpty() && v.size() <= 256)
+        return url.toString(QUrl::FullyEncoded);
+    return {};
+}
+
+QJsonObject DiscordPresence::setActivity(qint64 pid, const QString& title, const QDateTime& start, const QString& nonce, const Art& art)
 {
     QJsonObject args{{QStringLiteral("pid"), pid}};
     if (title.isEmpty()) {
@@ -63,6 +76,19 @@ QJsonObject DiscordPresence::setActivity(qint64 pid, const QString& title, const
         QJsonObject activity{{QStringLiteral("details"), title.left(128)}};
         if (start.isValid())
             activity.insert(QStringLiteral("timestamps"), QJsonObject{{QStringLiteral("start"), start.toSecsSinceEpoch()}});
+        QJsonObject assets;
+        if (const QString large = imageKey(art.largeImage); !large.isEmpty()) {
+            assets.insert(QStringLiteral("large_image"), large);
+            if (!art.largeText.isEmpty())
+                assets.insert(QStringLiteral("large_text"), art.largeText.left(128));
+        }
+        if (const QString small = imageKey(art.smallImage); !small.isEmpty()) {
+            assets.insert(QStringLiteral("small_image"), small);
+            if (!art.smallText.isEmpty())
+                assets.insert(QStringLiteral("small_text"), art.smallText.left(128));
+        }
+        if (!assets.isEmpty())
+            activity.insert(QStringLiteral("assets"), assets);
         args.insert(QStringLiteral("activity"), activity);
     }
     return QJsonObject{{QStringLiteral("cmd"), QStringLiteral("SET_ACTIVITY")}, {QStringLiteral("args"), args}, {QStringLiteral("nonce"), nonce}};
@@ -76,7 +102,7 @@ bool DiscordPresence::validClientId(const QString& clientId)
 
 bool DiscordPresence::connected() const { return m_socket && m_socket->state() == QLocalSocket::ConnectedState && m_handshook; }
 
-void DiscordPresence::start(const QString& clientId, const QString& title, const QDateTime& since)
+void DiscordPresence::start(const QString& clientId, const QString& title, const QDateTime& since, const Art& art)
 {
     stop();
     if (!validClientId(clientId) || title.isEmpty())
@@ -84,6 +110,7 @@ void DiscordPresence::start(const QString& clientId, const QString& title, const
     m_clientId = clientId;
     m_title = title;
     m_since = since;
+    m_art = art;
     m_pipe = 0;
     tryNext();
 }
@@ -126,7 +153,7 @@ void DiscordPresence::onReadyRead()
         // the first frame Discord sends is READY, the answer to the handshake
         if (!m_handshook && body.value(QStringLiteral("evt")).toString() == QLatin1String("READY")) {
             m_handshook = true;
-            send(Frame, setActivity(QCoreApplication::applicationPid(), m_title, m_since, QString::number(++m_nonce)));
+            send(Frame, setActivity(QCoreApplication::applicationPid(), m_title, m_since, QString::number(++m_nonce), m_art));
             emit ready();
         }
     }

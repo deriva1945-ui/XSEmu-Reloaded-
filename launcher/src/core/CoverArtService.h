@@ -21,6 +21,7 @@ class QTimer;
 // index.json: { "<titleId>": { "v": 2, "gameId": 123, "name": "...", "pinned": false,
 //               "grid": "<file>", "hero": "<file>", "logo": "<file>", "icon": "<file>",
 //               "custom": { "grid": "<file>" }, "authors": { "grid": "<artist>" },
+//               "urls": { "grid": "https://..." } (where each fetched image came from),
 //               "fetchedAt": "<ISO>", "notFound": false } }
 // The plain kind keys are what SteamGridDB gave; "custom" holds the user's own images, which win.
 class CoverCache {
@@ -37,6 +38,7 @@ public:
         std::array<QString, 4> fetched; // file names in the cache folder by Kind, empty when none
         std::array<QString, 4> custom;
         std::array<QString, 4> authors; // the SteamGridDB artist of each fetched image
+        std::array<QString, 4> urls;    // XSEmu Reloaded: the https address each fetched image came from
         QDateTime fetchedAt;
         bool notFound = false;
 
@@ -148,6 +150,12 @@ public:
     bool onFallback() const { return m_fallbackActive; }
 
     QString artPath(const QString& titleId, CoverCache::Kind kind) const;
+    // XSEmu Reloaded: the public https address of the fetched image shown for that kind, for Discord's
+    // presence; empty when the shown image is the player's own, or none is known. Only the image's own
+    // address (SteamGridDB's image server), never a query or anything of the player's. Entries from
+    // before addresses were kept fall back to the cached SteamGridDB answer the image was picked from.
+    QString publicArtUrl(const QString& titleId, CoverCache::Kind kind) const;
+    static QString publicUrl(const QString& url); // https, no user info, query or fragment; else empty
     bool isPending(const QString& titleId) const { return m_pending.contains(titleId); }
     // Why the last lookup of this title failed, when it failed after the art it has was fetched.
     QString lastError(const QString& titleId) const;

@@ -5,6 +5,8 @@ The mark is plain geometry, so it is drawn here with the standard library alone 
 a rounded square, an S of two bars and two half circles stroked 3 units wide with butt ends, and a
 small rounded square, all on the SVG's 24x24 grid. Each pixel is the average of a grid of samples.
 The icon holds PNG images at 16, 20, 24, 32, 48, 64, 128 and 256 pixels, as Windows expects.
+It also writes assets/logo/xsemu-discord-512.png, the 512x512 image a player uploads as the "logo"
+art asset of their Discord application (Settings > While playing > Discord).
 
     python scripts/make_icon.py            # writes assets/logo/XSEmu.ico
     python scripts/make_icon.py --check    # exit 1 if the .ico is not what this script makes
@@ -22,6 +24,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 ICO = ROOT / "assets" / "logo" / "XSEmu.ico"
 SIZES = (16, 20, 24, 32, 48, 64, 128, 256)
+DISCORD_PNG = ROOT / "assets" / "logo" / "xsemu-discord-512.png"
+DISCORD_SIZE = 512
 
 # the colours of xsemu-mark.svg
 BACK = (0xC8, 0x1E, 0x2B)
@@ -113,13 +117,17 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--check", action="store_true", help="exit 1 if the .ico is out of date")
     args = parser.parse_args(argv)
     data = build()
+    discord = render(DISCORD_SIZE)
     if args.check:
-        if ICO.read_bytes() != data:
-            print(f"{ICO.relative_to(ROOT)} is not what scripts/make_icon.py makes; run it")
-            return 1
+        for path, want in ((ICO, data), (DISCORD_PNG, discord)):
+            if not path.is_file() or path.read_bytes() != want:
+                print(f"{path.relative_to(ROOT)} is not what scripts/make_icon.py makes; run it")
+                return 1
         return 0
     ICO.write_bytes(data)
     print(f"wrote {ICO.relative_to(ROOT)} ({len(data)} bytes, sizes {', '.join(map(str, SIZES))})")
+    DISCORD_PNG.write_bytes(discord)
+    print(f"wrote {DISCORD_PNG.relative_to(ROOT)} ({len(discord)} bytes, {DISCORD_SIZE}x{DISCORD_SIZE})")
     return 0
 
 
