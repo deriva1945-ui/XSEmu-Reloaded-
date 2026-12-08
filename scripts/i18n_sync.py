@@ -85,6 +85,13 @@ def collect() -> list[str]:
             for item in runner.get(group, []):
                 for key in ("label", "description", "action", "undoAction"):
                     add(item.get(key, ""), raw=True)
+                # XSEmu Reloaded: a setting's choices that are words (not values such as 512 or auto)
+                for choice in item.get("choices", []):
+                    label = choice.get("label", "")
+                    if " " in label:
+                        add(label, raw=True)
+        for channel in runner.get("channels", []):
+            add(channel.get("label", ""), raw=True)
     return list(found)
 
 

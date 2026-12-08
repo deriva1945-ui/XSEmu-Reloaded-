@@ -1,4 +1,8 @@
 #include "RunnerInstall.h"
+#include "CopyVerify.h"
+#include <QDirIterator>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include "core/Language.h"
 
 #include "CustomRunner.h"
@@ -101,8 +105,19 @@ RunnerInstall::RunnerInstall(const RunnerSpec& spec, QObject* parent)
                             }};
         } else {
             const QString archive = QDir(m_dir).filePath(QStringLiteral("download/") + spec.assetName);
-            m_steps << Step{QStringLiteral("Downloading"), [this, archive] { downloadPinned(archive); }};
+            m_steps << Step{QStringLiteral("Downloading"), [this, archive, staging] {
+                                // XSEmu Reloaded: the release's small update archive laid over a copy of the
+                                // installed program first; anything wrong falls back to the full asset
+                                if (canLayUpdate())
+                                    layUpdate(archive, staging);
+                                else
+                                    downloadPinned(archive);
+                            }};
             m_steps << Step{QStringLiteral("Unpacking"), [this, archive, staging] {
+                                if (m_laidUpdate) {
+                                    next(); // the staging copy is the installed one with the update laid over it
+                                    return;
+                                }
                                 QDir(staging).removeRecursively();
                                 QDir().mkpath(staging);
                                 runProcess(unpackCommand(archive, staging), m_dir, {});
@@ -435,6 +450,91 @@ void RunnerInstall::download(const QString& url, const QString& to, const QStrin
             return;
         }
         succeeded();
+    });
+}
+
+bool RunnerInstall::canLayUpdate() const
+{
+    if (m_spec.updateAssetName.isEmpty() || m_spec.updateAssetUrl.isEmpty() || m_spec.updateAssetSha256.size() != 64)
+        return false;
+    QFile f(QDir(m_dir).filePath(QStringLiteral("runner.json")));
+    if (!f.open(QIODevice::ReadOnly))
+        return false;
+    const QString executable = QJsonDocument::fromJson(f.readAll()).object().value(QLatin1String("executable")).toString();
+    return !executable.isEmpty() && QFileInfo::exists(QDir(m_spec.installDir()).filePath(executable));
+}
+
+QString RunnerInstall::updateTarget(const QString& unpacked, const QString& executable)
+{
+    // where the update archive's files go inside the copy: the archive holds the program at some path
+    // that is the end of the installed executable's path (Larp/bin/larp.exe, or bin/larp.exe)
+    const QString name = QFileInfo(executable).fileName();
+    QDirIterator it(unpacked, {name}, QDir::Files, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        const QString rel = QDir(unpacked).relativeFilePath(it.next());
+        if (executable == rel)
+            return QString(QLatin1Char('.'));
+        if (executable.endsWith(QLatin1Char('/') + rel))
+            return executable.left(executable.size() - rel.size() - 1);
+    }
+    return {};
+}
+
+void RunnerInstall::layUpdate(const QString& fullArchive, const QString& staging)
+{
+    const QString archive = QDir(m_dir).filePath(QStringLiteral("download/") + m_spec.updateAssetName);
+    const QString unpacked = QDir(m_dir).filePath(QStringLiteral("update-unpacked"));
+    const auto fallBack = [this, fullArchive, staging, unpacked](const QString& why) {
+        log(XT("The update archive of %1 could not be used (%2): downloading the full one.").arg(m_spec.name, why));
+        QDir(unpacked).removeRecursively();
+        QDir(staging).removeRecursively();
+        m_laidUpdate = false;
+        downloadPinned(fullArchive);
+    };
+    log(XT("Trying the update archive %1 over the installed copy.").arg(m_spec.updateAssetName));
+    m_downloadError.clear();
+    download(m_spec.updateAssetUrl, archive, m_spec.updateAssetSha256, 0, false, [this, archive, unpacked, staging, fallBack](bool ok) {
+        if (!ok) {
+            fallBack(m_downloadError);
+            return;
+        }
+        QDir(unpacked).removeRecursively();
+        QDir().mkpath(unpacked);
+        runProcess(unpackCommand(archive, unpacked), m_dir, {}, [this, unpacked, staging, fallBack](bool unpackedOk) {
+            if (!unpackedOk) {
+                fallBack(QStringLiteral("unpack"));
+                return;
+            }
+            QFile f(QDir(m_dir).filePath(QStringLiteral("runner.json")));
+            const QString executable = f.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(f.readAll()).object().value(QLatin1String("executable")).toString() : QString();
+            const QString target = updateTarget(unpacked, executable);
+            if (target.isEmpty()) {
+                fallBack(XT("%1 is not in it").arg(QFileInfo(executable).fileName()));
+                return;
+            }
+            QDir(staging).removeRecursively();
+            QString error;
+            if (!CopyVerify::copyTree(m_spec.installDir(), staging, {}, {}, nullptr, &error)) {
+                fallBack(error);
+                return;
+            }
+            const QString into = QDir(staging).filePath(target);
+            QDirIterator it(unpacked, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+            while (it.hasNext()) {
+                const QString from = it.next();
+                const QString to = QDir(into).filePath(QDir(unpacked).relativeFilePath(from));
+                QDir().mkpath(QFileInfo(to).absolutePath());
+                if (!CopyVerify::copyFile(from, to, &error)) {
+                    fallBack(error);
+                    return;
+                }
+            }
+            QDir(unpacked).removeRecursively();
+            m_laidUpdate = true;
+            m_source = m_spec.labelFor(m_spec.updateAssetUrl);
+            log(XT("Laid %1 over a copy of the installed %2.").arg(m_spec.updateAssetName, m_spec.name));
+            next();
+        });
     });
 }
 

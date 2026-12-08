@@ -1,4 +1,5 @@
 #include "RunnersPage.h"
+#include "ControlsDialog.h"
 #include "core/Language.h"
 
 #include "CustomRunnerDialog.h"
@@ -29,6 +30,7 @@
 #include "widgets/Shell.h"
 #include "widgets/Spinner.h"
 #include "widgets/Text.h"
+#include "widgets/SegmentedControl.h"
 #include "widgets/Toggle.h"
 
 #include <QDateTime>
@@ -314,6 +316,68 @@ public:
             perGame->setWordWrap(true);
             perGame->setContentsMargins(20, 0, 20, 14);
             body()->addWidget(perGame);
+        }
+
+        // XSEmu Reloaded: the update channel, for a runner that publishes release candidates or pre-releases
+        if (!spec.channels.isEmpty()) {
+            body()->addWidget(Panel::rule());
+            auto* row = new QWidget;
+            row->setObjectName(QStringLiteral("channelRow-") + spec.id);
+            auto* rh = new QHBoxLayout(row);
+            rh->setContentsMargins(20, 14, 20, 14);
+            rh->setSpacing(16);
+            auto* text = new QVBoxLayout;
+            text->setSpacing(2);
+            text->addWidget(new Label(XT("Update channel"), Label::Style::BodyMedium, Theme::Role::Text));
+            auto* what = new Label(XT("Which of %1's releases an update check offers. Every update must publish its SHA-256; the small update archive is used when there is one, else the full release.")
+                                       .arg(spec.name),
+                                   Label::Style::Small, Theme::Role::Text3);
+            what->setWordWrap(true);
+            text->addWidget(what);
+            rh->addLayout(text, 1);
+            QStringList labels{XT("Stable")};
+            QStringList keys{QString()};
+            for (const RunnerSpec::Channel& c : spec.channels) {
+                labels << c.label;
+                keys << c.key;
+            }
+            auto* channel = new SegmentedControl(labels);
+            channel->setObjectName(QStringLiteral("channel-") + spec.id);
+            channel->setCurrentIndex(qMax(0, int(keys.indexOf(m_s.settings.runnerChannel(spec.id)))));
+            connect(channel, &SegmentedControl::currentChanged, this, [this, keys](int index) {
+                if (index < 0 || index >= keys.size())
+                    return;
+                m_s.settings.setRunnerChannel(m_spec.id, keys.at(index));
+                m_s.runners.checkForUpdates();
+            });
+            rh->addWidget(channel, 0, Qt::AlignVCenter);
+            body()->addWidget(row);
+        }
+
+        // XSEmu Reloaded: larp's controls.ini editor, for a runner that has a controls file setting
+        if (std::any_of(spec.settings.cbegin(), spec.settings.cend(), [](const RunnerSpec::Setting& st) { return st.key == QLatin1String("controlsFile"); })) {
+            body()->addWidget(Panel::rule());
+            auto* row = new QWidget;
+            row->setObjectName(QStringLiteral("controlsRow-") + spec.id);
+            auto* rh = new QHBoxLayout(row);
+            rh->setContentsMargins(20, 14, 20, 14);
+            rh->setSpacing(16);
+            auto* text = new QVBoxLayout;
+            text->setSpacing(2);
+            text->addWidget(new Label(XT("Mouse and keyboard controls"), Label::Style::BodyMedium, Theme::Role::Text));
+            auto* what = new Label(XT("Edit the keys in controls.ini, for all games or for one game alone. The file before each save is kept as controls.ini.bak."),
+                                   Label::Style::Small, Theme::Role::Text3);
+            what->setWordWrap(true);
+            text->addWidget(what);
+            rh->addLayout(text, 1);
+            auto* edit = new Button(XT("Edit controls…"), Button::Variant::Secondary, Button::Size::Small);
+            edit->setObjectName(QStringLiteral("editControls-") + spec.id);
+            connect(edit, &Button::clicked, this, [this] {
+                if (const RunnerSpec* sp = Runners::find(m_spec.id))
+                    openControlsEditor(window(), m_s, *sp);
+            });
+            rh->addWidget(edit, 0, Qt::AlignVCenter);
+            body()->addWidget(row);
         }
 
         // what it needs set on this PC, each with its action, its undo and what it last answered here

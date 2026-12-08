@@ -185,6 +185,31 @@ QJsonObject pickAsset(const QJsonArray& assets, const RunnerSpec& spec, const QS
     return {};
 }
 
+// XSEmu Reloaded: the release's update archive for the full one it picked: the same name with FULL
+// replaced by UPDATE (larp-v1.2.5-windows-FULL.zip -> larp-v1.2.5-windows-UPDATE.zip).
+void pickUpdateAsset(const QJsonArray& assets, const QString& fullName, RunnerUpdate::Entry* entry)
+{
+    if (!fullName.contains(QLatin1String("FULL")))
+        return;
+    QString want = fullName;
+    want.replace(QLatin1String("FULL"), QLatin1String("UPDATE"));
+    for (const QJsonValue& value : assets) {
+        const QJsonObject o = value.toObject();
+        if (o.value(QLatin1String("name")).toString() != want || o.value(QLatin1String("state")).toString(QLatin1String("uploaded")) != QLatin1String("uploaded"))
+            continue;
+        entry->updateAssetName = want;
+        entry->updateAssetUrl = downloadable(o.value(QLatin1String("browser_download_url")));
+        entry->updateSha256 = hexDigest(o.value(QLatin1String("digest")));
+        if (entry->updateAssetUrl.isEmpty() || entry->updateSha256.isEmpty()) {
+            // an update archive is only taken when it can be checked
+            entry->updateAssetName.clear();
+            entry->updateAssetUrl.clear();
+            entry->updateSha256.clear();
+        }
+        return;
+    }
+}
+
 // Empty when the body is a release; else why it is not.
 QString readRelease(const QByteArray& body, const RunnerSpec& spec, RunnerUpdate::Entry* entry)
 {
@@ -212,6 +237,7 @@ QString readRelease(const QByteArray& body, const RunnerSpec& spec, RunnerUpdate
     // Assets uploaded before GitHub published digests have none, and Gitea and Forgejo publish none:
     // the update is then unverified.
     entry->sha256 = hexDigest(asset.value(QLatin1String("digest")));
+    pickUpdateAsset(release.value(QLatin1String("assets")).toArray(), entry->assetName, entry);
     return {};
 }
 
@@ -257,6 +283,8 @@ QJsonObject entryToJson(const RunnerUpdate::Entry& entry)
             o.insert(QStringLiteral("notes"), entry.notes);
         if (!entry.pageUrl.isEmpty())
             o.insert(QStringLiteral("page"), entry.pageUrl);
+        if (!entry.updateAssetName.isEmpty())
+            o.insert(QStringLiteral("update"), QJsonObject{{QStringLiteral("asset"), entry.updateAssetName}, {QStringLiteral("url"), entry.updateAssetUrl}, {QStringLiteral("sha256"), entry.updateSha256}});
     } else {
         o.insert(QStringLiteral("commit"), entry.commit);
         o.insert(QStringLiteral("tag"), entry.tag);
@@ -281,6 +309,10 @@ RunnerUpdate::Entry entryFromJson(const QJsonObject& o)
         entry.prerelease = o.value(QLatin1String("prerelease")).toBool();
         entry.notes = o.value(QLatin1String("notes")).toString();
         entry.pageUrl = o.value(QLatin1String("page")).toString();
+        const QJsonObject update = o.value(QLatin1String("update")).toObject();
+        entry.updateAssetName = update.value(QLatin1String("asset")).toString();
+        entry.updateAssetUrl = update.value(QLatin1String("url")).toString();
+        entry.updateSha256 = update.value(QLatin1String("sha256")).toString();
     } else if (kind == QLatin1String("commit")) {
         entry.kind = RunnerUpdate::Kind::Commit;
         entry.commit = o.value(QLatin1String("commit")).toString();
@@ -321,6 +353,7 @@ QList<RunnerUpdate::Entry> readReleaseList(const QByteArray& body, const RunnerS
         entry.sha256 = hexDigest(asset.value(QLatin1String("digest")));
         entry.notes = release.value(QLatin1String("body")).toString();
         entry.pageUrl = release.value(QLatin1String("html_url")).toString();
+        pickUpdateAsset(release.value(QLatin1String("assets")).toArray(), entry.assetName, &entry);
         if (!entry.version().isEmpty())
             out << entry;
     }
@@ -339,6 +372,8 @@ QString readNewestOwnRelease(const QByteArray& body, const RunnerSpec& spec, Run
     for (const RunnerUpdate::Entry& e : all) {
         if (e.prerelease && !spec.prereleaseVersions)
             continue;
+        if (spec.requireSha256 && !e.verified())
+            continue; // XSEmu Reloaded: never offered without a published SHA-256
         if (!best || RunnerUpdate::isNewerTag(e.tag, best->tag))
             best = &e;
     }
@@ -536,7 +571,7 @@ bool RunnerUpdate::check(const QList<const RunnerSpec*>& runners)
     m_firstError.clear();
     m_quietError.clear();
     for (const RunnerSpec* runner : std::as_const(todo))
-        ask(Pending{runner->id, *runner});
+        ask(Pending{runner->id, runner->forChannel(m_channels.value(runner->id))});
     emit changed(); // after the requests are counted, so the page shows it is asking from the first moment
     return true;
 }
@@ -634,7 +669,7 @@ bool RunnerUpdate::fetchVersions(const RunnerSpec& spec)
     if (repoPath(spec).isEmpty())
         return false;
     ListFetch fetch;
-    fetch.spec = spec;
+    fetch.spec = spec.forChannel(m_channels.value(spec.id));
     m_fetches.insert(spec.id, fetch);
     m_versionsError.remove(spec.id);
     askLists(spec.id);

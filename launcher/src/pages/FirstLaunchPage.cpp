@@ -7,6 +7,7 @@
 #include "core/Format.h"
 #include "core/HardwareInfo.h"
 #include "core/LaunchConfig.h"
+#include "core/PcCheck.h"
 #include "settings/SettingsKit.h"
 #include "shell/LaunchErrors.h"
 #include "theme/Theme.h"
@@ -383,6 +384,53 @@ QWidget* FirstLaunchPage::buildConsole()
     };
     showHardware();
     connect(&m_s.hardware, &HardwareMonitor::changed, note, showHardware);
+
+    // XSEmu Reloaded: what the launcher found on this PC, one line a check
+    auto* pcCard = new Card(Card::Kind::Surface, Metrics::RadiusLg);
+    pcCard->setObjectName(QStringLiteral("pcCheck"));
+    pcCard->setShadow(false);
+    auto* pv = new QVBoxLayout(pcCard);
+    pv->setContentsMargins(14, 12, 14, 12);
+    pv->setSpacing(8);
+    auto* head = new QHBoxLayout;
+    head->addWidget(new Label(XT("This PC"), Label::Style::CapsMedium, Theme::Role::Text3));
+    head->addStretch(1);
+    auto* again = new Button(XT("Check again"), Button::Variant::Ghost, Button::Size::Tiny);
+    head->addWidget(again);
+    pv->addLayout(head);
+    auto* lines = new QVBoxLayout;
+    lines->setSpacing(8);
+    pv->addLayout(lines);
+    c->addWidget(pcCard);
+    const auto showChecks = [this, lines] {
+        while (QLayoutItem* item = lines->takeAt(0)) {
+            delete item->widget();
+            delete item;
+        }
+        if (!m_s.hardware.ready()) {
+            lines->addWidget(new Label(XT("Reading this PC…"), Label::Style::Small, Theme::Role::Text3));
+            return;
+        }
+        for (const PcCheck::Item& item : PcCheck::check(m_s.hardware.info(), PcCheck::current())) {
+            auto* line = new QWidget;
+            auto* lv = new QVBoxLayout(line);
+            lv->setContentsMargins(0, 0, 0, 0);
+            lv->setSpacing(2);
+            const Theme::Role role = item.level == PcCheck::Item::Level::Warn ? Theme::Role::Warning
+                                   : item.level == PcCheck::Item::Level::Note ? Theme::Role::Text
+                                                                              : Theme::Role::Success;
+            lv->addWidget(new Label(item.title, Label::Style::SmallMedium, role));
+            if (!item.detail.isEmpty()) {
+                auto* d = new Label(item.detail, Label::Style::Caption, Theme::Role::Text3);
+                d->setWordWrap(true);
+                lv->addWidget(d);
+            }
+            lines->addWidget(line);
+        }
+    };
+    showChecks();
+    connect(&m_s.hardware, &HardwareMonitor::changed, pcCard, showChecks);
+    connect(again, &Button::clicked, pcCard, showChecks);
     return page;
 }
 

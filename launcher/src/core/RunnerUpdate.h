@@ -46,6 +46,11 @@ public:
         // player agrees to an update.
         QString notes;
         QString pageUrl;
+        // XSEmu Reloaded: the release's small update archive beside the full asset (larp's *-UPDATE.zip
+        // beside *-FULL.zip); empty when it has none
+        QString updateAssetName;
+        QString updateAssetUrl;
+        QString updateSha256;
         // the mirror that answered (RunnerSpec::sourceLabel of that home) when the runner's own forge
         // did not; empty: its own forge
         QString from;
@@ -80,6 +85,9 @@ public:
     // One pass over these runners, one request each. False when a pass is already running or there is
     // nothing to ask. finished() follows the last answer.
     bool check(const QList<const RunnerSpec*>& runners);
+    // XSEmu Reloaded: the update channel each runner is asked on (RunnerSpec::forChannel); "" the default.
+    void setChannel(const QString& id, const QString& key) { m_channels.insert(id, key); }
+    QString channel(const QString& id) const { return m_channels.value(id); }
     bool checking() const { return m_outstanding > 0; }
     QDateTime checkedAt() const { return m_checkedAt; } // the last clean pass, not a failed one
     bool failed() const { return !m_quietError.isEmpty(); } // the last pass could not ask everyone
@@ -132,6 +140,7 @@ private:
         QList<Entry> commits;
     };
     void ask(const Pending& pending);
+    QHash<QString, QString> m_channels;
     // Ask the next home that has a repository on a forge; false when none is left.
     bool askNext(Pending pending);
     void answer(QNetworkReply* reply, Pending pending);

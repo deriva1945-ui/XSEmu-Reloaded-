@@ -81,8 +81,13 @@ public:
         static constexpr const char* Offline = "network/offline";
         static constexpr const char* OverlayDefault = "overlay/default";
         static constexpr const char* KeepAwake = "play/keepAwake";               // XSEmu Reloaded
+        static constexpr const char* RunnerChannels = "runners/channels";        // XSEmu Reloaded
+        static constexpr const char* SaveHistoryKeep = "saves/historyKeep";      // XSEmu Reloaded
+        static constexpr const char* SaveCloudFolder = "saves/cloudFolder";      // XSEmu Reloaded
         static constexpr const char* DiscordPresence = "play/discordPresence";   // XSEmu Reloaded
         static constexpr const char* DiscordClientId = "play/discordClientId";   // XSEmu Reloaded
+        static constexpr const char* ScriptStart = "play/scriptStart";           // XSEmu Reloaded
+        static constexpr const char* ScriptEnd = "play/scriptEnd";               // XSEmu Reloaded
         static constexpr const char* LinuxTool = "linux/tool";
         static constexpr const char* LinuxUmuRun = "linux/umuRun";
         static constexpr const char* LinuxProton = "linux/proton";
@@ -165,6 +170,15 @@ public:
     void setOverlayDefault(bool on);
 
     // XSEmu Reloaded: the screen and the PC stay awake while a game runs (on by default).
+    // XSEmu Reloaded: a runner's update channel (RunnerSpec::Channel::key); "" is its default.
+    QString runnerChannel(const QString& id) const;
+    void setRunnerChannel(const QString& id, const QString& key);
+    // XSEmu Reloaded: how many copies of a game's saves the history keeps (5 to 100, 10 by default),
+    // and the folder each copy also goes to (empty: none).
+    int saveHistoryKeep() const;
+    void setSaveHistoryKeep(int keep);
+    QString saveCloudFolder() const;
+    void setSaveCloudFolder(const QString& folder);
     bool keepAwake() const;
     void setKeepAwake(bool on);
     // XSEmu Reloaded: Discord Rich Presence (DiscordPresence), off by default, with the player's own
@@ -173,6 +187,12 @@ public:
     void setDiscordPresence(bool on);
     QString discordClientId() const;
     void setDiscordClientId(const QString& id);
+    // XSEmu Reloaded: a program or script run when a game starts and when it ends (SessionScripts),
+    // for every game; a game's own (its overrides' "script/start" and "script/end") goes first.
+    QString scriptStart() const;
+    void setScriptStart(const QString& path);
+    QString scriptEnd() const;
+    void setScriptEnd(const QString& path);
 
     // Linux: what runs a runner's Windows program (WineLauncher). The tool is "auto" (the default:
     // umu-run, else Proton, else Wine), "umu", "proton" or "wine"; each path empty means found on

@@ -240,6 +240,7 @@ class TestRunnerUpdate : public QObject {
     Q_OBJECT
 private slots:
     void initTestCase();
+    void channelsShaAndTheUpdateArchive(); // XSEmu Reloaded
     void newerReleaseWithADigestIsAVerifiedUpdate();
     void aReleaseWithoutADigestIsUnverified();
     void theSameTagIsNotAnUpdate();
@@ -1798,6 +1799,53 @@ void TestRunnerUpdate::theCardNamesTheMirrorACopyCameFrom()
     emit s.runners.changed(installId());
     QTRY_VERIFY(!mirror->isVisible());
 }
+
+// XSEmu Reloaded: a runner with its own tags is offered only verified releases (requireSha256), the
+// update archive beside the full one is kept with its digest, and a channel widens the tags it takes.
+void TestRunnerUpdate::channelsShaAndTheUpdateArchive()
+{
+    auto manager = freshManager();
+    const RunnerSpec* sandbar = Runners::find(QStringLiteral("sandbar"));
+    QVERIFY(sandbar);
+    RunnerSpec spec = *sandbar;
+    spec.tagPattern = QStringLiteral("v\\d+\\.\\d+\\.\\d+");
+    spec.requireSha256 = true;
+    spec.channels = {RunnerSpec::Channel{QStringLiteral("rc"), QStringLiteral("Release candidates"), QStringLiteral("v\\d+\\.\\d+\\.\\d+(-rc\\.\\d+)?"), true}};
+    spec.releaseTag = QStringLiteral("v1.0.0");
+    spec.assetName = QStringLiteral("pkg-v1.0.0-windows-FULL.zip");
+    const QString base = QStringLiteral("https://github.com/SandBar-developer/VIctory-SandBar/releases/download/");
+    const auto release = [&base](const QString& tag, bool pre, const QString& fullDigest, const QString& updateDigest) {
+        const QString full = QStringLiteral("pkg-%1-windows-FULL.zip").arg(tag);
+        const QString update = QStringLiteral("pkg-%1-windows-UPDATE.zip").arg(tag);
+        return QJsonObject{{QStringLiteral("tag_name"), tag},
+                           {QStringLiteral("published_at"), QStringLiteral("2026-11-28T10:00:00Z")},
+                           {QStringLiteral("prerelease"), pre},
+                           {QStringLiteral("assets"), QJsonArray{releaseAsset(full, base + tag + QLatin1Char('/') + full, fullDigest),
+                                                                 releaseAsset(update, base + tag + QLatin1Char('/') + update, updateDigest)}}};
+    };
+    m_github.routes.insert(QStringLiteral("/repos/SandBar-developer/VIctory-SandBar/releases?per_page=30"),
+                           {200, releasesBody({release(QStringLiteral("v1.2.0-rc.1"), true, QString(64, QLatin1Char('c')), QString(64, QLatin1Char('e'))),
+                                               release(QStringLiteral("v1.1.0"), false, QString(), QString(64, QLatin1Char('f'))), // no digest: never offered
+                                               release(QStringLiteral("v1.0.1"), false, QString(64, QLatin1Char('a')), QString(64, QLatin1Char('b')))})});
+    QSignalSpy done(&manager->updates(), &RunnerUpdate::finished);
+    QVERIFY(manager->updates().check({&spec}));
+    QVERIFY(done.wait(15000));
+    RunnerUpdate::Entry entry = manager->updates().entry(spec.id);
+    QCOMPARE(entry.tag, QStringLiteral("v1.0.1"));
+    QCOMPARE(entry.updateAssetName, QStringLiteral("pkg-v1.0.1-windows-UPDATE.zip"));
+    QCOMPARE(entry.updateSha256, QString(64, QLatin1Char('b')));
+
+    manager->updates().setChannel(spec.id, QStringLiteral("rc"));
+    QVERIFY(manager->updates().check({&spec}));
+    QVERIFY(done.wait(15000));
+    entry = manager->updates().entry(spec.id);
+    QCOMPARE(entry.tag, QStringLiteral("v1.2.0-rc.1"));
+    QVERIFY(entry.prerelease);
+    QVERIFY(spec.forChannel(QStringLiteral("rc")).ownsTag(QStringLiteral("v1.2.0-rc.1")));
+    QVERIFY(!spec.forChannel(QString()).ownsTag(QStringLiteral("v1.2.0-rc.1")));
+    manager->updates().setChannel(spec.id, QString());
+}
+
 
 QTEST_MAIN(TestRunnerUpdate)
 #include "tst_runnerupdate.moc"

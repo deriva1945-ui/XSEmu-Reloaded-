@@ -762,7 +762,8 @@ RunnerManager::Target RunnerManager::target(const RunnerSpec& spec, const QStrin
         return want;
     }
     const QString upstream = entry.version();
-    const bool upstreamNewer = !upstream.isEmpty() && !spec.isBrokenVersion(upstream) && RunnerUpdate::isNewerTag(upstream, installed);
+    const bool upstreamNewer = !upstream.isEmpty() && !spec.isBrokenVersion(upstream) && RunnerUpdate::isNewerTag(upstream, installed)
+                               && (!spec.requireSha256 || entry.verified()); // XSEmu Reloaded
     const bool pinNewer = RunnerUpdate::isNewerTag(pin, installed);
     if (upstreamNewer && (!pinNewer || RunnerUpdate::isNewerTag(upstream, pin))) {
         want.upstream = true;
@@ -961,6 +962,8 @@ bool RunnerManager::checkForUpdates()
         if (runner->shipsWithLauncher() || runner->custom || runner->repo.isEmpty() || !hasInstall(runner->id))
             continue;
         installed << runner;
+        if (m_settings)
+            m_updates->setChannel(runner->id, m_settings->runnerChannel(runner->id)); // XSEmu Reloaded
     }
     return m_updates->check(installed);
 }
@@ -1116,6 +1119,10 @@ RunnerSpec RunnerManager::specForEntry(const RunnerSpec& spec, const RunnerUpdat
         chosen.mirrors.clear();
     // the pinned release's per-file hashes belong to that release, not to another one
     chosen.fileSha256.clear();
+    // XSEmu Reloaded: the small update archive, tried first over the installed copy (RunnerInstall)
+    chosen.updateAssetName = version.updateAssetName;
+    chosen.updateAssetUrl = version.updateAssetUrl;
+    chosen.updateAssetSha256 = version.updateSha256;
     return chosen;
 }
 

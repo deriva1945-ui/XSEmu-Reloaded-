@@ -1,4 +1,6 @@
 #include "EmulatorController.h"
+#include "ControlsIni.h"
+#include "SessionScripts.h"
 #include "core/Language.h"
 
 #include "AppSettings.h"
@@ -348,7 +350,9 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
     const QString device = LaunchConfig::deviceType(m_settings, game.titleId(), spec);
     // the game's enabled mods, the way this runner loads them: a linked folder becomes the game's
     const QString modsRoot = Paths::modsDir();
-    const ModDeploy::Applied mods = ModDeploy::apply(spec, ModDeploy::plan(ModLibrary(modsRoot), game.titleId()), modsRoot, game,
+    const ModDeploy::Plan modPlan = ModDeploy::plan(ModLibrary(modsRoot), game.titleId());
+    m_runMods = modPlan.mods;
+    const ModDeploy::Applied mods = ModDeploy::apply(spec, modPlan, modsRoot, game,
                                                      spec.tokens(game.folder, QDir(game.folder).filePath(game.exe), game.titleId(), device, 0), program);
     const QString folder = mods.gameFolder;
     const auto tokens = spec.tokens(folder, QDir(folder).filePath(game.exe), game.titleId(), device, 0);
@@ -378,10 +382,16 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
         QString snapWhy;
         SaveSnapshots::Snapshot made;
         if (SaveSnapshots::take(Paths::launcherDataDir(), game.titleId(), spec.id, QDir(titleData).filePath(QStringLiteral("saves")),
-                                QStringLiteral("session"), &snapWhy, &made)) {
+                                QStringLiteral("session"), &snapWhy, &made, m_settings.saveHistoryKeep())) {
             if (!made.path.isEmpty()) {
                 m_saveSnapshot = made.path;
                 note(XT("Saves: copied before the session to %1.").arg(QDir::toNativeSeparators(made.path)));
+                // and to the cloud folder the player picked, if any (a few KB to MB: done here, before the start)
+                if (const QString cloud = m_settings.saveCloudFolder(); !cloud.isEmpty()) {
+                    QString cloudWhy;
+                    if (!SaveSnapshots::toCloud(made, cloud, &cloudWhy))
+                        note(XT("Saves: the copy could not go to the cloud folder: %1").arg(cloudWhy));
+                }
             }
         } else {
             note(XT("Saves: the copy before the session could not be made: %1").arg(snapWhy));
@@ -392,6 +402,12 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
     m_stallsFrom = RunnerReports::sizeOf(m_stallsLog);
     const QHash<QString, bool> choices = m_settings.runnerOptions(spec.id, game.titleId());
     QProcessEnvironment environment = spec.processEnvironment(tokens, choices, true, overrides);
+    // a game's own controls file (the controlsFile setting) starts as a copy of the shared one
+    if (const QString controls = environment.value(QStringLiteral("LARP_CONTROLS_INI")); !controls.isEmpty()
+        && QDir::cleanPath(QDir::fromNativeSeparators(controls)) != QDir::cleanPath(ControlsIni::sharedFile(spec.homeDir()))) {
+        if (ControlsIni::ensureGameFile(QDir::fromNativeSeparators(controls), ControlsIni::sharedFile(spec.homeDir())))
+            note(XT("Controls: this game's own file, %1.").arg(QDir::toNativeSeparators(controls)));
+    }
 #ifdef Q_OS_WIN
     // the mod menu keeps the player's settings, saved cars and places outside the runner (ModMenu)
     if (ModMenu::appliesTo(spec.id)) {
@@ -448,8 +464,30 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
     return true;
 }
 
-void EmulatorController::sessionExtras(bool on)
+void EmulatorController::sessionExtras(bool on, int exitCode)
 {
+    // the player's own script for the start or the end of a run: beside the game, never holding it up
+    const QString event = on ? QStringLiteral("start") : QStringLiteral("end");
+    const QString script = SessionScripts::scriptFor(m_settings.gameOverrides(m_game.titleId()), event,
+                                                     on ? m_settings.scriptStart() : m_settings.scriptEnd());
+    if (!script.isEmpty()) {
+        if (!m_scripts) {
+            m_scripts = new SessionScripts(this);
+            connect(m_scripts, &SessionScripts::output, this, &EmulatorController::note);
+        }
+        QProcessEnvironment vars;
+        vars.insert(QStringLiteral("XSEMU_TITLE_ID"), m_game.titleId());
+        vars.insert(QStringLiteral("XSEMU_GAME"), QDir::toNativeSeparators(m_game.folder));
+        vars.insert(QStringLiteral("XSEMU_GAME_NAME"), m_game.title());
+        vars.insert(QStringLiteral("XSEMU_RUNNER"), m_runnerId);
+        vars.insert(QStringLiteral("XSEMU_PID"), m_process ? QString::number(m_process->processId()) : QString());
+        vars.insert(QStringLiteral("XSEMU_MODS"), m_runMods.join(QLatin1Char(',')));
+        if (!on)
+            vars.insert(QStringLiteral("XSEMU_EXIT_CODE"), QString::number(exitCode));
+        QString why;
+        if (!m_scripts->run(script, event, vars, &why) && !why.isEmpty())
+            note(why);
+    }
 #ifdef Q_OS_WIN
     // the display and the PC stay awake while the game runs: a gamepad does not count as input to Windows
     if (on && m_settings.keepAwake()) {
@@ -674,7 +712,7 @@ void EmulatorController::onFinished(int exitCode, int exitStatus)
     m_memoryTimer.stop();
     m_windowTimer.stop();
     m_titleTimer.stop();
-    sessionExtras(false);
+    sessionExtras(false, exitCode);
     if (m_gameWindow) {
         m_gameWindow = 0;
         emit gameWindowChanged();

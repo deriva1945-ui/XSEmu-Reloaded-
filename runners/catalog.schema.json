@@ -167,6 +167,8 @@
         "assetName": {"type": "string", "pattern": "^[0-9A-Za-z][0-9A-Za-z._+-]{0,127}$"},
         "assetSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
         "tagPattern": {"type": "string", "minLength": 1, "description": "XSEmu Reloaded: a regular expression (the whole tag) for this runner's own release tags, when its repository publishes other builds too; the update check then reads the release list."},
+        "requireSha256": {"type": "boolean", "description": "XSEmu Reloaded: an upstream version whose asset has no published SHA-256 is never offered."},
+        "channels": {"type": "array", "description": "XSEmu Reloaded: update channels besides the default; each widens the tags taken (tagPattern) and may take pre-releases.", "items": {"type": "object", "additionalProperties": false, "required": ["key", "label"], "properties": {"key": {"type": "string", "pattern": "^[a-z][a-z0-9]*$"}, "label": {"type": "string", "minLength": 1}, "tagPattern": {"type": "string", "minLength": 1}, "prereleases": {"type": "boolean"}}}},
         "prereleases": {"type": "boolean", "description": "XSEmu Reloaded: this runner's versions are published as pre-releases, and the update check offers them."},
         "assetUrl": {
           "type": "string",

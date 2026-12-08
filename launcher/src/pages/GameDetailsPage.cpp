@@ -1,4 +1,8 @@
 #include "GameDetailsPage.h"
+#include "core/SteamShortcuts.h"
+#include "core/BugReport.h"
+#include "core/ModDeploy.h"
+#include "core/ModLibrary.h"
 #include "core/Language.h"
 
 #include "ArtworkCard.h"
@@ -34,6 +38,12 @@
 #include "widgets/Toggle.h"
 
 #include <QDesktopServices>
+#include <QSysInfo>
+#include <QProcess>
+#include <QGuiApplication>
+#include <QDirIterator>
+#include <QDateTime>
+#include <QClipboard>
 #include <QDir>
 #include <QFileInfo>
 #include <QGridLayout>
@@ -49,6 +59,8 @@
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QSignalBlocker>
+#include <QCoreApplication>
+#include <QFileDialog>
 #include <QTimer>
 #include <QUrl>
 #include <QVBoxLayout>
@@ -625,7 +637,20 @@ GameDetailsPage::GameDetailsPage(Services& services, QWidget* parent)
         QAction* share = menu.addAction(XT("Share settings..."));
         QAction* paste = menu.addAction(XT("Paste settings code\tCtrl+Shift+V"));
         QAction* importFile = menu.addAction(XT("Import settings file..."));
+        menu.addSeparator();
+        QAction* toSteam = menu.addAction(XT("Add to Steam..."));
+        QAction* scripts = menu.addAction(XT("Scripts for this game..."));
+        const RunnerSpec* reportRunner = m_s.emulator.runnerFor(m_game);
+        QAction* report = nullptr;
+        if (reportRunner && reportRunner->id.startsWith(QLatin1String("larp")))
+            report = menu.addAction(XT("Report a problem to LarpCity..."));
         QAction* chosen = menu.exec(m_more->mapToGlobal(QPoint(0, m_more->height() + 4)));
+        if (chosen && chosen == report)
+            reportProblem();
+        if (chosen == toSteam)
+            addToSteam();
+        else if (chosen == scripts)
+            gameScripts();
         if (chosen == share)
             SettingsShare::openForGame(window(), m_s, m_game.titleId());
         else if (chosen == paste)
@@ -1492,4 +1517,264 @@ void GameDetailsPage::addMemoryAssistant(const RunnerSpec* runner)
                            Label::Style::Caption, Theme::Role::Text3);
     note->setWordWrap(true);
     m_overrides->addRow(XT("Memory assistant"), box, note, QStringLiteral("#vram"), Qt::AlignLeft);
+}
+
+// XSEmu Reloaded: the game as a non-Steam shortcut that starts this launcher with --play <title id>
+// (SteamShortcuts.h). Nothing is written while Steam is open, and only after the player confirmed.
+void GameDetailsPage::addToSteam()
+{
+    const Game game = m_game;
+    const QString steam = SteamShortcuts::steamDir();
+    const QStringList users = SteamShortcuts::users(steam);
+    auto* d = new Dialog(window(), 520);
+    d->setObjectName(QStringLiteral("addToSteamDialog"));
+    d->setTitle(XT("Add %1 to Steam").arg(game.title()));
+    const auto text = [d](const QString& t, Theme::Role role = Theme::Role::Text2) {
+        auto* l = new Label(t, Label::Style::Small, role);
+        l->setWordWrap(true);
+        d->body()->addWidget(l);
+        return l;
+    };
+    auto* cancel = new Button(XT("Cancel"), Button::Variant::Secondary, Button::Size::Small);
+    connect(cancel, &Button::clicked, d, &Dialog::dismiss);
+    d->addButton(cancel);
+    if (users.isEmpty()) {
+        text(steam.isEmpty() ? XT("Steam is not installed on this PC, or it has not been opened yet.")
+                             : XT("Steam has no signed-in user on this PC yet. Open Steam and sign in once, then try again."));
+        d->open();
+        return;
+    }
+    const QString userDir = users.first();
+    text(XT("Steam gets a shortcut named %1 that opens XSEmu Reloaded and plays this game, with its artwork. It goes into %2, and the file as it was is kept beside it as shortcuts.vdf.xsemu.bak.")
+             .arg(game.title(), QDir::toNativeSeparators(QDir(userDir).filePath(QStringLiteral("config/shortcuts.vdf")))));
+    if (users.size() > 1)
+        text(XT("This PC has %1 Steam users; the shortcut goes to the one signed in last.").arg(users.size()), Theme::Role::Text3);
+    auto* status = text(QString(), Theme::Role::Warning);
+    auto* add = new Button(XT("Add to Steam"), Button::Variant::Primary, Button::Size::Small);
+    add->setObjectName(QStringLiteral("addToSteam"));
+    const auto checkSteam = [status, add] {
+        const bool open = SteamShortcuts::steamRunning();
+        status->setText(open ? XT("Steam is open. Close it (Steam → Exit) first: Steam rewrites its shortcuts when it quits.") : QString());
+        status->setVisible(open);
+        add->setEnabled(!open);
+    };
+    checkSteam();
+    // Steam closing is noticed while the dialog is open, once every two seconds
+    auto* poll = new QTimer(d);
+    poll->setInterval(2000);
+    connect(poll, &QTimer::timeout, d, checkSteam);
+    poll->start();
+    connect(add, &Button::clicked, d, [this, d, game, userDir, status] {
+        const QString exe = QDir::toNativeSeparators(QCoreApplication::applicationFilePath());
+        SteamShortcuts::Shortcut sc;
+        sc.appName = game.title();
+        sc.exe = QLatin1Char('"') + exe + QLatin1Char('"');
+        sc.startDir = QLatin1Char('"') + QDir::toNativeSeparators(QCoreApplication::applicationDirPath()) + QLatin1Char('"');
+        sc.icon = QDir::toNativeSeparators(m_s.covers.artPath(game.titleId(), CoverCache::Kind::Icon));
+        sc.launchOptions = QStringLiteral("%1 %2").arg(QLatin1String(SteamShortcuts::kPlay), game.titleId());
+        SteamShortcuts::Art art;
+        art.grid = m_s.covers.artPath(game.titleId(), CoverCache::Kind::Grid);
+        art.hero = m_s.covers.artPath(game.titleId(), CoverCache::Kind::Hero);
+        art.logo = m_s.covers.artPath(game.titleId(), CoverCache::Kind::Logo);
+        SteamShortcuts::Export done;
+        QString error;
+        if (!SteamShortcuts::exportGame(userDir, sc, art, &done, &error)) {
+            status->setText(error);
+            status->show();
+            return;
+        }
+        d->dismiss();
+        auto* ok = new Dialog(window(), 460);
+        ok->setTitle(XT("Added to Steam"));
+        auto* l = new Label(XT("Open Steam: %1 is in your library with %2 artwork file(s).").arg(game.title()).arg(done.art), Label::Style::Small, Theme::Role::Text2);
+        l->setWordWrap(true);
+        ok->body()->addWidget(l);
+        auto* close = new Button(XT("Close"), Button::Variant::Primary, Button::Size::Small);
+        connect(close, &Button::clicked, ok, &Dialog::dismiss);
+        ok->addButton(close);
+        ok->open();
+    });
+    d->addButton(add);
+    d->open();
+}
+
+// XSEmu Reloaded: this game's own start and end scripts (SessionScripts), before the ones for every game
+void GameDetailsPage::gameScripts()
+{
+    const QString titleId = m_game.titleId();
+    auto* d = new Dialog(window(), 520);
+    d->setObjectName(QStringLiteral("gameScriptsDialog"));
+    d->setTitle(XT("Scripts for %1").arg(m_game.title()));
+    auto* intro = new Label(XT("A program or script of your own, run beside the game when it starts and after it ends. These go instead of the ones in Settings → While playing, for this game only."),
+                            Label::Style::Small, Theme::Role::Text2);
+    intro->setWordWrap(true);
+    d->body()->addWidget(intro);
+    for (const auto& [event, title] : {std::pair{QStringLiteral("start"), XT("When the game starts")}, std::pair{QStringLiteral("end"), XT("When the game ends")}}) {
+        const QString key = QStringLiteral("script/") + event;
+        const QString now = m_s.settings.gameOverrides(titleId).value(key).toString();
+        auto* row = new QHBoxLayout;
+        auto* text = new QVBoxLayout;
+        text->addWidget(new Label(title, Label::Style::SmallMedium, Theme::Role::Text));
+        auto* file = new Label(now.isEmpty() ? XT("None: the one for every game, if any") : QDir::toNativeSeparators(now), Label::Style::Caption, Theme::Role::Text3);
+        file->setWordWrap(true);
+        text->addWidget(file);
+        row->addLayout(text, 1);
+        auto* pick = new Button(XT("Choose"), Button::Variant::Secondary, Button::Size::Small);
+        auto* clear = new Button(XT("Clear"), Button::Variant::Ghost, Button::Size::Small);
+        clear->setVisible(!now.isEmpty());
+        row->addWidget(pick, 0, Qt::AlignVCenter);
+        row->addWidget(clear, 0, Qt::AlignVCenter);
+        d->body()->addLayout(row);
+        connect(pick, &Button::clicked, d, [this, d, titleId, key, title, file, clear] {
+            const QString path = QFileDialog::getOpenFileName(d, title, m_s.settings.gameOverrides(titleId).value(key).toString(),
+                                                              XT("Scripts and programs (*.ps1 *.cmd *.bat *.exe *.sh);;All files (*)"));
+            if (path.isEmpty())
+                return;
+            m_s.settings.setGameOverride(titleId, key, path);
+            file->setText(QDir::toNativeSeparators(path));
+            clear->show();
+        });
+        connect(clear, &Button::clicked, d, [this, titleId, key, file, clear] {
+            m_s.settings.clearGameOverride(titleId, key);
+            file->setText(XT("None: the one for every game, if any"));
+            clear->hide();
+        });
+    }
+    auto* close = new Button(XT("Close"), Button::Variant::Primary, Button::Size::Small);
+    connect(close, &Button::clicked, d, &Dialog::dismiss);
+    d->addButton(close);
+    d->open();
+}
+
+// XSEmu Reloaded: a problem report for LarpCity (BugReport.h): the text for the issue on the clipboard,
+// the logs in a ZIP without the player's folder or name, and larp's own package when asked. Nothing is
+// sent anywhere: the issue page opens with no data in its address, for the player to fill in.
+void GameDetailsPage::reportProblem()
+{
+    const RunnerSpec* runner = m_s.emulator.runnerFor(m_game);
+    if (!runner)
+        return;
+    const RunnerSpec spec = *runner;
+    const Game game = m_game;
+    auto* d = new Dialog(window(), 540);
+    d->setObjectName(QStringLiteral("reportProblemDialog"));
+    d->setTitle(XT("Report a problem to LarpCity"));
+    const auto text = [d](const QString& t, Theme::Role role = Theme::Role::Text2) {
+        auto* l = new Label(t, Label::Style::Small, role);
+        l->setWordWrap(true);
+        d->body()->addWidget(l);
+        return l;
+    };
+    text(XT("LarpCity's issue form asks for larp's version, your card, its driver, the CPU and the logs. This makes them: the text for the issue goes to the clipboard, and the logs go into a ZIP without your user folder or name, and without crash dumps. Nothing is sent: you read it, open the issue page and attach the ZIP yourself."));
+    auto* status = text(QString(), Theme::Role::Text3);
+    status->hide();
+    auto* larpZip = new QHBoxLayout;
+    larpZip->addWidget(new Label(XT("Also make larp's own log package (larp.exe zip-logs)"), Label::Style::Small, Theme::Role::Text2), 1);
+    auto* withLarp = new Toggle;
+    withLarp->setChecked(true);
+    larpZip->addWidget(withLarp);
+    d->body()->addLayout(larpZip);
+
+    auto* cancel = new Button(XT("Close"), Button::Variant::Secondary, Button::Size::Small);
+    connect(cancel, &Button::clicked, d, &Dialog::dismiss);
+    auto* openPage = new Button(XT("Open the issue page"), Button::Variant::Secondary, Button::Size::Small);
+    openPage->hide();
+    connect(openPage, &Button::clicked, d, [] { QDesktopServices::openUrl(QUrl(QString::fromLatin1(BugReport::kIssuePage))); });
+    auto* make = new Button(XT("Make the report"), Button::Variant::Primary, Button::Size::Small);
+    make->setObjectName(QStringLiteral("makeReport"));
+    connect(make, &Button::clicked, d, [this, d, spec, game, status, withLarp, make, openPage] {
+        const HardwareInfo& hw = m_s.hardware.info();
+        const QString titleId = game.titleId();
+        const QString device = LaunchConfig::deviceType(m_s.settings, titleId, spec);
+        const QVariantMap overrides = m_s.settings.gameOverrides(titleId);
+        const auto tokens = spec.tokens(game.folder, QDir(game.folder).filePath(game.exe), titleId, device, 0);
+        const QProcessEnvironment env = spec.processEnvironment(tokens, m_s.settings.runnerOptions(spec.id, titleId), false, overrides);
+
+        BugReport::Info info;
+        info.launcherVersion = QStringLiteral(XSEMU_VERSION);
+        info.runnerName = spec.name;
+        info.runnerVersion = m_s.runners.status(spec.id).installedVersion;
+        info.gpu = hw.gpuName;
+        info.driver = hw.driverVersion;
+        info.vramBytes = hw.dedicatedVramBytes;
+        info.ramBytes = hw.totalRamBytes;
+        info.cpu = BugReport::cpuName();
+        info.os = QSysInfo::prettyProductName() + QStringLiteral(" (") + QSysInfo::kernelVersion() + QLatin1Char(')');
+        info.console = LaunchConfig::consoleLabel(device);
+        info.variables = BugReport::reportedVariables(env.toStringList());
+        info.mods = ModDeploy::plan(ModLibrary(Paths::modsDir()), titleId).mods;
+        const QVariantMap run = m_s.settings.lastRun(titleId);
+        if (run.contains(QStringLiteral("exitCode"))) {
+            info.exited = true;
+            info.exitCode = run.value(QStringLiteral("exitCode")).toInt();
+            info.cause = GameTuning::diagnose(info.exitCode, spec.id, hw.gpuVendorId, hw.dedicatedVramBytes).title;
+        }
+        QGuiApplication::clipboard()->setText(BugReport::markdown(info));
+
+        // the text logs, without dumps, each one's last part
+        QList<BugReport::File> files;
+        files.append({QStringLiteral("launcher.log"), QDir(Paths::logsDir(titleId)).filePath(QStringLiteral("launcher.log"))});
+        files.append({QStringLiteral("report.json"), Paths::reportJson(titleId)});
+        files.append({QStringLiteral("stalls.log"), QDir(spec.homeDir()).filePath(QStringLiteral("data/stalls.log"))});
+        const QString titleData = RunnerReports::titleDataDir(QDir(spec.homeDir()).filePath(QStringLiteral("data")), game.xboxTitleId);
+        if (!titleData.isEmpty()) {
+            files.append({QStringLiteral("crashes.log"), QDir(titleData).filePath(QStringLiteral("crashes.log"))});
+            const RunnerReports::CrashReport crashes = RunnerReports::crashes(titleData);
+            for (int i = 0; i < qMin(3, int(crashes.gameLogs.size())); ++i)
+                files.append({QFileInfo(crashes.gameLogs.at(i).path).fileName(), crashes.gameLogs.at(i).path});
+        }
+        const QString stamp = QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss"));
+        const QString zip = QDir(Paths::logsDir(titleId)).filePath(QStringLiteral("report-%1.zip").arg(stamp));
+        int added = 0;
+        QString error;
+        const bool ok = BugReport::writeZip(zip, files, QDir::homePath(), qEnvironmentVariable("USERNAME", qEnvironmentVariable("USER")), &added, &error);
+        status->setText(ok ? XT("The text for the issue is on the clipboard. The ZIP has %1 log file(s): %2").arg(added).arg(QDir::toNativeSeparators(zip))
+                           : error);
+        status->show();
+        openPage->show();
+        if (ok)
+            QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(zip).absolutePath()));
+
+        // larp's own package, by its own command, beside the game's files it knows
+        const QString program = m_s.runners.status(spec.id).executable;
+        if (!withLarp->isChecked() || program.isEmpty())
+            return;
+        make->setEnabled(false);
+        auto* p = new QProcess(d);
+        p->setProcessEnvironment(env);
+        p->setWorkingDirectory(QFileInfo(program).absolutePath());
+        auto* stop = new QTimer(p);
+        stop->setSingleShot(true);
+        connect(stop, &QTimer::timeout, p, &QProcess::kill);
+        const QDateTime started = QDateTime::currentDateTime().addSecs(-2);
+        connect(p, &QProcess::finished, d, [p, status, make, spec, started, program](int code) {
+            make->setEnabled(true);
+            // the newest ZIP it made, in its folders
+            QString newest;
+            QDateTime at;
+            for (const QString& root : {spec.homeDir(), spec.installDir(), QFileInfo(program).absolutePath()}) {
+                QDirIterator it(root, {QStringLiteral("*.zip")}, QDir::Files, QDirIterator::Subdirectories);
+                while (it.hasNext()) {
+                    const QFileInfo f(it.next());
+                    if (f.lastModified() >= started && QDir(root).relativeFilePath(f.absoluteFilePath()).count(QLatin1Char('/')) <= 3
+                        && (newest.isEmpty() || f.lastModified() > at)) {
+                        newest = f.absoluteFilePath();
+                        at = f.lastModified();
+                    }
+                }
+            }
+            status->setText(status->text() + QLatin1Char('\n')
+                            + (newest.isEmpty() ? XT("larp.exe zip-logs made no package (it ended with code %1).").arg(code)
+                                                : XT("larp's own package: %1. It is larp's, as larp makes it: look inside before you attach it.").arg(QDir::toNativeSeparators(newest))));
+            if (!newest.isEmpty())
+                QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(newest).absolutePath()));
+            p->deleteLater();
+        });
+        p->start(program, {QStringLiteral("zip-logs")});
+        stop->start(60000);
+    });
+    d->addButton(cancel);
+    d->addButton(openPage);
+    d->addButton(make);
+    d->open();
 }

@@ -57,6 +57,9 @@ private:
     void chooseOverride(int index, const QVariant& value);
     void refreshRunProfile();
     void requestPlay();
+    void addToSteam();
+    void gameScripts();
+    void reportProblem();
     void onStats();
     void onExit(const EmulatorController::ExitInfo& info);
 

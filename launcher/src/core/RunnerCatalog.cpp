@@ -405,6 +405,19 @@ QString readRunner(const QJsonObject& o, RunnerSpec* out)
     s.assetSha256 = r.str("assetSha256", kSha256, QStringLiteral("is not a lowercase SHA-256"));
     s.assetUrl = r.str("assetUrl");
     s.tagPattern = r.str("tagPattern");
+    s.requireSha256 = r.flag("requireSha256");
+    for (const QJsonValue& v : r.array("channels")) {
+        Reader ch(v.toObject(), QStringLiteral("channels[]."));
+        RunnerSpec::Channel channel;
+        channel.key = ch.str("key", true);
+        channel.label = XTs(ch.str("label", true));
+        channel.tagPattern = ch.str("tagPattern");
+        channel.prereleases = ch.flag("prereleases", true);
+        if (!channel.tagPattern.isEmpty() && !QRegularExpression(channel.tagPattern).isValid())
+            ch.failField(QStringLiteral("tagPattern"), QStringLiteral("is not a valid regular expression"));
+        r.fail(ch.problem());
+        s.channels << channel;
+    }
     if (!s.tagPattern.isEmpty() && !QRegularExpression(s.tagPattern).isValid())
         r.failField(QStringLiteral("tagPattern"), QStringLiteral("is not a valid regular expression"));
     s.prereleaseVersions = r.flag("prereleases");
@@ -510,7 +523,9 @@ QString readRunner(const QJsonObject& o, RunnerSpec* out)
             st.failField(QStringLiteral("choices"), QStringLiteral("needs the default and at least one more"));
         for (const QJsonValue& c : choices) {
             Reader ch(c.toObject(), QStringLiteral("settings[].choices[]."));
-            setting.labels << ch.str("label", true);
+            // a label that is words is translated (i18n_sync.py collects those); a value such as "512" is not
+            const QString label = ch.str("label", true);
+            setting.labels << (label.contains(QLatin1Char(' ')) ? XTs(label) : label);
             if (!ch.has("value"))
                 ch.failField(QStringLiteral("value"), QStringLiteral("is missing"));
             setting.values << ch.str("value");

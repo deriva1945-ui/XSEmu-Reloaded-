@@ -3,6 +3,7 @@
 #include "core/Language.h"
 #include "core/NvidiaProfile.h"
 #include "core/Paths.h"
+#include "core/SteamShortcuts.h"
 #include "app/Services.h"
 #include "shell/MainWindow.h"
 #include "theme/Theme.h"
@@ -12,6 +13,7 @@
 #include <QApplication>
 #include <QTextStream>
 #include <QTimer>
+#include <memory>
 
 int main(int argc, char** argv)
 {
@@ -74,6 +76,28 @@ int main(int argc, char** argv)
 
     window.resize(Metrics::WindowWidth, 800);
     window.show();
+
+    // XSEmu Reloaded: "--play <title id>" (a Steam shortcut, SteamShortcuts.h) plays that game as soon
+    // as the library has found it; a title the library does not have leaves the launcher open.
+    if (const QString play = SteamShortcuts::playArgument(QApplication::arguments()); !play.isEmpty()) {
+        auto* once = new QObject(&app);
+        auto played = std::make_shared<bool>(false);
+        const auto tryPlay = [&services, &window, play, once, played] {
+            if (*played)
+                return;
+            for (const Game& g : services.library.games()) {
+                if (g.titleId().compare(play, Qt::CaseInsensitive) == 0 || g.xboxTitleId.compare(play, Qt::CaseInsensitive) == 0) {
+                    *played = true;
+                    QObject::disconnect(&services.library, nullptr, once, nullptr);
+                    once->deleteLater();
+                    QTimer::singleShot(0, &window, [&window, g] { window.play(g); });
+                    return;
+                }
+            }
+        };
+        QObject::connect(&services.library, &Library::gamesChanged, once, tryPlay);
+        QTimer::singleShot(0, once, tryPlay);
+    }
 
     // The update check runs a few seconds in, so the library is usable at once, and nothing is ever
     // installed without the user asking for it. The test lever checks whether or not the user's

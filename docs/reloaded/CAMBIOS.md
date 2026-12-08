@@ -133,6 +133,45 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
   de la propia aplicación de Discord, sin SDK ni descargas; muestra el juego y el tiempo jugado. Pide
   el ID de una aplicación de Discord tuya. Código: `DiscordPresence`.
 
+## Funciones del informe, bloque 2
+
+- **Actualizador de larp con canales** (Runners → Canal de actualizaciones): Estable, «Candidatas a
+  versión» o «Todas las preversiones», por runner (`channels` en el catálogo). larp y larp-amd tienen
+  `requireSha256`: solo se ofrece una versión que publique su SHA-256. Si la versión trae el archivo
+  `UPDATE` además del `FULL`, se aplica el pequeño sobre una copia de la instalación (comprobada por
+  SHA-256) y, si algo falla, se descarga el completo. Las versiones rotas siguen el mecanismo que ya
+  existía (`brokenVersions` en el catálogo: Jugar se niega a lanzarlas). Código: `RunnerUpdate`,
+  `RunnerInstall::layUpdate`.
+- **Historial de partidas con etiquetas y carpeta en la nube** (Partidas → Historial de partidas;
+  Ajustes → Partidas → Historial): «Copiar ahora», etiqueta por copia y «Conservarla sea cual sea el
+  límite» (no se borra al podar), copias guardadas por juego (5, 10, 20 o 50) y una carpeta en la nube
+  (OneDrive, Dropbox…) a la que va cada copia; en otro PC, «Traer de la carpeta en la nube» las
+  recupera apuntando a su propia carpeta de partidas. Nunca se toca `data\` sin copia previa.
+  Código: `SaveSnapshots`.
+- **Primera ejecución por etapas**: el paso Consola muestra ahora «Este PC»: Windows y su compilación,
+  la GPU y qué larp le va, el driver, la VRAM con el consejo del asistente de memoria, la RAM y los
+  mandos conectados (XInput). Código: `PcCheck`.
+- **Editor de `controls.ini`** (Runners → larp → Editar controles…): todas las teclas del
+  `controls.example.ini` de larp con su ayuda, para todos los juegos o para uno (ajuste nuevo
+  «Archivo de controles» = `LARP_CONTROLS_INI` → `controls-<id>.ini`, creado a partir del común la
+  primera vez). Conserva comentarios y guarda el anterior como `controls.ini.bak`. Código:
+  `ControlsIni`, `pages/ControlsDialog`.
+- **Añadir a Steam** (ficha del juego → ⋯): escribe un acceso directo en `shortcuts.vdf` (VDF binario)
+  que abre el lanzador con `--play <id>`, con portada, fondo y logo en `config\grid`. Solo con Steam
+  cerrado y tras confirmar; el archivo anterior queda como `shortcuts.vdf.xsemu.bak`. Código:
+  `SteamShortcuts`; `--play` en `main.cpp`.
+- **Scripts antes y después de jugar** (Ajustes → Mientras juegas → Scripts, y por juego en ⋯ →
+  Scripts de este juego): un `.ps1`, `.cmd`, `.bat`, `.exe` o `.sh` que se ejecuta junto al juego al
+  arrancar y al terminar, sin retrasarlo, con `XSEMU_EVENT`, `XSEMU_TITLE_ID`, `XSEMU_GAME`,
+  `XSEMU_GAME_NAME`, `XSEMU_RUNNER`, `XSEMU_PID`, `XSEMU_MODS` (y `XSEMU_EXIT_CODE` al terminar); su
+  salida va a `launcher.log` y se detiene a los dos minutos con sus procesos hijos. Los códigos de
+  ajustes compartidos no llevan scripts. Código: `SessionScripts`.
+- **Informar de un problema a LarpCity** (ficha del juego → ⋯, con larp o larp-amd): copia al
+  portapapeles un bloque con la versión de larp, GPU, VRAM, driver, CPU, RAM, SO, consola, variables
+  `LARP_*`, mods y el último código de salida; crea un ZIP con los registros de texto (sin la carpeta
+  ni el nombre del usuario, sin volcados) y, si se pide, el paquete de `larp.exe zip-logs`. No se
+  envía nada: abre la página de incidencias sin datos en la URL. Código: `BugReport`.
+
 ## Actualizaciones del lanzador
 
 - "Actualizar" abre primero un diálogo con las notas de la versión y el enlace a su página; solo se

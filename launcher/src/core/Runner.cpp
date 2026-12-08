@@ -27,6 +27,19 @@ bool RunnerSpec::ownsTag(const QString& tag) const
     return pattern.isValid() && pattern.match(tag.trimmed()).hasMatch();
 }
 
+RunnerSpec RunnerSpec::forChannel(const QString& key) const
+{
+    RunnerSpec out = *this;
+    for (const Channel& c : channels) {
+        if (c.key == key && !key.isEmpty()) {
+            if (!c.tagPattern.isEmpty())
+                out.tagPattern = c.tagPattern;
+            out.prereleaseVersions = out.prereleaseVersions || c.prereleases;
+        }
+    }
+    return out;
+}
+
 QString RunnerSpec::pinnedVersion() const
 {
     if (isLocal())

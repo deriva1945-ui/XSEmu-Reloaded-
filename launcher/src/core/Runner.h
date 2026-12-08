@@ -132,6 +132,25 @@ struct RunnerSpec {
     // Its versions are pre-releases (larp's AMD build): the check offers them too.
     bool prereleaseVersions = false;
     bool ownsTag(const QString& tag) const;
+    // XSEmu Reloaded: update channels besides the default (its own tagPattern, no pre-releases): each
+    // widens the tags taken and may take pre-releases ("rc": release candidates). The Runners page
+    // keeps the choice (AppSettings::runnerChannel); forChannel() is the spec the update check asks with.
+    struct Channel {
+        QString key;        // "rc", "pre"
+        QString label;      // "Release candidates"
+        QString tagPattern; // the tags it takes
+        bool prereleases = true;
+    };
+    QList<Channel> channels;
+    RunnerSpec forChannel(const QString& key) const;
+    // XSEmu Reloaded: an upstream version without a published SHA-256 is never offered.
+    bool requireSha256 = false;
+    // XSEmu Reloaded: the release's small update archive (larp's *-UPDATE.zip, the program only), tried
+    // before the full asset when an install is there to lay it over; set from an update entry, never
+    // from the catalog. A failure of any kind falls back to the full asset.
+    QString updateAssetName;
+    QString updateAssetUrl;
+    QString updateAssetSha256;
     // The launcher's language as larp's LARP_LANGUAGE names it, the {larpLanguage} token.
     static QString larpLanguage();
     QList<QPair<QString, QString>> fileSha256; // files inside the unpacked asset that must match

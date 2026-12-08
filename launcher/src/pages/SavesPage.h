@@ -6,6 +6,10 @@
 
 #include <optional>
 
+namespace SaveSnapshots {
+struct Snapshot;
+}
+
 class Button;
 class Label;
 class PageHeader;
@@ -38,6 +42,7 @@ private:
     // title shown stays when it is still there.
     void syncTitles();
     void refresh();
+    void tagSnapshot(const SaveSnapshots::Snapshot& snap); // XSEmu Reloaded
     void render(const QList<Inventory>& inventory);
     void exportZip(const SaveTransfer::Title& title, const SaveTransfer::Target& source, const SaveStore::Entry& entry);
     void chooseImportSource();

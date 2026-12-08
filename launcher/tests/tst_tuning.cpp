@@ -3,15 +3,27 @@
 // local presence protocol against a stand-in pipe.
 
 #include "AppSettings.h"
+#include "BugReport.h"
 #include "DiscordPresence.h"
 #include "GameOverrides.h"
+#include "ControlsIni.h"
 #include "GameTuning.h"
+#include "HardwareInfo.h"
+#include "PcCheck.h"
 #include "Runner.h"
+#include "RunnerInstall.h"
+#include "SaveSnapshots.h"
+#include "SessionScripts.h"
+#include "SteamShortcuts.h"
 
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QLocalServer>
 #include <QLocalSocket>
+#include <QProcessEnvironment>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
@@ -196,6 +208,341 @@ private slots:
         for (const RunnerSpec::Setting& s : larp->settings)
             found = found || (s.key == QLatin1String("keptMips") && s.variable == QLatin1String("LARP_KEPT_MIPS_MB") && s.values.contains(QStringLiteral("512")) && s.advanced);
         QVERIFY(found);
+    }
+
+    void anUpdateArchiveGoesWhereTheProgramIs()
+    {
+        QTemporaryDir dir;
+        const auto put = [&dir](const QString& rel) {
+            QVERIFY(QDir().mkpath(QFileInfo(dir.filePath(rel)).absolutePath()));
+            QFile f(dir.filePath(rel));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+        };
+        put(QStringLiteral("a/Larp/bin/larp.exe"));
+        QCOMPARE(RunnerInstall::updateTarget(dir.filePath(QStringLiteral("a")), QStringLiteral("Larp/bin/larp.exe")), QStringLiteral("."));
+        put(QStringLiteral("b/bin/larp.exe"));
+        QCOMPARE(RunnerInstall::updateTarget(dir.filePath(QStringLiteral("b")), QStringLiteral("Larp/bin/larp.exe")), QStringLiteral("Larp"));
+        put(QStringLiteral("c/other.exe"));
+        QVERIFY(RunnerInstall::updateTarget(dir.filePath(QStringLiteral("c")), QStringLiteral("Larp/bin/larp.exe")).isEmpty());
+        // larp's channels in the real catalog
+        const RunnerSpec* larp = Runners::find(QStringLiteral("larp"));
+        QVERIFY(larp && larp->requireSha256 && !larp->channels.isEmpty());
+        QVERIFY(!larp->ownsTag(QStringLiteral("v1.2.6-rc.1")));
+        QVERIFY(larp->forChannel(QStringLiteral("rc")).ownsTag(QStringLiteral("v1.2.6-rc.1")));
+        QVERIFY(!larp->forChannel(QStringLiteral("rc")).ownsTag(QStringLiteral("v1.2.6-amd")));
+        const RunnerSpec* amd = Runners::find(QStringLiteral("larp-amd"));
+        QVERIFY(amd && amd->forChannel(QStringLiteral("rc")).ownsTag(QStringLiteral("v1.2.6-rc.1-amd")));
+    }
+
+    void saveHistoryTagsKeepsAndTheCloudFolder()
+    {
+        QTemporaryDir dir;
+        const QString data = dir.filePath(QStringLiteral("launcher"));
+        const QString saves = dir.filePath(QStringLiteral("runner/data/1234ABCD/saves"));
+        QVERIFY(QDir().mkpath(saves + QStringLiteral("/slot")));
+        const auto write = [&saves](const QByteArray& bytes) {
+            QFile f(saves + QStringLiteral("/slot/save.dat"));
+            QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            f.write(bytes);
+        };
+        write("first");
+        SaveSnapshots::Snapshot firstCopy;
+        QString error;
+        QVERIFY(SaveSnapshots::take(data, QStringLiteral("game"), QStringLiteral("larp"), saves, QStringLiteral("manual"), &error, &firstCopy, 5));
+        QVERIFY(SaveSnapshots::setTag(firstCopy, QStringLiteral("  Before the boss  "), true, &error));
+        for (int i = 0; i < 7; ++i) {
+            write("more");
+            QVERIFY(SaveSnapshots::take(data, QStringLiteral("game"), QStringLiteral("larp"), saves, QStringLiteral("session"), &error, nullptr, 5));
+        }
+        QList<SaveSnapshots::Snapshot> all = SaveSnapshots::list(data, QStringLiteral("game"));
+        QCOMPARE(all.size(), 6); // five kept, and the tagged one besides
+        QCOMPARE(all.last().tag, QStringLiteral("Before the boss"));
+        QVERIFY(all.last().pinned);
+
+        // the cloud folder gets a copy; another PC gets it back, pointed at its own saves folder
+        const QString cloud = dir.filePath(QStringLiteral("cloud"));
+        QVERIFY(QDir().mkpath(cloud));
+        QVERIFY(SaveSnapshots::toCloud(all.last(), cloud, &error));
+        QVERIFY(SaveSnapshots::toCloud(all.last(), cloud, &error)); // there already: nothing to do
+        // the copy in the cloud folder was taken on another PC
+        const QString cloudMeta = SaveSnapshots::cloudRoot(cloud) + QStringLiteral("/game/larp/") + QFileInfo(all.last().path).fileName() + QStringLiteral("/snapshot.json");
+        {
+            QFile f(cloudMeta);
+            QVERIFY(f.open(QIODevice::ReadOnly));
+            QJsonObject o = QJsonDocument::fromJson(f.readAll()).object();
+            f.close();
+            QVERIFY(o.contains(QStringLiteral("host")));
+            o.insert(QStringLiteral("host"), QStringLiteral("OTHER-PC"));
+            QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            f.write(QJsonDocument(o).toJson());
+        }
+        const QString other = dir.filePath(QStringLiteral("other-pc"));
+        const QString otherSaves = dir.filePath(QStringLiteral("other-runner/saves"));
+        QVERIFY(QDir().mkpath(otherSaves));
+        { QFile f(otherSaves + QStringLiteral("/x")); QVERIFY(f.open(QIODevice::WriteOnly)); f.write("x"); }
+        int copied = -1;
+        QVERIFY(SaveSnapshots::pullFromCloud(other, cloud, QStringLiteral("game"), &copied, &error));
+        QCOMPARE(copied, 0); // this PC never copied larp's saves: it does not know where they go
+        QVERIFY(SaveSnapshots::take(other, QStringLiteral("game"), QStringLiteral("larp"), otherSaves, QStringLiteral("session"), &error));
+        QVERIFY(SaveSnapshots::pullFromCloud(other, cloud, QStringLiteral("game"), &copied, &error));
+        QCOMPARE(copied, 1);
+        const QList<SaveSnapshots::Snapshot> there = SaveSnapshots::list(other, QStringLiteral("game"));
+        QCOMPARE(there.size(), 2);
+        bool found = false;
+        for (const SaveSnapshots::Snapshot& s : there) {
+            if (s.tag == QLatin1String("Before the boss")) {
+                found = true;
+                QCOMPARE(QDir::cleanPath(s.saves), QDir::cleanPath(otherSaves));
+            }
+        }
+        QVERIFY(found);
+        QVERIFY(SaveSnapshots::pullFromCloud(other, cloud, QStringLiteral("game"), &copied, &error));
+        QCOMPARE(copied, 0);
+    }
+
+    void thePcCheckSaysWhatItFound()
+    {
+        HardwareInfo hw;
+        hw.gpuName = QStringLiteral("NVIDIA GeForce RTX 3060 Ti");
+        hw.gpuVendorId = 0x10DE;
+        hw.dedicatedVramBytes = 8ULL << 30;
+        hw.totalRamBytes = 32ULL << 30;
+        hw.driverVersion = QStringLiteral("566.36");
+        PcCheck::Input in;
+        in.windowsMajor = 10;
+        in.windowsBuild = 26100;
+        in.gamepads = 0;
+        const QList<PcCheck::Item> items = PcCheck::check(hw, in);
+        QCOMPARE(items.size(), 6);
+        QCOMPARE(items[0].title, QStringLiteral("Windows 11 (build 26100)"));
+        QVERIFY(items[1].detail.contains(QStringLiteral("larp")));
+        QCOMPARE(items[2].title, QStringLiteral("Driver 566.36"));
+        QCOMPARE(items[3].level, PcCheck::Item::Level::Note); // 8 GB: the memory assistant has advice
+        QCOMPARE(items[4].level, PcCheck::Item::Level::Ok);
+        QCOMPARE(items[5].title, QStringLiteral("No gamepad connected"));
+
+        hw.gpuVendorId = 0x8086;
+        hw.totalRamBytes = 8ULL << 30;
+        hw.dedicatedVramBytes = 16ULL << 30;
+        in.windowsBuild = 17763;
+        in.gamepads = 2;
+        const QList<PcCheck::Item> old = PcCheck::check(hw, in);
+        QCOMPARE(old[0].level, PcCheck::Item::Level::Warn);
+        QCOMPARE(old[1].level, PcCheck::Item::Level::Warn);
+        QCOMPARE(old[3].level, PcCheck::Item::Level::Ok);
+        QCOMPARE(old[4].level, PcCheck::Item::Level::Warn);
+        QCOMPARE(old[5].title, QStringLiteral("2 gamepads connected"));
+        QCOMPARE(PcCheck::runnerForVendor(0x1002), QStringLiteral("larp-amd"));
+        QVERIFY(PcCheck::connectedGamepads() >= -1);
+    }
+
+    void theControlsFileIsEditedInPlace()
+    {
+        QTemporaryDir dir;
+        const QString example = QStringLiteral("; Movement\n; Add keys with commas\nmove_up = W\nmove_down = S\n\n; Actions\ncover = Q, MOUSE3\nsensitivity = 1.0\n");
+        const QList<ControlsIni::Entry> entries = ControlsIni::describe(example);
+        QCOMPARE(entries.size(), 4);
+        QCOMPARE(entries[0].key, QStringLiteral("move_up"));
+        QCOMPARE(entries[0].help, QStringLiteral("Movement Add keys with commas"));
+        QCOMPARE(entries[1].help, QString());
+        QCOMPARE(entries[2].value, QStringLiteral("Q, MOUSE3"));
+
+        ControlsIni ini = ControlsIni::parse(QStringLiteral("# larp's controls\nenabled = 0\nsensitivity = 1.15   ; mouse\n"));
+        QCOMPARE(ini.value(QStringLiteral("sensitivity")), QStringLiteral("1.15"));
+        ini.set(QStringLiteral("sensitivity"), QStringLiteral("1.3"));
+        ini.set(QStringLiteral("move_up"), QStringLiteral("W, UP"));
+        ini.set(QStringLiteral("enabled"), QString());
+        QCOMPARE(ini.text(), QStringLiteral("# larp's controls\nsensitivity = 1.3   ; mouse\nmove_up = W, UP\n"));
+        QVERIFY(ControlsIni::validValue(QStringLiteral("W, UP")));
+        QVERIFY(ControlsIni::validValue(QStringLiteral("none")));
+        QVERIFY(ControlsIni::validValue(QStringLiteral("-0.5")));
+        QVERIFY(!ControlsIni::validValue(QStringLiteral("W UP")));
+        QVERIFY(!ControlsIni::validValue(QStringLiteral("W,")));
+
+        const QString shared = ControlsIni::sharedFile(dir.path());
+        QString error;
+        QVERIFY(ini.save(shared, &error));
+        QVERIFY(!QFileInfo::exists(shared + QStringLiteral(".bak")));
+        ini.set(QStringLiteral("jump"), QStringLiteral("B"));
+        QVERIFY(ini.save(shared, &error));
+        QCOMPARE(ControlsIni::read(shared + QStringLiteral(".bak")).value(QStringLiteral("jump")), QString());
+        QCOMPARE(ControlsIni::read(shared).value(QStringLiteral("jump")), QStringLiteral("B"));
+
+        const QString own = ControlsIni::gameFile(dir.path(), QStringLiteral("1234ABCD"));
+        QVERIFY(own.endsWith(QStringLiteral("controls-1234ABCD.ini")));
+        QVERIFY(ControlsIni::ensureGameFile(own, shared));
+        QCOMPARE(ControlsIni::read(own).value(QStringLiteral("jump")), QStringLiteral("B"));
+        QVERIFY(!ControlsIni::ensureGameFile(dir.filePath(QStringLiteral("x/controls-x.ini")), dir.filePath(QStringLiteral("none.ini"))));
+
+        // larp's controlsFile setting points LARP_CONTROLS_INI at the game's own file
+        const RunnerSpec* larp = Runners::find(QStringLiteral("larp"));
+        QVERIFY(larp);
+        QString value;
+        for (const RunnerSpec::Setting& st : larp->settings) {
+            if (st.key == QLatin1String("controlsFile"))
+                value = st.values.value(1);
+        }
+        QVERIFY(!value.isEmpty());
+        const auto tokens = larp->tokens(dir.path(), dir.filePath(QStringLiteral("game.exe")), QStringLiteral("1234ABCD"), QStringLiteral("lockhart"), 0);
+        const QProcessEnvironment env = larp->processEnvironment(tokens, {}, false, {{QStringLiteral("controlsFile"), value}});
+        QVERIFY2(QDir::fromNativeSeparators(env.value(QStringLiteral("LARP_CONTROLS_INI"))).endsWith(QStringLiteral("/controls-1234ABCD.ini")),
+                 qPrintable(env.value(QStringLiteral("LARP_CONTROLS_INI"))));
+        const QProcessEnvironment shared2 = larp->processEnvironment(tokens, {}, false, {});
+        QVERIFY(QDir::fromNativeSeparators(shared2.value(QStringLiteral("LARP_CONTROLS_INI"))).endsWith(QStringLiteral("/controls.ini")));
+    }
+
+    void aGameBecomesASteamShortcut()
+    {
+        using namespace SteamShortcuts;
+        QCOMPARE(appId(QStringLiteral("\"C:\\X\\XSEmuReloaded.exe\""), QStringLiteral("Game")), 0xc66f721cu);
+        QCOMPARE(playArgument({QStringLiteral("XSEmuReloaded.exe"), QStringLiteral("--play"), QStringLiteral("1234ABCD")}), QStringLiteral("1234ABCD"));
+        QVERIFY(playArgument({QStringLiteral("XSEmuReloaded.exe"), QStringLiteral("--play")}).isEmpty());
+
+        // a file as Steam writes it: one shortcut already there
+        QByteArray bytes;
+        const auto str = [&bytes](const char* k, const char* v) { bytes.append('\x01').append(k).append('\0').append(v).append('\0'); };
+        bytes.append('\0').append("shortcuts").append('\0');
+        bytes.append('\0').append("0").append('\0');
+        bytes.append('\x02').append("appid").append('\0').append("\x01\x02\x03\x84", 4);
+        str("AppName", "Other");
+        str("Exe", "\"C:\\Other.exe\"");
+        bytes.append('\0').append("tags").append('\0').append('\x08');
+        bytes.append('\x08').append('\x08').append('\x08');
+        Node root;
+        QVERIFY(parse(bytes, &root));
+        QCOMPARE(root.children.size(), 1);
+        QCOMPARE(root.children[0].string(QStringLiteral("appname")), QStringLiteral("Other"));
+        QCOMPARE(quint32(root.children[0].integer(QStringLiteral("appid"))), 0x84030201u);
+        QCOMPARE(serialize(root), bytes); // written back byte for byte
+        QVERIFY(!parse(bytes.left(bytes.size() - 1), &root));
+
+        QTemporaryDir dir;
+        const QString user = dir.filePath(QStringLiteral("userdata/123/"));
+        QVERIFY(QDir().mkpath(user + QStringLiteral("config")));
+        { QFile f(user + QStringLiteral("config/shortcuts.vdf")); QVERIFY(f.open(QIODevice::WriteOnly)); f.write(bytes); }
+        const QString cover = dir.filePath(QStringLiteral("grid.jpg"));
+        { QFile f(cover); QVERIFY(f.open(QIODevice::WriteOnly)); f.write("jpg"); }
+        Shortcut sc{QStringLiteral("Game"), QStringLiteral("\"C:\\X\\XSEmuReloaded.exe\""), QStringLiteral("\"C:\\X\""), QString(), QStringLiteral("--play 1234ABCD")};
+        Export done;
+        QString error;
+        QVERIFY2(exportGame(user, sc, {cover, QString(), QString()}, &done, &error, false), qPrintable(error));
+        QCOMPARE(done.appId, 0xc66f721cu);
+        QCOMPARE(done.art, 1);
+        QVERIFY(QFileInfo::exists(user + QStringLiteral("config/grid/3329192476p.jpg")));
+        QVERIFY(QFileInfo::exists(user + QStringLiteral("config/shortcuts.vdf.xsemu.bak")));
+        QVERIFY(exportGame(user, sc, {}, &done, &error, false)); // again: the same shortcut, updated
+        QFile f(user + QStringLiteral("config/shortcuts.vdf"));
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QVERIFY(parse(f.readAll(), &root));
+        QCOMPARE(root.children.size(), 2);
+        const Node* mine = find(root, QStringLiteral("--play 1234ABCD"));
+        QVERIFY(mine);
+        QCOMPARE(mine->key, QStringLiteral("1"));
+        QCOMPARE(quint32(mine->integer(QStringLiteral("appid"))), 0xc66f721cu);
+        QCOMPARE(mine->string(QStringLiteral("StartDir")), QStringLiteral("\"C:\\X\""));
+        QCOMPARE(users(dir.path()), QStringList{dir.filePath(QStringLiteral("userdata/123"))});
+
+        // a file not in Steam's format is left alone
+        f.close();
+        { QFile g(user + QStringLiteral("config/shortcuts.vdf")); QVERIFY(g.open(QIODevice::WriteOnly)); g.write("not vdf"); }
+        QVERIFY(!exportGame(user, sc, {}, &done, &error, false));
+        QVERIFY(error.contains(QStringLiteral("not in the format")));
+    }
+
+    void scriptsRunBesideTheGame()
+    {
+        QCOMPARE(SessionScripts::command(QStringLiteral("C:/x/a.ps1")).program, QStringLiteral("powershell.exe"));
+        QCOMPARE(SessionScripts::command(QStringLiteral("C:/x/a.CMD")).program, QStringLiteral("cmd.exe"));
+        QVERIFY(!SessionScripts::command(QString()).valid());
+        QCOMPARE(SessionScripts::scriptFor({{QStringLiteral("script/start"), QStringLiteral("own.cmd")}}, QStringLiteral("start"), QStringLiteral("all.cmd")), QStringLiteral("own.cmd"));
+        QCOMPARE(SessionScripts::scriptFor({}, QStringLiteral("end"), QStringLiteral("all.cmd")), QStringLiteral("all.cmd"));
+#ifdef Q_OS_WIN
+        QTemporaryDir dir;
+        const QString script = dir.filePath(QStringLiteral("hook.cmd"));
+        {
+            QFile f(script);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write("@echo %XSEMU_EVENT% %XSEMU_TITLE_ID%\r\n@exit /b 3\r\n");
+        }
+        SessionScripts scripts;
+        QStringList lines;
+        connect(&scripts, &SessionScripts::output, this, [&lines](const QString& l) { lines << l; });
+        QSignalSpy done(&scripts, &SessionScripts::done);
+        QProcessEnvironment vars;
+        vars.insert(QStringLiteral("XSEMU_TITLE_ID"), QStringLiteral("1234ABCD"));
+        QVERIFY(scripts.run(script, QStringLiteral("start"), vars));
+        QVERIFY(done.wait(15000));
+        QCOMPARE(done.first().at(1).toInt(), 3);
+        QVERIFY2(lines.contains(QStringLiteral("Script start: start 1234ABCD")), qPrintable(lines.join(QLatin1Char('|'))));
+
+        const QString slow = dir.filePath(QStringLiteral("slow.cmd"));
+        {
+            QFile f(slow);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write("@ping -n 20 127.0.0.1 >nul\r\n");
+        }
+        QVERIFY(scripts.run(slow, QStringLiteral("end"), {}, nullptr, 300));
+        QVERIFY(done.wait(15000));
+        QVERIFY(done.last().at(2).toBool());
+        QString error;
+        QVERIFY(!scripts.run(dir.filePath(QStringLiteral("missing.cmd")), QStringLiteral("end"), {}, &error));
+        QVERIFY(!error.isEmpty());
+#endif
+    }
+
+    void aReportForLarpCity()
+    {
+        BugReport::Info info;
+        info.launcherVersion = QStringLiteral("0.9.0");
+        info.runnerName = QStringLiteral("LarpCity larp");
+        info.runnerVersion = QStringLiteral("v1.2.4");
+        info.gpu = QStringLiteral("NVIDIA GeForce RTX 3060 Ti");
+        info.driver = QStringLiteral("566.36");
+        info.vramBytes = 8ULL << 30;
+        info.cpu = QStringLiteral("AMD Ryzen 5 5600X 6-Core Processor");
+        info.os = QStringLiteral("Windows 11");
+        info.exited = true;
+        info.exitCode = int(0x887A0005u);
+        info.cause = QStringLiteral("The graphics device was removed");
+        info.variables = {QStringLiteral("LARP_HDR=1")};
+        const QString md = BugReport::markdown(info);
+        QVERIFY(md.contains(QStringLiteral("- Runner: LarpCity larp v1.2.4")));
+        QVERIFY(md.contains(QStringLiteral("- Driver: 566.36")));
+        QVERIFY(md.contains(QStringLiteral("(0x887a0005): The graphics device was removed")));
+        QVERIFY(md.contains(QStringLiteral("`LARP_HDR=1`")));
+        QVERIFY(md.contains(QStringLiteral("- Mods:")) || md.contains(QStringLiteral("### Mods\n- none")));
+
+        QCOMPARE(BugReport::sanitize(QStringLiteral("C:\\Users\\deriv\\AppData and C:/Users/deriv/x, user deriv"), QStringLiteral("C:/Users/deriv"), QStringLiteral("deriv")),
+                 QStringLiteral("%USERPROFILE%\\AppData and %USERPROFILE%/x, user <user>"));
+        QCOMPARE(BugReport::sanitize(QStringLiteral("{\"p\":\"C:\\\\Users\\\\deriv\\\\a\"}"), QStringLiteral("C:/Users/deriv"), QString()),
+                 QStringLiteral("{\"p\":\"%USERPROFILE%\\\\a\"}"));
+        QCOMPARE(BugReport::reportedVariables({QStringLiteral("LARP_HDR=1"), QStringLiteral("LARP_DATA_DIR=C:\\x"), QStringLiteral("PATH=a"), QStringLiteral("LARP_EMPTY=")}),
+                 QStringList{QStringLiteral("LARP_HDR=1")});
+
+        QTemporaryDir dir;
+        const QString log = dir.filePath(QStringLiteral("launcher.log"));
+        {
+            QFile f(log);
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(QByteArray(BugReport::kMaxFileBytes, 'a'));
+            f.write("\nstarted C:/Users/deriv/game\n");
+        }
+        const QString dump = dir.filePath(QStringLiteral("x.dmp"));
+        { QFile f(dump); QVERIFY(f.open(QIODevice::WriteOnly)); f.write("MDMP"); }
+        int added = 0;
+        QString error;
+        const QString zip = dir.filePath(QStringLiteral("out/report.zip"));
+        QVERIFY(BugReport::writeZip(zip, {{QStringLiteral("launcher.log"), log}, {QStringLiteral("x.dmp"), dump}, {QStringLiteral("none.log"), dir.filePath(QStringLiteral("none"))}},
+                                    QStringLiteral("C:/Users/deriv"), QStringLiteral("deriv"), &added, &error));
+        QCOMPARE(added, 1);
+        QFile z(zip);
+        QVERIFY(z.open(QIODevice::ReadOnly));
+        QVERIFY(z.size() > BugReport::kMaxFileBytes && z.size() < BugReport::kMaxFileBytes + 1024);
+        const QByteArray bytes = z.readAll();
+        QVERIFY(bytes.startsWith("PK"));
+        if (const QString keep = qEnvironmentVariable("XSEMU_TEST_KEEP_ZIP"); !keep.isEmpty())
+            QFile::copy(zip, keep);
+        QVERIFY(bytes.contains("started %USERPROFILE%/game"));
     }
 
     void discordFramesRoundTrip()

@@ -1,0 +1,116 @@
+Could not keep a copy of %1.
+Saves: the copy could not go to the cloud folder: %1
+Controls: this game's own file, %1.
+Not Windows
+larp is a Windows program: on this system it runs through Wine or Proton, where it is untested.
+Windows 11 (build %1)
+Windows 10 (build %1)
+Windows (build %1)
+Windows
+An older Windows than Windows 10 22H2: larp needs a current Direct3D 12, so update Windows first.
+GPU not read
+The launcher could not read the graphics card, so it cannot suggest a runner.
+An NVIDIA card: larp is the runner for it.
+An AMD card: larp-amd is the runner for it.
+Neither NVIDIA nor AMD: larp is not made for this card, and games may not start.
+Driver version not read
+Keep the graphics driver current; a new driver means warming the shaders again.
+Driver %1
+A new driver means warming the shaders again; the launcher notices and says so.
+%1 of video memory
+Game details offers these changes for each game, and can take them back.
+%1 GB of RAM
+Less than 16 GB: close other programs before playing.
+1 gamepad connected
+%1 gamepads connected
+No gamepad connected
+Keyboard and mouse work too. A gamepad plugged in later is found when the game starts.
+The update archive of %1 could not be used (%2): downloading the full one.
+Trying the update archive %1 over the installed copy.
+%1 is not in it
+Laid %1 over a copy of the installed %2.
+The cloud folder %1 is not there.
+The %1 script is not there: %2
+Script %1: %2
+Script %1: stopped after running too long.
+Script %1: ended with code %2.
+Script %1: could not start: %2
+Steam is open. Close Steam (Steam → Exit), then try again: Steam rewrites its shortcuts when it quits.
+No Steam user folder at %1.
+%1 is not in the format Steam writes, so it is left as it is.
+%1 controls
+Mouse and keyboard keys, as larp's controls.ini has them. Several keys for one action go with commas (W, UP); none leaves it unbound; an empty field is larp's default. larp reads the file when the game starts, and its F10 controls page saves to it too.
+All games (controls.ini)
+This game uses its own controls
+larp's controls.example.ini was not found in its folder, so only the keys already in the file are listed.
+Not a key name: %1. Use names such as W, SPACE, MOUSE4, separated by commas.
+This game uses the controls all games share. Turn its own controls on to change them for it alone.
+File: %1
+File: %1 (made when you save)
+This PC
+Reading this PC…
+Add to Steam...
+Scripts for this game...
+Report a problem to LarpCity...
+Add %1 to Steam
+Steam is not installed on this PC, or it has not been opened yet.
+Steam has no signed-in user on this PC yet. Open Steam and sign in once, then try again.
+Steam gets a shortcut named %1 that opens XSEmu Reloaded and plays this game, with its artwork. It goes into %2, and the file as it was is kept beside it as shortcuts.vdf.xsemu.bak.
+This PC has %1 Steam users; the shortcut goes to the one signed in last.
+Add to Steam
+Steam is open. Close it (Steam → Exit) first: Steam rewrites its shortcuts when it quits.
+Added to Steam
+Open Steam: %1 is in your library with %2 artwork file(s).
+Scripts for %1
+A program or script of your own, run beside the game when it starts and after it ends. These go instead of the ones in Settings → While playing, for this game only.
+When the game starts
+When the game ends
+None: the one for every game, if any
+Choose
+Scripts and programs (*.ps1 *.cmd *.bat *.exe *.sh);;All files (*)
+Report a problem to LarpCity
+LarpCity's issue form asks for larp's version, your card, its driver, the CPU and the logs. This makes them: the text for the issue goes to the clipboard, and the logs go into a ZIP without your user folder or name, and without crash dumps. Nothing is sent: you read it, open the issue page and attach the ZIP yourself.
+Also make larp's own log package (larp.exe zip-logs)
+Open the issue page
+Make the report
+The text for the issue is on the clipboard. The ZIP has %1 log file(s): %2
+larp.exe zip-logs made no package (it ended with code %1).
+larp's own package: %1. It is larp's, as larp makes it: look inside before you attach it.
+Update channel
+Which of %1's releases an update check offers. Every update must publish its SHA-256; the small update archive is used when there is one, else the full release.
+Stable
+Mouse and keyboard controls
+Edit the keys in controls.ini, for all games or for one game alone. The file before each save is kept as controls.ini.bak.
+Edit controls…
+Save history
+Copy now
+Copying the saves
+A copy of the saves is in the history.
+Get from the cloud folder
+Getting copies from the cloud folder
+The history has the copies the cloud folder held.
+Copied by hand
+Before the import
+kept
+Tag
+Tag this copy
+Before the last mission
+Keep it whatever the limit
+How saves follow a game from one runner to another, and the copies kept of them.
+History
+Copies kept per game
+A copy of a game's saves is made before each session. The newest are kept, and any copy you tag as kept on the Saves page besides.
+Cloud folder
+Each copy also goes to this folder, such as one OneDrive or Dropbox keeps in sync: their app does the upload. On another PC, the Saves page gets the copies back from it.
+Scripts
+When a game starts
+Runs beside the game once it has started, without holding it up. It gets XSEMU_EVENT, XSEMU_TITLE_ID, XSEMU_GAME, XSEMU_GAME_NAME, XSEMU_RUNNER, XSEMU_PID and XSEMU_MODS; its output goes to the game's log, and it is stopped after two minutes.
+When a game ends
+Runs after the game has closed, with the same variables and XSEMU_EXIT_CODE.
+Default (60)
+Controls file
+LARP_CONTROLS_INI: the mouse and keyboard controls file larp reads and its F10 controls page saves to: the one all games share, or this game's own (controls-<title id>.ini in the runner's folder, made from the shared one the first time).
+This game's own
+Default (auto)
+Release candidates
+All pre-releases

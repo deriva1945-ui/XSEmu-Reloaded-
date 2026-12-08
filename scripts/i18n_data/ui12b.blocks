@@ -1,0 +1,696 @@
+#59
+es: Este PC tiene %1 usuarios de Steam; el acceso directo va al último que inició sesión.
+fr: Ce PC a %1 utilisateurs Steam ; le raccourci va à celui qui s'est connecté en dernier.
+de: Dieser PC hat %1 Steam-Benutzer; die Verknüpfung geht an den, der sich zuletzt angemeldet hat.
+it: Questo PC ha %1 utenti Steam; la scorciatoia va all'ultimo che ha effettuato l'accesso.
+pt: Este PC tem %1 usuários do Steam; o atalho vai para o último que entrou.
+pl: Ten komputer ma %1 użytkowników Steam; skrót trafi do ostatnio zalogowanego.
+ru: На этом ПК %1 пользователей Steam; ярлык получит тот, кто входил последним.
+ja: この PC には Steam ユーザーが %1 人います。ショートカットは最後にサインインしたユーザーに追加します。
+ko: 이 PC에는 Steam 사용자가 %1명 있습니다. 바로 가기는 마지막으로 로그인한 사용자에게 추가됩니다.
+zh: 此电脑有 %1 个 Steam 用户；快捷方式会添加给最后登录的那个。
+tw: 本機有 %1 個 Steam 使用者；捷徑會加給最後登入的那位。
+#60
+es: Añadir a Steam
+fr: Ajouter à Steam
+de: Zu Steam hinzufügen
+it: Aggiungi a Steam
+pt: Adicionar ao Steam
+pl: Dodaj do Steam
+ru: Добавить в Steam
+ja: Steam に追加
+ko: Steam에 추가
+zh: 添加到 Steam
+tw: 加入 Steam
+#61
+es: Steam está abierto. Ciérralo primero (Steam → Salir): Steam reescribe sus accesos directos al cerrarse.
+fr: Steam est ouvert. Fermez-le d'abord (Steam → Quitter) : Steam réécrit ses raccourcis en quittant.
+de: Steam ist offen. Schließe es zuerst (Steam → Beenden): Steam schreibt seine Verknüpfungen beim Beenden neu.
+it: Steam è aperto. Chiudilo prima (Steam → Esci): Steam riscrive le sue scorciatoie quando si chiude.
+pt: O Steam está aberto. Feche-o antes (Steam → Sair): o Steam regrava seus atalhos ao fechar.
+pl: Steam jest otwarty. Najpierw go zamknij (Steam → Wyjdź): Steam przepisuje skróty przy zamykaniu.
+ru: Steam открыт. Сначала закройте его (Steam → Выход): Steam перезаписывает ярлыки при выходе.
+ja: Steam が開いています。先に終了してください（Steam → 終了）。Steam は終了時にショートカットを書き直します。
+ko: Steam이 열려 있습니다. 먼저 종료하세요(Steam → 종료). Steam은 종료할 때 바로 가기를 다시 씁니다.
+zh: Steam 正在运行。请先关闭（Steam → 退出）：Steam 退出时会重写其快捷方式。
+tw: Steam 正在執行。請先關閉（Steam → 結束）：Steam 結束時會重寫其捷徑。
+#62
+es: Añadido a Steam
+fr: Ajouté à Steam
+de: Zu Steam hinzugefügt
+it: Aggiunto a Steam
+pt: Adicionado ao Steam
+pl: Dodano do Steam
+ru: Добавлено в Steam
+ja: Steam に追加しました
+ko: Steam에 추가됨
+zh: 已添加到 Steam
+tw: 已加入 Steam
+#63
+es: Abre Steam: %1 está en tu biblioteca con %2 archivo(s) de arte.
+fr: Ouvrez Steam : %1 est dans votre bibliothèque avec %2 fichier(s) d'illustration.
+de: Öffne Steam: %1 ist in deiner Bibliothek, mit %2 Bilddatei(en).
+it: Apri Steam: %1 è nella tua libreria con %2 file di immagini.
+pt: Abra o Steam: %1 está na sua biblioteca com %2 arquivo(s) de arte.
+pl: Otwórz Steam: %1 jest w bibliotece, z plikami grafik: %2.
+ru: Откройте Steam: %1 в вашей библиотеке, файлов обложек: %2.
+ja: Steam を開いてください。%1 がライブラリにあり、アートワークは %2 ファイルです。
+ko: Steam을 여세요. %1이(가) 라이브러리에 있으며 아트워크 파일은 %2개입니다.
+zh: 打开 Steam：%1 已在你的库中，附带 %2 个图片文件。
+tw: 開啟 Steam：%1 已在你的收藏庫中，附帶 %2 個圖片檔案。
+#64
+es: Scripts de %1
+fr: Scripts de %1
+de: Skripte für %1
+it: Script per %1
+pt: Scripts de %1
+pl: Skrypty %1
+ru: Скрипты %1
+ja: %1 のスクリプト
+ko: %1 스크립트
+zh: %1 的脚本
+tw: %1 的指令碼
+#65
+es: Un programa o script tuyo, que se ejecuta junto al juego cuando arranca y cuando termina. Sustituyen a los de Ajustes → Mientras juegas, solo para este juego.
+fr: Un programme ou script à vous, lancé à côté du jeu quand il démarre et quand il se termine. Ils remplacent ceux de Paramètres → Pendant le jeu, pour ce jeu seulement.
+de: Ein eigenes Programm oder Skript, das neben dem Spiel läuft, wenn es startet und wenn es endet. Sie ersetzen die unter Einstellungen → Beim Spielen, nur für dieses Spiel.
+it: Un tuo programma o script, eseguito accanto al gioco quando parte e quando finisce. Sostituiscono quelli di Impostazioni → Durante il gioco, solo per questo gioco.
+pt: Um programa ou script seu, executado ao lado do jogo quando ele inicia e quando termina. Eles substituem os de Configurações → Enquanto joga, só para este jogo.
+pl: Twój własny program lub skrypt, uruchamiany obok gry przy jej starcie i po zakończeniu. Zastępują te z Ustawienia → Podczas gry, tylko dla tej gry.
+ru: Ваша программа или скрипт, запускаемые рядом с игрой при её старте и после завершения. Они заменяют заданные в Настройки → Во время игры, только для этой игры.
+ja: ゲームの開始時と終了後に、ゲームと並行して実行する自分のプログラムやスクリプトです。このゲームに限り、設定 → プレイ中 のものの代わりに使います。
+ko: 게임이 시작할 때와 끝난 뒤 게임과 함께 실행할 자신의 프로그램이나 스크립트입니다. 이 게임에 한해 설정 → 플레이 중의 것을 대신합니다.
+zh: 你自己的程序或脚本，在游戏启动时和结束后与游戏并行运行。仅对此游戏，它们取代 设置 → 游戏期间 中的设置。
+tw: 你自己的程式或指令碼，在遊戲啟動時和結束後與遊戲並行執行。僅對此遊戲，它們取代 設定 → 遊戲期間 中的設定。
+#66
+es: Cuando el juego arranca
+fr: Au démarrage du jeu
+de: Wenn das Spiel startet
+it: All'avvio del gioco
+pt: Quando o jogo inicia
+pl: Gdy gra startuje
+ru: При запуске игры
+ja: ゲーム開始時
+ko: 게임 시작 시
+zh: 游戏启动时
+tw: 遊戲啟動時
+#67
+es: Cuando el juego termina
+fr: À la fin du jeu
+de: Wenn das Spiel endet
+it: Alla fine del gioco
+pt: Quando o jogo termina
+pl: Gdy gra się kończy
+ru: При завершении игры
+ja: ゲーム終了時
+ko: 게임 종료 시
+zh: 游戏结束时
+tw: 遊戲結束時
+#68
+es: Ninguno: el de todos los juegos, si hay
+fr: Aucun : celui de tous les jeux, s'il y en a un
+de: Keins: das für alle Spiele, falls vorhanden
+it: Nessuno: quello di tutti i giochi, se c'è
+pt: Nenhum: o de todos os jogos, se houver
+pl: Brak: ten dla wszystkich gier, jeśli jest
+ru: Нет: общий для всех игр, если есть
+ja: なし: 全ゲーム共通のもの（あれば）
+ko: 없음: 모든 게임용(있는 경우)
+zh: 无：使用所有游戏通用的（如有）
+tw: 無：使用所有遊戲通用的（如有）
+#69
+es: Elegir
+fr: Choisir
+de: Auswählen
+it: Scegli
+pt: Escolher
+pl: Wybierz
+ru: Выбрать
+ja: 選択
+ko: 선택
+zh: 选择
+tw: 選擇
+#70
+es: Scripts y programas (*.ps1 *.cmd *.bat *.exe *.sh);;Todos los archivos (*)
+fr: Scripts et programmes (*.ps1 *.cmd *.bat *.exe *.sh);;Tous les fichiers (*)
+de: Skripte und Programme (*.ps1 *.cmd *.bat *.exe *.sh);;Alle Dateien (*)
+it: Script e programmi (*.ps1 *.cmd *.bat *.exe *.sh);;Tutti i file (*)
+pt: Scripts e programas (*.ps1 *.cmd *.bat *.exe *.sh);;Todos os arquivos (*)
+pl: Skrypty i programy (*.ps1 *.cmd *.bat *.exe *.sh);;Wszystkie pliki (*)
+ru: Скрипты и программы (*.ps1 *.cmd *.bat *.exe *.sh);;Все файлы (*)
+ja: スクリプトとプログラム (*.ps1 *.cmd *.bat *.exe *.sh);;すべてのファイル (*)
+ko: 스크립트와 프로그램 (*.ps1 *.cmd *.bat *.exe *.sh);;모든 파일 (*)
+zh: 脚本和程序 (*.ps1 *.cmd *.bat *.exe *.sh);;所有文件 (*)
+tw: 指令碼和程式 (*.ps1 *.cmd *.bat *.exe *.sh);;所有檔案 (*)
+#71
+es: Informar de un problema a LarpCity
+fr: Signaler un problème à LarpCity
+de: Problem an LarpCity melden
+it: Segnala un problema a LarpCity
+pt: Relatar um problema ao LarpCity
+pl: Zgłoś problem do LarpCity
+ru: Сообщить о проблеме в LarpCity
+ja: LarpCity に問題を報告
+ko: LarpCity에 문제 신고
+zh: 向 LarpCity 报告问题
+tw: 向 LarpCity 回報問題
+#72
+es: El formulario de incidencias de LarpCity pide la versión de larp, tu tarjeta, su driver, la CPU y los registros. Esto los prepara: el texto de la incidencia va al portapapeles, y los registros van a un ZIP sin tu carpeta de usuario ni tu nombre, y sin volcados de fallo. No se envía nada: tú lo revisas, abres la página de incidencias y adjuntas el ZIP.
+fr: Le formulaire de LarpCity demande la version de larp, votre carte, son pilote, le processeur et les journaux. Ceci les prépare : le texte du ticket va dans le presse-papiers, et les journaux vont dans un ZIP sans votre dossier utilisateur ni votre nom, et sans vidages de plantage. Rien n'est envoyé : vous le relisez, ouvrez la page des tickets et joignez le ZIP vous-même.
+de: LarpCitys Issue-Formular fragt nach larps Version, deiner Karte, ihrem Treiber, der CPU und den Logs. Das hier erstellt sie: Der Text für das Issue kommt in die Zwischenablage, die Logs in ein ZIP ohne deinen Benutzerordner oder Namen und ohne Absturzabbilder. Nichts wird gesendet: Du liest es, öffnest die Issue-Seite und hängst das ZIP selbst an.
+it: Il modulo delle segnalazioni di LarpCity chiede la versione di larp, la tua scheda, il suo driver, la CPU e i log. Questo li prepara: il testo della segnalazione va negli appunti e i log in uno ZIP senza la tua cartella utente né il tuo nome, e senza dump di crash. Non viene inviato nulla: lo controlli, apri la pagina delle segnalazioni e alleghi tu lo ZIP.
+pt: O formulário de issues do LarpCity pede a versão do larp, sua placa, o driver dela, a CPU e os logs. Isto os prepara: o texto do issue vai para a área de transferência, e os logs vão para um ZIP sem sua pasta de usuário nem seu nome, e sem dumps de falha. Nada é enviado: você revisa, abre a página de issues e anexa o ZIP você mesmo.
+pl: Formularz zgłoszeń LarpCity wymaga wersji larpa, karty, jej sterownika, procesora i logów. To je przygotowuje: tekst zgłoszenia trafia do schowka, a logi do ZIP-a bez twojego folderu użytkownika i nazwy, i bez zrzutów awarii. Nic nie jest wysyłane: sprawdzasz to, otwierasz stronę zgłoszeń i sam dołączasz ZIP.
+ru: Форма задач LarpCity требует версию larp, вашу видеокарту, её драйвер, процессор и логи. Здесь всё это готовится: текст задачи копируется в буфер обмена, а логи складываются в ZIP без вашей папки пользователя и имени и без дампов сбоев. Ничего не отправляется: вы проверяете, открываете страницу задач и сами прикладываете ZIP.
+ja: LarpCity の Issue フォームでは、larp のバージョン、グラフィックカード、そのドライバー、CPU、ログが求められます。ここでそれらを用意します。Issue の本文はクリップボードへ、ログはユーザーフォルダーや名前を除き、クラッシュダンプを含めない ZIP にまとめます。何も送信されません。内容を確認し、Issue ページを開いて ZIP を自分で添付してください。
+ko: LarpCity의 이슈 양식은 larp 버전, 그래픽 카드와 드라이버, CPU, 로그를 요구합니다. 여기서 그것들을 준비합니다. 이슈 본문은 클립보드로, 로그는 사용자 폴더와 이름을 빼고 크래시 덤프 없이 ZIP으로 묶습니다. 아무것도 전송되지 않습니다. 직접 확인하고 이슈 페이지를 열어 ZIP을 첨부하세요.
+zh: LarpCity 的问题表单需要 larp 版本、显卡及其驱动、CPU 和日志。这里会准备好它们：问题正文复制到剪贴板，日志打包为 ZIP，其中不含你的用户文件夹和用户名，也不含崩溃转储。不会发送任何内容：由你检查后打开问题页面并自行附加 ZIP。
+tw: LarpCity 的問題表單需要 larp 版本、顯示卡及其驅動程式、CPU 和記錄。這裡會準備好它們：問題內文複製到剪貼簿，記錄打包為 ZIP，其中不含你的使用者資料夾和名稱，也不含當機傾印。不會傳送任何內容：由你檢查後開啟問題頁面並自行附加 ZIP。
+#73
+es: Crear también el paquete de registros propio de larp (larp.exe zip-logs)
+fr: Créer aussi le paquet de journaux de larp (larp.exe zip-logs)
+de: Auch larps eigenes Log-Paket erstellen (larp.exe zip-logs)
+it: Crea anche il pacchetto di log di larp (larp.exe zip-logs)
+pt: Criar também o pacote de logs do próprio larp (larp.exe zip-logs)
+pl: Utwórz też własny pakiet logów larpa (larp.exe zip-logs)
+ru: Также собрать собственный пакет логов larp (larp.exe zip-logs)
+ja: larp 自身のログパッケージも作成（larp.exe zip-logs）
+ko: larp 자체 로그 패키지도 만들기 (larp.exe zip-logs)
+zh: 同时生成 larp 自己的日志包（larp.exe zip-logs）
+tw: 同時產生 larp 自己的記錄套件（larp.exe zip-logs）
+#74
+es: Abrir la página de incidencias
+fr: Ouvrir la page des tickets
+de: Issue-Seite öffnen
+it: Apri la pagina delle segnalazioni
+pt: Abrir a página de issues
+pl: Otwórz stronę zgłoszeń
+ru: Открыть страницу задач
+ja: Issue ページを開く
+ko: 이슈 페이지 열기
+zh: 打开问题页面
+tw: 開啟問題頁面
+#75
+es: Crear el informe
+fr: Créer le rapport
+de: Bericht erstellen
+it: Crea la segnalazione
+pt: Criar o relatório
+pl: Utwórz raport
+ru: Создать отчёт
+ja: レポートを作成
+ko: 보고서 만들기
+zh: 生成报告
+tw: 產生報告
+#76
+es: El texto de la incidencia está en el portapapeles. El ZIP tiene %1 archivo(s) de registro: %2
+fr: Le texte du ticket est dans le presse-papiers. Le ZIP contient %1 fichier(s) journal : %2
+de: Der Text für das Issue ist in der Zwischenablage. Das ZIP enthält %1 Log-Datei(en): %2
+it: Il testo della segnalazione è negli appunti. Lo ZIP contiene %1 file di log: %2
+pt: O texto do issue está na área de transferência. O ZIP tem %1 arquivo(s) de log: %2
+pl: Tekst zgłoszenia jest w schowku. ZIP zawiera pliki logów (%1): %2
+ru: Текст задачи в буфере обмена. В ZIP файлов логов: %1: %2
+ja: Issue の本文はクリップボードにあります。ZIP にはログファイルが %1 個あります: %2
+ko: 이슈 본문이 클립보드에 있습니다. ZIP에는 로그 파일 %1개가 있습니다: %2
+zh: 问题正文已复制到剪贴板。ZIP 中有 %1 个日志文件：%2
+tw: 問題內文已複製到剪貼簿。ZIP 中有 %1 個記錄檔：%2
+#77
+es: larp.exe zip-logs no creó ningún paquete (terminó con código %1).
+fr: larp.exe zip-logs n'a créé aucun paquet (terminé avec le code %1).
+de: larp.exe zip-logs hat kein Paket erstellt (mit Code %1 beendet).
+it: larp.exe zip-logs non ha creato alcun pacchetto (terminato con codice %1).
+pt: larp.exe zip-logs não criou nenhum pacote (terminou com código %1).
+pl: larp.exe zip-logs nie utworzył pakietu (zakończył się kodem %1).
+ru: larp.exe zip-logs не создал пакет (завершился с кодом %1).
+ja: larp.exe zip-logs はパッケージを作成しませんでした（コード %1 で終了）。
+ko: larp.exe zip-logs가 패키지를 만들지 않았습니다(코드 %1(으)로 종료).
+zh: larp.exe zip-logs 未生成日志包（以代码 %1 结束）。
+tw: larp.exe zip-logs 未產生記錄套件（以代碼 %1 結束）。
+#78
+es: Paquete propio de larp: %1. Es de larp, tal como larp lo crea: revisa su contenido antes de adjuntarlo.
+fr: Paquet de larp : %1. Il est fait par larp, tel quel : regardez son contenu avant de le joindre.
+de: larps eigenes Paket: %1. Es ist larps, so wie larp es erstellt: Schau hinein, bevor du es anhängst.
+it: Pacchetto di larp: %1. È di larp, così come larp lo crea: controlla il contenuto prima di allegarlo.
+pt: Pacote do próprio larp: %1. É do larp, como o larp o cria: confira o conteúdo antes de anexar.
+pl: Własny pakiet larpa: %1. Jest larpa, w takiej postaci, jak larp go tworzy: sprawdź zawartość przed dołączeniem.
+ru: Собственный пакет larp: %1. Он такой, каким его делает larp: проверьте содержимое, прежде чем прикладывать.
+ja: larp 自身のパッケージ: %1。larp が作ったままのものなので、添付する前に中身を確認してください。
+ko: larp 자체 패키지: %1. larp가 만든 그대로이니 첨부하기 전에 내용을 확인하세요.
+zh: larp 自己的日志包：%1。它是 larp 原样生成的：附加前请先查看内容。
+tw: larp 自己的記錄套件：%1。它是 larp 原樣產生的：附加前請先檢查內容。
+#79
+es: Canal de actualizaciones
+fr: Canal de mise à jour
+de: Update-Kanal
+it: Canale di aggiornamento
+pt: Canal de atualização
+pl: Kanał aktualizacji
+ru: Канал обновлений
+ja: 更新チャンネル
+ko: 업데이트 채널
+zh: 更新渠道
+tw: 更新通道
+#80
+es: Qué versiones de %1 ofrece la comprobación de actualizaciones. Toda actualización debe publicar su SHA-256; se usa el archivo de actualización pequeño cuando lo hay, y si no, la versión completa.
+fr: Quelles versions de %1 la recherche de mises à jour propose. Chaque mise à jour doit publier son SHA-256 ; la petite archive de mise à jour est utilisée quand elle existe, sinon la version complète.
+de: Welche Versionen von %1 die Update-Prüfung anbietet. Jedes Update muss seine SHA-256 veröffentlichen; das kleine Update-Archiv wird genutzt, wenn es eins gibt, sonst das vollständige Release.
+it: Quali versioni di %1 offre il controllo degli aggiornamenti. Ogni aggiornamento deve pubblicare il suo SHA-256; si usa l'archivio di aggiornamento piccolo quando c'è, altrimenti la versione completa.
+pt: Quais versões de %1 a verificação de atualizações oferece. Toda atualização deve publicar seu SHA-256; usa-se o arquivo de atualização pequeno quando existe, senão a versão completa.
+pl: Które wydania %1 proponuje sprawdzanie aktualizacji. Każda aktualizacja musi publikować SHA-256; używane jest małe archiwum aktualizacji, gdy istnieje, a w przeciwnym razie pełne wydanie.
+ru: Какие выпуски %1 предлагает проверка обновлений. Каждое обновление должно публиковать свой SHA-256; если есть небольшой архив обновления, используется он, иначе полный выпуск.
+ja: 更新の確認で提示する %1 のリリース。どの更新も SHA-256 を公開している必要があります。小さな更新アーカイブがあればそれを使い、なければ完全版を使います。
+ko: 업데이트 확인에서 제안할 %1의 릴리스입니다. 모든 업데이트는 SHA-256을 공개해야 하며, 작은 업데이트 아카이브가 있으면 그것을, 없으면 전체 릴리스를 씁니다.
+zh: 检查更新时提供 %1 的哪些版本。每个更新都必须公布其 SHA-256；有小型更新包时使用更新包，否则使用完整版本。
+tw: 檢查更新時提供 %1 的哪些版本。每個更新都必須公布其 SHA-256；有小型更新封存時使用它，否則使用完整版本。
+#81
+es: Estable
+fr: Stable
+de: Stabil
+it: Stabile
+pt: Estável
+pl: Stabilny
+ru: Стабильный
+ja: 安定版
+ko: 안정
+zh: 稳定版
+tw: 穩定版
+#82
+es: Controles de ratón y teclado
+fr: Commandes clavier et souris
+de: Maus- und Tastatursteuerung
+it: Controlli di mouse e tastiera
+pt: Controles de mouse e teclado
+pl: Sterowanie myszą i klawiaturą
+ru: Управление мышью и клавиатурой
+ja: マウスとキーボードの操作
+ko: 마우스와 키보드 조작
+zh: 鼠标和键盘操作
+tw: 滑鼠和鍵盤操作
+#83
+es: Edita las teclas de controls.ini, para todos los juegos o para uno solo. El archivo antes de cada guardado se conserva como controls.ini.bak.
+fr: Modifiez les touches de controls.ini, pour tous les jeux ou pour un seul. Le fichier d'avant chaque enregistrement est gardé sous controls.ini.bak.
+de: Bearbeite die Tasten in controls.ini, für alle Spiele oder für ein einzelnes. Die Datei vor jedem Speichern bleibt als controls.ini.bak.
+it: Modifica i tasti in controls.ini, per tutti i giochi o per uno solo. Il file prima di ogni salvataggio resta come controls.ini.bak.
+pt: Edite as teclas do controls.ini, para todos os jogos ou para um só. O arquivo antes de cada salvamento fica como controls.ini.bak.
+pl: Edytuj klawisze w controls.ini, dla wszystkich gier lub dla jednej. Plik sprzed każdego zapisu zostaje jako controls.ini.bak.
+ru: Изменяйте клавиши в controls.ini — для всех игр или для одной. Файл до каждого сохранения хранится как controls.ini.bak.
+ja: controls.ini のキーを、すべてのゲームまたは 1 つのゲームだけについて編集します。保存のたびに直前のファイルを controls.ini.bak として残します。
+ko: controls.ini의 키를 모든 게임 또는 한 게임에 대해 편집합니다. 저장할 때마다 이전 파일을 controls.ini.bak으로 남깁니다.
+zh: 编辑 controls.ini 中的按键，可用于所有游戏或单个游戏。每次保存前的文件会保留为 controls.ini.bak。
+tw: 編輯 controls.ini 中的按鍵，可用於所有遊戲或單一遊戲。每次儲存前的檔案會保留為 controls.ini.bak。
+#84
+es: Editar controles…
+fr: Modifier les commandes…
+de: Steuerung bearbeiten…
+it: Modifica controlli…
+pt: Editar controles…
+pl: Edytuj sterowanie…
+ru: Изменить управление…
+ja: 操作を編集…
+ko: 조작 편집…
+zh: 编辑操作…
+tw: 編輯操作…
+#85
+es: Historial de partidas
+fr: Historique des sauvegardes
+de: Spielstand-Verlauf
+it: Cronologia dei salvataggi
+pt: Histórico de saves
+pl: Historia zapisów
+ru: История сохранений
+ja: セーブの履歴
+ko: 세이브 기록
+zh: 存档历史
+tw: 存檔歷史
+#86
+es: Copiar ahora
+fr: Copier maintenant
+de: Jetzt kopieren
+it: Copia ora
+pt: Copiar agora
+pl: Kopiuj teraz
+ru: Копировать сейчас
+ja: 今すぐコピー
+ko: 지금 복사
+zh: 立即复制
+tw: 立即複製
+#87
+es: Copiando las partidas
+fr: Copie des sauvegardes
+de: Spielstände werden kopiert
+it: Copia dei salvataggi
+pt: Copiando os saves
+pl: Kopiowanie zapisów
+ru: Копирование сохранений
+ja: セーブをコピー中
+ko: 세이브 복사 중
+zh: 正在复制存档
+tw: 正在複製存檔
+#88
+es: Hay una copia de las partidas en el historial.
+fr: Une copie des sauvegardes est dans l'historique.
+de: Eine Kopie der Spielstände ist im Verlauf.
+it: Una copia dei salvataggi è nella cronologia.
+pt: Há uma cópia dos saves no histórico.
+pl: Kopia zapisów jest w historii.
+ru: Копия сохранений есть в истории.
+ja: セーブのコピーが履歴にあります。
+ko: 세이브 사본이 기록에 있습니다.
+zh: 存档副本已在历史中。
+tw: 存檔副本已在歷史中。
+#89
+es: Traer de la carpeta en la nube
+fr: Récupérer depuis le dossier cloud
+de: Aus dem Cloud-Ordner holen
+it: Prendi dalla cartella cloud
+pt: Trazer da pasta na nuvem
+pl: Pobierz z folderu w chmurze
+ru: Взять из облачной папки
+ja: クラウドフォルダーから取得
+ko: 클라우드 폴더에서 가져오기
+zh: 从云文件夹获取
+tw: 從雲端資料夾取得
+#90
+es: Trayendo copias de la carpeta en la nube
+fr: Récupération des copies depuis le dossier cloud
+de: Kopien werden aus dem Cloud-Ordner geholt
+it: Recupero delle copie dalla cartella cloud
+pt: Trazendo cópias da pasta na nuvem
+pl: Pobieranie kopii z folderu w chmurze
+ru: Получение копий из облачной папки
+ja: クラウドフォルダーからコピーを取得中
+ko: 클라우드 폴더에서 사본 가져오는 중
+zh: 正在从云文件夹获取副本
+tw: 正在從雲端資料夾取得副本
+#91
+es: El historial tiene las copias que había en la carpeta en la nube.
+fr: L'historique contient les copies du dossier cloud.
+de: Der Verlauf hat die Kopien, die im Cloud-Ordner lagen.
+it: La cronologia ha le copie presenti nella cartella cloud.
+pt: O histórico tem as cópias que estavam na pasta na nuvem.
+pl: Historia ma kopie, które były w folderze w chmurze.
+ru: В истории теперь копии, которые были в облачной папке.
+ja: 履歴にクラウドフォルダーにあったコピーが入りました。
+ko: 기록에 클라우드 폴더에 있던 사본이 들어왔습니다.
+zh: 历史中已有云文件夹里的副本。
+tw: 歷史中已有雲端資料夾裡的副本。
+#92
+es: Copiada a mano
+fr: Copiée à la main
+de: Von Hand kopiert
+it: Copiata a mano
+pt: Copiada à mão
+pl: Skopiowana ręcznie
+ru: Скопировано вручную
+ja: 手動でコピー
+ko: 수동으로 복사
+zh: 手动复制
+tw: 手動複製
+#93
+es: Antes de la importación
+fr: Avant l'import
+de: Vor dem Import
+it: Prima dell'importazione
+pt: Antes da importação
+pl: Przed importem
+ru: Перед импортом
+ja: インポート前
+ko: 가져오기 전
+zh: 导入之前
+tw: 匯入之前
+#94
+es: conservada
+fr: gardée
+de: behalten
+it: conservata
+pt: mantida
+pl: zachowana
+ru: сохранена
+ja: 保持
+ko: 보존됨
+zh: 已保留
+tw: 已保留
+#95
+es: Etiquetar
+fr: Étiqueter
+de: Markieren
+it: Etichetta
+pt: Etiquetar
+pl: Oznacz
+ru: Пометить
+ja: タグ
+ko: 태그
+zh: 标签
+tw: 標籤
+#96
+es: Etiquetar esta copia
+fr: Étiqueter cette copie
+de: Diese Kopie markieren
+it: Etichetta questa copia
+pt: Etiquetar esta cópia
+pl: Oznacz tę kopię
+ru: Пометить эту копию
+ja: このコピーにタグを付ける
+ko: 이 사본에 태그 달기
+zh: 为此副本加标签
+tw: 為此副本加標籤
+#97
+es: Antes de la última misión
+fr: Avant la dernière mission
+de: Vor der letzten Mission
+it: Prima dell'ultima missione
+pt: Antes da última missão
+pl: Przed ostatnią misją
+ru: Перед последней миссией
+ja: 最後のミッションの前
+ko: 마지막 미션 전
+zh: 最后一个任务之前
+tw: 最後一個任務之前
+#98
+es: Conservarla sea cual sea el límite
+fr: La garder quelle que soit la limite
+de: Unabhängig vom Limit behalten
+it: Conservala qualunque sia il limite
+pt: Mantê-la seja qual for o limite
+pl: Zachowaj ją niezależnie od limitu
+ru: Хранить её независимо от лимита
+ja: 上限に関係なく保持する
+ko: 한도와 관계없이 보존
+zh: 无论上限如何都保留
+tw: 無論上限如何都保留
+#99
+es: Cómo siguen las partidas a un juego de un runner a otro, y las copias que se guardan de ellas.
+fr: Comment les sauvegardes suivent un jeu d'un runner à l'autre, et les copies qui en sont gardées.
+de: Wie Spielstände einem Spiel von einem Runner zum anderen folgen, und die Kopien, die davon bleiben.
+it: Come i salvataggi seguono un gioco da un runner all'altro, e le copie che se ne conservano.
+pt: Como os saves acompanham um jogo de um runner para outro, e as cópias guardadas deles.
+pl: Jak zapisy podążają za grą z jednego runnera do drugiego, i kopie, które się z nich przechowuje.
+ru: Как сохранения следуют за игрой от одного раннера к другому, и какие их копии хранятся.
+ja: セーブがランナー間でゲームについていく仕組みと、保存するコピー。
+ko: 세이브가 러너 사이에서 게임을 따라가는 방식과 보관되는 사본.
+zh: 存档如何随游戏在运行器之间转移，以及保留的副本。
+tw: 存檔如何隨遊戲在執行器之間轉移，以及保留的副本。
+#100
+es: Historial
+fr: Historique
+de: Verlauf
+it: Cronologia
+pt: Histórico
+pl: Historia
+ru: История
+ja: 履歴
+ko: 기록
+zh: 历史
+tw: 歷史
+#101
+es: Copias guardadas por juego
+fr: Copies gardées par jeu
+de: Behaltene Kopien pro Spiel
+it: Copie conservate per gioco
+pt: Cópias mantidas por jogo
+pl: Kopie przechowywane na grę
+ru: Копий на игру
+ja: ゲームごとに残すコピー数
+ko: 게임별 보관 사본 수
+zh: 每个游戏保留的副本数
+tw: 每個遊戲保留的副本數
+#102
+es: Antes de cada sesión se hace una copia de las partidas del juego. Se guardan las más recientes, y además cualquier copia que etiquetes como conservada en la página de Partidas.
+fr: Une copie des sauvegardes d'un jeu est faite avant chaque session. Les plus récentes sont gardées, ainsi que toute copie marquée comme gardée sur la page Sauvegardes.
+de: Vor jeder Sitzung wird eine Kopie der Spielstände gemacht. Die neuesten bleiben, dazu jede Kopie, die du auf der Spielstände-Seite als behalten markierst.
+it: Prima di ogni sessione si fa una copia dei salvataggi del gioco. Si conservano le più recenti, più ogni copia che etichetti come conservata nella pagina Salvataggi.
+pt: Antes de cada sessão é feita uma cópia dos saves do jogo. As mais recentes são mantidas, além de qualquer cópia que você marcar como mantida na página Saves.
+pl: Przed każdą sesją powstaje kopia zapisów gry. Przechowywane są najnowsze oraz każda kopia oznaczona jako zachowana na stronie Zapisy.
+ru: Перед каждой сессией делается копия сохранений игры. Хранятся самые новые, а также любая копия, помеченная как сохранённая на странице «Сохранения».
+ja: セッションの前に毎回ゲームのセーブをコピーします。新しいものから残し、さらにセーブページで保持のタグを付けたコピーも残します。
+ko: 세션 전마다 게임 세이브를 복사합니다. 최신 사본을 보관하고, 세이브 페이지에서 보존 태그를 단 사본도 함께 보관합니다.
+zh: 每次游戏前都会复制该游戏的存档。保留最新的若干份，另外还保留你在存档页面标记为保留的副本。
+tw: 每次遊戲前都會複製該遊戲的存檔。保留最新的若干份，另外還保留你在存檔頁面標記為保留的副本。
+#103
+es: Carpeta en la nube
+fr: Dossier cloud
+de: Cloud-Ordner
+it: Cartella cloud
+pt: Pasta na nuvem
+pl: Folder w chmurze
+ru: Облачная папка
+ja: クラウドフォルダー
+ko: 클라우드 폴더
+zh: 云文件夹
+tw: 雲端資料夾
+#104
+es: Cada copia va también a esta carpeta, como una que OneDrive o Dropbox mantienen sincronizada: su aplicación se encarga de subirla. En otro PC, la página de Partidas recupera las copias desde ella.
+fr: Chaque copie va aussi dans ce dossier, par exemple un dossier synchronisé par OneDrive ou Dropbox : leur application fait l'envoi. Sur un autre PC, la page Sauvegardes récupère les copies depuis lui.
+de: Jede Kopie kommt auch in diesen Ordner, etwa einen, den OneDrive oder Dropbox synchron halten: deren App lädt hoch. Auf einem anderen PC holt die Spielstände-Seite die Kopien von dort zurück.
+it: Ogni copia va anche in questa cartella, ad esempio una sincronizzata da OneDrive o Dropbox: è la loro app a caricarla. Su un altro PC, la pagina Salvataggi riprende le copie da lì.
+pt: Cada cópia também vai para esta pasta, como uma que o OneDrive ou o Dropbox mantêm sincronizada: o app deles faz o envio. Em outro PC, a página Saves traz as cópias de volta dela.
+pl: Każda kopia trafia też do tego folderu, np. synchronizowanego przez OneDrive lub Dropbox: wysyłaniem zajmuje się ich aplikacja. Na innym komputerze strona Zapisy pobiera z niego kopie.
+ru: Каждая копия также попадает в эту папку, например синхронизируемую OneDrive или Dropbox: выгрузкой занимается их приложение. На другом ПК страница «Сохранения» забирает копии оттуда.
+ja: 各コピーはこのフォルダーにも置かれます。OneDrive や Dropbox が同期しているフォルダーなどを選ぶと、そのアプリがアップロードします。別の PC では、セーブページがそこからコピーを取り戻します。
+ko: 각 사본은 이 폴더에도 들어갑니다. OneDrive나 Dropbox가 동기화하는 폴더라면 그 앱이 업로드합니다. 다른 PC에서는 세이브 페이지가 여기서 사본을 가져옵니다.
+zh: 每份副本也会放到此文件夹，例如由 OneDrive 或 Dropbox 同步的文件夹：由它们的应用负责上传。在另一台电脑上，存档页面会从这里取回副本。
+tw: 每份副本也會放到此資料夾，例如由 OneDrive 或 Dropbox 同步的資料夾：由它們的應用程式負責上傳。在另一台電腦上，存檔頁面會從這裡取回副本。
+#105
+es: Scripts
+fr: Scripts
+de: Skripte
+it: Script
+pt: Scripts
+pl: Skrypty
+ru: Скрипты
+ja: スクリプト
+ko: 스크립트
+zh: 脚本
+tw: 指令碼
+#106
+es: Cuando un juego arranca
+fr: Quand un jeu démarre
+de: Wenn ein Spiel startet
+it: Quando un gioco si avvia
+pt: Quando um jogo inicia
+pl: Gdy gra startuje
+ru: Когда игра запускается
+ja: ゲームの開始時
+ko: 게임이 시작될 때
+zh: 游戏启动时
+tw: 遊戲啟動時
+#107
+es: Se ejecuta junto al juego una vez arrancado, sin retrasarlo. Recibe XSEMU_EVENT, XSEMU_TITLE_ID, XSEMU_GAME, XSEMU_GAME_NAME, XSEMU_RUNNER, XSEMU_PID y XSEMU_MODS; su salida va al registro del juego y se detiene a los dos minutos.
+fr: S'exécute à côté du jeu une fois démarré, sans le retarder. Il reçoit XSEMU_EVENT, XSEMU_TITLE_ID, XSEMU_GAME, XSEMU_GAME_NAME, XSEMU_RUNNER, XSEMU_PID et XSEMU_MODS ; sa sortie va dans le journal du jeu, et il est arrêté au bout de deux minutes.
+de: Läuft neben dem Spiel, sobald es gestartet ist, ohne es aufzuhalten. Es bekommt XSEMU_EVENT, XSEMU_TITLE_ID, XSEMU_GAME, XSEMU_GAME_NAME, XSEMU_RUNNER, XSEMU_PID und XSEMU_MODS; seine Ausgabe kommt ins Log des Spiels, und nach zwei Minuten wird es gestoppt.
+it: Gira accanto al gioco una volta avviato, senza rallentarlo. Riceve XSEMU_EVENT, XSEMU_TITLE_ID, XSEMU_GAME, XSEMU_GAME_NAME, XSEMU_RUNNER, XSEMU_PID e XSEMU_MODS; il suo output va nel log del gioco e viene fermato dopo due minuti.
+pt: Roda ao lado do jogo depois que ele inicia, sem atrasá-lo. Recebe XSEMU_EVENT, XSEMU_TITLE_ID, XSEMU_GAME, XSEMU_GAME_NAME, XSEMU_RUNNER, XSEMU_PID e XSEMU_MODS; sua saída vai para o log do jogo e ele é parado após dois minutos.
+pl: Działa obok gry po jej uruchomieniu, nie opóźniając jej. Dostaje XSEMU_EVENT, XSEMU_TITLE_ID, XSEMU_GAME, XSEMU_GAME_NAME, XSEMU_RUNNER, XSEMU_PID i XSEMU_MODS; jego wyjście trafia do logu gry, a po dwóch minutach jest zatrzymywany.
+ru: Запускается рядом с игрой после её старта, не задерживая её. Получает XSEMU_EVENT, XSEMU_TITLE_ID, XSEMU_GAME, XSEMU_GAME_NAME, XSEMU_RUNNER, XSEMU_PID и XSEMU_MODS; его вывод идёт в лог игры, а через две минуты он останавливается.
+ja: ゲームの起動後、ゲームを待たせずに並行して実行します。XSEMU_EVENT、XSEMU_TITLE_ID、XSEMU_GAME、XSEMU_GAME_NAME、XSEMU_RUNNER、XSEMU_PID、XSEMU_MODS を受け取り、出力はゲームのログに入り、2 分で停止します。
+ko: 게임이 시작된 뒤 게임을 지연시키지 않고 함께 실행됩니다. XSEMU_EVENT, XSEMU_TITLE_ID, XSEMU_GAME, XSEMU_GAME_NAME, XSEMU_RUNNER, XSEMU_PID, XSEMU_MODS를 받으며, 출력은 게임 로그로 가고 2분 후 중지됩니다.
+zh: 游戏启动后与其并行运行，不会拖慢游戏。它会收到 XSEMU_EVENT、XSEMU_TITLE_ID、XSEMU_GAME、XSEMU_GAME_NAME、XSEMU_RUNNER、XSEMU_PID 和 XSEMU_MODS；其输出写入游戏日志，两分钟后会被停止。
+tw: 遊戲啟動後與其並行執行，不會拖慢遊戲。它會收到 XSEMU_EVENT、XSEMU_TITLE_ID、XSEMU_GAME、XSEMU_GAME_NAME、XSEMU_RUNNER、XSEMU_PID 和 XSEMU_MODS；其輸出寫入遊戲記錄，兩分鐘後會被停止。
+#108
+es: Cuando un juego termina
+fr: Quand un jeu se termine
+de: Wenn ein Spiel endet
+it: Quando un gioco finisce
+pt: Quando um jogo termina
+pl: Gdy gra się kończy
+ru: Когда игра завершается
+ja: ゲームの終了時
+ko: 게임이 끝날 때
+zh: 游戏结束时
+tw: 遊戲結束時
+#109
+es: Se ejecuta cuando el juego se ha cerrado, con las mismas variables y XSEMU_EXIT_CODE.
+fr: S'exécute une fois le jeu fermé, avec les mêmes variables et XSEMU_EXIT_CODE.
+de: Läuft, nachdem das Spiel geschlossen ist, mit denselben Variablen und XSEMU_EXIT_CODE.
+it: Gira dopo la chiusura del gioco, con le stesse variabili e XSEMU_EXIT_CODE.
+pt: Roda depois que o jogo fecha, com as mesmas variáveis e XSEMU_EXIT_CODE.
+pl: Działa po zamknięciu gry, z tymi samymi zmiennymi i XSEMU_EXIT_CODE.
+ru: Запускается после закрытия игры, с теми же переменными и XSEMU_EXIT_CODE.
+ja: ゲームが閉じた後に、同じ変数と XSEMU_EXIT_CODE で実行します。
+ko: 게임이 닫힌 뒤 같은 변수와 XSEMU_EXIT_CODE로 실행됩니다.
+zh: 游戏关闭后运行，带有相同的变量以及 XSEMU_EXIT_CODE。
+tw: 遊戲關閉後執行，帶有相同的變數以及 XSEMU_EXIT_CODE。
+#110
+es: Por defecto (60)
+fr: Par défaut (60)
+de: Standard (60)
+it: Predefinito (60)
+pt: Padrão (60)
+pl: Domyślnie (60)
+ru: По умолчанию (60)
+ja: 既定（60）
+ko: 기본값 (60)
+zh: 默认（60）
+tw: 預設（60）
+#111
+es: Archivo de controles
+fr: Fichier de commandes
+de: Steuerungsdatei
+it: File dei controlli
+pt: Arquivo de controles
+pl: Plik sterowania
+ru: Файл управления
+ja: 操作ファイル
+ko: 조작 파일
+zh: 操作文件
+tw: 操作檔案
+#112
+es: LARP_CONTROLS_INI: el archivo de controles de ratón y teclado que lee larp y en el que guarda su página de controles de F10: el que comparten todos los juegos, o el propio de este juego (controls-<title id>.ini en la carpeta del runner, creado a partir del compartido la primera vez).
+fr: LARP_CONTROLS_INI : le fichier de commandes clavier et souris que larp lit et où sa page de commandes F10 enregistre : celui de tous les jeux, ou celui propre à ce jeu (controls-<title id>.ini dans le dossier du runner, créé à partir du fichier commun la première fois).
+de: LARP_CONTROLS_INI: die Maus- und Tastatursteuerungsdatei, die larp liest und in die seine F10-Steuerungsseite speichert: die für alle Spiele oder die eigene dieses Spiels (controls-<title id>.ini im Ordner des Runners, beim ersten Mal aus der gemeinsamen erstellt).
+it: LARP_CONTROLS_INI: il file dei controlli di mouse e tastiera che larp legge e in cui salva la sua pagina dei controlli F10: quello condiviso da tutti i giochi, o quello proprio di questo gioco (controls-<title id>.ini nella cartella del runner, creato da quello condiviso la prima volta).
+pt: LARP_CONTROLS_INI: o arquivo de controles de mouse e teclado que o larp lê e no qual sua página de controles do F10 salva: o compartilhado por todos os jogos, ou o próprio deste jogo (controls-<title id>.ini na pasta do runner, criado a partir do compartilhado na primeira vez).
+pl: LARP_CONTROLS_INI: plik sterowania myszą i klawiaturą, który larp czyta i do którego zapisuje jego strona sterowania pod F10: wspólny dla wszystkich gier albo własny tej gry (controls-<title id>.ini w folderze runnera, za pierwszym razem utworzony ze wspólnego).
+ru: LARP_CONTROLS_INI: файл управления мышью и клавиатурой, который читает larp и в который сохраняет его страница управления в F10: общий для всех игр или собственный для этой игры (controls-<title id>.ini в папке раннера, в первый раз создаётся из общего).
+ja: LARP_CONTROLS_INI: larp が読み、F10 の操作ページが保存するマウスとキーボードの操作ファイル。全ゲーム共通のもの、またはこのゲーム専用のもの（ランナーのフォルダーの controls-<title id>.ini。初回は共通ファイルから作成）。
+ko: LARP_CONTROLS_INI: larp가 읽고 F10 조작 페이지가 저장하는 마우스와 키보드 조작 파일입니다. 모든 게임이 공유하는 파일 또는 이 게임 전용 파일(러너 폴더의 controls-<title id>.ini, 처음에는 공유 파일로부터 생성)입니다.
+zh: LARP_CONTROLS_INI：larp 读取、其 F10 操作页面保存到的鼠标和键盘操作文件：所有游戏共用的那个，或此游戏自己的（运行器文件夹中的 controls-<title id>.ini，首次从共用文件创建）。
+tw: LARP_CONTROLS_INI：larp 讀取、其 F10 操作頁面儲存到的滑鼠和鍵盤操作檔案：所有遊戲共用的那個，或此遊戲自己的（執行器資料夾中的 controls-<title id>.ini，首次從共用檔案建立）。
+#113
+es: El propio de este juego
+fr: Celui de ce jeu
+de: Die eigene dieses Spiels
+it: Quello di questo gioco
+pt: O próprio deste jogo
+pl: Własny tej gry
+ru: Собственный для этой игры
+ja: このゲーム専用
+ko: 이 게임 전용
+zh: 此游戏自己的
+tw: 此遊戲自己的
+#114
+es: Por defecto (auto)
+fr: Par défaut (auto)
+de: Standard (auto)
+it: Predefinito (auto)
+pt: Padrão (auto)
+pl: Domyślnie (auto)
+ru: По умолчанию (auto)
+ja: 既定（auto）
+ko: 기본값 (auto)
+zh: 默认（auto）
+tw: 預設（auto）
+#115
+es: Candidatas a versión
+fr: Versions candidates
+de: Release-Kandidaten
+it: Release candidate
+pt: Versões candidatas
+pl: Wydania kandydujące
+ru: Кандидаты в релиз
+ja: リリース候補
+ko: 릴리스 후보
+zh: 候选版本
+tw: 候選版本
+#116
+es: Todas las preversiones
+fr: Toutes les préversions
+de: Alle Vorabversionen
+it: Tutte le pre-release
+pt: Todas as pré-versões
+pl: Wszystkie wersje przedpremierowe
+ru: Все предварительные выпуски
+ja: すべてのプレリリース
+ko: 모든 프리릴리스
+zh: 所有预发布版本
+tw: 所有預先發行版本

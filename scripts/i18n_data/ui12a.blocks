@@ -1,0 +1,696 @@
+#1
+es: No se pudo guardar una copia de %1.
+fr: Impossible de garder une copie de %1.
+de: Von %1 konnte keine Kopie behalten werden.
+it: Impossibile conservare una copia di %1.
+pt: Não foi possível guardar uma cópia de %1.
+pl: Nie udało się zachować kopii %1.
+ru: Не удалось сохранить копию %1.
+ja: %1 のコピーを残せませんでした。
+ko: %1의 사본을 남기지 못했습니다.
+zh: 无法保留 %1 的副本。
+tw: 無法保留 %1 的副本。
+#2
+es: Partidas: la copia no pudo ir a la carpeta en la nube: %1
+fr: Sauvegardes : la copie n'a pas pu aller dans le dossier cloud : %1
+de: Spielstände: Die Kopie konnte nicht in den Cloud-Ordner: %1
+it: Salvataggi: la copia non è potuta andare nella cartella cloud: %1
+pt: Saves: a cópia não pôde ir para a pasta na nuvem: %1
+pl: Zapisy: kopia nie mogła trafić do folderu w chmurze: %1
+ru: Сохранения: копию не удалось положить в облачную папку: %1
+ja: セーブ: コピーをクラウドフォルダーに置けませんでした: %1
+ko: 세이브: 사본을 클라우드 폴더에 넣지 못했습니다: %1
+zh: 存档：副本无法放入云文件夹：%1
+tw: 存檔：副本無法放入雲端資料夾：%1
+#3
+es: Controles: el archivo propio de este juego, %1.
+fr: Commandes : le fichier propre à ce jeu, %1.
+de: Steuerung: die eigene Datei dieses Spiels, %1.
+it: Controlli: il file proprio di questo gioco, %1.
+pt: Controles: o arquivo próprio deste jogo, %1.
+pl: Sterowanie: własny plik tej gry, %1.
+ru: Управление: собственный файл этой игры, %1.
+ja: 操作: このゲーム専用のファイル、%1。
+ko: 조작: 이 게임 전용 파일, %1.
+zh: 操作：此游戏自己的文件，%1。
+tw: 操作：此遊戲自己的檔案，%1。
+#4
+es: No es Windows
+fr: Pas Windows
+de: Nicht Windows
+it: Non è Windows
+pt: Não é Windows
+pl: To nie Windows
+ru: Не Windows
+ja: Windows ではありません
+ko: Windows가 아닙니다
+zh: 不是 Windows
+tw: 不是 Windows
+#5
+es: larp es un programa de Windows: en este sistema se ejecuta mediante Wine o Proton, donde no está probado.
+fr: larp est un programme Windows : sur ce système, il passe par Wine ou Proton, où il n'est pas testé.
+de: larp ist ein Windows-Programm: Auf diesem System läuft es über Wine oder Proton, wo es nicht getestet ist.
+it: larp è un programma Windows: su questo sistema gira tramite Wine o Proton, dove non è testato.
+pt: larp é um programa do Windows: neste sistema ele roda pelo Wine ou Proton, onde não foi testado.
+pl: larp to program dla Windows: w tym systemie działa przez Wine lub Proton, gdzie nie jest testowany.
+ru: larp — программа для Windows: в этой системе он работает через Wine или Proton, где не проверялся.
+ja: larp は Windows のプログラムです。このシステムでは Wine か Proton で動き、そこでは未検証です。
+ko: larp는 Windows 프로그램입니다. 이 시스템에서는 Wine이나 Proton으로 실행되며, 그 환경은 검증되지 않았습니다.
+zh: larp 是 Windows 程序：在此系统上它通过 Wine 或 Proton 运行，未经测试。
+tw: larp 是 Windows 程式：在此系統上它透過 Wine 或 Proton 執行，未經測試。
+#6
+es: Windows 11 (compilación %1)
+fr: Windows 11 (build %1)
+de: Windows 11 (Build %1)
+it: Windows 11 (build %1)
+pt: Windows 11 (build %1)
+pl: Windows 11 (kompilacja %1)
+ru: Windows 11 (сборка %1)
+ja: Windows 11（ビルド %1）
+ko: Windows 11 (빌드 %1)
+zh: Windows 11（版本 %1）
+tw: Windows 11（組建 %1）
+#7
+es: Windows 10 (compilación %1)
+fr: Windows 10 (build %1)
+de: Windows 10 (Build %1)
+it: Windows 10 (build %1)
+pt: Windows 10 (build %1)
+pl: Windows 10 (kompilacja %1)
+ru: Windows 10 (сборка %1)
+ja: Windows 10（ビルド %1）
+ko: Windows 10 (빌드 %1)
+zh: Windows 10（版本 %1）
+tw: Windows 10（組建 %1）
+#8
+es: Windows (compilación %1)
+fr: Windows (build %1)
+de: Windows (Build %1)
+it: Windows (build %1)
+pt: Windows (build %1)
+pl: Windows (kompilacja %1)
+ru: Windows (сборка %1)
+ja: Windows（ビルド %1）
+ko: Windows (빌드 %1)
+zh: Windows（版本 %1）
+tw: Windows（組建 %1）
+#9
+es: Windows
+fr: Windows
+de: Windows
+it: Windows
+pt: Windows
+pl: Windows
+ru: Windows
+ja: Windows
+ko: Windows
+zh: Windows
+tw: Windows
+#10
+es: Un Windows anterior a Windows 10 22H2: larp necesita un Direct3D 12 actual, así que actualiza Windows primero.
+fr: Un Windows plus ancien que Windows 10 22H2 : larp a besoin d'un Direct3D 12 récent, mettez d'abord Windows à jour.
+de: Ein älteres Windows als Windows 10 22H2: larp braucht ein aktuelles Direct3D 12, also aktualisiere zuerst Windows.
+it: Un Windows più vecchio di Windows 10 22H2: larp richiede un Direct3D 12 aggiornato, quindi aggiorna prima Windows.
+pt: Um Windows anterior ao Windows 10 22H2: larp precisa de um Direct3D 12 atual, então atualize o Windows primeiro.
+pl: Windows starszy niż Windows 10 22H2: larp potrzebuje aktualnego Direct3D 12, więc najpierw zaktualizuj Windows.
+ru: Windows старше Windows 10 22H2: larp нужен актуальный Direct3D 12, поэтому сначала обновите Windows.
+ja: Windows 10 22H2 より古い Windows です。larp には最新の Direct3D 12 が必要なので、先に Windows を更新してください。
+ko: Windows 10 22H2보다 오래된 Windows입니다. larp에는 최신 Direct3D 12가 필요하니 먼저 Windows를 업데이트하세요.
+zh: 早于 Windows 10 22H2 的 Windows：larp 需要较新的 Direct3D 12，请先更新 Windows。
+tw: 早於 Windows 10 22H2 的 Windows：larp 需要較新的 Direct3D 12，請先更新 Windows。
+#11
+es: No se leyó la GPU
+fr: GPU non lu
+de: GPU nicht gelesen
+it: GPU non letta
+pt: GPU não lida
+pl: Nie odczytano GPU
+ru: GPU не прочитан
+ja: GPU を読み取れませんでした
+ko: GPU를 읽지 못함
+zh: 未读取到 GPU
+tw: 未讀取到 GPU
+#12
+es: El lanzador no pudo leer la tarjeta gráfica, así que no puede sugerir un runner.
+fr: Le lanceur n'a pas pu lire la carte graphique, il ne peut donc pas suggérer de runner.
+de: Der Launcher konnte die Grafikkarte nicht lesen und kann daher keinen Runner vorschlagen.
+it: Il launcher non è riuscito a leggere la scheda grafica, quindi non può suggerire un runner.
+pt: O launcher não conseguiu ler a placa de vídeo, então não pode sugerir um runner.
+pl: Launcher nie odczytał karty graficznej, więc nie może zaproponować runnera.
+ru: Лаунчер не смог прочитать видеокарту, поэтому не может предложить раннер.
+ja: ランチャーがグラフィックカードを読み取れなかったため、ランナーを提案できません。
+ko: 런처가 그래픽 카드를 읽지 못해 러너를 추천할 수 없습니다.
+zh: 启动器无法读取显卡，因此无法推荐运行器。
+tw: 啟動器無法讀取顯示卡，因此無法推薦執行器。
+#13
+es: Una tarjeta NVIDIA: larp es el runner para ella.
+fr: Une carte NVIDIA : larp est le runner qui lui convient.
+de: Eine NVIDIA-Karte: larp ist der Runner dafür.
+it: Una scheda NVIDIA: larp è il runner adatto.
+pt: Uma placa NVIDIA: larp é o runner para ela.
+pl: Karta NVIDIA: larp to runner dla niej.
+ru: Карта NVIDIA: для неё раннер larp.
+ja: NVIDIA のカードです。larp がそのためのランナーです。
+ko: NVIDIA 카드입니다. larp가 이 카드용 러너입니다.
+zh: NVIDIA 显卡：适合它的运行器是 larp。
+tw: NVIDIA 顯示卡：適合它的執行器是 larp。
+#14
+es: Una tarjeta AMD: larp-amd es el runner para ella.
+fr: Une carte AMD : larp-amd est le runner qui lui convient.
+de: Eine AMD-Karte: larp-amd ist der Runner dafür.
+it: Una scheda AMD: larp-amd è il runner adatto.
+pt: Uma placa AMD: larp-amd é o runner para ela.
+pl: Karta AMD: larp-amd to runner dla niej.
+ru: Карта AMD: для неё раннер larp-amd.
+ja: AMD のカードです。larp-amd がそのためのランナーです。
+ko: AMD 카드입니다. larp-amd가 이 카드용 러너입니다.
+zh: AMD 显卡：适合它的运行器是 larp-amd。
+tw: AMD 顯示卡：適合它的執行器是 larp-amd。
+#15
+es: Ni NVIDIA ni AMD: larp no está hecho para esta tarjeta y puede que los juegos no arranquen.
+fr: Ni NVIDIA ni AMD : larp n'est pas fait pour cette carte, et les jeux risquent de ne pas démarrer.
+de: Weder NVIDIA noch AMD: larp ist nicht für diese Karte gemacht, und Spiele starten womöglich nicht.
+it: Né NVIDIA né AMD: larp non è fatto per questa scheda e i giochi potrebbero non avviarsi.
+pt: Nem NVIDIA nem AMD: larp não foi feito para esta placa e os jogos podem não iniciar.
+pl: Ani NVIDIA, ani AMD: larp nie jest zrobiony dla tej karty i gry mogą się nie uruchomić.
+ru: Ни NVIDIA, ни AMD: larp не рассчитан на эту карту, и игры могут не запуститься.
+ja: NVIDIA でも AMD でもありません。larp はこのカード向けではなく、ゲームが起動しないことがあります。
+ko: NVIDIA도 AMD도 아닙니다. larp는 이 카드용이 아니어서 게임이 시작되지 않을 수 있습니다.
+zh: 既不是 NVIDIA 也不是 AMD：larp 并非为此显卡设计，游戏可能无法启动。
+tw: 既不是 NVIDIA 也不是 AMD：larp 並非為此顯示卡設計，遊戲可能無法啟動。
+#16
+es: No se leyó la versión del driver
+fr: Version du pilote non lue
+de: Treiberversion nicht gelesen
+it: Versione del driver non letta
+pt: Versão do driver não lida
+pl: Nie odczytano wersji sterownika
+ru: Версия драйвера не прочитана
+ja: ドライバーのバージョンを読み取れませんでした
+ko: 드라이버 버전을 읽지 못함
+zh: 未读取到驱动版本
+tw: 未讀取到驅動程式版本
+#17
+es: Mantén el driver gráfico al día; un driver nuevo obliga a precalentar los shaders otra vez.
+fr: Gardez le pilote graphique à jour ; un nouveau pilote oblige à préchauffer les shaders à nouveau.
+de: Halte den Grafiktreiber aktuell; ein neuer Treiber bedeutet, die Shader erneut vorzuwärmen.
+it: Tieni aggiornato il driver grafico; un nuovo driver richiede di preriscaldare di nuovo gli shader.
+pt: Mantenha o driver de vídeo atualizado; um driver novo exige aquecer os shaders de novo.
+pl: Aktualizuj sterownik grafiki; nowy sterownik oznacza ponowne rozgrzewanie shaderów.
+ru: Держите графический драйвер обновлённым; новый драйвер означает повторный прогрев шейдеров.
+ja: グラフィックドライバーは最新に保ってください。新しいドライバーではシェーダーのウォームアップをやり直します。
+ko: 그래픽 드라이버를 최신으로 유지하세요. 새 드라이버에서는 셰이더 예열을 다시 해야 합니다.
+zh: 请保持显卡驱动为最新；新驱动意味着要重新预热着色器。
+tw: 請保持顯示卡驅動程式為最新；新驅動程式意味著要重新預熱著色器。
+#18
+es: Driver %1
+fr: Pilote %1
+de: Treiber %1
+it: Driver %1
+pt: Driver %1
+pl: Sterownik %1
+ru: Драйвер %1
+ja: ドライバー %1
+ko: 드라이버 %1
+zh: 驱动 %1
+tw: 驅動程式 %1
+#19
+es: Un driver nuevo obliga a precalentar los shaders otra vez; el lanzador lo nota y lo avisa.
+fr: Un nouveau pilote oblige à préchauffer les shaders à nouveau ; le lanceur le remarque et le signale.
+de: Ein neuer Treiber bedeutet, die Shader erneut vorzuwärmen; der Launcher bemerkt es und sagt es.
+it: Un nuovo driver richiede di preriscaldare di nuovo gli shader; il launcher se ne accorge e lo dice.
+pt: Um driver novo exige aquecer os shaders de novo; o launcher percebe e avisa.
+pl: Nowy sterownik oznacza ponowne rozgrzewanie shaderów; launcher to zauważa i o tym mówi.
+ru: Новый драйвер означает повторный прогрев шейдеров; лаунчер это замечает и сообщает.
+ja: 新しいドライバーではシェーダーのウォームアップをやり直します。ランチャーが気づいて知らせます。
+ko: 새 드라이버에서는 셰이더 예열을 다시 해야 합니다. 런처가 알아채고 알려 줍니다.
+zh: 新驱动意味着要重新预热着色器；启动器会发现并提示。
+tw: 新驅動程式意味著要重新預熱著色器；啟動器會發現並提示。
+#20
+es: %1 de memoria de vídeo
+fr: %1 de mémoire vidéo
+de: %1 Videospeicher
+it: %1 di memoria video
+pt: %1 de memória de vídeo
+pl: %1 pamięci wideo
+ru: %1 видеопамяти
+ja: ビデオメモリ %1
+ko: 비디오 메모리 %1
+zh: %1 显存
+tw: %1 顯示記憶體
+#21
+es: Detalles del juego ofrece estos cambios para cada juego y puede deshacerlos.
+fr: Les détails du jeu proposent ces changements pour chaque jeu, et peuvent les annuler.
+de: Die Spieldetails bieten diese Änderungen für jedes Spiel an und können sie zurücknehmen.
+it: I dettagli del gioco offrono queste modifiche per ogni gioco e possono annullarle.
+pt: Os detalhes do jogo oferecem essas mudanças para cada jogo e podem desfazê-las.
+pl: Szczegóły gry proponują te zmiany dla każdej gry i mogą je cofnąć.
+ru: В сведениях об игре эти изменения предлагаются для каждой игры, и их можно отменить.
+ja: ゲームの詳細で、ゲームごとにこれらの変更を提案し、元に戻すこともできます。
+ko: 게임 세부 정보에서 게임마다 이 변경을 제안하며, 되돌릴 수도 있습니다.
+zh: 游戏详情会为每个游戏提供这些更改，并可撤销。
+tw: 遊戲詳細資料會為每個遊戲提供這些變更，並可復原。
+#22
+es: %1 GB de RAM
+fr: %1 Go de RAM
+de: %1 GB RAM
+it: %1 GB di RAM
+pt: %1 GB de RAM
+pl: %1 GB RAM
+ru: %1 ГБ ОЗУ
+ja: RAM %1 GB
+ko: RAM %1GB
+zh: %1 GB 内存
+tw: %1 GB 記憶體
+#23
+es: Menos de 16 GB: cierra otros programas antes de jugar.
+fr: Moins de 16 Go : fermez les autres programmes avant de jouer.
+de: Weniger als 16 GB: Schließe andere Programme vor dem Spielen.
+it: Meno di 16 GB: chiudi gli altri programmi prima di giocare.
+pt: Menos de 16 GB: feche outros programas antes de jogar.
+pl: Mniej niż 16 GB: zamknij inne programy przed grą.
+ru: Меньше 16 ГБ: закройте другие программы перед игрой.
+ja: 16 GB 未満です。遊ぶ前にほかのプログラムを閉じてください。
+ko: 16GB 미만입니다. 플레이 전에 다른 프로그램을 닫으세요.
+zh: 少于 16 GB：游玩前请关闭其他程序。
+tw: 少於 16 GB：遊玩前請關閉其他程式。
+#24
+es: 1 mando conectado
+fr: 1 manette connectée
+de: 1 Gamepad verbunden
+it: 1 controller collegato
+pt: 1 controle conectado
+pl: Podłączony 1 pad
+ru: Подключён 1 геймпад
+ja: ゲームパッド 1 台接続
+ko: 게임패드 1개 연결됨
+zh: 已连接 1 个手柄
+tw: 已連接 1 個手把
+#25
+es: %1 mandos conectados
+fr: %1 manettes connectées
+de: %1 Gamepads verbunden
+it: %1 controller collegati
+pt: %1 controles conectados
+pl: Podłączone pady: %1
+ru: Подключено геймпадов: %1
+ja: ゲームパッド %1 台接続
+ko: 게임패드 %1개 연결됨
+zh: 已连接 %1 个手柄
+tw: 已連接 %1 個手把
+#26
+es: No hay ningún mando conectado
+fr: Aucune manette connectée
+de: Kein Gamepad verbunden
+it: Nessun controller collegato
+pt: Nenhum controle conectado
+pl: Brak podłączonego pada
+ru: Геймпад не подключён
+ja: ゲームパッドが接続されていません
+ko: 연결된 게임패드 없음
+zh: 未连接手柄
+tw: 未連接手把
+#27
+es: El teclado y el ratón también sirven. Un mando que conectes después se detecta al arrancar el juego.
+fr: Le clavier et la souris marchent aussi. Une manette branchée plus tard est trouvée au démarrage du jeu.
+de: Tastatur und Maus gehen auch. Ein später angeschlossenes Gamepad wird beim Spielstart gefunden.
+it: Anche tastiera e mouse funzionano. Un controller collegato dopo viene trovato all'avvio del gioco.
+pt: Teclado e mouse também funcionam. Um controle conectado depois é encontrado quando o jogo inicia.
+pl: Klawiatura i mysz też działają. Pad podłączony później zostanie wykryty przy starcie gry.
+ru: Клавиатура и мышь тоже работают. Геймпад, подключённый позже, найдётся при запуске игры.
+ja: キーボードとマウスでも遊べます。後から接続したゲームパッドはゲーム起動時に認識されます。
+ko: 키보드와 마우스로도 됩니다. 나중에 연결한 게임패드는 게임을 시작할 때 인식됩니다.
+zh: 键盘和鼠标也能用。之后插入的手柄会在游戏启动时被识别。
+tw: 鍵盤和滑鼠也能用。之後插入的手把會在遊戲啟動時被偵測到。
+#28
+es: No se pudo usar el archivo de actualización de %1 (%2): se descarga el completo.
+fr: L'archive de mise à jour de %1 n'a pas pu être utilisée (%2) : téléchargement de l'archive complète.
+de: Das Update-Archiv von %1 war nicht nutzbar (%2): Das vollständige wird heruntergeladen.
+it: L'archivio di aggiornamento di %1 non è utilizzabile (%2): si scarica quello completo.
+pt: O arquivo de atualização de %1 não pôde ser usado (%2): baixando o completo.
+pl: Nie udało się użyć archiwum aktualizacji %1 (%2): pobieranie pełnego.
+ru: Архив обновления %1 не подошёл (%2): скачивается полный.
+ja: %1 の更新アーカイブを使えませんでした（%2）。完全版をダウンロードします。
+ko: %1의 업데이트 아카이브를 사용할 수 없습니다(%2). 전체 아카이브를 다운로드합니다.
+zh: 无法使用 %1 的更新包（%2）：改为下载完整包。
+tw: 無法使用 %1 的更新封存（%2）：改為下載完整封存。
+#29
+es: Probando el archivo de actualización %1 sobre la copia instalada.
+fr: Essai de l'archive de mise à jour %1 sur la copie installée.
+de: Das Update-Archiv %1 wird über die installierte Kopie gelegt.
+it: Prova dell'archivio di aggiornamento %1 sulla copia installata.
+pt: Tentando o arquivo de atualização %1 sobre a cópia instalada.
+pl: Próba archiwum aktualizacji %1 na zainstalowanej kopii.
+ru: Пробуем архив обновления %1 поверх установленной копии.
+ja: インストール済みのコピーに更新アーカイブ %1 を試しています。
+ko: 설치된 사본 위에 업데이트 아카이브 %1을(를) 시도합니다.
+zh: 正在把更新包 %1 应用到已安装的副本上。
+tw: 正在把更新封存 %1 套用到已安裝的副本上。
+#30
+es: %1 no está en él
+fr: %1 n'y est pas
+de: %1 ist nicht darin
+it: %1 non è presente
+pt: %1 não está nele
+pl: Nie ma w nim %1
+ru: %1 в нём нет
+ja: %1 が含まれていません
+ko: %1이(가) 들어 있지 않습니다
+zh: 其中没有 %1
+tw: 其中沒有 %1
+#31
+es: Se aplicó %1 sobre una copia del %2 instalado.
+fr: %1 appliquée sur une copie de %2 installé.
+de: %1 über eine Kopie des installierten %2 gelegt.
+it: %1 applicato su una copia di %2 installato.
+pt: %1 aplicado sobre uma cópia do %2 instalado.
+pl: Nałożono %1 na kopię zainstalowanego %2.
+ru: %1 наложен на копию установленного %2.
+ja: インストール済み %2 のコピーに %1 を適用しました。
+ko: 설치된 %2의 사본에 %1을(를) 적용했습니다.
+zh: 已将 %1 应用到已安装 %2 的副本上。
+tw: 已將 %1 套用到已安裝 %2 的副本上。
+#32
+es: La carpeta en la nube %1 no existe.
+fr: Le dossier cloud %1 n'existe pas.
+de: Der Cloud-Ordner %1 ist nicht da.
+it: La cartella cloud %1 non esiste.
+pt: A pasta na nuvem %1 não existe.
+pl: Folderu w chmurze %1 nie ma.
+ru: Облачной папки %1 нет.
+ja: クラウドフォルダー %1 がありません。
+ko: 클라우드 폴더 %1이(가) 없습니다.
+zh: 云文件夹 %1 不存在。
+tw: 雲端資料夾 %1 不存在。
+#33
+es: El script de %1 no está: %2
+fr: Le script de %1 est introuvable : %2
+de: Das %1-Skript ist nicht da: %2
+it: Lo script di %1 non c'è: %2
+pt: O script de %1 não está lá: %2
+pl: Brak skryptu %1: %2
+ru: Скрипта %1 нет: %2
+ja: %1 のスクリプトがありません: %2
+ko: %1 스크립트가 없습니다: %2
+zh: 找不到 %1 脚本：%2
+tw: 找不到 %1 指令碼：%2
+#34
+es: Script %1: %2
+fr: Script %1 : %2
+de: Skript %1: %2
+it: Script %1: %2
+pt: Script %1: %2
+pl: Skrypt %1: %2
+ru: Скрипт %1: %2
+ja: スクリプト %1: %2
+ko: 스크립트 %1: %2
+zh: 脚本 %1：%2
+tw: 指令碼 %1：%2
+#35
+es: Script %1: detenido por tardar demasiado.
+fr: Script %1 : arrêté après avoir tourné trop longtemps.
+de: Skript %1: nach zu langer Laufzeit gestoppt.
+it: Script %1: fermato perché durava troppo.
+pt: Script %1: interrompido por demorar demais.
+pl: Skrypt %1: zatrzymany, bo działał zbyt długo.
+ru: Скрипт %1: остановлен, работал слишком долго.
+ja: スクリプト %1: 実行時間が長すぎたため停止しました。
+ko: 스크립트 %1: 너무 오래 실행되어 중지했습니다.
+zh: 脚本 %1：运行过久，已停止。
+tw: 指令碼 %1：執行過久，已停止。
+#36
+es: Script %1: terminó con código %2.
+fr: Script %1 : terminé avec le code %2.
+de: Skript %1: mit Code %2 beendet.
+it: Script %1: terminato con codice %2.
+pt: Script %1: terminou com código %2.
+pl: Skrypt %1: zakończony kodem %2.
+ru: Скрипт %1: завершён с кодом %2.
+ja: スクリプト %1: コード %2 で終了しました。
+ko: 스크립트 %1: 코드 %2(으)로 끝났습니다.
+zh: 脚本 %1：以代码 %2 结束。
+tw: 指令碼 %1：以代碼 %2 結束。
+#37
+es: Script %1: no se pudo iniciar: %2
+fr: Script %1 : impossible de démarrer : %2
+de: Skript %1: konnte nicht starten: %2
+it: Script %1: impossibile avviare: %2
+pt: Script %1: não foi possível iniciar: %2
+pl: Skrypt %1: nie udało się uruchomić: %2
+ru: Скрипт %1: не удалось запустить: %2
+ja: スクリプト %1: 開始できませんでした: %2
+ko: 스크립트 %1: 시작하지 못했습니다: %2
+zh: 脚本 %1：无法启动：%2
+tw: 指令碼 %1：無法啟動：%2
+#38
+es: Steam está abierto. Cierra Steam (Steam → Salir) y vuelve a intentarlo: Steam reescribe sus accesos directos al cerrarse.
+fr: Steam est ouvert. Fermez Steam (Steam → Quitter), puis réessayez : Steam réécrit ses raccourcis en quittant.
+de: Steam ist offen. Schließe Steam (Steam → Beenden) und versuche es erneut: Steam schreibt seine Verknüpfungen beim Beenden neu.
+it: Steam è aperto. Chiudi Steam (Steam → Esci) e riprova: Steam riscrive le sue scorciatoie quando si chiude.
+pt: O Steam está aberto. Feche o Steam (Steam → Sair) e tente de novo: o Steam regrava seus atalhos ao fechar.
+pl: Steam jest otwarty. Zamknij Steam (Steam → Wyjdź) i spróbuj ponownie: Steam przepisuje skróty przy zamykaniu.
+ru: Steam открыт. Закройте Steam (Steam → Выход) и попробуйте снова: Steam перезаписывает ярлыки при выходе.
+ja: Steam が開いています。Steam を終了（Steam → 終了）してからやり直してください。Steam は終了時にショートカットを書き直します。
+ko: Steam이 열려 있습니다. Steam을 종료(Steam → 종료)한 뒤 다시 시도하세요. Steam은 종료할 때 바로 가기를 다시 씁니다.
+zh: Steam 正在运行。请关闭 Steam（Steam → 退出）后再试：Steam 退出时会重写其快捷方式。
+tw: Steam 正在執行。請關閉 Steam（Steam → 結束）後再試：Steam 結束時會重寫其捷徑。
+#39
+es: No hay carpeta de usuario de Steam en %1.
+fr: Aucun dossier d'utilisateur Steam dans %1.
+de: Kein Steam-Benutzerordner unter %1.
+it: Nessuna cartella utente di Steam in %1.
+pt: Nenhuma pasta de usuário do Steam em %1.
+pl: Brak folderu użytkownika Steam w %1.
+ru: Нет папки пользователя Steam в %1.
+ja: %1 に Steam のユーザーフォルダーがありません。
+ko: %1에 Steam 사용자 폴더가 없습니다.
+zh: %1 中没有 Steam 用户文件夹。
+tw: %1 中沒有 Steam 使用者資料夾。
+#40
+es: %1 no tiene el formato que escribe Steam, así que se deja como está.
+fr: %1 n'est pas au format écrit par Steam, il est donc laissé tel quel.
+de: %1 ist nicht im Format, das Steam schreibt, und bleibt daher, wie es ist.
+it: %1 non è nel formato scritto da Steam, quindi resta com'è.
+pt: %1 não está no formato que o Steam grava, então fica como está.
+pl: %1 nie jest w formacie zapisywanym przez Steam, więc zostaje bez zmian.
+ru: %1 не в том формате, который пишет Steam, поэтому он оставлен как есть.
+ja: %1 は Steam が書く形式ではないため、そのままにします。
+ko: %1은(는) Steam이 쓰는 형식이 아니어서 그대로 둡니다.
+zh: %1 不是 Steam 写入的格式，因此保持原样。
+tw: %1 不是 Steam 寫入的格式，因此保持原樣。
+#41
+es: Controles de %1
+fr: Commandes de %1
+de: Steuerung von %1
+it: Controlli di %1
+pt: Controles do %1
+pl: Sterowanie %1
+ru: Управление %1
+ja: %1 の操作
+ko: %1 조작
+zh: %1 操作
+tw: %1 操作
+#42
+es: Teclas de ratón y teclado, como las tiene el controls.ini de larp. Varias teclas para una acción van separadas por comas (W, UP); none la deja sin asignar; un campo vacío es el valor por defecto de larp. larp lee el archivo al arrancar el juego, y su página de controles de F10 también guarda en él.
+fr: Touches clavier et souris, telles que dans le controls.ini de larp. Plusieurs touches pour une action se séparent par des virgules (W, UP) ; none la laisse sans touche ; un champ vide est la valeur par défaut de larp. larp lit le fichier au démarrage du jeu, et sa page de commandes F10 y enregistre aussi.
+de: Maus- und Tastaturtasten, wie sie in larps controls.ini stehen. Mehrere Tasten für eine Aktion mit Kommas (W, UP); none lässt sie unbelegt; ein leeres Feld ist larps Standard. larp liest die Datei beim Spielstart, und seine F10-Steuerungsseite speichert ebenfalls darin.
+it: Tasti di mouse e tastiera, come nel controls.ini di larp. Più tasti per un'azione vanno separati da virgole (W, UP); none la lascia senza tasto; un campo vuoto è il valore predefinito di larp. larp legge il file all'avvio del gioco, e anche la sua pagina dei controlli F10 vi salva.
+pt: Teclas de mouse e teclado, como estão no controls.ini do larp. Várias teclas para uma ação vão separadas por vírgulas (W, UP); none deixa sem tecla; um campo vazio é o padrão do larp. O larp lê o arquivo ao iniciar o jogo, e sua página de controles do F10 também salva nele.
+pl: Klawisze myszy i klawiatury, jak w controls.ini larpa. Kilka klawiszy dla jednej akcji oddziel przecinkami (W, UP); none zostawia ją bez klawisza; puste pole to domyślna wartość larpa. larp czyta plik przy starcie gry, a jego strona sterowania pod F10 też do niego zapisuje.
+ru: Клавиши мыши и клавиатуры, как в controls.ini у larp. Несколько клавиш для одного действия — через запятую (W, UP); none оставляет его без клавиши; пустое поле — значение larp по умолчанию. larp читает файл при запуске игры, и его страница управления в F10 тоже сохраняет в него.
+ja: larp の controls.ini にあるマウスとキーボードのキーです。1 つの操作に複数のキーはカンマで区切ります（W, UP）。none は割り当てなし、空欄は larp の既定値です。larp はゲーム起動時にこのファイルを読み、F10 の操作ページもここに保存します。
+ko: larp의 controls.ini에 있는 마우스와 키보드 키입니다. 한 동작에 여러 키는 쉼표로 구분합니다(W, UP). none은 할당하지 않고, 빈 칸은 larp의 기본값입니다. larp는 게임을 시작할 때 이 파일을 읽고, F10 조작 페이지도 여기에 저장합니다.
+zh: 鼠标和键盘按键，与 larp 的 controls.ini 一致。一个动作的多个按键用逗号分隔（W, UP）；none 表示不绑定；留空表示使用 larp 的默认值。larp 在游戏启动时读取此文件，其 F10 操作页面也会保存到这里。
+tw: 滑鼠和鍵盤按鍵，與 larp 的 controls.ini 一致。一個動作的多個按鍵用逗號分隔（W, UP）；none 表示不綁定；留空表示使用 larp 的預設值。larp 在遊戲啟動時讀取此檔案，其 F10 操作頁面也會儲存到這裡。
+#43
+es: Todos los juegos (controls.ini)
+fr: Tous les jeux (controls.ini)
+de: Alle Spiele (controls.ini)
+it: Tutti i giochi (controls.ini)
+pt: Todos os jogos (controls.ini)
+pl: Wszystkie gry (controls.ini)
+ru: Все игры (controls.ini)
+ja: すべてのゲーム（controls.ini）
+ko: 모든 게임 (controls.ini)
+zh: 所有游戏（controls.ini）
+tw: 所有遊戲（controls.ini）
+#44
+es: Este juego usa sus propios controles
+fr: Ce jeu utilise ses propres commandes
+de: Dieses Spiel nutzt eine eigene Steuerung
+it: Questo gioco usa controlli propri
+pt: Este jogo usa controles próprios
+pl: Ta gra używa własnego sterowania
+ru: У этой игры своё управление
+ja: このゲームは専用の操作を使う
+ko: 이 게임은 전용 조작을 사용
+zh: 此游戏使用自己的操作设置
+tw: 此遊戲使用自己的操作設定
+#45
+es: No se encontró el controls.example.ini de larp en su carpeta, así que solo aparecen las teclas que ya están en el archivo.
+fr: Le controls.example.ini de larp est introuvable dans son dossier : seules les touches déjà dans le fichier sont listées.
+de: larps controls.example.ini wurde in seinem Ordner nicht gefunden, daher stehen nur die Tasten da, die schon in der Datei sind.
+it: Il controls.example.ini di larp non è nella sua cartella, quindi sono elencati solo i tasti già presenti nel file.
+pt: O controls.example.ini do larp não foi encontrado na pasta dele, então só aparecem as teclas que já estão no arquivo.
+pl: Nie znaleziono controls.example.ini larpa w jego folderze, więc widać tylko klawisze, które już są w pliku.
+ru: controls.example.ini от larp не найден в его папке, поэтому показаны только клавиши, уже записанные в файле.
+ja: larp のフォルダーに controls.example.ini が見つからないため、ファイルにすでにあるキーだけを表示します。
+ko: larp 폴더에서 controls.example.ini를 찾지 못해, 파일에 이미 있는 키만 표시합니다.
+zh: 在 larp 文件夹中找不到 controls.example.ini，因此只列出文件中已有的按键。
+tw: 在 larp 資料夾中找不到 controls.example.ini，因此只列出檔案中已有的按鍵。
+#46
+es: No es un nombre de tecla: %1. Usa nombres como W, SPACE, MOUSE4, separados por comas.
+fr: Pas un nom de touche : %1. Utilisez des noms comme W, SPACE, MOUSE4, séparés par des virgules.
+de: Kein Tastenname: %1. Nutze Namen wie W, SPACE, MOUSE4, durch Kommas getrennt.
+it: Non è un nome di tasto: %1. Usa nomi come W, SPACE, MOUSE4, separati da virgole.
+pt: Não é um nome de tecla: %1. Use nomes como W, SPACE, MOUSE4, separados por vírgulas.
+pl: To nie nazwa klawisza: %1. Użyj nazw jak W, SPACE, MOUSE4, oddzielonych przecinkami.
+ru: Это не название клавиши: %1. Используйте названия вроде W, SPACE, MOUSE4 через запятую.
+ja: キー名ではありません: %1。W、SPACE、MOUSE4 のような名前をカンマ区切りで使ってください。
+ko: 키 이름이 아닙니다: %1. W, SPACE, MOUSE4 같은 이름을 쉼표로 구분해 쓰세요.
+zh: 不是按键名称：%1。请使用 W、SPACE、MOUSE4 等名称，以逗号分隔。
+tw: 不是按鍵名稱：%1。請使用 W、SPACE、MOUSE4 等名稱，以逗號分隔。
+#47
+es: Este juego usa los controles que comparten todos los juegos. Activa sus propios controles para cambiarlos solo para él.
+fr: Ce jeu utilise les commandes communes à tous les jeux. Activez ses propres commandes pour les changer pour lui seul.
+de: Dieses Spiel nutzt die Steuerung, die alle Spiele teilen. Schalte seine eigene Steuerung ein, um sie nur für dieses Spiel zu ändern.
+it: Questo gioco usa i controlli condivisi da tutti i giochi. Attiva i suoi controlli propri per cambiarli solo per lui.
+pt: Este jogo usa os controles compartilhados por todos os jogos. Ative os controles próprios para mudá-los só para ele.
+pl: Ta gra używa sterowania wspólnego dla wszystkich gier. Włącz jej własne sterowanie, aby zmienić je tylko dla niej.
+ru: Эта игра использует общее для всех игр управление. Включите для неё своё управление, чтобы менять его только для неё.
+ja: このゲームは全ゲーム共通の操作を使っています。このゲームだけ変えるには、専用の操作をオンにしてください。
+ko: 이 게임은 모든 게임이 공유하는 조작을 씁니다. 이 게임만 바꾸려면 전용 조작을 켜세요.
+zh: 此游戏使用所有游戏共用的操作设置。打开其专用操作设置，即可只为它更改。
+tw: 此遊戲使用所有遊戲共用的操作設定。開啟其專用操作設定，即可只為它變更。
+#48
+es: Archivo: %1
+fr: Fichier : %1
+de: Datei: %1
+it: File: %1
+pt: Arquivo: %1
+pl: Plik: %1
+ru: Файл: %1
+ja: ファイル: %1
+ko: 파일: %1
+zh: 文件：%1
+tw: 檔案：%1
+#49
+es: Archivo: %1 (se crea al guardar)
+fr: Fichier : %1 (créé à l'enregistrement)
+de: Datei: %1 (wird beim Speichern angelegt)
+it: File: %1 (creato al salvataggio)
+pt: Arquivo: %1 (criado ao salvar)
+pl: Plik: %1 (powstanie przy zapisie)
+ru: Файл: %1 (создаётся при сохранении)
+ja: ファイル: %1（保存時に作成）
+ko: 파일: %1 (저장할 때 생성)
+zh: 文件：%1（保存时创建）
+tw: 檔案：%1（儲存時建立）
+#50
+es: Este PC
+fr: Ce PC
+de: Dieser PC
+it: Questo PC
+pt: Este PC
+pl: Ten komputer
+ru: Этот ПК
+ja: この PC
+ko: 이 PC
+zh: 此电脑
+tw: 本機
+#51
+es: Leyendo este PC…
+fr: Lecture de ce PC…
+de: Dieser PC wird gelesen…
+it: Lettura di questo PC…
+pt: Lendo este PC…
+pl: Odczytywanie tego komputera…
+ru: Чтение этого ПК…
+ja: この PC を読み取り中…
+ko: 이 PC를 읽는 중…
+zh: 正在读取此电脑…
+tw: 正在讀取本機…
+#52
+es: Añadir a Steam...
+fr: Ajouter à Steam...
+de: Zu Steam hinzufügen...
+it: Aggiungi a Steam...
+pt: Adicionar ao Steam...
+pl: Dodaj do Steam...
+ru: Добавить в Steam...
+ja: Steam に追加...
+ko: Steam에 추가...
+zh: 添加到 Steam...
+tw: 加入 Steam...
+#53
+es: Scripts de este juego...
+fr: Scripts de ce jeu...
+de: Skripte für dieses Spiel...
+it: Script per questo gioco...
+pt: Scripts deste jogo...
+pl: Skrypty tej gry...
+ru: Скрипты этой игры...
+ja: このゲームのスクリプト...
+ko: 이 게임의 스크립트...
+zh: 此游戏的脚本...
+tw: 此遊戲的指令碼...
+#54
+es: Informar de un problema a LarpCity...
+fr: Signaler un problème à LarpCity...
+de: Problem an LarpCity melden...
+it: Segnala un problema a LarpCity...
+pt: Relatar um problema ao LarpCity...
+pl: Zgłoś problem do LarpCity...
+ru: Сообщить о проблеме в LarpCity...
+ja: LarpCity に問題を報告...
+ko: LarpCity에 문제 신고...
+zh: 向 LarpCity 报告问题...
+tw: 向 LarpCity 回報問題...
+#55
+es: Añadir %1 a Steam
+fr: Ajouter %1 à Steam
+de: %1 zu Steam hinzufügen
+it: Aggiungi %1 a Steam
+pt: Adicionar %1 ao Steam
+pl: Dodaj %1 do Steam
+ru: Добавить %1 в Steam
+ja: %1 を Steam に追加
+ko: %1을(를) Steam에 추가
+zh: 将 %1 添加到 Steam
+tw: 將 %1 加入 Steam
+#56
+es: Steam no está instalado en este PC, o aún no se ha abierto.
+fr: Steam n'est pas installé sur ce PC, ou n'a pas encore été ouvert.
+de: Steam ist auf diesem PC nicht installiert oder wurde noch nie geöffnet.
+it: Steam non è installato su questo PC, o non è ancora stato aperto.
+pt: O Steam não está instalado neste PC ou ainda não foi aberto.
+pl: Steam nie jest zainstalowany na tym komputerze albo nie był jeszcze otwierany.
+ru: Steam не установлен на этом ПК или ещё не открывался.
+ja: この PC に Steam がインストールされていないか、まだ一度も開かれていません。
+ko: 이 PC에 Steam이 설치되어 있지 않거나 아직 한 번도 열리지 않았습니다.
+zh: 此电脑未安装 Steam，或尚未打开过。
+tw: 本機未安裝 Steam，或尚未開啟過。
+#57
+es: Steam aún no tiene ningún usuario con sesión iniciada en este PC. Abre Steam e inicia sesión una vez, y vuelve a intentarlo.
+fr: Steam n'a encore aucun utilisateur connecté sur ce PC. Ouvrez Steam et connectez-vous une fois, puis réessayez.
+de: Steam hat auf diesem PC noch keinen angemeldeten Benutzer. Öffne Steam, melde dich einmal an und versuche es erneut.
+it: Steam non ha ancora un utente che abbia effettuato l'accesso su questo PC. Apri Steam, accedi una volta e riprova.
+pt: O Steam ainda não tem usuário conectado neste PC. Abra o Steam, entre uma vez e tente de novo.
+pl: Steam nie ma jeszcze zalogowanego użytkownika na tym komputerze. Otwórz Steam, zaloguj się raz i spróbuj ponownie.
+ru: В Steam на этом ПК ещё никто не входил. Откройте Steam, войдите один раз и попробуйте снова.
+ja: この PC の Steam にはまだサインインしたユーザーがいません。Steam を開いて一度サインインしてから、やり直してください。
+ko: 이 PC의 Steam에 아직 로그인한 사용자가 없습니다. Steam을 열어 한 번 로그인한 뒤 다시 시도하세요.
+zh: 此电脑上的 Steam 还没有登录过的用户。请打开 Steam 登录一次后再试。
+tw: 本機的 Steam 還沒有登入過的使用者。請開啟 Steam 登入一次後再試。
+#58
+es: Steam recibe un acceso directo llamado %1 que abre XSEmu Reloaded y juega a este juego, con su arte. Va en %2, y el archivo tal como estaba se guarda al lado como shortcuts.vdf.xsemu.bak.
+fr: Steam reçoit un raccourci nommé %1 qui ouvre XSEmu Reloaded et lance ce jeu, avec ses illustrations. Il va dans %2, et le fichier tel qu'il était est gardé à côté sous le nom shortcuts.vdf.xsemu.bak.
+de: Steam bekommt eine Verknüpfung namens %1, die XSEmu Reloaded öffnet und dieses Spiel spielt, mit seinen Bildern. Sie kommt in %2, und die Datei, wie sie war, bleibt daneben als shortcuts.vdf.xsemu.bak.
+it: Steam riceve una scorciatoia chiamata %1 che apre XSEmu Reloaded e avvia questo gioco, con le sue immagini. Va in %2, e il file com'era resta accanto come shortcuts.vdf.xsemu.bak.
+pt: O Steam recebe um atalho chamado %1 que abre o XSEmu Reloaded e joga este jogo, com sua arte. Ele vai em %2, e o arquivo como estava fica ao lado como shortcuts.vdf.xsemu.bak.
+pl: Steam dostaje skrót o nazwie %1, który otwiera XSEmu Reloaded i uruchamia tę grę, z jej grafikami. Trafia do %2, a plik w dawnej postaci zostaje obok jako shortcuts.vdf.xsemu.bak.
+ru: В Steam появится ярлык %1, который открывает XSEmu Reloaded и запускает эту игру, с её обложками. Он записывается в %2, а файл в прежнем виде сохраняется рядом как shortcuts.vdf.xsemu.bak.
+ja: Steam に %1 という名前のショートカットが追加され、XSEmu Reloaded を開いてこのゲームを遊べます（アートワーク付き）。書き込み先は %2 で、元のファイルは shortcuts.vdf.xsemu.bak として隣に残します。
+ko: Steam에 %1(이)라는 바로 가기가 생겨 XSEmu Reloaded를 열고 이 게임을 실행합니다(아트워크 포함). %2에 기록되며, 원래 파일은 옆에 shortcuts.vdf.xsemu.bak으로 남깁니다.
+zh: Steam 会得到一个名为 %1 的快捷方式，它会打开 XSEmu Reloaded 并运行此游戏，附带图片。它写入 %2，原文件会以 shortcuts.vdf.xsemu.bak 保留在旁边。
+tw: Steam 會得到一個名為 %1 的捷徑，它會開啟 XSEmu Reloaded 並執行此遊戲，附帶圖片。它寫入 %2，原檔案會以 shortcuts.vdf.xsemu.bak 保留在旁邊。

@@ -146,6 +146,28 @@ arreglo del botón Quitar) llegaron en la v0.7.0 y ya están en la base.
   README de LarpCity según las notas; `LARP_DS_LIGHTBAR`, la exposición y el HDR por nits no se han
   puesto porque las notas no dicen qué valores aceptan.
 
+## Sexta sesión (8 de diciembre de 2026): informe de funciones, bloque 2
+
+- Hecho el bloque 2 (ver CAMBIOS.md): actualizador de larp con canales, SHA-256 obligatorio y archivo
+  UPDATE con vuelta al FULL; historial de partidas con etiquetas, copias conservadas y carpeta en la
+  nube; «Este PC» en la primera ejecución; editor de `controls.ini` con archivo por juego; Añadir a
+  Steam; scripts al empezar y al terminar; informe de fallo para LarpCity.
+- **Errores encontrados por los tests**: dos copias de partidas hechas en el mismo segundo en dos PC
+  distintos tenían el mismo nombre y la de la nube no se traía; ahora cada copia guarda el equipo que
+  la hizo y la traída recuerda su nombre de origen (`SaveSnapshots::pullFromCloud`). La miniz del
+  proyecto se compila sin escritura de ZIP, así que el informe escribe su ZIP sin comprimir, como
+  `SaveArchive`; comprobado con el `zipfile` de Python.
+- **Pruebas nuevas** en `tst_tuning` (20 casos en total): archivo UPDATE y canales del catálogo real,
+  historial con etiquetas y nube entre dos «PC», «Este PC», `controls.ini` (comentarios, copia, archivo
+  por juego y la variable que llega a larp), VDF binario de Steam (lectura y escritura byte a byte,
+  appid, arte, archivo que no es de Steam), scripts (variables, código de salida, tiempo agotado) e
+  informe (texto, limpieza de rutas, ZIP sin volcados). En `tst_runnerupdate`: canales, SHA-256 y
+  archivo UPDATE contra un GitHub de prueba.
+- **Sin probar**: una actualización real de larp con su archivo UPDATE, la carpeta en la nube con
+  OneDrive de verdad, Steam real (abrir el acceso directo y ver el arte), `larp.exe zip-logs` real, y
+  la página de controles de F10 leyendo un archivo por juego.
+- `--play <id>` abre otra instancia del lanzador si ya hay una abierta (no hay instancia única).
+
 ## Aviso
 
 Durante la sesión se instaló el paquete de Python `jsonschema` (con `pip`) para ejecutar el

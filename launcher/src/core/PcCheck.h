@@ -1,0 +1,35 @@
+#pragma once
+
+#include <QList>
+#include <QString>
+
+struct HardwareInfo;
+
+// XSEmu Reloaded: the first launch's look at this PC, one line a check: Windows, the GPU and which
+// larp build suits it, its driver, video memory (with the memory assistant's advice), RAM and a
+// gamepad. Nothing here changes anything; the lines only say what was found.
+namespace PcCheck {
+
+struct Item {
+    enum class Level { Ok, Note, Warn } level = Level::Ok;
+    QString title;  // "Windows 11 (build 26100)"
+    QString detail; // what it means for the games; may be empty
+};
+
+struct Input {
+    bool windows = true;
+    int windowsMajor = 0;  // 10 for both Windows 10 and 11
+    int windowsBuild = 0;  // 22000 and up is Windows 11
+    int gamepads = -1;     // connected XInput pads; -1 unknown
+};
+
+QList<Item> check(const HardwareInfo& hw, const Input& in);
+
+// This PC's Windows and the pads XInput sees now (xinput1_4.dll from System32, loaded only for this).
+Input current();
+int connectedGamepads();
+
+// The runner the GPU's vendor suits: "larp" (NVIDIA), "larp-amd" (AMD), empty when neither.
+QString runnerForVendor(quint32 vendorId);
+
+}

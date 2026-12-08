@@ -4,9 +4,12 @@
 
 #include "app/Services.h"
 #include "core/DiscordPresence.h"
+#include "widgets/Button.h"
 #include "widgets/Text.h"
 #include "widgets/Toggle.h"
 
+#include <QDir>
+#include <QFileDialog>
 #include <QLineEdit>
 
 // XSEmu Reloaded: what the launcher does while a game runs. Keep awake: AppSettings::keepAwake, read by
@@ -49,6 +52,40 @@ QWidget* SettingsSections::session(Services& s)
         if (ok)
             s.settings.setDiscordClientId(text);
     });
+
+    // the player's own scripts (SessionScripts): a game's own, set from Game details, goes first
+    sec.caps(XT("Scripts"));
+    const auto scriptRow = [&s, &sec](const QString& title, const QString& what, auto get, auto set) {
+        auto* file = new Label(get().isEmpty() ? XT("None") : QDir::toNativeSeparators(get()), Label::Style::Small, Theme::Role::Text2);
+        file->setWordWrap(true);
+        auto* pick = new Button(XT("Choose"), Button::Variant::Secondary, Button::Size::Small);
+        auto* clear = new Button(XT("Clear"), Button::Variant::Ghost, Button::Size::Small);
+        clear->setVisible(!get().isEmpty());
+        SettingsKit::Row* row = sec.row(title, what);
+        row->addControl(pick);
+        row->addControl(clear);
+        sec.add(file);
+        QObject::connect(pick, &Button::clicked, pick, [&s, pick, file, clear, title, get, set] {
+            const QString path = QFileDialog::getOpenFileName(pick->window(), title, get(),
+                                                              XT("Scripts and programs (*.ps1 *.cmd *.bat *.exe *.sh);;All files (*)"));
+            if (path.isEmpty())
+                return;
+            set(path);
+            file->setText(QDir::toNativeSeparators(path));
+            clear->show();
+        });
+        QObject::connect(clear, &Button::clicked, clear, [file, clear, set] {
+            set(QString());
+            file->setText(XT("None"));
+            clear->hide();
+        });
+    };
+    scriptRow(XT("When a game starts"),
+              XT("Runs beside the game once it has started, without holding it up. It gets XSEMU_EVENT, XSEMU_TITLE_ID, XSEMU_GAME, XSEMU_GAME_NAME, XSEMU_RUNNER, XSEMU_PID and XSEMU_MODS; its output goes to the game's log, and it is stopped after two minutes."),
+              [&s] { return s.settings.scriptStart(); }, [&s](const QString& p) { s.settings.setScriptStart(p); });
+    scriptRow(XT("When a game ends"),
+              XT("Runs after the game has closed, with the same variables and XSEMU_EXIT_CODE."),
+              [&s] { return s.settings.scriptEnd(); }, [&s](const QString& p) { s.settings.setScriptEnd(p); });
     sec.finish();
     return sec.page;
 }

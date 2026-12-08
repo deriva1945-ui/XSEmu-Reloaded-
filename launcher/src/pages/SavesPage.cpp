@@ -23,6 +23,9 @@
 #include "widgets/PageHeader.h"
 #include "widgets/ProgressBlock.h"
 #include "widgets/Text.h"
+#include "widgets/Toggle.h"
+#include <QLineEdit>
+#include <QTimer>
 
 #include <QApplication>
 #include <QComboBox>
@@ -394,26 +397,73 @@ void SavesPage::render(const QList<Inventory>& inventory)
         }
         m_rows->addWidget(card);
     }
-    // XSEmu Reloaded: the copies of the saves taken before each session (SaveSnapshots), newest first
-    const QList<SaveSnapshots::Snapshot> snapshots = SaveSnapshots::list(Paths::launcherDataDir(), m_title->package);
+    // XSEmu Reloaded: the save history (SaveSnapshots): the copies taken before each session, by hand
+    // or before a restore, newest first, each with its tag; the cloud folder's copies come back too
+    const QString appData = Paths::launcherDataDir();
+    const QList<SaveSnapshots::Snapshot> snapshots = SaveSnapshots::list(appData, m_title->package);
+    const QString cloud = m_s.settings.saveCloudFolder();
     if (!snapshots.isEmpty()) {
-        auto* card = new Shell(XT("Copies before each session"), QStringLiteral("clock"));
+        auto* card = new Shell(XT("Save history"), QStringLiteral("clock"));
         card->setObjectName(QStringLiteral("saveSnapshots"));
-        card->addHeaderWidget(new Badge(XT("Newest %1 kept").arg(SaveSnapshots::kKeep), Theme::Tone::Neutral, Badge::Kind::Chip));
+        card->addHeaderWidget(new Badge(XT("Newest %1 kept").arg(m_s.settings.saveHistoryKeep()), Theme::Tone::Neutral, Badge::Kind::Chip));
+        // a copy now, of the folder the newest copy came from
+        const SaveSnapshots::Snapshot newest = snapshots.first();
+        auto* now = new Button(XT("Copy now"), Button::Variant::Secondary, Button::Size::Tiny);
+        now->setObjectName(QStringLiteral("snapshotNow"));
+        card->addHeaderWidget(now);
+        connect(now, &Button::clicked, this, [this, newest, appData, cloud] {
+            const int keep = m_s.settings.saveHistoryKeep();
+            runJob(XT("Copying the saves"), XT("A copy of the saves is in the history."), {newest.runner},
+                   [newest, appData, cloud, keep](const Saves::Progress&) {
+                QString error;
+                SaveSnapshots::Snapshot made;
+                if (!SaveSnapshots::take(appData, newest.game, newest.runner, newest.saves, QStringLiteral("manual"), &error, &made, keep))
+                    return error;
+                if (!cloud.isEmpty() && !made.path.isEmpty())
+                    SaveSnapshots::toCloud(made, cloud, &error);
+                return error;
+            });
+        });
+        if (!cloud.isEmpty()) {
+            auto* pull = new Button(XT("Get from the cloud folder"), Button::Variant::Ghost, Button::Size::Tiny);
+            pull->setObjectName(QStringLiteral("snapshotPull"));
+            pull->setToolTip(QDir::toNativeSeparators(SaveSnapshots::cloudRoot(cloud)));
+            card->addHeaderWidget(pull);
+            connect(pull, &Button::clicked, this, [this, appData, cloud, game = newest.game, runner = newest.runner] {
+                runJob(XT("Getting copies from the cloud folder"), XT("The history has the copies the cloud folder held."), {runner},
+                       [appData, cloud, game](const Saves::Progress&) {
+                    QString error;
+                    int copied = 0;
+                    SaveSnapshots::pullFromCloud(appData, cloud, game, &copied, &error);
+                    return error;
+                });
+            });
+        }
         QVBoxLayout* layout = card->body();
         bool first = true;
         for (const SaveSnapshots::Snapshot& snap : snapshots) {
             if (!std::exchange(first, false))
                 layout->addWidget(Panel::rule());
-            const QString what = snap.reason == QLatin1String("restore") ? XT("Before a restore") : XT("Before a session");
-            auto* row = new SaveRow(QStringLiteral("clock"), XT("%1 with %2").arg(what, runnerName(snap.runner)),
-                                    XT("%1  ·  %2").arg(when(snap.at), Format::bytes(snap.bytes)));
+            const QString what = snap.reason == QLatin1String("restore") ? XT("Before a restore")
+                                 : snap.reason == QLatin1String("manual") ? XT("Copied by hand")
+                                 : snap.reason == QLatin1String("import") ? XT("Before the import")
+                                                                          : XT("Before a session");
+            QString title = XT("%1 with %2").arg(what, runnerName(snap.runner));
+            if (!snap.tag.isEmpty())
+                title = QStringLiteral("“%1”  ·  %2").arg(snap.tag, title);
+            QString detail = XT("%1  ·  %2").arg(when(snap.at), Format::bytes(snap.bytes));
+            if (snap.pinned)
+                detail += QStringLiteral("  ·  ") + XT("kept");
+            auto* row = new SaveRow(snap.pinned ? QStringLiteral("save") : QStringLiteral("clock"), title, detail);
+            auto* tag = new Button(XT("Tag"), Button::Variant::Ghost, Button::Size::Tiny);
+            tag->setObjectName(QStringLiteral("tagSnapshot-") + QFileInfo(snap.path).fileName());
+            row->addButton(tag);
             auto* restore = new Button(XT("Restore"), Button::Variant::Secondary, Button::Size::Tiny);
             restore->setObjectName(QStringLiteral("restoreSnapshot-") + QFileInfo(snap.path).fileName());
             row->addButton(restore);
             layout->addWidget(row);
-            connect(restore, &Button::clicked, this, [this, snap] {
-                const QString appData = Paths::launcherDataDir();
+            connect(tag, &Button::clicked, this, [this, snap] { tagSnapshot(snap); });
+            connect(restore, &Button::clicked, this, [this, snap, appData] {
                 runJob(XT("Restoring the saves"), XT("The saves are as they were %1. What was there is kept as a copy too.").arg(when(snap.at)),
                        {snap.runner}, [snap, appData](const Saves::Progress&) {
                     QString error;
@@ -611,4 +661,43 @@ void SavesPage::showArchiveProgressForScreenshot()
     m_progress->setState(ProgressBlock::State::Running);
     showProgress(384 * 1024, 640 * 1024);
     m_progress->show();
+}
+
+// XSEmu Reloaded: a snapshot's tag and whether the history keeps it whatever the limit
+void SavesPage::tagSnapshot(const SaveSnapshots::Snapshot& snap)
+{
+    auto* d = new Dialog(window(), 420);
+    d->setObjectName(QStringLiteral("tagSnapshotDialog"));
+    d->setTitle(XT("Tag this copy"));
+    auto* name = new QLineEdit(snap.tag);
+    name->setProperty("framed", true);
+    name->setPlaceholderText(XT("Before the last mission"));
+    name->setMaxLength(80);
+    d->body()->addWidget(name);
+    auto* keepRow = new QHBoxLayout;
+    keepRow->addWidget(new Label(XT("Keep it whatever the limit"), Label::Style::Small, Theme::Role::Text2), 1);
+    auto* keep = new Toggle;
+    keep->setChecked(snap.pinned);
+    keepRow->addWidget(keep);
+    d->body()->addLayout(keepRow);
+    auto* problem = new Label({}, Label::Style::Caption, Theme::Role::Danger);
+    problem->setWordWrap(true);
+    problem->hide();
+    d->body()->addWidget(problem);
+    auto* cancel = new Button(XT("Cancel"), Button::Variant::Secondary, Button::Size::Small);
+    auto* save = new Button(XT("Save"), Button::Variant::Primary, Button::Size::Small);
+    connect(cancel, &Button::clicked, d, &Dialog::dismiss);
+    connect(save, &Button::clicked, d, [this, d, snap, name, keep, problem] {
+        QString error;
+        if (!SaveSnapshots::setTag(snap, name->text(), keep->isChecked(), &error)) {
+            problem->setText(error);
+            problem->show();
+            return;
+        }
+        d->dismiss();
+        QTimer::singleShot(0, this, [this] { refresh(); });
+    });
+    d->addButton(cancel);
+    d->addButton(save);
+    d->open();
 }

@@ -20,6 +20,7 @@
 
 class AppSettings;
 class DiscordPresence;
+class SessionScripts;
 class ProcessGate;
 class QLocalServer;
 class RunnerManager;
@@ -170,11 +171,14 @@ private:
     void note(const QString& line); // the log view and the game's launcher.log
     void saveCoreSetting(const QString& id, const QJsonValue& value);
 
-    void sessionExtras(bool on); // XSEmu Reloaded: keep the PC awake and Discord's presence for the run
+    // XSEmu Reloaded: keep the PC awake, Discord's presence and the player's start and end scripts for the run
+    void sessionExtras(bool on, int exitCode = 0);
 
     AppSettings& m_settings;
     ProcessGate& m_gate;
     DiscordPresence* m_discord = nullptr;
+    SessionScripts* m_scripts = nullptr;
+    QStringList m_runMods; // the run's enabled mods, for the scripts' XSEMU_MODS
     bool m_keptAwake = false;
     QPointer<ProcessTree> m_process;
     QLocalServer* m_server = nullptr;

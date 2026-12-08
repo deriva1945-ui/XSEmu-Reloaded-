@@ -216,12 +216,30 @@ void AppSettings::setOffline(bool offline) { write(Key::Offline, offline); }
 
 bool AppSettings::overlayDefault() const { return read(Key::OverlayDefault, false).toBool(); }
 void AppSettings::setOverlayDefault(bool on) { write(Key::OverlayDefault, on); }
+QString AppSettings::runnerChannel(const QString& id) const { return readMap(Key::RunnerChannels).value(id).toString(); }
+void AppSettings::setRunnerChannel(const QString& id, const QString& key)
+{
+    QVariantMap all = readMap(Key::RunnerChannels);
+    if (key.isEmpty())
+        all.remove(id);
+    else
+        all.insert(id, key);
+    write(Key::RunnerChannels, QString::fromUtf8(QJsonDocument(QJsonObject::fromVariantMap(all)).toJson(QJsonDocument::Compact)));
+}
+int AppSettings::saveHistoryKeep() const { return qBound(5, read(Key::SaveHistoryKeep, 10).toInt(), 100); }
+void AppSettings::setSaveHistoryKeep(int keep) { write(Key::SaveHistoryKeep, qBound(5, keep, 100)); }
+QString AppSettings::saveCloudFolder() const { return read(Key::SaveCloudFolder).toString(); }
+void AppSettings::setSaveCloudFolder(const QString& folder) { write(Key::SaveCloudFolder, folder); }
 bool AppSettings::keepAwake() const { return read(Key::KeepAwake, true).toBool(); }
 void AppSettings::setKeepAwake(bool on) { write(Key::KeepAwake, on); }
 bool AppSettings::discordPresence() const { return read(Key::DiscordPresence, false).toBool(); }
 void AppSettings::setDiscordPresence(bool on) { write(Key::DiscordPresence, on); }
 QString AppSettings::discordClientId() const { return read(Key::DiscordClientId).toString(); }
 void AppSettings::setDiscordClientId(const QString& id) { write(Key::DiscordClientId, id.trimmed()); }
+QString AppSettings::scriptStart() const { return read(Key::ScriptStart).toString().trimmed(); }
+void AppSettings::setScriptStart(const QString& path) { write(Key::ScriptStart, path.trimmed()); }
+QString AppSettings::scriptEnd() const { return read(Key::ScriptEnd).toString().trimmed(); }
+void AppSettings::setScriptEnd(const QString& path) { write(Key::ScriptEnd, path.trimmed()); }
 
 QString AppSettings::linuxTool() const { return read(Key::LinuxTool, QStringLiteral("auto")).toString(); }
 void AppSettings::setLinuxTool(const QString& tool) { write(Key::LinuxTool, tool); }

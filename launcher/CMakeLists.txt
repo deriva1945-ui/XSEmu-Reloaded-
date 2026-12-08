@@ -114,6 +114,11 @@ add_library(xsemu_core STATIC
     src/core/GameManifest.cpp src/core/GameManifest.h
     src/core/GameOverrides.cpp src/core/GameOverrides.h
     src/core/GameTuning.cpp src/core/GameTuning.h
+    src/core/PcCheck.cpp src/core/PcCheck.h
+    src/core/ControlsIni.cpp src/core/ControlsIni.h
+    src/core/SteamShortcuts.cpp src/core/SteamShortcuts.h
+    src/core/SessionScripts.cpp src/core/SessionScripts.h
+    src/core/BugReport.cpp src/core/BugReport.h
     src/core/GraphicsPreset.cpp src/core/GraphicsPreset.h
     src/core/HardwareInfo.cpp src/core/HardwareInfo.h
     src/core/LaunchConfig.cpp src/core/LaunchConfig.h

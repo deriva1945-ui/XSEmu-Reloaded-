@@ -71,6 +71,9 @@ public:
     // is silent and offline. True when the runtime is in place afterwards; when false the caller
     // keeps its missing-runtime message.
     static bool ensurePlacedRuntime(const RunnerSpec& spec);
+    // Where an unpacked update archive goes in the installed copy, relative to it ("." or "Larp"), by
+    // the path of the installed executable; empty when the archive does not hold that program.
+    static QString updateTarget(const QString& unpacked, const QString& executable);
 
 signals:
     void progressChanged();
@@ -95,6 +98,10 @@ private:
     // The pinned asset or source archive from the first of the spec's homes (RunnerSpec::downloadUrls)
     // that serves it whole with the pinned SHA-256; the install fails with every home's reason.
     void downloadPinned(const QString& to, int home = 0, QStringList refused = {});
+    // XSEmu Reloaded: the release's update archive (RunnerSpec::updateAssetName) over a copy of the
+    // installed program in staging; any failure downloads fullArchive instead.
+    bool canLayUpdate() const;
+    void layUpdate(const QString& fullArchive, const QString& staging);
     void fetchFrom(const QString& src, int remote, QStringList refused);
     // Why the checkout's commit or tree is not the pinned one (empty: it is).
     QString pinMismatch(const QString& src, const QString& rev);
@@ -125,4 +132,5 @@ private:
     QString m_source;        // who served the pinned asset or commit (RunnerSpec::labelFor), for the install record
     bool m_cancelled = false;
     bool m_done = false;
+    bool m_laidUpdate = false;
 };

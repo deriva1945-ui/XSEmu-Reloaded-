@@ -7,9 +7,11 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QHash>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSaveFile>
+#include <QSysInfo>
 
 #include <algorithm>
 
@@ -28,6 +30,12 @@ bool hasFiles(const QString& dir)
 bool safeName(const QString& name)
 {
     return !name.isEmpty() && !name.contains(QLatin1Char('/')) && !name.contains(QLatin1Char('\\')) && !name.startsWith(QLatin1Char('.'));
+}
+
+QJsonObject metaOf(const QString& folder)
+{
+    QFile in(QDir(folder).filePath(QStringLiteral("snapshot.json")));
+    return in.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(in.readAll()).object() : QJsonObject();
 }
 
 QList<Snapshot> listOf(const QString& gameDir, const QString& game)
@@ -51,6 +59,8 @@ QList<Snapshot> listOf(const QString& gameDir, const QString& game)
             s.reason = o.value(QLatin1String("reason")).toString();
             s.at = QDateTime::fromString(stamp.left(15), kStamp);
             s.bytes = o.value(QLatin1String("bytes")).toInteger();
+            s.tag = o.value(QLatin1String("tag")).toString();
+            s.pinned = o.value(QLatin1String("pinned")).toBool();
             if (s.at.isValid())
                 out << s;
         }
@@ -73,7 +83,8 @@ QString savesFolder(const QString& targetRoot)
     return QFileInfo(saves).fileName().compare(QLatin1String("saves"), Qt::CaseInsensitive) == 0 ? saves : QString();
 }
 
-bool take(const QString& launcherData, const QString& game, const QString& runner, const QString& saves, const QString& reason, QString* error, Snapshot* made)
+bool take(const QString& launcherData, const QString& game, const QString& runner, const QString& saves, const QString& reason, QString* error, Snapshot* made,
+          int keep)
 {
     if (!safeName(game) || !safeName(runner)) {
         if (error)
@@ -101,6 +112,7 @@ bool take(const QString& launcherData, const QString& game, const QString& runne
     if (!meta.open(QIODevice::WriteOnly)
         || meta.write(QJsonDocument(QJsonObject{{QStringLiteral("saves"), QDir::cleanPath(saves)},
                                                 {QStringLiteral("reason"), reason},
+                                                {QStringLiteral("host"), QSysInfo::machineHostName()},
                                                 {QStringLiteral("bytes"), bytes}})
                           .toJson(QJsonDocument::Indented))
                < 0
@@ -112,10 +124,10 @@ bool take(const QString& launcherData, const QString& game, const QString& runne
     }
     if (made)
         *made = Snapshot{QDir::cleanPath(folder), game, runner, QDir::cleanPath(saves), QDateTime::fromString(stamp.left(15), kStamp), reason, bytes};
-    // the newest kKeep of this game and runner
+    // the newest `keep` of this game and runner, besides the ones tagged as kept
     QList<Snapshot> mine = listOf(QDir(root(launcherData)).filePath(game), game);
-    mine.removeIf([&runner](const Snapshot& s) { return s.runner != runner; });
-    for (qsizetype i = kKeep; i < mine.size(); ++i)
+    mine.removeIf([&runner](const Snapshot& s) { return s.runner != runner || s.pinned; });
+    for (qsizetype i = qMax(1, keep); i < mine.size(); ++i)
         QDir(mine.at(i).path).removeRecursively();
     return true;
 }
@@ -161,6 +173,128 @@ bool restore(const QString& launcherData, const Snapshot& snapshot, QString* err
         return false;
     }
     QDir(outgoing).removeRecursively(); // its copy is the "restore" snapshot just taken
+    return true;
+}
+
+bool setTag(const Snapshot& snapshot, const QString& tag, bool pinned, QString* error)
+{
+    QFile in(QDir(snapshot.path).filePath(QStringLiteral("snapshot.json")));
+    if (!in.open(QIODevice::ReadOnly)) {
+        if (error)
+            *error = XT("Could not read %1.").arg(QDir::toNativeSeparators(in.fileName()));
+        return false;
+    }
+    QJsonObject o = QJsonDocument::fromJson(in.readAll()).object();
+    in.close();
+    const QString clean = tag.simplified().left(80);
+    if (clean.isEmpty())
+        o.remove(QStringLiteral("tag"));
+    else
+        o.insert(QStringLiteral("tag"), clean);
+    if (pinned)
+        o.insert(QStringLiteral("pinned"), true);
+    else
+        o.remove(QStringLiteral("pinned"));
+    QSaveFile out(in.fileName());
+    if (!out.open(QIODevice::WriteOnly) || out.write(QJsonDocument(o).toJson(QJsonDocument::Indented)) < 0 || !out.commit()) {
+        if (error)
+            *error = XT("Could not write %1.").arg(QDir::toNativeSeparators(in.fileName()));
+        return false;
+    }
+    return true;
+}
+
+QString cloudRoot(const QString& cloudFolder) { return QDir(cloudFolder).filePath(QStringLiteral("XSEmu Reloaded/save-history")); }
+
+bool toCloud(const Snapshot& snapshot, const QString& cloudFolder, QString* error)
+{
+    if (cloudFolder.isEmpty() || !QFileInfo(cloudFolder).isDir()) {
+        if (error)
+            *error = XT("The cloud folder %1 is not there.").arg(QDir::toNativeSeparators(cloudFolder));
+        return false;
+    }
+    if (!safeName(snapshot.game) || !safeName(snapshot.runner))
+        return false;
+    const QString to = QDir(cloudRoot(cloudFolder)).filePath(snapshot.game + QLatin1Char('/') + snapshot.runner + QLatin1Char('/') + QFileInfo(snapshot.path).fileName());
+    if (QFileInfo::exists(QDir(to).filePath(QStringLiteral("snapshot.json"))))
+        return true;
+    QDir(to).removeRecursively(); // a copy cut short before
+    const QString part = to + QStringLiteral(".part");
+    QDir(part).removeRecursively();
+    QDir().mkpath(QFileInfo(part).absolutePath());
+    if (!CopyVerify::copyTree(snapshot.path, part, {}, {}, nullptr, error))
+        return false;
+    if (!QDir().rename(part, to)) {
+        QDir(part).removeRecursively();
+        if (error)
+            *error = XT("Could not write %1.").arg(QDir::toNativeSeparators(to));
+        return false;
+    }
+    return true;
+}
+
+bool pullFromCloud(const QString& launcherData, const QString& cloudFolder, const QString& game, int* copied, QString* error)
+{
+    if (copied)
+        *copied = 0;
+    if (!safeName(game))
+        return false;
+    const QString from = QDir(cloudRoot(cloudFolder)).filePath(game);
+    if (!QFileInfo(from).isDir())
+        return true;
+    // the saves folder on this PC for each runner: another PC's path means nothing here, so a copy
+    // comes back only for a runner this PC has copied before, and is pointed at its folder here
+    QHash<QString, QString> here;
+    for (const Snapshot& mine : list(launcherData, game)) {
+        if (!here.contains(mine.runner) && !mine.saves.isEmpty())
+            here.insert(mine.runner, mine.saves);
+    }
+    for (const Snapshot& s : listOf(from, game)) {
+        if (!here.contains(s.runner))
+            continue;
+        // a copy is the same one when its name and the PC that took it match (a copy pulled before
+        // keeps the name it had in the cloud folder); two PCs that copied in the same second differ
+        const QString name = QFileInfo(s.path).fileName();
+        const QString host = metaOf(s.path).value(QLatin1String("host")).toString();
+        const QDir runnerDir(QDir(root(launcherData)).filePath(game + QLatin1Char('/') + s.runner));
+        bool have = false;
+        int highest = 0;
+        for (const QString& local : runnerDir.entryList({name.left(15) + QLatin1Char('*')}, QDir::Dirs | QDir::NoDotAndDotDot)) {
+            highest = qMax(highest, local.size() == 15 ? 1 : local.mid(16).toInt());
+            const QJsonObject m = metaOf(runnerDir.filePath(local));
+            const QString was = m.value(QLatin1String("cloudName")).toString(local);
+            if (was == name && m.value(QLatin1String("host")).toString() == host)
+                have = true;
+        }
+        if (have)
+            continue;
+        QString localName = name;
+        if (runnerDir.exists(name))
+            localName = name.left(15) + QStringLiteral("-%1").arg(highest + 1);
+        const QString to = runnerDir.filePath(localName);
+        QDir(to).removeRecursively();
+        const QString part = to + QStringLiteral(".part");
+        QDir(part).removeRecursively();
+        QDir().mkpath(QFileInfo(part).absolutePath());
+        if (!CopyVerify::copyTree(s.path, part, {}, {}, nullptr, error))
+            return false;
+        QFile metaIn(QDir(part).filePath(QStringLiteral("snapshot.json")));
+        QJsonObject meta = metaIn.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(metaIn.readAll()).object() : QJsonObject();
+        metaIn.close();
+        meta.insert(QStringLiteral("saves"), here.value(s.runner));
+        meta.insert(QStringLiteral("fromCloud"), true);
+        meta.insert(QStringLiteral("cloudName"), name);
+        QSaveFile metaOut(metaIn.fileName());
+        if (!metaOut.open(QIODevice::WriteOnly) || metaOut.write(QJsonDocument(meta).toJson(QJsonDocument::Indented)) < 0 || !metaOut.commit()
+            || !QDir().rename(part, to)) {
+            QDir(part).removeRecursively();
+            if (error)
+                *error = XT("Could not write %1.").arg(QDir::toNativeSeparators(to));
+            return false;
+        }
+        if (copied)
+            ++*copied;
+    }
     return true;
 }
 

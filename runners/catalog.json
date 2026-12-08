@@ -385,6 +385,16 @@
           "variable": "LARP_CONTROLS"
         },
         {
+          "key": "controlsFile",
+          "label": "Controls file",
+          "description": "LARP_CONTROLS_INI: the mouse and keyboard controls file larp reads and its F10 controls page saves to: the one all games share, or this game's own (controls-<title id>.ini in the runner's folder, made from the shared one the first time).",
+          "choices": [
+            {"label": "Shared by all games", "value": ""},
+            {"label": "This game's own", "value": "{runnerDir}/controls-{titleId}.ini"}
+          ],
+          "variable": "LARP_CONTROLS_INI"
+        },
+        {
           "key": "mouseCamera",
           "label": "Mouse camera",
           "description": "LARP_MOUSE_CAMERA: stick turns the mouse into the camera stick; off leaves the mouse alone.",
@@ -448,7 +458,22 @@
       "stop": "sysCommandClose",
       "stopGraceMs": 10000,
       "embed": "docked",
-      "tagPattern": "v\\d+\\.\\d+\\.\\d+"
+      "tagPattern": "v\\d+\\.\\d+\\.\\d+",
+      "requireSha256": true,
+      "channels": [
+        {
+          "key": "rc",
+          "label": "Release candidates",
+          "tagPattern": "v\\d+\\.\\d+\\.\\d+(-rc\\.\\d+)?",
+          "prereleases": true
+        },
+        {
+          "key": "pre",
+          "label": "All pre-releases",
+          "tagPattern": "v\\d+\\.\\d+\\.\\d+(-(rc|pre|beta|alpha)(\\.\\d+)?)?",
+          "prereleases": true
+        }
+      ]
     },
     {
       "id": "larp-amd",
@@ -827,6 +852,16 @@
           "variable": "LARP_CONTROLS"
         },
         {
+          "key": "controlsFile",
+          "label": "Controls file",
+          "description": "LARP_CONTROLS_INI: the mouse and keyboard controls file larp reads and its F10 controls page saves to: the one all games share, or this game's own (controls-<title id>.ini in the runner's folder, made from the shared one the first time).",
+          "choices": [
+            {"label": "Shared by all games", "value": ""},
+            {"label": "This game's own", "value": "{runnerDir}/controls-{titleId}.ini"}
+          ],
+          "variable": "LARP_CONTROLS_INI"
+        },
+        {
           "key": "mouseCamera",
           "label": "Mouse camera",
           "description": "LARP_MOUSE_CAMERA: stick turns the mouse into the camera stick; off leaves the mouse alone.",
@@ -858,7 +893,22 @@
       "stopGraceMs": 10000,
       "embed": "docked",
       "tagPattern": "v\\d+\\.\\d+\\.\\d+-amd(\\.\\d+)?",
-      "prereleases": true
+      "prereleases": true,
+      "requireSha256": true,
+      "channels": [
+        {
+          "key": "rc",
+          "label": "Release candidates",
+          "tagPattern": "v\\d+\\.\\d+\\.\\d+(-rc\\.\\d+)?-amd(\\.\\d+)?",
+          "prereleases": true
+        },
+        {
+          "key": "pre",
+          "label": "All pre-releases",
+          "tagPattern": "v\\d+\\.\\d+\\.\\d+(-(rc|pre|beta|alpha)(\\.\\d+)?)?-amd(\\.\\d+)?",
+          "prereleases": true
+        }
+      ]
     }
   ]
 }
