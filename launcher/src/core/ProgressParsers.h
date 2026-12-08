@@ -30,4 +30,15 @@ struct Update {
 // Any other id reads "123/456" or "45%" anywhere in the line.
 std::optional<Update> parse(const QString& parser, const QString& line);
 
+// What a runner's window title says while it plays: larp's "LarpCity v1.2.4 59 fps 17.1 ms/frame", and,
+// while it loads them, its pipelines ("... pipelines 120/400" or "... 30%"). -1: the title does not say.
+struct TitleStats {
+    double fps = -1;
+    double msPerFrame = -1;
+    qint64 pipelinesDone = -1;
+    qint64 pipelinesTotal = -1; // 100 when the title gives a percentage
+    bool loadingPipelines = false;
+};
+TitleStats windowTitle(const QString& title);
+
 }

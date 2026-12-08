@@ -4,6 +4,7 @@
 
 #include <QCoreApplication>
 #include <QCryptographicHash>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -375,6 +376,139 @@ bool remove(const QString& programDir, const Package* bundled, QString* error, Q
     for (const QString& d : foldersOf(list.files))
         dst.rmdir(d); // only when empty
     dst.rmdir(QFileInfo(recordPath()).path());
+    return true;
+}
+
+QString dataDir(const QString& modsRoot)
+{
+    return QDir(modsRoot).filePath(QStringLiteral("data/AlicuecanoV6"));
+}
+
+QStringList settingsFiles()
+{
+    return {QStringLiteral("ajustes.ini"), QStringLiteral("garaje.txt"), QStringLiteral("lugares.txt")};
+}
+
+QStringList settingsIn(const QString& programDir)
+{
+    QStringList out;
+    if (programDir.isEmpty())
+        return out;
+    const QDir menu(QDir(programDir).filePath(QStringLiteral("shvi/alicuecanov6")));
+    for (const QString& name : settingsFiles()) {
+        if (QFileInfo(menu.filePath(name)).isFile())
+            out << name;
+    }
+    return out;
+}
+
+namespace {
+QString takenPath(const QString& dataDir) { return QDir(dataDir).filePath(QStringLiteral("taken.json")); }
+QSet<QByteArray> takenSums(const QString& dataDir)
+{
+    QJsonObject o;
+    QSet<QByteArray> out;
+    if (readJson(takenPath(dataDir), &o)) {
+        for (const QJsonValue& v : o.value(QLatin1String("sha256")).toArray())
+            out.insert(v.toString().toLatin1());
+    }
+    return out;
+}
+}
+
+QStringList pendingSettings(const QString& programDir, const QString& dataDir)
+{
+    QStringList out;
+    const QSet<QByteArray> taken = takenSums(dataDir);
+    const QDir menu(QDir(programDir).filePath(QStringLiteral("shvi/alicuecanov6")));
+    for (const QString& name : settingsIn(programDir)) {
+        const QByteArray sum = sha256Of(menu.filePath(name));
+        if (!taken.contains(sum) && sha256Of(QDir(dataDir).filePath(name)) != sum)
+            out << name;
+    }
+    return out;
+}
+
+bool takeSettings(const QString& programDir, const QString& dataDir, QStringList* taken, QString* error)
+{
+    if (taken)
+        taken->clear();
+    const QDir menu(QDir(programDir).filePath(QStringLiteral("shvi/alicuecanov6")));
+    if (!QDir().mkpath(dataDir)) {
+        if (error)
+            *error = XT("Could not make %1.").arg(QDir::toNativeSeparators(dataDir));
+        return false;
+    }
+    const QDir to(dataDir);
+    QSet<QByteArray> sums = takenSums(dataDir);
+    const QString stamp = QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss"));
+    for (const QString& name : settingsIn(programDir)) {
+        const QString target = to.filePath(name);
+        if (QFileInfo::exists(target) && !QFile::rename(target, to.filePath(name + QStringLiteral(".antes-") + stamp))) {
+            if (error)
+                *error = XT("Could not keep the earlier %1 aside.").arg(QDir::toNativeSeparators(target));
+            return false;
+        }
+        if (!QFile::copy(menu.filePath(name), target)) {
+            if (error)
+                *error = XT("Could not copy %1 to %2.").arg(name, QDir::toNativeSeparators(dataDir));
+            return false;
+        }
+        QFile(target).setPermissions(QFile(target).permissions() | QFileDevice::WriteOwner);
+        sums.insert(sha256Of(target));
+        if (taken)
+            *taken << name;
+    }
+    QJsonArray list;
+    for (const QByteArray& sum : std::as_const(sums))
+        list.append(QString::fromLatin1(sum));
+    QSaveFile out(takenPath(dataDir));
+    if (out.open(QIODevice::WriteOnly)) {
+        out.write(QJsonDocument(QJsonObject{{QStringLiteral("sha256"), list}}).toJson(QJsonDocument::Indented));
+        out.commit();
+    }
+    return true;
+}
+
+bool setAside(const QString& programDir, const Package* bundled, const QString& into, int* moved, QString* error)
+{
+    if (moved)
+        *moved = 0;
+    const QDir from(programDir);
+    Package list;
+    if (!readRecord(programDir, &list)) {
+        if (!bundled) {
+            if (error)
+                *error = XT("This copy of the launcher does not carry the mod menu's package.");
+            return false;
+        }
+        list = *bundled;
+    }
+    QStringList paths;
+    for (const File& f : std::as_const(list.files))
+        paths << f.path;
+    paths << recordPath();
+    if (!paths.contains(kProxy, Qt::CaseInsensitive))
+        paths << kProxy;
+    const QDir to(into);
+    for (const QString& rel : std::as_const(paths)) {
+        const QString source = from.filePath(rel);
+        if (!QFileInfo(source).isFile() || (rel.compare(kProxy, Qt::CaseInsensitive) == 0 && !isShviProxy(source)))
+            continue;
+        const QString target = to.filePath(rel);
+        if (!QDir().mkpath(QFileInfo(target).absolutePath()) || QFileInfo::exists(target)
+            || (!QFile::rename(source, target) && !(QFile::copy(source, target) && QFile::remove(source)))) {
+            if (error)
+                *error = XT("Could not move %1 to %2. Close the game and try again; what was moved stays there.")
+                             .arg(QDir::toNativeSeparators(rel), QDir::toNativeSeparators(into));
+            return false;
+        }
+        if (moved)
+            ++*moved;
+    }
+    for (const QString& d : foldersOf(list.files))
+        from.rmdir(d); // only when empty
+    from.rmdir(QFileInfo(recordPath()).path());
     return true;
 }
 

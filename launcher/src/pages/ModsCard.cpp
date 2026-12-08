@@ -141,8 +141,14 @@ void ModsCard::refresh()
         title->addWidget(new Label(QStringLiteral("%1. %2").arg(i + 1).arg(mod->name), Label::Style::SmallStrong, slot.enabled ? Theme::Role::Text : Theme::Role::Text3));
         if (!mod->version.isEmpty())
             title->addWidget(new Label(QStringLiteral("v") + mod->version, Label::Style::Caption, Theme::Role::Text3));
-        if (mod->plugin)
+        if (mod->preinstalled) {
+            auto* pre = new Badge(XT("Preinstalled"), Theme::Tone::Accent, Badge::Kind::Chip);
+            pre->setObjectName(QStringLiteral("modPreinstalled-") + mod->id);
+            pre->setToolTip(XT("Comes with the launcher. Each Play puts it beside larp's program, and closing the game takes it away."));
+            title->addWidget(pre);
+        } else if (mod->plugin) {
             title->addWidget(new Badge(XT("Plugin"), Theme::Tone::Neutral, Badge::Kind::Chip));
+        }
         if (slot.enabled && lost.value(mod->id) > 0) {
             auto* conflict = new Badge(XT("Conflict"), Theme::Tone::Warning, Badge::Kind::Chip);
             conflict->setObjectName(QStringLiteral("modConflict-") + mod->id);
@@ -151,6 +157,8 @@ void ModsCard::refresh()
         title->addStretch(1);
         text->addLayout(title);
         QStringList line{files(int(mod->files.size())), Format::bytes(mod->bytes)};
+        if (mod->preinstalled)
+            line.prepend(XT("Mod menu, F4 in the game; larp only"));
         if (!slot.enabled) {
             line << XT("Off");
         } else {
@@ -189,7 +197,7 @@ void ModsCard::refresh()
             emit changed(id);
             refreshLater();
         });
-        if (m_manage) {
+        if (m_manage && !mod->preinstalled) {
             auto* remove = new Button({}, Button::Variant::Ghost, Button::Size::Tiny, QStringLiteral("trash"));
             remove->setToolTip(XT("Remove from the library"));
             remove->setObjectName(QStringLiteral("modRemove-") + mod->id);

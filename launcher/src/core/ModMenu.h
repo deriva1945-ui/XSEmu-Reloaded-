@@ -77,4 +77,28 @@ bool isShviProxy(const QString& path);
 // shvi\alicuecanov6\paquete.json, relative to the program folder.
 QString recordPath();
 
+// --- Preinstalled (Mods page) ---------------------------------------------------------------------
+// The mod menu is a preinstalled mod: ModDeploy puts it beside larp.exe for each run and takes it away
+// after, so a runner update never loses it. The player's own files the menu writes (its settings, saved
+// cars and places) live outside the runner, in dataDir(), which the run names in kDataEnv.
+
+// The environment variable the menu reads its data folder from.
+inline constexpr const char* kDataEnv = "ALICUECANOV6_DATOS";
+// <modsRoot>/data/AlicuecanoV6
+QString dataDir(const QString& modsRoot);
+// The player's files the menu keeps in its data folder: ajustes.ini, garaje.txt, lugares.txt.
+QStringList settingsFiles();
+// Which of settingsFiles() a program folder holds in shvi\alicuecanov6\.
+QStringList settingsIn(const QString& programDir);
+// Copies settingsIn(programDir) to dataDir; one already there is kept first as <name>.antes-<stamp>.
+// Nothing in programDir is changed. *taken: the names copied.
+bool takeSettings(const QString& programDir, const QString& dataDir, QStringList* taken, QString* error);
+// settingsIn(programDir) that dataDir has neither as it is now nor took from anywhere before
+// (takeSettings keeps each copied file's SHA-256 in <dataDir>/taken.json).
+QStringList pendingSettings(const QString& programDir, const QString& dataDir);
+// Moves a mod menu installed in programDir (by hand, or by the earlier Install button) into `into`, in
+// the same layout: the package's files (bundled's list, or the record's) and the proxy. Nothing is
+// deleted; anything else in programDir stays. *moved: how many files.
+bool setAside(const QString& programDir, const Package* bundled, const QString& into, int* moved, QString* error);
+
 }

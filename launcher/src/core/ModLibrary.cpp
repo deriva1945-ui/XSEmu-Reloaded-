@@ -2,6 +2,7 @@
 #include "core/Language.h"
 
 #include "Game.h"
+#include "ModMenu.h"
 #include "RunnerInstall.h"
 
 #include <QDir>
@@ -15,6 +16,7 @@
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QSet>
+#include <QTimeZone>
 
 #include <algorithm>
 
@@ -144,8 +146,32 @@ QList<Mod> ModLibrary::mods() const
     return out;
 }
 
+QString ModLibrary::modMenuId() { return QStringLiteral("alicuecanov6"); }
+
+std::optional<Mod> ModLibrary::modMenu()
+{
+    ModMenu::Package package;
+    if (!ModMenu::readPackage(ModMenu::bundledDir(), &package, nullptr))
+        return std::nullopt;
+    Mod m;
+    m.id = modMenuId();
+    m.name = QStringLiteral("AlicuecanoV6 (mod menu)");
+    m.version = package.version;
+    m.plugin = true;
+    m.preinstalled = true;
+    for (const ModMenu::File& f : std::as_const(package.files)) {
+        m.files << f.path;
+        m.bytes += qMax<qint64>(0, f.bytes);
+    }
+    m.files.sort();
+    m.added = QDateTime::fromSecsSinceEpoch(0, QTimeZone::UTC); // first in a new order
+    return m;
+}
+
 std::optional<Mod> ModLibrary::mod(const QString& id) const
 {
+    if (id == modMenuId())
+        return modMenu();
     if (id.isEmpty() || id.contains(QLatin1Char('/')) || id.contains(QLatin1Char('\\')) || id.startsWith(QLatin1Char('.')))
         return std::nullopt;
     return readMod(QDir(m_root).filePath(QStringLiteral("library/") + id));
@@ -303,6 +329,8 @@ bool ModLibrary::remove(const QString& id, QString* error) const
     const auto m = mod(id);
     if (!m)
         return fail(error, XT("No mod %1 in the library.").arg(id));
+    if (m->preinstalled)
+        return fail(error, XT("%1 comes with the launcher: turn it off instead.").arg(m->name));
     QList<ModSlot> entries = order(m->game);
     entries.removeIf([&id](const ModSlot& s) { return s.id == id; });
     const QString dir = QDir(m_root).filePath(QStringLiteral("library/") + id);
@@ -316,6 +344,10 @@ QList<ModSlot> ModLibrary::order(const QString& game) const
 {
     QList<Mod> all = mods();
     all.removeIf([&game](const Mod& m) { return m.game != game; });
+    if (auto menu = modMenu()) {
+        menu->game = game;
+        all.prepend(*menu);
+    }
     std::stable_sort(all.begin(), all.end(), [](const Mod& a, const Mod& b) { return a.added < b.added; });
     QList<ModSlot> out;
     QSet<QString> seen;
@@ -338,8 +370,11 @@ QList<Mod> ModLibrary::modsFor(const QString& game) const
 {
     QList<Mod> out;
     for (const ModSlot& s : order(game)) {
-        if (auto m = mod(s.id))
+        if (auto m = mod(s.id)) {
+            if (m->preinstalled)
+                m->game = game;
             out << *m;
+        }
     }
     return out;
 }

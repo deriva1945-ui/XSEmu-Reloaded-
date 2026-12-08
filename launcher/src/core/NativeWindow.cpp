@@ -87,6 +87,19 @@ void activate(quintptr window)
         AttachThreadInput(self, fg, FALSE);
 }
 
+QString title(quintptr window)
+{
+    HWND w = hwnd(window);
+    if (!IsWindow(w))
+        return {};
+    wchar_t text[512] = {};
+    // SendMessageTimeout: a game busy loading must not stall the launcher's poll
+    DWORD_PTR got = 0;
+    if (!SendMessageTimeoutW(w, WM_GETTEXT, WPARAM(sizeof(text) / sizeof(text[0])), LPARAM(text), SMTO_ABORTIFHUNG | SMTO_BLOCK, 50, &got))
+        return {};
+    return QString::fromWCharArray(text, int(got));
+}
+
 bool isForeground(quintptr window, quintptr ours)
 {
     const HWND fg = GetForegroundWindow();
@@ -237,6 +250,7 @@ void activate(quintptr window)
     xcb_flush(conn());
 }
 
+QString title(quintptr) { return {}; }
 bool isForeground(quintptr, quintptr) { return true; }
 
 bool reparent(quintptr window, quintptr host, const QRect& rect)
@@ -269,6 +283,7 @@ bool exists(quintptr) { return false; }
 QRect geometry(quintptr) { return {}; }
 void requestClose(quintptr, bool) {}
 void activate(quintptr) {}
+QString title(quintptr) { return {}; }
 bool isForeground(quintptr, quintptr) { return true; }
 bool reparent(quintptr, quintptr, const QRect&) { return false; }
 void moveChild(quintptr, const QRect&) {}

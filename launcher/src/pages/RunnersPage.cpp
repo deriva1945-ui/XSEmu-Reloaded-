@@ -11,6 +11,7 @@
 #include "core/HardwareInfo.h"
 #include "core/LaunchConfig.h"
 #include "core/ModMenu.h"
+#include "core/Paths.h"
 #include "core/RunnerCatalog.h"
 #include "core/RunnerUpdate.h"
 #include "core/Toolchains.h"
@@ -28,12 +29,14 @@
 #include "widgets/Text.h"
 #include "widgets/Toggle.h"
 
+#include <QDateTime>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFileInfo>
 #include <QLineEdit>
 #include <QPointer>
 #include <QThread>
+#include <functional>
 #include <memory>
 #include <QUrl>
 #include <algorithm>
@@ -81,6 +84,8 @@ StepRow makeStep(const QString& name)
 // its actions in the panel; the install steps under a hairline while it installs.
 class RunnerCard : public Shell {
 public:
+    std::function<void()> openMods; // the mod menu's Open Mods
+
     RunnerCard(Services& s, const RunnerSpec& spec)
         : Shell(spec.name)
         , m_s(s)
@@ -360,7 +365,7 @@ public:
                 refreshSetup();
         });
 
-        // XSEmu Reloaded: the AlicuecanoV6 mod menu beside larp.exe, installed, updated or removed on request
+        // XSEmu Reloaded: the AlicuecanoV6 mod menu, a preinstalled mod: a link to the Mods page
         if (ModMenu::appliesTo(spec.id))
             buildModMenu();
 
@@ -658,7 +663,8 @@ public:
     }
 
 private:
-    // the mod menu's row: what is installed beside larp.exe against the package the launcher carries
+    // the mod menu's row: a preinstalled mod on the Mods page; here, a link there and what an install by
+    // hand, or the copy an update kept for rollback, still holds
     void buildModMenu()
     {
         body()->addWidget(Panel::rule());
@@ -669,8 +675,16 @@ private:
         rh->setSpacing(24);
         auto* text = new QVBoxLayout;
         text->setSpacing(3);
-        text->addWidget(new Label(XT("AlicuecanoV6 (mod menu)"), Label::Style::BodyMedium, Theme::Role::Text));
-        auto* what = new Label(XT("A mod menu that opens in the game, with ScriptHook VI, which loads it. Its files go beside the runner's program; your saves are not touched. Both are free software under the GPL-3.0."),
+        auto* head = new QHBoxLayout;
+        head->setSpacing(8);
+        head->addWidget(new Label(XT("AlicuecanoV6 (mod menu)"), Label::Style::BodyMedium, Theme::Role::Text));
+        head->addWidget(new Badge(XT("Preinstalled"), Theme::Tone::Accent, Badge::Kind::Chip));
+        head->addStretch(1);
+        text->addLayout(head);
+        auto* what = new Label(XT("A mod menu that opens in the game with F4, with ScriptHook VI, which loads it. It is on the Mods page, on by default: "
+                                  "each Play puts it beside %1's program and closing the game takes it away, so updating %1 never loses it. "
+                                  "Its settings, saved cars and places are kept with the launcher's data. Both are free software under the GPL-3.0.")
+                                   .arg(m_spec.name),
                                Label::Style::Small, Theme::Role::Text3);
         what->setWordWrap(true);
         text->addWidget(what);
@@ -679,26 +693,23 @@ private:
         m_modStatus->setWordWrap(true);
         m_modStatus->setTextInteractionFlags(Qt::TextSelectableByMouse);
         text->addWidget(m_modStatus);
-        if (Language::current() != QLatin1String("en")) {
-            auto* lang = new Label(XT("The mod menu has its own language choice inside the game: open it with F4. It offers the same languages as this launcher."),
-                                   Label::Style::Caption, Theme::Role::Text3);
-            lang->setWordWrap(true);
-            text->addWidget(lang);
-        }
         rh->addLayout(text, 1);
         auto* buttons = new QVBoxLayout;
         buttons->setSpacing(6);
-        m_modInstall = new Button(XT("Install"), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("download"));
-        m_modInstall->setObjectName(QStringLiteral("modMenuInstall-") + m_spec.id);
+        auto* open = new Button(XT("Open Mods"), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("mods"));
+        open->setObjectName(QStringLiteral("modMenuOpenMods-") + m_spec.id);
+        buttons->addWidget(open, 0, Qt::AlignRight);
+        m_modInstall = new Button(XT("Move to the launcher"), Button::Variant::Ghost, Button::Size::Small);
+        m_modInstall->setObjectName(QStringLiteral("modMenuAdopt-") + m_spec.id);
         buttons->addWidget(m_modInstall, 0, Qt::AlignRight);
-        m_modRemove = new Button(XT("Remove"), Button::Variant::Ghost, Button::Size::Small);
-        m_modRemove->setObjectName(QStringLiteral("modMenuRemove-") + m_spec.id);
-        buttons->addWidget(m_modRemove, 0, Qt::AlignRight);
         buttons->addStretch(1);
         rh->addLayout(buttons);
         body()->addWidget(row);
-        connect(m_modInstall, &Button::clicked, this, [this] { runModMenu(true); });
-        connect(m_modRemove, &Button::clicked, this, [this] { runModMenu(false); });
+        connect(open, &Button::clicked, this, [this] {
+            if (openMods)
+                openMods();
+        });
+        connect(m_modInstall, &Button::clicked, this, [this] { adoptModMenu(); });
         connect(&m_s.runners, &RunnerManager::changed, this, [this](const QString& id) {
             if (id == m_spec.id)
                 refreshModMenu();
@@ -713,42 +724,73 @@ private:
         return exe.isEmpty() ? QString() : QFileInfo(exe).absolutePath();
     }
 
+    // the same program folder in the copy an update keeps for rollback (<install>.old)
+    QString modMenuOldFolder() const
+    {
+        const QString folder = modMenuFolder();
+        const QString install = QDir::cleanPath(m_spec.installDir());
+        if (folder.isEmpty() || install.isEmpty())
+            return {};
+        const QString rel = QDir(install).relativeFilePath(folder);
+        if (rel.startsWith(QLatin1String("..")))
+            return {};
+        const QString old = QDir(install + QStringLiteral(".old")).filePath(rel);
+        return QFileInfo(old).isDir() ? QDir::cleanPath(old) : QString();
+    }
+
+    // What the launcher could take over: an install by hand beside the program (moved, with its settings),
+    // else the settings the rollback copy holds that the launcher has not taken yet (copied).
+    struct MenuLeft {
+        QString folder;
+        bool byHand = false;
+        QStringList settings;
+    };
+    MenuLeft modMenuLeftover() const
+    {
+        MenuLeft left;
+        const QString folder = modMenuFolder();
+        if (folder.isEmpty() || !QFileInfo(folder).isDir())
+            return left;
+        if (ModMenu::status(folder, nullptr).byHand) {
+            left.folder = folder;
+            left.byHand = true;
+            left.settings = ModMenu::settingsIn(folder);
+            return left;
+        }
+        const QString old = modMenuOldFolder();
+        const QStringList pending = ModMenu::pendingSettings(old, ModMenu::dataDir(Paths::modsDir()));
+        if (!pending.isEmpty()) {
+            left.folder = old;
+            left.settings = pending;
+        }
+        return left;
+    }
+
     void refreshModMenu()
     {
         if (!m_modStatus)
             return;
-        ModMenu::Package bundled;
-        QString packageError;
-        const bool haveBundled = ModMenu::readPackage(ModMenu::bundledDir(), &bundled, &packageError);
-        const QString folder = modMenuFolder();
-        const bool installed = m_s.runners.hasInstall(m_spec.id) && !folder.isEmpty() && QFileInfo::exists(folder);
-        const ModMenu::Status st = installed ? ModMenu::status(folder, haveBundled ? &bundled : nullptr) : ModMenu::Status{};
-        const bool hasIt = st.state != ModMenu::State::NotInstalled;
-
+        const MenuLeft left = modMenuLeftover();
         QString text;
         Theme::Role role = Theme::Role::Text3;
         if (m_modBusy) {
             text = XT("Working…");
-        } else if (!installed) {
-            text = XT("Install %1 first.").arg(m_spec.name);
-        } else if (st.state == ModMenu::State::Installed) {
-            text = XT("Installed · version %1").arg(st.version);
-            role = Theme::Role::Success;
-        } else if (st.state == ModMenu::State::Outdated) {
-            text = st.byHand ? XT("Installed by hand (version unknown)") : XT("Installed · version %1").arg(st.version);
-            if (haveBundled)
-                text += XT(" · version %1 is available").arg(bundled.version);
+        } else if (left.byHand) {
+            text = XT("A mod menu installed by hand is in %1's folder: it plays as it is, and the launcher's does not. "
+                      "Move to the launcher puts its files in the launcher's data (nothing is deleted) and keeps its settings.")
+                       .arg(m_spec.name);
+            role = Theme::Role::Warning;
+        } else if (!left.folder.isEmpty()) {
+            text = XT("The copy of %1 kept from before its update has the mod menu's settings (%2). Move to the launcher copies them; the copy stays as it is.")
+                       .arg(m_spec.name, left.settings.join(QStringLiteral(", ")));
             role = Theme::Role::Warning;
         } else {
-            text = haveBundled ? XT("Not installed · version %1 is available").arg(bundled.version) : XT("Not installed");
-            if (st.foreignXinput)
-                text += XT(" · another xinput1_4.dll is there: installing keeps it as xinput1_4.dll.bak");
+            text = XT("Turn it on or off, and set its load order, on the Mods page.");
         }
         // ScriptHook VI's sample trainer opens with F4 too: both at once fight over the key
-        if (installed && hasIt && QFileInfo::exists(QDir(folder).filePath(QStringLiteral("shvi/plugins/trainer.asi"))))
+        const QString folder = modMenuFolder();
+        if (!folder.isEmpty() && QFileInfo::exists(QDir(folder).filePath(QStringLiteral("shvi/plugins/trainer.asi"))))
             text += QStringLiteral(" · ") + XT("shvi\\plugins\\trainer.asi is there too and also opens with F4: move it out of plugins.");
-        if (!haveBundled && !m_modBusy)
-            text += QStringLiteral(" · ") + XT("This copy of the launcher does not carry the mod menu's package.");
         if (!m_modNote.isEmpty())
             text += QStringLiteral("\n") + m_modNote;
         m_modStatus->setText(text);
@@ -756,52 +798,51 @@ private:
 
         const QString inUse = m_s.runners.busyReason(m_spec.id);
         const bool playing = m_s.emulator.isActive();
-        const QString why = m_modBusy ? XT("It is running now.")
-                            : !installed ? XT("Install %1 first.").arg(m_spec.name)
-                            : !inUse.isEmpty() ? inUse
-                            : playing ? XT("Close the game first.")
-                                      : QString();
-        m_modInstall->setText(hasIt ? XT("Update") : XT("Install"));
-        m_modInstall->setEnabled(why.isEmpty() && haveBundled && st.state != ModMenu::State::Installed);
+        const QString why = m_modBusy ? XT("It is running now.") : !inUse.isEmpty() ? inUse : playing ? XT("Close the game first.") : QString();
+        m_modInstall->setVisible(!left.folder.isEmpty());
+        m_modInstall->setEnabled(why.isEmpty());
         m_modInstall->setToolTip(!why.isEmpty() ? why
-                                 : !haveBundled ? packageError
-                                 : st.state == ModMenu::State::Installed ? XT("This version is already installed.")
-                                                                          : XT("Checks every file's SHA-256, then copies them beside %1's program.").arg(m_spec.name));
-        m_modRemove->setVisible(hasIt);
-        m_modRemove->setEnabled(why.isEmpty());
-        m_modRemove->setToolTip(why.isEmpty() ? XT("Deletes only the mod menu's own files and puts back what installing it set aside.") : why);
+                                 : left.byHand ? XT("Moves its files to %1 and copies its settings beside the launcher's mod menu.")
+                                                     .arg(QDir::toNativeSeparators(ModMenu::dataDir(Paths::modsDir())))
+                                               : XT("Copies %1 to %2.").arg(left.settings.join(QStringLiteral(", ")), QDir::toNativeSeparators(ModMenu::dataDir(Paths::modsDir()))));
     }
 
-    // install (or update) or remove on a worker thread: hashing and copying the package takes a moment
-    void runModMenu(bool install)
+    // take over what modMenuLeftover() found, on a worker thread: a move may copy across drives
+    void adoptModMenu()
     {
-        const QString folder = modMenuFolder();
-        if (folder.isEmpty() || m_modBusy)
+        const MenuLeft left = modMenuLeftover();
+        if (left.folder.isEmpty() || m_modBusy)
             return;
         m_modBusy = true;
         m_modNote.clear();
         m_modNoteError = false;
         refreshModMenu();
-        struct Result { bool ok = false; QString error; QString note; };
+        struct Result { bool ok = false; QString error; QStringList taken; int moved = 0; QString into; };
         auto result = std::make_shared<Result>();
+        const QString menuData = ModMenu::dataDir(Paths::modsDir());
         const QString packageDir = ModMenu::bundledDir();
-        QThread* worker = QThread::create([result, install, folder, packageDir] {
-            ModMenu::Package bundled;
-            const bool haveBundled = ModMenu::readPackage(packageDir, &bundled, &result->error);
-            if (install)
-                result->ok = haveBundled && ModMenu::install(bundled, folder, &result->error, &result->note);
-            else
-                result->ok = ModMenu::remove(folder, haveBundled ? &bundled : nullptr, &result->error, &result->note);
+        QThread* worker = QThread::create([result, left, menuData, packageDir] {
+            result->ok = ModMenu::takeSettings(left.folder, menuData, &result->taken, &result->error);
+            if (result->ok && left.byHand) {
+                ModMenu::Package bundled;
+                const bool haveBundled = ModMenu::readPackage(packageDir, &bundled, nullptr);
+                result->into = QDir(menuData).filePath(QStringLiteral("installed-by-hand-") + QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss")));
+                result->ok = ModMenu::setAside(left.folder, haveBundled ? &bundled : nullptr, result->into, &result->moved, &result->error);
+            }
         });
         QPointer<QObject> self(this);
         connect(worker, &QThread::finished, worker, &QObject::deleteLater);
-        connect(worker, &QThread::finished, this, [this, self, result, install] {
+        connect(worker, &QThread::finished, this, [this, self, result] {
             if (!self)
                 return;
             m_modBusy = false;
             m_modNoteError = !result->ok;
-            m_modNote = result->ok ? (result->note.isEmpty() ? (install ? XT("Done. Start the game and press F4 to open the menu.") : XT("Removed.")) : result->note)
-                                   : result->error;
+            QStringList done;
+            if (!result->taken.isEmpty())
+                done << XT("Settings taken: %1.").arg(result->taken.join(QStringLiteral(", ")));
+            if (result->moved > 0)
+                done << XT("%1 file(s) of the install by hand are in %2.").arg(result->moved).arg(QDir::toNativeSeparators(result->into));
+            m_modNote = result->ok ? (done.isEmpty() ? XT("Done.") : done.join(QLatin1Char(' '))) : result->error;
             refreshModMenu();
         });
         worker->start();
@@ -896,8 +937,7 @@ private:
     };
     QList<SetupRow> m_setup;
     Label* m_modStatus = nullptr;
-    Button* m_modInstall = nullptr;
-    Button* m_modRemove = nullptr;
+    Button* m_modInstall = nullptr; // Move to the launcher
     bool m_modBusy = false;
     bool m_modNoteError = false;
     QString m_modNote;
@@ -1049,6 +1089,7 @@ RunnersPage::RunnersPage(Services& services, QWidget* parent)
     page.content->addLayout(m_list);
     for (const RunnerSpec* runner : m_s.runners.specs()) {
         auto* card = new RunnerCard(m_s, *runner);
+        card->openMods = [this] { emit manageMods(); };
         m_cards.insert(runner->id, card);
     }
     const Runners::Recommendation rec = RunnerUi::recommendation(m_s);
@@ -1258,8 +1299,10 @@ void RunnersPage::reorder()
     for (const RunnerSpec* r : RunnerUi::displayOrder(m_s, m_busy)) {
         // a runner the catalogue gained after this page was built has no card yet
         auto card = m_cards.constFind(r->id);
-        if (card == m_cards.cend())
+        if (card == m_cards.cend()) {
             card = m_cards.insert(r->id, new RunnerCard(m_s, *r));
+            (*card)->openMods = [this] { emit manageMods(); };
+        }
         (m_onPc.contains(r->id) ? here : available) << *card;
     }
     m_installedCount->setText(QString::number(here.size()));

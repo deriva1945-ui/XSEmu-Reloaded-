@@ -22,6 +22,9 @@ class RunnersPage : public QWidget {
 public:
     explicit RunnersPage(Services& services, QWidget* parent = nullptr);
 
+signals:
+    void manageMods(); // the mod menu's Open Mods
+
 private:
     void reorder();
     // What a source build needs from this PC, from the probe: one notice at the top naming each missing

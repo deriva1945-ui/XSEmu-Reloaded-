@@ -111,6 +111,7 @@ MainWindow::MainWindow(Services& services, QWidget* parent)
     connect(m_library, &LibraryPage::warmupRequested, this, warmUp);
     connect(m_details, &GameDetailsPage::warmupRequested, this, warmUp);
     connect(m_details, &GameDetailsPage::manageRunners, this, [this] { showPage(Page::Runners); });
+    connect(m_runners, &RunnersPage::manageMods, this, [this] { showPage(Page::Mods); });
     connect(m_details, &GameDetailsPage::manageMods, this, [this](const QString& titleId) {
         m_mods->showGame(titleId);
         showPage(Page::Mods);

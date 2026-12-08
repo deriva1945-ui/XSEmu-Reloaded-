@@ -177,4 +177,33 @@ std::optional<Update> parse(const QString& parser, const QString& line)
     return generic(line);
 }
 
+
+TitleStats windowTitle(const QString& title)
+{
+    TitleStats t;
+    const auto number = [](const QString& text) { return QString(text).replace(QLatin1Char(','), QLatin1Char('.')).toDouble(); };
+    static const QRegularExpression fps(QStringLiteral("(\\d+(?:[.,]\\d+)?)\\s*fps\\b"), QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression ms(QStringLiteral("(\\d+(?:[.,]\\d+)?)\\s*ms\\s*/\\s*frame"), QRegularExpression::CaseInsensitiveOption);
+    if (const auto m = fps.match(title); m.hasMatch())
+        t.fps = number(m.captured(1));
+    if (const auto m = ms.match(title); m.hasMatch())
+        t.msPerFrame = number(m.captured(1));
+    static const QRegularExpression pipelines(QStringLiteral("pipeline"), QRegularExpression::CaseInsensitiveOption);
+    const auto at = pipelines.match(title);
+    if (!at.hasMatch())
+        return t;
+    t.loadingPipelines = true;
+    const QString rest = title.mid(at.capturedStart());
+    static const QRegularExpression count(QStringLiteral("(\\d+)\\s*/\\s*(\\d+)"));
+    static const QRegularExpression percent(QStringLiteral("(\\d+(?:[.,]\\d+)?)\\s*%"));
+    if (const auto m = count.match(rest); m.hasMatch()) {
+        t.pipelinesDone = m.captured(1).toLongLong();
+        t.pipelinesTotal = m.captured(2).toLongLong();
+    } else if (const auto m2 = percent.match(rest); m2.hasMatch()) {
+        t.pipelinesDone = qint64(number(m2.captured(1)));
+        t.pipelinesTotal = 100;
+    }
+    return t;
+}
+
 }

@@ -39,7 +39,8 @@ struct Plan {
     QList<Conflict> conflicts;
     QStringList mods;                       // the enabled mods' ids, in load order
     QStringList pluginMods;                 // those of them that are plugins
-    bool isEmpty() const { return files.isEmpty() && plugins.isEmpty(); }
+    bool modMenu = false;                   // the preinstalled mod menu (ModMenu) is on
+    bool isEmpty() const { return files.isEmpty() && plugins.isEmpty() && !modMenu; }
 };
 
 // The game's enabled mods (ModLibrary::order), each file to the last mod in load order that has it.
@@ -50,17 +51,22 @@ struct Applied {
     QString gameFolder;  // what the run uses as the game's folder: the linked folder, else the game's
     int files = 0;       // mod files in the linked folder
     int plugins = 0;     // plugins put where the runner loads them
+    bool modMenu = false; // the mod menu is beside the runner's program for this run
+    QStringList notes;   // what the run's log should say beside the counts (the mod menu's set-aside xinput)
     QStringList skipped; // what the runner cannot load, one line each, for the run's log
     QString error;       // why they could not be put in place; nothing is left applied
     bool ok() const { return error.isEmpty(); }
 };
 
 // Puts the plan in place for spec (runnerTokens: RunnerSpec::tokens, for {runnerDir}/{installDir}).
+// runnerProgram: the runner's executable; the mod menu goes in its folder (larp and larp-amd only). A mod
+// menu someone put there by hand is left as it is and plays (Runners offers to move it to the launcher).
+// A mod menu the launcher's earlier Install button left there goes while the mod menu is off.
 // Undoes what any earlier run left first, for every game, and refuses while that cannot be done or
 // another launcher that is still running put it there. A runner that loads no mods, or an empty plan, applies
 // nothing and plays the game's own folder.
 Applied apply(const RunnerSpec& spec, const Plan& plan, const QString& modsRoot, const Game& game,
-              const QList<QPair<QString, QString>>& runnerTokens);
+              const QList<QPair<QString, QString>>& runnerTokens, const QString& runnerProgram = {});
 
 // Undoes what a run put in place for the game (nothing to undo: true). On false the record stays for
 // the next try, and error says what could not be put back; it never touches what another launcher

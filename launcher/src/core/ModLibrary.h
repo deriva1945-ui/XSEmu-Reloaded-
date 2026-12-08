@@ -31,6 +31,9 @@ struct Mod {
     // Its files are DLLs (.dll, .asi) none of which the game has: a plugin a runner loads into its own
     // process, placed by file name where that runner loads them, not in the game's folder.
     bool plugin = false;
+    // XSEmu Reloaded: the mod menu the launcher carries (ModMenu), on every game's list without being in
+    // the library: it cannot be removed, only turned off, and ModDeploy puts it beside the runner's program.
+    bool preinstalled = false;
     qint64 bytes = 0;
     QDateTime added;
 };
@@ -43,6 +46,8 @@ struct ModSlot {
 class ModLibrary {
 public:
     explicit ModLibrary(QString root);
+    // The preinstalled mod menu's id in every game's order (ModMenu's package; none without it).
+    static QString modMenuId();
     QString root() const { return m_root; }
 
     QList<Mod> mods() const; // every mod, by game and name
@@ -77,6 +82,7 @@ public:
 
 private:
     QString orderPath(const QString& game) const;
+    static std::optional<Mod> modMenu(); // the bundled mod menu as a mod, while the launcher carries it
     bool saveOrder(const QString& game, const QList<ModSlot>& order) const;
     QString m_root;
 };

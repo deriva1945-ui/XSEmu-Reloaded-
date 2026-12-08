@@ -2,6 +2,7 @@
 #include "core/Language.h"
 
 #include "Game.h"
+#include "ModMenu.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -77,6 +78,10 @@ Plan plan(const ModLibrary& library, const QString& game)
         if (!mod)
             continue;
         p.mods << mod->id;
+        if (mod->preinstalled) {
+            p.modMenu = true; // its files go beside the runner's program, not with the plugins
+            continue;
+        }
         if (mod->plugin)
             p.pluginMods << mod->id;
         const QDir dir(library.filesDir(mod->id));
@@ -127,7 +132,7 @@ bool hardLink(const QString& existing, const QString& link)
 }
 
 Applied apply(const RunnerSpec& spec, const Plan& plan, const QString& modsRoot, const Game& game,
-              const QList<QPair<QString, QString>>& runnerTokens)
+              const QList<QPair<QString, QString>>& runnerTokens, const QString& runnerProgram)
 {
     Applied a;
     a.gameFolder = game.folder;
@@ -145,27 +150,54 @@ Applied apply(const RunnerSpec& spec, const Plan& plan, const QString& modsRoot,
             return a;
         }
     }
-    if (plan.isEmpty())
-        return a;
-    if (!spec.mods.loadsMods()) {
-        a.skipped << XT("%1 doesn't load mods, so %2 plays without its %3 enabled.").arg(spec.name, game.title()).arg(plan.mods.size());
-        return a;
+    // the mod menu: beside the runner's program, for larp and larp-amd
+    const QString programDir = runnerProgram.isEmpty() ? QString() : QFileInfo(runnerProgram).absolutePath();
+    ModMenu::Package menuPackage;
+    bool menu = false;
+    if (ModMenu::appliesTo(spec.id) && !programDir.isEmpty() && QFileInfo(programDir).isDir()) {
+        const bool haveMenu = ModMenu::readPackage(ModMenu::bundledDir(), &menuPackage, nullptr);
+        const ModMenu::Status st = ModMenu::status(programDir, haveMenu ? &menuPackage : nullptr);
+        if (st.byHand) {
+            if (plan.modMenu)
+                a.skipped << XT("A mod menu installed by hand is in %1's folder and plays as it is; Runners > %1 moves it to the launcher.").arg(spec.name);
+        } else if (plan.modMenu && haveMenu) {
+            menu = true;
+        } else if (!plan.modMenu && st.state != ModMenu::State::NotInstalled) {
+            // the earlier Install button's copy: off on the Mods page means off
+            QString why;
+            if (!ModMenu::remove(programDir, haveMenu ? &menuPackage : nullptr, &why))
+                a.skipped << XT("The mod menu is off, but its files beside %1 could not be taken away: %2").arg(spec.name, why);
+        } else if (plan.modMenu) {
+            a.skipped << XT("This copy of the launcher does not carry the mod menu's package.");
+        }
+    } else if (plan.modMenu && !ModMenu::appliesTo(spec.id)) {
+        a.skipped << XT("The mod menu plays only with larp, so %1 plays without it.").arg(spec.name);
     }
-    const bool linkFiles = spec.mods.gameFiles && !plan.files.isEmpty();
-    if (!spec.mods.gameFiles && !plan.files.isEmpty())
-        a.skipped << XT("%1 doesn't load mods that replace game files; %2 of them are left out.").arg(spec.name).arg(plan.files.size());
+
+    if (plan.files.isEmpty() && plan.plugins.isEmpty() && !menu)
+        return a;
+    const qsizetype others = plan.mods.size() - (plan.modMenu ? 1 : 0);
+    bool linkFiles = false;
     QList<QPair<QString, QString>> plugins;
-    for (const auto& plugin : plan.plugins) {
-        if (spec.mods.pluginsInto.isEmpty())
-            continue;
-        if (spec.mods.pluginExtensions.contains(QFileInfo(plugin.first).suffix().toLower()))
-            plugins << plugin;
-        else
-            a.skipped << XT("%1 loads only %2 plugins, so %3 is left out.").arg(spec.name, exts(spec.mods.pluginExtensions), plugin.first);
+    if (!spec.mods.loadsMods()) {
+        if (others > 0)
+            a.skipped << XT("%1 doesn't load mods, so %2 plays without its %3 enabled.").arg(spec.name, game.title()).arg(others);
+    } else {
+        linkFiles = spec.mods.gameFiles && !plan.files.isEmpty();
+        if (!spec.mods.gameFiles && !plan.files.isEmpty())
+            a.skipped << XT("%1 doesn't load mods that replace game files; %2 of them are left out.").arg(spec.name).arg(plan.files.size());
+        for (const auto& plugin : plan.plugins) {
+            if (spec.mods.pluginsInto.isEmpty())
+                continue;
+            if (spec.mods.pluginExtensions.contains(QFileInfo(plugin.first).suffix().toLower()))
+                plugins << plugin;
+            else
+                a.skipped << XT("%1 loads only %2 plugins, so %3 is left out.").arg(spec.name, exts(spec.mods.pluginExtensions), plugin.first);
+        }
+        if (spec.mods.pluginsInto.isEmpty() && !plan.plugins.isEmpty())
+            a.skipped << XT("%1 doesn't load plugin mods; %2 of them are left out.").arg(spec.name).arg(plan.plugins.size());
     }
-    if (spec.mods.pluginsInto.isEmpty() && !plan.plugins.isEmpty())
-        a.skipped << XT("%1 doesn't load plugin mods; %2 of them are left out.").arg(spec.name).arg(plan.plugins.size());
-    if (!linkFiles && plugins.isEmpty())
+    if (!linkFiles && plugins.isEmpty() && !menu)
         return a;
 
     // the record first, so whatever happens next can be undone
@@ -179,6 +211,7 @@ Applied apply(const RunnerSpec& spec, const Plan& plan, const QString& modsRoot,
         entries.append(QJsonObject{{QStringLiteral("name"), plugin.first}, {QStringLiteral("original"), QFileInfo::exists(QDir(into).filePath(plugin.first))}});
     journal.insert(QStringLiteral("plugins"), entries);
     journal.insert(QStringLiteral("createdInto"), !into.isEmpty() && !QFileInfo::exists(into));
+    journal.insert(QStringLiteral("modMenu"), menu ? programDir : QString());
     const QString record = journalPath(modsRoot, id);
     if (!writeJournal(record, journal)) {
         a.error = XT("Could not write %1.").arg(QDir::toNativeSeparators(record));
@@ -190,6 +223,7 @@ Applied apply(const RunnerSpec& spec, const Plan& plan, const QString& modsRoot,
         a.error = undoError.isEmpty() ? message : message + QLatin1Char(' ') + undoError;
         a.gameFolder = game.folder;
         a.files = a.plugins = 0;
+        a.modMenu = false;
         return a;
     };
 
@@ -245,6 +279,15 @@ Applied apply(const RunnerSpec& spec, const Plan& plan, const QString& modsRoot,
             ++a.plugins;
         }
     }
+
+    if (menu) {
+        QString why, note;
+        if (!ModMenu::install(menuPackage, programDir, &why, &note))
+            return failed(XT("Could not put the mod menu beside %1: %2").arg(spec.name, why));
+        a.modMenu = true;
+        if (!note.isEmpty())
+            a.notes << note;
+    }
     return a;
 }
 
@@ -286,6 +329,13 @@ bool undo(const QString& modsRoot, const QString& game, QString* error)
     }
     if (o.value(QLatin1String("createdInto")).toBool() && !into.isEmpty())
         QDir().rmdir(into);
+    // the mod menu, while the launcher's record of it is there (a record of its own install)
+    const QString programDir = o.value(QLatin1String("modMenu")).toString();
+    if (!programDir.isEmpty() && QFileInfo::exists(QDir(programDir).filePath(ModMenu::recordPath()))) {
+        QString why;
+        if (!ModMenu::remove(programDir, nullptr, &why))
+            problems << XT("the mod menu beside the runner: %1").arg(why);
+    }
     if (problems.isEmpty())
         QDir(backup).removeRecursively();
     const QString linked = o.value(QLatin1String("linked")).toString();

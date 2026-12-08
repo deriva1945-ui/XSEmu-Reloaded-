@@ -1,24 +1,29 @@
 #pragma once
 
+#include <QElapsedTimer>
 #include <QPoint>
 #include <QTimer>
 #include <QWidget>
 
-class Badge;
 class Button;
 class CoverThumb;
 class Label;
+class QPropertyAnimation;
 class Services;
 
 // The bar over a third-party runner's own game window (such runners are never embedded): the game,
-// the runner, how long it has run, Show XSEmu and Stop. A frameless tool window that stays on top
-// only while the runner's window (or the bar) has the keyboard; it sits centred above that window
-// until dragged, and Ctrl+Shift+H hides or shows it (Windows).
+// the runner, how long it has run, the frame rate the runner's title shows (and its pipelines while it
+// loads them), Show XSEmu Reloaded and Stop. A frameless tool window on a solid background, against the
+// top edge of the runner's window and centred, until dragged. It shows while the runner's window (or the
+// bar) has the keyboard, fades out after kVisibleMs without the mouse over it, and comes back with the
+// mouse at the top of the game's window or with Ctrl+Shift+H (Windows), which also hides it at once.
 class FloatingBar : public QWidget {
     Q_OBJECT
 public:
     explicit FloatingBar(Services& services);
     ~FloatingBar() override;
+
+    static constexpr int kVisibleMs = 4000;
 
     // Screenshot fixtures only: show it without a runner window to follow.
     void showForScreenshot();
@@ -36,6 +41,9 @@ protected:
 private:
     void sync();
     void place();
+    void reveal();   // show (fading in) and start the time it stays
+    void fadeOut();  // fade, then hide; it comes back with reveal()
+    void readTitle(); // the frame rate and pipelines in the runner's window title
 
     Services& m_s;
     QWidget* m_pill;
@@ -43,14 +51,19 @@ private:
     Label* m_title;
     Label* m_runner;
     Label* m_time;
+    Label* m_stats;
     Button* m_show;
     Button* m_stop;
     QTimer m_poll;
+    QElapsedTimer m_since; // since it was last revealed
+    QPropertyAnimation* m_fade;
     QString m_coverTitle;
     QPoint m_dragFrom;
     bool m_dragging = false;
     bool m_moved = false;
-    bool m_userHidden = false;
+    bool m_revealed = false;  // shown, or fading in; false while hidden or fading out
+    bool m_wasWanted = false; // the runner's window had the keyboard at the last poll
     bool m_hotkey = false;
     bool m_screenshot = false;
+    int m_titleTick = 0;
 };

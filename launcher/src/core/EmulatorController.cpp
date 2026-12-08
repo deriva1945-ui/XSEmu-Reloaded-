@@ -9,6 +9,7 @@
 #include "ProcessTree.h"
 #include "LaunchConfig.h"
 #include "ModDeploy.h"
+#include "ModMenu.h"
 #include "NativeWindow.h"
 #include "RunnerInstall.h"
 #include "RunnerManager.h"
@@ -324,7 +325,7 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
     // the game's enabled mods, the way this runner loads them: a linked folder becomes the game's
     const QString modsRoot = Paths::modsDir();
     const ModDeploy::Applied mods = ModDeploy::apply(spec, ModDeploy::plan(ModLibrary(modsRoot), game.titleId()), modsRoot, game,
-                                                     spec.tokens(game.folder, QDir(game.folder).filePath(game.exe), game.titleId(), device, 0));
+                                                     spec.tokens(game.folder, QDir(game.folder).filePath(game.exe), game.titleId(), device, 0), program);
     const QString folder = mods.gameFolder;
     const auto tokens = spec.tokens(folder, QDir(folder).filePath(game.exe), game.titleId(), device, 0);
     const QVariantMap overrides = m_settings.gameOverrides(game.titleId());
@@ -342,10 +343,20 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
     }
     if (mods.files > 0 || mods.plugins > 0)
         note(XT("Mods: %1 file(s) from a linked copy of the game's folder, %2 plugin(s).").arg(mods.files).arg(mods.plugins));
-    for (const QString& line : mods.skipped)
+    if (mods.modMenu)
+        note(XT("Mods: the mod menu is beside %1 for this run (F4 opens it).").arg(spec.name));
+    for (const QString& line : mods.skipped + mods.notes)
         note(line);
     const QHash<QString, bool> choices = m_settings.runnerOptions(spec.id, game.titleId());
     QProcessEnvironment environment = spec.processEnvironment(tokens, choices, true, overrides);
+#ifdef Q_OS_WIN
+    // the mod menu keeps the player's settings, saved cars and places outside the runner (ModMenu)
+    if (ModMenu::appliesTo(spec.id)) {
+        const QString menuData = ModMenu::dataDir(modsRoot);
+        QDir().mkpath(menuData);
+        environment.insert(QString::fromLatin1(ModMenu::kDataEnv), QDir::toNativeSeparators(menuData));
+    }
+#endif
     QString start = program;
     QStringList arguments = spec.runArguments(tokens, choices, overrides);
 #ifdef Q_OS_LINUX
