@@ -1,0 +1,420 @@
+#1
+es: No se pudo guardar la nota de cómo estaba configurado el juego antes de la sesión.
+fr: La note de la configuration du jeu avant la session n'a pas pu être écrite.
+de: Die Notiz, wie das Spiel vor der Sitzung eingerichtet war, konnte nicht geschrieben werden.
+it: Non è stato possibile scrivere la nota di come era configurato il gioco prima della sessione.
+pt: Não foi possível gravar a nota de como o jogo estava configurado antes da sessão.
+pl: Nie udało się zapisać notatki o ustawieniach gry sprzed sesji.
+ru: Не удалось записать, как игра была настроена перед сеансом.
+ja: セッション前のゲームの設定状態を記録できませんでした。
+ko: 세션 전 게임 설정 상태를 기록하지 못했습니다.
+zh: 无法写入会话前游戏设置状态的记录。
+tw: 無法寫入工作階段前遊戲設定狀態的記錄。
+#2
+es: Cierre forzado: el runner se termina ahora.
+fr: Fermeture forcée : le runner est arrêté maintenant.
+de: Erzwungenes Schließen: Der Runner wird jetzt beendet.
+it: Chiusura forzata: il runner viene terminato ora.
+pt: Fechamento forçado: o runner é encerrado agora.
+pl: Wymuszone zamknięcie: runner zostaje teraz zakończony.
+ru: Принудительное закрытие: раннер завершается сейчас.
+ja: 強制終了: ランナーを今すぐ終了します。
+ko: 강제 종료: 러너를 지금 종료합니다.
+zh: 强制关闭：现在结束运行器。
+tw: 強制關閉：現在結束執行器。
+#3
+es: Memoria adaptativa: el juego vuelve a su propia configuración de memoria.
+fr: Mémoire adaptative : le jeu revient à ses propres réglages de mémoire.
+de: Adaptiver Speicher: Das Spiel nutzt wieder seine eigenen Speichereinstellungen.
+it: Memoria adattiva: il gioco torna alle proprie impostazioni di memoria.
+pt: Memória adaptativa: o jogo volta às próprias configurações de memória.
+pl: Pamięć adaptacyjna: gra wraca do własnych ustawień pamięci.
+ru: Адаптивная память: игра возвращается к своим настройкам памяти.
+ja: アダプティブメモリ: ゲームは元のメモリ設定に戻りました。
+ko: 적응형 메모리: 게임이 원래 메모리 설정으로 돌아갔습니다.
+zh: 自适应内存：游戏已恢复为自身的内存设置。
+tw: 自適應記憶體：遊戲已恢復為自身的記憶體設定。
+#4
+es: Memoria adaptativa: el juego se ejecuta ahora en el paso %1 de %2 (Detalles del juego muestra los cambios).
+fr: Mémoire adaptative : le jeu tourne maintenant au palier %1 sur %2 (Détails du jeu montre les changements).
+de: Adaptiver Speicher: Das Spiel läuft jetzt auf Stufe %1 von %2 (die Spieldetails zeigen die Änderungen).
+it: Memoria adattiva: il gioco ora gira al livello %1 di %2 (Dettagli del gioco mostra le modifiche).
+pt: Memória adaptativa: o jogo agora roda no nível %1 de %2 (Detalhes do jogo mostra as mudanças).
+pl: Pamięć adaptacyjna: gra działa teraz na stopniu %1 z %2 (Szczegóły gry pokazują zmiany).
+ru: Адаптивная память: игра теперь работает на ступени %1 из %2 (изменения видны в сведениях об игре).
+ja: アダプティブメモリ: ゲームは現在 %2 段階中 %1 段階目で動作します (変更はゲームの詳細に表示されます)。
+ko: 적응형 메모리: 게임이 이제 %2단계 중 %1단계로 실행됩니다 (변경 내용은 게임 세부 정보에 표시됩니다).
+zh: 自适应内存：游戏现在以第 %1 级（共 %2 级）运行（游戏详情中显示更改）。
+tw: 自適應記憶體：遊戲現在以第 %1 級（共 %2 級）執行（遊戲詳細資料中顯示變更）。
+#5
+es: No se pudo leer la respuesta de GitHub.
+fr: La réponse de GitHub n'a pas pu être lue.
+de: Die Antwort von GitHub konnte nicht gelesen werden.
+it: Non è stato possibile leggere la risposta di GitHub.
+pt: Não foi possível ler a resposta do GitHub.
+pl: Nie udało się odczytać odpowiedzi GitHuba.
+ru: Не удалось прочитать ответ GitHub.
+ja: GitHub の応答を読み取れませんでした。
+ko: GitHub의 응답을 읽을 수 없습니다.
+zh: 无法读取 GitHub 的回应。
+tw: 無法讀取 GitHub 的回應。
+#6
+es: No se pudo consultar a GitHub: %1
+fr: GitHub n'a pas pu être interrogé : %1
+de: GitHub konnte nicht gefragt werden: %1
+it: Non è stato possibile interrogare GitHub: %1
+pt: Não foi possível consultar o GitHub: %1
+pl: Nie udało się zapytać GitHuba: %1
+ru: Не удалось обратиться к GitHub: %1
+ja: GitHub に問い合わせできませんでした: %1
+ko: GitHub에 요청할 수 없습니다: %1
+zh: 无法查询 GitHub：%1
+tw: 無法查詢 GitHub：%1
+#7
+es: El servicio de firma de Windows no está disponible.
+fr: Le service de signature de Windows n'est pas disponible.
+de: Der Signaturdienst von Windows ist nicht verfügbar.
+it: Il servizio di firma di Windows non è disponibile.
+pt: O serviço de assinatura do Windows não está disponível.
+pl: Usługa podpisywania Windows jest niedostępna.
+ru: Служба подписи Windows недоступна.
+ja: Windows の署名サービスを利用できません。
+ko: Windows 서명 서비스를 사용할 수 없습니다.
+zh: Windows 的签名服务不可用。
+tw: Windows 的簽章服務無法使用。
+#8
+es: No se pudo crear una clave de firma.
+fr: Une clé de signature n'a pas pu être créée.
+de: Ein Signaturschlüssel konnte nicht erstellt werden.
+it: Non è stato possibile creare una chiave di firma.
+pt: Não foi possível criar uma chave de assinatura.
+pl: Nie udało się utworzyć klucza podpisu.
+ru: Не удалось создать ключ подписи.
+ja: 署名キーを作成できませんでした。
+ko: 서명 키를 만들 수 없습니다.
+zh: 无法创建签名密钥。
+tw: 無法建立簽章金鑰。
+#9
+es: Para firmar hace falta Windows.
+fr: La signature nécessite Windows.
+de: Zum Signieren wird Windows benötigt.
+it: Per firmare serve Windows.
+pt: Para assinar é preciso o Windows.
+pl: Podpisywanie wymaga Windows.
+ru: Для подписи нужна Windows.
+ja: 署名には Windows が必要です。
+ko: 서명하려면 Windows가 필요합니다.
+zh: 签名需要 Windows。
+tw: 簽章需要 Windows。
+#10
+es: No hay ningún código de ajustes que firmar.
+fr: Il n'y a aucun code de réglages à signer.
+de: Es gibt keinen Einstellungscode zum Signieren.
+it: Non c'è nessun codice di impostazioni da firmare.
+pt: Não há nenhum código de configurações para assinar.
+pl: Nie ma kodu ustawień do podpisania.
+ru: Нет кода настроек для подписи.
+ja: 署名する設定コードがありません。
+ko: 서명할 설정 코드가 없습니다.
+zh: 没有可签名的设置代码。
+tw: 沒有可簽章的設定代碼。
+#11
+es: No se pudo leer la clave de firma.
+fr: La clé de signature n'a pas pu être lue.
+de: Der Signaturschlüssel konnte nicht gelesen werden.
+it: Non è stato possibile leggere la chiave di firma.
+pt: Não foi possível ler a chave de assinatura.
+pl: Nie udało się odczytać klucza podpisu.
+ru: Не удалось прочитать ключ подписи.
+ja: 署名キーを読み取れませんでした。
+ko: 서명 키를 읽을 수 없습니다.
+zh: 无法读取签名密钥。
+tw: 無法讀取簽章金鑰。
+#12
+es: No se pudo firmar el código.
+fr: Le code n'a pas pu être signé.
+de: Der Code konnte nicht signiert werden.
+it: Non è stato possibile firmare il codice.
+pt: Não foi possível assinar o código.
+pl: Nie udało się podpisać kodu.
+ru: Не удалось подписать код.
+ja: コードに署名できませんでした。
+ko: 코드에 서명할 수 없습니다.
+zh: 无法为代码签名。
+tw: 無法為代碼簽章。
+#13
+es: La copia de las partidas de antes de esa sesión ya no está en el historial; las partidas se han dejado como están.
+fr: La copie des sauvegardes d'avant cette session n'est plus dans l'historique ; les sauvegardes sont restées telles quelles.
+de: Die Kopie der Spielstände von vor dieser Sitzung ist nicht mehr im Verlauf; die Spielstände wurden so gelassen, wie sie sind.
+it: La copia dei salvataggi di prima di quella sessione non è più nella cronologia; i salvataggi sono rimasti come sono.
+pt: A cópia dos saves de antes dessa sessão não está mais no histórico; os saves ficaram como estão.
+pl: Kopii zapisów sprzed tej sesji nie ma już w historii; zapisy pozostały bez zmian.
+ru: Копии сохранений перед тем сеансом больше нет в истории; сохранения оставлены как есть.
+ja: そのセッション前のセーブのコピーは履歴にもうありません。セーブはそのままにしました。
+ko: 그 세션 전의 세이브 복사본이 더 이상 기록에 없습니다. 세이브는 그대로 두었습니다.
+zh: 该会话之前的存档副本已不在历史记录中；存档保持原样。
+tw: 該工作階段之前的存檔副本已不在歷程記錄中；存檔保持原樣。
+#14
+es: alrededor de un minuto
+fr: environ une minute
+de: etwa eine Minute
+it: circa un minuto
+pt: cerca de um minuto
+pl: około minuty
+ru: около минуты
+ja: 約 1 分
+ko: 약 1분
+zh: 约一分钟
+tw: 約一分鐘
+#15
+es: unos %1 minutos
+fr: environ %1 minutes
+de: etwa %1 Minuten
+it: circa %1 minuti
+pt: cerca de %1 minutos
+pl: około %1 min
+ru: около %1 мин
+ja: 約 %1 分
+ko: 약 %1분
+zh: 约 %1 分钟
+tw: 約 %1 分鐘
+#16
+es: unas %1 horas
+fr: environ %1 heures
+de: etwa %1 Stunden
+it: circa %1 ore
+pt: cerca de %1 horas
+pl: około %1 godz.
+ru: около %1 ч
+ja: 約 %1 時間
+ko: 약 %1시간
+zh: 约 %1 小时
+tw: 約 %1 小時
+#17
+es: Volver a antes de la última sesión
+fr: Revenir à avant la dernière session
+de: Zurück zum Stand vor der letzten Sitzung
+it: Torna a prima dell'ultima sessione
+pt: Voltar para antes da última sessão
+pl: Wróć do stanu sprzed ostatniej sesji
+ru: Вернуть как было до последнего сеанса
+ja: 前回のセッション前に戻す
+ko: 마지막 세션 이전으로 되돌리기
+zh: 恢复到上次会话之前
+tw: 還原到上次工作階段之前
+#18
+es: Devuelve los ajustes de este juego, sus mods y sus partidas a como estaban al empezar la sesión del %1.
+fr: Remet les réglages de ce jeu, ses mods et ses sauvegardes comme ils étaient au début de la session du %1.
+de: Setzt die Einstellungen dieses Spiels, seine Mods und seine Spielstände auf den Stand zu Beginn der Sitzung vom %1 zurück.
+it: Riporta le impostazioni di questo gioco, i suoi mod e i suoi salvataggi a com'erano all'inizio della sessione del %1.
+pt: Devolve as configurações deste jogo, seus mods e seus saves a como estavam no início da sessão de %1.
+pl: Przywraca ustawienia tej gry, jej mody i zapisy do stanu z początku sesji z %1.
+ru: Возвращает настройки этой игры, её моды и сохранения к состоянию на начало сеанса %1.
+ja: このゲームの設定、Mod、セーブを %1 のセッション開始時の状態に戻します。
+ko: 이 게임의 설정, 모드, 세이브를 %1 세션이 시작될 때의 상태로 되돌립니다.
+zh: 将此游戏的设置、模组和存档恢复到 %1 会话开始时的状态。
+tw: 將此遊戲的設定、模組和存檔還原到 %1 工作階段開始時的狀態。
+#19
+es: Los ajustes de este juego, sus mods (cuáles están activos y su orden) y sus partidas vuelven a como estaban al empezar la sesión del %1. Antes, las partidas tal como están ahora se copian al historial de partidas, así que esto se puede deshacer desde la página Partidas. El perfil del controlador NVIDIA del runner no se cambia.
+fr: Les réglages de ce jeu, ses mods (lesquels sont actifs et leur ordre) et ses sauvegardes reviennent à leur état du début de la session du %1. Les sauvegardes actuelles sont d'abord copiées dans l'historique des sauvegardes : cela peut donc être annulé depuis la page Sauvegardes. Le profil de pilote NVIDIA du runner n'est pas modifié.
+de: Die Einstellungen dieses Spiels, seine Mods (welche aktiv sind und ihre Reihenfolge) und seine Spielstände kehren zum Stand zu Beginn der Sitzung vom %1 zurück. Die jetzigen Spielstände werden vorher in den Spielstandverlauf kopiert, das lässt sich also auf der Seite „Spielstände“ rückgängig machen. Das NVIDIA-Treiberprofil des Runners wird nicht geändert.
+it: Le impostazioni di questo gioco, i suoi mod (quali sono attivi e il loro ordine) e i suoi salvataggi tornano a com'erano all'inizio della sessione del %1. Prima, i salvataggi attuali vengono copiati nella cronologia dei salvataggi, quindi si può annullare dalla pagina Salvataggi. Il profilo del driver NVIDIA del runner non viene modificato.
+pt: As configurações deste jogo, seus mods (quais estão ativos e sua ordem) e seus saves voltam a como estavam no início da sessão de %1. Antes, os saves como estão agora são copiados para o histórico de saves, então isso pode ser desfeito na página Saves. O perfil do driver NVIDIA do runner não é alterado.
+pl: Ustawienia tej gry, jej mody (które są włączone i ich kolejność) oraz zapisy wracają do stanu z początku sesji z %1. Obecne zapisy są najpierw kopiowane do historii zapisów, więc można to cofnąć na stronie Zapisy. Profil sterownika NVIDIA runnera nie jest zmieniany.
+ru: Настройки этой игры, её моды (какие включены и в каком порядке) и сохранения возвращаются к состоянию на начало сеанса %1. Сначала текущие сохранения копируются в историю сохранений, поэтому это можно отменить на странице «Сохранения». Профиль драйвера NVIDIA раннера не меняется.
+ja: このゲームの設定、Mod (有効なものとその順序)、セーブを %1 のセッション開始時の状態に戻します。現在のセーブは先にセーブ履歴へコピーされるので、セーブのページから元に戻せます。ランナーの NVIDIA ドライバープロファイルは変更されません。
+ko: 이 게임의 설정, 모드(켜진 모드와 순서), 세이브가 %1 세션이 시작될 때의 상태로 돌아갑니다. 현재 세이브는 먼저 세이브 기록에 복사되므로 세이브 페이지에서 되돌릴 수 있습니다. 러너의 NVIDIA 드라이버 프로필은 변경되지 않습니다.
+zh: 此游戏的设置、模组（启用哪些及其顺序）和存档将恢复到 %1 会话开始时的状态。当前的存档会先复制到存档历史中，因此可以在“存档”页面撤销。运行器的 NVIDIA 驱动配置文件不会更改。
+tw: 此遊戲的設定、模組（啟用哪些及其順序）和存檔將還原到 %1 工作階段開始時的狀態。目前的存檔會先複製到存檔歷程記錄中，因此可以在「存檔」頁面復原。執行器的 NVIDIA 驅動程式設定檔不會變更。
+#20
+es: No se hizo copia de las partidas antes de esa sesión, así que las partidas se quedan como están.
+fr: Aucune copie des sauvegardes n'a été faite avant cette session, elles restent donc telles quelles.
+de: Vor dieser Sitzung wurde keine Kopie der Spielstände angelegt, sie bleiben also, wie sie sind.
+it: Prima di quella sessione non è stata fatta una copia dei salvataggi, quindi restano come sono.
+pt: Nenhuma cópia dos saves foi feita antes dessa sessão, então os saves ficam como estão.
+pl: Przed tą sesją nie zrobiono kopii zapisów, więc zostają bez zmian.
+ru: Перед тем сеансом копия сохранений не делалась, поэтому сохранения остаются как есть.
+ja: そのセッション前にセーブのコピーは作成されていないため、セーブはそのままです。
+ko: 그 세션 전에 세이브 복사본을 만들지 않았으므로 세이브는 그대로 유지됩니다.
+zh: 该会话之前没有复制存档，因此存档保持原样。
+tw: 該工作階段之前沒有複製存檔，因此存檔保持原樣。
+#21
+es: Restaurar
+fr: Rétablir
+de: Wiederherstellen
+it: Ripristina
+pt: Restaurar
+pl: Przywróć
+ru: Вернуть
+ja: 元に戻す
+ko: 되돌리기
+zh: 恢复
+tw: 還原
+#22
+es: Sin firmar: nada indica quién hizo estos ajustes.
+fr: Non signé : rien n'indique qui a fait ces réglages.
+de: Nicht signiert: Nichts sagt, wer diese Einstellungen gemacht hat.
+it: Non firmato: niente indica chi ha creato queste impostazioni.
+pt: Sem assinatura: nada indica quem fez estas configurações.
+pl: Bez podpisu: nic nie wskazuje, kto przygotował te ustawienia.
+ru: Без подписи: ничто не указывает, кто сделал эти настройки.
+ja: 署名なし: この設定を誰が作ったかを示すものはありません。
+ko: 서명 없음: 이 설정을 누가 만들었는지 알 수 없습니다.
+zh: 未签名：无法得知这些设置由谁制作。
+tw: 未簽章：無法得知這些設定由誰製作。
+#23
+es: Firmado por %1, una clave de confianza (%2).
+fr: Signé par %1, une clé de confiance (%2).
+de: Signiert von %1, einem Schlüssel, dem du vertraust (%2).
+it: Firmato da %1, una chiave di cui ti fidi (%2).
+pt: Assinado por %1, uma chave em que você confia (%2).
+pl: Podpisane przez %1, klucz, któremu ufasz (%2).
+ru: Подписано %1 — ключом, которому вы доверяете (%2).
+ja: 信頼済みのキー %1 による署名 (%2)。
+ko: 신뢰하는 키 %1의 서명 (%2).
+zh: 由你信任的密钥 %1 签名（%2）。
+tw: 由你信任的金鑰 %1 簽章（%2）。
+#24
+es: Firmado con una clave en la que aún no confías: %1. Compárala con la que da su autor antes de confiar en ella.
+fr: Signé par une clé à laquelle vous ne faites pas encore confiance : %1. Comparez-la avec celle que donne son auteur avant de lui faire confiance.
+de: Signiert mit einem Schlüssel, dem du noch nicht vertraust: %1. Vergleiche ihn mit dem, den sein Autor angibt, bevor du ihm vertraust.
+it: Firmato con una chiave di cui non ti fidi ancora: %1. Confrontala con quella indicata dall'autore prima di fidarti.
+pt: Assinado com uma chave em que você ainda não confia: %1. Compare-a com a que o autor informa antes de confiar nela.
+pl: Podpisane kluczem, któremu jeszcze nie ufasz: %1. Porównaj go z tym, który podaje autor, zanim mu zaufasz.
+ru: Подписано ключом, которому вы ещё не доверяете: %1. Сравните его с тем, что указывает автор, прежде чем доверять.
+ja: まだ信頼していないキーによる署名: %1。信頼する前に、作成者が示すキーと照合してください。
+ko: 아직 신뢰하지 않은 키의 서명: %1. 신뢰하기 전에 작성자가 알려 준 키와 비교하세요.
+zh: 由你尚未信任的密钥签名：%1。信任之前，请与作者提供的密钥核对。
+tw: 由你尚未信任的金鑰簽章：%1。信任之前，請與作者提供的金鑰核對。
+#25
+es: Firmado por %1; la firma solo se puede comprobar en Windows.
+fr: Signé par %1 ; la signature ne peut être vérifiée que sous Windows.
+de: Signiert von %1; die Signatur lässt sich nur unter Windows prüfen.
+it: Firmato da %1; la firma si può verificare solo su Windows.
+pt: Assinado por %1; a assinatura só pode ser verificada no Windows.
+pl: Podpisane przez %1; podpis można sprawdzić tylko w Windows.
+ru: Подписано %1; подпись можно проверить только в Windows.
+ja: %1 による署名。署名は Windows でのみ確認できます。
+ko: %1의 서명. 서명은 Windows에서만 확인할 수 있습니다.
+zh: 由 %1 签名；签名只能在 Windows 上验证。
+tw: 由 %1 簽章；簽章只能在 Windows 上驗證。
+#26
+es: Confiar en esta clave
+fr: Faire confiance à cette clé
+de: Diesem Schlüssel vertrauen
+it: Fidati di questa chiave
+pt: Confiar nesta chave
+pl: Zaufaj temu kluczowi
+ru: Доверять этому ключу
+ja: このキーを信頼する
+ko: 이 키 신뢰
+zh: 信任此密钥
+tw: 信任此金鑰
+#27
+es: Estos ajustes se cambiaron después de firmarlos, así que no se importan. Pide el código otra vez a quien los compartió.
+fr: Ces réglages ont été modifiés après leur signature, ils ne sont donc pas importés. Redemandez le code à la personne qui les a partagés.
+de: Diese Einstellungen wurden nach dem Signieren geändert und werden daher nicht importiert. Bitte die Person, die sie geteilt hat, erneut um den Code.
+it: Queste impostazioni sono state modificate dopo la firma, quindi non vengono importate. Chiedi di nuovo il codice a chi le ha condivise.
+pt: Estas configurações foram alteradas depois de assinadas, então não são importadas. Peça o código de novo a quem as compartilhou.
+pl: Te ustawienia zmieniono po podpisaniu, więc nie zostaną zaimportowane. Poproś osobę, która je udostępniła, o kod ponownie.
+ru: Эти настройки изменили после подписи, поэтому они не импортируются. Попросите код ещё раз у того, кто им поделился.
+ja: この設定は署名後に変更されているため、インポートしません。共有した人にもう一度コードをもらってください。
+ko: 이 설정은 서명 후에 변경되었으므로 가져오지 않습니다. 공유한 사람에게 코드를 다시 요청하세요.
+zh: 这些设置在签名后被更改过，因此不会导入。请向分享者重新索取代码。
+tw: 這些設定在簽章後被變更過，因此不會匯入。請向分享者重新索取代碼。
+#28
+es: Problemas conocidos de tu tarjeta gráfica
+fr: Problèmes connus de votre carte graphique
+de: Bekannte Probleme deiner Grafikkarte
+it: Problemi noti della tua scheda grafica
+pt: Problemas conhecidos da sua placa de vídeo
+pl: Znane problemy twojej karty graficznej
+ru: Известные проблемы вашей видеокарты
+ja: お使いのグラフィックカードの既知の問題
+ko: 그래픽 카드의 알려진 문제
+zh: 你的显卡的已知问题
+tw: 你的顯示卡的已知問題
+#29
+es: Incidencias abiertas de %1 sobre tarjetas %2, en GitHub.
+fr: Tickets ouverts de %1 concernant les cartes %2, sur GitHub.
+de: Offene Issues von %1 zu %2-Karten, auf GitHub.
+it: Segnalazioni aperte di %1 sulle schede %2, su GitHub.
+pt: Issues abertas de %1 sobre placas %2, no GitHub.
+pl: Otwarte zgłoszenia %1 dotyczące kart %2, na GitHubie.
+ru: Открытые задачи %1 о картах %2 на GitHub.
+ja: GitHub 上の、%2 カードに関する %1 の未解決の Issue。
+ko: GitHub에 있는 %2 카드에 관한 %1의 열린 이슈.
+zh: GitHub 上 %1 关于 %2 显卡的未关闭问题。
+tw: GitHub 上 %1 關於 %2 顯示卡的未關閉問題。
+#30
+es: Incidencias abiertas de %1 que mencionan la %2, en GitHub. En la búsqueda solo se envía el modelo de la tarjeta.
+fr: Tickets ouverts de %1 qui mentionnent la %2, sur GitHub. Seul le modèle de la carte est envoyé dans la recherche.
+de: Offene Issues von %1, die die %2 nennen, auf GitHub. In der Suche wird nur das Modell der Karte gesendet.
+it: Segnalazioni aperte di %1 che citano la %2, su GitHub. Nella ricerca viene inviato solo il modello della scheda.
+pt: Issues abertas de %1 que citam a %2, no GitHub. Só o modelo da placa é enviado na busca.
+pl: Otwarte zgłoszenia %1 wymieniające %2, na GitHubie. W wyszukiwaniu wysyłany jest tylko model karty.
+ru: Открытые задачи %1, где упоминается %2, на GitHub. В поиск отправляется только модель карты.
+ja: GitHub 上の、%2 に触れている %1 の未解決の Issue。検索で送られるのはカードのモデル名だけです。
+ko: GitHub에서 %2을(를) 언급한 %1의 열린 이슈. 검색에는 카드 모델명만 보냅니다.
+zh: GitHub 上提到 %2 的 %1 未关闭问题。搜索时只发送显卡型号。
+tw: GitHub 上提到 %2 的 %1 未關閉問題。搜尋時只傳送顯示卡型號。
+#31
+es: Buscando…
+fr: Recherche…
+de: Suche…
+it: Ricerca…
+pt: Buscando…
+pl: Szukam…
+ru: Поиск…
+ja: 検索中…
+ko: 찾는 중…
+zh: 正在搜索…
+tw: 正在搜尋…
+#32
+es: Abrir en GitHub
+fr: Ouvrir sur GitHub
+de: Auf GitHub öffnen
+it: Apri su GitHub
+pt: Abrir no GitHub
+pl: Otwórz na GitHubie
+ru: Открыть на GitHub
+ja: GitHub で開く
+ko: GitHub에서 열기
+zh: 在 GitHub 上打开
+tw: 在 GitHub 上開啟
+#33
+es: No se pudo hacer la búsqueda: %1
+fr: La recherche n'a pas pu être faite : %1
+de: Die Suche konnte nicht ausgeführt werden: %1
+it: Non è stato possibile fare la ricerca: %1
+pt: Não foi possível fazer a busca: %1
+pl: Nie udało się wyszukać: %1
+ru: Не удалось выполнить поиск: %1
+ja: 検索できませんでした: %1
+ko: 검색할 수 없습니다: %1
+zh: 无法进行搜索：%1
+tw: 無法進行搜尋：%1
+#34
+es: Ninguna incidencia abierta menciona esta tarjeta.
+fr: Aucun ticket ouvert ne mentionne cette carte.
+de: Kein offenes Issue nennt diese Karte.
+it: Nessuna segnalazione aperta cita questa scheda.
+pt: Nenhuma issue aberta cita esta placa.
+pl: Żadne otwarte zgłoszenie nie wymienia tej karty.
+ru: Ни одна открытая задача не упоминает эту карту.
+ja: このカードに触れている未解決の Issue はありません。
+ko: 이 카드를 언급한 열린 이슈가 없습니다.
+zh: 没有提到这张显卡的未关闭问题。
+tw: 沒有提到這張顯示卡的未關閉問題。
+#35
+es: Incidencias abiertas: %1
+fr: Tickets ouverts : %1
+de: Offene Issues: %1
+it: Segnalazioni aperte: %1
+pt: Issues abertas: %1
+pl: Otwarte zgłoszenia: %1
+ru: Открытых задач: %1
+ja: 未解決の Issue: %1
+ko: 열린 이슈: %1
+zh: 未关闭的问题：%1
+tw: 未關閉的問題：%1

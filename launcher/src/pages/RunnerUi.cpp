@@ -5,6 +5,7 @@
 #include "core/DiskSpace.h"
 #include "core/Format.h"
 #include "core/GameTuning.h"
+#include "core/SessionLearning.h"
 #include "core/HardwareInfo.h"
 #include "core/Paths.h"
 #include "widgets/ChoiceCard.h"
@@ -375,7 +376,14 @@ void confirmInstall(QWidget* window, Services& s, const QString& runnerId, std::
         const GameTuning::CacheCost cost = GameTuning::cacheCost(known.notes);
         if (cost != GameTuning::CacheCost::Unknown) {
             d->body()->addSpacing(10);
-            auto* note = new InfoNote(GameTuning::cacheCostText(cost), cost == GameTuning::CacheCost::None ? Theme::Tone::Neutral : Theme::Tone::Warning,
+            QString text = GameTuning::cacheCostText(cost);
+            // how long that is on this PC, from the warm-ups it has run (SessionLearning::warmupSeconds)
+            if (cost != GameTuning::CacheCost::None) {
+                const double seconds = SessionLearning::warmupSeconds(s.settings.recentWarmups(), runnerId);
+                if (seconds > 0)
+                    text += QLatin1Char(' ') + XT("On this PC a full warm-up has taken %1.").arg(SessionLearning::durationText(seconds));
+            }
+            auto* note = new InfoNote(text, cost == GameTuning::CacheCost::None ? Theme::Tone::Neutral : Theme::Tone::Warning,
                                       cost == GameTuning::CacheCost::None ? QStringLiteral("info") : QStringLiteral("warning"));
             note->setObjectName(QStringLiteral("cacheCost"));
             d->body()->addWidget(note);

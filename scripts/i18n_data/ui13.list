@@ -1,0 +1,70 @@
+The note of how the game was set up before the session could not be written.
+Force close: the runner is ended now.
+Adaptive memory: the game is back to its own memory settings.
+Adaptive memory: the game now runs at step %1 of %2 (Game details shows the changes).
+GitHub's answer could not be read.
+GitHub could not be asked: %1
+Windows' signing service is not available.
+A signing key could not be made.
+Signing needs Windows.
+There is no settings code to sign.
+The signing key could not be read.
+The code could not be signed.
+The copy of the saves from before that session is no longer in the history; the saves were left as they are.
+about a minute
+about %1 minutes
+about %1 hours
+Back to before the last session
+Puts this game's settings, its mods and its saves back as they were when the session of %1 started.
+This game's settings, its mods (which are on and their order) and its saves go back to how they were when the session of %1 started. The saves as they are now are copied to the save history first, so this can be undone from the Saves page. The runner's NVIDIA driver profile is not changed.
+No copy of the saves was taken before that session, so the saves stay as they are.
+Put it back
+Not signed: nothing says who made these settings.
+Signed by %1, a key you trust (%2).
+Signed by a key you have not trusted yet: %1. Compare it with the one its author gives before you trust it.
+Signed by %1; the signature can only be checked on Windows.
+Trust this key
+These settings were changed after they were signed, so they are not imported. Ask the person who shared them for the code again.
+Known problems for your graphics card
+Open issues of %1 about %2 cards, on GitHub.
+Open issues of %1 that name the %2, on GitHub. Only the card's model is sent in the search.
+Looking…
+Open on GitHub
+The search could not be made: %1
+No open issues name this card.
+Open issues: %1
+Open issue %1
+This PC's graphics card has no model to search for.
+Searches %1's open issues on GitHub for your card's model. Nothing is sent until you press the button.
+Look for known problems
+On this PC a full warm-up has taken %1.
+Accessibility
+Bigger text, less movement and a mode for the TV.
+Reading
+Text size
+Makes every text in the launcher bigger. Takes effect the next time XSEmu Reloaded starts.
+Fewer animations
+Pages, dialogs and progress change at once instead of sliding and fading. Windows' own "Animation effects" setting does the same. Takes effect the next time XSEmu Reloaded starts.
+TV and gamepad
+Start in TV mode
+The launcher opens with the library's covers on the whole screen, to choose with a gamepad: the D-pad moves, A plays, B leaves. TV mode is also in the sidebar.
+Gamepad
+Game menu on the gamepad
+On by default. Hold View and Menu (Back and Start) together for a second during a game: a menu over the game offers to go back to it, close it, or force it closed when it no longer answers. The pads are read ten times a second while a game runs, nothing more.
+Memory
+Learn each game's memory budget
+Off by default. After each session with LarpCity's larp, a game that stalled a lot or ran out of video memory gets a tighter memory budget, one step at a time; three good sessions in a row take a step back. Each step shows on Game details and can be taken back.
+Sign the code
+Sign the code, so people can see it comes from you
+Signed with your key %1. People who trust it see the code as yours.
+The code could not be signed: %1
+Game menu
+Up and Down choose, A takes, B goes back.
+Back to the game
+Close the game
+Force close
+Ends the game now, without waiting for it to close itself; what it had not saved is lost.
+TV mode
+The library on the whole screen, for a gamepad (Escape or B leaves it).
+D-pad or arrows: move · A or Enter: play · B or Escape: leave TV mode
+No games in the library yet. Add a game folder from the Library page.

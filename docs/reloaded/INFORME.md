@@ -168,6 +168,27 @@ arreglo del botón Quitar) llegaron en la v0.7.0 y ya están en la base.
   la página de controles de F10 leyendo un archivo por juego.
 - `--play <id>` abre otra instancia del lanzador si ya hay una abierta (no hay instancia única).
 
+## Séptima sesión (8 de diciembre de 2026): informe de funciones, bloque 3
+
+- Hecho el bloque 3 (ver CAMBIOS.md): modo TV, menú del juego con el mando (cerrar y forzar cierre),
+  presupuesto de VRAM que aprende de las sesiones, tiempo de recompilación estimado, sesión
+  reversible, problemas conocidos de la GPU, presets firmados y accesibilidad (tamaño de texto, menos
+  animaciones, modo TV al empezar).
+- **Sin librerías nuevas**: el mando va por XInput de System32 (no SDL3) y la firma por CNG de Windows
+  (no minisign).
+- **Error encontrado por los tests**: un código de ajustes firmado no se podía importar, porque la
+  línea de la firma se colaba en el código (`SettingsProfile::parse` ahora la corta antes).
+- **Pruebas nuevas**: `tst_block3` (mando: pulsación, repetición y combinación Back+Start; pasos del
+  presupuesto adaptativo de subida y bajada, con los valores del jugador que vuelven; estimación del
+  precalentamiento; sesión reversible de ajustes, mods y partidas, y sin copia de partidas; búsqueda
+  de problemas conocidos; firma, comprobación, código alterado y clave de confianza) y `tst_block3ui`
+  (modo TV con teclado, menú del juego, tamaño de texto).
+- **Sin probar**: el modo TV y el menú del juego con un mando real; que la ventana del menú quede
+  encima de larp a pantalla completa exclusiva (Windows puede no dejar que pase delante); el cierre
+  forzado con larp de verdad; el presupuesto adaptativo con sesiones reales; la búsqueda real en
+  GitHub; un preset firmado entre dos PC. Mientras el menú del juego está abierto, el juego sigue
+  recibiendo los botones del mando.
+
 ## Aviso
 
 Durante la sesión se instaló el paquete de Python `jsonschema` (con `pip`) para ejecutar el

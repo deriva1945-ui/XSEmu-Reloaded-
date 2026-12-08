@@ -4,6 +4,8 @@
 #include "FloatingBar.h"
 #include "InGameView.h"
 #include "LaunchErrors.h"
+#include "PauseMenu.h"
+#include "TvMode.h"
 #include "Sidebar.h"
 #include "TitleBar.h"
 #include "app/Services.h"
@@ -39,7 +41,7 @@
 
 namespace {
 constexpr int kResizeBorder = 6;
-enum Mode { SetupMode, ShellMode, InGameMode };
+enum Mode { SetupMode, ShellMode, InGameMode, TvModeIndex };
 }
 
 MainWindow::MainWindow(Services& services, QWidget* parent)
@@ -60,6 +62,7 @@ MainWindow::MainWindow(Services& services, QWidget* parent)
     , m_details(new GameDetailsPage(services))
     , m_firstLaunch(new FirstLaunchPage(services))
     , m_inGame(new InGameView(services))
+    , m_tv(new TvMode(services))
 {
     setWindowTitle(XT("XSEmu Reloaded"));
     setWindowIcon(Icon::appIcon());
@@ -87,6 +90,20 @@ MainWindow::MainWindow(Services& services, QWidget* parent)
     m_modes->insertWidget(SetupMode, m_firstLaunch);
     m_modes->insertWidget(ShellMode, m_shell);
     m_modes->insertWidget(InGameMode, m_inGame);
+    m_modes->insertWidget(TvModeIndex, m_tv);
+    connect(m_sidebar, &Sidebar::tvModeRequested, this, &MainWindow::openTvMode);
+    connect(m_tv, &TvMode::closed, this, &MainWindow::closeTvMode);
+    connect(m_tv, &TvMode::playRequested, this, [this](const Game& game) {
+        closeTvMode();
+        m_backToTv = true;
+        play(game);
+    });
+    // the pause menu a gamepad opens while a game runs (Back + Start held)
+    connect(&m_s.emulator, &EmulatorController::gamepadMenuRequested, this, [this] {
+        if (!m_pauseMenu)
+            m_pauseMenu = new PauseMenu(m_s.emulator, this);
+        m_pauseMenu->open(m_s.emulator.game().title());
+    });
 
     connect(m_sidebar, &Sidebar::navigate, this, &MainWindow::showPage);
     connect(m_sidebar, &Sidebar::nowPlayingClicked, this, &MainWindow::enterInGame);
@@ -138,6 +155,14 @@ MainWindow::MainWindow(Services& services, QWidget* parent)
     connect(&m_s.emulator, &EmulatorController::exited, this, [this](const EmulatorController::ExitInfo& info) {
         using K = EmulatorController::ExitInfo::Kind;
         m_s.warmup.check(info.game); // the run may have recorded pipelines no warm-up has built
+        if (m_backToTv && (info.kind == EmulatorController::ExitInfo::Kind::Stopped || info.kind == EmulatorController::ExitInfo::Kind::TitleExit)) {
+            m_backToTv = false;
+            if (m_inGameMode)
+                leaveInGame();
+            openTvMode();
+            return;
+        }
+        m_backToTv = false;
         if (info.kind == K::Stopped || info.kind == K::TitleExit) {
             if (m_inGameMode)
                 leaveInGame();
@@ -173,6 +198,11 @@ void MainWindow::syncMode()
 {
     const bool setup = !m_s.settings.firstLaunchDone();
     const bool inGame = !setup && m_inGameMode;
+    if (m_tvMode && !setup && !inGame) {
+        m_modes->setCurrentIndex(TvModeIndex);
+        m_titleBar->setVisible(false);
+        return;
+    }
     m_modes->setCurrentIndex(setup ? SetupMode : inGame ? InGameMode : ShellMode);
     m_titleBar->setVisible(!inGame);
     m_titleBar->setCaption(setup ? XT("XSEmu Reloaded \u00B7 Setup") : QString());
@@ -263,6 +293,36 @@ void MainWindow::leaveInGame()
         m_s.emulator.pause();
     m_inGame->clearExit();
     m_inGameMode = false;
+    syncMode();
+}
+
+void MainWindow::openTvMode()
+{
+    if (!m_s.settings.firstLaunchDone() || m_tvMode)
+        return;
+    if (m_inGameMode)
+        leaveInGame();
+    m_tvMode = true;
+    m_tvWasMaximized = isMaximized();
+    m_titleBar->setVisible(false);
+    m_modes->setCurrentIndex(TvModeIndex);
+    if (!isFullScreen())
+        showFullScreen();
+    m_tv->open();
+}
+
+void MainWindow::closeTvMode()
+{
+    if (!m_tvMode)
+        return;
+    m_tvMode = false;
+    m_tv->hide();
+    if (isFullScreen()) {
+        if (m_tvWasMaximized)
+            showMaximized();
+        else
+            showNormal();
+    }
     syncMode();
 }
 

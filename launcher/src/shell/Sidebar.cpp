@@ -238,6 +238,7 @@ Sidebar::Sidebar(Services& services, QWidget* parent)
     , m_saves(new NavItem(XT("Saves"), QStringLiteral("save")))
     , m_mods(new NavItem(XT("Mods"), QStringLiteral("mods")))
     , m_settings(new NavItem(XT("Settings"), QStringLiteral("gear")))
+    , m_tv(new NavItem(XT("TV mode"), QStringLiteral("gamepad")))
     , m_task(new TaskCard(this))
     , m_now(new NowPlayingCard(this))
     , m_console(new Label({}, Label::Style::SmallMedium))
@@ -277,6 +278,10 @@ Sidebar::Sidebar(Services& services, QWidget* parent)
     v->addWidget(m_runners);
     v->addWidget(groupLabel(XT("App")));
     v->addWidget(m_settings);
+    v->addWidget(m_tv);
+    m_tv->setCheckable(false);
+    m_tv->setToolTip(XT("The library on the whole screen, for a gamepad (Escape or B leaves it)."));
+    connect(m_tv, &NavItem::clicked, this, &Sidebar::tvModeRequested);
     for (NavItem* item : {m_library, m_saves, m_mods, m_warmup, m_runners, m_settings})
         group->addButton(item);
     new NavHighlight(group, this);

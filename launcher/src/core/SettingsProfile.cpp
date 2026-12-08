@@ -505,7 +505,10 @@ Parsed parse(const QByteArray& input)
     const bool fromCode = !json.startsWith('{');
     if (fromCode) {
         static const QRegularExpression codeRe(QStringLiteral("XSEMU(\\d+):([A-Za-z0-9_\\-=\\r\\n]*)"));
-        const QString text = QString::fromUtf8(input);
+        QString text = QString::fromUtf8(input);
+        // a signed code's signature line (PresetSigning) is not part of the code
+        if (const qsizetype sigAt = text.indexOf(QLatin1String("XSEMU-SIG:")); sigAt >= 0)
+            text.truncate(sigAt);
         const QRegularExpressionMatch m = codeRe.match(text);
         if (!m.hasMatch())
             return failed(XT("This isn't an XSEmu settings code or file. A share code starts with XSEMU1:"));

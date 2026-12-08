@@ -55,7 +55,14 @@ int main(int argc, char** argv)
 #endif
 
     // XSEmu Reloaded: the language goes in before any widget exists, so every text is created in it
-    Language::install(app, AppSettings(Paths::settingsFile()).language());
+    {
+        const AppSettings boot(Paths::settingsFile());
+        Language::install(app, boot.language());
+        // XSEmu Reloaded: Settings → Accessibility, read before the first widget
+        Theme::setTextScale(boot.textScale() / 100.0);
+        if (boot.reduceMotion())
+            qputenv("XSEMU_REDUCED_MOTION", "1");
+    }
     Theme::instance().install(app);
     SmoothScroll::install(app);
     QApplication::setWindowIcon(Icon::appIcon());
@@ -76,6 +83,9 @@ int main(int argc, char** argv)
 
     window.resize(Metrics::WindowWidth, 800);
     window.show();
+    // XSEmu Reloaded: TV mode at start (Settings → Accessibility)
+    if (services.settings.tvModeAtStart() && SteamShortcuts::playArgument(QApplication::arguments()).isEmpty())
+        QTimer::singleShot(0, &window, [&window] { window.openTvMode(); });
 
     // XSEmu Reloaded: "--play <title id>" (a Steam shortcut, SteamShortcuts.h) plays that game as soon
     // as the library has found it; a title the library does not have leaves the launcher open.

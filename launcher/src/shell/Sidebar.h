@@ -25,6 +25,7 @@ signals:
     void navigate(Page page);
     void nowPlayingClicked();
     void searchRequested();
+    void tvModeRequested(); // XSEmu Reloaded
 
 protected:
     void paintEvent(QPaintEvent*) override;
@@ -39,6 +40,7 @@ private:
     NavItem* m_saves;
     NavItem* m_mods;
     NavItem* m_settings;
+    NavItem* m_tv;
     TaskCard* m_task;
     NowPlayingCard* m_now;
     Label* m_console;

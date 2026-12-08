@@ -17,6 +17,8 @@
 #include "core/Format.h"
 #include "core/GameOverrides.h"
 #include "core/GameTuning.h"
+#include "core/ModLibrary.h"
+#include "core/SessionCheckpoint.h"
 #include "core/HardwareInfo.h"
 #include "core/RunnerSetup.h"
 #include "core/GraphicsPreset.h"
@@ -1318,7 +1320,10 @@ void GameDetailsPage::refreshCrashes()
     m_crashCard->begin();
     if (r.total == 0 && r.gameLogs.isEmpty() && r.dumps.isEmpty() && !diag.known() && !remedyApplied) {
         m_crashCard->addText(XT("Recorded"), XT("None"), Theme::Role::Text3);
-        m_crashCard->setTrailing({});
+        QList<QWidget*> only;
+        if (QWidget* back = undoSessionButton())
+            only << back;
+        m_crashCard->setTrailing(only);
         m_crashCard->end();
         return;
     }
@@ -1383,7 +1388,64 @@ void GameDetailsPage::refreshCrashes()
         });
         trailing << clean;
     }
+    if (QWidget* back = undoSessionButton())
+        trailing << back;
     m_crashCard->setTrailing(trailing);
+}
+
+// XSEmu Reloaded: "Back to before the last session" (SessionCheckpoint): the per-game settings, the
+// mods and the saves as they were when the last Play started. Shown while there is a note of it.
+QWidget* GameDetailsPage::undoSessionButton()
+{
+    const SessionCheckpoint::Checkpoint c = SessionCheckpoint::load(Paths::launcherDataDir(), m_game.titleId());
+    if (!c.valid())
+        return nullptr;
+    auto* back = new Button(XT("Back to before the last session"), Button::Variant::Link, Button::Size::Tiny);
+    back->setObjectName(QStringLiteral("undoSession"));
+    back->setToolTip(XT("Puts this game's settings, its mods and its saves back as they were when the session of %1 started.")
+                         .arg(QLocale().toString(c.at, QLocale::ShortFormat)));
+    connect(back, &Button::clicked, this, [this, c] {
+        auto* d = new Dialog(window(), 500);
+        d->setObjectName(QStringLiteral("undoSessionDialog"));
+        d->setTitle(XT("Back to before the last session"));
+        auto* lead = new Label(XT("This game's settings, its mods (which are on and their order) and its saves go back to how they were when the session of %1 started. "
+                                  "The saves as they are now are copied to the save history first, so this can be undone from the Saves page. "
+                                  "The runner's NVIDIA driver profile is not changed.")
+                                   .arg(QLocale().toString(c.at, QLocale::ShortFormat)),
+                               Label::Style::Small, Theme::Role::Text2);
+        lead->setWordWrap(true);
+        d->body()->addWidget(lead);
+        if (c.saveSnapshot.isEmpty()) {
+            auto* none = new Label(XT("No copy of the saves was taken before that session, so the saves stay as they are."), Label::Style::Small, Theme::Role::Text3);
+            none->setWordWrap(true);
+            d->body()->addWidget(none);
+        }
+        auto* go = new Button(XT("Put it back"), Button::Variant::Primary, Button::Size::Small);
+        auto* cancel = new Button(XT("Cancel"), Button::Variant::Secondary, Button::Size::Small);
+        connect(cancel, &Button::clicked, d, &Dialog::dismiss);
+        connect(go, &Button::clicked, d, [this, d, c, lead, go] {
+            if (m_s.emulator.isActive() && m_s.emulator.game().titleId() == m_game.titleId()) {
+                lead->setText(XT("Close the game first."));
+                lead->setRole(Theme::Role::Danger);
+                return;
+            }
+            QString error;
+            SessionCheckpoint::Result result;
+            const bool ok = SessionCheckpoint::restore(m_s.settings, ModLibrary(Paths::modsDir()), Paths::launcherDataDir(), m_game.titleId(), c, &result, &error);
+            if (ok) {
+                d->dismiss();
+            } else {
+                lead->setText(error);
+                lead->setRole(Theme::Role::Danger);
+                go->setEnabled(false);
+            }
+            QTimer::singleShot(0, this, [this] { refreshCrashes(); refreshOverrides(); });
+        });
+        d->addButton(cancel);
+        d->addButton(go);
+        d->open();
+    });
+    return back;
 }
 
 // XSEmu Reloaded: the crash doctor's rows on the Crashes card: the cause of the last crash, what the

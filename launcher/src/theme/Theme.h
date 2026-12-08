@@ -104,6 +104,10 @@ public:
     static QFont font(int px, int weight = 400, double letterSpacingEm = 0.0);
     // Geist Mono if installed, else Cascadia Mono / Consolas / the system fixed font.
     static QFont mono(int px, int weight = 400);
+    // XSEmu Reloaded: every font() and mono() size times this (Settings → Accessibility: 1, 1.25, 1.5);
+    // set at start, before any widget exists.
+    static void setTextScale(double scale);
+    static double textScale();
     static QString sansFamily();
     static QString monoFamily();
 

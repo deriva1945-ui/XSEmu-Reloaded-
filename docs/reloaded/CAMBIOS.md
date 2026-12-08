@@ -172,6 +172,49 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
   ni el nombre del usuario, sin volcados) y, si se pide, el paquete de `larp.exe zip-logs`. No se
   envía nada: abre la página de incidencias sin datos en la URL. Código: `BugReport`.
 
+## Funciones del informe, bloque 3
+
+- **Modo TV** (barra lateral → Modo TV, o Ajustes → Accesibilidad → Empezar en modo TV): la biblioteca
+  a pantalla completa con portadas grandes. Cruceta o stick izquierdo para moverse, A para jugar, B para
+  salir (flechas, Intro y Escape con teclado). Al terminar una partida lanzada desde aquí, se vuelve al
+  modo TV. Los mandos solo se leen (cada 60 ms) mientras está abierto. Código: `GamepadInput`,
+  `shell/TvMode`.
+- **Menú del juego con el mando** (Ajustes → Mientras juegas → Mando, activado por defecto): Vista y Menú
+  (Back y Start) mantenidos un segundo durante una partida abren una ventana encima del juego con
+  «Volver al juego», «Cerrar el juego» (el cierre ordenado del runner) y «Forzar cierre» (termina el
+  árbol de procesos ya). Durante la partida los mandos se leen diez veces por segundo, nada por
+  fotograma. Código: `GamepadInput`, `shell/PauseMenu`, `EmulatorController::forceStop`.
+- **Presupuesto de VRAM que aprende** (Ajustes → Mientras juegas → Memoria, desactivado por defecto):
+  después de cada sesión con larp, un juego que se atascó mucho (3 o más atascos por minuto en
+  `stalls.log`) o que acabó por falta de memoria de vídeo sube un paso: 1) texturas retenidas 1024 MB;
+  2) 512 MB y presupuesto de streaming; 3) además, consola Series S. Tres buenas sesiones seguidas
+  (10 minutos o más, sin fallos y menos de 0,5 atascos por minuto) bajan un paso. Cada paso es un
+  cambio de `GameTuning` (`tuning/adaptive`) que se ve en Detalles del juego y se puede deshacer; el
+  historial (10 sesiones por juego) está en `<datos>\sessions\<id>.json`. Código: `SessionLearning`.
+- **Tiempo de recompilación estimado**: en la ventana de actualización de un runner, si la versión
+  dice «Cache: PARTIAL/FULL», se añade cuánto ha tardado en este PC un precalentamiento completo
+  (pipelines contados ÷ velocidad mediana de los precalentamientos hechos). Código:
+  `SessionLearning::warmupSeconds`, `RunnerUi`.
+- **Sesión reversible** (Detalles del juego → Fallos → «Volver a antes de la última sesión»): antes de
+  cada Jugar se anota cómo estaba el juego (sus ajustes por juego, sus mods, cuáles están activos y su
+  orden, y la copia de partidas de esa sesión) en `<datos>\sessions\<id>.checkpoint.json`. Al
+  volver, las partidas actuales se copian antes al historial, así que también se puede deshacer. El
+  perfil del controlador NVIDIA no se toca. Código: `SessionCheckpoint`.
+- **Problemas conocidos de tu GPU** (Runners → larp → «Buscar problemas conocidos»): busca en las
+  incidencias abiertas de larp en GitHub el modelo de la tarjeta («RTX 3060 Ti»; en AMD sin modelo,
+  la etiqueta `amd`). Solo se envía el modelo, y solo al pulsar el botón. Código: `KnownIssues`,
+  `pages/KnownIssuesDialog`.
+- **Presets de la comunidad firmados** (Compartir ajustes → «Firmar el código»): una segunda línea
+  `XSEMU-SIG:` con una firma ECDSA P-256 hecha con CNG de Windows (`bcrypt.dll`, sin librerías nuevas)
+  y una clave propia de cada lanzador (`<datos>\signing\key.bin`). Al importar se ve si el código
+  está sin firmar, firmado por una clave de confianza o por una desconocida (con «Confiar en esta
+  clave» y su huella); un código cambiado después de firmarlo se rechaza. Los archivos
+  `.xsemu-settings` no se firman. Código: `PresetSigning`.
+- **Accesibilidad** (Ajustes → Accesibilidad): tamaño del texto (100, 125 o 150 %), menos animaciones
+  (o el ajuste «Efectos de animación» de Windows) y empezar en modo TV. Los dos primeros se aplican al
+  volver a abrir el lanzador. Nombres accesibles en los controles nuevos. Código: `Theme::setTextScale`,
+  `pages/settings/AccessibilitySection`.
+
 ## Actualizaciones del lanzador
 
 - "Actualizar" abre primero un diálogo con las notas de la versión y el enlace a su página; solo se

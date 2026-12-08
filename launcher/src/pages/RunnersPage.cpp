@@ -1,5 +1,6 @@
 #include "RunnersPage.h"
 #include "ControlsDialog.h"
+#include "KnownIssuesDialog.h"
 #include "core/Language.h"
 
 #include "CustomRunnerDialog.h"
@@ -377,6 +378,32 @@ public:
                     openControlsEditor(window(), m_s, *sp);
             });
             rh->addWidget(edit, 0, Qt::AlignVCenter);
+            body()->addWidget(row);
+        }
+
+        // XSEmu Reloaded: the runner's open issues about this PC's graphics card, searched only on the click
+        if (spec.id.startsWith(QLatin1String("larp")) && !spec.repo.isEmpty() && spec.forge.isEmpty()) {
+            body()->addWidget(Panel::rule());
+            auto* row = new QWidget;
+            row->setObjectName(QStringLiteral("knownIssuesRow-") + spec.id);
+            auto* rh = new QHBoxLayout(row);
+            rh->setContentsMargins(20, 14, 20, 14);
+            rh->setSpacing(16);
+            auto* text = new QVBoxLayout;
+            text->setSpacing(2);
+            text->addWidget(new Label(XT("Known problems for your graphics card"), Label::Style::BodyMedium, Theme::Role::Text));
+            auto* what = new Label(XT("Searches %1's open issues on GitHub for your card's model. Nothing is sent until you press the button.").arg(spec.name),
+                                   Label::Style::Small, Theme::Role::Text3);
+            what->setWordWrap(true);
+            text->addWidget(what);
+            rh->addLayout(text, 1);
+            auto* look = new Button(XT("Look for known problems"), Button::Variant::Secondary, Button::Size::Small);
+            look->setObjectName(QStringLiteral("knownIssues-") + spec.id);
+            connect(look, &Button::clicked, this, [this] {
+                if (const RunnerSpec* sp = Runners::find(m_spec.id))
+                    openKnownIssues(window(), m_s, *sp);
+            });
+            rh->addWidget(look, 0, Qt::AlignVCenter);
             body()->addWidget(row);
         }
 

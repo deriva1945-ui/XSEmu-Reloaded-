@@ -240,6 +240,22 @@ QString AppSettings::scriptStart() const { return read(Key::ScriptStart).toStrin
 void AppSettings::setScriptStart(const QString& path) { write(Key::ScriptStart, path.trimmed()); }
 QString AppSettings::scriptEnd() const { return read(Key::ScriptEnd).toString().trimmed(); }
 void AppSettings::setScriptEnd(const QString& path) { write(Key::ScriptEnd, path.trimmed()); }
+bool AppSettings::adaptiveMemory() const { return read(Key::AdaptiveMemory, false).toBool(); }
+void AppSettings::setAdaptiveMemory(bool on) { write(Key::AdaptiveMemory, on); }
+bool AppSettings::gamepadMenu() const { return read(Key::GamepadMenu, true).toBool(); }
+void AppSettings::setGamepadMenu(bool on) { write(Key::GamepadMenu, on); }
+bool AppSettings::tvModeAtStart() const { return read(Key::TvModeAtStart, false).toBool(); }
+void AppSettings::setTvModeAtStart(bool on) { write(Key::TvModeAtStart, on); }
+int AppSettings::textScale() const
+{
+    const int v = read(Key::TextScale, 100).toInt();
+    return v == 125 || v == 150 ? v : 100;
+}
+void AppSettings::setTextScale(int percent) { write(Key::TextScale, percent == 125 || percent == 150 ? percent : 100); }
+bool AppSettings::reduceMotion() const { return read(Key::ReduceMotion, false).toBool(); }
+void AppSettings::setReduceMotion(bool on) { write(Key::ReduceMotion, on); }
+QStringList AppSettings::trustedPresetKeys() const { return read(Key::TrustedPresetKeys).toStringList(); }
+void AppSettings::setTrustedPresetKeys(const QStringList& keys) { write(Key::TrustedPresetKeys, keys); }
 
 QString AppSettings::linuxTool() const { return read(Key::LinuxTool, QStringLiteral("auto")).toString(); }
 void AppSettings::setLinuxTool(const QString& tool) { write(Key::LinuxTool, tool); }

@@ -262,8 +262,17 @@ QString Theme::monoFamily()
     return family;
 }
 
+namespace {
+double g_textScale = 1.0;
+int scaled(int px) { return g_textScale == 1.0 ? px : int(px * g_textScale + 0.5); }
+}
+
+void Theme::setTextScale(double scale) { g_textScale = qBound(1.0, scale, 2.0); }
+double Theme::textScale() { return g_textScale; }
+
 QFont Theme::font(int px, int weight, double letterSpacingEm)
 {
+    px = scaled(px);
     QFont f(sansFamily());
     f.setPixelSize(px);
     f.setWeight(static_cast<QFont::Weight>(weight));
@@ -276,6 +285,7 @@ QFont Theme::font(int px, int weight, double letterSpacingEm)
 
 QFont Theme::mono(int px, int weight)
 {
+    px = scaled(px);
     QFont f(monoFamily());
     f.setStyleHint(QFont::Monospace);
     f.setPixelSize(px);

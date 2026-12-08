@@ -9,6 +9,8 @@ class FirstLaunchPage;
 class FloatingBar;
 class GameDetailsPage;
 class InGameView;
+class PauseMenu;
+class TvMode;
 class LibraryPage;
 class QStackedWidget;
 class Services;
@@ -36,6 +38,11 @@ public:
     void leaveInGame(); // pauses a running game: it waits under Now playing
     void toggleFullScreen();
     void addGameFolder();
+    // XSEmu Reloaded: TV mode, the library's covers over the whole screen for a gamepad
+    void openTvMode();
+    void closeTvMode();
+    TvMode* tvMode() const { return m_tv; }
+    PauseMenu* pauseMenu() const { return m_pauseMenu; }
     bool isInGame() const { return m_inGameMode; }
 
     LibraryPage* libraryPage() const { return m_library; }
@@ -75,6 +82,11 @@ private:
     GameDetailsPage* m_details;
     FirstLaunchPage* m_firstLaunch;
     InGameView* m_inGame;
+    TvMode* m_tv;
+    PauseMenu* m_pauseMenu = nullptr;
     bool m_inGameMode = false;
+    bool m_tvMode = false;
+    bool m_backToTv = false; // a game played from TV mode returns to it
+    bool m_tvWasMaximized = false;
     bool m_wasMaximized = false;
 };

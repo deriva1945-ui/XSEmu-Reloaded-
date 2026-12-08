@@ -1,0 +1,420 @@
+#36
+es: Abrir la incidencia %1
+fr: Ouvrir le ticket %1
+de: Issue %1 öffnen
+it: Apri la segnalazione %1
+pt: Abrir a issue %1
+pl: Otwórz zgłoszenie %1
+ru: Открыть задачу %1
+ja: Issue %1 を開く
+ko: 이슈 %1 열기
+zh: 打开问题 %1
+tw: 開啟問題 %1
+#37
+es: La tarjeta gráfica de este PC no tiene un modelo que buscar.
+fr: La carte graphique de ce PC n'a pas de modèle à rechercher.
+de: Die Grafikkarte dieses PCs hat kein Modell, nach dem gesucht werden kann.
+it: La scheda grafica di questo PC non ha un modello da cercare.
+pt: A placa de vídeo deste PC não tem um modelo para buscar.
+pl: Karta graficzna tego komputera nie ma modelu, którego można szukać.
+ru: У видеокарты этого ПК нет модели для поиска.
+ja: この PC のグラフィックカードには検索できるモデル名がありません。
+ko: 이 PC의 그래픽 카드에는 검색할 모델명이 없습니다.
+zh: 此电脑的显卡没有可搜索的型号。
+tw: 此電腦的顯示卡沒有可搜尋的型號。
+#38
+es: Busca en las incidencias abiertas de %1 en GitHub el modelo de tu tarjeta. No se envía nada hasta que pulses el botón.
+fr: Cherche le modèle de votre carte dans les tickets ouverts de %1 sur GitHub. Rien n'est envoyé avant que vous appuyiez sur le bouton.
+de: Sucht in den offenen Issues von %1 auf GitHub nach dem Modell deiner Karte. Nichts wird gesendet, bevor du auf die Schaltfläche drückst.
+it: Cerca il modello della tua scheda nelle segnalazioni aperte di %1 su GitHub. Non viene inviato nulla finché non premi il pulsante.
+pt: Procura o modelo da sua placa nas issues abertas de %1 no GitHub. Nada é enviado até você apertar o botão.
+pl: Szuka modelu twojej karty w otwartych zgłoszeniach %1 na GitHubie. Nic nie jest wysyłane, dopóki nie naciśniesz przycisku.
+ru: Ищет модель вашей карты в открытых задачах %1 на GitHub. Ничего не отправляется, пока вы не нажмёте кнопку.
+ja: GitHub 上の %1 の未解決の Issue から、お使いのカードのモデル名を検索します。ボタンを押すまで何も送信されません。
+ko: GitHub에서 %1의 열린 이슈 중 카드 모델명을 검색합니다. 버튼을 누르기 전에는 아무것도 보내지 않습니다.
+zh: 在 GitHub 上 %1 的未关闭问题中搜索你的显卡型号。按下按钮之前不会发送任何内容。
+tw: 在 GitHub 上 %1 的未關閉問題中搜尋你的顯示卡型號。按下按鈕之前不會傳送任何內容。
+#39
+es: Buscar problemas conocidos
+fr: Chercher les problèmes connus
+de: Nach bekannten Problemen suchen
+it: Cerca problemi noti
+pt: Buscar problemas conhecidos
+pl: Szukaj znanych problemów
+ru: Найти известные проблемы
+ja: 既知の問題を探す
+ko: 알려진 문제 찾기
+zh: 查找已知问题
+tw: 尋找已知問題
+#40
+es: En este PC, un precalentamiento completo ha tardado %1.
+fr: Sur ce PC, une préparation complète a pris %1.
+de: Auf diesem PC hat ein vollständiges Aufwärmen %1 gedauert.
+it: Su questo PC un riscaldamento completo ha richiesto %1.
+pt: Neste PC, um aquecimento completo levou %1.
+pl: Na tym komputerze pełne rozgrzewanie trwało %1.
+ru: На этом ПК полный прогрев занял %1.
+ja: この PC ではフルウォームアップに %1 かかっています。
+ko: 이 PC에서 전체 워밍업에 %1이(가) 걸렸습니다.
+zh: 在这台电脑上，完整预热用了%1。
+tw: 在這台電腦上，完整預熱花了%1。
+#41
+es: Accesibilidad
+fr: Accessibilité
+de: Barrierefreiheit
+it: Accessibilità
+pt: Acessibilidade
+pl: Dostępność
+ru: Специальные возможности
+ja: アクセシビリティ
+ko: 접근성
+zh: 辅助功能
+tw: 協助工具
+#42
+es: Texto más grande, menos movimiento y un modo para la tele.
+fr: Un texte plus grand, moins de mouvement et un mode pour la télé.
+de: Größerer Text, weniger Bewegung und ein Modus für den Fernseher.
+it: Testo più grande, meno movimento e una modalità per la TV.
+pt: Texto maior, menos movimento e um modo para a TV.
+pl: Większy tekst, mniej ruchu i tryb na telewizor.
+ru: Крупнее текст, меньше движения и режим для телевизора.
+ja: 大きな文字、少ない動き、テレビ向けのモード。
+ko: 더 큰 글자, 줄어든 움직임, TV용 모드.
+zh: 更大的文字、更少的动画和电视模式。
+tw: 更大的文字、更少的動畫和電視模式。
+#43
+es: Lectura
+fr: Lecture
+de: Lesen
+it: Lettura
+pt: Leitura
+pl: Czytanie
+ru: Чтение
+ja: 読みやすさ
+ko: 읽기
+zh: 阅读
+tw: 閱讀
+#44
+es: Tamaño del texto
+fr: Taille du texte
+de: Textgröße
+it: Dimensione del testo
+pt: Tamanho do texto
+pl: Rozmiar tekstu
+ru: Размер текста
+ja: 文字サイズ
+ko: 글자 크기
+zh: 文字大小
+tw: 文字大小
+#45
+es: Agranda todos los textos del lanzador. Se aplica la próxima vez que se inicie XSEmu Reloaded.
+fr: Agrandit tous les textes du lanceur. S'applique au prochain démarrage de XSEmu Reloaded.
+de: Vergrößert alle Texte im Launcher. Wirkt ab dem nächsten Start von XSEmu Reloaded.
+it: Ingrandisce tutti i testi del launcher. Ha effetto al prossimo avvio di XSEmu Reloaded.
+pt: Aumenta todos os textos do launcher. Vale a partir da próxima vez que o XSEmu Reloaded iniciar.
+pl: Powiększa wszystkie teksty w launcherze. Działa od następnego uruchomienia XSEmu Reloaded.
+ru: Увеличивает весь текст лаунчера. Вступает в силу при следующем запуске XSEmu Reloaded.
+ja: ランチャーのすべての文字を大きくします。XSEmu Reloaded の次回起動時から有効です。
+ko: 런처의 모든 글자를 크게 합니다. 다음에 XSEmu Reloaded를 시작할 때 적용됩니다.
+zh: 放大启动器中的所有文字。下次启动 XSEmu Reloaded 时生效。
+tw: 放大啟動器中的所有文字。下次啟動 XSEmu Reloaded 時生效。
+#46
+es: Menos animaciones
+fr: Moins d'animations
+de: Weniger Animationen
+it: Meno animazioni
+pt: Menos animações
+pl: Mniej animacji
+ru: Меньше анимаций
+ja: アニメーションを減らす
+ko: 애니메이션 줄이기
+zh: 减少动画
+tw: 減少動畫
+#47
+es: Las páginas, los diálogos y el progreso cambian al instante en lugar de deslizarse y difuminarse. El ajuste "Efectos de animación" de Windows hace lo mismo. Se aplica la próxima vez que se inicie XSEmu Reloaded.
+fr: Les pages, les dialogues et la progression changent d'un coup au lieu de glisser et de s'estomper. Le réglage « Effets d'animation » de Windows fait de même. S'applique au prochain démarrage de XSEmu Reloaded.
+de: Seiten, Dialoge und Fortschritt wechseln sofort, statt zu gleiten und zu überblenden. Die Windows-Einstellung „Animationseffekte“ bewirkt dasselbe. Wirkt ab dem nächsten Start von XSEmu Reloaded.
+it: Pagine, finestre di dialogo e avanzamento cambiano subito invece di scorrere e dissolversi. L'impostazione "Effetti di animazione" di Windows fa lo stesso. Ha effetto al prossimo avvio di XSEmu Reloaded.
+pt: Páginas, diálogos e progresso mudam na hora em vez de deslizar e esmaecer. A configuração "Efeitos de animação" do Windows faz o mesmo. Vale a partir da próxima vez que o XSEmu Reloaded iniciar.
+pl: Strony, okna dialogowe i postęp zmieniają się od razu, bez przesuwania i zanikania. Ustawienie Windows „Efekty animacji” działa tak samo. Działa od następnego uruchomienia XSEmu Reloaded.
+ru: Страницы, диалоги и индикаторы меняются сразу, без сдвига и растворения. То же делает параметр Windows «Эффекты анимации». Вступает в силу при следующем запуске XSEmu Reloaded.
+ja: ページ、ダイアログ、進行状況がスライドやフェードなしですぐに切り替わります。Windows の「アニメーション効果」設定でも同じになります。XSEmu Reloaded の次回起動時から有効です。
+ko: 페이지, 대화 상자, 진행 상태가 미끄러지거나 흐려지지 않고 바로 바뀝니다. Windows의 "애니메이션 효과" 설정도 같은 효과를 냅니다. 다음에 XSEmu Reloaded를 시작할 때 적용됩니다.
+zh: 页面、对话框和进度会立即切换，而不是滑动和淡入淡出。Windows 的“动画效果”设置也有同样作用。下次启动 XSEmu Reloaded 时生效。
+tw: 頁面、對話方塊和進度會立即切換，而不是滑動和淡入淡出。Windows 的「動畫效果」設定也有同樣作用。下次啟動 XSEmu Reloaded 時生效。
+#48
+es: Tele y mando
+fr: Télé et manette
+de: Fernseher und Controller
+it: TV e controller
+pt: TV e controle
+pl: Telewizor i pad
+ru: Телевизор и геймпад
+ja: テレビとゲームパッド
+ko: TV와 게임패드
+zh: 电视和手柄
+tw: 電視和手把
+#49
+es: Empezar en modo TV
+fr: Démarrer en mode TV
+de: Im TV-Modus starten
+it: Avvia in modalità TV
+pt: Iniciar no modo TV
+pl: Uruchamiaj w trybie TV
+ru: Запускать в режиме ТВ
+ja: TV モードで起動
+ko: TV 모드로 시작
+zh: 以电视模式启动
+tw: 以電視模式啟動
+#50
+es: El lanzador se abre con las portadas de la biblioteca a pantalla completa, para elegir con un mando: la cruceta mueve, A juega, B sale. El modo TV también está en la barra lateral.
+fr: Le lanceur s'ouvre avec les jaquettes de la bibliothèque en plein écran, pour choisir à la manette : la croix directionnelle déplace, A lance, B quitte. Le mode TV est aussi dans la barre latérale.
+de: Der Launcher öffnet sich mit den Covern der Bibliothek im Vollbild, zum Auswählen mit einem Controller: Das Steuerkreuz bewegt, A spielt, B verlässt. Der TV-Modus ist auch in der Seitenleiste.
+it: Il launcher si apre con le copertine della libreria a schermo intero, da scegliere con un controller: la croce direzionale sposta, A gioca, B esce. La modalità TV è anche nella barra laterale.
+pt: O launcher abre com as capas da biblioteca em tela cheia, para escolher com um controle: o direcional move, A joga, B sai. O modo TV também está na barra lateral.
+pl: Launcher otwiera się z okładkami biblioteki na cały ekran, do wybierania padem: krzyżak przesuwa, A uruchamia, B wychodzi. Tryb TV jest też na pasku bocznym.
+ru: Лаунчер открывается с обложками библиотеки на весь экран, чтобы выбирать геймпадом: крестовина перемещает, A запускает, B выходит. Режим ТВ есть и на боковой панели.
+ja: ランチャーがライブラリのカバーを全画面表示で開き、ゲームパッドで選べます: 十字キーで移動、A でプレイ、B で終了。TV モードはサイドバーにもあります。
+ko: 런처가 라이브러리 표지를 전체 화면으로 열어 게임패드로 고를 수 있습니다: 방향 패드로 이동, A로 플레이, B로 나가기. TV 모드는 사이드바에도 있습니다.
+zh: 启动器以全屏显示游戏库封面，便于用手柄选择：方向键移动，A 开始游戏，B 退出。侧边栏中也有电视模式。
+tw: 啟動器以全螢幕顯示遊戲庫封面，方便用手把選擇：方向鍵移動，A 開始遊戲，B 離開。側邊欄中也有電視模式。
+#51
+es: Mando
+fr: Manette
+de: Controller
+it: Controller
+pt: Controle
+pl: Pad
+ru: Геймпад
+ja: ゲームパッド
+ko: 게임패드
+zh: 手柄
+tw: 手把
+#52
+es: Menú del juego en el mando
+fr: Menu du jeu à la manette
+de: Spielmenü am Controller
+it: Menu del gioco sul controller
+pt: Menu do jogo no controle
+pl: Menu gry na padzie
+ru: Меню игры на геймпаде
+ja: ゲームパッドでゲームメニュー
+ko: 게임패드로 게임 메뉴
+zh: 手柄上的游戏菜单
+tw: 手把上的遊戲選單
+#53
+es: Activado por defecto. Mantén pulsados Vista y Menú (Back y Start) a la vez durante un segundo en una partida: un menú sobre el juego ofrece volver a él, cerrarlo o forzar su cierre cuando ya no responde. Los mandos se leen diez veces por segundo mientras se juega, nada más.
+fr: Activé par défaut. Maintenez Affichage et Menu (Back et Start) ensemble une seconde pendant une partie : un menu par-dessus le jeu propose d'y revenir, de le fermer ou de forcer sa fermeture quand il ne répond plus. Les manettes sont lues dix fois par seconde pendant une partie, rien de plus.
+de: Standardmäßig an. Halte während eines Spiels Ansicht und Menü (Back und Start) eine Sekunde lang zusammen: Ein Menü über dem Spiel bietet an, zurückzukehren, es zu schließen oder es zwangsweise zu schließen, wenn es nicht mehr reagiert. Die Controller werden während eines Spiels zehnmal pro Sekunde gelesen, nicht öfter.
+it: Attivo per impostazione predefinita. Tieni premuti insieme Visualizza e Menu (Back e Start) per un secondo durante una partita: un menu sopra il gioco propone di tornarci, chiuderlo o forzarne la chiusura quando non risponde più. I controller vengono letti dieci volte al secondo mentre si gioca, niente di più.
+pt: Ativado por padrão. Segure Exibir e Menu (Back e Start) juntos por um segundo durante uma partida: um menu sobre o jogo oferece voltar a ele, fechá-lo ou forçar o fechamento quando ele não responde mais. Os controles são lidos dez vezes por segundo enquanto o jogo roda, nada mais.
+pl: Domyślnie włączone. Przytrzymaj razem Widok i Menu (Back i Start) przez sekundę podczas gry: menu nad grą pozwala do niej wrócić, zamknąć ją albo wymusić zamknięcie, gdy przestanie odpowiadać. Pady są odczytywane dziesięć razy na sekundę w czasie gry, nic więcej.
+ru: Включено по умолчанию. Удерживайте «Просмотр» и «Меню» (Back и Start) вместе секунду во время игры: меню поверх игры предложит вернуться в неё, закрыть её или закрыть принудительно, если она не отвечает. Геймпады опрашиваются десять раз в секунду, пока идёт игра, не чаще.
+ja: 既定でオン。プレイ中にビューとメニュー (Back と Start) を同時に 1 秒押し続けると、ゲームの上にメニューが開き、ゲームに戻る、閉じる、応答しない場合は強制終了するを選べます。プレイ中のゲームパッドの読み取りは 1 秒に 10 回だけです。
+ko: 기본으로 켜져 있습니다. 게임 중에 보기와 메뉴(Back과 Start)를 함께 1초 동안 누르면 게임 위에 메뉴가 열려 게임으로 돌아가기, 닫기, 응답하지 않을 때 강제로 닫기를 할 수 있습니다. 게임 중 게임패드는 1초에 열 번만 읽습니다.
+zh: 默认开启。游戏中同时按住“视图”和“菜单”（Back 和 Start）一秒钟：游戏上方会出现菜单，可返回游戏、关闭游戏，或在游戏无响应时强制关闭。游戏运行时每秒只读取手柄十次。
+tw: 預設開啟。遊戲中同時按住「檢視」和「選單」（Back 和 Start）一秒鐘：遊戲上方會出現選單，可回到遊戲、關閉遊戲，或在遊戲沒有回應時強制關閉。遊戲執行時每秒只讀取手把十次。
+#54
+es: Memoria
+fr: Mémoire
+de: Speicher
+it: Memoria
+pt: Memória
+pl: Pamięć
+ru: Память
+ja: メモリ
+ko: 메모리
+zh: 内存
+tw: 記憶體
+#55
+es: Aprender el presupuesto de memoria de cada juego
+fr: Apprendre le budget mémoire de chaque jeu
+de: Das Speicherbudget jedes Spiels lernen
+it: Impara il budget di memoria di ogni gioco
+pt: Aprender o orçamento de memória de cada jogo
+pl: Ucz się budżetu pamięci każdej gry
+ru: Подбирать бюджет памяти для каждой игры
+ja: ゲームごとのメモリ予算を学習
+ko: 게임별 메모리 예산 학습
+zh: 学习每个游戏的内存预算
+tw: 學習每個遊戲的記憶體預算
+#56
+es: Desactivado por defecto. Tras cada sesión con larp de LarpCity, un juego que se atascó mucho o se quedó sin memoria de vídeo recibe un presupuesto de memoria más ajustado, paso a paso; tres buenas sesiones seguidas lo bajan un paso. Cada paso aparece en Detalles del juego y se puede deshacer.
+fr: Désactivé par défaut. Après chaque session avec larp de LarpCity, un jeu qui a beaucoup saccadé ou manqué de mémoire vidéo reçoit un budget mémoire plus serré, un palier à la fois ; trois bonnes sessions d'affilée le font redescendre d'un palier. Chaque palier apparaît dans Détails du jeu et peut être annulé.
+de: Standardmäßig aus. Nach jeder Sitzung mit LarpCitys larp bekommt ein Spiel, das oft gestockt hat oder dem der Grafikspeicher ausging, ein knapperes Speicherbudget, Stufe für Stufe; drei gute Sitzungen hintereinander gehen eine Stufe zurück. Jede Stufe erscheint in den Spieldetails und lässt sich zurücknehmen.
+it: Disattivo per impostazione predefinita. Dopo ogni sessione con larp di LarpCity, un gioco che si è bloccato spesso o ha esaurito la memoria video riceve un budget di memoria più stretto, un livello alla volta; tre buone sessioni di fila tornano indietro di un livello. Ogni livello compare in Dettagli del gioco e si può annullare.
+pt: Desativado por padrão. Após cada sessão com o larp da LarpCity, um jogo que travou muito ou ficou sem memória de vídeo recebe um orçamento de memória mais apertado, um nível por vez; três boas sessões seguidas voltam um nível. Cada nível aparece em Detalhes do jogo e pode ser desfeito.
+pl: Domyślnie wyłączone. Po każdej sesji z larp od LarpCity gra, która często się zacinała lub zabrakło jej pamięci wideo, dostaje ciaśniejszy budżet pamięci, stopień po stopniu; trzy dobre sesje z rzędu cofają o stopień. Każdy stopień widać w Szczegółach gry i można go cofnąć.
+ru: Выключено по умолчанию. После каждого сеанса с larp от LarpCity игра, которая часто подтормаживала или исчерпала видеопамять, получает более строгий бюджет памяти — по одной ступени; три хороших сеанса подряд возвращают на ступень назад. Каждая ступень видна в сведениях об игре, и её можно отменить.
+ja: 既定でオフ。LarpCity の larp で遊ぶたびに、カクつきが多かったりビデオメモリが足りなくなったりしたゲームには、1 段階ずつ厳しいメモリ予算が設定されます。良いセッションが 3 回続くと 1 段階戻ります。各段階はゲームの詳細に表示され、元に戻せます。
+ko: 기본으로 꺼져 있습니다. LarpCity의 larp로 플레이할 때마다, 많이 끊기거나 비디오 메모리가 부족했던 게임은 메모리 예산이 한 단계씩 더 빠듯해집니다. 좋은 세션이 세 번 연속되면 한 단계 돌아갑니다. 각 단계는 게임 세부 정보에 표시되며 되돌릴 수 있습니다.
+zh: 默认关闭。每次使用 LarpCity 的 larp 游玩后，卡顿较多或显存不足的游戏会逐级获得更紧的内存预算；连续三次良好的会话会退回一级。每一级都会显示在游戏详情中，并且可以撤销。
+tw: 預設關閉。每次使用 LarpCity 的 larp 遊玩後，卡頓較多或顯示記憶體不足的遊戲會逐級獲得更緊的記憶體預算；連續三次良好的工作階段會退回一級。每一級都會顯示在遊戲詳細資料中，並且可以復原。
+#57
+es: Firmar el código
+fr: Signer le code
+de: Den Code signieren
+it: Firma il codice
+pt: Assinar o código
+pl: Podpisz kod
+ru: Подписать код
+ja: コードに署名
+ko: 코드 서명
+zh: 为代码签名
+tw: 為代碼簽章
+#58
+es: Firmar el código, para que se vea que viene de ti
+fr: Signer le code, pour qu'on voie qu'il vient de vous
+de: Den Code signieren, damit man sieht, dass er von dir kommt
+it: Firma il codice, così si vede che viene da te
+pt: Assinar o código, para que se veja que vem de você
+pl: Podpisz kod, aby było widać, że pochodzi od ciebie
+ru: Подписать код, чтобы было видно, что он от вас
+ja: コードに署名して、あなたが作ったものだと分かるようにする
+ko: 코드에 서명해서 당신이 만든 것임을 알 수 있게 하기
+zh: 为代码签名，让别人能看出它来自你
+tw: 為代碼簽章，讓別人能看出它來自你
+#59
+es: Firmado con tu clave %1. Quien confíe en ella verá el código como tuyo.
+fr: Signé avec votre clé %1. Ceux qui lui font confiance voient le code comme le vôtre.
+de: Mit deinem Schlüssel %1 signiert. Wer ihm vertraut, sieht den Code als deinen.
+it: Firmato con la tua chiave %1. Chi se ne fida vede il codice come tuo.
+pt: Assinado com sua chave %1. Quem confia nela vê o código como seu.
+pl: Podpisane twoim kluczem %1. Kto mu ufa, widzi kod jako twój.
+ru: Подписано вашим ключом %1. Те, кто ему доверяет, видят код как ваш.
+ja: あなたのキー %1 で署名しました。このキーを信頼する人には、あなたのコードとして表示されます。
+ko: 당신의 키 %1로 서명했습니다. 이 키를 신뢰하는 사람에게는 당신의 코드로 보입니다.
+zh: 已用你的密钥 %1 签名。信任它的人会看到这是你的代码。
+tw: 已用你的金鑰 %1 簽章。信任它的人會看到這是你的代碼。
+#60
+es: No se pudo firmar el código: %1
+fr: Le code n'a pas pu être signé : %1
+de: Der Code konnte nicht signiert werden: %1
+it: Non è stato possibile firmare il codice: %1
+pt: Não foi possível assinar o código: %1
+pl: Nie udało się podpisać kodu: %1
+ru: Не удалось подписать код: %1
+ja: コードに署名できませんでした: %1
+ko: 코드에 서명할 수 없습니다: %1
+zh: 无法为代码签名：%1
+tw: 無法為代碼簽章：%1
+#61
+es: Menú del juego
+fr: Menu du jeu
+de: Spielmenü
+it: Menu del gioco
+pt: Menu do jogo
+pl: Menu gry
+ru: Меню игры
+ja: ゲームメニュー
+ko: 게임 메뉴
+zh: 游戏菜单
+tw: 遊戲選單
+#62
+es: Arriba y abajo eligen, A acepta, B vuelve.
+fr: Haut et bas choisissent, A valide, B revient.
+de: Hoch und Runter wählen, A bestätigt, B geht zurück.
+it: Su e giù scelgono, A conferma, B torna indietro.
+pt: Cima e baixo escolhem, A confirma, B volta.
+pl: Góra i dół wybierają, A zatwierdza, B wraca.
+ru: Вверх и вниз — выбор, A — подтвердить, B — назад.
+ja: 上下で選択、A で決定、B で戻ります。
+ko: 위아래로 선택, A로 확인, B로 돌아가기.
+zh: 上下选择，A 确认，B 返回。
+tw: 上下選擇，A 確認，B 返回。
+#63
+es: Volver al juego
+fr: Revenir au jeu
+de: Zurück zum Spiel
+it: Torna al gioco
+pt: Voltar ao jogo
+pl: Wróć do gry
+ru: Вернуться в игру
+ja: ゲームに戻る
+ko: 게임으로 돌아가기
+zh: 返回游戏
+tw: 回到遊戲
+#64
+es: Cerrar el juego
+fr: Fermer le jeu
+de: Spiel schließen
+it: Chiudi il gioco
+pt: Fechar o jogo
+pl: Zamknij grę
+ru: Закрыть игру
+ja: ゲームを閉じる
+ko: 게임 닫기
+zh: 关闭游戏
+tw: 關閉遊戲
+#65
+es: Forzar cierre
+fr: Forcer la fermeture
+de: Schließen erzwingen
+it: Forza chiusura
+pt: Forçar fechamento
+pl: Wymuś zamknięcie
+ru: Закрыть принудительно
+ja: 強制終了
+ko: 강제 종료
+zh: 强制关闭
+tw: 強制關閉
+#66
+es: Termina el juego ya, sin esperar a que se cierre solo; se pierde lo que no se haya guardado.
+fr: Arrête le jeu tout de suite, sans attendre qu'il se ferme de lui-même ; ce qui n'a pas été sauvegardé est perdu.
+de: Beendet das Spiel sofort, ohne zu warten, bis es sich selbst schließt; was nicht gespeichert wurde, geht verloren.
+it: Termina subito il gioco, senza aspettare che si chiuda da solo; ciò che non era salvato va perso.
+pt: Encerra o jogo agora, sem esperar que ele feche sozinho; o que não foi salvo se perde.
+pl: Kończy grę od razu, bez czekania, aż sama się zamknie; to, czego nie zapisano, przepada.
+ru: Завершает игру сразу, не дожидаясь, пока она закроется сама; всё несохранённое пропадёт.
+ja: ゲームが自分で閉じるのを待たずに、すぐ終了します。保存していない内容は失われます。
+ko: 게임이 스스로 닫히기를 기다리지 않고 바로 종료합니다. 저장하지 않은 내용은 사라집니다.
+zh: 立即结束游戏，不等它自行关闭；未保存的内容将丢失。
+tw: 立即結束遊戲，不等它自行關閉；未儲存的內容將會遺失。
+#67
+es: Modo TV
+fr: Mode TV
+de: TV-Modus
+it: Modalità TV
+pt: Modo TV
+pl: Tryb TV
+ru: Режим ТВ
+ja: TV モード
+ko: TV 모드
+zh: 电视模式
+tw: 電視模式
+#68
+es: La biblioteca a pantalla completa, para un mando (Escape o B para salir).
+fr: La bibliothèque en plein écran, pour une manette (Échap ou B pour quitter).
+de: Die Bibliothek im Vollbild, für einen Controller (Escape oder B verlässt sie).
+it: La libreria a schermo intero, per un controller (Esc o B per uscire).
+pt: A biblioteca em tela cheia, para um controle (Esc ou B para sair).
+pl: Biblioteka na cały ekran, dla pada (Escape lub B, aby wyjść).
+ru: Библиотека на весь экран, для геймпада (Escape или B — выход).
+ja: ゲームパッド向けにライブラリを全画面表示します (Esc または B で終了)。
+ko: 게임패드용 전체 화면 라이브러리 (Esc 또는 B로 나가기).
+zh: 全屏显示游戏库，适合手柄（按 Esc 或 B 退出）。
+tw: 全螢幕顯示遊戲庫，適合手把（按 Esc 或 B 離開）。
+#69
+es: Cruceta o flechas: mover · A o Intro: jugar · B o Escape: salir del modo TV
+fr: Croix ou flèches : se déplacer · A ou Entrée : jouer · B ou Échap : quitter le mode TV
+de: Steuerkreuz oder Pfeile: bewegen · A oder Eingabe: spielen · B oder Escape: TV-Modus verlassen
+it: Croce o frecce: sposta · A o Invio: gioca · B o Esc: esci dalla modalità TV
+pt: Direcional ou setas: mover · A ou Enter: jogar · B ou Esc: sair do modo TV
+pl: Krzyżak lub strzałki: ruch · A lub Enter: graj · B lub Escape: wyjdź z trybu TV
+ru: Крестовина или стрелки: перемещение · A или Enter: играть · B или Escape: выйти из режима ТВ
+ja: 十字キーまたは矢印キー: 移動 · A または Enter: プレイ · B または Esc: TV モードを終了
+ko: 방향 패드 또는 화살표: 이동 · A 또는 Enter: 플레이 · B 또는 Esc: TV 모드 나가기
+zh: 方向键或箭头键：移动 · A 或 Enter：开始游戏 · B 或 Esc：退出电视模式
+tw: 方向鍵或方向箭頭：移動 · A 或 Enter：開始遊戲 · B 或 Esc：離開電視模式
+#70
+es: Aún no hay juegos en la biblioteca. Añade una carpeta de juegos desde la página Biblioteca.
+fr: Pas encore de jeux dans la bibliothèque. Ajoutez un dossier de jeux depuis la page Bibliothèque.
+de: Noch keine Spiele in der Bibliothek. Füge auf der Seite „Bibliothek“ einen Spieleordner hinzu.
+it: Ancora nessun gioco nella libreria. Aggiungi una cartella di giochi dalla pagina Libreria.
+pt: Ainda não há jogos na biblioteca. Adicione uma pasta de jogos na página Biblioteca.
+pl: W bibliotece nie ma jeszcze gier. Dodaj folder z grami na stronie Biblioteka.
+ru: В библиотеке пока нет игр. Добавьте папку с играми на странице «Библиотека».
+ja: ライブラリにまだゲームがありません。ライブラリのページからゲームフォルダーを追加してください。
+ko: 아직 라이브러리에 게임이 없습니다. 라이브러리 페이지에서 게임 폴더를 추가하세요.
+zh: 游戏库中还没有游戏。请在“游戏库”页面添加游戏文件夹。
+tw: 遊戲庫中還沒有遊戲。請在「遊戲庫」頁面新增遊戲資料夾。

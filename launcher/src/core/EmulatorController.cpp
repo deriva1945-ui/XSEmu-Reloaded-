@@ -1,6 +1,9 @@
 #include "EmulatorController.h"
 #include "ControlsIni.h"
 #include "SessionScripts.h"
+#include "GamepadInput.h"
+#include "SessionCheckpoint.h"
+#include "SessionLearning.h"
 #include "core/Language.h"
 
 #include "AppSettings.h"
@@ -397,6 +400,10 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
             note(XT("Saves: the copy before the session could not be made: %1").arg(snapWhy));
         }
     }
+    // how the game was set up before this session, for "Back to before the last session" (SessionCheckpoint)
+    if (!SessionCheckpoint::save(Paths::launcherDataDir(), game.titleId(),
+                                 SessionCheckpoint::take(m_settings, ModLibrary(modsRoot), game.titleId(), spec.id, m_saveSnapshot)))
+        note(XT("The note of how the game was set up before the session could not be written."));
     m_perf.clear();
     m_stallsLog = QDir(spec.homeDir()).filePath(QStringLiteral("data/stalls.log"));
     m_stallsFrom = RunnerReports::sizeOf(m_stallsLog);
@@ -487,6 +494,17 @@ void EmulatorController::sessionExtras(bool on, int exitCode)
         QString why;
         if (!m_scripts->run(script, event, vars, &why) && !why.isEmpty())
             note(why);
+    }
+    // the pause menu's chord (Back + Start held): the pads are read ten times a second, only while a game runs
+    if (on && m_settings.gamepadMenu()) {
+        if (!m_pad) {
+            m_pad = new GamepadInput(this);
+            connect(m_pad, &GamepadInput::menuChord, this, &EmulatorController::gamepadMenuRequested);
+        }
+        if (m_pad->available())
+            m_pad->start(100);
+    } else if (!on && m_pad) {
+        m_pad->stop();
     }
 #ifdef Q_OS_WIN
     // the display and the PC stay awake while the game runs: a gamepad does not count as input to Windows
@@ -599,6 +617,18 @@ void EmulatorController::stop()
         m_killTimer.setInterval(0);
     else
         m_process->terminateTree();
+    m_killTimer.start();
+}
+
+void EmulatorController::forceStop()
+{
+    if (!m_process || m_process->state() == QProcess::NotRunning)
+        return;
+    m_stopRequested = true;
+    setState(State::Stopping);
+    note(XT("Force close: the runner is ended now."));
+    m_killTimer.stop();
+    m_killTimer.setInterval(0);
     m_killTimer.start();
 }
 
@@ -785,6 +815,19 @@ void EmulatorController::onFinished(int exitCode, int exitStatus)
 
     if (m_playClock.isValid())
         m_settings.addPlayTime(m_game.titleId(), info.playedSeconds, info.at);
+    // the adaptive memory budget learns from the session (Settings → While playing, off by default)
+    if (m_settings.adaptiveMemory() && m_runnerId.startsWith(QLatin1String("larp")) && m_playClock.isValid()) {
+        SessionLearning::Session session;
+        session.at = info.at;
+        session.minutes = int(info.playedSeconds / 60);
+        session.stalls = qMax(0, info.stalls);
+        session.exitCode = info.exitCode;
+        bool moved = false;
+        const int level = SessionLearning::learn(m_settings, Paths::launcherDataDir(), m_game.titleId(), m_runnerId, session, &moved);
+        if (moved)
+            note(level == 0 ? XT("Adaptive memory: the game is back to its own memory settings.")
+                            : XT("Adaptive memory: the game now runs at step %1 of %2 (Game details shows the changes).").arg(level).arg(SessionLearning::kLevels));
+    }
 
     if (m_socket) {
         m_socket->disconnect(this);

@@ -88,6 +88,12 @@ public:
         static constexpr const char* DiscordClientId = "play/discordClientId";   // XSEmu Reloaded
         static constexpr const char* ScriptStart = "play/scriptStart";           // XSEmu Reloaded
         static constexpr const char* ScriptEnd = "play/scriptEnd";               // XSEmu Reloaded
+        static constexpr const char* AdaptiveMemory = "play/adaptiveMemory";     // XSEmu Reloaded
+        static constexpr const char* GamepadMenu = "play/gamepadMenu";           // XSEmu Reloaded
+        static constexpr const char* TvModeAtStart = "app/tvModeAtStart";        // XSEmu Reloaded
+        static constexpr const char* TextScale = "app/textScale";                // XSEmu Reloaded
+        static constexpr const char* ReduceMotion = "app/reduceMotion";          // XSEmu Reloaded
+        static constexpr const char* TrustedPresetKeys = "presets/trustedKeys";  // XSEmu Reloaded
         static constexpr const char* LinuxTool = "linux/tool";
         static constexpr const char* LinuxUmuRun = "linux/umuRun";
         static constexpr const char* LinuxProton = "linux/proton";
@@ -193,6 +199,22 @@ public:
     void setScriptStart(const QString& path);
     QString scriptEnd() const;
     void setScriptEnd(const QString& path);
+    // XSEmu Reloaded, block 3: the memory budget learned from sessions (SessionLearning, off by
+    // default); the gamepad menu while a game runs (Back + Start held, on by default); TV mode when the
+    // launcher opens; text size (100, 125 or 150 %) and less motion; the preset keys the player trusts
+    // ("fingerprint=name", PresetSigning).
+    bool adaptiveMemory() const;
+    void setAdaptiveMemory(bool on);
+    bool gamepadMenu() const;
+    void setGamepadMenu(bool on);
+    bool tvModeAtStart() const;
+    void setTvModeAtStart(bool on);
+    int textScale() const;
+    void setTextScale(int percent);
+    bool reduceMotion() const;
+    void setReduceMotion(bool on);
+    QStringList trustedPresetKeys() const;
+    void setTrustedPresetKeys(const QStringList& keys);
 
     // Linux: what runs a runner's Windows program (WineLauncher). The tool is "auto" (the default:
     // umu-run, else Proton, else Wine), "umu", "proton" or "wine"; each path empty means found on

@@ -57,7 +57,7 @@ SettingsPage::SettingsPage(Services& services, QWidget* parent)
     QStringList names = {XT("Console"), XT("Network"), XT("Shaders"), XT("Run profile"),
                          XT("Overlay"), XT("Game folders"), XT("Input"), XT("Graphics"),
                          XT("Logs & crash reports"), XT("Updates"), XT("About"),
-                         XT("Saves"), XT("Language"), XT("While playing")};
+                         XT("Saves"), XT("Language"), XT("While playing"), XT("Accessibility")};
 #ifdef Q_OS_LINUX
     names << XT("Linux");
 #endif
@@ -76,7 +76,7 @@ SettingsPage::SettingsPage(Services& services, QWidget* parent)
 #else
         {XT("Emulation"), {Section::Shaders, Section::RunProfile, Section::Network}},
 #endif
-        {XT("Launcher"), {Section::Language, Section::GameFolders, Section::Saves, Section::Logs, Section::Updates, Section::About}},
+        {XT("Launcher"), {Section::Language, Section::Accessibility, Section::GameFolders, Section::Saves, Section::Logs, Section::Updates, Section::About}},
     };
     for (const auto& [caption, sections] : groups) {
         auto* label = new Label(caption, Label::Style::Caption, Theme::Role::Text3);
@@ -99,7 +99,7 @@ SettingsPage::SettingsPage(Services& services, QWidget* parent)
         SettingsSections::runProfile(services), SettingsSections::overlay(services), SettingsSections::gameFolders(services, [this] { emit addGamesRequested(); }),
         SettingsSections::input(services), SettingsSections::graphics(services), SettingsSections::logs(services),
         SettingsSections::updates(services), SettingsSections::about(services), SettingsSections::saves(services),
-        SettingsSections::language(services), SettingsSections::session(services),
+        SettingsSections::language(services), SettingsSections::session(services), SettingsSections::accessibility(services),
     };
 #ifdef Q_OS_LINUX
     pages << SettingsSections::linuxCompat(services);

@@ -6,7 +6,10 @@
 #include "settings/SettingsKit.h"
 
 #include "app/Services.h"
+#include "core/Paths.h"
+#include "core/PresetSigning.h"
 #include "core/SettingsProfile.h"
+#include "widgets/Toggle.h"
 #include "widgets/Button.h"
 #include "widgets/Card.h"
 #include "widgets/Dialog.h"
@@ -133,6 +136,18 @@ void open(QWidget* window, Services& s, SettingsProfile::Profile profile, const 
     auto* length = new Label({}, Label::Style::Caption, Theme::Role::Text3);
     length->setWordWrap(true);
     b->addWidget(length);
+    // XSEmu Reloaded: a signature that says this launcher made the code (PresetSigning)
+    b->addSpacing(10);
+    auto* signRow = new QHBoxLayout;
+    signRow->setSpacing(10);
+    auto* signToggle = new Toggle;
+    signToggle->setObjectName(QStringLiteral("signCode"));
+    signToggle->setAccessibleName(XT("Sign the code"));
+    signRow->addWidget(signToggle);
+    auto* signText = new Label(XT("Sign the code, so people can see it comes from you"), Label::Style::Small, Theme::Role::Text2);
+    signText->setWordWrap(true);
+    signRow->addWidget(signText, 1);
+    b->addLayout(signRow);
     b->addSpacing(14);
     b->addWidget(new InfoNote(XT("Only the settings above are shared. Paths, keys, your library, play time and warm-up history stay on this PC.")));
 
@@ -148,10 +163,23 @@ void open(QWidget* window, Services& s, SettingsProfile::Profile profile, const 
     QObject::connect(done, &Button::clicked, d, &Dialog::dismiss);
 
     auto current = std::make_shared<SettingsProfile::Profile>(profile);
-    const auto refresh = [current, name, note, codeText, length] {
+    const auto refresh = [current, name, note, codeText, length, signToggle, signText] {
         current->name = name->text();
         current->note = note->text();
-        const QString code = SettingsProfile::toCode(*current);
+        QString code = SettingsProfile::toCode(*current);
+        if (signToggle->isChecked()) {
+            QString why;
+            const PresetSigning::Key key = PresetSigning::loadOrCreate(QDir(Paths::launcherDataDir()).filePath(QStringLiteral("signing/key.bin")), &why);
+            const QString signedCode = key.valid() ? PresetSigning::sign(code, key, &why) : QString();
+            if (!signedCode.isEmpty()) {
+                code = signedCode;
+                signText->setText(XT("Signed with your key %1. People who trust it see the code as yours.").arg(PresetSigning::fingerprint(key.publicKey)));
+            } else {
+                signText->setText(XT("The code could not be signed: %1").arg(why));
+            }
+        } else {
+            signText->setText(XT("Sign the code, so people can see it comes from you"));
+        }
         codeText->setText(breakableCode(code));
         codeText->setProperty("code", code);
         length->setText(code.size() <= kDiscordLimit ? XT("%1 characters \u00B7 fits in one chat message").arg(code.size())
@@ -160,6 +188,7 @@ void open(QWidget* window, Services& s, SettingsProfile::Profile profile, const 
     refresh();
     QObject::connect(name, &QLineEdit::textChanged, d, refresh);
     QObject::connect(note, &QLineEdit::textChanged, d, refresh);
+    QObject::connect(signToggle, &QAbstractButton::toggled, d, refresh);
     QObject::connect(copy, &Button::clicked, d, [copy, codeText] {
         QGuiApplication::clipboard()->setText(codeText->property("code").toString());
         copy->setText(XT("Copied"));

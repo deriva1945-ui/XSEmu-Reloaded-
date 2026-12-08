@@ -119,6 +119,11 @@ add_library(xsemu_core STATIC
     src/core/SteamShortcuts.cpp src/core/SteamShortcuts.h
     src/core/SessionScripts.cpp src/core/SessionScripts.h
     src/core/BugReport.cpp src/core/BugReport.h
+    src/core/GamepadInput.cpp src/core/GamepadInput.h
+    src/core/SessionLearning.cpp src/core/SessionLearning.h
+    src/core/SessionCheckpoint.cpp src/core/SessionCheckpoint.h
+    src/core/KnownIssues.cpp src/core/KnownIssues.h
+    src/core/PresetSigning.cpp src/core/PresetSigning.h
     src/core/GraphicsPreset.cpp src/core/GraphicsPreset.h
     src/core/HardwareInfo.cpp src/core/HardwareInfo.h
     src/core/LaunchConfig.cpp src/core/LaunchConfig.h
@@ -177,7 +182,7 @@ if(XSEMU_DEV_BUSY_MARKER)
 endif()
 target_link_libraries(xsemu_core PUBLIC Qt6::Core Qt6::Network PRIVATE xsemu_miniz)
 if(WIN32)
-    target_link_libraries(xsemu_core PUBLIC dxgi psapi user32 shell32 ole32)
+    target_link_libraries(xsemu_core PUBLIC dxgi psapi user32 shell32 ole32 bcrypt)
 elseif(UNIX AND NOT APPLE)
     # other processes' windows (NativeWindow) on X11
     find_package(PkgConfig QUIET)

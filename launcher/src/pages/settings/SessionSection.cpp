@@ -53,6 +53,25 @@ QWidget* SettingsSections::session(Services& s)
             s.settings.setDiscordClientId(text);
     });
 
+    // XSEmu Reloaded, block 3: the gamepad's menu during a game, and the memory budget that learns
+    sec.caps(XT("Gamepad"));
+    auto* padMenu = new Toggle;
+    padMenu->setObjectName(QStringLiteral("gamepadMenu"));
+    padMenu->setChecked(s.settings.gamepadMenu());
+    QObject::connect(padMenu, &Toggle::toggled, &s.settings, &AppSettings::setGamepadMenu);
+    sec.row(XT("Game menu on the gamepad"),
+            XT("On by default. Hold View and Menu (Back and Start) together for a second during a game: a menu over the game offers to go back to it, close it, or force it closed when it no longer answers. The pads are read ten times a second while a game runs, nothing more."),
+            padMenu);
+
+    sec.caps(XT("Memory"));
+    auto* adaptive = new Toggle;
+    adaptive->setObjectName(QStringLiteral("adaptiveMemory"));
+    adaptive->setChecked(s.settings.adaptiveMemory());
+    QObject::connect(adaptive, &Toggle::toggled, &s.settings, &AppSettings::setAdaptiveMemory);
+    sec.row(XT("Learn each game's memory budget"),
+            XT("Off by default. After each session with LarpCity's larp, a game that stalled a lot or ran out of video memory gets a tighter memory budget, one step at a time; three good sessions in a row take a step back. Each step shows on Game details and can be taken back."),
+            adaptive);
+
     // the player's own scripts (SessionScripts): a game's own, set from Game details, goes first
     sec.caps(XT("Scripts"));
     const auto scriptRow = [&s, &sec](const QString& title, const QString& what, auto get, auto set) {

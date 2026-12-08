@@ -114,6 +114,8 @@ public:
     void pause();
     void resume();
     void stop();
+    // XSEmu Reloaded: the pause menu's "Force close": the runner's tree is ended now, without the grace.
+    void forceStop();
     void setOverlay(bool on);
     void focusGame();
 
@@ -156,6 +158,8 @@ signals:
     void logLine(const QString& line);   // the emulator's stdout/stderr, for a log view
     void coreSettingsChanged();
     void coreSettingError(const QString& id, const QString& message); // a set the Core could not apply
+    // XSEmu Reloaded: Back and Start held on a gamepad while a game runs (Settings → While playing)
+    void gamepadMenuRequested();
 
 private:
     void setState(State s);
@@ -178,6 +182,7 @@ private:
     ProcessGate& m_gate;
     DiscordPresence* m_discord = nullptr;
     SessionScripts* m_scripts = nullptr;
+    class GamepadInput* m_pad = nullptr; // the pause menu's chord while a game runs
     QStringList m_runMods; // the run's enabled mods, for the scripts' XSEMU_MODS
     bool m_keptAwake = false;
     QPointer<ProcessTree> m_process;

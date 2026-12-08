@@ -51,6 +51,7 @@ private:
     void refresh();
     void refreshOverrides();
     void refreshCrashes();
+    QWidget* undoSessionButton(); // XSEmu Reloaded: a reversible session
     void addCrashDoctor(const GameTuning::Diagnosis& diag, const RunnerSpec& runner, bool applied);
     void addMemoryAssistant(const RunnerSpec* runner);
     QString remedyText(const QList<GameTuning::Change>& changes) const;

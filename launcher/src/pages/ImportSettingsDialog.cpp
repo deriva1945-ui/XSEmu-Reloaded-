@@ -5,6 +5,7 @@
 #include "settings/SettingsKit.h"
 
 #include "app/Services.h"
+#include "core/PresetSigning.h"
 #include "core/SettingsProfile.h"
 #include "widgets/Button.h"
 #include "widgets/Dialog.h"
@@ -83,7 +84,7 @@ int changes(const QList<Line>& lines)
     return int(std::count_if(lines.cbegin(), lines.cend(), [](const Line& l) { return l.kind == Line::Kind::Change; }));
 }
 
-void showPreview(QWidget* window, Services& s, const SettingsProfile::Parsed& parsed, const QString& startTitleId)
+void showPreview(QWidget* window, Services& s, const SettingsProfile::Parsed& parsed, const QString& startTitleId, const PresetSigning::Check& sig)
 {
     const auto in = std::make_shared<SettingsProfile::Parsed>(parsed);
     const SettingsProfile::Profile& p = in->profile;
@@ -143,6 +144,48 @@ void showPreview(QWidget* window, Services& s, const SettingsProfile::Parsed& pa
     auto* same = new Label({}, Label::Style::Caption, Theme::Role::Text3);
     b->addSpacing(6);
     b->addWidget(same);
+    // XSEmu Reloaded: who signed it (PresetSigning)
+    {
+        using St = PresetSigning::State;
+        QString text;
+        Theme::Tone tone = Theme::Tone::Neutral;
+        QString icon = QStringLiteral("info");
+        switch (sig.state) {
+        case St::Unsigned: text = XT("Not signed: nothing says who made these settings."); break;
+        case St::Trusted:
+            text = XT("Signed by %1, a key you trust (%2).").arg(sig.name, sig.fingerprint);
+            tone = Theme::Tone::Success;
+            icon = QStringLiteral("tick-circle");
+            break;
+        case St::Unknown:
+            text = XT("Signed by a key you have not trusted yet: %1. Compare it with the one its author gives before you trust it.").arg(sig.fingerprint);
+            tone = Theme::Tone::Warning;
+            icon = QStringLiteral("key");
+            break;
+        case St::Unchecked: text = XT("Signed by %1; the signature can only be checked on Windows.").arg(sig.fingerprint); break;
+        case St::Broken: break;
+        }
+        b->addSpacing(12);
+        auto* signNote = new InfoNote(text, tone, icon);
+        signNote->setObjectName(QStringLiteral("importSignature"));
+        b->addWidget(signNote);
+        if (sig.state == St::Unknown) {
+            auto* trust = new Button(XT("Trust this key"), Button::Variant::Link, Button::Size::Tiny, QStringLiteral("key"));
+            trust->setObjectName(QStringLiteral("trustKey"));
+            const QString fp = sig.fingerprint;
+            const QString who = p.name.isEmpty() ? fp : p.name;
+            QObject::connect(trust, &Button::clicked, d, [&s, trust, signNote, fp, who] {
+                QStringList keys = s.settings.trustedPresetKeys();
+                keys.erase(std::remove_if(keys.begin(), keys.end(), [&fp](const QString& k) { return k.startsWith(fp + QLatin1Char('=')); }), keys.end());
+                keys << fp + QLatin1Char('=') + who;
+                s.settings.setTrustedPresetKeys(keys);
+                signNote->setText(XT("Signed by %1, a key you trust (%2).").arg(who, fp));
+                trust->hide();
+            });
+            b->addSpacing(4);
+            b->addWidget(trust, 0, Qt::AlignLeft);
+        }
+    }
     const QString notes = notesText(*in);
     if (!notes.isEmpty()) {
         b->addSpacing(12);
@@ -303,7 +346,12 @@ void SettingsImport::fromText(QWidget* window, Services& s, const QByteArray& in
         showError(window, in.error);
         return;
     }
-    showPreview(window, s, in, titleId);
+    const PresetSigning::Check sig = PresetSigning::check(QString::fromUtf8(input), s.settings.trustedPresetKeys());
+    if (sig.state == PresetSigning::State::Broken) {
+        showError(window, XT("These settings were changed after they were signed, so they are not imported. Ask the person who shared them for the code again."));
+        return;
+    }
+    showPreview(window, s, in, titleId, sig);
 }
 
 void SettingsImport::fromClipboard(QWidget* window, Services& s, const QString& titleId)
