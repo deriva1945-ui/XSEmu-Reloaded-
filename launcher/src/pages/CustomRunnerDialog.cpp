@@ -136,7 +136,7 @@ private:
         QNetworkRequest request(QUrl(QStringLiteral("https://api.github.com/repos/") + m_repo + suffix));
         request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::SameOriginRedirectPolicy);
         request.setRawHeader("Accept", "application/vnd.github+json");
-        request.setRawHeader("User-Agent", "XSEmuLauncher");
+        request.setRawHeader("User-Agent", "XSEmuReloaded");
         request.setTransferTimeout(15000);
         QNetworkReply* reply = m_network->get(request);
         auto bytes = std::make_shared<QByteArray>();

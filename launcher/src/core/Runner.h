@@ -125,6 +125,15 @@ struct RunnerSpec {
     QString assetName;       //   its asset file name (zip, tar.gz or standalone exe)
     QString assetSha256;     //   lowercase hex of the asset; a download that does not match is deleted
     QString assetUrl;        //   download URL, {tag} for releaseTag; empty: the forge's release URL
+    // XSEmu Reloaded (2026-12-07): one repository publishes several builds (larpcity/larp: v1.2.4 for
+    // NVIDIA, v1.2.4-amd for AMD, v1.2.4-linux): only tags matching this regular expression are this
+    // runner's versions. With it the update check reads the release list instead of releases/latest.
+    QString tagPattern;
+    // Its versions are pre-releases (larp's AMD build): the check offers them too.
+    bool prereleaseVersions = false;
+    bool ownsTag(const QString& tag) const;
+    // The launcher's language as larp's LARP_LANGUAGE names it, the {larpLanguage} token.
+    static QString larpLanguage();
     QList<QPair<QString, QString>> fileSha256; // files inside the unpacked asset that must match
     QList<QPair<QString, QString>> copyFiles;  // {from, to} inside the unpacked asset
     QString commit;          // BuildFromSource from Git: the pinned commit SHA

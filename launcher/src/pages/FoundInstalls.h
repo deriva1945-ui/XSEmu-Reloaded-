@@ -11,7 +11,7 @@ class QVBoxLayout;
 class Services;
 class Spinner;
 
-// Runners the player set up before XSEmu Launcher, as a scan finds them (RunnerDetect), each with
+// Runners the player set up before XSEmu Reloaded, as a scan finds them (RunnerDetect), each with
 // Use in place and Copy into XSEmu (RunnerManager::adopt). When a scan ends, the game folders it found
 // join the library and the data folders with saves are offered to the save sync
 // (AppSettings::addFoundSaves). The Runners page shows it in a dialog; Quick Start above its runners.

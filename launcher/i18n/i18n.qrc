@@ -1,0 +1,17 @@
+<!DOCTYPE RCC><RCC version="1.0">
+<qresource prefix="/i18n">
+  <file>es.json</file>
+  <file>es-mx.json</file>
+  <file>en.json</file>
+  <file>fr.json</file>
+  <file>de.json</file>
+  <file>it.json</file>
+  <file>pt-br.json</file>
+  <file>pl.json</file>
+  <file>ru.json</file>
+  <file>ja.json</file>
+  <file>ko.json</file>
+  <file>zh-hans.json</file>
+  <file>zh-hant.json</file>
+</qresource>
+</RCC>

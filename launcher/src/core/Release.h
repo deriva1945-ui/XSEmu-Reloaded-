@@ -45,6 +45,10 @@ struct ReleaseInfo {
     bool prerelease = false;
     QDateTime publishedAt;
     ReleasePart launcher;
+    // XSEmu Reloaded: what the release says it changes (its GitHub body, Markdown) and its page, shown
+    // before the player agrees to install it.
+    QString notes;
+    QString url;
     bool hasParts() const { return launcher.valid(); }
 };
 

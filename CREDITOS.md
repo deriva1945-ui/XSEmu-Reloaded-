@@ -1,0 +1,62 @@
+# Créditos de XSEmu Reloaded
+
+XSEmu Reloaded es una **versión modificada de [XSEmu](https://github.com/zortos293/XSEmu)**. Casi todo
+su código es trabajo de otras personas, que se reconoce aquí. Las licencias de cada pieza están en
+[`LICENSE`](LICENSE), en [`THIRD_PARTY.md`](THIRD_PARTY.md) y en cada carpeta de `launcher/third_party/`.
+
+> **Aviso de modificación (GPL-3.0, sección 5a).** Este programa es una versión modificada de XSEmu
+> (commit `56518da0` de `zortos293/XSEmu`, 2026-12-07). Los cambios de XSEmu Reloaded empiezan el
+> 2026-12-07 y se describen en [`docs/reloaded/CAMBIOS.md`](docs/reloaded/CAMBIOS.md). Como XSEmu, se
+> distribuye bajo la **GNU GPL versión 3 o posterior**.
+
+## XSEmu (la base)
+
+- Proyecto: <https://github.com/zortos293/XSEmu>. Licencia: GPL-3.0-or-later.
+- Autor principal: **Zortos (zortos293)**, con aportes de, entre otros, trustno1-coder, Marvis
+  (Marvisak), 101Leafy, readmet3xt-lab, James, Manley.B, fxceless, Duff, JoeY54, ghptc, Maraco91,
+  Vyacheslav Venglovsky y el resto de personas que aparecen en el historial de Git (`git shortlog -sn`).
+- De ahí vienen el lanzador completo (biblioteca, runners, partidas, mods, ajustes, vista de juego,
+  actualizaciones), su diseño visual y el XSEmu Core (que su autor dio por terminado el 2026-12-07 y
+  se conserva sin cambios).
+- XSEmu partió a su vez de [XCL](https://github.com/xcl-dev/xcl) (ivall y colaboradores de XCL) y de
+  VIctory-NVIDIA (sus autores). Ver [`UPSTREAM.md`](UPSTREAM.md).
+- XSEmu Reloaded **no está afiliado** con el proyecto XSEmu ni con sus autores, ni lo respaldan.
+
+## larp (LarpCity), el único runner
+
+- Proyecto: <https://github.com/larpcity/larp>. Licencia: GPL-3.0-or-later.
+- LarpCity es la versión comunitaria de larp, que a su vez es una modificación de
+  [VIctory](https://github.com/Marvisak/VIctory) (Marvisak). Su README da las gracias a CNF (código de
+  larp, commit `1c2a608`), VIctory, Darner y XCL. Variantes: Windows NVIDIA y Windows AMD (la de AMD,
+  en pruebas).
+- **XSEmu Reloaded no incluye larp.** El lanzador descarga del GitHub oficial de LarpCity la versión
+  que tú elijas, comprueba su SHA-256 y la ejecuta como programa aparte. El paquete de LarpCity trae
+  sus propias licencias y archivos de terceros: DLSS y Streamline de NVIDIA, FidelityFX de AMD,
+  Agility SDK de Microsoft, SDL3 y el runtime de VC++.
+
+## AlicuecanoV6 menu (mod incluido de forma opcional)
+
+- Menú de trucos de **Alicuecano** para GTA VI, hecho sobre ScriptHook VI. Licencia: GPL-3.0-or-later.
+- Sus créditos completos están en el `CREDITOS.md` del propio menú, que se instala junto a él:
+  [ScriptHook VI](https://github.com/modpapi/scripthook-vi) de **modpapi** (GPL-3.0-or-later), la
+  NativeDB de ScriptHook VI (CC BY 4.0), [scout](https://github.com/voidstar0/scout) de voidstar0
+  (MIT), [ragetools/vi-data](https://github.com/ragetools/vi-data) e imágenes de referencia de
+  gta.wiki.
+
+## Bibliotecas y recursos usados por el lanzador
+
+| Pieza | Autor | Licencia | Uso |
+|---|---|---|---|
+| [Qt 6](https://www.qt.io/) | The Qt Company y colaboradores | LGPL-3.0 | Interfaz del lanzador, enlazado dinámicamente |
+| [NVAPI](https://github.com/NVIDIA/nvapi) (cabeceras) | NVIDIA Corporation | MIT | Arreglo del perfil del driver de NVIDIA (`launcher/third_party/nvapi/`) |
+| [miniz](https://github.com/richgel999/miniz) 3.1.2 | Rich Geldreich y colaboradores | MIT | Leer los ZIP de las partidas |
+| [Iconsax](https://github.com/rendinjast/iconsax-react) | rendinjast | MIT | Iconos del lanzador |
+| [SteamGridDB](https://www.steamgriddb.com/) | SteamGridDB | Términos de su API | Portadas, a través del proxy de XSEmu |
+
+## Marcas
+
+Xbox es marca de Microsoft. NVIDIA, GeForce y DLSS son marcas de NVIDIA Corporation. AMD, Radeon y
+FidelityFX son marcas de Advanced Micro Devices. Grand Theft Auto y GTA son marcas de Take-Two
+Interactive / Rockstar Games. Ninguna de estas empresas está afiliada con XSEmu Reloaded ni lo
+respalda. XSEmu Reloaded no contiene archivos del juego, firmware, claves ni SDK de consola: necesitas
+tu propia copia del juego.

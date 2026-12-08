@@ -74,6 +74,7 @@ public:
 
     struct Key {
         static constexpr const char* Theme = "ui/theme";
+        static constexpr const char* Language = "ui/language"; // XSEmu Reloaded: Language::Info::code; "" = the system's
         static constexpr const char* GameFolders = "library/folders";
         static constexpr const char* FirstLaunchDone = "app/firstLaunchDone";
         static constexpr const char* DefaultDeviceType = "console/defaultDeviceType";
@@ -130,6 +131,9 @@ public:
 
     ThemeMode theme() const;
     void setTheme(ThemeMode mode);
+    // XSEmu Reloaded: the launcher's language (Language.h), applied at the next start; "" = the system's.
+    QString language() const;
+    void setLanguage(const QString& code);
     static QString toString(ThemeMode mode);
     static ThemeMode themeFromString(const QString& s);
 

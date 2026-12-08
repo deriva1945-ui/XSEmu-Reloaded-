@@ -15,7 +15,8 @@ class AppSettings;
 class ProcessGate;
 class QThread;
 
-// Updates of the launcher from the releases of zortos293/XSEmu. A release publishes
+// Updates of the launcher from the releases of its GitHub repository (XSEmu Reloaded, 2026-12-07:
+// repository(), set at build time; upstream XSEmu used zortos293/XSEmu). A release publishes
 // xsemu-manifest.json with the launcher's entry: a version, one asset and its SHA-256. An update
 // replaces the launcher's own files and restarts it. A manifest from an older release may also carry
 // a "core" entry; it is ignored.
@@ -30,8 +31,13 @@ class QThread;
 class UpdateService : public QObject {
     Q_OBJECT
 public:
-    static constexpr const char* kRepository = "zortos293/XSEmu";
-    static constexpr const char* kApiReleases = "https://api.github.com/repos/zortos293/XSEmu/releases?per_page=20";
+    // "owner/name": XSEMU_UPDATE_REPOSITORY from the environment (tests), else the one built in
+    // (CMake's XSEMU_UPDATE_REPOSITORY). Empty: this build has no release repository, and a check says so.
+    static QString repository();
+    // https://api.github.com/repos/<repository>/releases?per_page=20; empty without a repository.
+    static QString apiReleases();
+    // The launcher's program inside a release's zip ("XSEmuReloaded.exe").
+    static QString programName();
     static constexpr const char* kManifestAsset = "xsemu-manifest.json";
     static constexpr const char* kUpdateDir = "update";
     // The manifest's entry for the Linux AppImage; the Windows zip's is "launcher".

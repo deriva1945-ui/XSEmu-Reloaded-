@@ -166,6 +166,8 @@
         "releaseTag": {"type": "string", "pattern": "^[0-9A-Za-z][0-9A-Za-z._+-]{0,63}$"},
         "assetName": {"type": "string", "pattern": "^[0-9A-Za-z][0-9A-Za-z._+-]{0,127}$"},
         "assetSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "tagPattern": {"type": "string", "minLength": 1, "description": "XSEmu Reloaded: a regular expression (the whole tag) for this runner's own release tags, when its repository publishes other builds too; the update check then reads the release list."},
+        "prereleases": {"type": "boolean", "description": "XSEmu Reloaded: this runner's versions are published as pre-releases, and the update check offers them."},
         "assetUrl": {
           "type": "string",
           "pattern": "^https://[^\\s]+$",
@@ -333,7 +335,7 @@
                 "type": "string",
                 "minLength": 1,
                 "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!(.*[/\\\\])?\\.\\.([/\\\\]|$)).+$",
-                "description": "Inside the install; absent: the executable. A .ps1 runs through Windows PowerShell (-NoProfile -ExecutionPolicy Bypass -File)."
+                "description": "Inside the install, or {launcher} for the launcher's own program (XSEmu Reloaded); absent: the executable. A .ps1 runs through Windows PowerShell (-NoProfile -ExecutionPolicy Bypass -File)."
               },
               "check": {"$ref": "#/$defs/setupCommand", "description": "A check that changes nothing, run as the player; absent: the apply run as the player is the check."},
               "apply": {"$ref": "#/$defs/setupCommand"},

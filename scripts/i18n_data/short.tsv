@@ -1,0 +1,162 @@
+en	es	fr	de	it	pt-br	pl	ru	ja	ko	zh-hans	zh-hant
+Version	Versión	Version	Version	Versione	Versão	Wersja	Версия	バージョン	버전	版本	版本
+Emulator	Emulador	Émulateur	Emulator	Emulatore	Emulador	Emulator	Эмулятор	エミュレーター	에뮬레이터	模拟器	模擬器
+Launcher	Lanzador	Lanceur	Launcher	Launcher	Inicializador	Launcher	Лаунчер	ランチャー	런처	启动器	啟動器
+Credits	Créditos	Crédits	Danksagungen	Riconoscimenti	Créditos	Podziękowania	Благодарности	クレジット	크레딧	致谢	致謝
+Console	Consola	Console	Konsole	Console	Console	Konsola	Консоль	コンソール	콘솔	主机	主機
+Device type	Tipo de dispositivo	Type d'appareil	Gerätetyp	Tipo di dispositivo	Tipo de dispositivo	Typ urządzenia	Тип устройства	デバイスの種類	기기 유형	设备类型	裝置類型
+Game folders	Carpetas de juegos	Dossiers de jeux	Spielordner	Cartelle dei giochi	Pastas de jogos	Foldery gier	Папки с играми	ゲームフォルダー	게임 폴더	游戏文件夹	遊戲資料夾
+Folders	Carpetas	Dossiers	Ordner	Cartelle	Pastas	Foldery	Папки	フォルダー	폴더	文件夹	資料夾
+Scanning	Búsqueda	Analyse	Durchsuchen	Scansione	Verificação	Skanowanie	Поиск	スキャン	검색	扫描	掃描
+Rescan when XSEmu Reloaded starts	Buscar de nuevo al abrir XSEmu Reloaded	Analyser à nouveau au lancement de XSEmu Reloaded	Beim Start von XSEmu Reloaded neu durchsuchen	Ripeti la scansione all'avvio di XSEmu Reloaded	Verificar novamente ao abrir o XSEmu Reloaded	Skanuj ponownie przy uruchomieniu XSEmu Reloaded	Искать заново при запуске XSEmu Reloaded	XSEmu Reloaded の起動時に再スキャン	XSEmu Reloaded 시작 시 다시 검색	启动 XSEmu Reloaded 时重新扫描	啟動 XSEmu Reloaded 時重新掃描
+Picks up games you copied in while it was closed.	Encuentra los juegos que copiaste mientras estaba cerrado.	Détecte les jeux copiés pendant qu'il était fermé.	Findet Spiele, die du hineinkopiert hast, während er geschlossen war.	Trova i giochi copiati mentre era chiuso.	Encontra os jogos copiados enquanto ele estava fechado.	Wykrywa gry skopiowane, gdy był zamknięty.	Находит игры, скопированные, пока он был закрыт.	閉じている間にコピーしたゲームを検出します。	닫혀 있는 동안 복사한 게임을 찾습니다.	找到关闭期间复制进来的游戏。	找到關閉期間複製進來的遊戲。
+Watch folders for changes	Vigilar cambios en las carpetas	Surveiller les dossiers	Ordner auf Änderungen überwachen	Controlla le modifiche alle cartelle	Monitorar alterações nas pastas	Obserwuj zmiany w folderach	Следить за изменениями в папках	フォルダーの変更を監視	폴더 변경 감시	监视文件夹变化	監視資料夾變更
+Adds and removes games without a restart.	Añade y quita juegos sin reiniciar.	Ajoute et retire des jeux sans redémarrer.	Fügt Spiele ohne Neustart hinzu und entfernt sie.	Aggiunge e rimuove giochi senza riavviare.	Adiciona e remove jogos sem reiniciar.	Dodaje i usuwa gry bez ponownego uruchamiania.	Добавляет и убирает игры без перезапуска.	再起動せずにゲームを追加・削除します。	다시 시작하지 않고 게임을 추가하고 제거합니다.	无需重启即可添加和移除游戏。	無需重新啟動即可新增和移除遊戲。
+Runners	Runners	Runners	Runner	Runner	Runners	Runnery	Раннеры	ランナー	러너	运行器	執行器
+Cover art	Portadas	Jaquettes	Cover	Copertine	Capas	Okładki	Обложки	カバーアート	커버 아트	封面	封面
+Download game art	Descargar portadas	Télécharger les jaquettes	Cover herunterladen	Scarica le copertine	Baixar capas	Pobieraj okładki	Загружать обложки	ゲームアートをダウンロード	게임 아트 다운로드	下载游戏封面	下載遊戲封面
+Downloaded art	Portadas descargadas	Jaquettes téléchargées	Heruntergeladene Cover	Copertine scaricate	Capas baixadas	Pobrane okładki	Загруженные обложки	ダウンロード済みのアート	다운로드한 아트	已下载的封面	已下載的封面
+Personal SteamGridDB key	Clave personal de SteamGridDB	Clé SteamGridDB personnelle	Eigener SteamGridDB-Schlüssel	Chiave SteamGridDB personale	Chave pessoal do SteamGridDB	Osobisty klucz SteamGridDB	Личный ключ SteamGridDB	個人用 SteamGridDB キー	개인 SteamGridDB 키	个人 SteamGridDB 密钥	個人 SteamGridDB 金鑰
+Graphics	Gráficos	Graphismes	Grafik	Grafica	Gráficos	Grafika	Графика	グラフィック	그래픽	图形	圖形
+Theme	Tema	Thème	Design	Tema	Tema	Motyw	Тема	テーマ	테마	主题	主題
+System follows the Windows app mode.	Sistema sigue el modo de aplicaciones de Windows.	Système suit le mode des applications Windows.	System folgt dem App-Modus von Windows.	Sistema segue la modalità app di Windows.	Sistema segue o modo de aplicativos do Windows.	Systemowy podąża za trybem aplikacji Windows.	«Системная» следует режиму приложений Windows.	「システム」は Windows のアプリモードに従います。	'시스템'은 Windows 앱 모드를 따릅니다.	“系统”跟随 Windows 应用模式。	「系統」跟隨 Windows 應用程式模式。
+Window	Ventana	Fenêtre	Fenster	Finestra	Janela	Okno	Окно	ウィンドウ	창	窗口	視窗
+Start games in	Abrir los juegos en	Lancer les jeux en	Spiele starten in	Avvia i giochi in	Iniciar jogos em	Uruchamiaj gry w	Запускать игры в	ゲームの起動方法	게임 시작 방식	游戏启动方式	遊戲啟動方式
+Game bar in a window	Barra del juego en ventana	Barre de jeu en fenêtre	Spielleiste im Fenster	Barra di gioco in finestra	Barra do jogo em janela	Pasek gry w oknie	Панель игры в окне	ウィンドウ時のゲームバー	창 모드의 게임 바	窗口模式下的游戏栏	視窗模式下的遊戲列
+Image	Imagen	Image	Bild	Immagine	Imagem	Obraz	Изображение	画像	화면	画面	畫面
+Scaling	Escalado	Mise à l'échelle	Skalierung	Ridimensionamento	Escala	Skalowanie	Масштабирование	スケーリング	배율	缩放	縮放
+Display mode	Modo de pantalla	Mode d'affichage	Anzeigemodus	Modalità di visualizzazione	Modo de exibição	Tryb wyświetlania	Режим экрана	表示モード	디스플레이 모드	显示模式	顯示模式
+Presentation	Presentación	Présentation	Darstellung	Presentazione	Apresentação	Prezentacja	Вывод кадров	表示方式	프레젠테이션	呈现	呈現
+Low-latency present	Presentación de baja latencia	Présentation à faible latence	Darstellung mit geringer Latenz	Presentazione a bassa latenza	Apresentação de baixa latência	Prezentacja o niskim opóźnieniu	Вывод с низкой задержкой	低遅延表示	저지연 프레젠테이션	低延迟呈现	低延遲呈現
+Show the game image	Mostrar la imagen del juego	Afficher l'image du jeu	Spielbild anzeigen	Mostra l'immagine del gioco	Mostrar a imagem do jogo	Pokazuj obraz gry	Показывать изображение игры	ゲーム画面を表示	게임 화면 표시	显示游戏画面	顯示遊戲畫面
+Off runs the game without showing its frames, for testing.	Desactivado, el juego corre sin mostrar sus fotogramas (para pruebas).	Désactivé, le jeu tourne sans afficher ses images (pour les tests).	Aus: Das Spiel läuft, ohne Bilder anzuzeigen (zum Testen).	Disattivato, il gioco gira senza mostrare i fotogrammi (per i test).	Desativado, o jogo roda sem mostrar os quadros (para testes).	Wyłączone: gra działa bez wyświetlania klatek (do testów).	Выкл.: игра работает без показа кадров (для тестов).	オフにすると、フレームを表示せずに実行します（テスト用）。	끄면 프레임을 표시하지 않고 실행합니다(테스트용).	关闭时游戏运行但不显示画面（用于测试）。	關閉時遊戲執行但不顯示畫面（用於測試）。
+GPU	GPU	GPU	GPU	GPU	GPU	GPU	GPU	GPU	GPU	GPU	GPU
+Graphics card	Tarjeta gráfica	Carte graphique	Grafikkarte	Scheda grafica	Placa de vídeo	Karta graficzna	Видеокарта	グラフィックカード	그래픽 카드	显卡	顯示卡
+D3D12 adapter	Adaptador D3D12	Adaptateur D3D12	D3D12-Adapter	Adattatore D3D12	Adaptador D3D12	Adapter D3D12	Адаптер D3D12	D3D12 アダプター	D3D12 어댑터	D3D12 适配器	D3D12 介面卡
+The GPU XSEmu Core renders on.	La GPU con la que dibuja XSEmu Core.	Le GPU utilisé par XSEmu Core.	Die GPU, auf der XSEmu Core rendert.	La GPU su cui esegue il rendering XSEmu Core.	A GPU em que o XSEmu Core renderiza.	GPU, na którym renderuje XSEmu Core.	GPU, на котором рендерит XSEmu Core.	XSEmu Core が描画に使う GPU。	XSEmu Core가 렌더링하는 GPU.	XSEmu Core 用于渲染的 GPU。	XSEmu Core 用於算繪的 GPU。
+Raytracing	Trazado de rayos	Ray tracing	Raytracing	Ray tracing	Ray tracing	Ray tracing	Трассировка лучей	レイトレーシング	레이 트레이싱	光线追踪	光線追蹤
+The raytracing tier the game is told the GPU has.	El nivel de trazado de rayos que se le indica al juego.	Le niveau de ray tracing annoncé au jeu.	Die Raytracing-Stufe, die dem Spiel gemeldet wird.	Il livello di ray tracing comunicato al gioco.	O nível de ray tracing informado ao jogo.	Poziom ray tracingu zgłaszany grze.	Уровень трассировки лучей, о котором сообщается игре.	ゲームに伝えるレイトレーシングのティア。	게임에 알려 주는 레이 트레이싱 단계.	告知游戏的光线追踪等级。	告知遊戲的光線追蹤等級。
+Input	Controles	Commandes	Eingabe	Comandi	Controles	Sterowanie	Управление	入力	입력	输入	輸入
+Launcher keys	Teclas del lanzador	Touches du lanceur	Launcher-Tasten	Tasti del launcher	Teclas do inicializador	Klawisze launchera	Клавиши лаунчера	ランチャーのキー	런처 단축키	启动器按键	啟動器按鍵
+Pause and open the menu	Pausar y abrir el menú	Mettre en pause et ouvrir le menu	Pausieren und Menü öffnen	Metti in pausa e apri il menu	Pausar e abrir o menu	Wstrzymaj i otwórz menu	Пауза и меню	一時停止してメニューを開く	일시 정지 후 메뉴 열기	暂停并打开菜单	暫停並開啟選單
+Performance overlay	Panel de rendimiento	Superposition de performances	Leistungs-Overlay	Overlay delle prestazioni	Sobreposição de desempenho	Nakładka wydajności	Оверлей производительности	パフォーマンスオーバーレイ	성능 오버레이	性能叠加层	效能覆疊
+Fullscreen	Pantalla completa	Plein écran	Vollbild	Schermo intero	Tela cheia	Pełny ekran	Полный экран	全画面	전체 화면	全屏	全螢幕
+Leave fullscreen	Salir de pantalla completa	Quitter le plein écran	Vollbild verlassen	Esci dallo schermo intero	Sair da tela cheia	Opuść pełny ekran	Выйти из полноэкранного режима	全画面を終了	전체 화면 종료	退出全屏	結束全螢幕
+In a window, Esc goes to the game.	En ventana, Esc va al juego.	En fenêtre, Échap va au jeu.	Im Fenster geht Esc an das Spiel.	In finestra, Esc va al gioco.	Em janela, Esc vai para o jogo.	W oknie Esc trafia do gry.	В окне Esc передаётся игре.	ウィンドウ時は Esc がゲームに送られます。	창 모드에서는 Esc가 게임으로 전달됩니다.	窗口模式下 Esc 会发送给游戏。	視窗模式下 Esc 會傳給遊戲。
+Controller	Mando	Manette	Controller	Controller	Controle	Kontroler	Геймпад	コントローラー	컨트롤러	手柄	控制器
+Keyboard and mouse as gamepad	Teclado y ratón como mando	Clavier et souris comme manette	Tastatur und Maus als Gamepad	Tastiera e mouse come controller	Teclado e mouse como controle	Klawiatura i mysz jako pad	Клавиатура и мышь как геймпад	キーボードとマウスをゲームパッドとして使う	키보드와 마우스를 게임패드로 사용	键盘鼠标模拟手柄	鍵盤滑鼠模擬控制器
+Mouse sensitivity	Sensibilidad del ratón	Sensibilité de la souris	Mausempfindlichkeit	Sensibilità del mouse	Sensibilidade do mouse	Czułość myszy	Чувствительность мыши	マウス感度	마우스 감도	鼠标灵敏度	滑鼠靈敏度
+Focus	Foco	Focus	Fokus	Focus	Foco	Fokus	Фокус	フォーカス	포커스	焦点	焦點
+Pause when XSEmu Core loses focus	Pausar cuando XSEmu Core pierda el foco	Mettre en pause quand XSEmu Core perd le focus	Pausieren, wenn XSEmu Core den Fokus verliert	Metti in pausa quando XSEmu Core perde il focus	Pausar quando o XSEmu Core perder o foco	Wstrzymuj, gdy XSEmu Core traci fokus	Пауза при потере фокуса XSEmu Core	XSEmu Core がフォーカスを失ったら一時停止	XSEmu Core가 포커스를 잃으면 일시 정지	XSEmu Core 失去焦点时暂停	XSEmu Core 失去焦點時暫停
+Stops the game when you switch windows.	Detiene el juego al cambiar de ventana.	Arrête le jeu quand vous changez de fenêtre.	Hält das Spiel an, wenn du das Fenster wechselst.	Ferma il gioco quando cambi finestra.	Para o jogo ao trocar de janela.	Zatrzymuje grę po przełączeniu okna.	Останавливает игру при переключении окон.	ウィンドウを切り替えるとゲームを止めます。	창을 전환하면 게임을 멈춥니다.	切换窗口时停止游戏。	切換視窗時停止遊戲。
+System language	Idioma del sistema	Langue du système	Systemsprache	Lingua di sistema	Idioma do sistema	Język systemu	Язык системы	システムの言語	시스템 언어	系统语言	系統語言
+Restart now	Reiniciar ahora	Redémarrer maintenant	Jetzt neu starten	Riavvia ora	Reiniciar agora	Uruchom ponownie teraz	Перезапустить сейчас	今すぐ再起動	지금 다시 시작	立即重启	立即重新啟動
+English is the language the launcher is written in.	El inglés es el idioma original del lanzador.	L'anglais est la langue d'origine du lanceur.	Englisch ist die Originalsprache des Launchers.	L'inglese è la lingua originale del launcher.	O inglês é o idioma original do inicializador.	Angielski to oryginalny język launchera.	Английский — исходный язык лаунчера.	英語はランチャーの元の言語です。	영어는 런처의 원래 언어입니다.	英语是启动器的原始语言。	英語是啟動器的原始語言。
+%1: %2 of %3 texts translated.	%1: %2 de %3 textos traducidos.	%1 : %2 textes traduits sur %3.	%1: %2 von %3 Texten übersetzt.	%1: %2 testi tradotti su %3.	%1: %2 de %3 textos traduzidos.	%1: przetłumaczono %2 z %3 tekstów.	%1: переведено %2 из %3 текстов.	%1: %3 件中 %2 件を翻訳済み。	%1: %3개 중 %2개 번역됨.	%1：已翻译 %2/%3 条文本。	%1：已翻譯 %2/%3 條文字。
+Language	Idioma	Langue	Sprache	Lingua	Idioma	Język	Язык	言語	언어	语言	語言
+Applies when the launcher starts again.	Se aplica al volver a abrir el lanzador.	S'applique au prochain démarrage du lanceur.	Gilt nach dem nächsten Start des Launchers.	Si applica al prossimo avvio del launcher.	Aplica-se ao abrir o inicializador novamente.	Zostanie zastosowany przy następnym uruchomieniu.	Применяется при следующем запуске лаунчера.	ランチャーの次回起動時に適用されます。	런처를 다시 시작하면 적용됩니다.	下次启动启动器时生效。	下次啟動啟動器時生效。
+Restart the launcher	Reiniciar el lanzador	Redémarrer le lanceur	Launcher neu starten	Riavvia il launcher	Reiniciar o inicializador	Uruchom launcher ponownie	Перезапустить лаунчер	ランチャーを再起動	런처 다시 시작	重启启动器	重新啟動啟動器
+Not while a game or a warm-up is running.	No mientras haya un juego o un precalentamiento en marcha.	Pas pendant un jeu ou une préparation.	Nicht während ein Spiel oder ein Aufwärmen läuft.	Non mentre è in corso un gioco o un riscaldamento.	Não enquanto um jogo ou aquecimento estiver em andamento.	Nie podczas gry ani rozgrzewki.	Не во время игры или прогрева.	ゲームやウォームアップの実行中は不可。	게임이나 워밍업 중에는 불가합니다.	游戏或预热运行时不可用。	遊戲或預熱執行時不可用。
+larp	larp	larp	larp	larp	larp	larp	larp	larp	larp	larp	larp
+F10 menu	Menú F10	Menu F10	F10-Menü	Menu F10	Menu F10	Menu F10	Меню F10	F10 メニュー	F10 메뉴	F10 菜单	F10 選單
+Linux	Linux	Linux	Linux	Linux	Linux	Linux	Linux	Linux	Linux	Linux	Linux
+Compatibility tool	Herramienta de compatibilidad	Outil de compatibilité	Kompatibilitätswerkzeug	Strumento di compatibilità	Ferramenta de compatibilidade	Narzędzie zgodności	Инструмент совместимости	互換ツール	호환성 도구	兼容工具	相容性工具
+Runs Windows runners with	Ejecuta los runners de Windows con	Exécute les runners Windows avec	Führt Windows-Runner aus mit	Esegue i runner Windows con	Executa os runners do Windows com	Uruchamia runnery Windows przez	Запускает раннеры Windows через	Windows ランナーの実行方法	Windows 러너 실행 도구	Windows 运行器使用	Windows 執行器使用
+Proton build	Versión de Proton	Version de Proton	Proton-Version	Versione di Proton	Versão do Proton	Wersja Protona	Сборка Proton	Proton のビルド	Proton 빌드	Proton 版本	Proton 版本
+On this PC	En este PC	Sur ce PC	Auf diesem PC	Su questo PC	Neste PC	Na tym komputerze	На этом ПК	この PC	이 PC	本机	本機
+Runs with	Se ejecuta con	S'exécute avec	Läuft mit	Si esegue con	Roda com	Działa z	Запускается через	実行環境	실행 도구	运行方式	執行方式
+Wine prefixes	Prefijos de Wine	Préfixes Wine	Wine-Präfixe	Prefissi Wine	Prefixos do Wine	Prefiksy Wine	Префиксы Wine	Wine プレフィックス	Wine 접두사	Wine 前缀	Wine 前置
+A runner's first setup may also need %1.	La primera preparación de un runner también puede necesitar %1.	La première configuration d'un runner peut aussi demander %1.	Die erste Einrichtung eines Runners kann auch %1 brauchen.	La prima configurazione di un runner può richiedere anche %1.	A primeira configuração de um runner também pode precisar de %1.	Pierwsza konfiguracja runnera może też wymagać %1.	Первой настройке раннера может понадобиться и %1.	ランナーの初回セットアップには %1 も必要な場合があります。	러너의 첫 설정에 %1도 필요할 수 있습니다.	运行器首次设置可能还需要 %1。	執行器首次設定可能還需要 %1。
+Logs & crash reports	Registros e informes de errores	Journaux et rapports de plantage	Protokolle und Absturzberichte	Log e report degli arresti	Logs e relatórios de falhas	Logi i raporty awarii	Журналы и отчёты о сбоях	ログとクラッシュレポート	로그 및 충돌 보고서	日志与崩溃报告	記錄與當機報告
+Game logs	Registros del juego	Journaux du jeu	Spielprotokolle	Log del gioco	Logs do jogo	Logi gry	Журналы игры	ゲームログ	게임 로그	游戏日志	遊戲記錄
+Detail	Detalle	Détail	Detailgrad	Dettaglio	Detalhe	Szczegółowość	Подробность	詳細度	상세도	详细程度	詳細程度
+Log detail	Nivel de detalle	Niveau de détail	Protokolldetail	Dettaglio dei log	Nível de detalhe	Szczegółowość logów	Подробность журнала	ログの詳細度	로그 상세도	日志详细程度	記錄詳細程度
+Crash reports	Informes de errores	Rapports de plantage	Absturzberichte	Report degli arresti	Relatórios de falhas	Raporty awarii	Отчёты о сбоях	クラッシュレポート	충돌 보고서	崩溃报告	當機報告
+Write a crash report when a game crashes	Guardar un informe cuando un juego se cierre por error	Écrire un rapport quand un jeu plante	Absturzbericht schreiben, wenn ein Spiel abstürzt	Scrivi un report quando un gioco si arresta	Gravar um relatório quando um jogo travar	Zapisuj raport po awarii gry	Записывать отчёт при сбое игры	ゲームのクラッシュ時にレポートを書き出す	게임 충돌 시 보고서 작성	游戏崩溃时写入崩溃报告	遊戲當機時寫入當機報告
+A minidump of the game, saved next to the log of that run.	Un minivolcado del juego, guardado junto al registro de esa partida.	Un minidump du jeu, enregistré à côté du journal de cette session.	Ein Minidump des Spiels, neben dem Protokoll dieses Laufs gespeichert.	Un minidump del gioco, salvato accanto al log di quella sessione.	Um minidump do jogo, salvo ao lado do log daquela execução.	Minizrzut gry zapisany obok logu tego uruchomienia.	Минидамп игры рядом с журналом этого запуска.	その実行のログの隣にゲームのミニダンプを保存します。	해당 실행 로그 옆에 저장되는 게임 미니덤프.	游戏的小型转储，保存在该次运行的日志旁。	遊戲的小型傾印，儲存在該次執行的記錄旁。
+Network	Red	Réseau	Netzwerk	Rete	Rede	Sieć	Сеть	ネットワーク	네트워크	网络	網路
+Connection	Conexión	Connexion	Verbindung	Connessione	Conexão	Połączenie	Подключение	接続	연결	连接	連線
+Offline mode	Modo sin conexión	Mode hors ligne	Offline-Modus	Modalità offline	Modo offline	Tryb offline	Автономный режим	オフラインモード	오프라인 모드	离线模式	離線模式
+Store	Tienda	Boutique	Store	Store	Loja	Sklep	Магазин	ストア	스토어	商店	商店
+Store behaviour	Comportamiento de la tienda	Comportement de la boutique	Store-Verhalten	Comportamento dello store	Comportamento da loja	Zachowanie sklepu	Поведение магазина	ストアの動作	스토어 동작	商店行为	商店行為
+How store and licence queries answer while offline.	Cómo responden las consultas de tienda y licencias sin conexión.	Comment répondent les requêtes de boutique et de licence hors ligne.	Wie Store- und Lizenzabfragen offline antworten.	Come rispondono le richieste di store e licenze offline.	Como as consultas de loja e licença respondem offline.	Jak odpowiadają zapytania sklepu i licencji offline.	Как отвечают запросы магазина и лицензий без сети.	オフライン時のストアとライセンス照会の応答。	오프라인일 때 스토어·라이선스 조회 응답 방식.	离线时商店与许可查询的回应方式。	離線時商店與授權查詢的回應方式。
+Store context	Contexto de la tienda	Contexte de la boutique	Store-Kontext	Contesto dello store	Contexto da loja	Kontekst sklepu	Контекст магазина	ストアコンテキスト	스토어 컨텍스트	商店上下文	商店情境
+Store queries	Consultas a la tienda	Requêtes de boutique	Store-Abfragen	Richieste allo store	Consultas à loja	Zapytania do sklepu	Запросы к магазину	ストア照会	스토어 조회	商店查询	商店查詢
+Overlay	Superposición	Superposition	Overlay	Overlay	Sobreposição	Nakładka	Оверлей	オーバーレイ	오버레이	叠加层	覆疊
+Display	Visualización	Affichage	Anzeige	Visualizzazione	Exibição	Wyświetlanie	Отображение	表示	표시	显示	顯示
+Stall and performance overlay	Panel de tirones y rendimiento	Superposition des saccades et performances	Overlay für Ruckler und Leistung	Overlay di blocchi e prestazioni	Sobreposição de travamentos e desempenho	Nakładka przycięć i wydajności	Оверлей фризов и производительности	スタッターとパフォーマンスのオーバーレイ	끊김 및 성능 오버레이	卡顿与性能叠加层	卡頓與效能覆疊
+Position	Posición	Position	Position	Posizione	Posição	Położenie	Положение	位置	위치	位置	位置
+Size	Tamaño	Taille	Größe	Dimensione	Tamanho	Rozmiar	Размер	サイズ	크기	大小	大小
+Show	Mostrar	Afficher	Anzeigen	Mostra	Mostrar	Pokaż	Показывать	表示	표시	显示	顯示
+Run profile	Perfil de ejecución	Profil d'exécution	Laufprofil	Profilo di esecuzione	Perfil de execução	Profil uruchamiania	Профиль запуска	実行プロファイル	실행 프로필	运行配置	執行設定檔
+Variables	Variables	Variables	Variablen	Variabili	Variáveis	Zmienne	Переменные	変数	변수	变量	變數
+Launcher defaults	Valores por defecto del lanzador	Valeurs par défaut du lanceur	Launcher-Standards	Predefiniti del launcher	Padrões do inicializador	Domyślne launchera	Значения лаунчера по умолчанию	ランチャーの既定値	런처 기본값	启动器默认值	啟動器預設值
+How it applies	Cómo se aplica	Application	Anwendung	Come si applica	Como se aplica	Jak działa	Как применяется	適用方法	적용 방식	应用方式	套用方式
+Saves	Partidas	Sauvegardes	Spielstände	Salvataggi	Saves	Zapisy	Сохранения	セーブデータ	저장 데이터	存档	存檔
+How saves follow a game from one runner to another.	Cómo pasan las partidas de un runner a otro.	Comment les sauvegardes suivent un jeu d'un runner à l'autre.	Wie Spielstände von einem Runner zum nächsten wandern.	Come i salvataggi seguono un gioco da un runner all'altro.	Como os saves acompanham o jogo de um runner para outro.	Jak zapisy przechodzą między runnerami.	Как сохранения переходят от одного раннера к другому.	ランナー間でセーブデータを引き継ぐ方法。	러너 간 저장 데이터 이동 방식.	存档如何在运行器之间迁移。	存檔如何在執行器之間轉移。
+Between runners	Entre runners	Entre runners	Zwischen Runnern	Tra runner	Entre runners	Między runnerami	Между раннерами	ランナー間	러너 간	运行器之间	執行器之間
+Bring saves over at Play	Traer las partidas al pulsar Jugar	Récupérer les sauvegardes en lançant le jeu	Spielstände beim Spielen übernehmen	Porta i salvataggi all'avvio	Trazer os saves ao jogar	Przenoś zapisy przy uruchomieniu	Переносить сохранения при запуске	プレイ時にセーブデータを引き継ぐ	플레이 시 저장 데이터 가져오기	开始游戏时迁移存档	開始遊戲時轉移存檔
+Shaders	Sombreadores	Shaders	Shader	Shader	Shaders	Shadery	Шейдеры	シェーダー	셰이더	着色器	著色器
+Warm-up	Precalentamiento	Préparation	Aufwärmen	Riscaldamento	Aquecimento	Rozgrzewka	Прогрев	ウォームアップ	워밍업	预热	預熱
+Offer a warm-up at Play	Ofrecer precalentar al pulsar Jugar	Proposer une préparation au lancement	Beim Spielen Aufwärmen anbieten	Proponi il riscaldamento all'avvio	Oferecer aquecimento ao jogar	Proponuj rozgrzewkę przy uruchomieniu	Предлагать прогрев при запуске	プレイ時にウォームアップを提案	플레이 시 워밍업 제안	开始游戏时提供预热	開始遊戲時提供預熱
+Warm up when the translator changes	Precalentar cuando cambie el traductor	Préparer quand le traducteur change	Aufwärmen, wenn sich der Übersetzer ändert	Riscalda quando cambia il traduttore	Aquecer quando o tradutor mudar	Rozgrzewaj po zmianie translatora	Прогревать при смене транслятора	トランスレーター変更時にウォームアップ	번역기가 바뀌면 워밍업	转换器变化时预热	轉換器變更時預熱
+RAM floor	Mínimo de RAM	Seuil de RAM	RAM-Untergrenze	Soglia di RAM	Mínimo de RAM	Minimum RAM	Минимум ОЗУ	RAM の下限	RAM 하한	内存下限	記憶體下限
+Cache	Caché	Cache	Cache	Cache	Cache	Pamięć podręczna	Кэш	キャッシュ	캐시	缓存	快取
+Cache size	Tamaño de la caché	Taille du cache	Cache-Größe	Dimensione della cache	Tamanho do cache	Rozmiar pamięci podręcznej	Размер кэша	キャッシュサイズ	캐시 크기	缓存大小	快取大小
+Reading the cache...	Leyendo la caché...	Lecture du cache...	Cache wird gelesen...	Lettura della cache...	Lendo o cache...	Odczyt pamięci podręcznej...	Чтение кэша...	キャッシュを読み込み中...	캐시 읽는 중...	正在读取缓存...	正在讀取快取...
+Update XSEmu Reloaded to %1?	¿Actualizar XSEmu Reloaded a la %1?	Mettre à jour XSEmu Reloaded vers %1 ?	XSEmu Reloaded auf %1 aktualisieren?	Aggiornare XSEmu Reloaded alla %1?	Atualizar o XSEmu Reloaded para %1?	Zaktualizować XSEmu Reloaded do %1?	Обновить XSEmu Reloaded до %1?	XSEmu Reloaded を %1 に更新しますか？	XSEmu Reloaded를 %1(으)로 업데이트할까요?	将 XSEmu Reloaded 更新到 %1？	將 XSEmu Reloaded 更新到 %1？
+Not now	Ahora no	Pas maintenant	Nicht jetzt	Non ora	Agora não	Nie teraz	Не сейчас	後で	나중에	以后再说	以後再說
+Install update	Instalar la actualización	Installer la mise à jour	Update installieren	Installa l'aggiornamento	Instalar atualização	Zainstaluj aktualizację	Установить обновление	アップデートをインストール	업데이트 설치	安装更新	安裝更新
+Updates	Actualizaciones	Mises à jour	Updates	Aggiornamenti	Atualizações	Aktualizacje	Обновления	アップデート	업데이트	更新	更新
+XSEmu Reloaded	XSEmu Reloaded	XSEmu Reloaded	XSEmu Reloaded	XSEmu Reloaded	XSEmu Reloaded	XSEmu Reloaded	XSEmu Reloaded	XSEmu Reloaded	XSEmu Reloaded	XSEmu Reloaded	XSEmu Reloaded
+This build	Esta versión	Cette version	Diese Version	Questa versione	Esta versão	Ta wersja	Эта сборка	このビルド	이 빌드	当前版本	目前版本
+Launcher update	Actualización del lanzador	Mise à jour du lanceur	Launcher-Update	Aggiornamento del launcher	Atualização do inicializador	Aktualizacja launchera	Обновление лаунчера	ランチャーの更新	런처 업데이트	启动器更新	啟動器更新
+Checking	Comprobación	Vérification	Prüfung	Controllo	Verificação	Sprawdzanie	Проверка	確認	확인	检查	檢查
+Check for updates automatically	Buscar actualizaciones automáticamente	Rechercher les mises à jour automatiquement	Automatisch nach Updates suchen	Cerca aggiornamenti automaticamente	Procurar atualizações automaticamente	Automatycznie sprawdzaj aktualizacje	Проверять обновления автоматически	アップデートを自動で確認	업데이트 자동 확인	自动检查更新	自動檢查更新
+Include pre-release versions	Incluir versiones de prueba	Inclure les préversions	Vorabversionen einbeziehen	Includi le versioni di prova	Incluir versões de teste	Uwzględniaj wersje testowe	Включать предварительные версии	プレリリース版を含める	사전 출시 버전 포함	包含预发布版本	包含預先發行版本
+Last checked	Última comprobación	Dernière vérification	Zuletzt geprüft	Ultimo controllo	Última verificação	Ostatnio sprawdzono	Последняя проверка	最終確認	마지막 확인	上次检查	上次檢查
+Settings	Ajustes	Paramètres	Einstellungen	Impostazioni	Configurações	Ustawienia	Настройки	設定	설정	设置	設定
+Play	Jugar	Jouer	Spielen	Gioca	Jogar	Graj	Играть	プレイ	플레이	游玩	遊玩
+Emulation	Emulación	Émulation	Emulation	Emulazione	Emulação	Emulacja	Эмуляция	エミュレーション	에뮬레이션	模拟	模擬
+About	Acerca de	À propos	Über	Informazioni	Sobre	O programie	О программе	情報	정보	关于	關於
+%1: the %2 could not be set	%1: no se pudo aplicar: %2	%1 : impossible d'appliquer : %2	%1: %2 konnte nicht gesetzt werden	%1: impossibile applicare: %2	%1: não foi possível aplicar: %2	%1: nie udało się ustawić: %2	%1: не удалось применить: %2	%1: %2 を設定できませんでした	%1: %2을(를) 설정하지 못했습니다	%1：无法设置 %2	%1：無法設定 %2
+%1 needs the %2	%1 necesita: %2	%1 a besoin de : %2	%1 braucht: %2	%1 richiede: %2	%1 precisa de: %2	%1 wymaga: %2	%1 требуется: %2	%1 には %2 が必要です	%1에 %2이(가) 필요합니다	%1 需要 %2	%1 需要 %2
+It ended with exit code %1.	Terminó con el código de salida %1.	Terminé avec le code de sortie %1.	Mit Exit-Code %1 beendet.	Terminato con codice di uscita %1.	Terminou com o código de saída %1.	Zakończono z kodem wyjścia %1.	Завершилось с кодом выхода %1.	終了コード %1 で終了しました。	종료 코드 %1(으)로 끝났습니다.	以退出代码 %1 结束。	以結束代碼 %1 結束。
+It is not set on this PC.	No está aplicado en este PC.	Ce n'est pas appliqué sur ce PC.	Auf diesem PC ist es nicht gesetzt.	Non è applicato su questo PC.	Não está aplicado neste PC.	Nie jest ustawione na tym komputerze.	На этом ПК не применено.	この PC では設定されていません。	이 PC에는 설정되어 있지 않습니다.	此电脑尚未设置。	此電腦尚未設定。
+Play without it	Jugar sin él	Jouer sans	Ohne spielen	Gioca senza	Jogar sem	Graj bez tego	Играть без этого	設定せずにプレイ	없이 플레이	不设置直接游玩	不設定直接遊玩
+It is already running; try again once it has finished.	Ya se está ejecutando; inténtalo de nuevo cuando termine.	C'est déjà en cours ; réessayez une fois terminé.	Läuft bereits; versuche es nach dem Ende erneut.	È già in esecuzione; riprova quando ha finito.	Já está em execução; tente de novo quando terminar.	Już działa; spróbuj ponownie po zakończeniu.	Уже выполняется; повторите после завершения.	すでに実行中です。終了後にもう一度お試しください。	이미 실행 중입니다. 끝난 뒤 다시 시도하세요.	正在运行中，请在完成后重试。	正在執行中，請在完成後重試。
+%1: its %2 is running now	%1: ahora se está aplicando: %2	%1 : en cours : %2	%1: %2 läuft gerade	%1: in esecuzione: %2	%1: em execução agora: %2	%1: trwa: %2	%1: сейчас выполняется: %2	%1: %2 を実行中です	%1: %2 실행 중	%1：%2 正在运行	%1：%2 正在執行
+Play again once it has finished.	Vuelve a pulsar Jugar cuando termine.	Relancez quand ce sera terminé.	Spiele erneut, sobald es fertig ist.	Riavvia quando ha finito.	Jogue de novo quando terminar.	Uruchom ponownie po zakończeniu.	Запустите снова после завершения.	終了したらもう一度プレイしてください。	끝나면 다시 플레이하세요.	完成后请再次开始游戏。	完成後請再次開始遊戲。
+Library	Biblioteca	Bibliothèque	Bibliothek	Libreria	Biblioteca	Biblioteka	Библиотека	ライブラリ	라이브러리	游戏库	遊戲庫
+Mods	Mods	Mods	Mods	Mod	Mods	Mody	Моды	MOD	모드	模组	模組
+Search games (Ctrl+K)	Buscar juegos (Ctrl+K)	Rechercher des jeux (Ctrl+K)	Spiele suchen (Strg+K)	Cerca giochi (Ctrl+K)	Pesquisar jogos (Ctrl+K)	Szukaj gier (Ctrl+K)	Поиск игр (Ctrl+K)	ゲームを検索 (Ctrl+K)	게임 검색 (Ctrl+K)	搜索游戏 (Ctrl+K)	搜尋遊戲 (Ctrl+K)
+Build	Compilación	Compilation	Build	Build	Compilação	Kompilacja	Сборка	ビルド	빌드	构建	建置
+App	App	Application	App	App	App	Aplikacja	Приложение	アプリ	앱	应用	應用程式
+Paused	En pausa	En pause	Pausiert	In pausa	Pausado	Wstrzymano	Пауза	一時停止中	일시 정지됨	已暂停	已暫停
+Failed	Error	Échec	Fehlgeschlagen	Non riuscito	Falhou	Niepowodzenie	Ошибка	失敗	실패	失败	失敗
+Installing	Instalando	Installation	Wird installiert	Installazione	Instalando	Instalowanie	Установка	インストール中	설치 중	正在安装	正在安裝
+Update	Actualizar	Mise à jour	Update	Aggiorna	Atualizar	Aktualizacja	Обновление	アップデート	업데이트	更新	更新
+Paused at the RAM floor	En pausa por falta de RAM	En pause : RAM insuffisante	Pausiert an der RAM-Untergrenze	In pausa per RAM insufficiente	Pausado por falta de RAM	Wstrzymano: za mało RAM	Пауза: мало ОЗУ	RAM 下限で一時停止中	RAM 하한으로 일시 정지됨	因内存下限暂停	因記憶體下限暫停
+Pre-caching	Precargando	Pré-cache	Vorab-Caching	Pre-caching	Pré-cache	Wstępne buforowanie	Предкэширование	プリキャッシュ中	사전 캐싱 중	预缓存中	預快取中
+Warming up	Precalentando	Préparation	Aufwärmen	Riscaldamento	Aquecendo	Rozgrzewanie	Прогрев	ウォームアップ中	워밍업 중	预热中	預熱中
+Starting	Iniciando	Démarrage	Startet	Avvio	Iniciando	Uruchamianie	Запуск	起動中	시작 중	正在启动	正在啟動
+Playing	Jugando	En jeu	Spielt	In gioco	Jogando	Gra	Игра	プレイ中	플레이 중	游戏中	遊戲中
+Running · own window	En marcha · ventana propia	En cours · fenêtre séparée	Läuft · eigenes Fenster	In esecuzione · finestra propria	Rodando · janela própria	Działa · własne okno	Работает · своё окно	実行中 · 専用ウィンドウ	실행 중 · 별도 창	运行中 · 独立窗口	執行中 · 獨立視窗
+Stopping	Deteniendo	Arrêt	Wird beendet	Arresto	Parando	Zatrzymywanie	Остановка	停止中	중지 중	正在停止	正在停止
+Offline	Sin conexión	Hors ligne	Offline	Offline	Offline	Offline	Не в сети	オフライン	오프라인	离线	離線
+Online	En línea	En ligne	Online	Online	Online	Online	В сети	オンライン	온라인	在线	線上
+What changes in this version	Qué cambia en esta versión	Nouveautés de cette version	Was sich in dieser Version ändert	Cosa cambia in questa versione	O que muda nesta versão	Co zmienia ta wersja	Что изменилось в этой версии	このバージョンの変更点	이 버전의 변경 사항	此版本的变化	此版本的變更
+This release published no notes.	Esta versión no publicó notas.	Cette version n'a publié aucune note.	Diese Version hat keine Hinweise veröffentlicht.	Questa versione non ha pubblicato note.	Esta versão não publicou notas.	Ta wersja nie opublikowała opisu zmian.	Для этой версии нет описания.	このリリースにはノートがありません。	이 릴리스에는 노트가 없습니다.	此版本未发布说明。	此版本未發布說明。
+Open the release page	Abrir la página de la versión	Ouvrir la page de la version	Release-Seite öffnen	Apri la pagina della versione	Abrir a página da versão	Otwórz stronę wydania	Открыть страницу версии	リリースページを開く	릴리스 페이지 열기	打开发布页面	開啟發布頁面
+F10 menu in the launcher's language	Menú F10 en el idioma del lanzador	Menu F10 dans la langue du lanceur	F10-Menü in der Sprache des Launchers	Menu F10 nella lingua del launcher	Menu F10 no idioma do inicializador	Menu F10 w języku launchera	Меню F10 на языке лаунчера	F10 メニューをランチャーの言語で	F10 메뉴를 런처 언어로	F10 菜单使用启动器语言	F10 選單使用啟動器語言
+Lower stream budget (2000 MB)	Menos memoria de streaming (2000 MB)	Budget de streaming réduit (2000 Mo)	Geringeres Streaming-Budget (2000 MB)	Budget di streaming ridotto (2000 MB)	Orçamento de streaming menor (2000 MB)	Niższy budżet strumieniowania (2000 MB)	Меньший бюджет стриминга (2000 МБ)	ストリーミング予算を下げる (2000 MB)	스트리밍 예산 낮추기 (2000MB)	降低流式预算 (2000 MB)	降低串流預算 (2000 MB)
+HDR10	HDR10	HDR10	HDR10	HDR10	HDR10	HDR10	HDR10	HDR10	HDR10	HDR10	HDR10
+Multi frame generation unlocker	Desbloqueo de la generación de fotogramas múltiple	Déverrouillage de la génération multi-images	Entsperrung der Mehrfach-Framegenerierung	Sblocco della generazione multi-frame	Desbloqueio da geração de múltiplos quadros	Odblokowanie wieloklatkowego generowania	Разблокировка многокадровой генерации	マルチフレーム生成のロック解除	멀티 프레임 생성 잠금 해제	多帧生成解锁	多幀生成解鎖
+Skip intro videos	Saltar los vídeos de introducción	Passer les vidéos d'introduction	Intro-Videos überspringen	Salta i video introduttivi	Pular vídeos de introdução	Pomiń filmy wprowadzające	Пропускать вступительные ролики	イントロ動画をスキップ	인트로 영상 건너뛰기	跳过开场视频	略過開場影片
+Frame rate	Fotogramas por segundo	Fréquence d'images	Bildrate	Frame rate	Taxa de quadros	Liczba klatek	Частота кадров	フレームレート	프레임 레이트	帧率	幀率
+Resolution	Resolución	Résolution	Auflösung	Risoluzione	Resolução	Rozdzielczość	Разрешение	解像度	해상도	分辨率	解析度
+NVIDIA driver profile	Perfil del driver de NVIDIA	Profil du pilote NVIDIA	NVIDIA-Treiberprofil	Profilo del driver NVIDIA	Perfil do driver da NVIDIA	Profil sterownika NVIDIA	Профиль драйвера NVIDIA	NVIDIA ドライバープロファイル	NVIDIA 드라이버 프로필	NVIDIA 驱动配置文件	NVIDIA 驅動程式設定檔
+Set NVIDIA driver profile	Aplicar perfil del driver de NVIDIA	Appliquer le profil du pilote NVIDIA	NVIDIA-Treiberprofil setzen	Applica il profilo del driver NVIDIA	Aplicar perfil do driver da NVIDIA	Ustaw profil sterownika NVIDIA	Применить профиль драйвера NVIDIA	NVIDIA ドライバープロファイルを設定	NVIDIA 드라이버 프로필 설정	设置 NVIDIA 驱动配置文件	設定 NVIDIA 驅動程式設定檔
+Remove NVIDIA driver profile	Quitar perfil del driver de NVIDIA	Retirer le profil du pilote NVIDIA	NVIDIA-Treiberprofil entfernen	Rimuovi il profilo del driver NVIDIA	Remover perfil do driver da NVIDIA	Usuń profil sterownika NVIDIA	Удалить профиль драйвера NVIDIA	NVIDIA ドライバープロファイルを削除	NVIDIA 드라이버 프로필 제거	移除 NVIDIA 驱动配置文件	移除 NVIDIA 驅動程式設定檔
+AMD Anti-Lag 2	AMD Anti-Lag 2	AMD Anti-Lag 2	AMD Anti-Lag 2	AMD Anti-Lag 2	AMD Anti-Lag 2	AMD Anti-Lag 2	AMD Anti-Lag 2	AMD Anti-Lag 2	AMD Anti-Lag 2	AMD Anti-Lag 2	AMD Anti-Lag 2
+Shader compiler guard	Protección del compilador de sombreadores	Protection du compilateur de shaders	Schutz des Shader-Compilers	Protezione del compilatore shader	Proteção do compilador de shaders	Ochrona kompilatora shaderów	Защита компилятора шейдеров	シェーダーコンパイラー保護	셰이더 컴파일러 보호	着色器编译器保护	著色器編譯器保護

@@ -10,12 +10,30 @@
 #include <QSet>
 #include <QtEndian>
 
+#include "miniz.h"
+
 #include <algorithm>
 #include <cmath>
 
 namespace SettingsProfile {
 
 namespace {
+
+// XSEmu Reloaded (2026-12-08): a share code's zlib stream inflated to exactly the size its header
+// gives, else nothing. qUncompress reached Q_UNREACHABLE on a truncated stream (an assertion in debug
+// builds and undefined behaviour in release ones: tst_settingsprofile's "truncated code" case).
+QByteArray inflateExact(const QByteArray& packed, quint32 size)
+{
+    if (packed.size() <= 4 || size == 0)
+        return {};
+    QByteArray out(qsizetype(size), Qt::Uninitialized);
+    mz_ulong length = size;
+    const int status = mz_uncompress(reinterpret_cast<unsigned char*>(out.data()), &length,
+                                     reinterpret_cast<const unsigned char*>(packed.constData()) + 4, mz_ulong(packed.size() - 4));
+    if (status != MZ_OK || length != size)
+        return {};
+    return out;
+}
 
 constexpr qsizetype kMaxInput = 256 * 1024;
 constexpr quint32 kMaxJson = 64 * 1024;
@@ -503,7 +521,7 @@ Parsed parse(const QByteArray& input)
             return failed(QStringLiteral("This share code is incomplete or damaged. Copy the whole code, from XSEMU1: to its last character."));
         const QByteArray& packed = *decoded;
         const quint32 expected = packed.size() >= 4 ? qFromBigEndian<quint32>(packed.constData()) : 0;
-        json = expected > 0 && expected <= kMaxJson && packed.size() > 4 ? qUncompress(packed) : QByteArray();
+        json = expected > 0 && expected <= kMaxJson ? inflateExact(packed, expected) : QByteArray();
         if (json.isEmpty())
             return failed(QStringLiteral("This share code is incomplete or damaged. Copy the whole code, from XSEMU1: to its last character."));
     }

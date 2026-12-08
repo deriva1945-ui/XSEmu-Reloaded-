@@ -156,7 +156,7 @@ void FoundInstalls::refresh()
     if (m_scan.running())
         m_status->setText(QStringLiteral("Looking for runners you already have, in Downloads, Desktop, Documents, game folders and the top of each drive…"));
     else if (!m_scan.done())
-        m_status->setText(QStringLiteral("Find runners you set up before XSEmu Launcher: larp packages, GIMZZY's install, folders of earlier XSEmu copies."));
+        m_status->setText(QStringLiteral("Find runners you set up before XSEmu Reloaded: larp packages, GIMZZY's install, folders of earlier XSEmu copies."));
     else if (result.cancelled)
         m_status->setText(QStringLiteral("Stopped. Nothing was changed."));
     else if (result.installs.isEmpty())

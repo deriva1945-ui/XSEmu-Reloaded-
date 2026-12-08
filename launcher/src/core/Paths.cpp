@@ -87,7 +87,7 @@ QHash<QString, QString> g_runnerLocations;
 QHash<QString, AdoptedRunner> g_adopted;
 }
 
-QString defaultRunnersDir() { return join(localAppData(), QStringLiteral("XSEmu/runners")); }
+QString defaultRunnersDir() { return join(localAppData(), QStringLiteral("XSEmuReloaded/runners")); }
 
 bool runnersDirFromEnvironment() { return !env("XSEMU_RUNNERS_DIR").isEmpty(); }
 

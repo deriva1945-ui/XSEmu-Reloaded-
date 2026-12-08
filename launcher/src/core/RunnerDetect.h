@@ -13,7 +13,7 @@
 #include <memory>
 #include <optional>
 
-// Runner installs the player set up before XSEmu Launcher: an unpacked larp, larp-amd or larp
+// Runner installs the player set up before XSEmu Reloaded: an unpacked larp, larp-amd or larp
 // (Community) package, GIMZZY's own play.cmd install with its home in %APPDATA%\GimzzyLarp, a VIctory
 // lineage folder with its home in %LOCALAPPDATA%, a runner folder an older XSEmu copy kept, and the
 // game folders they are set up for. A scan walks a few known places a few levels down, never a whole

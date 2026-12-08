@@ -6,6 +6,7 @@
 #include "Runner.h"
 #include "RunnerCatalog.h"
 #include "RunnerManager.h"
+#include "UpdateService.h"
 
 #include <QDir>
 #include <QFile>
@@ -110,6 +111,7 @@ private slots:
     void initTestCase();
     void init();
     void theBuiltInCatalogIsTheRepositoryFileWhole();
+    void theRealCatalogHasLarpForNvidiaAndAmdOnly();
     void aDocumentOfAnotherSchemaVersionOrNotJsonIsNotUsed();
     void anEntryThatBreaksARuleIsLeftOutByName();
     void unknownFieldsAreIgnoredAndOrderIsKept();
@@ -167,6 +169,36 @@ void TestRunnerCatalog::theBuiltInCatalogIsTheRepositoryFileWhole()
     QCOMPARE(built.runners.size(), QJsonDocument::fromJson(file).object().value(QStringLiteral("runners")).toArray().size());
     for (const QString& id : {QStringLiteral("larp-amd"), QStringLiteral("darner"), QStringLiteral("victory-lite"), QStringLiteral("sandbar")})
         QVERIFY2(std::any_of(built.runners.begin(), built.runners.end(), [&id](const RunnerSpec& r) { return r.id == id; }), qPrintable(id));
+}
+
+// XSEmu Reloaded: the tests build in upstream XSEmu's list (above); the launcher builds in
+// runners/catalog.json, which has to parse whole and hold LarpCity's two builds and nothing else
+void TestRunnerCatalog::theRealCatalogHasLarpForNvidiaAndAmdOnly()
+{
+    const QByteArray file = readFile(QStringLiteral(XSEMU_REAL_RUNNER_CATALOG_FILE));
+    QVERIFY(!file.isEmpty());
+    const RunnerCatalog real = RunnerCatalog::parse(file);
+    QVERIFY2(real.usable(), qPrintable(real.error));
+    QVERIFY2(real.skipped.isEmpty(), qPrintable(real.skipped.join(QStringLiteral("; "))));
+    QStringList ids;
+    for (const RunnerSpec& r : real.runners)
+        ids << r.id;
+    QCOMPARE(ids, (QStringList{QStringLiteral("larp"), QStringLiteral("larp-amd")}));
+    const RunnerSpec& nvidia = real.runners.at(0);
+    const RunnerSpec& amd = real.runners.at(1);
+    // one GitHub repository publishes both: each runner takes only its own tags
+    QVERIFY(nvidia.ownsTag(QStringLiteral("v1.2.3")));
+    QVERIFY(!nvidia.ownsTag(QStringLiteral("v1.2.4-amd")));
+    QVERIFY(amd.ownsTag(QStringLiteral("v1.2.4-amd")));
+    QVERIFY(amd.ownsTag(QStringLiteral("v1.2.4-amd.2")));
+    QVERIFY(!amd.ownsTag(QStringLiteral("v1.2.3")));
+    QVERIFY(!nvidia.prereleaseVersions);
+    QVERIFY(amd.prereleaseVersions);
+    // the NVIDIA profile is the launcher's own step, for NVIDIA cards only; AMD has none
+    QCOMPARE(nvidia.setup.size(), 1);
+    QCOMPARE(nvidia.setup.at(0).key, QStringLiteral("nvidiaProfile"));
+    QCOMPARE(nvidia.setup.at(0).program, QStringLiteral("{launcher}"));
+    QVERIFY(amd.setup.isEmpty());
 }
 
 void TestRunnerCatalog::aDocumentOfAnotherSchemaVersionOrNotJsonIsNotUsed()
@@ -348,11 +380,16 @@ void TestRunnerCatalog::aStartUsesTheSavedCopyElseTheBuiltInOne()
 
 void TestRunnerCatalog::onlyHttpsOrThisPcIsFetched()
 {
-    // main on GitHub, raw first, then through GitHub's API: both are this repository's own main
+    // main on GitHub, raw first, then through GitHub's API: both are this build's own repository's main;
+    // with no repository, nothing is fetched
+    qunsetenv("XSEMU_UPDATE_REPOSITORY");
+    if (UpdateService::repository().isEmpty())
+        QVERIFY(RunnerCatalog::defaultUrls().isEmpty());
+    qputenv("XSEMU_UPDATE_REPOSITORY", "example/reloaded");
     const QList<QUrl> urls = RunnerCatalog::defaultUrls();
     QCOMPARE(urls.size(), 2);
-    QCOMPARE(urls.at(0).toString(), QStringLiteral("https://raw.githubusercontent.com/zortos293/XSEmu/main/runners/catalog.json"));
-    QCOMPARE(urls.at(1).toString(), QStringLiteral("https://api.github.com/repos/zortos293/XSEmu/contents/runners/catalog.json?ref=main"));
+    QCOMPARE(urls.at(0).toString(), QStringLiteral("https://raw.githubusercontent.com/example/reloaded/main/runners/catalog.json"));
+    QCOMPARE(urls.at(1).toString(), QStringLiteral("https://api.github.com/repos/example/reloaded/contents/runners/catalog.json?ref=main"));
     for (const QUrl& url : urls)
         QVERIFY(RunnerCatalog::urlProblem(url).isEmpty());
     QVERIFY(RunnerCatalog::urlProblem(QUrl(QStringLiteral("http://127.0.0.1:8080/c.json"))).isEmpty());

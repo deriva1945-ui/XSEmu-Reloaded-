@@ -208,9 +208,9 @@ ToolchainNotice noticeFor(const ToolchainReport& report, const QList<RunnerTools
             // its copy is not there), so this never stops a build; it explains what the build will do.
             sentences << (t->state == ToolCheck::State::NoDefaultToolchain
                               ? QStringLiteral("%1 is installed but no Rust toolchain is set as the default — run \"rustup default stable\" if you want to use it "
-                                               "yourself. XSEmu Launcher sets up its own copy of Rust for these builds, so %2 can still be installed.")
+                                               "yourself. XSEmu Reloaded sets up its own copy of Rust for these builds, so %2 can still be installed.")
                                     .arg(t->name, list)
-                              : QStringLiteral("%1 isn't installed. XSEmu Launcher downloads its own copy of Rust the first time it builds a runner, so %2 can "
+                              : QStringLiteral("%1 isn't installed. XSEmu Reloaded downloads its own copy of Rust the first time it builds a runner, so %2 can "
                                                "still be installed; it takes a few minutes longer.")
                                     .arg(t->name, list));
             continue;
@@ -223,7 +223,7 @@ ToolchainNotice noticeFor(const ToolchainReport& report, const QList<RunnerTools
             sentences << sentenceCase(QStringLiteral("%1 %2, so %3 can't be built on this PC until %4.")
                                           .arg(t->name, state, list, plural ? QStringLiteral("they are installed") : QStringLiteral("it is installed")));
         } else {
-            sentences << sentenceCase(QStringLiteral("%1 %2. XSEmu Launcher installs %3 with winget on the first build of %4 (Windows asks once).")
+            sentences << sentenceCase(QStringLiteral("%1 %2. XSEmu Reloaded installs %3 with winget on the first build of %4 (Windows asks once).")
                                           .arg(t->name, state, plural ? QStringLiteral("them") : QStringLiteral("it"), list));
         }
     }

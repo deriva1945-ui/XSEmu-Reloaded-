@@ -1,3 +1,9 @@
+> **XSEmu Reloaded** es una versión modificada de XSEmu (GPL-3.0-or-later), basada en XSEmu v0.7.1
+> (`56518da0`): solo el runner larp de LarpCity (NVIDIA y AMD), perfil NVIDIA automático con tu
+> confirmación, 13 idiomas y paleta roja. Cambios: [docs/reloaded/CAMBIOS.md](docs/reloaded/CAMBIOS.md).
+> Créditos: [CREDITOS.md](CREDITOS.md). No es un proyecto oficial de XSEmu ni de LarpCity. El resto de
+> este archivo es el README original de XSEmu.
+
 <div align="center">
 
 # XSEmu

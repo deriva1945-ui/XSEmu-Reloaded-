@@ -1,5 +1,6 @@
 #include "Runner.h"
 
+#include "Language.h"
 #include "Paths.h"
 
 #ifdef Q_OS_WIN
@@ -17,6 +18,14 @@
 #include <QRegularExpression>
 
 #include <algorithm>
+
+bool RunnerSpec::ownsTag(const QString& tag) const
+{
+    if (tagPattern.isEmpty())
+        return true;
+    const QRegularExpression pattern(QRegularExpression::anchoredPattern(tagPattern));
+    return pattern.isValid() && pattern.match(tag.trimmed()).hasMatch();
+}
 
 QString RunnerSpec::pinnedVersion() const
 {
@@ -284,7 +293,15 @@ QList<QPair<QString, QString>> RunnerSpec::tokens(const QString& gameDir, const 
             {QStringLiteral("installDir"), native(installDir())},
             {QStringLiteral("cacheDir"), native(resolvedCacheDir())},
             {QStringLiteral("jobs"), QString::number(qMax(1, QThread::idealThreadCount()))},
+            // XSEmu Reloaded: the launcher's language as LARP_LANGUAGE takes it (English where larp has none)
+            {QStringLiteral("larpLanguage"), larpLanguage()},
             {QStringLiteral("hostHwnd"), QStringLiteral("0x%1").arg(hostHwnd, 0, 16)}};
+}
+
+QString RunnerSpec::larpLanguage()
+{
+    const Language::Info* info = Language::find(Language::current());
+    return info && !info->larp.isEmpty() ? info->larp : QStringLiteral("en");
 }
 
 QString RunnerSpec::resolvedCacheDir() const
@@ -408,7 +425,7 @@ QString RunnerSpec::writeConfig(const QList<QPair<QString, QString>>& values) co
         QDir().mkpath(QFileInfo(to).absolutePath());
         QSaveFile out(to);
         if (!out.open(QIODevice::WriteOnly) || out.write(text.toUtf8()) < 0 || !out.commit())
-            return QStringLiteral("XSEmu Launcher could not write %1: %2").arg(QDir::toNativeSeparators(to), out.errorString());
+            return QStringLiteral("XSEmu Reloaded could not write %1: %2").arg(QDir::toNativeSeparators(to), out.errorString());
     }
     if (configFile.isEmpty())
         return {};
@@ -416,21 +433,21 @@ QString RunnerSpec::writeConfig(const QList<QPair<QString, QString>>& values) co
         s.replace(QLatin1Char('\\'), QLatin1String("\\\\")).replace(QLatin1Char('"'), QLatin1String("\\\""));
         return QLatin1Char('"') + s + QLatin1Char('"');
     };
-    QString text = QStringLiteral("# Written by XSEmu Launcher before every run and pre-cache of %1; changes here are replaced.\n[paths]\n").arg(name);
+    QString text = QStringLiteral("# Written by XSEmu Reloaded before every run and pre-cache of %1; changes here are replaced.\n[paths]\n").arg(name);
     for (const ConfigPath& p : configPaths) {
         const QString value = expand(adoptedValue(p.value), values);
         if (value.isEmpty())
             continue;
         const QString path = QDir::toNativeSeparators(QDir::cleanPath(value));
         if (p.create && !QDir().mkpath(path))
-            return QStringLiteral("XSEmu Launcher could not create %1.").arg(path);
+            return QStringLiteral("XSEmu Reloaded could not create %1.").arg(path);
         text += p.key + QStringLiteral(" = ") + quoted(path) + QLatin1Char('\n');
     }
     const QString file = QDir::cleanPath(QDir::fromNativeSeparators(expand(adoptedValue(configFile), values)));
     QDir().mkpath(QFileInfo(file).absolutePath());
     QSaveFile f(file);
     if (!f.open(QIODevice::WriteOnly) || f.write(text.toUtf8()) < 0 || !f.commit())
-        return QStringLiteral("XSEmu Launcher could not write %1: %2").arg(QDir::toNativeSeparators(file), f.errorString());
+        return QStringLiteral("XSEmu Reloaded could not write %1: %2").arg(QDir::toNativeSeparators(file), f.errorString());
     return {};
 }
 
@@ -524,12 +541,12 @@ QString RunnerSpec::clearCachesOfOtherVersions() const
         if (throughLink || (!fi.exists() && !fi.isSymLink()))
             continue;
         if (!removeTree(path))
-            return QStringLiteral("XSEmu Launcher could not empty %1 before the first run of %2 %3. Close anything that has files open in it and try again.")
+            return QStringLiteral("XSEmu Reloaded could not empty %1 before the first run of %2 %3. Close anything that has files open in it and try again.")
                 .arg(QDir::toNativeSeparators(path), name, version);
     }
     QSaveFile out(marker);
     if (!out.open(QIODevice::WriteOnly) || out.write(version.toUtf8() + '\n') < 0 || !out.commit())
-        return QStringLiteral("XSEmu Launcher could not write %1: %2").arg(QDir::toNativeSeparators(marker), out.errorString());
+        return QStringLiteral("XSEmu Reloaded could not write %1: %2").arg(QDir::toNativeSeparators(marker), out.errorString());
     return {};
 }
 

@@ -337,7 +337,7 @@ void RunnerInstall::download(const QString& url, const QString& to, const QStrin
     m_progress.bytes = true;
     setStep(QUrl(url).fileName());
     QNetworkRequest req{QUrl(url)};
-    req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("XSEmuLauncher"));
+    req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("XSEmuReloaded"));
     req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     // a home that stops sending (a blocked host drops the packets) fails, so the next home is asked
     req.setTransferTimeout(30000);

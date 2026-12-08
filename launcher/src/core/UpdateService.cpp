@@ -195,7 +195,7 @@ QString findLauncherDir(const QString& root, const QString& program)
 
 QByteArray userAgentFor(const QString& launcherVersion)
 {
-    return QStringLiteral("XSEmuLauncher/%1").arg(launcherVersion).toUtf8();
+    return QStringLiteral("XSEmuReloaded/%1").arg(launcherVersion).toUtf8();
 }
 
 }
@@ -296,7 +296,7 @@ bool UpdateService::canInstall(QString* why) const
     if (const ProcessGate::External other = m_gate.external(); other.busy())
         return no(other.reason());
     if (!m_status.launcherUpdate)
-        return no(QStringLiteral("XSEmu Launcher is up to date."));
+        return no(QStringLiteral("XSEmu Reloaded is up to date."));
 #ifndef Q_OS_WIN
     if (!m_startUpdater && m_appImage.isEmpty())
         return no(QStringLiteral("The launcher replaces itself on Windows, and on Linux when it runs as the release's AppImage. Built from source, it is updated by building it again."));
@@ -357,12 +357,44 @@ void UpdateService::cancel()
     emit changed();
 }
 
+QString UpdateService::repository()
+{
+    const QString fromEnvironment = qEnvironmentVariable("XSEMU_UPDATE_REPOSITORY").trimmed();
+    if (!fromEnvironment.isEmpty())
+        return fromEnvironment;
+#ifdef XSEMU_UPDATE_REPOSITORY
+    return QStringLiteral(XSEMU_UPDATE_REPOSITORY).trimmed();
+#else
+    return {};
+#endif
+}
+
+QString UpdateService::apiReleases()
+{
+    const QString repo = repository();
+    return repo.isEmpty() ? QString() : QStringLiteral("https://api.github.com/repos/%1/releases?per_page=20").arg(repo);
+}
+
+QString UpdateService::programName()
+{
+#ifdef XSEMU_EXECUTABLE_NAME
+    return QStringLiteral(XSEMU_EXECUTABLE_NAME ".exe");
+#else
+    return QStringLiteral("XSEmuReloaded.exe");
+#endif
+}
+
 void UpdateService::check(bool manual)
 {
     if (m_status.busy())
         return;
     refresh();
     m_manual = manual;
+    if (repository().isEmpty()) {
+        // XSEmu Reloaded: a build without a release repository never asks anyone
+        setState(State::Idle, QStringLiteral("This build has no release repository to check yet."));
+        return;
+    }
     setState(State::Checking, QStringLiteral("Checking for updates..."));
 
     // Everything the worker needs, read here: QSettings is not shared with another thread.
@@ -377,7 +409,7 @@ void UpdateService::runCheck(const CheckInputs& in)
         post([this, why] { finishFailed(why); });
     };
     QString error;
-    const QByteArray list = m_fetch(QUrl(QString::fromLatin1(kApiReleases)), &error, 30000);
+    const QByteArray list = m_fetch(QUrl(apiReleases()), &error, 30000);
     if (m_cancel.load()) {
         post([this] { setState(State::Idle, QStringLiteral("Stopped checking.")); });
         return;
@@ -468,11 +500,11 @@ void UpdateService::runCheck(const CheckInputs& in)
         m_status.total = -1;
         m_status.state = had ? State::Available : State::UpToDate;
         if (had) {
-            m_status.message = QStringLiteral("XSEmu Launcher %1 is available.").arg(found.release.launcher.version);
+            m_status.message = QStringLiteral("XSEmu Reloaded %1 is available.").arg(found.release.launcher.version);
         } else {
             m_status.message = asked == 0
                 ? QStringLiteral("No newer release than %1 was found.").arg(launcherVersion())
-                : QStringLiteral("XSEmu Launcher %1 is up to date.").arg(launcherVersion());
+                : QStringLiteral("XSEmu Reloaded %1 is up to date.").arg(launcherVersion());
             if (!releasedBuild())
                 m_status.message = builtFromSourceNote();
             if (unreadable)
@@ -585,7 +617,7 @@ void UpdateService::runInstall(const ReleasePart& releasePart)
         fail(error);
         return;
     }
-    const QString program = QStringLiteral("XSEmuLauncher.exe");
+    const QString program = programName();
     const QString stage = findLauncherDir(unpacked, program);
     if (stage.isEmpty()) {
         fail(QStringLiteral("The launcher's zip has no %1.").arg(program));
@@ -666,9 +698,9 @@ void UpdateService::replaceAppImage(const QString& asset, const ReleasePart& rel
                               QStringLiteral("xsemu-launcher-update"), QString::number(QCoreApplication::applicationPid()), m_appImage, previous};
     if (!(m_startUpdater ? m_startUpdater(args) : QProcess::startDetached(QStringLiteral("/bin/sh"), args))) {
         if (std::rename(QFile::encodeName(previous).constData(), QFile::encodeName(m_appImage).constData()) == 0)
-            fail(QStringLiteral("Could not start the updater; XSEmu Launcher %1 was put back.").arg(launcherVersion()));
+            fail(QStringLiteral("Could not start the updater; XSEmu Reloaded %1 was put back.").arg(launcherVersion()));
         else
-            fail(QStringLiteral("Could not start the updater. XSEmu Launcher %1 is in place at %2 (start it again); the previous one is kept at %3.")
+            fail(QStringLiteral("Could not start the updater. XSEmu Reloaded %1 is in place at %2 (start it again); the previous one is kept at %3.")
                      .arg(releasePart.version, m_appImage, previous));
         return;
     }

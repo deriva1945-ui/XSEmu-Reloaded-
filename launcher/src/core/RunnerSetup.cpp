@@ -2,6 +2,7 @@
 
 #include "AppSettings.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFileInfo>
 #include <QLocale>
@@ -209,6 +210,9 @@ const RunnerSpec::SetupStep* RunnerSetup::unsettled(const RunnerSpec& spec, quin
 
 QString RunnerSetup::programPath(const RunnerSpec& spec, const Step& step)
 {
+    // XSEmu Reloaded: a step the launcher answers itself (the NVIDIA driver profile, NvidiaProfile.h)
+    if (step.program == QLatin1String("{launcher}"))
+        return QDir::cleanPath(QCoreApplication::applicationFilePath());
     return QDir::cleanPath(QDir(spec.installDir()).filePath(step.program.isEmpty() ? spec.executable : step.program));
 }
 

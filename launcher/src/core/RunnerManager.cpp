@@ -970,8 +970,15 @@ bool RunnerManager::refreshCatalog(bool thenCheckUpdates)
 {
     if (m_catalog->fetching())
         return false;
+    const QList<QUrl> urls = m_settings ? m_settings->runnerCatalogUrls() : RunnerCatalog::defaultUrls();
+    if (urls.isEmpty()) {
+        // no address to fetch the list from (a build with no repository): the built-in list stands
+        if (thenCheckUpdates)
+            checkForUpdates();
+        return false;
+    }
     m_checkAfterCatalog = thenCheckUpdates;
-    return m_catalog->fetch(m_settings ? m_settings->runnerCatalogUrls() : RunnerCatalog::defaultUrls());
+    return m_catalog->fetch(urls);
 }
 
 bool RunnerManager::isRunnable(const QString& id) const
@@ -1269,7 +1276,7 @@ bool RunnerManager::removeCustomRunner(QString id, const QString& fallbackRunner
     if (!spec)
         return refuse(QStringLiteral("That runner is not in the list any more."));
     if (!spec->custom)
-        return refuse(QStringLiteral("%1 comes with XSEmu Launcher's list; only a runner you added yourself can be removed.").arg(spec->name));
+        return refuse(QStringLiteral("%1 comes with XSEmu Reloaded's list; only a runner you added yourself can be removed.").arg(spec->name));
     if (!m_settings)
         return refuse(QStringLiteral("Removing a runner needs the launcher settings."));
     if (const QString busy = busyReason(id); !busy.isEmpty())

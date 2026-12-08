@@ -4,7 +4,10 @@
 #include "app/Services.h"
 #include "core/Paths.h"
 #include "core/UpdateService.h"
+#include "core/Language.h"
 #include "widgets/Button.h"
+#include "widgets/Dialog.h"
+#include "widgets/ReleaseNotes.h"
 #include "widgets/InfoNote.h"
 #include "widgets/Text.h"
 #include "widgets/Toggle.h"
@@ -12,15 +15,16 @@
 #include <QHBoxLayout>
 #include <QPointer>
 
-// Updates: XSEmu Launcher, from the releases of zortos293/XSEmu (UpdateService). The switch is
-// honoured by the startup check; Check now asks anyway.
+// Updates: XSEmu Reloaded, from the releases of its own repository (UpdateService::repository()).
+// The switch is honoured by the startup check; Check now asks anyway. XSEmu Reloaded (2026-12-08):
+// nothing installs from the button alone: a dialog shows the release's notes and asks first.
 QWidget* SettingsSections::updates(Services& s)
 {
     const SettingsKit::Section sec = SettingsKit::makeSection(
         QStringLiteral("Updates"),
         QStringLiteral("The launcher updates itself from this project's GitHub releases."));
 
-    sec.caps(QStringLiteral("XSEmu Launcher"));
+    sec.caps(QStringLiteral("XSEmu Reloaded"));
     auto* launcher = SettingsKit::status({});
     auto* check = new Button(QStringLiteral("Check now"), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("refresh"));
     check->setObjectName(QStringLiteral("checkForUpdates"));
@@ -82,7 +86,33 @@ QWidget* SettingsSections::updates(Services& s)
             sync();
     });
     QObject::connect(check, &Button::clicked, check, [&s] { s.updates.check(true); });
-    QObject::connect(updateLauncher, &Button::clicked, updateLauncher, [&s] { s.updates.install(); });
+    QObject::connect(updateLauncher, &Button::clicked, updateLauncher, [&s, updateLauncher] {
+        const UpdateService::Status st = s.updates.status();
+        if (!st.launcherUpdate)
+            return;
+        auto* d = new Dialog(updateLauncher->window(), 560);
+        d->setObjectName(QStringLiteral("launcherUpdateDialog"));
+        d->setIcon(QStringLiteral("download"), int(Theme::Tone::Accent));
+        d->setTitle(XT("Update XSEmu Reloaded to %1?").arg(st.release.launcher.version));
+        auto* lead = new Label(XT("You have %1. The update is checked against its SHA-256, replaces the launcher's files and starts it again; your settings, runners and saves stay.")
+                                   .arg(st.launcherVersion),
+                               Label::Style::Small, Theme::Role::Text2);
+        lead->setWordWrap(true);
+        d->body()->addWidget(lead);
+        d->body()->addSpacing(12);
+        d->body()->addWidget(ReleaseNotes::make(st.release.notes, st.release.url));
+        auto* later = new Button(XT("Not now"), Button::Variant::Ghost);
+        QObject::connect(later, &Button::clicked, d, &Dialog::dismiss);
+        d->addButton(later);
+        auto* go = new Button(XT("Install update"), Button::Variant::Primary, Button::Size::Large, QStringLiteral("download"));
+        go->setObjectName(QStringLiteral("confirmLauncherUpdate"));
+        QObject::connect(go, &Button::clicked, d, [&s, d] {
+            d->dismiss();
+            s.updates.install();
+        });
+        d->addButton(go);
+        d->open();
+    });
     SettingsKit::onShow(sec.page, sync);
 
     sec.finish();

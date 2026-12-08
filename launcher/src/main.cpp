@@ -1,4 +1,8 @@
 #include "app/DevLever.h"
+#include "core/AppSettings.h"
+#include "core/Language.h"
+#include "core/NvidiaProfile.h"
+#include "core/Paths.h"
 #include "app/Services.h"
 #include "shell/MainWindow.h"
 #include "theme/Theme.h"
@@ -11,12 +15,23 @@
 
 int main(int argc, char** argv)
 {
+    // XSEmu Reloaded: "--nvidia-profile check|apply|remove" answers the NVIDIA driver profile step
+    // (NvidiaProfile.h) and exits, without a window: RunnerSetup runs it as the player, and as
+    // administrator through Windows' prompt once the player agreed.
+    for (int i = 1; i + 1 < argc; ++i) {
+        if (qstrcmp(argv[i], NvidiaProfile::kCommand) == 0) {
+            QCoreApplication core(argc, argv);
+            return NvidiaProfile::runCommand(QString::fromLocal8Bit(argv[i + 1]));
+        }
+    }
     // The game host is a native widget; its siblings stay alien so only the host gets a window.
     QApplication::setAttribute(Qt::AA_DontCreateNativeWidgetSiblings);
     QApplication app(argc, argv);
-    QApplication::setApplicationName(QStringLiteral("XSEmuLauncher"));
-    QApplication::setOrganizationName(QStringLiteral("XSEmu"));
-    QApplication::setApplicationDisplayName(QStringLiteral("XSEmu Launcher"));
+    // XSEmu Reloaded (2026-12-07): its own names, so its settings, runners and saves live in
+    // %LOCALAPPDATA%\XSEmuReloaded and never mix with an XSEmu install on the same PC.
+    QApplication::setApplicationName(QStringLiteral("Launcher"));
+    QApplication::setOrganizationName(QStringLiteral("XSEmuReloaded"));
+    QApplication::setApplicationDisplayName(QStringLiteral("XSEmu Reloaded"));
     QApplication::setApplicationVersion(QStringLiteral(XSEMU_VERSION));
 
 #ifdef XSEMU_DEV_TOOLS
@@ -37,6 +52,8 @@ int main(int argc, char** argv)
     }
 #endif
 
+    // XSEmu Reloaded: the language goes in before any widget exists, so every text is created in it
+    Language::install(app, AppSettings(Paths::settingsFile()).language());
     Theme::instance().install(app);
     SmoothScroll::install(app);
     QApplication::setWindowIcon(Icon::appIcon());

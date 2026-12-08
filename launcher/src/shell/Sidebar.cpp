@@ -1,4 +1,5 @@
 #include "Sidebar.h"
+#include "core/Language.h"
 
 #include "app/Services.h"
 #include "core/Format.h"
@@ -231,12 +232,12 @@ private:
 Sidebar::Sidebar(Services& services, QWidget* parent)
     : QWidget(parent)
     , m_s(services)
-    , m_library(new NavItem(QStringLiteral("Library"), QStringLiteral("library")))
-    , m_warmup(new NavItem(QStringLiteral("Warm-up"), QStringLiteral("bolt")))
-    , m_runners(new NavItem(QStringLiteral("Runners"), QStringLiteral("runner")))
-    , m_saves(new NavItem(QStringLiteral("Saves"), QStringLiteral("save")))
-    , m_mods(new NavItem(QStringLiteral("Mods"), QStringLiteral("mods")))
-    , m_settings(new NavItem(QStringLiteral("Settings"), QStringLiteral("gear")))
+    , m_library(new NavItem(XT("Library"), QStringLiteral("library")))
+    , m_warmup(new NavItem(XT("Warm-up"), QStringLiteral("bolt")))
+    , m_runners(new NavItem(XT("Runners"), QStringLiteral("runner")))
+    , m_saves(new NavItem(XT("Saves"), QStringLiteral("save")))
+    , m_mods(new NavItem(XT("Mods"), QStringLiteral("mods")))
+    , m_settings(new NavItem(XT("Settings"), QStringLiteral("gear")))
     , m_task(new TaskCard(this))
     , m_now(new NowPlayingCard(this))
     , m_console(new Label({}, Label::Style::SmallMedium))
@@ -251,13 +252,13 @@ Sidebar::Sidebar(Services& services, QWidget* parent)
     brand->setContentsMargins(8, 0, 2, 0);
     brand->setSpacing(10);
     brand->addWidget(new BrandMark(20));
-    auto* name = new Label(QStringLiteral("XSEmu"), Label::Style::Title);
+    auto* name = new Label(QStringLiteral("XSEmu Reloaded"), Label::Style::Title);
     const auto nameFont = [name] { name->setFont(Theme::font(15, 600, -0.013)); };
     nameFont();
     connect(&Theme::instance(), &Theme::changed, name, nameFont);
     brand->addWidget(name);
     brand->addStretch(1);
-    auto* search = new HeaderButton(QStringLiteral("search"), QStringLiteral("Search games (Ctrl+K)"));
+    auto* search = new HeaderButton(QStringLiteral("search"), XT("Search games (Ctrl+K)"));
     search->setObjectName(QStringLiteral("sidebarSearch"));
     brand->addWidget(search);
     auto* brandRow = new QWidget;
@@ -271,10 +272,10 @@ Sidebar::Sidebar(Services& services, QWidget* parent)
     v->addWidget(m_library);
     v->addWidget(m_saves);
     v->addWidget(m_mods);
-    v->addWidget(groupLabel(QStringLiteral("Build")));
+    v->addWidget(groupLabel(XT("Build")));
     v->addWidget(m_warmup);
     v->addWidget(m_runners);
-    v->addWidget(groupLabel(QStringLiteral("App")));
+    v->addWidget(groupLabel(XT("App")));
     v->addWidget(m_settings);
     for (NavItem* item : {m_library, m_saves, m_mods, m_warmup, m_runners, m_settings})
         group->addButton(item);
@@ -356,12 +357,12 @@ void Sidebar::refresh()
     m_library->setTrailingText(QString::number(m_s.library.games().size()));
 
     if (m_s.warmup.state() == WarmupController::State::PausedForRam) {
-        m_warmup->setTrailingText(QStringLiteral("Paused"), Theme::Role::Warning);
+        m_warmup->setTrailingText(XT("Paused"), Theme::Role::Warning);
     } else if (m_s.warmup.isActive()) {
         const WarmupController::Progress pr = m_s.warmup.progress();
         m_warmup->setTrailingText(QStringLiteral("%1%").arg(qRound(pr.phaseFraction() * 100)), Theme::Role::AccentText);
     } else if (m_s.warmup.state() == WarmupController::State::Failed) {
-        m_warmup->setTrailingText(QStringLiteral("Failed"), Theme::Role::Danger);
+        m_warmup->setTrailingText(XT("Failed"), Theme::Role::Danger);
     } else if (m_s.gate.owner() == ProcessGate::Owner::Game) {
         m_warmup->setTrailingIcon(QStringLiteral("lock"));
     } else {
@@ -371,7 +372,7 @@ void Sidebar::refresh()
     // Runners: the install in progress, else how many curated pins are newer than what is installed
     if (const QString busy = m_s.runners.busyId(); !busy.isEmpty()) {
         const RunnerManager::Progress p = m_s.runners.status(busy).progress;
-        m_runners->setTrailingText(p.total > 0 && p.done >= 0 ? QStringLiteral("%1%").arg(qRound(100.0 * double(p.done) / double(p.total))) : QStringLiteral("Installing"),
+        m_runners->setTrailingText(p.total > 0 && p.done >= 0 ? QStringLiteral("%1%").arg(qRound(100.0 * double(p.done) / double(p.total))) : XT("Installing"),
                                    Theme::Role::AccentText);
     } else {
         int updates = 0;
@@ -382,7 +383,7 @@ void Sidebar::refresh()
 
     // Settings: a launcher or Core update the update check found
     const UpdateService::Status updates = m_s.updates.status();
-    m_settings->setTrailingText(updates.updateAvailable() ? QStringLiteral("Update") : QString(), Theme::Role::AccentText);
+    m_settings->setTrailingText(updates.updateAvailable() ? XT("Update") : QString(), Theme::Role::AccentText);
 
     // the background task: a warm-up, else a runner install
     if (m_s.warmup.isActive()) {
@@ -390,13 +391,13 @@ void Sidebar::refresh()
         const bool paused = m_s.warmup.state() == WarmupController::State::PausedForRam;
         const bool runner = !pr.runnerId.isEmpty();
         const double f = runner ? (pr.total > 0 ? qMin(1.0, double(pr.done) / double(pr.total)) : -1) : pr.phaseFraction();
-        m_task->set(paused ? QStringLiteral("Paused at the RAM floor") : runner ? QStringLiteral("Pre-caching") : QStringLiteral("Warming up"),
+        m_task->set(paused ? XT("Paused at the RAM floor") : runner ? XT("Pre-caching") : XT("Warming up"),
                     f, Page::Warmup, paused ? Theme::Role::Warning : Theme::Role::AccentText);
         Motion::reveal(m_task, true);
     } else if (const QString busy = m_s.runners.busyId(); !busy.isEmpty()) {
         const RunnerManager::Progress pr = m_s.runners.status(busy).progress;
         const RunnerSpec* spec = m_s.runners.spec(busy);
-        m_task->set(QStringLiteral("%1 %2").arg(pr.step.isEmpty() ? QStringLiteral("Installing") : pr.step, spec ? spec->name : QString()).trimmed(),
+        m_task->set(QStringLiteral("%1 %2").arg(pr.step.isEmpty() ? XT("Installing") : pr.step, spec ? spec->name : QString()).trimmed(),
                     pr.total > 0 && pr.done >= 0 ? double(pr.done) / double(pr.total) : -1, Page::Runners);
         Motion::reveal(m_task, true);
     } else {
@@ -413,20 +414,20 @@ void Sidebar::refresh()
         Theme::Tone tone = Theme::Tone::Success;
         switch (st) {
         case EmulatorController::State::Booting:
-            status = QStringLiteral("Starting");
+            status = XT("Starting");
             tone = Theme::Tone::Accent;
             break;
         case EmulatorController::State::Running:
-            status = m_s.emulator.runner().speaksCoreProtocol() ? QStringLiteral("Playing") : QStringLiteral("Running · own window");
+            status = m_s.emulator.runner().speaksCoreProtocol() ? XT("Playing") : XT("Running · own window");
             if (!m_s.emulator.runner().speaksCoreProtocol())
                 tone = Theme::Tone::Accent;
             break;
         case EmulatorController::State::Paused:
-            status = QStringLiteral("Paused");
+            status = XT("Paused");
             tone = Theme::Tone::Warning;
             break;
         case EmulatorController::State::Stopping:
-            status = QStringLiteral("Stopping");
+            status = XT("Stopping");
             tone = Theme::Tone::Neutral;
             break;
         case EmulatorController::State::Idle:
@@ -438,7 +439,7 @@ void Sidebar::refresh()
     }
 
     m_console->setText(Services::consoleName(m_s.settings.defaultDeviceType()));
-    m_network->setText(m_s.settings.offline() ? QStringLiteral("Offline") : QStringLiteral("Online"));
+    m_network->setText(m_s.settings.offline() ? XT("Offline") : XT("Online"));
 }
 
 void Sidebar::paintEvent(QPaintEvent*)

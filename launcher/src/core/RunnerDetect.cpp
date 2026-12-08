@@ -83,12 +83,24 @@ bool marked(const QString& id, const QString& pkg)
 {
     if (id == QLatin1String("larp-gimzzy"))
         return has(pkg, QStringLiteral("COPYRIGHT-GIMZZY.txt")) || has(pkg, QStringLiteral("change-cache.cmd"));
-    if (id == QLatin1String("larp-community"))
-        return has(pkg, QStringLiteral("controls.example.ini")) || says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("Community"));
+    // Upstream XSEmu's list (which the tests build in) has larp-community beside XSEmu's own larp and
+    // iceboerg00's larp-amd: its marks stand as they were
+    if (Runners::find(QStringLiteral("larp-community"))) {
+        if (id == QLatin1String("larp-community"))
+            return has(pkg, QStringLiteral("controls.example.ini")) || says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("Community"));
+        if (id == QLatin1String("larp-amd"))
+            return has(pkg, QStringLiteral("launcher.cmd")) || says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("larp-amd"));
+        if (id == QLatin1String("larp"))
+            return says(pkg, QStringLiteral("XSEMU-PACKAGE.txt"), QStringLiteral("repackaging of larp ")) || says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("cross-built"));
+    }
+    // XSEmu Reloaded: "larp" and "larp-amd" are LarpCity's NVIDIA and AMD packages (BUILD.txt names
+    // the build: "Windows NVIDIA" or "Windows AMD"; older ones say "Community")
     if (id == QLatin1String("larp-amd"))
-        return has(pkg, QStringLiteral("launcher.cmd")) || says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("larp-amd"));
+        return says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("AMD"));
     if (id == QLatin1String("larp"))
-        return says(pkg, QStringLiteral("XSEMU-PACKAGE.txt"), QStringLiteral("repackaging of larp ")) || says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("cross-built"));
+        return !says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("AMD"))
+            && (has(pkg, QStringLiteral("controls.example.ini")) || says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("Community"))
+                || says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("NVIDIA")));
     if (id == QLatin1String("sandbar"))
         return says(pkg, QStringLiteral("SOURCE.txt"), QStringLiteral("SandBar"));
     return false;

@@ -14,7 +14,17 @@ set(XSEMU_LAUNCHER_FAMILY "${CMAKE_MATCH_1}")
 # install a downgrade. scripts/configure-launcher-release.ps1 turns this on for release builds.
 option(XSEMU_LAUNCHER_RELEASED "Built for a tagged release, so launcher updates apply" OFF)
 
-project(XSEmuLauncher VERSION ${XSEMU_LAUNCHER_FAMILY} DESCRIPTION "XSEmu launcher" LANGUAGES C CXX)
+project(XSEmuReloaded VERSION ${XSEMU_LAUNCHER_FAMILY} DESCRIPTION "XSEmu Reloaded launcher" LANGUAGES C CXX)
+
+# XSEmu Reloaded (2026-12-07): the GitHub repository ("owner/name") whose releases the launcher offers
+# as its updates, and whose runners/catalog.json it reads. Empty: no launcher update check and no
+# remote runner list, only the one built in (the runner pins can still be checked against larp's own
+# releases). Set it once the project has its own repository.
+set(XSEMU_UPDATE_REPOSITORY "" CACHE STRING "GitHub owner/name of XSEmu Reloaded's releases; empty: none")
+if(XSEMU_UPDATE_REPOSITORY AND NOT XSEMU_UPDATE_REPOSITORY MATCHES "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+    message(FATAL_ERROR "XSEMU_UPDATE_REPOSITORY '${XSEMU_UPDATE_REPOSITORY}' must be owner/name")
+endif()
+set(XSEMU_EXECUTABLE_NAME "XSEmuReloaded")
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -67,6 +77,21 @@ add_custom_command(OUTPUT "${XSEMU_RUNNER_CATALOG_CPP}"
     COMMENT "Building in runners/catalog.json"
     VERBATIM)
 set_source_files_properties("${XSEMU_RUNNER_CATALOG_CPP}" PROPERTIES SKIP_AUTOMOC ON SKIP_AUTOUIC ON)
+# XSEmu Reloaded: the launcher builds in its own list (larp only); the tests build in upstream XSEmu's
+# list at 56518da0 instead (scripts/test_data/upstream_catalog.json), which has a runner of every kind
+# for them to try the launcher's logic on. tst_runnercatalog also checks the real list on its own.
+set(XSEMU_UPSTREAM_CATALOG "${CMAKE_CURRENT_SOURCE_DIR}/../scripts/test_data/upstream_catalog.json")
+set(XSEMU_UPSTREAM_CATALOG_CPP "${CMAKE_CURRENT_BINARY_DIR}/RunnerCatalogUpstream.cpp")
+add_custom_command(OUTPUT "${XSEMU_UPSTREAM_CATALOG_CPP}"
+    COMMAND "${CMAKE_COMMAND}" "-DIN=${XSEMU_UPSTREAM_CATALOG}" "-DOUT=${XSEMU_UPSTREAM_CATALOG_CPP}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedFile.cmake"
+    DEPENDS "${XSEMU_UPSTREAM_CATALOG}" "${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedFile.cmake"
+    COMMENT "Building in upstream XSEmu's runner list for the tests"
+    VERBATIM)
+set_source_files_properties("${XSEMU_UPSTREAM_CATALOG_CPP}" PROPERTIES SKIP_AUTOMOC ON SKIP_AUTOUIC ON)
+# an object library, so the tests in tests/ can take it (a generated file is built only in its own folder)
+add_library(xsemu_catalog_upstream OBJECT "${XSEMU_UPSTREAM_CATALOG_CPP}")
+target_link_libraries(xsemu_catalog_upstream PRIVATE Qt6::Core)
+set_target_properties(xsemu_catalog_upstream PROPERTIES AUTOMOC OFF AUTORCC OFF)
 
 # ---- core: services without any UI (tested) ----
 add_library(xsemu_core STATIC
@@ -86,6 +111,8 @@ add_library(xsemu_core STATIC
     src/core/ModDeploy.cpp src/core/ModDeploy.h
     src/core/ModLibrary.cpp src/core/ModLibrary.h
     src/core/NativeWindow.cpp src/core/NativeWindow.h
+    src/core/NvidiaProfile.cpp src/core/NvidiaProfile.h
+    src/core/Language.cpp src/core/Language.h i18n/i18n.qrc
     src/core/Library.cpp src/core/Library.h
     src/core/Paths.cpp src/core/Paths.h
     src/core/ProcessGate.cpp src/core/ProcessGate.h
@@ -95,7 +122,7 @@ add_library(xsemu_core STATIC
     src/core/UpdateService.cpp src/core/UpdateService.h
     src/core/ProgressParsers.cpp src/core/ProgressParsers.h
     src/core/Runner.cpp src/core/Runner.h
-    src/core/RunnerCatalog.cpp src/core/RunnerCatalog.h "${XSEMU_RUNNER_CATALOG_CPP}"
+    src/core/RunnerCatalog.cpp src/core/RunnerCatalog.h
     src/core/RunnerDetect.cpp src/core/RunnerDetect.h
     src/core/RunnerInstall.cpp src/core/RunnerInstall.h
     src/core/RunnerManager.cpp src/core/RunnerManager.h
@@ -118,7 +145,10 @@ add_library(xsemu_core STATIC
     src/core/WineLauncher.cpp src/core/WineLauncher.h
 )
 target_include_directories(xsemu_core PUBLIC src src/core)
-target_compile_definitions(xsemu_core PUBLIC XSEMU_VERSION="${XSEMU_LAUNCHER_VERSION}")
+# NVAPI's public headers (MIT, NVIDIA), for NvidiaProfile; the driver's nvapi64.dll is loaded at run time
+target_include_directories(xsemu_core SYSTEM PRIVATE third_party/nvapi)
+target_compile_definitions(xsemu_core PUBLIC XSEMU_VERSION="${XSEMU_LAUNCHER_VERSION}"
+    XSEMU_UPDATE_REPOSITORY="${XSEMU_UPDATE_REPOSITORY}" XSEMU_EXECUTABLE_NAME="${XSEMU_EXECUTABLE_NAME}")
 if(XSEMU_LAUNCHER_RELEASED)
     target_compile_definitions(xsemu_core PUBLIC XSEMU_RELEASED=1)
 else()
@@ -174,28 +204,28 @@ if(WIN32)
     list(APPEND XSEMU_RESOURCES resources/branding/app.rc)
 endif()
 
-add_executable(XSEmuLauncher WIN32 src/main.cpp ${XSEMU_RESOURCES})
-target_link_libraries(XSEmuLauncher PRIVATE xsemu_ui)
-xsemu_warnings(XSEmuLauncher)
+add_executable(${XSEMU_EXECUTABLE_NAME} WIN32 src/main.cpp "${XSEMU_RUNNER_CATALOG_CPP}" ${XSEMU_RESOURCES})
+target_link_libraries(${XSEMU_EXECUTABLE_NAME} PRIVATE xsemu_ui)
+xsemu_warnings(${XSEMU_EXECUTABLE_NAME})
 
 # ---- fake-xsemu ----
 if(XSEMU_FAKE_EMULATOR)
     add_subdirectory(tools/fake-xsemu)
-    add_dependencies(XSEmuLauncher fake-xsemu)
+    add_dependencies(${XSEMU_EXECUTABLE_NAME} fake-xsemu)
 endif()
 
 # ---- install / deploy ----
 include(GNUInstallDirs)
-install(TARGETS XSEmuLauncher RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} BUNDLE DESTINATION .)
+install(TARGETS ${XSEMU_EXECUTABLE_NAME} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} BUNDLE DESTINATION .)
 if(WIN32 AND XSEMU_DEPLOY_QT)
     get_target_property(_qmake Qt6::qmake IMPORTED_LOCATION)
     get_filename_component(_qtbin "${_qmake}" DIRECTORY)
     find_program(WINDEPLOYQT windeployqt HINTS "${_qtbin}")
     if(WINDEPLOYQT)
-        add_custom_command(TARGET XSEmuLauncher POST_BUILD
-            COMMAND "${WINDEPLOYQT}" --no-translations --no-system-d3d-compiler --no-opengl-sw "$<TARGET_FILE:XSEmuLauncher>"
+        add_custom_command(TARGET ${XSEMU_EXECUTABLE_NAME} POST_BUILD
+            COMMAND "${WINDEPLOYQT}" --no-translations --no-system-d3d-compiler --no-opengl-sw "$<TARGET_FILE:${XSEMU_EXECUTABLE_NAME}>"
             COMMENT "windeployqt (build tree)")
-        install(CODE "execute_process(COMMAND \"${WINDEPLOYQT}\" --no-translations --no-system-d3d-compiler --no-opengl-sw \"\${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR}/XSEmuLauncher.exe\" COMMAND_ERROR_IS_FATAL ANY)")
+        install(CODE "execute_process(COMMAND \"${WINDEPLOYQT}\" --no-translations --no-system-d3d-compiler --no-opengl-sw \"\${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR}/${XSEMU_EXECUTABLE_NAME}.exe\" COMMAND_ERROR_IS_FATAL ANY)")
     else()
         message(WARNING "windeployqt not found next to qmake; the launcher will not be deployed")
     endif()

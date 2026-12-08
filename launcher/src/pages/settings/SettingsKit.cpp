@@ -1,5 +1,7 @@
 #include "SettingsKit.h"
 
+#include "core/Language.h"
+
 #include "widgets/Icon.h"
 #include "widgets/InfoNote.h"
 #include "widgets/Motion.h"
@@ -25,14 +27,15 @@ QString notInBuild()
 Row::Row(const QString& label, const QString& help, QWidget* parent)
     : QWidget(parent)
     , m_row(new QHBoxLayout(this))
-    , m_help(new Label(help, Label::Style::Small, Theme::Role::Text2))
+    , m_help(new Label(XTs(help), Label::Style::Small, Theme::Role::Text2))
     , m_why(new Label({}, Label::Style::Caption, Theme::Role::Text3))
 {
     m_row->setContentsMargins(20, 14, 20, 14);
     m_row->setSpacing(24);
     auto* text = new QVBoxLayout;
     text->setSpacing(3);
-    auto* title = new Label(label, Label::Style::BodyMedium);
+    // XSEmu Reloaded: every row's words go through the language in use (Language.h)
+    auto* title = new Label(XTs(label), Label::Style::BodyMedium);
     title->setWordWrap(true);
     text->addWidget(title);
     m_help->setWordWrap(true);
@@ -51,7 +54,7 @@ void Row::addControl(QWidget* w)
 
 void Row::setHelp(const QString& help)
 {
-    m_help->setText(help);
+    m_help->setText(XTs(help));
     m_help->setVisible(!help.isEmpty());
 }
 
@@ -118,7 +121,7 @@ protected:
 
 void Section::caps(const QString& text) const
 {
-    auto* shell = new Shell(text);
+    auto* shell = new Shell(XTs(text));
     body->addWidget(shell);
     *group = shell->body();
 }
@@ -169,7 +172,7 @@ QString sectionIcon(const QString& title)
         {QStringLiteral("Input"), QStringLiteral("keyboard")},      {QStringLiteral("Graphics"), QStringLiteral("monitor")},
         {QStringLiteral("Logs & crash reports"), QStringLiteral("file")}, {QStringLiteral("Updates"), QStringLiteral("refresh")},
         {QStringLiteral("About"), QStringLiteral("info")},          {QStringLiteral("Saves"), QStringLiteral("save")},
-        {QStringLiteral("Linux"), QStringLiteral("runner")},
+        {QStringLiteral("Linux"), QStringLiteral("runner")},         {QStringLiteral("Language"), QStringLiteral("key")},
     };
     return icons.value(title);
 }
@@ -229,8 +232,8 @@ Section makeSection(const QString& title, const QString& description)
         head->addWidget(new HeadingTile(icon), 0, Qt::AlignTop);
     auto* text = new QVBoxLayout;
     text->setSpacing(4);
-    text->addWidget(new Label(title, Label::Style::SectionTitle));
-    auto* d = new Label(description, Label::Style::Small, Theme::Role::Text2);
+    text->addWidget(new Label(XTs(title), Label::Style::SectionTitle));
+    auto* d = new Label(XTs(description), Label::Style::Small, Theme::Role::Text2);
     d->setWordWrap(true);
     text->addWidget(d);
     head->addLayout(text, 1);

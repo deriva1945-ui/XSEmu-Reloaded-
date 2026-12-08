@@ -35,9 +35,19 @@ def run(text: str) -> tuple[int, str]:
         return code, out.getvalue()
 
 
+# XSEmu Reloaded keeps only LarpCity's larp in its catalog. The rules are tried on upstream XSEmu's
+# catalog at 56518da0, which has a runner of every kind (release, source build, mirrors, a hosted
+# download, Discord and Fluxer sources); the real catalog is checked whole by test_the_real_catalog_passes.
+UPSTREAM = Path(__file__).resolve().parent / "test_data" / "upstream_catalog.json"
+
+
+def upstream() -> dict:
+    return json.loads(UPSTREAM.read_text(encoding="utf-8"))
+
+
 def edited(change) -> str:
-    """The real catalog with `change` applied to it, in canonical form."""
-    catalog = runner_catalog.load()
+    """Upstream XSEmu's catalog with `change` applied to it, in canonical form."""
+    catalog = upstream()
     change(catalog)
     return runner_catalog.dumps(catalog)
 
@@ -191,7 +201,7 @@ class Check(unittest.TestCase):
             self.assertEqual(code, 0, out)
 
     def test_a_source_never_names_the_download_mirror(self):
-        hosted = runner(runner_catalog.load(), "larp")["assetUrl"]
+        hosted = runner(upstream(), "larp")["assetUrl"]
         bucket = hosted.split("/")[2]
         self.assertRefused(edited(lambda c: runner(c, "larp")["source"].update(url=hosted.replace("{tag}", "2026.12.06"))),
                            "larp", "source.url names the download mirror")

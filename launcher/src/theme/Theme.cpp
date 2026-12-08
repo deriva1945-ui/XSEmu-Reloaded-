@@ -50,16 +50,18 @@ Palette Palette::light()
     p.text3 = QColor(0x8F, 0x8F, 0x8F);
     p.border = QColor(0xE3, 0xE3, 0xE3);
     p.borderStrong = QColor(0xD6, 0xD6, 0xD6);
-    p.accent = QColor(0x56, 0x6B, 0xF2);
-    p.accentSoft = rgba(86, 107, 242, 0.10);
-    p.accentText = QColor(0x41, 0x55, 0xD9);
+    // XSEmu Reloaded (2026-12-08): red, black and grey. The accent is a crimson; danger moves to a
+    // vermilion so an error never reads as the accent.
+    p.accent = QColor(0xC8, 0x1E, 0x2B);
+    p.accentSoft = rgba(200, 30, 43, 0.10);
+    p.accentText = QColor(0xA8, 0x16, 0x21);
     p.onAccent = QColor(0xFF, 0xFF, 0xFF);
     p.success = QColor(0x1F, 0x8A, 0x3F);
     p.successSoft = rgba(31, 138, 63, 0.10);
     p.warning = QColor(0x9A, 0x6A, 0x00);
     p.warningSoft = rgba(214, 160, 20, 0.13);
-    p.danger = QColor(0xC9, 0x3B, 0x34);
-    p.dangerSoft = rgba(201, 59, 52, 0.09);
+    p.danger = QColor(0xD9, 0x4A, 0x1C);
+    p.dangerSoft = rgba(217, 74, 28, 0.10);
     p.scrim = rgba(10, 10, 10, 0.38);
     p.panel = QColor(0xF7, 0xF7, 0xF7);
     p.hud = rgba(14, 14, 14, 0.86);
@@ -84,16 +86,16 @@ Palette Palette::dark()
     p.text3 = QColor(0x6F, 0x6F, 0x6F);
     p.border = QColor(0x1A, 0x1A, 0x1A);
     p.borderStrong = QColor(0x26, 0x26, 0x26);
-    p.accent = QColor(0x7B, 0x8F, 0xFF);
-    p.accentSoft = rgba(123, 143, 255, 0.14);
-    p.accentText = QColor(0xA3, 0xB1, 0xFF);
-    p.onAccent = QColor(0x0C, 0x0C, 0x0C);
+    p.accent = QColor(0xE0, 0x2F, 0x3B);
+    p.accentSoft = rgba(224, 47, 59, 0.16);
+    p.accentText = QColor(0xFF, 0x6B, 0x73);
+    p.onAccent = QColor(0xFF, 0xFF, 0xFF);
     p.success = QColor(0x6F, 0xCF, 0x86);
     p.successSoft = rgba(111, 207, 134, 0.12);
     p.warning = QColor(0xE3, 0xB6, 0x6B);
     p.warningSoft = rgba(227, 182, 107, 0.12);
-    p.danger = QColor(0xEC, 0x7A, 0x74);
-    p.dangerSoft = rgba(236, 122, 116, 0.12);
+    p.danger = QColor(0xFF, 0x8A, 0x4C);
+    p.dangerSoft = rgba(255, 138, 76, 0.13);
     p.scrim = rgba(0, 0, 0, 0.62);
     p.panel = QColor(0x0C, 0x0C, 0x0C);
     return p;

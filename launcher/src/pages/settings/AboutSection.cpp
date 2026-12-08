@@ -38,7 +38,7 @@ QWidget* SettingsSections::about(Services& s)
     auto* names = new QVBoxLayout;
     names->setSpacing(2);
     names->addStretch(1);
-    names->addWidget(new Label(QStringLiteral("XSEmu Launcher"), Label::Style::SectionTitle));
+    names->addWidget(new Label(QStringLiteral("XSEmu Reloaded"), Label::Style::SectionTitle));
     auto* build = new Label(QStringLiteral("launcher %1 · Qt %2").arg(QStringLiteral(XSEMU_VERSION), QString::fromLatin1(qVersion())), Label::Style::Mono, Theme::Role::Text2);
     build->setFont(Theme::mono(12));
     names->addWidget(build);

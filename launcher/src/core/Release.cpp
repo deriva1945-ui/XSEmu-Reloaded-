@@ -177,6 +177,8 @@ ReleaseInfo parseRelease(const QJsonObject& release, const QJsonObject& manifest
     r.tag = release.value(QLatin1String("tag_name")).toString().trimmed();
     r.prerelease = release.value(QLatin1String("prerelease")).toBool();
     r.publishedAt = QDateTime::fromString(release.value(QLatin1String("published_at")).toString(), Qt::ISODate);
+    r.notes = release.value(QLatin1String("body")).toString();
+    r.url = release.value(QLatin1String("html_url")).toString();
     r.version = manifest.value(QLatin1String("version")).toString().trimmed();
     const QString manifestTag = manifest.value(QLatin1String("tag")).toString().trimmed();
     if (r.version.isEmpty())

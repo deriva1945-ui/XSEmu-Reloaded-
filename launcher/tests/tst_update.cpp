@@ -174,7 +174,7 @@ QString nextReleaseVersion()
 }
 
 const QString kLauncherAsset = QStringLiteral("XSEmuLauncher-windows.zip");
-const QString kLauncherProgram = QStringLiteral("XSEmuLauncher/bin/XSEmuLauncher.exe");
+const QString kLauncherProgram = QStringLiteral("XSEmuReloaded/bin/XSEmuReloaded.exe");
 const QString kAppImageAsset = QStringLiteral("XSEmuLauncher-linux-x86_64.AppImage");
 
 // Progress of the run, in milliseconds: a test starting or waitFor still waiting moves it, and the
@@ -279,7 +279,7 @@ public:
             downloads.insert(releaseAssetUrl(release, kAppImageAsset), appImage);
         }
 
-        bodies.insert(QString::fromLatin1(UpdateService::kApiReleases), QJsonDocument(QJsonArray{release}).toJson());
+        bodies.insert(UpdateService::apiReleases(), QJsonDocument(QJsonArray{release}).toJson());
         bodies.insert(releaseAssetUrl(release, manifestAsset), QJsonDocument(manifest).toJson());
         downloads.insert(releaseAssetUrl(release, kLauncherAsset), launcherZip);
     }
@@ -326,6 +326,7 @@ class TestUpdate : public QObject {
     Q_OBJECT
 
 private slots:
+    void initTestCase() { qputenv("XSEMU_UPDATE_REPOSITORY", "example/reloaded"); }
     void init() { noteProgress(); }
 
     void versions_data()
@@ -435,7 +436,7 @@ private slots:
         QVERIFY2(st.launcherUpdate, qPrintable(st.message));
         QVERIFY(st.updateAvailable());
         QCOMPARE(st.release.launcher.version, fake.version);
-        QCOMPARE(st.message, QStringLiteral("XSEmu Launcher %1 is available.").arg(fake.version));
+        QCOMPARE(st.message, QStringLiteral("XSEmu Reloaded %1 is available.").arg(fake.version));
         QVERIFY(!settings.lastUpdateCheck().isNull());
     }
 
@@ -516,7 +517,7 @@ private slots:
                                                 {QStringLiteral("xsemu-manifest.json"), kLauncherAsset});
         const QByteArray releases = QJsonDocument(QJsonArray{release}).toJson();
         updates.setTransport([releases](const QUrl& url, QString* error, int) {
-            if (url.toString() == QLatin1String(UpdateService::kApiReleases))
+            if (url.toString() == UpdateService::apiReleases())
                 return releases;
             *error = QStringLiteral("the installed release should not need a manifest fetch");
             return QByteArray();
@@ -556,7 +557,7 @@ private slots:
         const QString asset = kLauncherAsset;
         const QString zip = f.tmp.filePath(asset);
         QVERIFY(writeZip(zip, {{kLauncherProgram, QByteArray("the new launcher")},
-                               {QStringLiteral("XSEmuLauncher/bin/padding.bin"), QByteArray(60 * 1024 * 1024, 'a')}}));
+                               {QStringLiteral("XSEmuReloaded/bin/padding.bin"), QByteArray(60 * 1024 * 1024, 'a')}}));
         const qint64 fullSize = QFileInfo(zip).size();
         const QString hash = fileSha256(zip);
         QVERIFY(!hash.isEmpty());
@@ -616,7 +617,7 @@ private slots:
         updates.setReleasedBuild(true);
         updates.setAppDir(f.appDir);
         updates.setTransport([&](const QUrl& url, QString* error, int) {
-            if (url.toString() == QLatin1String(UpdateService::kApiReleases))
+            if (url.toString() == UpdateService::apiReleases())
                 return releases;
             if (url.toString() == manifestUrl)
                 return manifest;
@@ -642,9 +643,9 @@ private slots:
             QVERIFY(updater.started);
             QVERIFY(gate.isFree());
             const QString stage = updater.argument(QStringLiteral("-Stage"));
-            QCOMPARE(bytesOf(QDir(stage).filePath(QStringLiteral("XSEmuLauncher.exe"))), QByteArray("the new launcher"));
+            QCOMPARE(bytesOf(QDir(stage).filePath(QStringLiteral("XSEmuReloaded.exe"))), QByteArray("the new launcher"));
             QCOMPARE(QDir::cleanPath(updater.argument(QStringLiteral("-AppDir"))), QDir::cleanPath(f.appDir));
-            QCOMPARE(updater.argument(QStringLiteral("-Program")), QStringLiteral("XSEmuLauncher.exe"));
+            QCOMPARE(updater.argument(QStringLiteral("-Program")), QStringLiteral("XSEmuReloaded.exe"));
         } else {
             QCOMPARE(result.state, UpdateService::State::Failed);
             QVERIFY2(result.error.contains(expectedError), qPrintable(result.error));
@@ -684,7 +685,7 @@ private slots:
     {
         Fixture f;
         Fake::Options noLauncher;
-        noLauncher.entries = {{QStringLiteral("XSEmuLauncher/bin/Qt6Core.dll"), QByteArray("qt")}};
+        noLauncher.entries = {{QStringLiteral("XSEmuReloaded/bin/Qt6Core.dll"), QByteArray("qt")}};
         Fake fake(f, noLauncher);
         AppSettings settings(f.appSettingsIni);
         settings.setPrereleaseUpdates(true);
@@ -701,7 +702,7 @@ private slots:
         updates.install();
         QVERIFY2(waitFor([&] { return !updates.status().busy(); }, 60000), qPrintable(updates.status().message));
         QCOMPARE(updates.status().state, UpdateService::State::Failed);
-        QVERIFY2(updates.status().error.contains(QStringLiteral("XSEmuLauncher.exe")), qPrintable(updates.status().error));
+        QVERIFY2(updates.status().error.contains(QStringLiteral("XSEmuReloaded.exe")), qPrintable(updates.status().error));
         QVERIFY(!updater.started);
     }
 
@@ -808,7 +809,7 @@ private slots:
             list.append(release);
             bodies.insert(releaseAssetUrl(release, QStringLiteral("xsemu-manifest.json")), QJsonDocument(manifest).toJson());
         }
-        bodies.insert(QString::fromLatin1(UpdateService::kApiReleases), QJsonDocument(list).toJson());
+        bodies.insert(UpdateService::apiReleases(), QJsonDocument(list).toJson());
         AppSettings settings(f.appSettingsIni);
         ProcessGate gate;
         UpdateService updates(settings, gate);

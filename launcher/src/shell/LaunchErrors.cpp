@@ -1,4 +1,5 @@
 #include "LaunchErrors.h"
+#include "core/Language.h"
 
 #include "MainWindow.h"
 #include "app/Services.h"
@@ -282,18 +283,18 @@ void showFilesMissing(QWidget* window, Services& s, const Game& game, std::funct
     begin(d, QStringLiteral("folder"), Theme::Tone::Danger, QStringLiteral("%1 can't start").arg(game.title()));
     const bool folderGone = !QFileInfo(game.folder).isDir() || !QFileInfo::exists(game.configPath);
     if (folderGone) {
-        d->body()->addWidget(paragraph(QStringLiteral("Its folder is gone or a drive is disconnected. XSEmu Launcher looked for MicrosoftGame.config here:")));
+        d->body()->addWidget(paragraph(QStringLiteral("Its folder is gone or a drive is disconnected. XSEmu Reloaded looked for MicrosoftGame.config here:")));
         d->body()->addSpacing(12);
         d->body()->addWidget(pathBox(game.folder));
     } else {
         const QString exe = game.exe.isEmpty() ? game.executables.value(0) : game.exe;
-        d->body()->addWidget(paragraph(exe.isEmpty() ? QStringLiteral("Its MicrosoftGame.config names no executable, so XSEmu Launcher has nothing to start in:")
-                                                     : QStringLiteral("Its MicrosoftGame.config names %1, but that file isn't in the game folder. XSEmu Launcher looked here:").arg(QDir::toNativeSeparators(exe))));
+        d->body()->addWidget(paragraph(exe.isEmpty() ? QStringLiteral("Its MicrosoftGame.config names no executable, so XSEmu Reloaded has nothing to start in:")
+                                                     : QStringLiteral("Its MicrosoftGame.config names %1, but that file isn't in the game folder. XSEmu Reloaded looked here:").arg(QDir::toNativeSeparators(exe))));
         d->body()->addSpacing(12);
         d->body()->addWidget(pathBox(exe.isEmpty() ? game.folder : QDir(game.folder).filePath(exe)));
     }
     d->body()->addSpacing(12);
-    d->body()->addWidget(paragraph(QStringLiteral("Reconnect the drive and try again, or point XSEmu Launcher at the new folder. The shader cache stays either way."),
+    d->body()->addWidget(paragraph(QStringLiteral("Reconnect the drive and try again, or point XSEmu Reloaded at the new folder. The shader cache stays either way."),
                                    Theme::Role::Text3, Label::Style::Small));
 
     const QStringList roots = s.settings.gameFolders();
@@ -353,7 +354,7 @@ void showNotEnoughRam(QWidget* window, const Game& game, const EmulatorControlle
         facts.add(QStringLiteral("Biggest other app"), QStringLiteral("%1 \u00B7 %2").arg(big.name, Format::gigabytes(big.bytes)));
     d->body()->addWidget(facts.card);
     d->body()->addSpacing(12);
-    auto* note = paragraph(QStringLiteral("Close other apps and XSEmu Launcher starts the game as soon as enough memory is free."), Theme::Role::Text3, Label::Style::Small);
+    auto* note = paragraph(QStringLiteral("Close other apps and XSEmu Reloaded starts the game as soon as enough memory is free."), Theme::Role::Text3, Label::Style::Small);
     d->body()->addWidget(note);
 
     auto* timer = new QTimer(d);
@@ -666,7 +667,7 @@ void LaunchErrors::showLaunchProblem(QWidget* window, Services& s, const Game& g
         begin(d, QStringLiteral("runner"), Theme::Tone::Accent, QStringLiteral("Pick a runner"));
         d->body()->addWidget(paragraph(check.reason));
         d->body()->addSpacing(12);
-        d->body()->addWidget(paragraph(QStringLiteral("XSEmu Launcher runs games with runners. The Runners page recommends one for this PC and installs it."),
+        d->body()->addWidget(paragraph(QStringLiteral("XSEmu Reloaded runs games with runners. The Runners page recommends one for this PC and installs it."),
                                        Theme::Role::Text3, Label::Style::Small));
         d->addButton(closeButton(d, QStringLiteral("Close")));
         d->addButton(actionButton(d, QStringLiteral("Open Runners"), [window] {
@@ -791,22 +792,22 @@ void askSetup(QPointer<QWidget> window, Services& s, const RunnerSpec& spec, con
     d->setObjectName(QStringLiteral("runnerSetupDialog"));
     const bool failed = last.outcome == O::Failed;
     begin(d, QStringLiteral("warning"), failed ? Theme::Tone::Danger : Theme::Tone::Warning,
-          failed ? QStringLiteral("%1: the %2 could not be set").arg(spec.name, step.label) : QStringLiteral("%1 needs the %2").arg(spec.name, step.label));
+          failed ? XT("%1: the %2 could not be set").arg(spec.name, step.label) : XT("%1 needs the %2").arg(spec.name, step.label));
     if (!step.description.isEmpty())
         d->body()->addWidget(paragraph(step.description));
     QString now;
     if (failed)
-        now = last.line.isEmpty() ? QStringLiteral("It ended with exit code %1.").arg(last.exitCode) : last.line;
+        now = last.line.isEmpty() ? XT("It ended with exit code %1.").arg(last.exitCode) : last.line;
     else if (last.outcome == O::NeedsAdmin || step.elevate == SetupStep::Elevate::Always)
-        now = QStringLiteral("It is not set on this PC, and only an administrator can set it: Windows asks for administrator rights once when you choose %1.").arg(step.action);
+        now = XT("It is not set on this PC, and only an administrator can set it: Windows asks for administrator rights once when you choose %1.").arg(step.action);
     else
-        now = QStringLiteral("It is not set on this PC.");
+        now = XT("It is not set on this PC.");
     d->body()->addSpacing(12);
     auto* status = paragraph(now, failed ? Theme::Role::Danger : Theme::Role::Text2, Label::Style::Small);
     status->setObjectName(QStringLiteral("runnerSetupStatus"));
     d->body()->addWidget(status);
     d->addButton(closeButton(d, QStringLiteral("Cancel"), Button::Variant::Ghost));
-    d->addButton(actionButton(d, QStringLiteral("Play without it"), next, Button::Variant::Secondary));
+    d->addButton(actionButton(d, XT("Play without it"), next, Button::Variant::Secondary));
     const RunnerSpec copy = spec;
     d->addButton(actionButton(d, step.action, [window, &s, copy, step, next] {
         const bool started = s.runnerSetup.run(copy, step, RunnerSetup::Mode::Apply, true, [window, &s, copy, step, next](const RunnerSetup::Result& r) {
@@ -816,7 +817,7 @@ void askSetup(QPointer<QWidget> window, Services& s, const RunnerSpec& spec, con
                 askSetup(window, s, copy, step, r, next);
         });
         if (!started)
-            askSetup(window, s, copy, step, {SetupStep::Outcome::Failed, -1, false, QStringLiteral("It is already running; try again once it has finished.")}, next);
+            askSetup(window, s, copy, step, {SetupStep::Outcome::Failed, -1, false, XT("It is already running; try again once it has finished.")}, next);
     }, Button::Variant::Primary, QStringLiteral("shield")), true);
     d->open();
 }
@@ -841,8 +842,8 @@ void setupSteps(QPointer<QWidget> window, Services& s, const RunnerSpec& spec, c
     if (!started && window) {
         auto* d = new Dialog(window, 460);
         d->setObjectName(QStringLiteral("runnerSetupBusy"));
-        begin(d, QStringLiteral("info"), Theme::Tone::Neutral, QStringLiteral("%1: its %2 is running now").arg(spec.name, step.label));
-        d->body()->addWidget(paragraph(QStringLiteral("Play again once it has finished.")));
+        begin(d, QStringLiteral("info"), Theme::Tone::Neutral, XT("%1: its %2 is running now").arg(spec.name, step.label));
+        d->body()->addWidget(paragraph(XT("Play again once it has finished.")));
         d->addButton(closeButton(d, QStringLiteral("Close")));
         d->open();
     }
@@ -866,7 +867,7 @@ QString LaunchErrors::setupHint(Services& s, const RunnerSpec& runner)
     const SetupStep* step = s.runnerSetup.unsettled(runner, s.hardware.info().gpuVendorId);
     if (!step)
         return {};
-    return QStringLiteral("%1 needs the %2, which is not set on this PC: %3 on its card on the Runners page sets it.").arg(runner.name, step->label, step->action);
+    return XT("%1 needs the %2, which is not set on this PC: %3 on its card on the Runners page sets it.").arg(runner.name, step->label, step->action);
 }
 
 QString LaunchErrors::logsFolder(const Game& game)

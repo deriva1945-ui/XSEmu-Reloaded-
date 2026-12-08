@@ -21,6 +21,7 @@ QWidget* logs(Services& s);
 QWidget* updates(Services& s);
 QWidget* about(Services& s);
 QWidget* saves(Services& s);
+QWidget* language(Services& s); // XSEmu Reloaded
 QWidget* linuxCompat(Services& s); // Linux builds only
 
 }

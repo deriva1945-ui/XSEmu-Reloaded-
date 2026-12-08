@@ -509,7 +509,7 @@ void TestMods::aRunningLaunchersModsAreLeftAlone()
     QVERIFY(QFileInfo::exists(first.gameFolder));
     const ModDeploy::Applied refused = ModDeploy::apply(spec, ModDeploy::plan(lib, game.titleId()), m_mods, game, spec.tokens(game.folder, {}, {}, {}, 0));
     QVERIFY(!refused.ok());
-    QVERIFY2(refused.error.contains(QStringLiteral("Another XSEmu Launcher")), qPrintable(refused.error));
+    QVERIFY2(refused.error.contains(QStringLiteral("Another XSEmu Reloaded")), qPrintable(refused.error));
     QVERIFY(QFileInfo::exists(first.gameFolder));
     QVERIFY(!ModDeploy::undo(m_mods, game.titleId(), &error)); // never under a running launcher's game
     QVERIFY(QFileInfo::exists(first.gameFolder));

@@ -40,7 +40,12 @@ public:
         QString assetUrl;  // Release: its browser_download_url
         QString sha256;    // Release: lowercase hex of the asset's published digest; empty: none published (always on Gitea/Forgejo)
         QDateTime publishedAt;
-        bool prerelease = false; // a release the forge marks as a pre-release (listed, never offered by the check)
+        bool prerelease = false; // a release the forge marks as a pre-release (listed, never offered by the check
+                                 // unless the runner's versions are pre-releases: RunnerSpec::prereleaseVersions)
+        // XSEmu Reloaded: what the release says it changes (Markdown) and its page, shown before the
+        // player agrees to an update.
+        QString notes;
+        QString pageUrl;
         // the mirror that answered (RunnerSpec::sourceLabel of that home) when the runner's own forge
         // did not; empty: its own forge
         QString from;

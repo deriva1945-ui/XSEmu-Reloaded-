@@ -1,5 +1,7 @@
 #include "RunnerCatalog.h"
+#include "UpdateService.h"
 
+#include "Language.h"
 #include "Paths.h"
 
 #include <QCryptographicHash>
@@ -381,10 +383,10 @@ QString readRunner(const QJsonObject& o, RunnerSpec* out)
                                          : RunnerSpec::Source{RunnerSpec::Source::Kind::Website, s.forgeName(), s.repoUrl()};
         }
     }
-    s.summary = r.str("summary", true);
+    s.summary = XTs(r.str("summary", true));
     s.badge = r.str("badge");
     s.licence = r.str("licence", true);
-    s.note = r.str("note");
+    s.note = XTs(r.str("note"));
     s.disclaimer = r.str("disclaimer");
     s.replacedBy = r.str("replacedBy");
     s.consoleOnly = r.choice<QString>("consoleOnly", {{"anaconda", QStringLiteral("anaconda")}, {"lockhart", QStringLiteral("lockhart")}}, {});
@@ -402,6 +404,10 @@ QString readRunner(const QJsonObject& o, RunnerSpec* out)
     s.assetName = r.str("assetName", kAsset, QStringLiteral("is not a plain file name"));
     s.assetSha256 = r.str("assetSha256", kSha256, QStringLiteral("is not a lowercase SHA-256"));
     s.assetUrl = r.str("assetUrl");
+    s.tagPattern = r.str("tagPattern");
+    if (!s.tagPattern.isEmpty() && !QRegularExpression(s.tagPattern).isValid())
+        r.failField(QStringLiteral("tagPattern"), QStringLiteral("is not a valid regular expression"));
+    s.prereleaseVersions = r.flag("prereleases");
     if (!s.assetUrl.isEmpty() && !isHttps(QString(s.assetUrl).replace(QLatin1String("{tag}"), QStringLiteral("t"))))
         r.failField(QStringLiteral("assetUrl"), QStringLiteral("is not an https URL"));
     s.fileSha256 = r.map("fileSha256");
@@ -477,8 +483,8 @@ QString readRunner(const QJsonObject& o, RunnerSpec* out)
         Reader op(v.toObject(), QStringLiteral("options[]."));
         RunnerSpec::Option option;
         option.key = op.str("key", true);
-        option.label = op.str("label", true);
-        option.description = op.str("description");
+        option.label = XTs(op.str("label", true));
+        option.description = XTs(op.str("description"));
         if (!op.has("on"))
             op.failField(QStringLiteral("on"), QStringLiteral("is missing"));
         option.on = op.flag("on");
@@ -492,8 +498,8 @@ QString readRunner(const QJsonObject& o, RunnerSpec* out)
         Reader st(v.toObject(), QStringLiteral("settings[]."));
         RunnerSpec::Setting setting;
         setting.key = st.str("key", true);
-        setting.label = st.str("label", true);
-        setting.description = st.str("description");
+        setting.label = XTs(st.str("label", true));
+        setting.description = XTs(st.str("description"));
         setting.variable = st.str("variable");
         setting.arguments = st.list("arguments");
         setting.runnerArguments = st.list("runnerArguments");
@@ -515,12 +521,13 @@ QString readRunner(const QJsonObject& o, RunnerSpec* out)
         Reader st(v.toObject(), QStringLiteral("setup[]."));
         RunnerSpec::SetupStep step;
         step.key = st.str("key", true);
-        step.label = st.str("label", true);
-        step.description = st.str("description");
-        step.action = st.str("action", true);
+        step.label = XTs(st.str("label", true));
+        step.description = XTs(st.str("description"));
+        step.action = XTs(st.str("action", true));
         step.gpu = st.choice("gpu", {{"amd", RunnerSpec::Vendor::Amd}, {"nvidia", RunnerSpec::Vendor::Nvidia}}, RunnerSpec::Vendor::Any);
         step.program = st.str("program");
-        if (!step.program.isEmpty() && !isInside(step.program))
+        // XSEmu Reloaded: "{launcher}" is the launcher's own program (its --nvidia-profile command)
+        if (!step.program.isEmpty() && step.program != QLatin1String("{launcher}") && !isInside(step.program))
             st.failField(QStringLiteral("program"), QStringLiteral("is outside the install"));
         const auto command = [&st](const char* key, bool required) -> std::optional<RunnerSpec::SetupStep::Command> {
             if (!st.has(key)) {
@@ -555,7 +562,7 @@ QString readRunner(const QJsonObject& o, RunnerSpec* out)
         step.check = command("check", false);
         step.apply = command("apply", true).value_or(RunnerSpec::SetupStep::Command{});
         step.undo = command("undo", false);
-        step.undoAction = st.str("undoAction");
+        step.undoAction = XTs(st.str("undoAction"));
         if (step.undo.has_value() != !step.undoAction.isEmpty())
             st.fail(QStringLiteral("setup[] names undo and undoAction together, or neither"));
         step.elevate = st.choice("elevate", {{"never", RunnerSpec::SetupStep::Elevate::Never}, {"needsAdmin", RunnerSpec::SetupStep::Elevate::NeedsAdmin},
@@ -1000,8 +1007,14 @@ QString RunnerCatalog::cachePath() { return QDir(Paths::launcherDataDir()).fileP
 
 QList<QUrl> RunnerCatalog::defaultUrls()
 {
-    return {QUrl(QStringLiteral("https://raw.githubusercontent.com/zortos293/XSEmu/main/runners/catalog.json")),
-            QUrl(QStringLiteral("https://api.github.com/repos/zortos293/XSEmu/contents/runners/catalog.json?ref=main"))};
+    // XSEmu Reloaded: the list comes from this build's own repository (the same one its updates come
+    // from), never from upstream XSEmu's, whose list names runners this launcher has removed. A build
+    // with no repository fetches nothing and keeps the list built into it.
+    const QString repo = UpdateService::repository();
+    if (repo.isEmpty())
+        return {};
+    return {QUrl(QStringLiteral("https://raw.githubusercontent.com/%1/main/runners/catalog.json").arg(repo)),
+            QUrl(QStringLiteral("https://api.github.com/repos/%1/contents/runners/catalog.json?ref=main").arg(repo))};
 }
 
 QString RunnerCatalog::urlProblem(const QUrl& url)
@@ -1109,7 +1122,7 @@ bool RunnerCatalogFetch::tryNext()
         return false;
     }
     QNetworkRequest request(url);
-    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("XSEmuLauncher/%1").arg(QStringLiteral(XSEMU_VERSION)));
+    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("XSEmuReloaded/%1").arg(QStringLiteral(XSEMU_VERSION)));
     // GitHub's API sends the file itself, not its description, when asked for raw
     if (url.host() == QLatin1String("api.github.com"))
         request.setRawHeader("Accept", "application/vnd.github.raw");

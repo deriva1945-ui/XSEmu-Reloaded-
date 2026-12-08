@@ -403,7 +403,7 @@ public:
         fh->setContentsMargins(0, 4, 0, 0);
         fh->setSpacing(6);
         fh->addWidget(new IconView(QStringLiteral("info"), Theme::Role::Text3, 12), 0, Qt::AlignTop);
-        auto* footText = new Label(QStringLiteral("Runs in the background; you can keep using XSEmu Launcher."), Label::Style::Caption, Theme::Role::Text3);
+        auto* footText = new Label(QStringLiteral("Runs in the background; you can keep using XSEmu Reloaded."), Label::Style::Caption, Theme::Role::Text3);
         footText->setWordWrap(true);
         fh->addWidget(footText, 1);
         sv->addWidget(m_foot);
@@ -577,7 +577,7 @@ public:
                                             : busy);
         m_remove->setVisible(m_spec.custom);
         m_remove->setEnabled(busy.isEmpty());
-        m_remove->setToolTip(busy.isEmpty() ? QStringLiteral("Removes it from XSEmu Launcher only; its files stay on disk.") : busy);
+        m_remove->setToolTip(busy.isEmpty() ? QStringLiteral("Removes it from XSEmu Reloaded only; its files stay on disk.") : busy);
         m_executable->setVisible(m_spec.custom && (st.state == S::Installed || st.state == S::UpdateAvailable));
         m_versions->setVisible(!m_spec.custom && RunnerUpdate::canAsk(m_spec) && !st.installedVersion.isEmpty()
                                && (st.state == S::Installed || st.state == S::UpdateAvailable || leftOver));
@@ -752,7 +752,7 @@ RunnersPage::RunnersPage(Services& services, QWidget* parent)
     page.header->setSubtitle(QStringLiteral("Programs that can run your games"));
     auto* find = new Button(QStringLiteral("Find existing installs"), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("search"));
     find->setObjectName(QStringLiteral("findExistingInstalls"));
-    find->setToolTip(QStringLiteral("Looks for runners you set up before XSEmu Launcher, and the games and saves that go with them."));
+    find->setToolTip(QStringLiteral("Looks for runners you set up before XSEmu Reloaded, and the games and saves that go with them."));
     connect(find, &Button::clicked, this, [this] { openFoundInstalls(window(), m_s); });
     page.header->addAction(find);
     auto* add = new Button(QStringLiteral("Add custom runner"), Button::Variant::Secondary, Button::Size::Small);
@@ -894,7 +894,7 @@ RunnersPage::RunnersPage(Services& services, QWidget* parent)
     page.content->addSpacing(12);
     page.content->addWidget(why);
     auto* foot = new Label(QStringLiteral("Pick a runner per game in its details. Community runners are projects by their authors, run as separate programs. "
-                                          "XSEmu Launcher installs the pinned version; when the runner's own repository has a newer release or commit, its card offers that update as a click."),
+                                          "XSEmu Reloaded installs the pinned version; when the runner's own repository has a newer release or commit, its card offers that update as a click."),
                            Label::Style::Caption, Theme::Role::Text3);
     foot->setWordWrap(true);
     page.content->addSpacing(4);

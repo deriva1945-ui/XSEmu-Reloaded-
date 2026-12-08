@@ -314,7 +314,7 @@ LibraryPage::LibraryPage(Services& services, QWidget* parent)
     ev->addSpacing(28);
     ev->addWidget(new Label(QStringLiteral("Add your first game"), Label::Style::Display), 0, Qt::AlignHCenter);
     ev->addSpacing(12);
-    auto* emptyText = new Label(QStringLiteral("Pick a folder that holds extracted Xbox Series titles. XSEmu Launcher checks each subfolder for a MicrosoftGame.config and adds what it finds."),
+    auto* emptyText = new Label(QStringLiteral("Pick a folder that holds extracted Xbox Series titles. XSEmu Reloaded checks each subfolder for a MicrosoftGame.config and adds what it finds."),
                                 Label::Style::Body, Theme::Role::Text2);
     emptyText->setAlignment(Qt::AlignHCenter);
     emptyText->setWordWrap(true);
@@ -340,7 +340,7 @@ LibraryPage::LibraryPage(Services& services, QWidget* parent)
     nv->addSpacing(20);
     nv->addWidget(m_noResultsTitle, 0, Qt::AlignHCenter);
     nv->addSpacing(10);
-    auto* noText = new Label(QStringLiteral("Search looks at titles, publishers and folder names in your library. The game may be in a folder XSEmu Launcher doesn't scan yet."),
+    auto* noText = new Label(QStringLiteral("Search looks at titles, publishers and folder names in your library. The game may be in a folder XSEmu Reloaded doesn't scan yet."),
                              Label::Style::Body, Theme::Role::Text2);
     noText->setAlignment(Qt::AlignHCenter);
     noText->setWordWrap(true);

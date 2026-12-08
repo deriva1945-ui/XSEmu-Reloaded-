@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""XSEmu Reloaded: keeps launcher/i18n/<code>.json in step with the texts the launcher translates.
+
+It collects every English text that goes through the language in use:
+  - XT("...") anywhere in launcher/src,
+  - the Settings rows, group captions and section headings (SettingsKit translates them centrally),
+  - the Settings sub-navigation names (SettingsPage.cpp),
+  - the runner list's texts people read (runners/catalog.json: summary, note, options, settings and
+    setup steps; RunnerCatalog translates them as it reads them).
+
+Each language file maps the English text to its translation; "" means not translated yet (the
+launcher then shows English). Existing translations are kept, texts no longer used are dropped, and
+new ones are added empty. en.json lists every text with itself as its value.
+
+  python scripts/i18n_sync.py            # rewrite the files
+  python scripts/i18n_sync.py --check    # exit 1 when a file is out of step (CI)
+  python scripts/i18n_sync.py --report   # how much of each language is translated
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "launcher" / "src"
+I18N = ROOT / "launcher" / "i18n"
+CATALOG = ROOT / "runners" / "catalog.json"
+CODES = ["es", "es-mx", "en", "fr", "de", "it", "pt-br", "pl", "ru", "ja", "ko", "zh-hans", "zh-hant"]
+
+STRING = r'"((?:[^"\\]|\\.)*)"'
+LIT = r'QStringLiteral\(\s*' + STRING + r'\s*\)'
+XT_RE = re.compile(r'\bXT\(\s*' + STRING + r'\s*\)')
+SETTINGS_CALLS = re.compile(r'\b(?:sec\.(?:row|caps)|makeSection|SettingsKit::makeSection)\(\s*' + LIT + r'(?:\s*,\s*' + LIT + r')?')
+SETHELP = re.compile(r'->setHelp\(\s*' + LIT)
+
+
+def unescape(text: str) -> str:
+    return bytes(text, "utf-8").decode("unicode_escape").encode("latin-1").decode("utf-8")
+
+
+def collect() -> list[str]:
+    found: dict[str, None] = {}
+
+    def add(text: str | None, raw: bool = False) -> None:
+        if text:
+            found.setdefault(text if raw else unescape(text), None)
+
+    for path in sorted(SRC.rglob("*.cpp")):
+        if path.name in ("DevLever.cpp", "DevFixtures.cpp"):
+            continue
+        source = path.read_text(encoding="utf-8")
+        for m in XT_RE.finditer(source):
+            add(m.group(1))
+        if "pages" in path.parts and "settings" in path.parts:
+            for m in SETTINGS_CALLS.finditer(source):
+                add(m.group(1))
+                add(m.group(2))
+            for m in SETHELP.finditer(source):
+                add(m.group(1))
+        if path.name == "SettingsPage.cpp":
+            names = re.search(r'QStringList names = \{(.*?)\};', source, re.S)
+            if names:
+                for m in re.finditer(LIT, names.group(1)):
+                    add(m.group(1))
+            linux = re.search(r'names << ' + LIT, source)
+            if linux:
+                add(linux.group(1))
+
+    catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+    for runner in catalog.get("runners", []):
+        for key in ("summary", "note"):
+            add(runner.get(key, ""), raw=True)
+        for group in ("options", "settings", "setup"):
+            for item in runner.get(group, []):
+                for key in ("label", "description", "action", "undoAction"):
+                    add(item.get(key, ""), raw=True)
+    return list(found)
+
+
+def load(code: str) -> dict[str, str]:
+    path = I18N / f"{code}.json"
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def render(texts: list[str], code: str, old: dict[str, str]) -> str:
+    out = {"@language": code, "@note": "English text -> translation. Empty: not translated yet (shown in English). scripts/i18n_sync.py keeps the keys."}
+    for text in texts:
+        out[text] = text if code == "en" else old.get(text, "")
+    return json.dumps(out, ensure_ascii=False, indent=1) + "\n"
+
+
+def main(argv: list[str]) -> int:
+    texts = collect()
+    check = "--check" in argv
+    report = "--report" in argv
+    stale = []
+    for code in CODES:
+        old = load(code)
+        new = render(texts, code, old)
+        path = I18N / f"{code}.json"
+        if report and code != "en":
+            done = sum(1 for t in texts if old.get(t))
+            print(f"{code:8} {done:5}/{len(texts)}  {100 * done // max(1, len(texts))}%")
+        if path.exists() and path.read_text(encoding="utf-8") == new:
+            continue
+        stale.append(code)
+        if not check and not report:
+            path.write_text(new, encoding="utf-8", newline="\n")
+    if check and stale:
+        print("out of step: " + ", ".join(stale) + " (run scripts/i18n_sync.py)")
+        return 1
+    if not check and not report:
+        print(f"{len(texts)} texts; rewrote: {', '.join(stale) or 'nothing'}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

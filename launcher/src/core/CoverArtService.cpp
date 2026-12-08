@@ -454,7 +454,7 @@ QNetworkReply* CoverArtService::apiGet(const QUrl& url)
     if (usesPersonalKey())
         req.setRawHeader("Authorization", "Bearer " + m_settings.steamGridDbKey().toUtf8());
     req.setRawHeader("Accept", "application/json");
-    req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("XSEmuLauncher"));
+    req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("XSEmuReloaded"));
     req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     req.setTransferTimeout(20000);
     return net()->get(req);
@@ -819,7 +819,7 @@ void CoverArtService::downloadImage(CoverCache::Kind kind, const Image& image, s
         return;
     }
     QNetworkRequest req(image.url);
-    req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("XSEmuLauncher"));
+    req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("XSEmuReloaded"));
     req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     req.setTransferTimeout(30000);
     QNetworkReply* reply = net()->get(req);

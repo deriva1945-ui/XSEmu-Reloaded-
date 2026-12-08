@@ -186,7 +186,7 @@ QList<VulkanGpus::Gpu> VulkanGpus::list(const QString& library)
     const auto create = reinterpret_cast<PFN_vkCreateInstance>(getProc(VK_NULL_HANDLE, "vkCreateInstance"));
     VkApplicationInfo app{};
     app.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
-    app.pApplicationName = "XSEmu Launcher";
+    app.pApplicationName = "XSEmu Reloaded";
     app.apiVersion = VK_API_VERSION_1_0;
     VkInstanceCreateInfo info{};
     info.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;

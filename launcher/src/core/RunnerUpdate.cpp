@@ -66,7 +66,7 @@ QNetworkRequest apiRequest(const RunnerSpec& spec, const QString& endpoint, int 
         url.setQuery(query);
     }
     QNetworkRequest request(url);
-    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("XSEmuLauncher/%1").arg(QStringLiteral(XSEMU_VERSION)));
+    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("XSEmuReloaded/%1").arg(QStringLiteral(XSEMU_VERSION)));
     request.setRawHeader("Accept", github ? "application/vnd.github+json" : "application/json");
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     request.setTransferTimeout(kTimeoutMs);
@@ -200,6 +200,10 @@ QString readRelease(const QByteArray& body, const RunnerSpec& spec, RunnerUpdate
     entry->tag = tag;
     entry->prerelease = release.value(QLatin1String("prerelease")).toBool();
     entry->publishedAt = QDateTime::fromString(release.value(QLatin1String("published_at")).toString(), Qt::ISODate);
+    entry->notes = release.value(QLatin1String("body")).toString();
+    entry->pageUrl = release.value(QLatin1String("html_url")).toString();
+    if (!spec.ownsTag(tag))
+        return {}; // another build's release (XSEmu Reloaded: tagPattern)
     const QJsonObject asset = pickAsset(release.value(QLatin1String("assets")).toArray(), spec, tag);
     if (asset.isEmpty())
         return {}; // a release nothing here can take: version() stays empty and no update is offered
@@ -249,6 +253,10 @@ QJsonObject entryToJson(const RunnerUpdate::Entry& entry)
         o.insert(QStringLiteral("url"), entry.assetUrl);
         o.insert(QStringLiteral("sha256"), entry.sha256);
         o.insert(QStringLiteral("prerelease"), entry.prerelease);
+        if (!entry.notes.isEmpty())
+            o.insert(QStringLiteral("notes"), entry.notes);
+        if (!entry.pageUrl.isEmpty())
+            o.insert(QStringLiteral("page"), entry.pageUrl);
     } else {
         o.insert(QStringLiteral("commit"), entry.commit);
         o.insert(QStringLiteral("tag"), entry.tag);
@@ -271,6 +279,8 @@ RunnerUpdate::Entry entryFromJson(const QJsonObject& o)
         entry.assetUrl = o.value(QLatin1String("url")).toString();
         entry.sha256 = o.value(QLatin1String("sha256")).toString();
         entry.prerelease = o.value(QLatin1String("prerelease")).toBool();
+        entry.notes = o.value(QLatin1String("notes")).toString();
+        entry.pageUrl = o.value(QLatin1String("page")).toString();
     } else if (kind == QLatin1String("commit")) {
         entry.kind = RunnerUpdate::Kind::Commit;
         entry.commit = o.value(QLatin1String("commit")).toString();
@@ -296,7 +306,7 @@ QList<RunnerUpdate::Entry> readReleaseList(const QByteArray& body, const RunnerS
         if (release.value(QLatin1String("draft")).toBool())
             continue;
         const QString tag = release.value(QLatin1String("tag_name")).toString().trimmed();
-        if (tag.isEmpty())
+        if (tag.isEmpty() || !spec.ownsTag(tag))
             continue;
         const QJsonObject asset = pickAsset(release.value(QLatin1String("assets")).toArray(), spec, tag);
         if (asset.isEmpty())
@@ -309,10 +319,34 @@ QList<RunnerUpdate::Entry> readReleaseList(const QByteArray& body, const RunnerS
         entry.assetName = asset.value(QLatin1String("name")).toString();
         entry.assetUrl = downloadable(asset.value(QLatin1String("browser_download_url")));
         entry.sha256 = hexDigest(asset.value(QLatin1String("digest")));
+        entry.notes = release.value(QLatin1String("body")).toString();
+        entry.pageUrl = release.value(QLatin1String("html_url")).toString();
         if (!entry.version().isEmpty())
             out << entry;
     }
     return out;
+}
+
+// XSEmu Reloaded: the newest of this runner's own releases in a list (its tags, its kind of release),
+// for a runner whose repository publishes other builds too. Nothing found leaves the entry empty.
+QString readNewestOwnRelease(const QByteArray& body, const RunnerSpec& spec, RunnerUpdate::Entry* entry)
+{
+    QString why;
+    const QList<RunnerUpdate::Entry> all = readReleaseList(body, spec, &why);
+    if (!why.isEmpty())
+        return why;
+    const RunnerUpdate::Entry* best = nullptr;
+    for (const RunnerUpdate::Entry& e : all) {
+        if (e.prerelease && !spec.prereleaseVersions)
+            continue;
+        if (!best || RunnerUpdate::isNewerTag(e.tag, best->tag))
+            best = &e;
+    }
+    if (best)
+        *entry = *best;
+    else
+        entry->kind = RunnerUpdate::Kind::Release;
+    return {};
 }
 
 QList<RunnerUpdate::Entry> readTagList(const QByteArray& body, const RunnerSpec& spec, QString* why)
@@ -510,8 +544,12 @@ bool RunnerUpdate::check(const QList<const RunnerSpec*>& runners)
 void RunnerUpdate::ask(const Pending& pending)
 {
     const RunnerSpec at = pending.spec.homes().at(pending.home);
-    const QNetworkRequest request = at.install == RunnerSpec::Install::ReleaseAsset ? apiRequest(at, QStringLiteral("releases/latest"), 0)
-                                                                                    : apiRequest(at, QStringLiteral("commits"), 1);
+    // XSEmu Reloaded: a runner that shares its repository with other builds reads the release list and
+    // keeps its own tags (RunnerSpec::tagPattern); releases/latest would name another build's release.
+    const bool listed = at.install == RunnerSpec::Install::ReleaseAsset && !at.tagPattern.isEmpty();
+    const QNetworkRequest request = listed ? apiRequest(at, QStringLiteral("releases"), 30)
+                                    : at.install == RunnerSpec::Install::ReleaseAsset ? apiRequest(at, QStringLiteral("releases/latest"), 0)
+                                                                                      : apiRequest(at, QStringLiteral("commits"), 1);
     QNetworkReply* reply = m_net->get(request);
     ++m_outstanding;
     connect(reply, &QNetworkReply::finished, this, [this, reply, pending] { answer(reply, pending); });
@@ -543,7 +581,9 @@ void RunnerUpdate::answer(QNetworkReply* reply, Pending pending)
     const bool answered = reply->error() == QNetworkReply::NoError && status >= 200 && status < 300;
     Entry entry;
     QString why;
-    if (answered)
+    if (answered && at.install == RunnerSpec::Install::ReleaseAsset && !at.tagPattern.isEmpty())
+        why = readNewestOwnRelease(body, at, &entry);
+    else if (answered)
         why = at.install == RunnerSpec::Install::ReleaseAsset ? readRelease(body, at, &entry) : readCommit(body, at, &entry);
     else if (status != 404)
         why = refusal(at, status, reply->errorString());

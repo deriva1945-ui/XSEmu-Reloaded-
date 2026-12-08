@@ -60,7 +60,7 @@ MainWindow::MainWindow(Services& services, QWidget* parent)
     , m_firstLaunch(new FirstLaunchPage(services))
     , m_inGame(new InGameView(services))
 {
-    setWindowTitle(QStringLiteral("XSEmu Launcher"));
+    setWindowTitle(QStringLiteral("XSEmu Reloaded"));
     setWindowIcon(Icon::appIcon());
     setMinimumSize(960, 600);
 
@@ -173,7 +173,7 @@ void MainWindow::syncMode()
     const bool inGame = !setup && m_inGameMode;
     m_modes->setCurrentIndex(setup ? SetupMode : inGame ? InGameMode : ShellMode);
     m_titleBar->setVisible(!inGame);
-    m_titleBar->setCaption(setup ? QStringLiteral("XSEmu Launcher \u00B7 Setup") : QString());
+    m_titleBar->setCaption(setup ? QStringLiteral("XSEmu Reloaded \u00B7 Setup") : QString());
 }
 
 void MainWindow::showPage(Page page)

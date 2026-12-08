@@ -1154,7 +1154,7 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
             release.prerelease = true;
             release.launcher.version = QStringLiteral("0.1.0-pre.2");
             shown.release = release;
-            shown.message = QStringLiteral("XSEmu Launcher 0.1.0-pre.2 is available.");
+            shown.message = QStringLiteral("XSEmu Reloaded 0.1.0-pre.2 is available.");
             s.updates.simulateForScreenshot(shown);
             w.settingsPage()->showSection(SettingsPage::Section::Updates);
         }

@@ -7,7 +7,7 @@
 
 class QApplication;
 
-// Design tokens of the Paper file "XSEmu Launcher · Direction C, Cover grid" (--color-* light,
+// Design tokens of the Paper file "XSEmu Reloaded · Direction C, Cover grid" (--color-* light,
 // --color-dk-* dark, type scale, radii, spacing, control heights), the global style sheet built from
 // them, and the light/dark/system switch.
 //

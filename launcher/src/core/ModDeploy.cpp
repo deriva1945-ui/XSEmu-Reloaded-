@@ -135,7 +135,7 @@ Applied apply(const RunnerSpec& spec, const Plan& plan, const QString& modsRoot,
     const QDir applied(QDir(modsRoot).filePath(QStringLiteral("applied")));
     for (const QFileInfo& f : applied.entryInfoList({QStringLiteral("*.json")}, QDir::Files)) {
         if (ownerRunning(modsRoot, f.completeBaseName())) {
-            a.error = QStringLiteral("Another XSEmu Launcher is playing a game with mods; close it before Play.");
+            a.error = QStringLiteral("Another XSEmu Reloaded is playing a game with mods; close it before Play.");
             return a;
         }
         QString why;
@@ -254,7 +254,7 @@ bool undo(const QString& modsRoot, const QString& game, QString* error)
         return true;
     if (ownerRunning(modsRoot, game)) {
         if (error)
-            *error = QStringLiteral("another XSEmu Launcher that is still running put them in place.");
+            *error = QStringLiteral("another XSEmu Reloaded that is still running put them in place.");
         return false;
     }
     QFile f(record);

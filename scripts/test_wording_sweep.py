@@ -18,7 +18,10 @@ ROOT = wording_sweep.ROOT
 
 
 def catalog() -> dict:
-    return json.loads((ROOT / "runners" / "catalog.json").read_text(encoding="utf-8"))
+    # XSEmu Reloaded's own catalog has only LarpCity's larp, from GitHub; the rules are tried on upstream
+    # XSEmu's catalog at 56518da0, which has mirrored and hosted runners (the sweep itself still reads
+    # the real catalog)
+    return json.loads((ROOT / "scripts" / "test_data" / "upstream_catalog.json").read_text(encoding="utf-8"))
 
 
 def mirror_forges() -> list[str]:
