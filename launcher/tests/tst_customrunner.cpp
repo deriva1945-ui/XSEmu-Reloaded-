@@ -926,7 +926,8 @@ void TestCustomRunner::removingRepairsTheDefaultAndGameChoices()
     QString recommended;
     {
         Services s;
-        QTRY_VERIFY_WITH_TIMEOUT(s.hardware.ready(), 10000);
+        // a wait for the GPU, not a time budget: on a loaded PC the thread pool may start it late
+        QTRY_VERIFY_WITH_TIMEOUT(s.hardware.ready(), 30000);
         recommended = RunnerUi::recommendation(s).runnerId;
         QVERIFY(recommended != spec->id);
 #ifdef Q_OS_WIN

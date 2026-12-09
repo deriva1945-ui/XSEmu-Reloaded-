@@ -148,9 +148,17 @@ void TestQuickStart::installOnlyAfterConfirmationAndSaveOnlyToChosenGame()
     runner(page, QStringLiteral("victory-lite"))->click();
     QVERIFY(action(page, QStringLiteral("Build runner…")));
     runner(page, badHash)->click();
+    // the button waits while the library looks at its folders again (its watcher), which a slow PC may
+    // still be doing here
+    const auto ready = [&page](const QString& text) {
+        Button* b = action(page, text);
+        return b && b->isEnabled();
+    };
+    QTRY_VERIFY(ready(QStringLiteral("Install runner…")));
     QVERIFY(click(page, QStringLiteral("Install runner…")));
     QVERIFY(click(page, QStringLiteral("Cancel")));
     QCOMPARE(s.runners.status(badHash).state, State::NotInstalled);
+    QTRY_VERIFY(ready(QStringLiteral("Install runner…")));
     QVERIFY(click(page, QStringLiteral("Install runner…")));
     QVERIFY(click(page, QStringLiteral("Download and install")));
     QTRY_COMPARE(s.runners.status(badHash).state, State::Failed);
