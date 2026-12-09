@@ -31,6 +31,9 @@ public:
 
     // Every Play on this page: the cold-cache prompt when shaders are cold, then playRequested.
     void requestPlay(const Game& game);
+    // XSEmu Reloaded: the one-time line in the Now playing banner, "Show what you play on Discord?"
+    // with Yes and No (DiscordPresence::takeOffer decides when). It goes with the run.
+    void offerDiscord();
 
 signals:
     void playRequested(const Game& game);
@@ -63,6 +66,7 @@ private:
     Badge* m_bannerHeld;
     Button* m_resume;
     Button* m_stop;
+    QWidget* m_discordOffer = nullptr;
     Shell* m_games;
     Label* m_sectionHint;
     SortButton* m_sort;

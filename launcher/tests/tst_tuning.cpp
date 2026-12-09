@@ -572,11 +572,7 @@ private slots:
         DiscordPresence presence;
         presence.setPipeNames({QStringLiteral("xsemu-test-no-such-pipe-") + QUuid::createUuid().toString(QUuid::Id128), name});
         QSignalSpy ready(&presence, &DiscordPresence::ready);
-        DiscordPresence::Art art;
-        art.largeImage = QStringLiteral("https://cdn2.steamgriddb.com/grid/abc123.png");
-        art.largeText = QStringLiteral("A Game");
-        art.smallImage = QStringLiteral("logo");
-        art.smallText = QStringLiteral("XSEmu Reloaded");
+        const DiscordPresence::Art art = DiscordPresence::artFor(QStringLiteral("A Game"), QStringLiteral("https://cdn2.steamgriddb.com/grid/abc123.png"), {});
         presence.start(QStringLiteral("123456789012345678"), QStringLiteral("A Game"), QDateTime::fromSecsSinceEpoch(1700000000), art);
         QTRY_VERIFY_WITH_TIMEOUT(server.hasPendingConnections(), 5000); // after the first name fails
         QLocalSocket* client = server.nextPendingConnection();
@@ -595,12 +591,10 @@ private slots:
         const QJsonObject activity = body.value(QStringLiteral("args")).toObject().value(QStringLiteral("activity")).toObject();
         QCOMPARE(activity.value(QStringLiteral("details")).toString(), QStringLiteral("A Game"));
         QCOMPARE(activity.value(QStringLiteral("timestamps")).toObject().value(QStringLiteral("start")).toInteger(), qint64(1700000000));
-        // the pictures, exactly these four fields
+        // the cover alone: no small picture, nothing about the launcher
         const QJsonObject assets = activity.value(QStringLiteral("assets")).toObject();
         QCOMPARE(assets, (QJsonObject{{QStringLiteral("large_image"), QStringLiteral("https://cdn2.steamgriddb.com/grid/abc123.png")},
-                                      {QStringLiteral("large_text"), QStringLiteral("A Game")},
-                                      {QStringLiteral("small_image"), QStringLiteral("logo")},
-                                      {QStringLiteral("small_text"), QStringLiteral("XSEmu Reloaded")}}));
+                                      {QStringLiteral("large_text"), QStringLiteral("A Game")}}));
         presence.stop();
         QVERIFY(nextFrame(client, in, &op, &body));
         QVERIFY(body.value(QStringLiteral("args")).toObject().value(QStringLiteral("activity")).isNull());
@@ -637,6 +631,157 @@ private slots:
         const CoverCache again(dir.path());
         QCOMPARE(again.entry(QStringLiteral("1234ABCD")).urls[size_t(CoverCache::Kind::Grid)], QStringLiteral("https://cdn2.steamgriddb.com/grid/abc.png"));
         QVERIFY(again.entry(QStringLiteral("1234ABCD")).urls[size_t(CoverCache::Kind::Hero)].isEmpty());
+    }
+
+    void discordActivityIsDiscreet()
+    {
+        // the game's name, since when and its cover: nothing else goes out
+        const DiscordPresence::Art art = DiscordPresence::artFor(QStringLiteral("A Game"), QStringLiteral("https://cdn2.steamgriddb.com/grid/abc.png"), QStringLiteral("cover"));
+        const QJsonObject body = DiscordPresence::setActivity(42, QStringLiteral("A Game"), QDateTime::fromSecsSinceEpoch(1700000000), QStringLiteral("1"), art);
+        const QJsonObject activity = body.value(QStringLiteral("args")).toObject().value(QStringLiteral("activity")).toObject();
+        QCOMPARE(activity.keys(), (QStringList{QStringLiteral("assets"), QStringLiteral("details"), QStringLiteral("timestamps")}));
+        QCOMPARE(activity.value(QStringLiteral("assets")).toObject().keys(), (QStringList{QStringLiteral("large_image"), QStringLiteral("large_text")}));
+        const QByteArray json = QJsonDocument(body).toJson(QJsonDocument::Compact).toLower();
+        for (const char* word : {"small_image", "small_text", "buttons", "xsemu", "reloaded", "larp", "emulat", "runner", "launcher"})
+            QVERIFY2(!json.contains(word), word);
+        // the cover's own address first; the asset named in Advanced only without one; else no picture
+        QCOMPARE(DiscordPresence::artFor(QStringLiteral("A Game"), {}, QStringLiteral("Cover")).largeImage, QStringLiteral("cover"));
+        const DiscordPresence::Art none = DiscordPresence::artFor(QStringLiteral("A Game"), {}, {});
+        QVERIFY(none.largeImage.isEmpty());
+        const QJsonObject bare = DiscordPresence::setActivity(42, QStringLiteral("A Game"), {}, QStringLiteral("1"), none);
+        QVERIFY(!bare.value(QStringLiteral("args")).toObject().value(QStringLiteral("activity")).toObject().contains(QStringLiteral("assets")));
+        // the cover picture's setting starts empty: an application without that asset shows no broken picture
+        QTemporaryDir dir;
+        AppSettings settings(dir.filePath(QStringLiteral("settings.ini")));
+        QVERIFY(settings.discordCoverAsset().isEmpty());
+    }
+
+    void discordUsesTheBuiltInIdOrTheirOwn()
+    {
+        const QString builtIn = QStringLiteral("111111111111111111");
+        const QString own = QStringLiteral("222222222222222222");
+        QCOMPARE(DiscordPresence::clientIdFor({}, builtIn), builtIn);
+        QCOMPARE(DiscordPresence::clientIdFor(own, builtIn), own);       // Advanced's own ID wins
+        QCOMPARE(DiscordPresence::clientIdFor(QStringLiteral("12"), builtIn), builtIn); // not an ID: the built-in one
+        QVERIFY(DiscordPresence::clientIdFor({}, {}).isEmpty());          // neither: nothing to connect with
+        QCOMPARE(DiscordPresence::clientIdFor(own, {}), own);
+        // the built-in one, when this build has one, is a real ID
+        const QString shipped = QString::fromLatin1(DiscordPresence::kBuiltInClientId);
+        QVERIFY(shipped.isEmpty() || DiscordPresence::validClientId(shipped));
+        QCOMPARE(DiscordPresence::clientIdFor({}), shipped.isEmpty() ? QString() : shipped);
+    }
+
+    void discordWithoutAnIdNeverConnects()
+    {
+        // Discord is there, but with no ID nothing knocks on its pipe
+        const QString name = QStringLiteral("xsemu-test-discord-") + QUuid::createUuid().toString(QUuid::Id128);
+        QLocalServer server;
+        QVERIFY(server.listen(name));
+        DiscordPresence presence;
+        presence.setPipeNames({name});
+        presence.start(DiscordPresence::clientIdFor({}, {}), QStringLiteral("A Game"), QDateTime::currentDateTime());
+        QTest::qWait(300);
+        QVERIFY(!server.hasPendingConnections());
+        QVERIFY(!presence.connected());
+    }
+
+    void discordReconnectsQuietly()
+    {
+        // Discord opens after Play, then restarts mid-session: the presence comes back each time
+        const QString name = QStringLiteral("xsemu-test-discord-") + QUuid::createUuid().toString(QUuid::Id128);
+        DiscordPresence presence;
+        presence.setPipeNames({name});
+        presence.setRetryInterval(100);
+        QSignalSpy ready(&presence, &DiscordPresence::ready);
+        presence.start(QStringLiteral("123456789012345678"), QStringLiteral("A Game"), QDateTime::currentDateTime());
+        QVERIFY(presence.active());
+        QTest::qWait(150);
+        QVERIFY(!presence.connected()); // no Discord yet
+        QLocalServer server;
+        QVERIFY(server.listen(name));
+        const auto answer = [&server](QLocalSocket** client) {
+            if (!QTest::qWaitFor([&server] { return server.hasPendingConnections(); }, 5000))
+                return false;
+            *client = server.nextPendingConnection();
+            QByteArray in;
+            quint32 op = 9;
+            QJsonObject body;
+            if (!nextFrame(*client, in, &op, &body) || op != DiscordPresence::Handshake)
+                return false;
+            (*client)->write(DiscordPresence::frame(DiscordPresence::Frame, QJsonObject{{QStringLiteral("evt"), QStringLiteral("READY")}}));
+            (*client)->flush();
+            return nextFrame(*client, in, &op, &body) && body.value(QStringLiteral("cmd")).toString() == QLatin1String("SET_ACTIVITY");
+        };
+        QLocalSocket* first = nullptr;
+        QVERIFY(answer(&first)); // Discord opened: picked up at the next try
+        QCOMPARE(ready.count(), 1);
+        QVERIFY(presence.connected());
+        first->abort();          // Discord went away
+        QTRY_VERIFY_WITH_TIMEOUT(!presence.connected(), 5000);
+        QLocalSocket* second = nullptr;
+        QVERIFY(answer(&second)); // and came back
+        QCOMPARE(ready.count(), 2);
+        // a Close from Discord is the same: tried again later, quietly
+        second->write(DiscordPresence::frame(DiscordPresence::Close, QJsonObject{{QStringLiteral("code"), 4000}}));
+        second->flush();
+        QTRY_VERIFY_WITH_TIMEOUT(!presence.connected(), 5000);
+        QLocalSocket* third = nullptr;
+        QVERIFY(answer(&third));
+        QCOMPARE(ready.count(), 3);
+        // at the end: cleared, closed, and no more tries
+        presence.stop();
+        QVERIFY(!presence.active());
+        QTest::qWait(400);
+        QVERIFY(!server.hasPendingConnections());
+    }
+
+    void discordStopsTryingAtTheEnd()
+    {
+        DiscordPresence presence;
+        presence.setPipeNames({QStringLiteral("xsemu-test-no-such-pipe-") + QUuid::createUuid().toString(QUuid::Id128)});
+        presence.setRetryInterval(50);
+        QCOMPARE(DiscordPresence::kRetryMs, 45000); // one try every 45 s by default, nothing per frame
+        presence.start(QStringLiteral("123456789012345678"), QStringLiteral("A Game"), QDateTime::currentDateTime());
+        QVERIFY(presence.active());
+        QTest::qWait(200);
+        presence.stop();
+        QVERIFY(!presence.active());
+        presence.start(QStringLiteral("not-an-id"), QStringLiteral("A Game"), QDateTime::currentDateTime());
+        QVERIFY(!presence.active()); // no ID: nothing to retry
+    }
+
+    void discordIsOfferedOnceWhenItIsOpen()
+    {
+        const QString name = QStringLiteral("xsemu-test-discord-") + QUuid::createUuid().toString(QUuid::Id128);
+        const QStringList pipes{QStringLiteral("xsemu-test-no-such-pipe-") + QUuid::createUuid().toString(QUuid::Id128), name};
+        const QString builtIn = QStringLiteral("111111111111111111");
+        QTemporaryDir dir;
+        AppSettings settings(dir.filePath(QStringLiteral("settings.ini")));
+        QVERIFY(!settings.discordPresence()); // still off by default
+        QVERIFY(!DiscordPresence::running(pipes));
+        // Discord closed: not asked, and not used up
+        QVERIFY(!DiscordPresence::takeOffer(settings, pipes, builtIn));
+        QVERIFY(!settings.discordOffered());
+        QLocalServer server;
+        QVERIFY(server.listen(name));
+        QVERIFY(DiscordPresence::running(pipes));
+        // no ID anywhere: nothing to offer
+        QVERIFY(!DiscordPresence::takeOffer(settings, pipes, QString()));
+        QVERIFY(!settings.discordOffered());
+        // the first Play with Discord open asks, once; never again, whatever the answer
+        QVERIFY(DiscordPresence::takeOffer(settings, pipes, builtIn));
+        QVERIFY(settings.discordOffered());
+        QVERIFY(!settings.discordPresence()); // asking changes nothing by itself
+        QVERIFY(!DiscordPresence::takeOffer(settings, pipes, builtIn));
+        QVERIFY(!server.hasPendingConnections()); // looking for Discord does not connect to it
+        // already on: nothing to offer either
+        QTemporaryDir dir2;
+        AppSettings on(dir2.filePath(QStringLiteral("settings.ini")));
+        on.setDiscordPresence(true);
+        QVERIFY(!DiscordPresence::takeOffer(on, pipes, builtIn));
+        // the offer survives a restart of the launcher
+        AppSettings again(dir.filePath(QStringLiteral("settings.ini")));
+        QVERIFY(!DiscordPresence::takeOffer(again, pipes, builtIn));
     }
 
     void discordNeedsAnIdAndDiscord()

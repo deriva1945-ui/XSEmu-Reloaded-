@@ -1,17 +1,83 @@
 #include "DiscordPresence.h"
 
+#include "AppSettings.h"
+
 #include <QCoreApplication>
+#include <QDir>
+#include <QFileInfo>
 #include <QJsonDocument>
 #include <QLocalSocket>
 #include <QRegularExpression>
 #include <QUrl>
 #include <QtEndian>
 
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
+
+namespace {
+#ifdef Q_OS_WIN
+QString pipePath(const QString& name)
+{
+    static const QString prefix = QStringLiteral(R"(\\.\pipe\)");
+    return name.startsWith(prefix) ? name : prefix + name;
+}
+#endif
+
+// Whether a pipe has an instance free to connect to right now, without connecting and without waiting:
+// QLocalSocket waits up to 5 s on a busy pipe, which a session must never do on the UI thread.
+bool pipeFree(const QString& name)
+{
+#ifdef Q_OS_WIN
+    return WaitNamedPipeW(reinterpret_cast<const wchar_t*>(pipePath(name).utf16()), 1) != 0;
+#else
+    Q_UNUSED(name);
+    return true; // a Unix socket connects without waiting
+#endif
+}
+} // namespace
+
+QStringList DiscordPresence::defaultPipeNames()
+{
+    QStringList names;
+    for (int i = 0; i < 10; ++i)
+        names << QStringLiteral("discord-ipc-%1").arg(i);
+    return names;
+}
+
+bool DiscordPresence::running(const QStringList& pipes)
+{
+    for (const QString& name : pipes) {
+#ifdef Q_OS_WIN
+        // there and free, or there and busy: either way Discord is running
+        if (WaitNamedPipeW(reinterpret_cast<const wchar_t*>(pipePath(name).utf16()), 1) || GetLastError() == ERROR_SEM_TIMEOUT)
+            return true;
+#else
+        if (QFileInfo::exists(QDir::isAbsolutePath(name) ? name : QDir(QDir::tempPath()).filePath(name)))
+            return true;
+        if (const QString runtime = qEnvironmentVariable("XDG_RUNTIME_DIR"); !runtime.isEmpty() && QFileInfo::exists(QDir(runtime).filePath(name)))
+            return true;
+#endif
+    }
+    return false;
+}
+
+bool DiscordPresence::takeOffer(AppSettings& settings, const QStringList& pipes, const QString& builtIn)
+{
+    if (settings.discordOffered() || settings.discordPresence() || clientIdFor(settings.discordClientId(), builtIn).isEmpty())
+        return false;
+    if (!running(pipes))
+        return false; // asked another time, when Discord is open
+    settings.setDiscordOffered(true);
+    return true;
+}
+
 DiscordPresence::DiscordPresence(QObject* parent)
     : QObject(parent)
+    , m_pipes(defaultPipeNames())
 {
-    for (int i = 0; i < 10; ++i)
-        m_pipes << QStringLiteral("discord-ipc-%1").arg(i);
+    m_retry.setInterval(kRetryMs);
+    connect(&m_retry, &QTimer::timeout, this, &DiscordPresence::retry);
 }
 
 DiscordPresence::~DiscordPresence()
@@ -82,16 +148,29 @@ QJsonObject DiscordPresence::setActivity(qint64 pid, const QString& title, const
             if (!art.largeText.isEmpty())
                 assets.insert(QStringLiteral("large_text"), art.largeText.left(128));
         }
-        if (const QString small = imageKey(art.smallImage); !small.isEmpty()) {
-            assets.insert(QStringLiteral("small_image"), small);
-            if (!art.smallText.isEmpty())
-                assets.insert(QStringLiteral("small_text"), art.smallText.left(128));
-        }
         if (!assets.isEmpty())
             activity.insert(QStringLiteral("assets"), assets);
         args.insert(QStringLiteral("activity"), activity);
     }
     return QJsonObject{{QStringLiteral("cmd"), QStringLiteral("SET_ACTIVITY")}, {QStringLiteral("args"), args}, {QStringLiteral("nonce"), nonce}};
+}
+
+QString DiscordPresence::clientIdFor(const QString& own, const QString& builtIn)
+{
+    if (validClientId(own.trimmed()))
+        return own.trimmed();
+    return validClientId(builtIn) ? builtIn : QString();
+}
+
+DiscordPresence::Art DiscordPresence::artFor(const QString& title, const QString& coverUrl, const QString& coverAsset)
+{
+    Art art;
+    art.largeImage = imageKey(coverUrl);
+    if (art.largeImage.isEmpty())
+        art.largeImage = imageKey(coverAsset);
+    if (!art.largeImage.isEmpty())
+        art.largeText = title;
+    return art;
 }
 
 bool DiscordPresence::validClientId(const QString& clientId)
@@ -111,8 +190,30 @@ void DiscordPresence::start(const QString& clientId, const QString& title, const
     m_title = title;
     m_since = since;
     m_art = art;
+    m_active = true;
+    m_retry.start();
     m_pipe = 0;
     tryNext();
+}
+
+void DiscordPresence::retry()
+{
+    if (!m_active || connected())
+        return;
+    m_pipe = 0; // from the first pipe again, whatever the last try was doing
+    tryNext();
+}
+
+void DiscordPresence::drop()
+{
+    if (m_socket) {
+        m_socket->disconnect(this);
+        m_socket->abort();
+        m_socket->deleteLater();
+        m_socket = nullptr;
+    }
+    m_buffer.clear();
+    m_handshook = false;
 }
 
 void DiscordPresence::tryNext()
@@ -122,17 +223,24 @@ void DiscordPresence::tryNext()
         m_socket->deleteLater();
         m_socket = nullptr;
     }
+    m_handshook = false;
+    while (m_pipe < m_pipes.size() && !pipeFree(m_pipes.at(m_pipe)))
+        ++m_pipe;
     if (m_pipe >= m_pipes.size())
-        return; // Discord is not running: nothing to do
+        return; // Discord is not running: the timer tries again
     m_socket = new QLocalSocket(this);
     m_buffer.clear();
     m_handshook = false;
     connect(m_socket, &QLocalSocket::connected, this, [this] { send(Handshake, handshake(m_clientId)); });
     connect(m_socket, &QLocalSocket::readyRead, this, &DiscordPresence::onReadyRead);
     QLocalSocket* socket = m_socket;
+    connect(m_socket, &QLocalSocket::disconnected, this, [this, socket] {
+        if (socket == m_socket && m_handshook)
+            QMetaObject::invokeMethod(this, &DiscordPresence::drop, Qt::QueuedConnection); // Discord closed or restarted
+    });
     connect(m_socket, &QLocalSocket::errorOccurred, this, [this, socket](QLocalSocket::LocalSocketError) {
         if (socket != m_socket || m_handshook)
-            return; // an older pipe's, or it went away mid-session: leave it
+            return; // an older pipe's, or it went away mid-session: disconnected() drops it
         socket->disconnect(this); // one error moves on once
         ++m_pipe;
         QMetaObject::invokeMethod(this, &DiscordPresence::tryNext, Qt::QueuedConnection);
@@ -146,8 +254,8 @@ void DiscordPresence::onReadyRead()
     quint32 op = 0;
     QJsonObject body;
     while (takeFrame(m_buffer, &op, &body)) {
-        if (op == Close) {
-            m_socket->abort();
+        if (op == Close) { // Discord said goodbye: tried again at the next tick
+            drop();
             return;
         }
         // the first frame Discord sends is READY, the answer to the handshake
@@ -169,6 +277,8 @@ void DiscordPresence::send(quint32 op, const QJsonObject& body)
 
 void DiscordPresence::stop()
 {
+    m_active = false;
+    m_retry.stop();
     if (!m_socket)
         return;
     if (m_handshook) {
