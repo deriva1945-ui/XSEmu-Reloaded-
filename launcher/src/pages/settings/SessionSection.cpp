@@ -9,13 +9,13 @@
 #include "widgets/Toggle.h"
 
 #include <QDir>
-#include <QFile>
 #include <QFileDialog>
 #include <QLineEdit>
 
 // XSEmu Reloaded: what the launcher does while a game runs. Keep awake: AppSettings::keepAwake, read by
-// EmulatorController at each start (SetThreadExecutionState). Discord: AppSettings::discordPresence and
-// discordClientId, read the same way (DiscordPresence).
+// EmulatorController at each start (SetThreadExecutionState). Discord: AppSettings::discordPresence, read
+// the same way (DiscordPresence), with the built-in application; an ID of the player's own and a cover
+// picture sit folded under Advanced.
 QWidget* SettingsSections::session(Services& s)
 {
     const SettingsKit::Section sec = SettingsKit::makeSection(XT("While playing"), XT("What XSEmu Reloaded does while a game runs."));
@@ -29,71 +29,69 @@ QWidget* SettingsSections::session(Services& s)
 
     sec.caps(XT("Discord"));
     auto* discord = new Toggle;
+    discord->setObjectName(QStringLiteral("discordPresence"));
     discord->setChecked(s.settings.discordPresence());
     QObject::connect(discord, &Toggle::toggled, &s.settings, &AppSettings::setDiscordPresence);
-    sec.row(XT("Show what you play on Discord"),
-            XT("Off by default. Discord on this PC shows the game's name and how long you have played, through the Discord app itself: nothing is sent anywhere else, and nothing happens when Discord is closed."),
-            discord);
+    const QString shown = XT("Off by default. Friends on Discord see the game's name, its cover and how long you have played, through the Discord app on this PC: nothing is sent anywhere else.");
+    const QString missing = XT("Not set up in this build yet: it needs a Discord application ID, under Advanced.");
+    SettingsKit::Row* discordRow = sec.row(XT("Show what you play on Discord"), shown, discord);
+    const auto syncHelp = [&s, discordRow, shown, missing] {
+        discordRow->setHelp(DiscordPresence::clientIdFor(s.settings.discordClientId()).isEmpty() ? missing : shown);
+    };
+    syncHelp();
+
+    // Advanced, folded: an application of the player's own and its cover picture
+    auto* more = new Button(XT("Advanced"), Button::Variant::Link, Button::Size::Small, QStringLiteral("chevron-down"));
+    more->setObjectName(QStringLiteral("discordAdvanced"));
+    sec.add(more);
+    QList<QWidget*> advanced;
     auto* id = new QLineEdit(s.settings.discordClientId());
     id->setProperty("framed", true);
     id->setPlaceholderText(XT("Application ID"));
     id->setFixedWidth(200);
+    id->setAccessibleName(XT("Discord application ID"));
     SettingsKit::Row* idRow = sec.row(XT("Discord application ID"),
-                                      XT("The ID of a Discord application of your own (Discord Developer Portal, New Application): its name is what friends see as \"Playing\"."));
+                                      XT("Optional: the ID of a Discord application of your own (Discord Developer Portal, New Application). Its name is what friends see as \"Playing\". Empty: the built-in one."));
     idRow->addControl(id);
+    advanced << idRow;
     auto* problem = new Label({}, Label::Style::Caption, Theme::Role::Danger);
     problem->setWordWrap(true);
     problem->hide();
     sec.add(problem);
-    QObject::connect(id, &QLineEdit::editingFinished, id, [&s, id, problem] {
+    QObject::connect(id, &QLineEdit::editingFinished, id, [&s, id, problem, syncHelp] {
         const QString text = id->text().trimmed();
         const bool ok = text.isEmpty() || DiscordPresence::validClientId(text);
         problem->setText(ok ? QString() : XT("An application ID is a number of 17 to 20 digits."));
         problem->setVisible(!ok);
         if (ok)
             s.settings.setDiscordClientId(text);
+        syncHelp();
     });
-    // the pictures: art assets of the player's application (Rich Presence → Art Assets)
-    const auto assetRow = [&sec](const QString& title, const QString& what, const QString& value, auto set) {
-        auto* edit = new QLineEdit(value);
-        edit->setProperty("framed", true);
-        edit->setFixedWidth(140);
-        edit->setMaxLength(64);
-        edit->setAccessibleName(title);
-        SettingsKit::Row* row = sec.row(title, what);
-        row->addControl(edit);
-        QObject::connect(edit, &QLineEdit::editingFinished, edit, [edit, set] {
-            const QString name = edit->text().trimmed();
-            const QString key = DiscordPresence::imageKey(name);
-            if (!name.isEmpty() && key.isEmpty())
-                return; // not a name Discord could have
-            set(key);
-            edit->setText(key);
-        });
-    };
-    assetRow(XT("Cover picture"),
-             XT("The name of the art asset shown when the game's cover has no public address (a cover you chose yourself, or none found). The cover from SteamGridDB is shown by its own address and needs nothing here."),
-             s.settings.discordCoverAsset(), [&s](const QString& v) { s.settings.setDiscordCoverAsset(v); });
-    assetRow(XT("Logo picture"), XT("The name of the art asset shown small, with \"XSEmu Reloaded\" beside it."),
-             s.settings.discordLogoAsset(), [&s](const QString& v) { s.settings.setDiscordLogoAsset(v); });
-    auto* help = new Label(XT("To show the pictures: in the Discord Developer Portal, open your application, then Rich Presence → Art Assets. "
-                              "Upload the launcher's logo (Save logo… below, a 512 × 512 PNG) with the name logo, and any square cover image with the name cover. "
-                              "Discord can take a few minutes to show new assets. Without them the presence still works, without those pictures."),
-                           Label::Style::Caption, Theme::Role::Text3);
-    help->setWordWrap(true);
-    sec.add(help);
-    auto* saveLogo = new Button(XT("Save logo…"), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("download"));
-    saveLogo->setObjectName(QStringLiteral("saveDiscordLogo"));
-    SettingsKit::Row* logoRow = sec.row(XT("Logo for Discord"), XT("The launcher's mark as a 512 × 512 PNG, to upload as the logo asset."));
-    logoRow->addControl(saveLogo);
-    QObject::connect(saveLogo, &Button::clicked, saveLogo, [saveLogo] {
-        const QString path = QFileDialog::getSaveFileName(saveLogo->window(), XT("Save logo"),
-                                                          QDir::home().filePath(QStringLiteral("logo.png")), QStringLiteral("PNG (*.png)"));
-        if (path.isEmpty())
-            return;
-        QFile::remove(path);
-        QFile::copy(QStringLiteral(":/branding/discord-logo.png"), path);
-        QFile::setPermissions(path, QFile::permissions(path) | QFileDevice::WriteOwner);
+    // the cover's picture when it has no public address: an art asset of the player's own application
+    auto* cover = new QLineEdit(s.settings.discordCoverAsset());
+    cover->setProperty("framed", true);
+    cover->setFixedWidth(140);
+    cover->setMaxLength(64);
+    cover->setAccessibleName(XT("Cover picture"));
+    SettingsKit::Row* coverRow = sec.row(XT("Cover picture"),
+                                         XT("The name of an art asset of your own application (Rich Presence → Art Assets), shown when the game's cover has no public address. The cover from SteamGridDB needs nothing here."));
+    coverRow->addControl(cover);
+    advanced << coverRow;
+    QObject::connect(cover, &QLineEdit::editingFinished, cover, [&s, cover] {
+        const QString name = cover->text().trimmed();
+        const QString key = DiscordPresence::imageKey(name);
+        if (!name.isEmpty() && key.isEmpty())
+            return; // not a name Discord could have
+        s.settings.setDiscordCoverAsset(key);
+        cover->setText(key);
+    });
+    for (QWidget* w : advanced)
+        w->hide();
+    QObject::connect(more, &Button::clicked, more, [more, advanced] {
+        const bool open = !advanced.first()->isVisible();
+        for (QWidget* w : advanced)
+            w->setVisible(open);
+        more->setIconName(open ? QStringLiteral("chevron-up") : QStringLiteral("chevron-down"));
     });
 
     // XSEmu Reloaded, block 3: the gamepad's menu during a game, and the memory budget that learns

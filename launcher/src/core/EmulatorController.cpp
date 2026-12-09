@@ -567,18 +567,14 @@ void EmulatorController::sessionExtras(bool on, int exitCode)
         m_keptAwake = false;
     }
 #endif
-    if (on && m_settings.discordPresence() && DiscordPresence::validClientId(m_settings.discordClientId())) {
+    const QString discordId = DiscordPresence::clientIdFor(m_settings.discordClientId());
+    if (on && m_settings.discordPresence() && !discordId.isEmpty()) {
         if (!m_discord)
             m_discord = new DiscordPresence(this);
-        // the pictures: the cover's own address when known, else the application's "cover" asset
-        DiscordPresence::Art art;
-        art.largeImage = m_coverUrl ? m_coverUrl(m_game.titleId()) : QString();
-        if (art.largeImage.isEmpty())
-            art.largeImage = m_settings.discordCoverAsset();
-        art.largeText = m_game.title();
-        art.smallImage = m_settings.discordLogoAsset();
-        art.smallText = QStringLiteral("XSEmu Reloaded");
-        m_discord->start(m_settings.discordClientId(), m_game.title(), QDateTime::currentDateTime(), art);
+        // the game's name and its cover only: nothing about the launcher
+        const DiscordPresence::Art art = DiscordPresence::artFor(m_game.title(), m_coverUrl ? m_coverUrl(m_game.titleId()) : QString(),
+                                                                 m_settings.discordCoverAsset());
+        m_discord->start(discordId, m_game.title(), QDateTime::currentDateTime(), art);
     } else if (!on && m_discord) {
         m_discord->stop();
     }

@@ -87,7 +87,6 @@ public:
         static constexpr const char* DiscordPresence = "play/discordPresence";   // XSEmu Reloaded
         static constexpr const char* DiscordClientId = "play/discordClientId";   // XSEmu Reloaded
         static constexpr const char* DiscordCoverAsset = "play/discordCoverAsset"; // XSEmu Reloaded
-        static constexpr const char* DiscordLogoAsset = "play/discordLogoAsset";   // XSEmu Reloaded
         static constexpr const char* ScriptStart = "play/scriptStart";           // XSEmu Reloaded
         static constexpr const char* ScriptEnd = "play/scriptEnd";               // XSEmu Reloaded
         static constexpr const char* AdaptiveMemory = "play/adaptiveMemory";     // XSEmu Reloaded
@@ -189,18 +188,16 @@ public:
     void setSaveCloudFolder(const QString& folder);
     bool keepAwake() const;
     void setKeepAwake(bool on);
-    // XSEmu Reloaded: Discord Rich Presence (DiscordPresence), off by default, with the player's own
-    // Discord application ID.
+    // XSEmu Reloaded: Discord Rich Presence (DiscordPresence), off by default, with the built-in
+    // application or one of the player's own (Advanced; empty: the built-in one).
     bool discordPresence() const;
     void setDiscordPresence(bool on);
     QString discordClientId() const;
     void setDiscordClientId(const QString& id);
-    // The art asset names of the player's Discord application: the cover when no image address is
-    // known ("cover"), and the small logo ("logo"). Empty: none.
+    // Advanced: the art asset of the player's own application shown when the game's cover has no
+    // public address. Empty: no picture then.
     QString discordCoverAsset() const;
     void setDiscordCoverAsset(const QString& name);
-    QString discordLogoAsset() const;
-    void setDiscordLogoAsset(const QString& name);
     // XSEmu Reloaded: a program or script run when a game starts and when it ends (SessionScripts),
     // for every game; a game's own (its overrides' "script/start" and "script/end") goes first.
     QString scriptStart() const;

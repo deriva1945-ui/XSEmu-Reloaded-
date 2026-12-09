@@ -5,15 +5,15 @@
 // a little-endian op code and length then UTF-8 JSON. Op 0 is the handshake ({"v":1,"client_id":...}),
 // op 1 a command (SET_ACTIVITY), op 2 a close.
 //
-// Off by default: it runs only when the player turned it on in Settings and gave the application ID of
-// a Discord application of their own (Discord's developer portal), which names what friends see. It
-// says only "Playing <game>" and since when, with two pictures: the game's cover (the public address
-// of the SteamGridDB image the launcher shows, or else an art asset of the player's application named
-// "cover") and a small logo (the asset "logo"). No paths, no account, nothing else. Nothing goes anywhere
-// but to the Discord app on this PC; when Discord is not running, nothing happens.
+// Off by default. It speaks for the Discord application built into this launcher (kBuiltInClientId),
+// whose name is what friends see as "Playing ...", or for one of the player's own set under Advanced in
+// Settings. It says only the game's name and since when, with the game's cover: the public address of
+// the SteamGridDB image the launcher shows, or else an art asset named under Advanced. No small picture,
+// no buttons, no word about the launcher or the runner, no paths, no account. Nothing goes anywhere but
+// to the Discord app on this PC; when Discord is not running, nothing happens.
 //
-// One connection per session: connect at Play, set the activity, clear it and close at the end. No
-// polling and nothing per frame.
+// One connection per session: connect at Play, set the activity, clear it and close at the end. Nothing
+// per frame.
 
 #include <QByteArray>
 #include <QDateTime>
@@ -36,13 +36,19 @@ public:
     // Reads one whole frame from the front of buffer (removing it); false while it is not all there.
     static bool takeFrame(QByteArray& buffer, quint32* op, QJsonObject* body);
     static QJsonObject handshake(const QString& clientId);
-    // The activity's pictures: an art asset's name or an https address each; empty ones are left out.
+    // The Discord application built into this launcher: its name is what friends see as "Playing ...".
+    // Empty until one is set up; with none, only an ID of the player's own (Settings, Advanced) works.
+    static constexpr const char* kBuiltInClientId = "";
+    // The ID to connect with: the player's own when it is a valid one, else the built-in one, else none.
+    static QString clientIdFor(const QString& own, const QString& builtIn = QString::fromLatin1(kBuiltInClientId));
+
+    // The activity's picture: the game's cover, an art asset's name or an https address; empty is left out.
     struct Art {
         QString largeImage; // the cover
         QString largeText;  // the game's name
-        QString smallImage; // the logo
-        QString smallText;  // "XSEmu Reloaded"
     };
+    // A game's picture: its cover's public address, else the art asset named under Advanced, else none.
+    static Art artFor(const QString& title, const QString& coverUrl, const QString& coverAsset);
     // Only an asset name (letters, digits, '_' and '-') or an https address passes; anything else is dropped.
     static QString imageKey(const QString& value);
     // SET_ACTIVITY for pid: details "Playing <title>" from start; an empty title clears the activity.

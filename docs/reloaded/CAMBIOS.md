@@ -130,19 +130,17 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
 - **Perfil NVIDIA al desinstalar**: desinstalar larp quita también su perfil del driver NVIDIA, salvo
   que otro runner instalado lo siga usando.
 - **Discord Rich Presence** (Ajustes → Mientras juegas, desactivado por defecto): por la conexión local
-  de la propia aplicación de Discord, sin SDK ni descargas; muestra el juego y el tiempo jugado. Pide
-  el ID de una aplicación de Discord tuya. Código: `DiscordPresence`.
-  - **Con imágenes**:
-    - **Portada en grande** (con el nombre del juego). Se usa la dirección https de la imagen de
-      SteamGridDB que ya muestra el lanzador: ahora se guarda en `covers\index.json` al descargarla,
-      y en las entradas antiguas se saca de la respuesta de SteamGridDB guardada en caché. Si no hay
-      dirección (portada propia o ninguna), se usa el recurso «cover» de la aplicación.
-    - **Logo en pequeño**: el recurso «logo», con «XSEmu Reloaded» al lado.
-    - Los dos nombres se pueden cambiar en Ajustes → Mientras juegas → Discord, donde también está
-      la ayuda para subirlos en Rich Presence → Art Assets. «Guardar logo…» guarda el PNG de
-      512 × 512 (`assets\logo\xsemu-discord-512.png`, dibujado por `scripts/make_icon.py`).
-    - Solo sale la dirección pública de la imagen (https, sin consulta ni usuario), y solo hacia la
-      aplicación de Discord local.
+  de la propia aplicación de Discord, sin SDK ni descargas. Código: `DiscordPresence`.
+  - **Discreto**: solo el nombre del juego, el tiempo jugado y la portada. Sin imagen pequeña, sin
+    botones y sin mencionar el lanzador, el emulador ni el runner.
+  - **Sin configurar nada**: usa la aplicación de Discord integrada (`DiscordPresence::kBuiltInClientId`,
+    vacía hasta que se cree la aplicación; mientras lo esté, el interruptor lo dice en una línea). En
+    Ajustes solo se ve el interruptor; el ID de una aplicación propia y la imagen de portada de
+    reserva van plegados en «Avanzado».
+  - **Portada**: la dirección https de la imagen de SteamGridDB que ya muestra el lanzador (guardada
+    en `covers\index.json`). Sin dirección pública (portada propia o ninguna), el recurso que se ponga
+    en Avanzado, o ninguna imagen. Solo sale la dirección pública (https, sin consulta ni usuario), y
+    solo hacia la aplicación de Discord local.
 
 ## Funciones del informe, bloque 2
 

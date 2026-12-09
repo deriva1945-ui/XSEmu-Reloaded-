@@ -82,16 +82,29 @@ QJsonObject DiscordPresence::setActivity(qint64 pid, const QString& title, const
             if (!art.largeText.isEmpty())
                 assets.insert(QStringLiteral("large_text"), art.largeText.left(128));
         }
-        if (const QString small = imageKey(art.smallImage); !small.isEmpty()) {
-            assets.insert(QStringLiteral("small_image"), small);
-            if (!art.smallText.isEmpty())
-                assets.insert(QStringLiteral("small_text"), art.smallText.left(128));
-        }
         if (!assets.isEmpty())
             activity.insert(QStringLiteral("assets"), assets);
         args.insert(QStringLiteral("activity"), activity);
     }
     return QJsonObject{{QStringLiteral("cmd"), QStringLiteral("SET_ACTIVITY")}, {QStringLiteral("args"), args}, {QStringLiteral("nonce"), nonce}};
+}
+
+QString DiscordPresence::clientIdFor(const QString& own, const QString& builtIn)
+{
+    if (validClientId(own.trimmed()))
+        return own.trimmed();
+    return validClientId(builtIn) ? builtIn : QString();
+}
+
+DiscordPresence::Art DiscordPresence::artFor(const QString& title, const QString& coverUrl, const QString& coverAsset)
+{
+    Art art;
+    art.largeImage = imageKey(coverUrl);
+    if (art.largeImage.isEmpty())
+        art.largeImage = imageKey(coverAsset);
+    if (!art.largeImage.isEmpty())
+        art.largeText = title;
+    return art;
 }
 
 bool DiscordPresence::validClientId(const QString& clientId)

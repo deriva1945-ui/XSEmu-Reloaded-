@@ -1,7 +1,6 @@
 <!DOCTYPE RCC>
 <RCC version="1.0">
   <qresource prefix="/">
-    <file alias="branding/discord-logo.png">../../assets/logo/xsemu-discord-512.png</file>
     <file>icons/back.svg</file>
     <file>icons/warning-bold.svg</file>
     <file>icons/timer.svg</file>
