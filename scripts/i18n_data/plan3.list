@@ -1,0 +1,45 @@
+The session's report could not be saved: %1
+Crashed after %1 (%2)
+The graphics card stopped answering after %1 (%2)
+The game closed by itself after %1
+The game closed by itself after %1 (%2)
+Closed from the launcher after %1
+Ended after %1 (%2)
+The graphics card was lost, with the NVIDIA shader heap at its default size
+The mod menu
+A mod was among the calls that led to the crash
+The graphics card was lost (the driver reset it or it stopped answering)
+The game ran out of video memory
+The PC ran out of free memory
+A mod crashed
+An experimental switch was on
+The game's graphics file is missing or the wrong size
+The game's own code crashed
+larp itself crashed
+The game closed soon after it started, without an error
+Nothing went wrong
+larp's crash record: %1 at %2
+NVIDIA shader heap: %1 MiB, the driver's default
+NVIDIA shader heap: %1 MiB
+play.log says the graphics device was removed
+Video memory at its highest: %1 of %2
+Video memory at its highest: %1
+Free system memory at its lowest: %1
+The mod menu's last action: %1
+Experimental switches on: %1
+Loaded: %1
+Set larp's NVIDIA driver profile, which raises the shader heap
+Turn off the experimental switches for this game
+Use less video memory: the memory assistant's settings for this game
+Clear larp's cache on the Runners page (a backup is made first)
+Play once without mods: turn them off on the Mods card
+Try the other larp build, or report it to LarpCity
+Check the game's graphics file
+What happened
+Save report
+Last session
+Cause
+%1 (possible)
+Where this comes from: %1
+Evidence
+What to try

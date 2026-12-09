@@ -1,0 +1,540 @@
+#1
+es: No se pudo guardar el informe de la sesión: %1
+fr: Le rapport de la session n'a pas pu être enregistré : %1
+de: Der Bericht der Sitzung konnte nicht gespeichert werden: %1
+it: Non è stato possibile salvare il rapporto della sessione: %1
+pt: Não foi possível salvar o relatório da sessão: %1
+pl: Nie udało się zapisać raportu sesji: %1
+ru: Не удалось сохранить отчёт о сеансе: %1
+ja: セッションのレポートを保存できませんでした: %1
+ko: 세션 보고서를 저장할 수 없습니다: %1
+zh: 无法保存本次会话的报告：%1
+tw: 無法儲存本次工作階段的報告：%1
+#2
+es: Se cerró por un fallo tras %1 (%2)
+fr: Plantage après %1 (%2)
+de: Absturz nach %1 (%2)
+it: Arresto anomalo dopo %1 (%2)
+pt: Travou após %1 (%2)
+pl: Awaria po %1 (%2)
+ru: Сбой через %1 (%2)
+ja: %1 後にクラッシュしました (%2)
+ko: %1 후 충돌했습니다 (%2)
+zh: %1 后崩溃（%2）
+tw: %1 後當機（%2）
+#3
+es: La tarjeta gráfica dejó de responder tras %1 (%2)
+fr: La carte graphique a cessé de répondre après %1 (%2)
+de: Die Grafikkarte antwortete nach %1 nicht mehr (%2)
+it: La scheda grafica ha smesso di rispondere dopo %1 (%2)
+pt: A placa de vídeo parou de responder após %1 (%2)
+pl: Karta graficzna przestała odpowiadać po %1 (%2)
+ru: Видеокарта перестала отвечать через %1 (%2)
+ja: %1 後にグラフィックカードが応答しなくなりました (%2)
+ko: %1 후 그래픽 카드가 응답하지 않았습니다 (%2)
+zh: %1 后显卡停止响应（%2）
+tw: %1 後顯示卡停止回應（%2）
+#4
+es: El juego se cerró solo tras %1
+fr: Le jeu s'est fermé tout seul après %1
+de: Das Spiel hat sich nach %1 von selbst beendet
+it: Il gioco si è chiuso da solo dopo %1
+pt: O jogo fechou sozinho após %1
+pl: Gra zamknęła się sama po %1
+ru: Игра закрылась сама через %1
+ja: %1 後にゲームが自動的に終了しました
+ko: %1 후 게임이 스스로 종료되었습니다
+zh: 游戏在 %1 后自行关闭
+tw: 遊戲在 %1 後自行關閉
+#5
+es: El juego se cerró solo tras %1 (%2)
+fr: Le jeu s'est fermé tout seul après %1 (%2)
+de: Das Spiel hat sich nach %1 von selbst beendet (%2)
+it: Il gioco si è chiuso da solo dopo %1 (%2)
+pt: O jogo fechou sozinho após %1 (%2)
+pl: Gra zamknęła się sama po %1 (%2)
+ru: Игра закрылась сама через %1 (%2)
+ja: %1 後にゲームが自動的に終了しました (%2)
+ko: %1 후 게임이 스스로 종료되었습니다 (%2)
+zh: 游戏在 %1 后自行关闭（%2）
+tw: 遊戲在 %1 後自行關閉（%2）
+#6
+es: Cerrado desde el lanzador tras %1
+fr: Fermé depuis le lanceur après %1
+de: Nach %1 aus dem Launcher beendet
+it: Chiuso dal launcher dopo %1
+pt: Fechado pelo inicializador após %1
+pl: Zamknięto z launchera po %1
+ru: Закрыто из лаунчера через %1
+ja: %1 後にランチャーから終了しました
+ko: %1 후 런처에서 종료했습니다
+zh: %1 后从启动器关闭
+tw: %1 後從啟動器關閉
+#7
+es: Terminó tras %1 (%2)
+fr: Terminé après %1 (%2)
+de: Nach %1 beendet (%2)
+it: Terminato dopo %1 (%2)
+pt: Terminou após %1 (%2)
+pl: Zakończono po %1 (%2)
+ru: Завершено через %1 (%2)
+ja: %1 後に終了しました (%2)
+ko: %1 후 종료되었습니다 (%2)
+zh: %1 后结束（%2）
+tw: %1 後結束（%2）
+#8
+es: Se perdió la tarjeta gráfica, con el heap de shaders de NVIDIA en su tamaño por defecto
+fr: La carte graphique a été perdue, avec le tas de shaders NVIDIA à sa taille par défaut
+de: Die Grafikkarte ging verloren, mit dem NVIDIA-Shader-Heap in seiner Standardgröße
+it: La scheda grafica è stata persa, con l'heap degli shader NVIDIA alla dimensione predefinita
+pt: A placa de vídeo foi perdida, com o heap de shaders da NVIDIA no tamanho padrão
+pl: Utracono kartę graficzną, ze stertą shaderów NVIDIA w domyślnym rozmiarze
+ru: Видеокарта была потеряна, куча шейдеров NVIDIA была стандартного размера
+ja: NVIDIA のシェーダーヒープが既定のサイズのまま、グラフィックカードが失われました
+ko: NVIDIA 셰이더 힙이 기본 크기인 상태에서 그래픽 카드가 손실되었습니다
+zh: 显卡丢失，NVIDIA 着色器堆为默认大小
+tw: 顯示卡遺失，NVIDIA 著色器堆積為預設大小
+#9
+es: El mod menu
+fr: Le mod menu
+de: Das Mod-Menü
+it: Il mod menu
+pt: O mod menu
+pl: Mod menu
+ru: Мод-меню
+ja: Mod メニュー
+ko: 모드 메뉴
+zh: 模组菜单
+tw: 模組選單
+#10
+es: Un mod estaba entre las llamadas que llevaron al fallo
+fr: Un mod faisait partie des appels qui ont mené au plantage
+de: Ein Mod war unter den Aufrufen, die zum Absturz führten
+it: Un mod era tra le chiamate che hanno portato all'arresto
+pt: Um mod estava entre as chamadas que levaram à falha
+pl: Mod był wśród wywołań, które doprowadziły do awarii
+ru: Мод был среди вызовов, которые привели к сбою
+ja: クラッシュに至った呼び出しの中に Mod がありました
+ko: 충돌로 이어진 호출 중에 모드가 있었습니다
+zh: 导致崩溃的调用中有一个模组
+tw: 導致當機的呼叫中有一個模組
+#11
+es: Se perdió la tarjeta gráfica (el controlador la reinició o dejó de responder)
+fr: La carte graphique a été perdue (le pilote l'a réinitialisée ou elle a cessé de répondre)
+de: Die Grafikkarte ging verloren (der Treiber setzte sie zurück oder sie antwortete nicht mehr)
+it: La scheda grafica è stata persa (il driver l'ha reimpostata o ha smesso di rispondere)
+pt: A placa de vídeo foi perdida (o driver a reiniciou ou ela parou de responder)
+pl: Utracono kartę graficzną (sterownik ją zresetował lub przestała odpowiadać)
+ru: Видеокарта была потеряна (драйвер её сбросил или она перестала отвечать)
+ja: グラフィックカードが失われました (ドライバーがリセットしたか、応答しなくなりました)
+ko: 그래픽 카드가 손실되었습니다 (드라이버가 재설정했거나 응답하지 않음)
+zh: 显卡丢失（驱动程序重置了它或它停止响应）
+tw: 顯示卡遺失（驅動程式重設了它或它停止回應）
+#12
+es: El juego se quedó sin memoria de vídeo
+fr: Le jeu a manqué de mémoire vidéo
+de: Dem Spiel ging der Videospeicher aus
+it: Il gioco ha esaurito la memoria video
+pt: O jogo ficou sem memória de vídeo
+pl: Grze zabrakło pamięci wideo
+ru: Игре не хватило видеопамяти
+ja: ゲームのビデオメモリが不足しました
+ko: 게임의 비디오 메모리가 부족했습니다
+zh: 游戏的显存用尽
+tw: 遊戲的顯示記憶體用盡
+#13
+es: El PC se quedó sin memoria libre
+fr: Le PC a manqué de mémoire libre
+de: Dem PC ging der freie Arbeitsspeicher aus
+it: Il PC ha esaurito la memoria libera
+pt: O PC ficou sem memória livre
+pl: Komputerowi zabrakło wolnej pamięci
+ru: На ПК закончилась свободная память
+ja: PC の空きメモリが不足しました
+ko: PC의 여유 메모리가 부족했습니다
+zh: 电脑的可用内存用尽
+tw: 電腦的可用記憶體用盡
+#14
+es: Falló un mod
+fr: Un mod a planté
+de: Ein Mod ist abgestürzt
+it: Un mod si è arrestato
+pt: Um mod travou
+pl: Mod uległ awarii
+ru: Сбой мода
+ja: Mod がクラッシュしました
+ko: 모드가 충돌했습니다
+zh: 一个模组崩溃了
+tw: 一個模組當機了
+#15
+es: Había un interruptor experimental activado
+fr: Un interrupteur expérimental était activé
+de: Ein experimenteller Schalter war an
+it: Era attivo un interruttore sperimentale
+pt: Havia uma opção experimental ativada
+pl: Włączony był przełącznik eksperymentalny
+ru: Был включён экспериментальный переключатель
+ja: 実験的なスイッチがオンでした
+ko: 실험적 스위치가 켜져 있었습니다
+zh: 有一个实验性开关处于打开状态
+tw: 有一個實驗性開關處於開啟狀態
+#16
+es: Falta el archivo gráfico del juego o no tiene el tamaño correcto
+fr: Le fichier graphique du jeu est absent ou n'a pas la bonne taille
+de: Die Grafikdatei des Spiels fehlt oder hat die falsche Größe
+it: Il file grafico del gioco manca o ha la dimensione sbagliata
+pt: O arquivo gráfico do jogo está ausente ou com o tamanho errado
+pl: Brakuje pliku graficznego gry lub ma on zły rozmiar
+ru: Графический файл игры отсутствует или имеет неверный размер
+ja: ゲームのグラフィックファイルがないか、サイズが正しくありません
+ko: 게임의 그래픽 파일이 없거나 크기가 잘못되었습니다
+zh: 游戏的图形文件缺失或大小不对
+tw: 遊戲的圖形檔案缺失或大小不對
+#17
+es: Falló el propio código del juego
+fr: Le code du jeu lui-même a planté
+de: Der eigene Code des Spiels ist abgestürzt
+it: Si è arrestato il codice del gioco stesso
+pt: O próprio código do jogo travou
+pl: Awarii uległ sam kod gry
+ru: Сбой в коде самой игры
+ja: ゲーム自体のコードがクラッシュしました
+ko: 게임 자체의 코드가 충돌했습니다
+zh: 游戏自身的代码崩溃了
+tw: 遊戲本身的程式碼當機了
+#18
+es: Falló el propio larp
+fr: larp lui-même a planté
+de: larp selbst ist abgestürzt
+it: Si è arrestato larp stesso
+pt: O próprio larp travou
+pl: Awarii uległ sam larp
+ru: Сбой в самом larp
+ja: larp 自体がクラッシュしました
+ko: larp 자체가 충돌했습니다
+zh: larp 本身崩溃了
+tw: larp 本身當機了
+#19
+es: El juego se cerró poco después de empezar, sin error
+fr: Le jeu s'est fermé peu après son démarrage, sans erreur
+de: Das Spiel wurde kurz nach dem Start ohne Fehler beendet
+it: Il gioco si è chiuso poco dopo l'avvio, senza errori
+pt: O jogo fechou pouco depois de iniciar, sem erro
+pl: Gra zamknęła się wkrótce po uruchomieniu, bez błędu
+ru: Игра закрылась вскоре после запуска, без ошибки
+ja: ゲームは起動直後にエラーなしで終了しました
+ko: 게임이 시작 직후 오류 없이 종료되었습니다
+zh: 游戏启动后不久关闭，没有错误
+tw: 遊戲啟動後不久關閉，沒有錯誤
+#20
+es: No salió nada mal
+fr: Rien ne s'est mal passé
+de: Nichts ist schiefgegangen
+it: Non è andato storto nulla
+pt: Nada deu errado
+pl: Nic nie poszło źle
+ru: Ничего не пошло не так
+ja: 問題はありませんでした
+ko: 문제가 없었습니다
+zh: 没有出现问题
+tw: 沒有出現問題
+#21
+es: Registro de fallos de larp: %1 en %2
+fr: Journal des plantages de larp : %1 dans %2
+de: Absturzprotokoll von larp: %1 in %2
+it: Registro degli arresti di larp: %1 in %2
+pt: Registro de falhas do larp: %1 em %2
+pl: Rejestr awarii larp: %1 w %2
+ru: Журнал сбоев larp: %1 в %2
+ja: larp のクラッシュ記録: %2 で %1
+ko: larp 충돌 기록: %2에서 %1
+zh: larp 的崩溃记录：%2 中的 %1
+tw: larp 的當機紀錄：%2 中的 %1
+#22
+es: Heap de shaders de NVIDIA: %1 MiB, el del controlador por defecto
+fr: Tas de shaders NVIDIA : %1 Mio, celui du pilote par défaut
+de: NVIDIA-Shader-Heap: %1 MiB, der Standard des Treibers
+it: Heap degli shader NVIDIA: %1 MiB, quello predefinito del driver
+pt: Heap de shaders da NVIDIA: %1 MiB, o padrão do driver
+pl: Sterta shaderów NVIDIA: %1 MiB, domyślna sterownika
+ru: Куча шейдеров NVIDIA: %1 МиБ, стандартная для драйвера
+ja: NVIDIA シェーダーヒープ: %1 MiB (ドライバーの既定値)
+ko: NVIDIA 셰이더 힙: %1 MiB, 드라이버 기본값
+zh: NVIDIA 着色器堆：%1 MiB，驱动程序的默认值
+tw: NVIDIA 著色器堆積：%1 MiB，驅動程式的預設值
+#23
+es: Heap de shaders de NVIDIA: %1 MiB
+fr: Tas de shaders NVIDIA : %1 Mio
+de: NVIDIA-Shader-Heap: %1 MiB
+it: Heap degli shader NVIDIA: %1 MiB
+pt: Heap de shaders da NVIDIA: %1 MiB
+pl: Sterta shaderów NVIDIA: %1 MiB
+ru: Куча шейдеров NVIDIA: %1 МиБ
+ja: NVIDIA シェーダーヒープ: %1 MiB
+ko: NVIDIA 셰이더 힙: %1 MiB
+zh: NVIDIA 着色器堆：%1 MiB
+tw: NVIDIA 著色器堆積：%1 MiB
+#24
+es: play.log dice que se quitó el dispositivo gráfico
+fr: play.log indique que le périphérique graphique a été retiré
+de: play.log meldet, dass das Grafikgerät entfernt wurde
+it: play.log dice che il dispositivo grafico è stato rimosso
+pt: O play.log diz que o dispositivo gráfico foi removido
+pl: play.log podaje, że urządzenie graficzne zostało usunięte
+ru: В play.log сказано, что графическое устройство было удалено
+ja: play.log にはグラフィックデバイスが削除されたと記録されています
+ko: play.log에 그래픽 장치가 제거되었다고 나옵니다
+zh: play.log 显示图形设备已被移除
+tw: play.log 顯示圖形裝置已被移除
+#25
+es: Memoria de vídeo en su punto más alto: %1 de %2
+fr: Mémoire vidéo au plus haut : %1 sur %2
+de: Videospeicher am höchsten: %1 von %2
+it: Memoria video al massimo: %1 di %2
+pt: Memória de vídeo no pico: %1 de %2
+pl: Pamięć wideo w szczycie: %1 z %2
+ru: Видеопамять на пике: %1 из %2
+ja: ビデオメモリの最大値: %2 中 %1
+ko: 비디오 메모리 최고치: %2 중 %1
+zh: 显存最高值：%1 / %2
+tw: 顯示記憶體最高值：%1 / %2
+#26
+es: Memoria de vídeo en su punto más alto: %1
+fr: Mémoire vidéo au plus haut : %1
+de: Videospeicher am höchsten: %1
+it: Memoria video al massimo: %1
+pt: Memória de vídeo no pico: %1
+pl: Pamięć wideo w szczycie: %1
+ru: Видеопамять на пике: %1
+ja: ビデオメモリの最大値: %1
+ko: 비디오 메모리 최고치: %1
+zh: 显存最高值：%1
+tw: 顯示記憶體最高值：%1
+#27
+es: Memoria del sistema libre en su punto más bajo: %1
+fr: Mémoire système libre au plus bas : %1
+de: Freier Arbeitsspeicher am niedrigsten: %1
+it: Memoria di sistema libera al minimo: %1
+pt: Memória livre do sistema no ponto mais baixo: %1
+pl: Wolna pamięć systemu w najniższym punkcie: %1
+ru: Свободная системная память на минимуме: %1
+ja: 空きシステムメモリの最小値: %1
+ko: 여유 시스템 메모리 최저치: %1
+zh: 可用系统内存最低值：%1
+tw: 可用系統記憶體最低值：%1
+#28
+es: La última acción del mod menu: %1
+fr: La dernière action du mod menu : %1
+de: Die letzte Aktion des Mod-Menüs: %1
+it: L'ultima azione del mod menu: %1
+pt: A última ação do mod menu: %1
+pl: Ostatnia akcja mod menu: %1
+ru: Последнее действие мод-меню: %1
+ja: Mod メニューの最後の操作: %1
+ko: 모드 메뉴의 마지막 동작: %1
+zh: 模组菜单的最后一个操作：%1
+tw: 模組選單的最後一個操作：%1
+#29
+es: Interruptores experimentales activados: %1
+fr: Interrupteurs expérimentaux activés : %1
+de: Experimentelle Schalter an: %1
+it: Interruttori sperimentali attivi: %1
+pt: Opções experimentais ativadas: %1
+pl: Włączone przełączniki eksperymentalne: %1
+ru: Включённые экспериментальные переключатели: %1
+ja: オンの実験的スイッチ: %1
+ko: 켜진 실험적 스위치: %1
+zh: 已打开的实验性开关：%1
+tw: 已開啟的實驗性開關：%1
+#30
+es: Cargado: %1
+fr: Chargé : %1
+de: Geladen: %1
+it: Caricato: %1
+pt: Carregado: %1
+pl: Załadowano: %1
+ru: Загружено: %1
+ja: 読み込み済み: %1
+ko: 로드됨: %1
+zh: 已加载：%1
+tw: 已載入：%1
+#31
+es: Aplica el perfil del controlador NVIDIA de larp, que agranda el heap de shaders
+fr: Appliquez le profil de pilote NVIDIA de larp, qui agrandit le tas de shaders
+de: Setze das NVIDIA-Treiberprofil von larp, das den Shader-Heap vergrößert
+it: Imposta il profilo del driver NVIDIA di larp, che aumenta l'heap degli shader
+pt: Aplique o perfil do driver NVIDIA do larp, que aumenta o heap de shaders
+pl: Ustaw profil sterownika NVIDIA dla larp, który powiększa stertę shaderów
+ru: Установите профиль драйвера NVIDIA для larp, он увеличивает кучу шейдеров
+ja: larp の NVIDIA ドライバープロファイルを設定します (シェーダーヒープが大きくなります)
+ko: 셰이더 힙을 늘리는 larp의 NVIDIA 드라이버 프로필을 설정하세요
+zh: 设置 larp 的 NVIDIA 驱动程序配置文件，它会增大着色器堆
+tw: 設定 larp 的 NVIDIA 驅動程式設定檔，它會加大著色器堆積
+#32
+es: Desactiva los interruptores experimentales para este juego
+fr: Désactivez les interrupteurs expérimentaux pour ce jeu
+de: Schalte die experimentellen Schalter für dieses Spiel aus
+it: Disattiva gli interruttori sperimentali per questo gioco
+pt: Desative as opções experimentais para este jogo
+pl: Wyłącz przełączniki eksperymentalne dla tej gry
+ru: Выключите экспериментальные переключатели для этой игры
+ja: このゲームの実験的スイッチをオフにします
+ko: 이 게임의 실험적 스위치를 끄세요
+zh: 为此游戏关闭实验性开关
+tw: 為此遊戲關閉實驗性開關
+#33
+es: Usa menos memoria de vídeo: los ajustes del asistente de memoria para este juego
+fr: Utilisez moins de mémoire vidéo : les réglages de l'assistant mémoire pour ce jeu
+de: Weniger Videospeicher nutzen: die Einstellungen des Speicherassistenten für dieses Spiel
+it: Usa meno memoria video: le impostazioni dell'assistente memoria per questo gioco
+pt: Use menos memória de vídeo: as configurações do assistente de memória para este jogo
+pl: Użyj mniej pamięci wideo: ustawienia asystenta pamięci dla tej gry
+ru: Используйте меньше видеопамяти: настройки помощника памяти для этой игры
+ja: ビデオメモリの使用を減らします: このゲーム用のメモリアシスタントの設定
+ko: 비디오 메모리를 덜 사용하세요: 이 게임용 메모리 도우미 설정
+zh: 减少显存用量：为此游戏使用内存助手的设置
+tw: 減少顯示記憶體用量：為此遊戲使用記憶體助手的設定
+#34
+es: Vacía la caché de larp en la página Runners (antes se hace una copia)
+fr: Videz le cache de larp sur la page Runners (une sauvegarde est faite avant)
+de: Leere den Cache von larp auf der Seite Runners (vorher wird eine Sicherung angelegt)
+it: Svuota la cache di larp nella pagina Runners (prima viene fatto un backup)
+pt: Limpe o cache do larp na página Runners (um backup é feito antes)
+pl: Wyczyść pamięć podręczną larp na stronie Runners (najpierw tworzona jest kopia)
+ru: Очистите кэш larp на странице Runners (сначала делается резервная копия)
+ja: Runners ページで larp のキャッシュを消去します (先にバックアップが作られます)
+ko: Runners 페이지에서 larp 캐시를 지우세요 (먼저 백업이 만들어집니다)
+zh: 在 Runners 页面清除 larp 的缓存（会先备份）
+tw: 在 Runners 頁面清除 larp 的快取（會先備份）
+#35
+es: Juega una vez sin mods: desactívalos en la tarjeta Mods
+fr: Jouez une fois sans mods : désactivez-les dans la carte Mods
+de: Spiele einmal ohne Mods: schalte sie auf der Mods-Karte aus
+it: Gioca una volta senza mod: disattivali nella scheda Mods
+pt: Jogue uma vez sem mods: desative-os no cartão Mods
+pl: Zagraj raz bez modów: wyłącz je na karcie Mods
+ru: Сыграйте один раз без модов: выключите их на карточке Mods
+ja: 一度 Mod なしでプレイします: Mods カードでオフにしてください
+ko: 모드 없이 한 번 플레이하세요: Mods 카드에서 끄세요
+zh: 不带模组玩一次：在 Mods 卡片中关闭它们
+tw: 不帶模組玩一次：在 Mods 卡片中關閉它們
+#36
+es: Prueba la otra versión de larp, o informa a LarpCity
+fr: Essayez l'autre version de larp, ou signalez-le à LarpCity
+de: Probiere den anderen larp-Build oder melde es LarpCity
+it: Prova l'altra build di larp, o segnalalo a LarpCity
+pt: Experimente a outra versão do larp ou relate à LarpCity
+pl: Wypróbuj drugą wersję larp lub zgłoś to LarpCity
+ru: Попробуйте другую сборку larp или сообщите об этом LarpCity
+ja: もう一方の larp ビルドを試すか、LarpCity に報告してください
+ko: 다른 larp 빌드를 사용하거나 LarpCity에 보고하세요
+zh: 试试另一个 larp 版本，或报告给 LarpCity
+tw: 試試另一個 larp 版本，或回報給 LarpCity
+#37
+es: Comprueba el archivo gráfico del juego
+fr: Vérifiez le fichier graphique du jeu
+de: Prüfe die Grafikdatei des Spiels
+it: Controlla il file grafico del gioco
+pt: Verifique o arquivo gráfico do jogo
+pl: Sprawdź plik graficzny gry
+ru: Проверьте графический файл игры
+ja: ゲームのグラフィックファイルを確認してください
+ko: 게임의 그래픽 파일을 확인하세요
+zh: 检查游戏的图形文件
+tw: 檢查遊戲的圖形檔案
+#38
+es: Qué ha pasado
+fr: Ce qui s'est passé
+de: Was passiert ist
+it: Cosa è successo
+pt: O que aconteceu
+pl: Co się stało
+ru: Что произошло
+ja: 何が起きたか
+ko: 무슨 일이 있었나
+zh: 发生了什么
+tw: 發生了什麼
+#39
+es: Guardar informe
+fr: Enregistrer le rapport
+de: Bericht speichern
+it: Salva rapporto
+pt: Salvar relatório
+pl: Zapisz raport
+ru: Сохранить отчёт
+ja: レポートを保存
+ko: 보고서 저장
+zh: 保存报告
+tw: 儲存報告
+#40
+es: Última sesión
+fr: Dernière session
+de: Letzte Sitzung
+it: Ultima sessione
+pt: Última sessão
+pl: Ostatnia sesja
+ru: Последний сеанс
+ja: 前回のセッション
+ko: 마지막 세션
+zh: 上次会话
+tw: 上次工作階段
+#41
+es: Causa
+fr: Cause
+de: Ursache
+it: Causa
+pt: Causa
+pl: Przyczyna
+ru: Причина
+ja: 原因
+ko: 원인
+zh: 原因
+tw: 原因
+#42
+es: %1 (posible)
+fr: %1 (possible)
+de: %1 (möglich)
+it: %1 (possibile)
+pt: %1 (possível)
+pl: %1 (możliwe)
+ru: %1 (возможно)
+ja: %1 (可能性あり)
+ko: %1 (가능성 있음)
+zh: %1（可能）
+tw: %1（可能）
+#43
+es: De dónde sale: %1
+fr: D'où cela vient : %1
+de: Woher das stammt: %1
+it: Da dove viene: %1
+pt: De onde vem: %1
+pl: Skąd to pochodzi: %1
+ru: Откуда это: %1
+ja: 根拠: %1
+ko: 출처: %1
+zh: 来源：%1
+tw: 來源：%1
+#44
+es: Evidencia
+fr: Indices
+de: Belege
+it: Prove
+pt: Evidências
+pl: Dowody
+ru: Признаки
+ja: 根拠となる情報
+ko: 근거
+zh: 证据
+tw: 證據
+#45
+es: Qué probar
+fr: Que tester
+de: Was du versuchen kannst
+it: Cosa provare
+pt: O que tentar
+pl: Co wypróbować
+ru: Что попробовать
+ja: 試すこと
+ko: 시도할 것
+zh: 可以尝试的
+tw: 可以嘗試的

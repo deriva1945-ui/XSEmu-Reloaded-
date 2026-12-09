@@ -289,6 +289,27 @@ Plan «el lanzador se aparta mientras larp juega», tareas 1 a 5, un commit por 
   no aparece sola se salta. Probarla de verdad exigiría poner el juego falso en primer plano y
   quitarle el foco al escritorio del usuario.
 
+## Duodécima sesión (9 de diciembre de 2026): el informe de la partida (plan 3)
+
+Plan «informe de partida y clasificador», tareas 1 a 6, un commit por tarea en `reloaded`.
+
+- **Lectura de registros** (`e1674521`): `SessionReport` lee `crashes.log` (desde el tamaño que tenía
+  al empezar la sesión), `play.log` y el registro del mod menu (`shvi.log`).
+- **Clasificador** (`ab49ff04`): `runners/diagnosis-rules.json`, 13 reglas con su fuente y su certeza,
+  con esquema, comprobación en Python (`scripts/check_diagnosis_rules.py`) y `Diagnosis` en C++, que
+  lleva las reglas incorporadas en el ejecutable.
+- **Memoria de vídeo del juego** (`5410e31f`): `GpuProcessMemory` lee el contador «GPU Process Memory»
+  de Windows (PDH, parte de Windows) en cada sondeo de 2 s que ya existía; una lectura cuesta menos de
+  0,01 ms de CPU. `tst_quiet` sigue por debajo del 0,5 %.
+- **El informe al terminar** (`c1305cb1`): `EmulatorController` apunta al empezar dónde están los
+  registros y su tamaño, y al terminar construye y guarda el informe. `fake-xsemu` tiene el escenario
+  `larp_crash`, y `tst_sessionreport` juega con él de principio a fin.
+- **La tarjeta «Qué ha pasado»** (`37c7b393`): `SessionReport::describe` y la tarjeta en la ficha;
+  `tst_whathappened` comprueba la causa, la evidencia, aplicar y deshacer el remedio, y el ZIP.
+- **Idiomas**: 45 textos nuevos en los 12 idiomas (`scripts/i18n_data/plan3.*`).
+- **Sin cubrir**: no se ha probado con un cuelgue real de larp (no se lanza el juego); las pruebas
+  usan registros con el formato de larp 1.2.6. El contador de memoria de vídeo solo existe en Windows.
+
 ## Aviso
 
 Durante la sesión se instaló el paquete de Python `jsonschema` (con `pip`) para ejecutar el

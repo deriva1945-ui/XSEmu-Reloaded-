@@ -299,6 +299,24 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
 - Medido con una partida de prueba: el lanzador entero gasta menos del 0,5 % de un núcleo mientras se
   juega.
 
+## Qué ha pasado en la última partida
+
+- Al acabar una partida de larp o larp-amd, el lanzador lee lo que dejaron larp, el juego y los mods
+  en esa sesión, y solo lo de esa sesión: la entrada nueva del registro de cuelgues del juego,
+  `play.log` (el heap de shaders de NVIDIA y si el dispositivo gráfico se perdió) y la última acción
+  del mod menu. Lo junta con la memoria de vídeo que usó el juego (el contador de Windows, cada 2 s),
+  la memoria libre más baja del PC, los mods cargados y los interruptores experimentales activos, y lo
+  guarda como informe en `sessions\<id>.report.json` de los datos del lanzador. El anterior se guarda
+  como `.report.prev.json`.
+- Un clasificador con reglas en `runners/diagnosis-rules.json` da la causa probable: la tarjeta gráfica
+  perdida, sin memoria de vídeo o de sistema, el mod menu u otro mod, un interruptor experimental, el
+  código del juego, larp mismo, el archivo gráfico del juego, o una salida limpia. Cada regla dice si
+  es segura o posible y de dónde sale.
+- En la ficha del juego, la tarjeta de cuelgues pasa a «Qué ha pasado»: cómo terminó, la causa, la
+  evidencia y qué probar. Los remedios que cambian ajustes son los del médico de cuelgues, y se pueden
+  deshacer. «Guardar informe» hace el ZIP de los registros, ahora con el informe de la sesión dentro.
+  No se envía nada.
+
 ## Actualizaciones del lanzador
 
 - "Actualizar" abre primero un diálogo con las notas de la versión y el enlace a su página; solo se
