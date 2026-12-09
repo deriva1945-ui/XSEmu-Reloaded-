@@ -12,7 +12,9 @@ Services::Services(QObject* parent)
     , warmup(settings, gate)
     , covers(settings)
     , updates(settings, gate)
+    , pcScanner(Paths::launcherDataDir())
 {
+    pcScanner.setBusy([this] { return emulator.isActive() || warmup.isActive(); });
     runners.setSettings(&settings);
     runners.setInUseCheck([this](const QString& id) -> QString {
         if (gate.owner() == ProcessGate::Owner::Saves)

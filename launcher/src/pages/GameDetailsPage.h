@@ -57,6 +57,9 @@ private:
     void addCrashDoctor(const GameTuning::Diagnosis& diag, const RunnerSpec& runner, bool applied);
     void addMemoryAssistant(const RunnerSpec* runner);
     void addLarpSyncNotice(const RunnerSpec* runner);
+    void addPcScan(const RunnerSpec* runner); // XSEmu Reloaded, plan 4: "This PC" and Analyze my PC
+    void openPcScan(bool asked);
+    QString pcScanNote() const;
     QString remedyText(const QList<GameTuning::Change>& changes) const;
     void chooseOverride(int index, const QVariant& value);
     void refreshRunProfile();
@@ -113,4 +116,7 @@ private:
     double m_worstMs = 0;
     qint64 m_heldPeak = -1;
     qint64 m_freeMinMb = -1;
+
+    Label* m_pcScanNote = nullptr; // the This PC row's note, rebuilt with the overrides card
+    QString m_pcScanFor;           // the game the background scan was last checked for
 };

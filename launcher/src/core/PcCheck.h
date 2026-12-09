@@ -4,6 +4,9 @@
 #include <QString>
 
 struct HardwareInfo;
+namespace PcScan {
+struct Result;
+}
 
 // XSEmu Reloaded: the first launch's look at this PC, one line a check: Windows, the GPU and which
 // larp build suits it, its driver, video memory (with the memory assistant's advice), RAM and a
@@ -24,6 +27,9 @@ struct Input {
 };
 
 QList<Item> check(const HardwareInfo& hw, const Input& in);
+// Plan 4: the lines the scan adds (PcScan): the monitor, the CPU, the RAM's speed, the disks, the power
+// plan, Game Mode, HAGS and larp's NVIDIA profile. A value the scan could not read gives no line.
+QList<Item> scanItems(const PcScan::Result& scan);
 
 // This PC's Windows and the pads XInput sees now (xinput1_4.dll from System32, loaded only for this).
 Input current();

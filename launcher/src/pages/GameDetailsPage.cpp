@@ -27,6 +27,8 @@
 #include "core/LarpSettingsSync.h"
 #include "core/LaunchConfig.h"
 #include "core/Paths.h"
+#include "core/PcCheck.h"
+#include "core/PcScan.h"
 #include "core/RunnerReports.h"
 #include "core/ShaderCacheInfo.h"
 #include "shell/LaunchErrors.h"
@@ -682,6 +684,14 @@ GameDetailsPage::GameDetailsPage(Services& services, QWidget* parent)
             refresh();
     });
     connect(&m_s.emulator, &EmulatorController::stateChanged, this, &GameDetailsPage::refresh);
+    connect(&m_s.pcScanner, &PcScanner::started, this, [this] {
+        if (m_pcScanNote)
+            m_pcScanNote->setText(pcScanNote());
+    });
+    connect(&m_s.pcScanner, &PcScanner::finished, this, [this] {
+        if (m_pcScanNote)
+            m_pcScanNote->setText(pcScanNote());
+    });
     // held while the player is in the game and the launcher steps aside (QuietMode); caught up after
     auto* statsGate = new QuietGate(this, [this] { onStats(); });
     connect(&m_s.emulator, &EmulatorController::statsChanged, statsGate, &QuietGate::request);
@@ -1233,6 +1243,7 @@ void GameDetailsPage::refreshOverrides()
     }
     addMemoryAssistant(runner);
     addLarpSyncNotice(runner);
+    addPcScan(runner);
     m_overrides->end();
     m_overrideControls = controls;
     m_overrideRows = rows;
@@ -1652,6 +1663,91 @@ void GameDetailsPage::addMemoryAssistant(const RunnerSpec* runner)
                            Label::Style::Caption, Theme::Role::Text3);
     note->setWordWrap(true);
     m_overrides->addRow(XT("Memory assistant"), box, note, QStringLiteral("#vram"), Qt::AlignLeft);
+}
+
+// XSEmu Reloaded, plan 4: the This PC row at the end of the Per-game overrides card. Opening a larp
+// game's details looks, in the background, whether the PC changed since its last scan (the GPU, its
+// driver, the RAM or the monitor) and scans it again only then; "Analyze my PC" scans now and shows it.
+void GameDetailsPage::addPcScan(const RunnerSpec* runner)
+{
+    m_pcScanNote = nullptr;
+    if (!runner || runner->speaksCoreProtocol() || !m_s.hardware.ready())
+        return;
+    if (m_pcScanFor != m_game.titleId() && !m_s.pcScanner.scanning()) {
+        const PcScan::Where where{m_game.folder, m_s.runners.cachePath(runner->id)};
+        if (m_s.pcScanner.start(m_s.hardware.info(), where, false))
+            m_pcScanFor = m_game.titleId();
+    }
+    auto* box = new QWidget;
+    auto* row = new QHBoxLayout(box);
+    row->setContentsMargins(0, 0, 0, 0);
+    row->setSpacing(8);
+    auto* b = new Button(XT("Analyze my PC"), Button::Variant::Secondary, Button::Size::Small);
+    b->setObjectName(QStringLiteral("analyzePc"));
+    connect(b, &Button::clicked, this, [this] { openPcScan(true); });
+    row->addWidget(b);
+    row->addStretch(1);
+    m_pcScanNote = new Label(pcScanNote(), Label::Style::Caption, Theme::Role::Text3);
+    m_pcScanNote->setObjectName(QStringLiteral("pcScanNote"));
+    m_pcScanNote->setWordWrap(true);
+    m_overrides->addRow(XT("This PC"), box, m_pcScanNote, QStringLiteral("#pcscan"), Qt::AlignLeft);
+}
+
+QString GameDetailsPage::pcScanNote() const
+{
+    if (m_s.pcScanner.scanning())
+        return XT("Analyzing this PC…");
+    if (m_s.pcScanner.hasResult() && m_s.pcScanner.result().scannedAt.isValid())
+        return XT("Analyzed %1").arg(Format::ago(m_s.pcScanner.result().scannedAt.toLocalTime()));
+    return XT("The monitor, CPU, memory, disks, power plan and Windows' gaming settings, read without changing anything.");
+}
+
+void GameDetailsPage::openPcScan(bool asked)
+{
+    const RunnerSpec* runner = m_s.emulator.runnerFor(m_game);
+    auto* d = new Dialog(window(), 620);
+    d->setObjectName(QStringLiteral("pcScanDialog"));
+    d->setTitle(XT("This PC"));
+    auto* lines = new QVBoxLayout;
+    lines->setSpacing(8);
+    d->body()->addLayout(lines);
+    const auto fill = [this, lines] {
+        while (QLayoutItem* item = lines->takeAt(0)) {
+            delete item->widget();
+            delete item;
+        }
+        if (m_s.pcScanner.scanning() || !m_s.pcScanner.hasResult()) {
+            lines->addWidget(new Label(m_s.pcScanner.scanning() ? XT("Analyzing this PC…") : XT("Close the game first."),
+                                       Label::Style::Small, Theme::Role::Text3));
+            return;
+        }
+        QList<PcCheck::Item> items = PcCheck::check(m_s.hardware.info(), PcCheck::current());
+        items += PcCheck::scanItems(m_s.pcScanner.result());
+        for (const PcCheck::Item& item : items) {
+            auto* line = new QWidget;
+            auto* lv = new QVBoxLayout(line);
+            lv->setContentsMargins(0, 0, 0, 0);
+            lv->setSpacing(2);
+            const Theme::Role role = item.level == PcCheck::Item::Level::Warn ? Theme::Role::Warning
+                                   : item.level == PcCheck::Item::Level::Note ? Theme::Role::Text
+                                                                              : Theme::Role::Success;
+            lv->addWidget(new Label(item.title, Label::Style::SmallMedium, role));
+            if (!item.detail.isEmpty()) {
+                auto* detail = new Label(item.detail, Label::Style::Caption, Theme::Role::Text3);
+                detail->setWordWrap(true);
+                lv->addWidget(detail);
+            }
+            lines->addWidget(line);
+        }
+    };
+    if (asked && runner && m_s.hardware.ready())
+        m_s.pcScanner.start(m_s.hardware.info(), {m_game.folder, m_s.runners.cachePath(runner->id)}, true);
+    fill();
+    connect(&m_s.pcScanner, &PcScanner::finished, d, fill);
+    auto* close = new Button(XT("Close"), Button::Variant::Secondary, Button::Size::Small);
+    connect(close, &Button::clicked, d, &Dialog::dismiss);
+    d->addButton(close);
+    d->open();
 }
 
 // XSEmu Reloaded: once larp's settings moved into its own files (LarpSettingsSync::migrateOnce), a

@@ -4,7 +4,9 @@
 #include "GameTuning.h"
 #include "HardwareInfo.h"
 #include "Language.h"
+#include "PcScan.h"
 
+#include <QDir>
 #include <QOperatingSystemVersion>
 
 #ifdef Q_OS_WIN
@@ -75,6 +77,86 @@ QList<Item> check(const HardwareInfo& hw, const Input& in)
         out.append({L::Ok, in.gamepads == 1 ? XT("1 gamepad connected") : XT("%1 gamepads connected").arg(in.gamepads), QString()});
     else if (in.gamepads == 0)
         out.append({L::Note, XT("No gamepad connected"), XT("Keyboard and mouse work too. A gamepad plugged in later is found when the game starts.")});
+    return out;
+}
+
+namespace {
+const char* const kPowerSaver = "a1841308-3542-4fcb-a0c1-bf6a7d4f0e5b";
+constexpr qint64 kLowFreeBytes = 30LL << 30;
+
+void addDisk(QList<Item>& out, const PcScan::Disk& d, const QString& what)
+{
+    using L = Item::Level;
+    using PcScan::Tri;
+    if (d.freeBytes < 0 || d.root.isEmpty())
+        return;
+    const QString drive = QDir::toNativeSeparators(d.root);
+    const QString free = XT("%1: %2 free on %3").arg(what, Format::gigabytes(d.freeBytes, 0), drive);
+    if (d.ssd == Tri::No)
+        out.append({L::Warn, free, XT("A hard drive: loading and streaming the world are much slower than from an SSD.")});
+    else if (d.freeBytes < kLowFreeBytes)
+        out.append({L::Warn, free, XT("Little space left: the shader cache and the save copies need room to grow.")});
+    else
+        out.append({L::Ok, free, d.ssd == Tri::Yes ? XT("An SSD.") : QString()});
+}
+}
+
+QList<Item> scanItems(const PcScan::Result& scan)
+{
+    using L = Item::Level;
+    using PcScan::Tri;
+    QList<Item> out;
+
+    const PcScan::Display& d = scan.display;
+    if (d.width > 0) {
+        const QString title = d.refreshHz > 0 ? XT("Monitor: %1 × %2 at %3 Hz").arg(d.width).arg(d.height).arg(d.refreshHz)
+                                              : XT("Monitor: %1 × %2").arg(d.width).arg(d.height);
+        const QString hdr = d.hdr == Tri::Yes ? XT("HDR is on.") : d.hdr == Tri::No ? XT("HDR is off.") : QString();
+        out.append({L::Ok, title, hdr});
+    }
+
+    if (!scan.cpuName.isEmpty())
+        out.append({L::Ok, scan.cpuName,
+                    scan.cpuCores > 0 ? XT("%1 cores, %2 threads").arg(scan.cpuCores).arg(scan.cpuThreads) : QString()});
+
+    const PcScan::RamSpeed& ram = scan.ram;
+    if (ram.configuredMts > 0 && ram.ratedMts > 0 && ram.configuredMts * 10 < ram.ratedMts * 9)
+        out.append({L::Note, XT("Memory runs at %1 MT/s of its rated %2").arg(ram.configuredMts).arg(ram.ratedMts),
+                    XT("XMP or EXPO in the PC's firmware (BIOS) sets the rated speed. The launcher does not change it.")});
+    else if (ram.configuredMts > 0)
+        out.append({L::Ok, XT("Memory runs at %1 MT/s").arg(ram.configuredMts), QString()});
+
+    addDisk(out, scan.gameDisk, XT("Game"));
+    if (scan.cacheDisk.root != scan.gameDisk.root)
+        addDisk(out, scan.cacheDisk, XT("Cache"));
+
+    if (!scan.powerPlanGuid.isEmpty()) {
+        const QString name = scan.powerPlanName.isEmpty() ? scan.powerPlanGuid : scan.powerPlanName;
+        if (scan.powerPlanGuid == QLatin1String(kPowerSaver))
+            out.append({L::Warn, XT("Power plan: %1").arg(name),
+                        XT("A power saving plan slows the CPU and the GPU down: pick Balanced or High performance in Windows' power settings.")});
+        else
+            out.append({L::Ok, XT("Power plan: %1").arg(name), QString()});
+    }
+
+    if (scan.gameMode == Tri::Yes)
+        out.append({L::Ok, XT("Game Mode is on"), QString()});
+    else if (scan.gameMode == Tri::No)
+        out.append({L::Note, XT("Game Mode is off"), XT("Windows' Game Mode puts the game first. It is in Windows' Settings, under Gaming.")});
+
+    if (scan.hags == Tri::Yes)
+        out.append({L::Ok, XT("Hardware-accelerated GPU scheduling is on"), QString()});
+    else if (scan.hags == Tri::No)
+        out.append({L::Note, XT("Hardware-accelerated GPU scheduling is off"),
+                    XT("Frame generation needs it. It is in Windows' Settings, under System, Display, Graphics.")});
+
+    if (scan.nvidiaProfile == Tri::Yes)
+        out.append({L::Ok, scan.nvidiaShaderHeapMiB > 0 ? XT("larp's NVIDIA profile is set: shader heap %1 MiB").arg(scan.nvidiaShaderHeapMiB)
+                                                        : XT("larp's NVIDIA profile is set"),
+                    QString()});
+    else if (scan.nvidiaProfile == Tri::No)
+        out.append({L::Warn, XT("larp's NVIDIA profile is not set"),
+                    XT("Without it the shader heap stays at the driver's 512 MiB. The Runners page sets it, with Windows' administrator prompt.")});
     return out;
 }
 

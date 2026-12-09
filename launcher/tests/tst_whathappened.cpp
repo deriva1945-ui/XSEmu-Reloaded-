@@ -1,6 +1,7 @@
 // XSEmu Reloaded, plan 3: Game details' "What happened" card, from the last larp session's report
 // (SessionReport): the cause, the evidence and what to try; the crash doctor's remedy applied and
 // taken back through GameTuning; "Save report" making the ZIP with the session's report in it.
+// Plan 4: the overrides card's This PC row, its background scan and the Analyze my PC dialog.
 #include "AppSettings.h"
 #include "app/Services.h"
 #include "shell/MainWindow.h"
@@ -12,6 +13,7 @@
 #include "Runner.h"
 #include "RunnerManager.h"
 #include "SessionReport.h"
+#include "PcScan.h"
 #include "pages/GameDetailsPage.h"
 #include "widgets/Button.h"
 #include "widgets/Toggle.h"
@@ -24,6 +26,7 @@
 #include <QLabel>
 #include <QStandardPaths>
 #include <QTemporaryDir>
+#include <QSignalSpy>
 #include <QTest>
 
 // file:// addresses the page opens (the ZIP's folder) land here instead of in Explorer
@@ -40,6 +43,7 @@ class TestWhatHappened : public QObject {
 private slots:
     void initTestCase();
     void theCardSaysWhatHappened();
+    void analyzeMyPc();
 
 private:
     QTemporaryDir m_dir;
@@ -171,6 +175,63 @@ void TestWhatHappened::theCardSaysWhatHappened()
     QVERIFY(z.readAll().contains("session-report.json"));
     QVERIFY(!catcher.opened.isEmpty()); // the folder was "opened", into the catcher
     QDesktopServices::unsetUrlHandler(QStringLiteral("file"));
+    QTRY_VERIFY_WITH_TIMEOUT(!s.pcScanner.scanning(), 15000); // the details' background scan, done before the next test
+}
+
+void TestWhatHappened::analyzeMyPc()
+{
+    QFile::remove(PcScan::savedPath(Paths::launcherDataDir()));
+    Services s;
+    s.settings.setFirstLaunchDone(true);
+    s.settings.setGameFolders({m_dir.filePath(QStringLiteral("games"))});
+    s.library.rescanNow();
+    Game game;
+    for (const Game& g : s.library.games()) {
+        if (g.title() == QLatin1String("Signal Garden"))
+            game = g;
+    }
+    QVERIFY(game.isValid());
+    const QString larp = QStringLiteral("larp");
+    RunnerManager::Status installed;
+    installed.state = RunnerManager::State::Installed;
+    installed.installedVersion = Runners::find(larp)->pinnedVersion();
+    installed.pinnedVersion = installed.installedVersion;
+    installed.executable = m_dir.filePath(QStringLiteral("larp/bin/larp.exe"));
+    s.runners.simulateForScreenshot(larp, installed);
+    s.settings.setGameOverride(game.titleId(), QStringLiteral("runner"), larp);
+    QTRY_VERIFY_WITH_TIMEOUT(s.hardware.ready(), 15000);
+
+    QSignalSpy done(&s.pcScanner, &PcScanner::finished);
+    MainWindow w(s);
+    w.resize(1280, 900);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    w.showGameDetails(game);
+    // opening the launcher and the details checks in the background; with no scan saved, one scans and saves
+    QTRY_VERIFY_WITH_TIMEOUT(!done.isEmpty() && !s.pcScanner.scanning(), 15000);
+    QCOMPARE(done.at(0).at(0).toBool(), true);
+    QVERIFY(QFile::exists(PcScan::savedPath(Paths::launcherDataDir())));
+    QLabel* note = find<QLabel>(w.gameDetailsPage(), QStringLiteral("pcScanNote"));
+    QVERIFY(note);
+    QTRY_VERIFY2(note->text().startsWith(QStringLiteral("Analyzed")), qPrintable(note->text()));
+    QCOMPARE(s.pcScanner.result().scannedAt.isValid(), true);
+
+    Button* analyze = find<Button>(w.gameDetailsPage(), QStringLiteral("analyzePc"));
+    QVERIFY(analyze);
+    QTRY_VERIFY_WITH_TIMEOUT(!s.pcScanner.scanning(), 15000); // Quick Start's own check, if any
+    done.clear();
+    analyze->click();
+    QWidget* dialog = nullptr;
+    QTRY_VERIFY((dialog = w.findChild<QWidget*>(QStringLiteral("pcScanDialog"))) != nullptr);
+    QVERIFY(done.wait(15000)); // asked by hand: a new scan
+    QCOMPARE(done.takeFirst().at(0).toBool(), true);
+    QApplication::processEvents();
+    const QString text = shownText(dialog);
+#ifdef Q_OS_WIN
+    QVERIFY2(text.contains(QStringLiteral("Monitor:")), qPrintable(text));
+    QVERIFY2(text.contains(QStringLiteral("Power plan:")), qPrintable(text));
+#endif
+    QVERIFY2(!text.contains(QStringLiteral("Analyzing this PC")), qPrintable(text));
 }
 
 QTEST_MAIN(TestWhatHappened)

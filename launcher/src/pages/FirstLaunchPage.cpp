@@ -8,6 +8,7 @@
 #include "core/HardwareInfo.h"
 #include "core/LaunchConfig.h"
 #include "core/PcCheck.h"
+#include "core/PcScan.h"
 #include "settings/SettingsKit.h"
 #include "shell/LaunchErrors.h"
 #include "theme/Theme.h"
@@ -411,7 +412,13 @@ QWidget* FirstLaunchPage::buildConsole()
             lines->addWidget(new Label(XT("Reading this PC…"), Label::Style::Small, Theme::Role::Text3));
             return;
         }
-        for (const PcCheck::Item& item : PcCheck::check(m_s.hardware.info(), PcCheck::current())) {
+        // plan 4: the scan's lines once it is in (started below, in the background)
+        QList<PcCheck::Item> items = PcCheck::check(m_s.hardware.info(), PcCheck::current());
+        if (m_s.pcScanner.hasResult() && !m_s.pcScanner.scanning())
+            items += PcCheck::scanItems(m_s.pcScanner.result());
+        else if (m_s.pcScanner.scanning())
+            items.append({PcCheck::Item::Level::Note, XT("Analyzing this PC…"), QString()});
+        for (const PcCheck::Item& item : items) {
             auto* line = new QWidget;
             auto* lv = new QVBoxLayout(line);
             lv->setContentsMargins(0, 0, 0, 0);
@@ -428,9 +435,15 @@ QWidget* FirstLaunchPage::buildConsole()
             lines->addWidget(line);
         }
     };
-    showChecks();
-    connect(&m_s.hardware, &HardwareMonitor::changed, pcCard, showChecks);
-    connect(again, &Button::clicked, pcCard, showChecks);
+    const auto scan = [this, showChecks](bool asked) {
+        if (m_s.hardware.ready())
+            m_s.pcScanner.start(m_s.hardware.info(), {}, asked);
+        showChecks();
+    };
+    scan(false);
+    connect(&m_s.hardware, &HardwareMonitor::changed, pcCard, [scan] { scan(false); });
+    connect(&m_s.pcScanner, &PcScanner::finished, pcCard, showChecks);
+    connect(again, &Button::clicked, pcCard, [scan] { scan(true); });
     return page;
 }
 

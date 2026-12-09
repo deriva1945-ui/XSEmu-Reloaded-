@@ -97,7 +97,8 @@ Tri triFrom(const QString& s);
 // The scan for the UI: on a worker thread, never while busy() (a game or a warm-up running), one at a
 // time. Start it only once HardwareMonitor is ready. Without asked it scans only when due: none saved
 // yet, or the GPU, its driver, the RAM or the monitor changed since; otherwise it hands back the saved
-// one. Each new scan is saved in <launcher data>/pcscan.json.
+// one. Each new scan is saved in <launcher data>/pcscan.json. Asked by hand while one runs, it scans
+// again right after (the click is never lost).
 class PcScanner : public QObject {
     Q_OBJECT
 public:
@@ -118,4 +119,7 @@ private:
     bool m_scanning = false;
     bool m_has = false;
     PcScan::Result m_result;
+    bool m_askedNext = false;
+    HardwareInfo m_nextHw;
+    PcScan::Where m_nextWhere;
 };

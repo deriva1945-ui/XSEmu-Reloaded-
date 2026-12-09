@@ -538,8 +538,16 @@ PcScanner::PcScanner(const QString& dataDir, QObject* parent)
 
 bool PcScanner::start(const HardwareInfo& hw, const PcScan::Where& where, bool asked)
 {
-    if (m_scanning || (m_busy && m_busy()))
+    if (m_busy && m_busy())
         return false;
+    if (m_scanning) {
+        if (!asked)
+            return false;
+        m_askedNext = true;
+        m_nextHw = hw;
+        m_nextWhere = where;
+        return true;
+    }
     m_scanning = true;
     emit started();
     const QPointer<PcScanner> self = this;
@@ -564,6 +572,10 @@ bool PcScanner::start(const HardwareInfo& hw, const PcScan::Where& where, bool a
             self->m_result = r;
             self->m_has = true;
             emit self->finished(scanned);
+            if (self && self->m_askedNext && !self->m_scanning) {
+                self->m_askedNext = false;
+                self->start(self->m_nextHw, self->m_nextWhere, true);
+            }
         });
     });
     return true;

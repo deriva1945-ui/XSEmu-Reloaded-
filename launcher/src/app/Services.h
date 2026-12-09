@@ -5,6 +5,7 @@
 #include "core/EmulatorController.h"
 #include "core/HardwareInfo.h"
 #include "core/Library.h"
+#include "core/PcScan.h"
 #include "core/ProcessGate.h"
 #include "core/RunnerManager.h"
 #include "core/RunnerSetup.h"
@@ -37,6 +38,7 @@ public:
     Toolchains toolchains;
     UpdateService updates;
     HardwareMonitor hardware;
+    PcScanner pcScanner; // XSEmu Reloaded, plan 4: the PC scan, never while a game or a warm-up runs
 
     // A game's cover art decoded once and kept in memory (null when there is none), so refreshes and
     // paints never decode from disk. Dropped when the art changes.

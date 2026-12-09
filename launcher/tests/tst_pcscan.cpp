@@ -239,9 +239,10 @@ void TestPcScan::scannerOnlyWhenDue()
 
     QSignalSpy done(&scanner, &PcScanner::finished);
     QVERIFY(scanner.start(hw, {dir.path(), {}}, false));
-    QVERIFY(!scanner.start(hw, {dir.path(), {}}, true)); // one at a time
+    QVERIFY(!scanner.start(hw, {dir.path(), {}}, false)); // one at a time
     QVERIFY(done.wait(10000));
     QCOMPARE(done.takeFirst().at(0).toBool(), true); // none saved: scanned
+    QVERIFY(!scanner.scanning());
     QVERIFY(QFile::exists(PcScan::savedPath(dir.path())));
     QVERIFY(scanner.hasResult());
     QCOMPARE(scanner.result().gpuName, hw.gpuName);
@@ -259,6 +260,13 @@ void TestPcScan::scannerOnlyWhenDue()
     QVERIFY(scanner.start(hw, {dir.path(), {}}, true)); // asked by hand
     QVERIFY(done.wait(10000));
     QCOMPARE(done.takeFirst().at(0).toBool(), true);
+
+    // asked by hand while a background check runs: the click waits its turn and scans after it
+    QVERIFY(scanner.start(hw, {dir.path(), {}}, false));
+    QVERIFY(scanner.start(hw, {dir.path(), {}}, true));
+    QTRY_COMPARE_WITH_TIMEOUT(done.count(), 2, 10000);
+    QCOMPARE(done.at(0).at(0).toBool(), false);
+    QCOMPARE(done.at(1).at(0).toBool(), true);
 }
 
 QTEST_GUILESS_MAIN(TestPcScan)
