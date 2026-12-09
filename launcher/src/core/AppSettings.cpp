@@ -248,6 +248,10 @@ bool AppSettings::adaptiveMemory() const { return read(Key::AdaptiveMemory, fals
 void AppSettings::setAdaptiveMemory(bool on) { write(Key::AdaptiveMemory, on); }
 bool AppSettings::gamepadMenu() const { return read(Key::GamepadMenu, true).toBool(); }
 void AppSettings::setGamepadMenu(bool on) { write(Key::GamepadMenu, on); }
+bool AppSettings::gamePause() const { return read(Key::GamePause, false).toBool(); }
+void AppSettings::setGamePause(bool on) { write(Key::GamePause, on); }
+int AppSettings::gamePauseLimitMinutes() const { return qBound(0, read(Key::GamePauseLimit, 0).toInt(), 24 * 60); }
+void AppSettings::setGamePauseLimitMinutes(int minutes) { write(Key::GamePauseLimit, qBound(0, minutes, 24 * 60)); }
 bool AppSettings::tvModeAtStart() const { return read(Key::TvModeAtStart, false).toBool(); }
 void AppSettings::setTvModeAtStart(bool on) { write(Key::TvModeAtStart, on); }
 int AppSettings::textScale() const

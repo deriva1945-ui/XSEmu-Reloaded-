@@ -92,6 +92,8 @@ public:
         static constexpr const char* ScriptEnd = "play/scriptEnd";               // XSEmu Reloaded
         static constexpr const char* AdaptiveMemory = "play/adaptiveMemory";     // XSEmu Reloaded
         static constexpr const char* GamepadMenu = "play/gamepadMenu";           // XSEmu Reloaded
+        static constexpr const char* GamePause = "play/gamePause";               // XSEmu Reloaded
+        static constexpr const char* GamePauseLimit = "play/gamePauseLimitMinutes"; // XSEmu Reloaded
         static constexpr const char* TvModeAtStart = "app/tvModeAtStart";        // XSEmu Reloaded
         static constexpr const char* TextScale = "app/textScale";                // XSEmu Reloaded
         static constexpr const char* ReduceMotion = "app/reduceMotion";          // XSEmu Reloaded
@@ -215,6 +217,12 @@ public:
     void setAdaptiveMemory(bool on);
     bool gamepadMenu() const;
     void setGamepadMenu(bool on);
+    // XSEmu Reloaded: Pause, freezing the game's processes (GamePause), off by default; and the longest a
+    // pause may last in minutes (Advanced), 0: no limit
+    bool gamePause() const;
+    void setGamePause(bool on);
+    int gamePauseLimitMinutes() const;
+    void setGamePauseLimitMinutes(int minutes);
     bool tvModeAtStart() const;
     void setTvModeAtStart(bool on);
     int textScale() const;

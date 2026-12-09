@@ -37,6 +37,7 @@
 #include <QLocale>
 
 #include <atomic>
+#include <limits>
 
 #ifdef Q_OS_WIN
 #ifndef NOMINMAX
@@ -74,10 +75,20 @@ EmulatorController::EmulatorController(AppSettings& settings, ProcessGate& gate,
     connect(&m_memoryTimer, &QTimer::timeout, this, &EmulatorController::pollMemory);
     m_titleTimer.setInterval(1000);
     connect(&m_titleTimer, &QTimer::timeout, this, &EmulatorController::pollTitle);
+    m_freezeLimit.setSingleShot(true);
+    connect(&m_freezeLimit, &QTimer::timeout, this, [this] {
+        if (frozen()) {
+            note(XT("The pause reached its longest time: the game goes on."));
+            unfreeze();
+        }
+    });
 }
 
 EmulatorController::~EmulatorController()
 {
+    // a frozen game is thawed before anything else, whatever ends the launcher
+    if (m_freeze)
+        m_freeze->resume();
     if (m_process && m_process->state() != QProcess::NotRunning) {
         m_process->disconnect(this);
         m_process->killTree();
@@ -269,6 +280,12 @@ bool EmulatorController::start(const Game& game, quintptr hostWindow, QString* e
     m_killed = false;
     m_playedMs = 0;
     m_playClock.invalidate();
+    if (m_freeze)
+        m_freeze->reset();
+    m_freezeLimit.stop();
+    m_perfFrom = 0;
+    m_stallsAtFreeze = -1;
+    m_stallsPaused = 0;
     m_overlay = spec.canOverlay && m_settings.gameOverrides(game.titleId()).value(QStringLiteral("overlay"), m_settings.overlayDefault()).toBool();
     if (!spec.speaksCoreProtocol())
         return startRunner(spec, game, error);
@@ -594,7 +611,7 @@ void EmulatorController::pollTitle()
         m_stats.fps = t.fps;
         m_stats.frameMs = t.msPerFrame >= 0 ? std::optional<double>(t.msPerFrame) : std::nullopt;
         // while it loads pipelines the rate says nothing about play
-        if (!t.loadingPipelines)
+        if (!t.loadingPipelines && m_playClock.elapsed() >= m_perfFrom)
             m_perf.add(t.fps, t.msPerFrame);
         changed = true;
     }
@@ -665,6 +682,7 @@ void EmulatorController::stop()
 {
     if (!m_process || m_process->state() == QProcess::NotRunning || m_stopRequested)
         return;
+    unfreeze(); // a frozen game cannot close itself: it is thawed first
     m_stopRequested = true;
     setState(State::Stopping);
     const RunnerSpec& spec = runner();
@@ -683,6 +701,7 @@ void EmulatorController::forceStop()
 {
     if (!m_process || m_process->state() == QProcess::NotRunning)
         return;
+    unfreeze();
     m_stopRequested = true;
     setState(State::Stopping);
     note(XT("Force close: the runner is ended now."));
@@ -796,6 +815,9 @@ void EmulatorController::onFinished(int exitCode, int exitStatus)
         m_socket->waitForReadyRead(50);
         onSocketReadyRead();
     }
+    if (m_freeze)
+        m_freeze->resume(); // whatever ended the run, nothing of it stays frozen
+    m_freezeLimit.stop();
     m_killTimer.stop();
     m_killTimer.setInterval(kStopGraceMs);
     m_memoryTimer.stop();
@@ -819,7 +841,7 @@ void EmulatorController::onFinished(int exitCode, int exitStatus)
     info.killed = m_killed;
     info.at = QDateTime::currentDateTime();
     if (m_playClock.isValid())
-        info.playedSeconds = m_playClock.elapsed() / 1000;
+        info.playedSeconds = (m_freeze ? m_freeze->playedMs(m_playClock.elapsed()) : m_playClock.elapsed()) / 1000;
     if (!runner().speaksCoreProtocol()) {
         const RunnerReports::SessionPerf::Summary perf = m_perf.summary();
         if (perf.samples > 0) {
@@ -829,7 +851,7 @@ void EmulatorController::onFinished(int exitCode, int exitStatus)
             info.worstMs = perf.worstMs;
         }
         if (!m_stallsLog.isEmpty() && QFileInfo::exists(m_stallsLog))
-            info.stalls = RunnerReports::stallsSince(m_stallsLog, m_stallsFrom);
+            info.stalls = qMax(0, RunnerReports::stallsSince(m_stallsLog, m_stallsFrom) - m_stallsPaused);
         info.saveSnapshot = m_saveSnapshot;
         info.loaded = m_runLoads;
         // XSEmu Reloaded: what the F10 menu changed this session becomes the game's choice, so the
@@ -947,4 +969,75 @@ void EmulatorController::simulateForScreenshot(State state, const Game& game, co
         m_gate.release(ProcessGate::Owner::Game);
     setState(state);
     emit statsChanged();
+}
+
+// XSEmu Reloaded: Pause by freezing the run's processes (GamePause)
+bool EmulatorController::canFreeze() const
+{
+    return m_settings.gamePause() && m_state == State::Running && m_process && m_process->state() != QProcess::NotRunning
+        && m_runnerSpec && !m_runnerSpec->speaksCoreProtocol() && !m_stopRequested;
+}
+
+void EmulatorController::setFreezer(std::unique_ptr<ProcessFreezer> freezer)
+{
+    if (m_freeze)
+        m_freeze->resume();
+    m_freeze = std::make_unique<GamePause>(std::move(freezer));
+}
+
+bool EmulatorController::freeze()
+{
+    if (!canFreeze())
+        return false;
+    if (!m_freeze)
+        m_freeze = std::make_unique<GamePause>();
+    // the runner itself first, then what it started; the launcher is never among them
+    QList<qint64> pids{m_process->processId()};
+    for (const qint64 pid : m_process->pids()) {
+        if (!pids.contains(pid))
+            pids << pid;
+    }
+    const GamePause::Result result = m_freeze->pause(pids, QCoreApplication::applicationPid());
+    if (result != GamePause::Result::Paused) {
+        if (result == GamePause::Result::Failed)
+            note(XT("The game could not be paused: Windows did not let its processes be frozen. Nothing was changed."));
+        return false;
+    }
+    if (!m_stallsLog.isEmpty() && QFileInfo::exists(m_stallsLog))
+        m_stallsAtFreeze = RunnerReports::stallsSince(m_stallsLog, m_stallsFrom);
+    const qint64 limitMs = qint64(m_settings.gamePauseLimitMinutes()) * 60 * 1000;
+    m_freeze->setLimitMs(limitMs);
+    if (limitMs > 0)
+        m_freezeLimit.start(int(qMin<qint64>(limitMs, std::numeric_limits<int>::max())));
+    note(XT("Game paused: its processes are frozen."));
+    setState(State::Paused);
+    emit frozenChanged(true);
+    return true;
+}
+
+bool EmulatorController::unfreeze()
+{
+    if (!frozen())
+        return true;
+    m_freezeLimit.stop();
+    const bool ok = m_freeze->resume();
+    if (!ok)
+        note(XT("Not every process of the game answered the resume; if it stays still, close it from the game menu."));
+    else
+        note(XT("Game resumed."));
+    // the runner's frame counter still spans the pause for a moment, and larp may log the pause as a stall
+    if (m_playClock.isValid())
+        m_perfFrom = m_playClock.elapsed() + kThawSettleMs;
+    if (m_stallsAtFreeze >= 0) {
+        const int before = m_stallsAtFreeze;
+        m_stallsAtFreeze = -1;
+        QTimer::singleShot(kThawSettleMs, this, [this, before] {
+            if (!m_stallsLog.isEmpty() && QFileInfo::exists(m_stallsLog) && m_state != State::Idle)
+                m_stallsPaused += qMax(0, RunnerReports::stallsSince(m_stallsLog, m_stallsFrom) - before);
+        });
+    }
+    if (m_state == State::Paused)
+        setState(State::Running);
+    emit frozenChanged(false);
+    return ok;
 }
