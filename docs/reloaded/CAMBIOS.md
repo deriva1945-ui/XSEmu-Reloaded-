@@ -258,6 +258,31 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
   plugins puestos, deshacerlos fallaba siempre y Jugar quedaba bloqueado; ahora el archivo del
   jugador vuelve a su sitio.
 
+## Una sola fuente para los ajustes de larp
+
+- Los ajustes que larp guarda en sus propios archivos del juego (`data\<TitleId>\settings.ini` y
+  `menu_style.ini`) se escriben ahí al pulsar Jugar, con el juego cerrado, y ya no van por variables de
+  entorno, que ganaban al archivo y al menú F10. Qué variable es qué clave, por versión de larp, sale del
+  código de larp (`scripts/gen_larp_settings_map.py` → `runners/larp-settings-map.json`). El editor
+  respeta el formato de larp: comentarios, orden, comentario al final de la línea, UTF-16 y finales de
+  línea; antes de escribir deja un `.bak`.
+- Al cerrar la partida, lo cambiado en el F10 pasa a ser la elección del juego en el lanzador, y el
+  siguiente Jugar escribe lo mismo. Lo cambiado en el lanzador con el juego abierto no se pisa: vale para
+  el siguiente Jugar. La ficha del juego lee los archivos al abrirse y marca «También se cambia en el
+  menú F10».
+- Con una versión de larp que no está en el mapa, sin el archivo todavía (larp lo crea en su primer
+  arranque) o con el archivo de solo lectura, todo sigue por entorno como antes, con una nota en el
+  registro.
+- La primera vez por juego se hace una migración única: copia `*.antes-sincronizar.bak` de los dos
+  archivos, lo que antes llegaba por entorno pasa a ser la elección del juego y, donde no llegaba nada,
+  se queda el valor del archivo. `LARP_FRAME_RATE=60`, `LARP_PROMPTS=auto` y `LARP_DS_TRIGGERS=1` salen
+  del entorno base de larp y larp-amd: la migración los escribe en el archivo, y siguen yendo por entorno
+  donde el archivo no los tiene (sin migrar, versión desconocida, sin archivo). La ficha lo avisa con
+  «Deshacer» y «Entendido». Deshacer devuelve los archivos y las elecciones, y ese juego sigue por
+  entorno como antes; un enlace en la ficha lo reactiva desde el siguiente Jugar.
+- Las copias de partida antes de cada sesión guardan también `settings.ini` y `menu_style.ini`, y
+  restaurarlas los devuelve. Las copias antiguas, sin ellos, se restauran igual.
+
 ## Actualizaciones del lanzador
 
 - "Actualizar" abre primero un diálogo con las notas de la versión y el enlace a su página; solo se

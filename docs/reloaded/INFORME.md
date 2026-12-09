@@ -240,6 +240,28 @@ tras desinstalarlo, no se podía volver a instalar.
   con v1.2.4 a v1.3.0-rc.1, lo cargado por sesión, deshacer en una carpeta recreada).
 - **Sin probar**: la descarga real de esas versiones y una partida con ellas.
 
+## Décima sesión (9 de diciembre de 2026): una sola fuente para los ajustes de larp
+
+Plan «fuente única de ajustes», tareas 1 a 7, un commit por tarea en `reloaded`.
+
+- **Mapa** (`21d59af2`): leído del código de larp en GitHub (solo texto, `python -I`) para v1.2.3 a
+  v1.3.0-rc.1. El desbloqueo de MFG se guarda en `menu_style.ini` como `0`/`1` (el plan decía
+  `off`/`on`; vale lo que dice el código de larp).
+- **Editor de los ini** (`3bac9b27`), **escritura al Jugar** (`e251391d`), **adoptar el F10 al
+  cerrar** (`5639aa2d`), **migración con Deshacer** (`8f443ce1`), **copias de partida con los ini**
+  (`6db76721`) y la corrección de la migración (`7cae80a8`): Deshacer dura (el juego queda «rechazado»
+  y sigue por entorno, con un enlace para reactivarlo) y `LARP_PROMPTS=auto` y `LARP_DS_TRIGGERS=1`, que
+  también tienen clave en `menu_style.ini`, pasan al archivo como el FPS.
+- **Comprobado sobre una copia del `settings.ini` real** (el original no se tocó): la migración
+  cambia `frame_rate` de `default` a `60` y añade `resolution = 1920x1080`; en `menu_style.ini` añade
+  `prompts = auto`, `ds_triggers = 1` y `mfg_unlocker = 0`. Los comentarios y `language = es` quedan
+  igual (401 de 402 líneas idénticas: la que cambia es la de `frame_rate`). Es la prueba `realCopyCycle` de `tst_larpsettings`, que solo corre con
+  `XSEMU_LARP_REAL_COPY` apuntando a una copia.
+- **Pruebas**: ctest completo en Release, 38 de 38 en verde (`tst_ingame` aparte, 64 s; `tst_perf` también pasa en Release y solo falla en Debug, sin optimizar). Scripts: 120 en verde. Durante esta verificación, el `fake-xsemu` de `build\Release` abrió en el escritorio el aviso de Qt «no Qt platform plugin could be initialized»: `build-windows.cmd` despliega Qt ahí con `platforms\` solo con `qwindows.dll`, y la prueba pide `offscreen`. Corregido: cada prueba lleva `QT_PLUGIN_PATH` con los plugins de Qt, y lo heredan los programas que lanza.
+- **Orden de trabajo**: en la tarea 5 el código se escribió antes que sus pruebas; desde la tarea 6 y en
+  la corrección, primero la prueba en rojo.
+- **Sin probar**: una partida real con el F10.
+
 ## Aviso
 
 Durante la sesión se instaló el paquete de Python `jsonschema` (con `pip`) para ejecutar el

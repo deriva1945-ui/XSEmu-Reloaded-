@@ -1,4 +1,5 @@
 find_package(Qt6 REQUIRED COMPONENTS Test)
+set(XSEMU_TEST_QT_PLUGINS "${QT6_INSTALL_PREFIX}/${QT6_INSTALL_PLUGINS}")
 
 # xsemu_test(name [catalog]): the built-in runner list is upstream XSEmu's (scripts/test_data), or the
 # catalog target given (xsemu_catalog_real: runners/catalog.json)
@@ -21,7 +22,11 @@ function(xsemu_test name)
         add_test(NAME ${name} COMMAND ${name} -o -,txt)
     endif()
     # no test reaches the real art proxy: lookups for fixture games fail fast on a closed port
-    set_tests_properties(${name} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XSEMU_SGDB_PROXY=http://127.0.0.1:9/api/v2")
+    # Qt's own plugins for the test and every program it starts (fake-xsemu): in a build folder that
+    # scripts\build-windows.cmd also deployed, fake-xsemu.exe loads the Qt beside it, whose platforms\
+    # holds only qwindows, and offscreen would fail with Qt's message box on the desktop
+    set_tests_properties(${name} PROPERTIES ENVIRONMENT
+        "QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${XSEMU_TEST_QT_PLUGINS};XSEMU_SGDB_PROXY=http://127.0.0.1:9/api/v2")
 endfunction()
 
 xsemu_test(tst_protocol)
