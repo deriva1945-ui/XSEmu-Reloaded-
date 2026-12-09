@@ -1,6 +1,7 @@
 #include "AppSettings.h"
 #include "CustomRunner.h"
 #include "Paths.h"
+#include "SaveSnapshots.h"
 #include "SaveTransfer.h"
 #include "app/Services.h"
 #include "shell/MainWindow.h"
@@ -12,7 +13,9 @@
 #include <QComboBox>
 #include <QDir>
 #include <QFile>
+#include <QJsonDocument>
 #include <QJsonObject>
+#include <QLabel>
 #include <QScrollArea>
 #include <QTemporaryDir>
 #include <QTest>
@@ -79,6 +82,7 @@ private slots:
     void savesPageTransfersAndRestoresASlot();
     void customRunnerIsASaveSourceAndTarget();
     void theSavesShownAreThoseOfThePickedGame();
+    void anotherPcThatPlayedAfterIsNamed();
 };
 
 void TestSavesPage::savesPageTransfersAndRestoresASlot()
@@ -249,6 +253,53 @@ void TestSavesPage::theSavesShownAreThoseOfThePickedGame()
     picker->setCurrentIndex(picker->findData(first.package));
     QTRY_VERIFY(!w.findChild<QWidget*>(slot));
     QTRY_VERIFY(w.findChild<QWidget*>(QStringLiteral("saveRunner-sandbar")));
+}
+
+// The save history names another PC whose copies, brought back from the cloud folder, are newer than
+// this PC's sessions, and says when the two took turns (a conflict).
+void TestSavesPage::anotherPcThatPlayedAfterIsNamed()
+{
+    QTemporaryDir roots;
+    QVERIFY(roots.isValid());
+    qputenv("XSEMU_LAUNCHER_DATA", roots.filePath(QStringLiteral("app")).toUtf8());
+    qputenv("XCL_DATA_ROOT", roots.filePath(QStringLiteral("core")).toUtf8());
+    qputenv("XSEMU_RUNNERS_DIR", roots.filePath(QStringLiteral("runners")).toUtf8());
+    qputenv("XCL_DXIL_CACHE", roots.filePath(QStringLiteral("dxil")).toUtf8());
+    Theme::instance().install(*qApp);
+    Services s;
+    s.settings.setFirstLaunchDone(true);
+    MainWindow w(s);
+    w.resize(1280, 720);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    w.showPage(Page::Saves);
+    const SaveTransfer::Title first = addGame(s, roots.path(), QStringLiteral("ContosoStudios.SaveFixture"), QStringLiteral("1A2B3C4D"));
+    const SaveTransfer::Title second = addGame(s, roots.path(), QStringLiteral("FabrikamGames.OtherFixture"), QStringLiteral("0BADF00D"));
+    auto copy = [&](const QString& stamp, const QString& host, bool fromCloud) {
+        const QString folder = SaveSnapshots::root(Paths::launcherDataDir()) + QLatin1Char('/') + first.package + QStringLiteral("/larp/") + stamp;
+        QVERIFY(QDir().mkpath(folder + QStringLiteral("/saves")));
+        QJsonObject o{{QStringLiteral("reason"), QStringLiteral("session")}, {QStringLiteral("host"), host}};
+        if (fromCloud)
+            o.insert(QStringLiteral("fromCloud"), true);
+        QFile f(folder + QStringLiteral("/snapshot.json"));
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(QJsonDocument(o).toJson());
+    };
+    copy(QStringLiteral("20261201-100000"), QStringLiteral("HERE"), false);
+    copy(QStringLiteral("20261204-100000"), QStringLiteral("OTHER-PC"), true);
+    auto* picker = w.findChild<QComboBox*>(QStringLiteral("savesGame"));
+    QVERIFY(picker);
+    QTRY_COMPARE(picker->count(), 2);
+    picker->setCurrentIndex(picker->findData(second.package));
+    picker->setCurrentIndex(picker->findData(first.package));
+    QTRY_VERIFY(w.findChild<QLabel*>(QStringLiteral("cloudNewer")));
+    QVERIFY(w.findChild<QLabel*>(QStringLiteral("cloudNewer"))->text().contains(QStringLiteral("OTHER-PC")));
+    QVERIFY(!w.findChild<QLabel*>(QStringLiteral("cloudConflict")));
+
+    copy(QStringLiteral("20261130-100000"), QStringLiteral("OTHER-PC"), true); // it played before this PC too
+    picker->setCurrentIndex(picker->findData(second.package));
+    picker->setCurrentIndex(picker->findData(first.package));
+    QTRY_VERIFY(w.findChild<QLabel*>(QStringLiteral("cloudConflict")));
 }
 
 QTEST_MAIN(TestSavesPage)

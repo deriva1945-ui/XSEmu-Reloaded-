@@ -441,6 +441,20 @@ void SavesPage::render(const QList<Inventory>& inventory)
         }
         QVBoxLayout* layout = card->body();
         bool first = true;
+        // another PC that played after this one, from the copies the cloud folder brought back
+        for (const SaveSnapshots::CloudNotice& n : SaveSnapshots::cloudNotices(appData, m_title->package)) {
+            const QString text = n.conflict
+                ? XT("%1 and this PC took turns playing with %2: neither has every session. %1's newest copy is from %3; restore the one you want to keep, after copying this PC's with Copy now.")
+                      .arg(n.host, n.runner, when(n.theirs))
+                : XT("%1 played with %2 after this PC: its newest copy is from %3. Restore it to carry on where you left off there.")
+                      .arg(n.host, n.runner, when(n.theirs));
+            auto* label = wrapped(text, Label::Style::Small, n.conflict ? Theme::Role::Warning : Theme::Role::Text2);
+            label->setObjectName(n.conflict ? QStringLiteral("cloudConflict") : QStringLiteral("cloudNewer"));
+            label->setContentsMargins(16, 14, 16, 14);
+            if (!std::exchange(first, false))
+                layout->addWidget(Panel::rule());
+            layout->addWidget(label);
+        }
         for (const SaveSnapshots::Snapshot& snap : snapshots) {
             if (!std::exchange(first, false))
                 layout->addWidget(Panel::rule());

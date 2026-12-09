@@ -1358,6 +1358,8 @@
  "Get from the cloud folder": "Взять из облачной папки",
  "Getting copies from the cloud folder": "Получение копий из облачной папки",
  "The history has the copies the cloud folder held.": "В истории теперь копии, которые были в облачной папке.",
+ "%1 and this PC took turns playing with %2: neither has every session. %1's newest copy is from %3; restore the one you want to keep, after copying this PC's with Copy now.": "%1 и этот ПК играли по очереди с %2: ни у одного нет всех сеансов. Самая новая копия %1 — от %3; восстановите ту, которую хотите сохранить, сначала скопировав копию этого ПК кнопкой «Копировать сейчас».",
+ "%1 played with %2 after this PC: its newest copy is from %3. Restore it to carry on where you left off there.": "%1 играл с %2 после этого ПК: его самая новая копия — от %3. Восстановите её, чтобы продолжить с того места, где остановились там.",
  "Before a restore": "Перед восстановлением",
  "Copied by hand": "Скопировано вручную",
  "Before the import": "Перед импортом",

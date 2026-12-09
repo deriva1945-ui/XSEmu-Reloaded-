@@ -1358,6 +1358,8 @@
  "Get from the cloud folder": "Traer de la carpeta en la nube",
  "Getting copies from the cloud folder": "Trayendo copias de la carpeta en la nube",
  "The history has the copies the cloud folder held.": "El historial tiene las copias que había en la carpeta en la nube.",
+ "%1 and this PC took turns playing with %2: neither has every session. %1's newest copy is from %3; restore the one you want to keep, after copying this PC's with Copy now.": "%1 y este PC han jugado por turnos con %2: ninguno tiene todas las sesiones. La copia más reciente de %1 es del %3; restaura la que quieras conservar, después de copiar la de este PC con Copiar ahora.",
+ "%1 played with %2 after this PC: its newest copy is from %3. Restore it to carry on where you left off there.": "%1 jugó con %2 después de este PC: su copia más reciente es del %3. Restáurala para seguir donde lo dejaste allí.",
  "Before a restore": "Antes de una restauración",
  "Copied by hand": "Copiada a mano",
  "Before the import": "Antes de la importación",

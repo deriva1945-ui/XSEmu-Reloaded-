@@ -301,6 +301,61 @@ private slots:
         QCOMPARE(copied, 0);
     }
 
+    // Another PC that played after this one is named; when the two PCs took turns, neither one's saves
+    // have both sessions, and that is a conflict.
+    void aCloudConflictIsNamed()
+    {
+        QTemporaryDir dir;
+        const QString data = dir.path();
+        auto copy = [&](const QString& stamp, const QString& host, bool fromCloud, const QString& reason) {
+            const QString folder = SaveSnapshots::root(data) + QStringLiteral("/game/larp/") + stamp;
+            QVERIFY(QDir().mkpath(folder));
+            QJsonObject o{{QStringLiteral("reason"), reason}, {QStringLiteral("host"), host}};
+            if (fromCloud)
+                o.insert(QStringLiteral("fromCloud"), true);
+            QFile f(folder + QStringLiteral("/snapshot.json"));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(QJsonDocument(o).toJson());
+        };
+        const QString session = QStringLiteral("session");
+        QVERIFY(SaveSnapshots::cloudNotices(data, QStringLiteral("game")).isEmpty());
+        copy(QStringLiteral("20261201-100000"), QStringLiteral("HERE"), false, session);
+        copy(QStringLiteral("20261130-100000"), QStringLiteral("OTHER-PC"), true, session); // older: nothing to say
+        QVERIFY(SaveSnapshots::cloudNotices(data, QStringLiteral("game")).isEmpty());
+
+        copy(QStringLiteral("20261205-100000"), QStringLiteral("OTHER-PC"), true, session);
+        QList<SaveSnapshots::CloudNotice> n = SaveSnapshots::cloudNotices(data, QStringLiteral("game"));
+        QCOMPARE(n.size(), 1);
+        QCOMPARE(n[0].runner, QStringLiteral("larp"));
+        QCOMPARE(n[0].host, QStringLiteral("OTHER-PC"));
+        QCOMPARE(n[0].theirs, QDateTime::fromString(QStringLiteral("20261205-100000"), QStringLiteral("yyyyMMdd-HHmmss")));
+        QCOMPARE(n[0].mine, QDateTime::fromString(QStringLiteral("20261201-100000"), QStringLiteral("yyyyMMdd-HHmmss")));
+        QVERIFY(n[0].conflict); // it played on the 30th, this PC on the 1st, it again on the 5th
+
+        // only the other PC played after this one's last session: newer there, no conflict
+        QTemporaryDir dir2;
+        const QString data2 = dir2.path();
+        auto copy2 = [&](const QString& stamp, const QString& host, bool fromCloud, const QString& reason) {
+            const QString folder = SaveSnapshots::root(data2) + QStringLiteral("/game/larp/") + stamp;
+            QVERIFY(QDir().mkpath(folder));
+            QJsonObject o{{QStringLiteral("reason"), reason}, {QStringLiteral("host"), host}};
+            if (fromCloud)
+                o.insert(QStringLiteral("fromCloud"), true);
+            QFile f(folder + QStringLiteral("/snapshot.json"));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(QJsonDocument(o).toJson());
+        };
+        copy2(QStringLiteral("20261201-100000"), QStringLiteral("HERE"), false, session);
+        copy2(QStringLiteral("20261203-100000"), QStringLiteral("HERE"), false, QStringLiteral("manual")); // not a session
+        copy2(QStringLiteral("20261204-100000"), QStringLiteral("OTHER-PC"), true, session);
+        n = SaveSnapshots::cloudNotices(data2, QStringLiteral("game"));
+        QCOMPARE(n.size(), 1);
+        QVERIFY(!n[0].conflict);
+        // this PC's own copies never count as another PC's, whatever their host says
+        copy2(QStringLiteral("20261206-100000"), QStringLiteral("OTHER-PC"), false, session);
+        QVERIFY(SaveSnapshots::cloudNotices(data2, QStringLiteral("game")).isEmpty());
+    }
+
     void thePcCheckSaysWhatItFound()
     {
         HardwareInfo hw;

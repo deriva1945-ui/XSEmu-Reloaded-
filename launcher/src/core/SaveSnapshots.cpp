@@ -64,6 +64,8 @@ QList<Snapshot> listOf(const QString& gameDir, const QString& game)
             s.bytes = o.value(QLatin1String("bytes")).toInteger();
             s.tag = o.value(QLatin1String("tag")).toString();
             s.pinned = o.value(QLatin1String("pinned")).toBool();
+            s.host = o.value(QLatin1String("host")).toString();
+            s.fromCloud = o.value(QLatin1String("fromCloud")).toBool();
             if (s.at.isValid())
                 out << s;
         }
@@ -334,6 +336,43 @@ bool pullFromCloud(const QString& launcherData, const QString& cloudFolder, cons
             ++*copied;
     }
     return true;
+}
+
+QList<CloudNotice> cloudNotices(const QString& launcherData, const QString& game)
+{
+    struct Seen {
+        QDateTime mine;
+        QHash<QString, QList<QDateTime>> theirs; // by host
+    };
+    QHash<QString, Seen> byRunner;
+    QStringList order;
+    for (const Snapshot& s : list(launcherData, game)) {
+        if (s.reason != QLatin1String("session") || !s.at.isValid())
+            continue;
+        if (!byRunner.contains(s.runner))
+            order << s.runner;
+        Seen& seen = byRunner[s.runner];
+        if (!s.fromCloud)
+            seen.mine = qMax(seen.mine, s.at);
+        else if (!s.host.isEmpty())
+            seen.theirs[s.host] << s.at;
+    }
+    QList<CloudNotice> out;
+    for (const QString& runner : order) {
+        const Seen& seen = byRunner.value(runner);
+        QStringList hosts = seen.theirs.keys();
+        hosts.sort();
+        for (const QString& host : hosts) {
+            const QList<QDateTime>& at = seen.theirs.value(host);
+            const QDateTime newest = *std::max_element(at.begin(), at.end());
+            if (seen.mine.isValid() && newest <= seen.mine)
+                continue;
+            CloudNotice n{runner, host, newest, seen.mine, false};
+            n.conflict = seen.mine.isValid() && std::any_of(at.begin(), at.end(), [&seen](const QDateTime& d) { return d < seen.mine; });
+            out << n;
+        }
+    }
+    return out;
 }
 
 }

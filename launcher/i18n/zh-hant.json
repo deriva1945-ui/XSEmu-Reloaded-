@@ -1358,6 +1358,8 @@
  "Get from the cloud folder": "從雲端資料夾取得",
  "Getting copies from the cloud folder": "正在從雲端資料夾取得副本",
  "The history has the copies the cloud folder held.": "歷史中已有雲端資料夾裡的副本。",
+ "%1 and this PC took turns playing with %2: neither has every session. %1's newest copy is from %3; restore the one you want to keep, after copying this PC's with Copy now.": "%1 和這台電腦輪流用 %2 遊玩：兩邊都沒有全部工作階段。%1 最新的副本來自 %3；先用「立即複製」複製這台電腦的副本，再還原你想保留的那個。",
+ "%1 played with %2 after this PC: its newest copy is from %3. Restore it to carry on where you left off there.": "%1 在這台電腦之後用 %2 遊玩過：它最新的副本來自 %3。還原它即可從那裡中斷的地方繼續。",
  "Before a restore": "還原之前",
  "Copied by hand": "手動複製",
  "Before the import": "匯入之前",

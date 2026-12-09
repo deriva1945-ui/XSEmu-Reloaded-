@@ -35,6 +35,8 @@ struct Snapshot {
     QString tag;          // the player's name for it; empty: none
     bool pinned = false;  // kept whatever the limit
     QStringList extra;    // files beside the saves copied with them (larp's settings.ini, menu_style.ini): names in extra/
+    QString host;         // the PC that took it
+    bool fromCloud = false;  // brought from the cloud folder: taken on another PC
 };
 
 QString root(const QString& launcherData);
@@ -55,6 +57,17 @@ bool toCloud(const Snapshot& snapshot, const QString& cloudFolder, QString* erro
 // Copies the game's snapshots the cloud folder has and this PC does not. *copied: how many.
 bool pullFromCloud(const QString& launcherData, const QString& cloudFolder, const QString& game, int* copied, QString* error);
 QString cloudRoot(const QString& cloudFolder); // <cloud>/XSEmu Reloaded/save-history
+// Another PC whose newest session copy (brought from the cloud folder) is newer than this PC's newest
+// session: it played after this one, so its saves may be ahead. A conflict when that PC had also
+// played before this PC's newest session: the two took turns, and neither PC's saves have every session.
+struct CloudNotice {
+    QString runner;
+    QString host;
+    QDateTime theirs; // that PC's newest session copy
+    QDateTime mine;   // this PC's newest (invalid: none)
+    bool conflict = false;
+};
+QList<CloudNotice> cloudNotices(const QString& launcherData, const QString& game);
 // Every snapshot of the game, newest first.
 QList<Snapshot> list(const QString& launcherData, const QString& game);
 // Puts the snapshot's copy back where it came from, after a "restore" snapshot of what is there now

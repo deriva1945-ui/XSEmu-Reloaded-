@@ -1358,6 +1358,8 @@
  "Get from the cloud folder": "클라우드 폴더에서 가져오기",
  "Getting copies from the cloud folder": "클라우드 폴더에서 사본 가져오는 중",
  "The history has the copies the cloud folder held.": "기록에 클라우드 폴더에 있던 사본이 들어왔습니다.",
+ "%1 and this PC took turns playing with %2: neither has every session. %1's newest copy is from %3; restore the one you want to keep, after copying this PC's with Copy now.": "%1와(과) 이 PC가 번갈아 %2(으)로 플레이했습니다. 어느 쪽에도 모든 세션이 있지 않습니다. %1의 최신 복사본은 %3의 것입니다. 이 PC의 것을 \"지금 복사\"로 복사한 뒤 남기고 싶은 쪽을 복원하세요.",
+ "%1 played with %2 after this PC: its newest copy is from %3. Restore it to carry on where you left off there.": "%1이(가) 이 PC 이후에 %2(으)로 플레이했습니다. 최신 복사본은 %3의 것입니다. 그곳에서 멈춘 지점부터 이어 하려면 복원하세요.",
  "Before a restore": "복원 전",
  "Copied by hand": "수동으로 복사",
  "Before the import": "가져오기 전",

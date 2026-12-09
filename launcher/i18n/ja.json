@@ -1358,6 +1358,8 @@
  "Get from the cloud folder": "クラウドフォルダーから取得",
  "Getting copies from the cloud folder": "クラウドフォルダーからコピーを取得中",
  "The history has the copies the cloud folder held.": "履歴にクラウドフォルダーにあったコピーが入りました。",
+ "%1 and this PC took turns playing with %2: neither has every session. %1's newest copy is from %3; restore the one you want to keep, after copying this PC's with Copy now.": "%1 とこの PC が交互に %2 でプレイしました。どちらにもすべてのセッションはありません。%1 の最新のコピーは %3 のものです。この PC のものを「今すぐコピー」で保存してから、残したい方を復元してください。",
+ "%1 played with %2 after this PC: its newest copy is from %3. Restore it to carry on where you left off there.": "%1 はこの PC の後に %2 でプレイしました。最新のコピーは %3 のものです。そこで中断したところから続けるには復元してください。",
  "Before a restore": "復元の前",
  "Copied by hand": "手動でコピー",
  "Before the import": "インポート前",
