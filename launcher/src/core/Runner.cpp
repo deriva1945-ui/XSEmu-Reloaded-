@@ -332,12 +332,12 @@ QString RunnerSpec::settingValue(const Setting& setting, const QVariantMap& over
     return setting.values.contains(value) ? value : QString();
 }
 
-QList<QPair<QString, QString>> RunnerSpec::settingEnvironment(const QVariantMap& overrides) const
+QList<QPair<QString, QString>> RunnerSpec::settingEnvironment(const QVariantMap& overrides, const QSet<QString>& viaFile) const
 {
     QList<QPair<QString, QString>> out;
     for (const Setting& s : settings) {
         const QString value = settingValue(s, overrides);
-        if (!s.variable.isEmpty() && !value.isEmpty())
+        if (!s.variable.isEmpty() && !value.isEmpty() && !viaFile.contains(s.variable))
             out << qMakePair(s.variable, value);
     }
     return out;
@@ -372,7 +372,8 @@ QStringList RunnerSpec::runArguments(const QList<QPair<QString, QString>>& token
 }
 
 QProcessEnvironment RunnerSpec::processEnvironment(const QList<QPair<QString, QString>>& values, const QHash<QString, bool>& choices,
-                                                   bool prepareDirectories, const QVariantMap& overrides) const
+                                                   bool prepareDirectories, const QVariantMap& overrides,
+                                                   const QSet<QString>& viaFile) const
 {
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
     for (const QString& name : clearEnvironment)
@@ -392,7 +393,12 @@ QProcessEnvironment RunnerSpec::processEnvironment(const QList<QPair<QString, QS
         if (optionOn(o, choices))
             all += o.environment;
     }
-    all += settingEnvironment(overrides);
+    all += settingEnvironment(overrides, viaFile);
+    // XSEmu Reloaded: what larp's settings files hold for this run goes through no variable, from
+    // anywhere (an inherited one would win over the file)
+    for (const QString& name : viaFile)
+        env.remove(name);
+    all.removeIf([&viaFile](const QPair<QString, QString>& entry) { return viaFile.contains(entry.first); });
     bool victory = executable.startsWith(QLatin1String("victory"), Qt::CaseInsensitive)
                    || this->name.contains(QLatin1String("victory"), Qt::CaseInsensitive)
                    || repo.contains(QLatin1String("victory"), Qt::CaseInsensitive) || id.startsWith(QLatin1String("victory"));

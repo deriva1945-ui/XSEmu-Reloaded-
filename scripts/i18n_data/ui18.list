@@ -1,0 +1,6 @@
+larp %1 is not in the launcher's list of its settings files: its settings go as environment variables, as before.
+(version unknown)
+%1 = %2 is not a value larp %3 takes in its %4: it goes as an environment variable.
+%1 is not there yet (larp makes it at its first start): %2 go as environment variables this time.
+%1: %2 go as environment variables this time.
+%1 cannot be written (read only): %2 go as environment variables this time.

@@ -5,6 +5,7 @@
 #include <QHash>
 #include <QList>
 #include <QProcessEnvironment>
+#include <QSet>
 #include <QString>
 #include <QStringList>
 #include <QVariantMap>
@@ -421,7 +422,9 @@ struct RunnerSpec {
     static QString settingValue(const Setting& setting, const QVariantMap& overrides);
     // What the game's choices add to its runs: environment entries. The pre-cache runs with the same
     // environment but keeps its own arguments.
-    QList<QPair<QString, QString>> settingEnvironment(const QVariantMap& overrides) const;
+    // XSEmu Reloaded: viaFile, the variables larp's own settings files hold for this run
+    // (LarpSettingsSync), are left out.
+    QList<QPair<QString, QString>> settingEnvironment(const QVariantMap& overrides, const QSet<QString>& viaFile = {}) const;
     // A run's arguments: launchArgs, then each option's (arguments while on, offArguments while off;
     // choices from AppSettings::runnerOptions), then the game's settings', tokens filled in. A setting's
     // runnerArguments go in before the first "--" (what follows it is the game's), else at the end.
@@ -430,8 +433,11 @@ struct RunnerSpec {
     // plus the spec's and that of each option on (choices
     // from AppSettings::runnerOptions, else its default), plus the game's settings (AppSettings::
     // gameOverrides), tokens filled in; creates the *_DIR folders it names.
+    // XSEmu Reloaded: the variables of viaFile (LarpSettingsSync: larp's settings files hold them for this
+    // run) are set by none of these, and one inherited from the launcher's environment is removed too.
     QProcessEnvironment processEnvironment(const QList<QPair<QString, QString>>& tokens, const QHash<QString, bool>& choices,
-                                           bool prepareDirectories = true, const QVariantMap& overrides = {}) const;
+                                           bool prepareDirectories = true, const QVariantMap& overrides = {},
+                                           const QSet<QString>& viaFile = {}) const;
     static bool optionOn(const Option& option, const QHash<QString, bool>& choices) { return choices.value(option.key, option.on); }
     // Before every run and pre-cache: carries settings over (carrySettings), then writes configFile
     // atomically and makes the folders it names; returns why it could not (empty: done or nothing to do).

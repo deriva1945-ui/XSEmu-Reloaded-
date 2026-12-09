@@ -4,9 +4,12 @@
 
 #include "LarpIni.h"
 #include "LarpSettingsMap.h"
+#include "LarpSettingsSync.h"
+#include "Runner.h"
 
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -28,6 +31,20 @@ QString copied(const QTemporaryDir& dir, const QString& name, const QString& as 
     QFile::setPermissions(to, QFile::permissions(to) | QFile::WriteOwner | QFile::WriteUser);
     return to;
 }
+
+const RunnerSpec& larp() { return *Runners::find(QStringLiteral("larp")); }
+
+// a title's data folder with copies of both fixtures
+QString titleData(const QTemporaryDir& dir)
+{
+    copied(dir, QStringLiteral("settings.ini"));
+    copied(dir, QStringLiteral("menu_style.ini"));
+    return dir.path();
+}
+
+QVariantMap frameRate(const QString& value) { return {{QStringLiteral("frameRate"), value}}; }
+// "F10 in the launcher's language" off: the file's language stays the player's
+const QHash<QString, bool> kOwnLanguage{{QStringLiteral("launcherLanguage"), false}};
 }
 
 class TestLarpSettings : public QObject {
@@ -185,6 +202,145 @@ private slots:
         QString error;
         QVERIFY(!LarpIni::load(dir.filePath(QStringLiteral("none.ini")), &error).has_value());
         QVERIFY(!error.isEmpty());
+    }
+    // --- LarpSettingsSync: the settings larp's files have go there, not to the environment ----------
+
+    void syncAppliesToLarpOnly()
+    {
+        QVERIFY(LarpSettingsSync::appliesTo(QStringLiteral("larp")));
+        QVERIFY(LarpSettingsSync::appliesTo(QStringLiteral("larp-amd")));
+        QVERIFY(!LarpSettingsSync::appliesTo(QStringLiteral("sandbar")));
+    }
+
+    void syncWritesFrameRate()
+    {
+        QTemporaryDir dir;
+        const QString data = titleData(dir);
+        const auto w = LarpSettingsSync::writeBeforeLaunch(larp(), QStringLiteral("v1.2.4"), data, frameRate(QStringLiteral("60")), kOwnLanguage);
+        QVERIFY(w.viaFile.contains(QStringLiteral("LARP_FRAME_RATE")));
+        QVERIFY(!w.viaFile.contains(QStringLiteral("LARP_LANGUAGE")));
+        QString error;
+        const auto ini = LarpIni::load(QDir(data).filePath(QStringLiteral("settings.ini")), &error);
+        QCOMPARE(ini->value(QStringLiteral("picture"), QStringLiteral("frame_rate")), QStringLiteral("60"));
+        QVERIFY(readAll(QDir(data).filePath(QStringLiteral("settings.ini"))).contains("\nframe_rate = 60\n"));
+        QCOMPARE(ini->value(QStringLiteral("picture"), QStringLiteral("language")), QStringLiteral("es")); // the rest as it was
+        // on (its default), the F10 menu's language is the launcher's, written to the file
+        const auto on = LarpSettingsSync::writeBeforeLaunch(larp(), QStringLiteral("v1.2.4"), data, frameRate(QStringLiteral("60")), {});
+        QVERIFY(on.viaFile.contains(QStringLiteral("LARP_LANGUAGE")));
+        QCOMPARE(LarpIni::load(QDir(data).filePath(QStringLiteral("settings.ini")), &error)->value(QStringLiteral("picture"), QStringLiteral("language")),
+                 RunnerSpec::larpLanguage());
+    }
+
+    void syncWritesMfgOff()
+    {
+        QTemporaryDir dir;
+        const QString data = titleData(dir);
+        const QHash<QString, bool> choices{{QStringLiteral("mfgUnlocker"), false}};
+        const auto w = LarpSettingsSync::writeBeforeLaunch(larp(), QStringLiteral("v1.2.4"), data, {}, choices);
+        QVERIFY(w.viaFile.contains(QStringLiteral("LARP_MFG_UNLOCKER")));
+        // larp's own values for it: 0 off, 1 on (extra.rs's OFF_ON)
+        QCOMPARE(readAll(QDir(data).filePath(QStringLiteral("menu_style.ini"))), QByteArray("display_mode = borderless\nmfg_unlocker = 0\n"));
+        const auto on = LarpSettingsSync::writeBeforeLaunch(larp(), QStringLiteral("v1.2.4"), data, {}, {{QStringLiteral("mfgUnlocker"), true}});
+        QVERIFY(on.viaFile.contains(QStringLiteral("LARP_MFG_UNLOCKER")));
+        QCOMPARE(readAll(QDir(data).filePath(QStringLiteral("menu_style.ini"))), QByteArray("display_mode = borderless\nmfg_unlocker = 1\n"));
+    }
+
+    void syncDefaultTouchesNothing()
+    {
+        QTemporaryDir dir;
+        const QString data = titleData(dir);
+        const QByteArray before = readAll(QDir(data).filePath(QStringLiteral("settings.ini")));
+        const auto w = LarpSettingsSync::writeBeforeLaunch(larp(), QStringLiteral("v1.2.4"), data, frameRate(QString()),
+                                                           {{QStringLiteral("launcherLanguage"), false}, {QStringLiteral("mfgUnlocker"), false}});
+        QVERIFY(!w.viaFile.contains(QStringLiteral("LARP_FRAME_RATE")));
+        QCOMPARE(readAll(QDir(data).filePath(QStringLiteral("settings.ini"))), before);
+    }
+
+    void envSkipsViaFile()
+    {
+        const auto tokens = larp().tokens(QStringLiteral("C:/games/x"), {}, QStringLiteral("1234ABCD"), QStringLiteral("lockhart"), 0);
+        qputenv("LARP_FRAME_RATE", "30"); // one inherited from Windows would win over the file
+        const QProcessEnvironment via = larp().processEnvironment(tokens, {}, false, frameRate(QStringLiteral("60")), {QStringLiteral("LARP_FRAME_RATE")});
+        QVERIFY(!via.contains(QStringLiteral("LARP_FRAME_RATE")));
+        const QProcessEnvironment env = larp().processEnvironment(tokens, {}, false, frameRate(QStringLiteral("60")));
+        QCOMPARE(env.value(QStringLiteral("LARP_FRAME_RATE")), QStringLiteral("60"));
+        qunsetenv("LARP_FRAME_RATE");
+        QVERIFY(!larp().settingEnvironment(frameRate(QStringLiteral("60")), {QStringLiteral("LARP_FRAME_RATE")}).contains(qMakePair(QStringLiteral("LARP_FRAME_RATE"), QStringLiteral("60"))));
+    }
+
+    void syncUnknownVersionFallsBack()
+    {
+        QTemporaryDir dir;
+        const QString data = titleData(dir);
+        const QByteArray settings = readAll(QDir(data).filePath(QStringLiteral("settings.ini")));
+        const QByteArray menu = readAll(QDir(data).filePath(QStringLiteral("menu_style.ini")));
+        const auto w = LarpSettingsSync::writeBeforeLaunch(larp(), QStringLiteral("v9.9.9"), data, frameRate(QStringLiteral("60")), {{QStringLiteral("mfgUnlocker"), true}});
+        QVERIFY(w.viaFile.isEmpty());
+        QVERIFY(!w.notes.isEmpty());
+        QCOMPARE(readAll(QDir(data).filePath(QStringLiteral("settings.ini"))), settings);
+        QCOMPARE(readAll(QDir(data).filePath(QStringLiteral("menu_style.ini"))), menu);
+        const auto tokens = larp().tokens(QStringLiteral("C:/games/x"), {}, QStringLiteral("1234ABCD"), QStringLiteral("lockhart"), 0);
+        QCOMPARE(larp().processEnvironment(tokens, {}, false, frameRate(QStringLiteral("60")), w.viaFile).value(QStringLiteral("LARP_FRAME_RATE")), QStringLiteral("60"));
+    }
+
+    void syncMissingFileFallsBack()
+    {
+        QTemporaryDir dir;
+        copied(dir, QStringLiteral("menu_style.ini"));
+        const auto w = LarpSettingsSync::writeBeforeLaunch(larp(), QStringLiteral("v1.2.4"), dir.path(), frameRate(QStringLiteral("60")), {});
+        QVERIFY(!w.viaFile.contains(QStringLiteral("LARP_FRAME_RATE")));
+        QVERIFY(!QFileInfo::exists(dir.filePath(QStringLiteral("settings.ini"))));
+        QVERIFY(!w.notes.isEmpty());
+    }
+
+    void syncReadOnlyFallsBack()
+    {
+        QTemporaryDir dir;
+        const QString data = titleData(dir);
+        const QString path = QDir(data).filePath(QStringLiteral("settings.ini"));
+        const QByteArray before = readAll(path);
+        QVERIFY(QFile::setPermissions(path, QFile::ReadOwner | QFile::ReadUser));
+        const auto w = LarpSettingsSync::writeBeforeLaunch(larp(), QStringLiteral("v1.2.4"), data, frameRate(QStringLiteral("60")), {});
+        QFile::setPermissions(path, QFile::ReadOwner | QFile::WriteOwner | QFile::ReadUser | QFile::WriteUser);
+        QVERIFY(!w.viaFile.contains(QStringLiteral("LARP_FRAME_RATE")));
+        QVERIFY(!w.notes.isEmpty());
+        QCOMPARE(readAll(path), before);
+    }
+
+    void syncValueLarpLacksStaysOnTheEnvironment()
+    {
+        // a value the catalog offers but this larp's file does not take goes as before, with a note
+        RunnerSpec spec = larp();
+        for (RunnerSpec::Setting& s : spec.settings) {
+            if (s.key == QLatin1String("frameRate")) {
+                s.values << QStringLiteral("45");
+                s.labels << QStringLiteral("45");
+            }
+        }
+        QTemporaryDir dir;
+        const QString data = titleData(dir);
+        const auto w = LarpSettingsSync::writeBeforeLaunch(spec, QStringLiteral("v1.2.4"), data, frameRate(QStringLiteral("45")), {});
+        QVERIFY(!w.viaFile.contains(QStringLiteral("LARP_FRAME_RATE")));
+        QVERIFY(!w.notes.isEmpty());
+    }
+
+    void readBackSeesF10()
+    {
+        QTemporaryDir dir;
+        const QString data = titleData(dir);
+        QString error;
+        auto settings = LarpIni::load(QDir(data).filePath(QStringLiteral("settings.ini")), &error);
+        settings->set(QStringLiteral("picture"), QStringLiteral("frame_rate"), QStringLiteral("40"));
+        QVERIFY(settings->save(QDir(data).filePath(QStringLiteral("settings.ini")), &error));
+        auto menu = LarpIni::load(QDir(data).filePath(QStringLiteral("menu_style.ini")), &error);
+        menu->set(QString(), QStringLiteral("mfg_unlocker"), QStringLiteral("1"));
+        QVERIFY(menu->save(QDir(data).filePath(QStringLiteral("menu_style.ini")), &error));
+        const auto rb = LarpSettingsSync::readBack(larp(), QStringLiteral("v1.2.4"), data);
+        QCOMPARE(rb.settings.value(QStringLiteral("frameRate")).toString(), QStringLiteral("40"));
+        QVERIFY(rb.options.value(QStringLiteral("mfgUnlocker")));
+        QVERIFY(rb.options.contains(QStringLiteral("mfgUnlocker")));
+        QVERIFY(!rb.settings.contains(QStringLiteral("keptMips"))); // no key in larp's files
+        QVERIFY(LarpSettingsSync::readBack(larp(), QStringLiteral("v9.9.9"), data).settings.isEmpty());
     }
 };
 

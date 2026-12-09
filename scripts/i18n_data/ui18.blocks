@@ -1,0 +1,72 @@
+#1
+es: larp %1 no está en la lista del lanzador de sus archivos de ajustes: sus ajustes van como variables de entorno, como antes.
+fr: larp %1 ne figure pas dans la liste du lanceur pour ses fichiers de réglages : ses réglages passent par des variables d'environnement, comme avant.
+de: larp %1 steht nicht in der Liste des Launchers für seine Einstellungsdateien: Seine Einstellungen gehen wie bisher als Umgebungsvariablen.
+it: larp %1 non è nell'elenco del launcher dei suoi file di impostazioni: le sue impostazioni passano come variabili d'ambiente, come prima.
+pt: O larp %1 não está na lista do inicializador dos seus arquivos de configurações: as configurações vão como variáveis de ambiente, como antes.
+pl: larp %1 nie ma na liście launchera jego plików ustawień: jego ustawienia idą jako zmienne środowiskowe, jak dotąd.
+ru: larp %1 нет в списке лаунчера для его файлов настроек: его настройки передаются через переменные окружения, как раньше.
+ja: larp %1 はランチャーの設定ファイル一覧にありません：これまでどおり、設定は環境変数で渡されます。
+ko: larp %1은(는) 런처의 설정 파일 목록에 없습니다: 설정은 이전처럼 환경 변수로 전달됩니다.
+zh: larp %1 不在启动器的设置文件列表中：其设置照旧通过环境变量传递。
+tw: larp %1 不在啟動器的設定檔清單中：其設定照舊透過環境變數傳遞。
+#2
+es: (versión desconocida)
+fr: (version inconnue)
+de: (Version unbekannt)
+it: (versione sconosciuta)
+pt: (versão desconhecida)
+pl: (wersja nieznana)
+ru: (версия неизвестна)
+ja: （バージョン不明）
+ko: (버전 알 수 없음)
+zh: （版本未知）
+tw: （版本不明）
+#3
+es: %1 = %2 no es un valor que larp %3 acepte en su %4: va como variable de entorno.
+fr: %1 = %2 n'est pas une valeur que larp %3 accepte dans son %4 : elle passe par une variable d'environnement.
+de: %1 = %2 ist kein Wert, den larp %3 in seiner %4 annimmt: Er geht als Umgebungsvariable.
+it: %1 = %2 non è un valore che larp %3 accetta nel suo %4: passa come variabile d'ambiente.
+pt: %1 = %2 não é um valor que o larp %3 aceita no seu %4: vai como variável de ambiente.
+pl: %1 = %2 to nie wartość, którą larp %3 przyjmuje w swoim %4: idzie jako zmienna środowiskowa.
+ru: %1 = %2 — не то значение, которое larp %3 принимает в своём %4: оно передаётся через переменную окружения.
+ja: %1 = %2 は larp %3 が %4 で受け付ける値ではありません：環境変数で渡します。
+ko: %1 = %2은(는) larp %3이(가) %4에서 받는 값이 아닙니다: 환경 변수로 전달됩니다.
+zh: %1 = %2 不是 larp %3 在其 %4 中接受的值：改为通过环境变量传递。
+tw: %1 = %2 不是 larp %3 在其 %4 中接受的值：改為透過環境變數傳遞。
+#4
+es: %1 todavía no existe (larp lo crea en su primer arranque): %2 van como variables de entorno esta vez.
+fr: %1 n'existe pas encore (larp le crée à son premier démarrage) : %2 passent par des variables d'environnement cette fois.
+de: %1 gibt es noch nicht (larp legt sie beim ersten Start an): %2 gehen diesmal als Umgebungsvariablen.
+it: %1 non esiste ancora (larp lo crea al primo avvio): %2 passano come variabili d'ambiente questa volta.
+pt: %1 ainda não existe (o larp o cria na primeira inicialização): %2 vão como variáveis de ambiente desta vez.
+pl: %1 jeszcze nie istnieje (larp tworzy go przy pierwszym uruchomieniu): %2 idą tym razem jako zmienne środowiskowe.
+ru: %1 ещё нет (larp создаёт его при первом запуске): %2 в этот раз передаются через переменные окружения.
+ja: %1 はまだありません（larp が最初の起動時に作成します）：今回は %2 を環境変数で渡します。
+ko: %1이(가) 아직 없습니다(larp가 처음 시작할 때 만듭니다): 이번에는 %2이(가) 환경 변수로 전달됩니다.
+zh: %1 尚不存在（larp 会在首次启动时创建）：本次 %2 通过环境变量传递。
+tw: %1 尚不存在（larp 會在首次啟動時建立）：本次 %2 透過環境變數傳遞。
+#5
+es: %1: %2 van como variables de entorno esta vez.
+fr: %1 : %2 passent par des variables d'environnement cette fois.
+de: %1: %2 gehen diesmal als Umgebungsvariablen.
+it: %1: %2 passano come variabili d'ambiente questa volta.
+pt: %1: %2 vão como variáveis de ambiente desta vez.
+pl: %1: %2 idą tym razem jako zmienne środowiskowe.
+ru: %1: %2 в этот раз передаются через переменные окружения.
+ja: %1：今回は %2 を環境変数で渡します。
+ko: %1: 이번에는 %2이(가) 환경 변수로 전달됩니다.
+zh: %1：本次 %2 通过环境变量传递。
+tw: %1：本次 %2 透過環境變數傳遞。
+#6
+es: %1 no se puede escribir (es de solo lectura): %2 van como variables de entorno esta vez.
+fr: %1 ne peut pas être écrit (lecture seule) : %2 passent par des variables d'environnement cette fois.
+de: %1 kann nicht geschrieben werden (schreibgeschützt): %2 gehen diesmal als Umgebungsvariablen.
+it: %1 non può essere scritto (sola lettura): %2 passano come variabili d'ambiente questa volta.
+pt: %1 não pode ser gravado (somente leitura): %2 vão como variáveis de ambiente desta vez.
+pl: Nie można zapisać %1 (tylko do odczytu): %2 idą tym razem jako zmienne środowiskowe.
+ru: %1 нельзя записать (только для чтения): %2 в этот раз передаются через переменные окружения.
+ja: %1 は読み取り専用のため書き込めません：今回は %2 を環境変数で渡します。
+ko: %1은(는) 읽기 전용이라 쓸 수 없습니다: 이번에는 %2이(가) 환경 변수로 전달됩니다.
+zh: %1 为只读，无法写入：本次 %2 通过环境变量传递。
+tw: %1 為唯讀，無法寫入：本次 %2 透過環境變數傳遞。

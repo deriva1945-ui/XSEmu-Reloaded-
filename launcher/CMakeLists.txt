@@ -138,7 +138,7 @@ add_library(xsemu_core STATIC
     src/core/HardwareInfo.cpp src/core/HardwareInfo.h
     src/core/LaunchConfig.cpp src/core/LaunchConfig.h
     src/core/ModDeploy.cpp src/core/ModDeploy.h
-    src/core/LarpSettingsMap.cpp src/core/LarpSettingsMap.h src/core/LarpIni.cpp src/core/LarpIni.h "${XSEMU_LARP_SETTINGS_MAP_CPP}"
+    src/core/LarpSettingsMap.cpp src/core/LarpSettingsMap.h src/core/LarpIni.cpp src/core/LarpIni.h src/core/LarpSettingsSync.cpp src/core/LarpSettingsSync.h "${XSEMU_LARP_SETTINGS_MAP_CPP}"
     src/core/ModLibrary.cpp src/core/ModLibrary.h
     src/core/ModMenu.cpp src/core/ModMenu.h
     src/core/NativeWindow.cpp src/core/NativeWindow.h
