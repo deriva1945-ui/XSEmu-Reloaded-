@@ -159,6 +159,7 @@ add_library(xsemu_core STATIC
     src/core/RunnerInstall.cpp src/core/RunnerInstall.h
     src/core/RunnerManager.cpp src/core/RunnerManager.h
     src/core/RunnerReports.cpp src/core/RunnerReports.h
+    src/core/SessionReport.cpp src/core/SessionReport.h
     src/core/RunnerSetup.cpp src/core/RunnerSetup.h
     src/core/RunnerUpdate.cpp src/core/RunnerUpdate.h
     src/core/SaveArchive.cpp src/core/SaveArchive.h src/core/SaveData.h
