@@ -1,4 +1,5 @@
 #include "Sidebar.h"
+#include "widgets/QuietGate.h"
 #include "core/Language.h"
 
 #include "app/Services.h"
@@ -323,7 +324,9 @@ Sidebar::Sidebar(Services& services, QWidget* parent)
     connect(&m_s.library, &Library::gamesChanged, this, &Sidebar::refresh);
     connect(&m_s.gate, &ProcessGate::changed, this, &Sidebar::refresh);
     connect(&m_s.emulator, &EmulatorController::stateChanged, this, &Sidebar::refresh);
-    connect(&m_s.emulator, &EmulatorController::statsChanged, this, &Sidebar::refresh);
+    // held while the player is in the game and the launcher steps aside (QuietMode); caught up after
+    auto* statsGate = new QuietGate(this, [this] { refresh(); });
+    connect(&m_s.emulator, &EmulatorController::statsChanged, statsGate, &QuietGate::request);
     connect(&m_s.warmup, &WarmupController::stateChanged, this, &Sidebar::refresh);
     connect(&m_s.warmup, &WarmupController::progressChanged, this, &Sidebar::refresh);
     connect(&m_s.settings, &AppSettings::changed, this, &Sidebar::refresh);

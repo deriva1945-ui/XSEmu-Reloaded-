@@ -1,4 +1,5 @@
 #include "GameDetailsPage.h"
+#include "widgets/QuietGate.h"
 #include "core/SteamShortcuts.h"
 #include "core/BugReport.h"
 #include "core/ModDeploy.h"
@@ -679,7 +680,9 @@ GameDetailsPage::GameDetailsPage(Services& services, QWidget* parent)
             refresh();
     });
     connect(&m_s.emulator, &EmulatorController::stateChanged, this, &GameDetailsPage::refresh);
-    connect(&m_s.emulator, &EmulatorController::statsChanged, this, &GameDetailsPage::onStats);
+    // held while the player is in the game and the launcher steps aside (QuietMode); caught up after
+    auto* statsGate = new QuietGate(this, [this] { onStats(); });
+    connect(&m_s.emulator, &EmulatorController::statsChanged, statsGate, &QuietGate::request);
     connect(&m_s.emulator, &EmulatorController::exited, this, &GameDetailsPage::onExit);
     connect(&m_s.emulator, &EmulatorController::coreSettingsChanged, this, [this] {
         if (m_game.isValid() && m_s.emulator.game().titleId() == m_game.titleId())

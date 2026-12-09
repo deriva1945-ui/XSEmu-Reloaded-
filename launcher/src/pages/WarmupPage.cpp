@@ -1,4 +1,5 @@
 #include "WarmupPage.h"
+#include "widgets/QuietGate.h"
 #include "core/Language.h"
 
 #include "PageScaffold.h"
@@ -451,7 +452,9 @@ WarmupPage::WarmupPage(Services& services, QWidget* parent)
     connect(&m_s.gate, &ProcessGate::changed, this, &WarmupPage::refresh);
     connect(&m_s.runners, &RunnerManager::stateChanged, this, &WarmupPage::refresh);
     connect(&m_s.shaderCache, &ShaderCacheMonitor::changed, this, &WarmupPage::refresh);
-    connect(&m_s.emulator, &EmulatorController::statsChanged, this, &WarmupPage::refresh);
+    // held while the player is in the game and the launcher steps aside (QuietMode); caught up after
+    auto* statsGate = new QuietGate(this, [this] { refresh(); });
+    connect(&m_s.emulator, &EmulatorController::statsChanged, statsGate, &QuietGate::request);
     connect(&m_s.library, &Library::gamesChanged, this, [this] {
         refreshGames();
         refreshRuns();

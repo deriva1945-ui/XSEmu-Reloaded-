@@ -118,6 +118,12 @@ int runGame(const QString& kind, int argc, char** argv)
     Scene scene;
     scene.setTitle(kind == QLatin1String("kelvaroq") ? QStringLiteral("Kelvaroq") : QStringLiteral("VIctory"));
     scene.resize(1280, 720);
+    // a real window the launcher finds as it finds a runner's, but off every screen and never taking focus
+    // (tests run on the player's desktop)
+    if (qEnvironmentVariableIntValue("FAKE_XSEMU_AWAY") == 1) {
+        scene.setFlag(Qt::WindowDoesNotAcceptFocus);
+        scene.setPosition(-20000, -20000);
+    }
     const int bootMs = scenario == QLatin1String("slow_boot") ? 6000 : 400;
     QTimer::singleShot(bootMs, &app, [&scene, kind] {
         scene.show();

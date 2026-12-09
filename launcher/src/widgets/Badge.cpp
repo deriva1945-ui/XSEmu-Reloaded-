@@ -2,6 +2,7 @@
 
 #include "Icon.h"
 #include "Motion.h"
+#include "QuietMode.h"
 
 #include <QFontMetricsF>
 #include <QPainter>
@@ -53,9 +54,21 @@ void Badge::setIcon(const QString& name)
 
 void Badge::setPulse(bool on)
 {
-    if (on == (m_pulse != nullptr))
+    if (on == m_wantPulse)
         return;
-    if (!on || Motion::reduced()) {
+    m_wantPulse = on;
+    if (on) {
+        connect(QuietMode::notifier(), &QuietMode::Notifier::changed, this, &Badge::applyPulse, Qt::UniqueConnection);
+    }
+    applyPulse();
+}
+
+void Badge::applyPulse()
+{
+    const bool run = m_wantPulse && !Motion::reduced();
+    if (run == (m_pulse != nullptr))
+        return;
+    if (!run) {
         delete m_pulse;
         m_pulse = nullptr;
         m_dotAlpha = 1;

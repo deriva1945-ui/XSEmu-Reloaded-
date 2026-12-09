@@ -33,6 +33,7 @@ protected:
 
 private:
     QFont textFont() const;
+    void applyPulse(); // breathes while asked to, motion is allowed and the launcher is not quiet
 
     QString m_text;
     Theme::Tone m_tone;
@@ -40,5 +41,6 @@ private:
     bool m_dot = true;
     QString m_icon;
     QVariantAnimation* m_pulse = nullptr;
+    bool m_wantPulse = false;
     qreal m_dotAlpha = 1;
 };

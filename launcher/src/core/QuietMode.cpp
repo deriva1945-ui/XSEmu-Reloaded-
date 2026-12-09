@@ -9,6 +9,7 @@
 namespace QuietMode {
 namespace {
 bool g_active = false;
+bool g_inFront = true;
 #ifdef Q_OS_WIN
 DWORD g_priority = NORMAL_PRIORITY_CLASS;
 
@@ -38,6 +39,7 @@ void enter()
     // the pages the player will not look at until the game ends go to the page file first
     SetProcessWorkingSetSize(self, static_cast<SIZE_T>(-1), static_cast<SIZE_T>(-1));
 #endif
+    emit notifier()->changed(true);
 }
 
 void leave()
@@ -49,11 +51,31 @@ void leave()
     setEfficiency(false);
     SetPriorityClass(GetCurrentProcess(), g_priority);
 #endif
+    emit notifier()->changed(false);
 }
 
 bool active()
 {
     return g_active;
+}
+
+Notifier* notifier()
+{
+    static Notifier n;
+    return &n;
+}
+
+bool inFront()
+{
+    return g_inFront;
+}
+
+void setInFront(bool inFront)
+{
+    if (g_inFront == inFront)
+        return;
+    g_inFront = inFront;
+    emit notifier()->inFrontChanged(inFront);
 }
 
 } // namespace QuietMode

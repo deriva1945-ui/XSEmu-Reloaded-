@@ -18,6 +18,7 @@
 #include "ModMenu.h"
 #include "NativeWindow.h"
 #include "ProgressParsers.h"
+#include "QuietMode.h"
 #include "SaveSnapshots.h"
 #include "RunnerInstall.h"
 #include "RunnerManager.h"
@@ -82,6 +83,8 @@ EmulatorController::~EmulatorController()
         m_process->killTree();
         m_process->waitForFinished(2000);
     }
+    if (m_state != State::Idle)
+        QuietMode::leave();
 }
 
 qint64 EmulatorController::launchNeedMb() const
@@ -922,6 +925,12 @@ void EmulatorController::setState(State s)
         return;
     m_state = s;
     m_gate.setPaused(s == State::Paused);
+    // a runner in its own window has the PC to itself while it plays: the launcher steps aside
+    // (a protocol Core draws inside the launcher's own view, which must stay live)
+    if (s == State::Running && m_runnerSpec && !m_runnerSpec->speaksCoreProtocol())
+        QuietMode::enter();
+    else if (s == State::Idle)
+        QuietMode::leave();
     emit stateChanged(s);
 }
 

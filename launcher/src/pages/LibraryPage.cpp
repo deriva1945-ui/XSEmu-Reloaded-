@@ -1,4 +1,5 @@
 #include "LibraryPage.h"
+#include "widgets/QuietGate.h"
 #include "core/Language.h"
 
 #include "PageScaffold.h"
@@ -397,7 +398,9 @@ LibraryPage::LibraryPage(Services& services, QWidget* parent)
     connect(&m_s.gate, &ProcessGate::changed, this, &LibraryPage::refreshState);
     connect(&m_s.shaderCache, &ShaderCacheMonitor::changed, this, &LibraryPage::refreshState);
     connect(&m_s.emulator, &EmulatorController::stateChanged, this, &LibraryPage::refreshState);
-    connect(&m_s.emulator, &EmulatorController::statsChanged, this, &LibraryPage::refreshState);
+    // held while the player is in the game and the launcher steps aside (QuietMode); caught up after
+    auto* statsGate = new QuietGate(this, [this] { refreshState(); });
+    connect(&m_s.emulator, &EmulatorController::statsChanged, statsGate, &QuietGate::request);
     connect(&m_s.settings, &AppSettings::changed, this, [this](const QString& key) {
         if (key == QLatin1String(AppSettings::Key::LibrarySort) || key == QLatin1String(AppSettings::Key::PlayStats))
             rebuild();

@@ -1,5 +1,7 @@
 #include "Motion.h"
 
+#include "QuietMode.h"
+
 #include <QColor>
 #include <QLayout>
 #include <QPainter>
@@ -17,6 +19,9 @@ namespace Motion {
 
 bool reduced()
 {
+    // while a game runs in its own window the launcher draws no motion at all (QuietMode)
+    if (QuietMode::active())
+        return true;
     static const bool value = [] {
         if (qEnvironmentVariableIntValue("XSEMU_REDUCED_MOTION") == 1)
             return true;

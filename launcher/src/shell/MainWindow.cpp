@@ -1,4 +1,5 @@
 #include "MainWindow.h"
+#include "QuietMode.h"
 #include "core/Language.h"
 
 #include "FloatingBar.h"
@@ -30,6 +31,7 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QShortcut>
+#include <QGuiApplication>
 #include <QStackedWidget>
 #include <QVBoxLayout>
 #include <QWindow>
@@ -67,6 +69,9 @@ MainWindow::MainWindow(Services& services, QWidget* parent)
     setWindowTitle(XT("XSEmu Reloaded"));
     setWindowIcon(Icon::appIcon());
     setMinimumSize(960, 600);
+    // whether the player is in the launcher: what QuietMode holds while they are in the game
+    connect(qApp, &QGuiApplication::applicationStateChanged, this,
+            [](Qt::ApplicationState state) { QuietMode::setInFront(state == Qt::ApplicationActive); });
 
     auto* v = new QVBoxLayout(this);
     v->setContentsMargins(0, 0, 0, 0);
