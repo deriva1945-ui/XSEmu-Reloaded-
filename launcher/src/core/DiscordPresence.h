@@ -12,14 +12,16 @@
 // no buttons, no word about the launcher or the runner, no paths, no account. Nothing goes anywhere but
 // to the Discord app on this PC; when Discord is not running, nothing happens.
 //
-// One connection per session: connect at Play, set the activity, clear it and close at the end. Nothing
-// per frame.
+// One connection per session: connect at Play, set the activity, clear it and close at the end. While the
+// session lasts, a timer tries again every 45 s when Discord is not there (opened after Play, restarted,
+// or it closed the pipe): one quiet try, nothing per frame, and nothing that waits on the UI thread.
 
 #include <QByteArray>
 #include <QDateTime>
 #include <QJsonObject>
 #include <QObject>
 #include <QString>
+#include <QTimer>
 
 class QLocalSocket;
 
@@ -59,15 +61,22 @@ public:
     // The pipe names tried, in order ("discord-ipc-0" ... "discord-ipc-9"); a test sets its own.
     void setPipeNames(const QStringList& names) { m_pipes = names; }
 
+    // How often a session without Discord tries again; a test sets a shorter one.
+    static constexpr int kRetryMs = 45000;
+    void setRetryInterval(int ms) { m_retry.setInterval(ms); }
+
     void start(const QString& clientId, const QString& title, const QDateTime& since, const Art& art = {});
     void stop();
     bool connected() const;
+    bool active() const { return m_active; } // between start and stop, connected or still trying
 
 signals:
     void ready(); // Discord answered the handshake and the activity was sent
 
 private:
     void tryNext();
+    void retry();
+    void drop(); // the pipe went away mid-session: forget it; the timer tries again
     void onReadyRead();
     void send(quint32 op, const QJsonObject& body);
 
@@ -80,5 +89,7 @@ private:
     Art m_art;
     QByteArray m_buffer;
     bool m_handshook = false;
+    bool m_active = false;
+    QTimer m_retry;
     int m_nonce = 0;
 };

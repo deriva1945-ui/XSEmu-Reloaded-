@@ -685,6 +685,71 @@ private slots:
         QVERIFY(!presence.connected());
     }
 
+    void discordReconnectsQuietly()
+    {
+        // Discord opens after Play, then restarts mid-session: the presence comes back each time
+        const QString name = QStringLiteral("xsemu-test-discord-") + QUuid::createUuid().toString(QUuid::Id128);
+        DiscordPresence presence;
+        presence.setPipeNames({name});
+        presence.setRetryInterval(100);
+        QSignalSpy ready(&presence, &DiscordPresence::ready);
+        presence.start(QStringLiteral("123456789012345678"), QStringLiteral("A Game"), QDateTime::currentDateTime());
+        QVERIFY(presence.active());
+        QTest::qWait(150);
+        QVERIFY(!presence.connected()); // no Discord yet
+        QLocalServer server;
+        QVERIFY(server.listen(name));
+        const auto answer = [&server](QLocalSocket** client) {
+            if (!QTest::qWaitFor([&server] { return server.hasPendingConnections(); }, 5000))
+                return false;
+            *client = server.nextPendingConnection();
+            QByteArray in;
+            quint32 op = 9;
+            QJsonObject body;
+            if (!nextFrame(*client, in, &op, &body) || op != DiscordPresence::Handshake)
+                return false;
+            (*client)->write(DiscordPresence::frame(DiscordPresence::Frame, QJsonObject{{QStringLiteral("evt"), QStringLiteral("READY")}}));
+            (*client)->flush();
+            return nextFrame(*client, in, &op, &body) && body.value(QStringLiteral("cmd")).toString() == QLatin1String("SET_ACTIVITY");
+        };
+        QLocalSocket* first = nullptr;
+        QVERIFY(answer(&first)); // Discord opened: picked up at the next try
+        QCOMPARE(ready.count(), 1);
+        QVERIFY(presence.connected());
+        first->abort();          // Discord went away
+        QTRY_VERIFY_WITH_TIMEOUT(!presence.connected(), 5000);
+        QLocalSocket* second = nullptr;
+        QVERIFY(answer(&second)); // and came back
+        QCOMPARE(ready.count(), 2);
+        // a Close from Discord is the same: tried again later, quietly
+        second->write(DiscordPresence::frame(DiscordPresence::Close, QJsonObject{{QStringLiteral("code"), 4000}}));
+        second->flush();
+        QTRY_VERIFY_WITH_TIMEOUT(!presence.connected(), 5000);
+        QLocalSocket* third = nullptr;
+        QVERIFY(answer(&third));
+        QCOMPARE(ready.count(), 3);
+        // at the end: cleared, closed, and no more tries
+        presence.stop();
+        QVERIFY(!presence.active());
+        QTest::qWait(400);
+        QVERIFY(!server.hasPendingConnections());
+    }
+
+    void discordStopsTryingAtTheEnd()
+    {
+        DiscordPresence presence;
+        presence.setPipeNames({QStringLiteral("xsemu-test-no-such-pipe-") + QUuid::createUuid().toString(QUuid::Id128)});
+        presence.setRetryInterval(50);
+        QCOMPARE(DiscordPresence::kRetryMs, 45000); // one try every 45 s by default, nothing per frame
+        presence.start(QStringLiteral("123456789012345678"), QStringLiteral("A Game"), QDateTime::currentDateTime());
+        QVERIFY(presence.active());
+        QTest::qWait(200);
+        presence.stop();
+        QVERIFY(!presence.active());
+        presence.start(QStringLiteral("not-an-id"), QStringLiteral("A Game"), QDateTime::currentDateTime());
+        QVERIFY(!presence.active()); // no ID: nothing to retry
+    }
+
     void discordNeedsAnIdAndDiscord()
     {
         DiscordPresence presence;
