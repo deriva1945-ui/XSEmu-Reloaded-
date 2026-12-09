@@ -334,6 +334,7 @@
  "Not a game or runner the launcher knows.": "启动器不认识此游戏或运行器。",
  "This copy of the saves is incomplete.": "此存档副本不完整。",
  "%1 is in use: close the game and try again.": "%1 正在使用:关闭游戏后重试。",
+ "The saves are back, but these files could not be put back: %1": "存档已恢复，但这些文件无法恢复：%1",
  "The cloud folder %1 is not there.": "云文件夹 %1 不存在。",
  "XSEmu Core (removed)": "XSEmu Core（已移除）",
  "XSEmu Core legacy (removed)": "XSEmu Core 旧版（已移除）",

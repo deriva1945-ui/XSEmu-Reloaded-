@@ -334,6 +334,7 @@
  "Not a game or runner the launcher knows.": "ランチャーが知らないゲームまたはランナーです。",
  "This copy of the saves is incomplete.": "このセーブのコピーは不完全です。",
  "%1 is in use: close the game and try again.": "%1 は使用中です。ゲームを閉じてからやり直してください。",
+ "The saves are back, but these files could not be put back: %1": "セーブは戻りましたが、次のファイルは戻せませんでした：%1",
  "The cloud folder %1 is not there.": "クラウドフォルダー %1 がありません。",
  "XSEmu Core (removed)": "XSEmu Core（削除済み）",
  "XSEmu Core legacy (removed)": "XSEmu Core 旧版（削除済み）",

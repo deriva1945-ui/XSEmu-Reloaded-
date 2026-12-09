@@ -402,7 +402,9 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
         QString snapWhy;
         SaveSnapshots::Snapshot made;
         if (SaveSnapshots::take(Paths::launcherDataDir(), game.titleId(), spec.id, QDir(titleData).filePath(QStringLiteral("saves")),
-                                QStringLiteral("session"), &snapWhy, &made, m_settings.saveHistoryKeep())) {
+                                QStringLiteral("session"), &snapWhy, &made, m_settings.saveHistoryKeep(),
+                                // XSEmu Reloaded: larp's settings files of the title go with the saves
+                                {QDir(titleData).filePath(QStringLiteral("settings.ini")), QDir(titleData).filePath(QStringLiteral("menu_style.ini"))})) {
             if (!made.path.isEmpty()) {
                 m_saveSnapshot = made.path;
                 note(XT("Saves: copied before the session to %1.").arg(QDir::toNativeSeparators(made.path)));

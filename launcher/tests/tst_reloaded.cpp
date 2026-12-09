@@ -209,6 +209,76 @@ private slots:
         QVERIFY(!SaveSnapshots::take(data, QStringLiteral("../x"), QStringLiteral("larp"), saves, QStringLiteral("session"), &error));
     }
 
+    // XSEmu Reloaded: the copies of the saves keep larp's settings files of the title too
+    void snapshotKeepsLarpSettings()
+    {
+        QTemporaryDir dir;
+        const QString data = dir.filePath(QStringLiteral("launcher"));
+        const QString title = dir.filePath(QStringLiteral("runners/larp/data/1234ABCD"));
+        const QString saves = title + QStringLiteral("/saves");
+        put(saves + QStringLiteral("/slot1.sav"), "save");
+        QVERIFY(QFile::copy(QStringLiteral(XSEMU_FIXTURES_DIR "/larp/settings.ini"), title + QStringLiteral("/settings.ini")));
+        QVERIFY(QFile::copy(QStringLiteral(XSEMU_FIXTURES_DIR "/larp/menu_style.ini"), title + QStringLiteral("/menu_style.ini")));
+        QString error;
+        SaveSnapshots::Snapshot made;
+        QVERIFY2(SaveSnapshots::take(data, QStringLiteral("Game.Pkg"), QStringLiteral("larp"), saves, QStringLiteral("session"), &error, &made, SaveSnapshots::kKeep,
+                                     {title + QStringLiteral("/settings.ini"), title + QStringLiteral("/menu_style.ini"), title + QStringLiteral("/none.ini")}),
+                 qPrintable(error));
+        QCOMPARE(slurp(made.path + QStringLiteral("/extra/settings.ini")), slurp(QStringLiteral(XSEMU_FIXTURES_DIR "/larp/settings.ini")));
+        QCOMPARE(slurp(made.path + QStringLiteral("/extra/menu_style.ini")), slurp(QStringLiteral(XSEMU_FIXTURES_DIR "/larp/menu_style.ini")));
+        QCOMPARE(made.extra, (QStringList{QStringLiteral("settings.ini"), QStringLiteral("menu_style.ini")}));
+        const QJsonObject meta = QJsonDocument::fromJson(slurp(made.path + QStringLiteral("/snapshot.json"))).object();
+        QCOMPARE(meta.value(QStringLiteral("extra")).toVariant().toStringList(), made.extra);
+        QCOMPARE(SaveSnapshots::list(data, QStringLiteral("Game.Pkg")).first().extra, made.extra);
+    }
+
+    void restorePutsSettingsBack()
+    {
+        QTemporaryDir dir;
+        const QString data = dir.filePath(QStringLiteral("launcher"));
+        const QString title = dir.filePath(QStringLiteral("runners/larp/data/1234ABCD"));
+        const QString saves = title + QStringLiteral("/saves");
+        put(saves + QStringLiteral("/slot1.sav"), "save");
+        put(title + QStringLiteral("/settings.ini"), "[picture]\nframe_rate = 60\n");
+        put(title + QStringLiteral("/menu_style.ini"), "display_mode = borderless\n");
+        QString error;
+        SaveSnapshots::Snapshot made;
+        QVERIFY(SaveSnapshots::take(data, QStringLiteral("Game.Pkg"), QStringLiteral("larp"), saves, QStringLiteral("session"), &error, &made, SaveSnapshots::kKeep,
+                                    {title + QStringLiteral("/settings.ini"), title + QStringLiteral("/menu_style.ini")}));
+        put(saves + QStringLiteral("/slot1.sav"), "spoiled");
+        put(title + QStringLiteral("/settings.ini"), "[picture]\nframe_rate = 30\n");
+        QVERIFY(QFile::remove(title + QStringLiteral("/menu_style.ini")));
+        error.clear();
+        QVERIFY2(SaveSnapshots::restore(data, SaveSnapshots::list(data, QStringLiteral("Game.Pkg")).first(), &error), qPrintable(error));
+        QVERIFY2(error.isEmpty(), qPrintable(error));
+        QCOMPARE(slurp(saves + QStringLiteral("/slot1.sav")), QByteArray("save"));
+        QCOMPARE(slurp(title + QStringLiteral("/settings.ini")), QByteArray("[picture]\nframe_rate = 60\n"));
+        QCOMPARE(slurp(title + QStringLiteral("/menu_style.ini")), QByteArray("display_mode = borderless\n"));
+        // what was there before the restore is a "restore" copy, settings included
+        const SaveSnapshots::Snapshot before = SaveSnapshots::list(data, QStringLiteral("Game.Pkg")).first();
+        QCOMPARE(before.reason, QStringLiteral("restore"));
+        QCOMPARE(slurp(before.path + QStringLiteral("/extra/settings.ini")), QByteArray("[picture]\nframe_rate = 30\n"));
+    }
+
+    void oldSnapshotsStillRestore()
+    {
+        QTemporaryDir dir;
+        const QString data = dir.filePath(QStringLiteral("launcher"));
+        const QString title = dir.filePath(QStringLiteral("runners/larp/data/1234ABCD"));
+        const QString saves = title + QStringLiteral("/saves");
+        put(saves + QStringLiteral("/slot1.sav"), "save");
+        put(title + QStringLiteral("/settings.ini"), "[picture]\nframe_rate = 40\n");
+        QString error;
+        SaveSnapshots::Snapshot made;
+        QVERIFY(SaveSnapshots::take(data, QStringLiteral("Game.Pkg"), QStringLiteral("larp"), saves, QStringLiteral("session"), &error, &made)); // as before: no extra
+        QVERIFY(!QFileInfo::exists(made.path + QStringLiteral("/extra")));
+        QVERIFY(!QJsonDocument::fromJson(slurp(made.path + QStringLiteral("/snapshot.json"))).object().contains(QStringLiteral("extra")));
+        put(saves + QStringLiteral("/slot1.sav"), "spoiled");
+        QVERIFY2(SaveSnapshots::restore(data, SaveSnapshots::list(data, QStringLiteral("Game.Pkg")).first(), &error), qPrintable(error));
+        QCOMPARE(slurp(saves + QStringLiteral("/slot1.sav")), QByteArray("save"));
+        QCOMPARE(slurp(title + QStringLiteral("/settings.ini")), QByteArray("[picture]\nframe_rate = 40\n")); // left alone
+    }
+
     void cacheBackupRestoreAndClear()
     {
         QTemporaryDir dir;

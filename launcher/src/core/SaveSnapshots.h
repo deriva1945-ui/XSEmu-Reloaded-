@@ -17,6 +17,7 @@
 
 #include <QDateTime>
 #include <QList>
+#include <QStringList>
 #include <QString>
 
 namespace SaveSnapshots {
@@ -33,6 +34,7 @@ struct Snapshot {
     qint64 bytes = 0;
     QString tag;          // the player's name for it; empty: none
     bool pinned = false;  // kept whatever the limit
+    QStringList extra;    // files beside the saves copied with them (larp's settings.ini, menu_style.ini): names in extra/
 };
 
 QString root(const QString& launcherData);
@@ -41,9 +43,11 @@ QString root(const QString& launcherData);
 QString savesFolder(const QString& targetRoot);
 
 // Copies `saves` for the game and runner, then keeps the newest kKeep. True with nothing made when
-// `saves` is missing or empty. *made: the snapshot.
+// `saves` is missing or empty. *made: the snapshot. extraFiles: files kept with the saves (each one
+// there is copied to <snapshot>/extra/<name> and named in snapshot.json's "extra"), put back into the
+// folder holding `saves` by restore.
 bool take(const QString& launcherData, const QString& game, const QString& runner, const QString& saves,
-          const QString& reason, QString* error, Snapshot* made = nullptr, int keep = kKeep);
+          const QString& reason, QString* error, Snapshot* made = nullptr, int keep = kKeep, const QStringList& extraFiles = {});
 // The player's tag and whether it is kept whatever the limit, written to its snapshot.json.
 bool setTag(const Snapshot& snapshot, const QString& tag, bool pinned, QString* error);
 // Copies the snapshot to the cloud folder (nothing when it is there already). False with *error.
@@ -53,7 +57,9 @@ bool pullFromCloud(const QString& launcherData, const QString& cloudFolder, cons
 QString cloudRoot(const QString& cloudFolder); // <cloud>/XSEmu Reloaded/save-history
 // Every snapshot of the game, newest first.
 QList<Snapshot> list(const QString& launcherData, const QString& game);
-// Puts the snapshot's copy back where it came from, after a "restore" snapshot of what is there now.
+// Puts the snapshot's copy back where it came from, after a "restore" snapshot of what is there now
+// (with the same extra files). Its extra files go back beside the saves; one that cannot is named in
+// *error, and the saves are restored all the same (true).
 bool restore(const QString& launcherData, const Snapshot& snapshot, QString* error);
 
 }

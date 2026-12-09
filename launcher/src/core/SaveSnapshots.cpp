@@ -8,6 +8,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QHash>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSaveFile>
@@ -58,6 +59,8 @@ QList<Snapshot> listOf(const QString& gameDir, const QString& game)
             s.saves = o.value(QLatin1String("saves")).toString();
             s.reason = o.value(QLatin1String("reason")).toString();
             s.at = QDateTime::fromString(stamp.left(15), kStamp);
+            for (const QJsonValue& v : o.value(QLatin1String("extra")).toArray())
+                s.extra << v.toString();
             s.bytes = o.value(QLatin1String("bytes")).toInteger();
             s.tag = o.value(QLatin1String("tag")).toString();
             s.pinned = o.value(QLatin1String("pinned")).toBool();
@@ -84,7 +87,7 @@ QString savesFolder(const QString& targetRoot)
 }
 
 bool take(const QString& launcherData, const QString& game, const QString& runner, const QString& saves, const QString& reason, QString* error, Snapshot* made,
-          int keep)
+          int keep, const QStringList& extraFiles)
 {
     if (!safeName(game) || !safeName(runner)) {
         if (error)
@@ -108,13 +111,27 @@ bool take(const QString& launcherData, const QString& game, const QString& runne
         return false;
     }
     const qint64 bytes = CopyVerify::treeBytes(saves);
+    // the files kept with the saves (larp's settings files), each that is there
+    QStringList extra;
+    for (const QString& file : extraFiles) {
+        const QFileInfo info(file);
+        if (!info.isFile() || !safeName(info.fileName()) || extra.contains(info.fileName()))
+            continue;
+        if (!CopyVerify::copyFile(file, QDir(folder).filePath(QStringLiteral("extra/") + info.fileName()), error)) {
+            QDir(folder).removeRecursively();
+            return false;
+        }
+        extra << info.fileName();
+    }
+    QJsonObject about{{QStringLiteral("saves"), QDir::cleanPath(saves)},
+                      {QStringLiteral("reason"), reason},
+                      {QStringLiteral("host"), QSysInfo::machineHostName()},
+                      {QStringLiteral("bytes"), bytes}};
+    if (!extra.isEmpty())
+        about.insert(QStringLiteral("extra"), QJsonArray::fromStringList(extra));
     QSaveFile meta(QDir(folder).filePath(QStringLiteral("snapshot.json")));
     if (!meta.open(QIODevice::WriteOnly)
-        || meta.write(QJsonDocument(QJsonObject{{QStringLiteral("saves"), QDir::cleanPath(saves)},
-                                                {QStringLiteral("reason"), reason},
-                                                {QStringLiteral("host"), QSysInfo::machineHostName()},
-                                                {QStringLiteral("bytes"), bytes}})
-                          .toJson(QJsonDocument::Indented))
+        || meta.write(QJsonDocument(about).toJson(QJsonDocument::Indented))
                < 0
         || !meta.commit()) {
         QDir(folder).removeRecursively();
@@ -122,8 +139,10 @@ bool take(const QString& launcherData, const QString& game, const QString& runne
             *error = XT("Could not write %1.").arg(QDir::toNativeSeparators(meta.fileName()));
         return false;
     }
-    if (made)
+    if (made) {
         *made = Snapshot{QDir::cleanPath(folder), game, runner, QDir::cleanPath(saves), QDateTime::fromString(stamp.left(15), kStamp), reason, bytes};
+        made->extra = extra;
+    }
     // the newest `keep` of this game and runner, besides the ones tagged as kept
     QList<Snapshot> mine = listOf(QDir(root(launcherData)).filePath(game), game);
     mine.removeIf([&runner](const Snapshot& s) { return s.runner != runner || s.pinned; });
@@ -155,7 +174,11 @@ bool restore(const QString& launcherData, const Snapshot& snapshot, QString* err
     if (!CopyVerify::copyTree(copy, incoming, {}, {}, nullptr, error))
         return false;
     // then what is there now: a restore can be undone like a session
-    if (!take(launcherData, snapshot.game, snapshot.runner, snapshot.saves, QStringLiteral("restore"), error)) {
+    const QString beside = QFileInfo(QDir::cleanPath(snapshot.saves)).absolutePath(); // the title's folder, where the extra files live
+    QStringList extraNow;
+    for (const QString& name : snapshot.extra)
+        extraNow << QDir(beside).filePath(name);
+    if (!take(launcherData, snapshot.game, snapshot.runner, snapshot.saves, QStringLiteral("restore"), error, nullptr, kKeep, extraNow)) {
         QDir(incoming).removeRecursively();
         return false;
     }
@@ -173,6 +196,21 @@ bool restore(const QString& launcherData, const Snapshot& snapshot, QString* err
         return false;
     }
     QDir(outgoing).removeRecursively(); // its copy is the "restore" snapshot just taken
+    // the files kept with the saves go back too; one that cannot is said, the saves are back all the same
+    QStringList failed;
+    for (const QString& name : snapshot.extra) {
+        const QString from = QDir(snapshot.path).filePath(QStringLiteral("extra/") + name);
+        const QString to = QDir(beside).filePath(name);
+        if (!safeName(name) || !QFileInfo::exists(from))
+            continue;
+        if (QFileInfo::exists(to))
+            QFile::setPermissions(to, QFile::permissions(to) | QFile::WriteOwner | QFile::WriteUser);
+        QString why;
+        if (!CopyVerify::copyFile(from, to, &why))
+            failed << QStringLiteral("%1 (%2)").arg(name, why);
+    }
+    if (!failed.isEmpty() && error)
+        *error = XT("The saves are back, but these files could not be put back: %1").arg(failed.join(QStringLiteral(", ")));
     return true;
 }
 

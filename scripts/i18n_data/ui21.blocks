@@ -1,0 +1,12 @@
+#1
+es: Las partidas han vuelto, pero estos archivos no se pudieron devolver: %1
+fr: Les sauvegardes sont revenues, mais ces fichiers n'ont pas pu être remis : %1
+de: Die Spielstände sind zurück, aber diese Dateien konnten nicht zurückgelegt werden: %1
+it: I salvataggi sono tornati, ma questi file non si sono potuti ripristinare: %1
+pt: Os saves voltaram, mas estes arquivos não puderam ser restaurados: %1
+pl: Zapisy wróciły, ale tych plików nie udało się przywrócić: %1
+ru: Сохранения возвращены, но эти файлы вернуть не удалось: %1
+ja: セーブは戻りましたが、次のファイルは戻せませんでした：%1
+ko: 저장 파일은 돌아왔지만 다음 파일은 되돌리지 못했습니다: %1
+zh: 存档已恢复，但这些文件无法恢复：%1
+tw: 存檔已還原，但這些檔案無法還原：%1

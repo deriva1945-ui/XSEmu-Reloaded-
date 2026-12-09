@@ -334,6 +334,7 @@
  "Not a game or runner the launcher knows.": "런처가 모르는 게임 또는 러너입니다.",
  "This copy of the saves is incomplete.": "이 저장 사본은 불완전합니다.",
  "%1 is in use: close the game and try again.": "%1이(가) 사용 중입니다. 게임을 닫고 다시 시도하세요.",
+ "The saves are back, but these files could not be put back: %1": "저장 파일은 돌아왔지만 다음 파일은 되돌리지 못했습니다: %1",
  "The cloud folder %1 is not there.": "클라우드 폴더 %1이(가) 없습니다.",
  "XSEmu Core (removed)": "XSEmu Core(제거됨)",
  "XSEmu Core legacy (removed)": "XSEmu Core 이전 버전(제거됨)",

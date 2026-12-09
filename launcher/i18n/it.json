@@ -334,6 +334,7 @@
  "Not a game or runner the launcher knows.": "Non è un gioco o un runner che il launcher conosce.",
  "This copy of the saves is incomplete.": "Questa copia dei salvataggi è incompleta.",
  "%1 is in use: close the game and try again.": "%1 è in uso: chiudi il gioco e riprova.",
+ "The saves are back, but these files could not be put back: %1": "I salvataggi sono tornati, ma questi file non si sono potuti ripristinare: %1",
  "The cloud folder %1 is not there.": "La cartella cloud %1 non esiste.",
  "XSEmu Core (removed)": "XSEmu Core (rimosso)",
  "XSEmu Core legacy (removed)": "XSEmu Core legacy (rimosso)",

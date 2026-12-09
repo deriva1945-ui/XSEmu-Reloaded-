@@ -334,6 +334,7 @@
  "Not a game or runner the launcher knows.": "Лаунчер не знает такой игры или раннера.",
  "This copy of the saves is incomplete.": "Эта копия сохранений неполная.",
  "%1 is in use: close the game and try again.": "%1 используется: закройте игру и повторите попытку.",
+ "The saves are back, but these files could not be put back: %1": "Сохранения возвращены, но эти файлы вернуть не удалось: %1",
  "The cloud folder %1 is not there.": "Облачной папки %1 нет.",
  "XSEmu Core (removed)": "XSEmu Core (удалён)",
  "XSEmu Core legacy (removed)": "XSEmu Core старый (удалён)",
