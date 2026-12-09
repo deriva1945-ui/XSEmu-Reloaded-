@@ -724,7 +724,7 @@ void GameDetailsPage::setGame(const Game& game)
     if (!(m_s.emulator.isActive() && m_s.emulator.game().titleId() == game.titleId())) {
         if (const RunnerSpec* runner = m_s.emulator.runnerFor(game); runner && LarpSettingsSync::appliesTo(runner->id)) {
             const QString titleData = RunnerReports::titleDataDir(QDir(runner->homeDir()).filePath(QStringLiteral("data")), game.xboxTitleId);
-            if (!titleData.isEmpty())
+            if (!titleData.isEmpty() && !m_s.settings.larpFileSync(runner->id, game.titleId()).isEmpty())
                 LarpSettingsSync::adopt(m_s.settings, *runner, game.titleId(),
                                         LarpSettingsSync::readBack(*runner, m_s.runners.status(runner->id).installedVersion, titleData));
         }
@@ -1225,6 +1225,7 @@ void GameDetailsPage::refreshOverrides()
         controls << control;
     }
     addMemoryAssistant(runner);
+    addLarpSyncNotice(runner);
     m_overrides->end();
     m_overrideControls = controls;
     m_overrideRows = rows;
@@ -1613,6 +1614,51 @@ void GameDetailsPage::addMemoryAssistant(const RunnerSpec* runner)
                            Label::Style::Caption, Theme::Role::Text3);
     note->setWordWrap(true);
     m_overrides->addRow(XT("Memory assistant"), box, note, QStringLiteral("#vram"), Qt::AlignLeft);
+}
+
+// XSEmu Reloaded: once larp's settings moved into its own files (LarpSettingsSync::migrateOnce), a
+// row says so, with Undo (the files and the game's choices as they were) until the player hides it.
+void GameDetailsPage::addLarpSyncNotice(const RunnerSpec* runner)
+{
+    if (!runner || !LarpSettingsSync::appliesTo(runner->id))
+        return;
+    const QString id = m_game.titleId();
+    const QString runnerId = runner->id;
+    QVariantMap state = m_s.settings.larpFileSync(runnerId, id);
+    if (!state.value(QStringLiteral("notice")).toBool())
+        return;
+    const QString titleData = RunnerReports::titleDataDir(QDir(runner->homeDir()).filePath(QStringLiteral("data")), m_game.xboxTitleId);
+    auto* box = new QWidget;
+    auto* row = new QHBoxLayout(box);
+    row->setContentsMargins(0, 0, 0, 0);
+    row->setSpacing(8);
+    const bool playing = m_s.emulator.isActive() && m_s.emulator.game().titleId() == id;
+    if (!titleData.isEmpty()) {
+        auto* undo = new Button(XT("Undo"), Button::Variant::Secondary, Button::Size::Small);
+        undo->setObjectName(QStringLiteral("undoLarpSync"));
+        undo->setEnabled(!playing); // the files are written only with the game closed
+        connect(undo, &Button::clicked, this, [this, runnerId, id, titleData] {
+            QString why;
+            if (!LarpSettingsSync::undoMigration(m_s.settings, runnerId, id, titleData, &why))
+                m_overrideError = why;
+            QTimer::singleShot(0, this, &GameDetailsPage::refreshOverrides);
+        });
+        row->addWidget(undo);
+    }
+    auto* hide = new Button(XT("Got it"), Button::Variant::Link, Button::Size::Small);
+    hide->setObjectName(QStringLiteral("hideLarpSync"));
+    connect(hide, &Button::clicked, this, [this, runnerId, id] {
+        QVariantMap s = m_s.settings.larpFileSync(runnerId, id);
+        s.insert(QStringLiteral("notice"), false);
+        m_s.settings.setLarpFileSync(runnerId, id, s);
+        QTimer::singleShot(0, this, &GameDetailsPage::refreshOverrides);
+    });
+    row->addWidget(hide);
+    row->addStretch(1);
+    auto* note = new Label(XT("larp's settings are now kept in one place: what you change in the F10 menu shows here, and the other way round."),
+                           Label::Style::Caption, Theme::Role::Text3);
+    note->setWordWrap(true);
+    m_overrides->addRow(XT("larp's settings"), box, note, QStringLiteral("#larpSync"), Qt::AlignLeft);
 }
 
 // XSEmu Reloaded: the game as a non-Steam shortcut that starts this launcher with --play <title id>

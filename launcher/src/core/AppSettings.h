@@ -346,6 +346,11 @@ public:
 
     // Launcher-side per-game choices (not xcl.toml): an open map per title id.
     QVariantMap gameOverrides(const QString& titleId) const;
+    // XSEmu Reloaded: the one-time move of larp's settings into its own files, per runner and game
+    // (LarpSettingsSync::migrateOnce), kept at "runners/larpFileSync/<runnerId>/<titleId>": empty until it ran.
+    QVariantMap larpFileSync(const QString& runnerId, const QString& titleId) const;
+    void setLarpFileSync(const QString& runnerId, const QString& titleId, const QVariantMap& state);
+    void clearLarpFileSync(const QString& runnerId, const QString& titleId);
     void setGameOverride(const QString& titleId, const QString& key, const QVariant& value);
     void clearGameOverride(const QString& titleId, const QString& key);
 

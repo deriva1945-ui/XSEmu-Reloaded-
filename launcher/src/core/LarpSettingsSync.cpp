@@ -5,7 +5,9 @@
 #include "LarpIni.h"
 #include "LarpSettingsMap.h"
 
+#include <QDateTime>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QMap>
 
@@ -239,6 +241,140 @@ QSet<QString> covered(const RunnerSpec& spec, const QString& version)
         }
     }
     return out;
+}
+
+QList<QPair<QString, QString>> retiredEnvironment() { return {qMakePair(QStringLiteral("LARP_FRAME_RATE"), QStringLiteral("60"))}; }
+
+namespace {
+const QString kBackup = QStringLiteral(".antes-sincronizar.bak");
+const QStringList kFiles{QStringLiteral("settings.ini"), QStringLiteral("menu_style.ini")};
+
+// what a file's key says now, "(none)" when it is not there
+QString inFile(QHash<QString, std::optional<LarpIni>>& files, const QString& titleData, const LarpKey& key)
+{
+    if (!files.contains(key.file))
+        files.insert(key.file, LarpIni::load(QDir(titleData).filePath(key.file), nullptr));
+    const auto& ini = files[key.file];
+    return ini && ini->has(key.key) ? ini->value(key.section, key.key) : QStringLiteral("(none)");
+}
+}
+
+Migration migrateOnce(AppSettings& settings, const RunnerSpec& spec, const QString& version, const QString& titleId, const QString& titleData)
+{
+    Migration m;
+    if (!appliesTo(spec.id) || titleData.isEmpty() || !settings.larpFileSync(spec.id, titleId).isEmpty())
+        return m;
+    const auto keys = LarpSettingsMap::forVersion(version);
+    if (!keys)
+        return m;
+    QStringList there;
+    for (const QString& name : kFiles) {
+        if (QFileInfo::exists(QDir(titleData).filePath(name)))
+            there << name;
+    }
+    if (there.isEmpty())
+        return m;
+    for (const QString& name : std::as_const(there)) {
+        const QString path = QDir(titleData).filePath(name);
+        QFile::remove(path + kBackup);
+        if (!QFile::copy(path, path + kBackup))
+            return m; // no copy, no move: tried again at the next Play
+    }
+
+    const QVariantMap was = settings.gameOverrides(titleId);
+    // the retired base environment won over the file
+    for (const RunnerSpec::Setting& s : spec.settings) {
+        for (const auto& [name, value] : retiredEnvironment()) {
+            if (s.variable == name && RunnerSpec::settingValue(s, was).isEmpty() && s.values.contains(value))
+                settings.setGameOverride(titleId, s.key, value);
+        }
+    }
+    // where nothing was set the file was what the game applied: it becomes the game's choice
+    settings.clearGameOverride(titleId, seenKey(spec.id));
+    adopt(settings, spec, titleId, readBack(spec, version, titleData));
+
+    // what the first write will change in the files
+    const QVariantMap overrides = settings.gameOverrides(titleId);
+    const QHash<QString, bool> choices = settings.runnerOptions(spec.id, titleId);
+    QHash<QString, std::optional<LarpIni>> files;
+    for (const RunnerSpec::Setting& s : spec.settings) {
+        const QString value = RunnerSpec::settingValue(s, overrides);
+        const auto key = s.variable.isEmpty() ? std::nullopt : LarpSettingsMap::find(*keys, s.variable);
+        if (!key || value.isEmpty() || (!key->values.isEmpty() && !key->values.contains(value)))
+            continue;
+        if (const QString now = inFile(files, titleData, *key); now != value)
+            m.changes << QStringLiteral("%1: %2 → %3").arg(key->key, now, value);
+    }
+    const QList<QPair<QString, QString>> tokens{qMakePair(QStringLiteral("larpLanguage"), RunnerSpec::larpLanguage())};
+    for (const RunnerSpec::Option& o : spec.options) {
+        const bool on = RunnerSpec::optionOn(o, choices);
+        for (const auto& [name, template_] : o.environment) {
+            const auto key = LarpSettingsMap::find(*keys, name);
+            if (!key)
+                continue;
+            const QString value = RunnerSpec::expand(template_, tokens);
+            QString want;
+            if (isSwitch(value, *key))
+                want = key->values.at(on ? 1 : 0);
+            else if (on && (key->values.isEmpty() || key->values.contains(value)))
+                want = value;
+            if (want.isEmpty())
+                continue;
+            if (const QString now = inFile(files, titleData, *key); now != want)
+                m.changes << QStringLiteral("%1: %2 → %3").arg(key->key, now, want);
+        }
+    }
+
+    // the game's choices before, for Undo (null: it had none)
+    const QVariantMap now = settings.gameOverrides(titleId);
+    QVariantMap before;
+    QSet<QString> names(was.keyBegin(), was.keyEnd());
+    for (auto it = now.keyBegin(); it != now.keyEnd(); ++it)
+        names.insert(*it);
+    for (const QString& k : std::as_const(names)) {
+        if (k != seenKey(spec.id) && was.value(k) != now.value(k))
+            before.insert(k, was.contains(k) ? was.value(k) : QVariant::fromValue(nullptr));
+    }
+    settings.setLarpFileSync(spec.id, titleId,
+                             {{QStringLiteral("notice"), true},
+                              {QStringLiteral("at"), QDateTime::currentDateTimeUtc().toString(Qt::ISODate)},
+                              {QStringLiteral("before"), before},
+                              {QStringLiteral("changes"), m.changes}});
+    m.done = true;
+    return m;
+}
+
+bool undoMigration(AppSettings& settings, const QString& runnerId, const QString& titleId, const QString& titleData, QString* error)
+{
+    const QVariantMap state = settings.larpFileSync(runnerId, titleId);
+    if (state.isEmpty()) {
+        if (error)
+            *error = XT("larp's settings were not moved for this game.");
+        return false;
+    }
+    for (const QString& name : kFiles) {
+        const QString path = QDir(titleData).filePath(name);
+        if (!QFileInfo::exists(path + kBackup))
+            continue;
+        QFile::setPermissions(path, QFile::permissions(path) | QFile::WriteOwner | QFile::WriteUser);
+        QFile::remove(path);
+        if (!QFile::copy(path + kBackup, path)) {
+            if (error)
+                *error = XT("%1 could not be put back from %2.").arg(QDir::toNativeSeparators(path), QDir::toNativeSeparators(path + kBackup));
+            return false;
+        }
+        QFile::remove(path + kBackup);
+    }
+    const QVariantMap before = state.value(QStringLiteral("before")).toMap();
+    for (auto it = before.begin(); it != before.end(); ++it) {
+        if (it.value().isNull() || !it.value().isValid())
+            settings.clearGameOverride(titleId, it.key());
+        else
+            settings.setGameOverride(titleId, it.key(), it.value());
+    }
+    settings.clearGameOverride(titleId, seenKey(runnerId));
+    settings.clearLarpFileSync(runnerId, titleId);
+    return true;
 }
 
 }

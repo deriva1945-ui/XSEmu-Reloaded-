@@ -1,0 +1,96 @@
+#1
+es: Los ajustes de larp se guardan desde ahora en sus propios archivos (copias: *.antes-sincronizar.bak). Cambiado en ellos: %1
+fr: Les réglages de larp sont désormais gardés dans ses propres fichiers (copies : *.antes-sincronizar.bak). Changé dedans : %1
+de: larps Einstellungen stehen ab jetzt in seinen eigenen Dateien (Kopien: *.antes-sincronizar.bak). Darin geändert: %1
+it: Le impostazioni di larp ora stanno nei suoi file (copie: *.antes-sincronizar.bak). Cambiato in essi: %1
+pt: As configurações do larp agora ficam nos próprios arquivos dele (cópias: *.antes-sincronizar.bak). Alterado neles: %1
+pl: Ustawienia larp są od teraz w jego własnych plikach (kopie: *.antes-sincronizar.bak). Zmienione w nich: %1
+ru: Настройки larp теперь хранятся в его собственных файлах (копии: *.antes-sincronizar.bak). Изменено в них: %1
+ja: larp の設定は今後 larp 自身のファイルに保存されます（コピー：*.antes-sincronizar.bak）。変更内容：%1
+ko: 이제 larp 설정은 larp 자체 파일에 저장됩니다(사본: *.antes-sincronizar.bak). 변경된 내용: %1
+zh: larp 的设置今后保存在它自己的文件中（副本：*.antes-sincronizar.bak）。其中更改：%1
+tw: larp 的設定今後儲存在它自己的檔案中（副本：*.antes-sincronizar.bak）。其中變更：%1
+#2
+es: nada
+fr: rien
+de: nichts
+it: niente
+pt: nada
+pl: nic
+ru: ничего
+ja: なし
+ko: 없음
+zh: 无
+tw: 無
+#3
+es: Los ajustes de larp no se habían movido para este juego.
+fr: Les réglages de larp n'ont pas été déplacés pour ce jeu.
+de: larps Einstellungen wurden für dieses Spiel nicht verschoben.
+it: Le impostazioni di larp non erano state spostate per questo gioco.
+pt: As configurações do larp não foram movidas para este jogo.
+pl: Ustawienia larp nie zostały przeniesione dla tej gry.
+ru: Настройки larp для этой игры не переносились.
+ja: このゲームでは larp の設定は移されていません。
+ko: 이 게임에서는 larp 설정이 옮겨지지 않았습니다.
+zh: 此游戏的 larp 设置未曾迁移。
+tw: 此遊戲的 larp 設定未曾移轉。
+#4
+es: No se pudo devolver %1 desde %2.
+fr: %1 n'a pas pu être remis à partir de %2.
+de: %1 konnte nicht aus %2 zurückgeholt werden.
+it: Non è stato possibile ripristinare %1 da %2.
+pt: Não foi possível restaurar %1 a partir de %2.
+pl: Nie udało się przywrócić %1 z %2.
+ru: Не удалось вернуть %1 из %2.
+ja: %2 から %1 を戻せませんでした。
+ko: %2에서 %1을(를) 되돌리지 못했습니다.
+zh: 无法从 %2 恢复 %1。
+tw: 無法從 %2 還原 %1。
+#5
+es: Los ajustes de larp ahora se guardan en un solo sitio: lo que cambies en el F10 se verá aquí y al revés.
+fr: Les réglages de larp sont maintenant gardés à un seul endroit : ce que vous changez dans le menu F10 apparaît ici, et inversement.
+de: larps Einstellungen stehen jetzt an einer Stelle: Was du im F10-Menü änderst, siehst du hier, und umgekehrt.
+it: Le impostazioni di larp ora stanno in un solo posto: ciò che cambi nel menu F10 si vede qui e viceversa.
+pt: As configurações do larp agora ficam num só lugar: o que você mudar no menu F10 aparece aqui, e vice-versa.
+pl: Ustawienia larp są teraz w jednym miejscu: to, co zmienisz w menu F10, widać tutaj, i odwrotnie.
+ru: Настройки larp теперь хранятся в одном месте: изменённое в меню F10 видно здесь, и наоборот.
+ja: larp の設定は 1 か所にまとまりました：F10 メニューで変えたものはここに表示され、その逆も同じです。
+ko: 이제 larp 설정은 한 곳에 저장됩니다: F10 메뉴에서 바꾼 것이 여기에 보이고, 그 반대도 마찬가지입니다.
+zh: larp 的设置现在只保存在一个地方：在 F10 菜单中更改的内容会显示在这里，反之亦然。
+tw: larp 的設定現在只儲存在一個地方：在 F10 選單中變更的內容會顯示在這裡，反之亦然。
+#6
+es: Ajustes de larp
+fr: Réglages de larp
+de: larps Einstellungen
+it: Impostazioni di larp
+pt: Configurações do larp
+pl: Ustawienia larp
+ru: Настройки larp
+ja: larp の設定
+ko: larp 설정
+zh: larp 设置
+tw: larp 設定
+#7
+es: LARP_MFG_UNLOCKER=1: el desbloqueo propio de larp para la generación de fotogramas múltiple de DLSS (2x a 6x en tarjetas RTX 40 y 50). Se guarda en el menu_style.ini de larp para este juego (mfg_unlocker), así que el interruptor MFG Unlocker del menú F10 muestra el mismo valor, y lo que se cambie allí se ve aquí. El menú F10 también carga una DLL de desbloqueo de una carpeta mfg\ cuando la hay.
+fr: LARP_MFG_UNLOCKER=1 : le déverrouillage propre à larp pour la génération multi-images DLSS (2x à 6x sur les cartes RTX 40 et 50). Gardé dans le menu_style.ini de larp pour ce jeu (mfg_unlocker) : l'interrupteur MFG Unlocker du menu F10 montre la même valeur, et un changement là-bas apparaît ici. Le menu F10 charge aussi une DLL de déverrouillage depuis un dossier mfg\ s'il y en a un.
+de: LARP_MFG_UNLOCKER=1: larps eigene Freischaltung für DLSS-Multi-Frame-Generation (2x bis 6x auf RTX-40- und -50-Karten). Steht in larps menu_style.ini für dieses Spiel (mfg_unlocker), daher zeigt der Schalter MFG Unlocker im F10-Menü denselben Wert, und eine Änderung dort erscheint hier. Das F10-Menü lädt außerdem eine Freischalt-DLL aus einem Ordner mfg\, wenn es einen gibt.
+it: LARP_MFG_UNLOCKER=1: lo sblocco proprio di larp per la generazione multi-frame DLSS (da 2x a 6x sulle schede RTX 40 e 50). Sta nel menu_style.ini di larp per questo gioco (mfg_unlocker), quindi l'interruttore MFG Unlocker del menu F10 mostra lo stesso valore, e un cambio lì si vede qui. Il menu F10 carica anche una DLL di sblocco da una cartella mfg\ quando c'è.
+pt: LARP_MFG_UNLOCKER=1: o desbloqueio próprio do larp para a geração de múltiplos quadros do DLSS (2x a 6x nas placas RTX 40 e 50). Fica no menu_style.ini do larp para este jogo (mfg_unlocker), então a chave MFG Unlocker do menu F10 mostra o mesmo valor, e uma mudança lá aparece aqui. O menu F10 também carrega uma DLL de desbloqueio de uma pasta mfg\ quando existe.
+pl: LARP_MFG_UNLOCKER=1: własne odblokowanie larp dla wieloklatkowej generacji DLSS (2x do 6x na kartach RTX 40 i 50). Zapisane w menu_style.ini larp dla tej gry (mfg_unlocker), więc przełącznik MFG Unlocker w menu F10 pokazuje tę samą wartość, a zmiana tam widać tutaj. Menu F10 wczytuje też DLL odblokowania z folderu mfg\, jeśli taki jest.
+ru: LARP_MFG_UNLOCKER=1: собственная разблокировка larp для многокадровой генерации DLSS (от 2x до 6x на картах RTX 40 и 50). Хранится в menu_style.ini larp для этой игры (mfg_unlocker), поэтому переключатель MFG Unlocker в меню F10 показывает то же значение, а изменение там видно здесь. Меню F10 также загружает DLL разблокировки из папки mfg\, если она есть.
+ja: LARP_MFG_UNLOCKER=1：DLSS マルチフレーム生成（RTX 40・50 シリーズで 2x～6x）を解禁する larp 独自の機能です。このゲームの larp の menu_style.ini（mfg_unlocker）に保存されるため、F10 メニューの MFG Unlocker スイッチにも同じ値が表示され、そこで変えたものはここに表示されます。F10 メニューは mfg\ フォルダーがあれば、そこから解禁用 DLL も読み込みます。
+ko: LARP_MFG_UNLOCKER=1: DLSS 멀티 프레임 생성(RTX 40·50 카드에서 2x~6x)을 여는 larp 자체 기능입니다. 이 게임의 larp menu_style.ini(mfg_unlocker)에 저장되므로 F10 메뉴의 MFG Unlocker 스위치도 같은 값을 보여 주고, 거기서 바꾼 것은 여기에 보입니다. F10 메뉴는 mfg\ 폴더가 있으면 거기서 해제용 DLL도 불러옵니다.
+zh: LARP_MFG_UNLOCKER=1：larp 自带的 DLSS 多帧生成解锁（RTX 40 和 50 显卡上 2x 至 6x）。保存在此游戏 larp 的 menu_style.ini 中（mfg_unlocker），因此 F10 菜单的 MFG Unlocker 开关显示相同的值，在那里的更改也会显示在这里。若有 mfg\ 文件夹，F10 菜单还会从中加载解锁 DLL。
+tw: LARP_MFG_UNLOCKER=1：larp 內建的 DLSS 多幀生成解鎖（RTX 40 與 50 顯示卡上 2x 至 6x）。儲存在此遊戲 larp 的 menu_style.ini 中（mfg_unlocker），因此 F10 選單的 MFG Unlocker 開關會顯示相同的值，在那裡的變更也會顯示在這裡。若有 mfg\ 資料夾，F10 選單也會從中載入解鎖 DLL。
+#8
+es: LARP_FRAME_RATE: los fotogramas por segundo que busca el título (el suyo es 30). Se guarda en el settings.ini de larp para este juego (frame_rate), así que el límite de fotogramas del menú F10 de larp muestra el mismo valor, y lo que se cambie allí se ve aquí.
+fr: LARP_FRAME_RATE : les images par seconde que vise le titre (le sien est 30). Gardé dans le settings.ini de larp pour ce jeu (frame_rate) : la limite d'images du menu F10 de larp montre la même valeur, et un changement là-bas apparaît ici.
+de: LARP_FRAME_RATE: die Bilder pro Sekunde, die der Titel anstrebt (sein eigener Wert ist 30). Steht in larps settings.ini für dieses Spiel (frame_rate), daher zeigt die Bildratenbegrenzung in larps F10-Menü denselben Wert, und eine Änderung dort erscheint hier.
+it: LARP_FRAME_RATE: i fotogrammi al secondo a cui mira il titolo (il suo è 30). Sta nel settings.ini di larp per questo gioco (frame_rate), quindi il limite di fotogrammi del menu F10 di larp mostra lo stesso valore, e un cambio lì si vede qui.
+pt: LARP_FRAME_RATE: os quadros por segundo que o título busca (o dele é 30). Fica no settings.ini do larp para este jogo (frame_rate), então o limite de quadros do menu F10 do larp mostra o mesmo valor, e uma mudança lá aparece aqui.
+pl: LARP_FRAME_RATE: liczba klatek na sekundę, do której dąży tytuł (jego własna to 30). Zapisane w settings.ini larp dla tej gry (frame_rate), więc limit klatek w menu F10 larp pokazuje tę samą wartość, a zmianę tam widać tutaj.
+ru: LARP_FRAME_RATE: число кадров в секунду, к которому стремится игра (её собственное — 30). Хранится в settings.ini larp для этой игры (frame_rate), поэтому ограничение кадров в меню F10 larp показывает то же значение, а изменение там видно здесь.
+ja: LARP_FRAME_RATE：タイトルが目指す毎秒フレーム数（本来は 30）。このゲームの larp の settings.ini（frame_rate）に保存されるため、larp の F10 メニューのフレームレート上限にも同じ値が表示され、そこで変えたものはここに表示されます。
+ko: LARP_FRAME_RATE: 타이틀이 목표로 하는 초당 프레임 수(원래 값은 30). 이 게임의 larp settings.ini(frame_rate)에 저장되므로 larp F10 메뉴의 프레임 제한도 같은 값을 보여 주고, 거기서 바꾼 것은 여기에 보입니다.
+zh: LARP_FRAME_RATE：标题目标的每秒帧数（其自身为 30）。保存在此游戏 larp 的 settings.ini 中（frame_rate），因此 larp F10 菜单的帧率上限显示相同的值，在那里的更改也会显示在这里。
+tw: LARP_FRAME_RATE：標題目標的每秒幀數（其本身為 30）。儲存在此遊戲 larp 的 settings.ini 中（frame_rate），因此 larp F10 選單的幀率上限會顯示相同的值，在那裡的變更也會顯示在這裡。

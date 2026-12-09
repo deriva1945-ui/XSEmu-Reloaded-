@@ -620,6 +620,34 @@ void AppSettings::clearGameOverride(const QString& titleId, const QString& key)
     write(Key::GameOverrides, QString::fromUtf8(QJsonDocument(QJsonObject::fromVariantMap(all)).toJson(QJsonDocument::Compact)));
 }
 
+namespace {
+QString larpFileSyncKey(const QString& runnerId, const QString& titleId)
+{
+    return QStringLiteral("runners/larpFileSync/%1/%2").arg(runnerId, titleId);
+}
+}
+
+QVariantMap AppSettings::larpFileSync(const QString& runnerId, const QString& titleId) const
+{
+    return QJsonDocument::fromJson(m_settings->value(larpFileSyncKey(runnerId, titleId)).toString().toUtf8()).object().toVariantMap();
+}
+
+void AppSettings::setLarpFileSync(const QString& runnerId, const QString& titleId, const QVariantMap& state)
+{
+    const QString k = larpFileSyncKey(runnerId, titleId);
+    m_settings->setValue(k, QString::fromUtf8(QJsonDocument(QJsonObject::fromVariantMap(state)).toJson(QJsonDocument::Compact)));
+    m_settings->sync();
+    emit changed(k);
+}
+
+void AppSettings::clearLarpFileSync(const QString& runnerId, const QString& titleId)
+{
+    const QString k = larpFileSyncKey(runnerId, titleId);
+    m_settings->remove(k);
+    m_settings->sync();
+    emit changed(k);
+}
+
 bool AppSettings::xsemuWarmup() const { return read(Key::XsemuWarmup, true).toBool(); }
 void AppSettings::setXsemuWarmup(bool on) { write(Key::XsemuWarmup, on); }
 

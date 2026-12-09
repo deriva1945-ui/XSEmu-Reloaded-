@@ -431,7 +431,11 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
     m_larpVersion.clear();
     if (LarpSettingsSync::appliesTo(spec.id) && !titleData.isEmpty()) {
         m_larpVersion = m_runners->status(spec.id).installedVersion;
-        // what the F10 menu changed since the launcher last looked (a run outside it) comes first
+        // the first time, what reached the game before becomes the launcher's choice (Undo on Game details)
+        if (const LarpSettingsSync::Migration moved = LarpSettingsSync::migrateOnce(m_settings, spec, m_larpVersion, game.titleId(), titleData); moved.done)
+            note(XT("larp's settings are kept in its own files from now on (copies: *.antes-sincronizar.bak). Changed in them: %1")
+                     .arg(moved.changes.isEmpty() ? XT("nothing") : moved.changes.join(QStringLiteral(", "))));
+        // what the F10 menu changed since the launcher last looked (a run outside it) comes next
         LarpSettingsSync::adopt(m_settings, spec, game.titleId(), LarpSettingsSync::readBack(spec, m_larpVersion, titleData));
         const LarpSettingsSync::Written written =
             LarpSettingsSync::writeBeforeLaunch(spec, m_larpVersion, titleData, m_settings.gameOverrides(game.titleId()),

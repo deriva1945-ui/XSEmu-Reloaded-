@@ -1,0 +1,8 @@
+larp's settings are kept in its own files from now on (copies: *.antes-sincronizar.bak). Changed in them: %1
+nothing
+larp's settings were not moved for this game.
+%1 could not be put back from %2.
+larp's settings are now kept in one place: what you change in the F10 menu shows here, and the other way round.
+larp's settings
+LARP_MFG_UNLOCKER=1: larp's own unlocker for DLSS multi frame generation (2x to 6x on RTX 40 and 50 cards). Kept in larp's own menu_style.ini for this game (mfg_unlocker), so the MFG Unlocker toggle in the F10 menu shows the same value, and a change there shows here. The F10 menu also loads an unlocker DLL from an mfg\ folder when one is there.
+LARP_FRAME_RATE: the frames a second the title aims for (its own is 30). Kept in larp's own settings.ini for this game (frame_rate), so the frame-rate cap in larp's F10 menu shows the same value, and a change there shows here.

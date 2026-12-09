@@ -54,6 +54,23 @@ void remember(AppSettings& settings, const RunnerSpec& spec, const QString& titl
 // keys changed (setting keys, option keys).
 QStringList adopt(AppSettings& settings, const RunnerSpec& spec, const QString& titleId, const ReadBack& files);
 
+// The first time for a runner and game (AppSettings::larpFileSync empty): what reached the game
+// before becomes the launcher's own choice, so the first writeBeforeLaunch writes what the game really
+// applied. A variable the environment set won over the file (the base environment's LARP_FRAME_RATE=60,
+// taken out of the catalog, included); where nothing was set, the file's value stays and is taken as
+// the game's choice. Both files are copied first as *.antes-sincronizar.bak. Nothing is done (done
+// false) without a known version or with neither file there yet: it is tried again at the next Play.
+struct Migration {
+    bool done = false;
+    QStringList changes; // what the first write changes in the files: "frame_rate: default → 60"
+};
+Migration migrateOnce(AppSettings& settings, const RunnerSpec& spec, const QString& version, const QString& titleId, const QString& titleData);
+// Puts back both files from their *.antes-sincronizar.bak, the game's choices the move changed, and
+// takes the mark away (the next Play moves them again).
+bool undoMigration(AppSettings& settings, const QString& runnerId, const QString& titleId, const QString& titleData, QString* error);
+// The variables larp's catalog entry set for every run before the move, whose value now goes to the file
+QList<QPair<QString, QString>> retiredEnvironment();
+
 // The setting and option keys larp's files hold for this version: Game details says these are also
 // changed in the F10 menu.
 QSet<QString> covered(const RunnerSpec& spec, const QString& version);

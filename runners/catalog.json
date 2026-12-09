@@ -65,7 +65,6 @@
         "LARP_CACHE_DIR={runnerDir}/cache",
         "LARP_DATA_DIR={runnerDir}/data",
         "LARP_CONTROLS_INI={runnerDir}/controls.ini",
-        "LARP_FRAME_RATE=60",
         "LARP_DLSS_PATH={installDir}\\Larp\\bin\\dlss",
         "LARP_FSR_PATH={installDir}\\Larp\\bin\\fsr",
         "LARP_DS_TRIGGERS=1",
@@ -303,7 +302,7 @@
         {
           "key": "mfgUnlocker",
           "label": "Multi frame generation unlocker",
-          "description": "LARP_MFG_UNLOCKER=1: larp's own unlocker for DLSS multi frame generation (2x to 6x on RTX 40 and 50 cards), the same as the MFG Unlocker toggle in the F10 menu, which also loads an unlocker DLL from an mfg\\ folder when one is there.",
+          "description": "LARP_MFG_UNLOCKER=1: larp's own unlocker for DLSS multi frame generation (2x to 6x on RTX 40 and 50 cards). Kept in larp's own menu_style.ini for this game (mfg_unlocker), so the MFG Unlocker toggle in the F10 menu shows the same value, and a change there shows here. The F10 menu also loads an unlocker DLL from an mfg\\ folder when one is there.",
           "on": false,
           "environment": ["LARP_MFG_UNLOCKER=1"]
         },
@@ -335,7 +334,7 @@
         {
           "key": "frameRate",
           "label": "Frame rate",
-          "description": "LARP_FRAME_RATE: the frames a second the title aims for (its own is 30). It wins over the frame-rate cap in larp's F10 menu.",
+          "description": "LARP_FRAME_RATE: the frames a second the title aims for (its own is 30). Kept in larp's own settings.ini for this game (frame_rate), so the frame-rate cap in larp's F10 menu shows the same value, and a change there shows here.",
           "choices": [
             {"label": "Default (60)", "value": ""},
             {"label": "30", "value": "30"},
@@ -506,7 +505,6 @@
         "LARP_CACHE_DIR={runnerDir}/cache",
         "LARP_DATA_DIR={runnerDir}/data",
         "LARP_CONTROLS_INI={runnerDir}/controls.ini",
-        "LARP_FRAME_RATE=60",
         "LARP_DLSS_PATH={installDir}\\Larp\\bin\\dlss",
         "LARP_FSR_PATH={installDir}\\Larp\\bin\\fsr",
         "LARP_DS_TRIGGERS=1",
@@ -802,7 +800,7 @@
         {
           "key": "frameRate",
           "label": "Frame rate",
-          "description": "LARP_FRAME_RATE: the frames a second the title aims for (its own is 30). It wins over the frame-rate cap in larp's F10 menu.",
+          "description": "LARP_FRAME_RATE: the frames a second the title aims for (its own is 30). Kept in larp's own settings.ini for this game (frame_rate), so the frame-rate cap in larp's F10 menu shows the same value, and a change there shows here.",
           "choices": [
             {"label": "Default (60)", "value": ""},
             {"label": "30", "value": "30"},
