@@ -1,4 +1,5 @@
 #include "LarpSettingsSync.h"
+#include "AppSettings.h"
 #include "core/Language.h"
 
 #include "LarpIni.h"
@@ -159,6 +160,82 @@ ReadBack readBack(const RunnerSpec& spec, const QString& version, const QString&
                 out.options.insert(o.key, true);
             else if (value == key->values.at(0) || value.compare(kDefault, Qt::CaseInsensitive) == 0)
                 out.options.insert(o.key, false);
+        }
+    }
+    return out;
+}
+
+QString seenKey(const QString& runnerId) { return QStringLiteral("larpFiles/") + runnerId; }
+
+namespace {
+QString optionSeen(const QString& key) { return QStringLiteral("option/") + key; }
+}
+
+void remember(AppSettings& settings, const RunnerSpec& spec, const QString& titleId, const ReadBack& files)
+{
+    QVariantMap seen;
+    for (auto it = files.settings.begin(); it != files.settings.end(); ++it)
+        seen.insert(it.key(), it.value());
+    for (auto it = files.options.begin(); it != files.options.end(); ++it)
+        seen.insert(optionSeen(it.key()), it.value());
+    if (settings.gameOverrides(titleId).value(seenKey(spec.id)).toMap() != seen)
+        settings.setGameOverride(titleId, seenKey(spec.id), seen);
+}
+
+QStringList adopt(AppSettings& settings, const RunnerSpec& spec, const QString& titleId, const ReadBack& files)
+{
+    QStringList changed;
+    const QVariantMap overrides = settings.gameOverrides(titleId);
+    const QVariantMap seen = overrides.value(seenKey(spec.id)).toMap();
+    const QHash<QString, bool> choices = settings.runnerOptions(spec.id, titleId);
+    for (const RunnerSpec::Setting& s : spec.settings) {
+        if (!files.settings.contains(s.key))
+            continue;
+        const QString file = files.settings.value(s.key).toString();
+        const QString mine = RunnerSpec::settingValue(s, overrides);
+        if (file == mine)
+            continue;
+        // changed in the file since the launcher last looked, or never seen and the launcher has no choice
+        const bool take = seen.contains(s.key) ? seen.value(s.key).toString() != file : mine.isEmpty();
+        if (!take)
+            continue;
+        if (file.isEmpty())
+            settings.clearGameOverride(titleId, s.key);
+        else
+            settings.setGameOverride(titleId, s.key, file);
+        changed << s.key;
+    }
+    for (const RunnerSpec::Option& o : spec.options) {
+        if (!files.options.contains(o.key))
+            continue;
+        const bool file = files.options.value(o.key);
+        if (file == RunnerSpec::optionOn(o, choices))
+            continue;
+        const QString key = optionSeen(o.key);
+        const bool take = seen.contains(key) ? seen.value(key).toBool() != file : !choices.contains(o.key);
+        if (!take)
+            continue;
+        settings.setGameOverride(titleId, AppSettings::gameOptionKey(spec.id, o.key), file);
+        changed << o.key;
+    }
+    remember(settings, spec, titleId, files);
+    return changed;
+}
+
+QSet<QString> covered(const RunnerSpec& spec, const QString& version)
+{
+    QSet<QString> out;
+    const auto keys = LarpSettingsMap::forVersion(version);
+    if (!appliesTo(spec.id) || !keys)
+        return out;
+    for (const RunnerSpec::Setting& s : spec.settings) {
+        if (!s.variable.isEmpty() && LarpSettingsMap::find(*keys, s.variable))
+            out.insert(s.key);
+    }
+    for (const RunnerSpec::Option& o : spec.options) {
+        for (const auto& [name, template_] : o.environment) {
+            if (LarpSettingsMap::find(*keys, name))
+                out.insert(o.key);
         }
     }
     return out;

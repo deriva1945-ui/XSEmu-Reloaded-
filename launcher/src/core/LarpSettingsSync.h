@@ -9,6 +9,8 @@
 
 #include "Runner.h"
 
+class AppSettings;
+
 #include <QHash>
 #include <QList>
 #include <QPair>
@@ -41,5 +43,19 @@ struct ReadBack {
     QHash<QString, bool> options;
 };
 ReadBack readBack(const RunnerSpec& spec, const QString& version, const QString& titleData);
+
+// What the files said when the launcher last wrote or read them, kept with the game's overrides
+// (seenKey) so that only a change made in the files since (larp's F10 menu, a run outside the
+// launcher) is taken, never one the launcher made while the game was closed or running.
+QString seenKey(const QString& runnerId); // "larpFiles/larp"
+void remember(AppSettings& settings, const RunnerSpec& spec, const QString& titleId, const ReadBack& files);
+// Takes into this game's choices what changed in the files since remember; a value never seen is
+// taken only where the launcher has no choice of its own (its default). Remembers files. Returns the
+// keys changed (setting keys, option keys).
+QStringList adopt(AppSettings& settings, const RunnerSpec& spec, const QString& titleId, const ReadBack& files);
+
+// The setting and option keys larp's files hold for this version: Game details says these are also
+// changed in the F10 menu.
+QSet<QString> covered(const RunnerSpec& spec, const QString& version);
 
 }

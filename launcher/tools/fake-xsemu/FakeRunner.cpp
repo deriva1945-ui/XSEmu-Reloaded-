@@ -204,7 +204,7 @@ int run(const QString& kind, const QStringList& args, int argc, char** argv)
         QJsonObject env;
         const QProcessEnvironment system = QProcessEnvironment::systemEnvironment();
         for (const QString& name : system.keys()) {
-            if (name.startsWith(QLatin1String("VICTORY_")))
+            if (name.startsWith(QLatin1String("VICTORY_")) || name.startsWith(QLatin1String("LARP_")))
                 env.insert(name, system.value(name));
         }
         QFile f(record);

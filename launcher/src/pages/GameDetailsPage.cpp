@@ -22,6 +22,7 @@
 #include "core/HardwareInfo.h"
 #include "core/RunnerSetup.h"
 #include "core/GraphicsPreset.h"
+#include "core/LarpSettingsSync.h"
 #include "core/LaunchConfig.h"
 #include "core/Paths.h"
 #include "core/RunnerReports.h"
@@ -718,6 +719,16 @@ void GameDetailsPage::setGame(const Game& game)
         m_overrideError.clear();
     }
     m_game = game;
+    // XSEmu Reloaded: with the game closed, what larp's F10 menu left in its files (a run outside the
+    // launcher too) shows here; a change made in the launcher since its last Play is kept
+    if (!(m_s.emulator.isActive() && m_s.emulator.game().titleId() == game.titleId())) {
+        if (const RunnerSpec* runner = m_s.emulator.runnerFor(game); runner && LarpSettingsSync::appliesTo(runner->id)) {
+            const QString titleData = RunnerReports::titleDataDir(QDir(runner->homeDir()).filePath(QStringLiteral("data")), game.xboxTitleId);
+            if (!titleData.isEmpty())
+                LarpSettingsSync::adopt(m_s.settings, *runner, game.titleId(),
+                                        LarpSettingsSync::readBack(*runner, m_s.runners.status(runner->id).installedVersion, titleData));
+        }
+    }
     m_runsWith->setGame(game);
     m_mods->setGame(game);
     refresh();
@@ -1145,6 +1156,8 @@ void GameDetailsPage::refreshOverrides()
     const QString id = m_game.titleId();
     const RunnerSpec* runner = m_s.emulator.runnerFor(m_game);
     const QList<GameOverrides::Row> rows = GameOverrides::rows(m_s.settings, id, runner);
+    // XSEmu Reloaded: the ones larp's settings files hold, which its F10 menu changes too
+    const QSet<QString> f10 = runner ? LarpSettingsSync::covered(*runner, m_s.runners.status(runner->id).installedVersion) : QSet<QString>();
 
     // rows are kept while they stay the same from the top (InfoCard::reuse); from the first one that
     // changed on, they are built again
@@ -1203,6 +1216,10 @@ void GameDetailsPage::refreshOverrides()
             note = new Label({}, Label::Style::Caption, Theme::Role::Text3);
             note->setWordWrap(true);
             (isConsole ? m_consoleNote : m_presetNote) = note;
+        } else if ((row.kind == Kind::RunnerSetting && f10.contains(row.key))
+                   || (row.kind == Kind::RunnerOption && f10.contains(row.key.section(QLatin1Char('/'), 2)))) {
+            note = new Label(XT("Also changed in the F10 menu."), Label::Style::Caption, Theme::Role::Text3);
+            note->setObjectName(QStringLiteral("f10Note"));
         }
         m_overrides->addRow(row.label, control, note, rowKey, Qt::AlignLeft)->setToolTip(row.help);
         controls << control;

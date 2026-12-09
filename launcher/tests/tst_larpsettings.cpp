@@ -2,16 +2,30 @@
 // larp's per-title settings.ini or menu_style.ini, by larp version (runners/larp-settings-map.json,
 // made by scripts/gen_larp_settings_map.py from larp's source).
 
+#include "AppSettings.h"
+#include "DevFixtures.h"
+#include "EmulatorController.h"
+#include "GameOverrides.h"
 #include "LarpIni.h"
 #include "LarpSettingsMap.h"
 #include "LarpSettingsSync.h"
+#include "Library.h"
+#include "ProcessGate.h"
 #include "Runner.h"
+#include "RunnerManager.h"
 
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QElapsedTimer>
+
+#include <memory>
 
 namespace {
 const QString kFixtures = QStringLiteral(XSEMU_FIXTURES_DIR "/larp");
@@ -45,11 +59,131 @@ QString titleData(const QTemporaryDir& dir)
 QVariantMap frameRate(const QString& value) { return {{QStringLiteral("frameRate"), value}}; }
 // "F10 in the launcher's language" off: the file's language stays the player's
 const QHash<QString, bool> kOwnLanguage{{QStringLiteral("launcherLanguage"), false}};
+
+QString frameRateIn(const QString& data)
+{
+    const auto ini = LarpIni::load(QDir(data).filePath(QStringLiteral("settings.ini")), nullptr);
+    return ini ? ini->value(QStringLiteral("picture"), QStringLiteral("frame_rate")) : QString();
+}
+
+void setFrameRateIn(const QString& data, const QString& value) // what the F10 menu does
+{
+    const QString path = QDir(data).filePath(QStringLiteral("settings.ini"));
+    auto ini = LarpIni::load(path, nullptr);
+    QVERIFY(ini);
+    ini->set(QStringLiteral("picture"), QStringLiteral("frame_rate"), value);
+    QVERIFY(ini->save(path, nullptr));
+}
+
+// the row Game details shows for a runner setting: the value it has chosen
+QString shownSetting(const AppSettings& settings, const QString& titleId, const QString& key)
+{
+    for (const GameOverrides::Row& row : GameOverrides::rows(settings, titleId, &larp())) {
+        if (row.kind == GameOverrides::Kind::RunnerSetting && row.key == key)
+            return row.values.value(row.current).toString();
+    }
+    return QStringLiteral("(no row)");
+}
 }
 
 class TestLarpSettings : public QObject {
     Q_OBJECT
+    QTemporaryDir m_root;
+#ifdef XSEMU_FAKE_EMULATOR_PATH
+    // larp v1.2.4 played by a copy of fake-xsemu, with the fixtures as the game's data folder
+    Game installFakeLarp(QString* data)
+    {
+        const RunnerSpec& spec = larp();
+        const QString exe = QDir(spec.installDir()).filePath(spec.executable);
+        QDir().mkpath(QFileInfo(exe).absolutePath());
+        QFile::remove(exe);
+        if (!QFile::copy(QStringLiteral(XSEMU_FAKE_EMULATOR_PATH), exe))
+            return {};
+        QFile rec(QDir(spec.dataDir()).filePath(QStringLiteral("runner.json")));
+        if (!rec.open(QIODevice::WriteOnly | QIODevice::Truncate))
+            return {};
+        rec.write(QJsonDocument(QJsonObject{{QStringLiteral("id"), spec.id}, {QStringLiteral("version"), QStringLiteral("v1.2.4")},
+                                            {QStringLiteral("executable"), spec.executable}})
+                      .toJson());
+        rec.close();
+        const QString games = m_root.filePath(QStringLiteral("games"));
+        if (!QFileInfo::exists(games) && !DevFixtures::materialize(QStringLiteral(XSEMU_FIXTURES_DIR "/games"), games))
+            return {};
+        Game found;
+        for (const Game& g : Library::scan({games}, 3, false)) {
+            if (g.title() == QLatin1String("Signal Garden"))
+                found = g;
+        }
+        *data = QDir(spec.homeDir()).filePath(QStringLiteral("data/") + found.xboxTitleId);
+        QDir().mkpath(*data);
+        for (const QString& name : {QStringLiteral("settings.ini"), QStringLiteral("menu_style.ini")}) {
+            QFile::remove(QDir(*data).filePath(name));
+            QFile::copy(QDir(kFixtures).filePath(name), QDir(*data).filePath(name));
+            QFile::setPermissions(QDir(*data).filePath(name), QFile::permissions(QDir(*data).filePath(name)) | QFile::WriteOwner | QFile::WriteUser);
+        }
+        return found;
+    }
+    // a run of game with larp until stopped: what the process got in its environment (LARP_*)
+    struct Run {
+        AppSettings& settings;
+        ProcessGate gate;
+        RunnerManager runners;
+        EmulatorController emu;
+        explicit Run(AppSettings& s)
+            : settings(s)
+            , emu(s, gate)
+        {
+            emu.setRunners(&runners);
+        }
+    };
+    QJsonObject startAndRecord(Run& run, const Game& game)
+    {
+        const QString record = m_root.filePath(QStringLiteral("record.jsonl"));
+        QFile::remove(record);
+        qputenv("FAKE_XSEMU_RECORD", record.toUtf8());
+        QString error;
+        if (!run.emu.start(game, 0, &error)) {
+            qWarning() << error;
+            return {};
+        }
+        QElapsedTimer t;
+        t.start();
+        while (!QFileInfo::exists(record) && t.elapsed() < 10000)
+            QTest::qWait(50);
+        QFile f(record);
+        if (!f.open(QIODevice::ReadOnly))
+            return {};
+        return QJsonDocument::fromJson(f.readAll().split('\n').first()).object().value(QStringLiteral("env")).toObject();
+    }
+    static bool stop(Run& run)
+    {
+        run.emu.stop();
+        QElapsedTimer t;
+        t.start();
+        while (run.emu.state() != EmulatorController::State::Idle && t.elapsed() < 15000)
+            QTest::qWait(50);
+        return run.emu.state() == EmulatorController::State::Idle;
+    }
+    std::unique_ptr<AppSettings> freshSettings(const Game& game)
+    {
+        auto settings = std::make_unique<AppSettings>(m_root.filePath(QStringLiteral("settings-%1.ini").arg(++m_settingsCount)));
+        settings->setLaunchNeedMb(0);
+        settings->setGameOverride(game.titleId(), QStringLiteral("runner"), QStringLiteral("larp"));
+        settings->setGameOverride(game.titleId(), AppSettings::gameOptionKey(QStringLiteral("larp"), QStringLiteral("launcherLanguage")), false);
+        return settings;
+    }
+    int m_settingsCount = 0;
+#endif
 private slots:
+    void initTestCase()
+    {
+        // the runners' and the launcher's folders are the test's own (read before the runner list is first used)
+        qputenv("XSEMU_RUNNERS_DIR", m_root.filePath(QStringLiteral("runners")).toUtf8());
+        qputenv("XSEMU_LAUNCHER_DATA", m_root.filePath(QStringLiteral("launcher")).toUtf8());
+        qputenv("XCL_DATA_ROOT", m_root.filePath(QStringLiteral("xcl")).toUtf8());
+        qputenv("FAKE_XSEMU_SCENARIO", "ok");
+        qputenv("FAKE_XSEMU_TICK_MS", "5");
+    }
     void mapKnowsVersion124()
     {
         const auto keys = LarpSettingsMap::forVersion(QStringLiteral("v1.2.4"));
@@ -342,6 +476,110 @@ private slots:
         QVERIFY(!rb.settings.contains(QStringLiteral("keptMips"))); // no key in larp's files
         QVERIFY(LarpSettingsSync::readBack(larp(), QStringLiteral("v9.9.9"), data).settings.isEmpty());
     }
+
+    // --- Task 4: at Play, at the session's end and on Game details -----------------------------------
+
+    void detailsPageReadsFile()
+    {
+        QTemporaryDir dir;
+        const QString data = titleData(dir);
+        setFrameRateIn(data, QStringLiteral("40"));
+        AppSettings settings(dir.filePath(QStringLiteral("launcher.ini")));
+        const QString id = QStringLiteral("Game.Pkg");
+        QCOMPARE(shownSetting(settings, id, QStringLiteral("frameRate")), QString());
+        // what Game details does when it opens with the game closed
+        const QStringList taken = LarpSettingsSync::adopt(settings, larp(), id, LarpSettingsSync::readBack(larp(), QStringLiteral("v1.2.4"), data));
+        QVERIFY(taken.contains(QStringLiteral("frameRate")));
+        QCOMPARE(shownSetting(settings, id, QStringLiteral("frameRate")), QStringLiteral("40"));
+        // and it says which settings the F10 menu changes too
+        const QSet<QString> f10 = LarpSettingsSync::covered(larp(), QStringLiteral("v1.2.4"));
+        QVERIFY(f10.contains(QStringLiteral("frameRate")));
+        QVERIFY(f10.contains(QStringLiteral("mfgUnlocker")));
+        QVERIFY(!f10.contains(QStringLiteral("keptMips")));
+        QVERIFY(LarpSettingsSync::covered(larp(), QStringLiteral("v9.9.9")).isEmpty());
+    }
+
+    void adoptKeepsALauncherChange()
+    {
+        QTemporaryDir dir;
+        const QString data = titleData(dir);
+        AppSettings settings(dir.filePath(QStringLiteral("launcher.ini")));
+        const QString id = QStringLiteral("Game.Pkg");
+        settings.setGameOverride(id, QStringLiteral("frameRate"), QStringLiteral("60"));
+        LarpSettingsSync::writeBeforeLaunch(larp(), QStringLiteral("v1.2.4"), data, settings.gameOverrides(id), kOwnLanguage);
+        LarpSettingsSync::remember(settings, larp(), id, LarpSettingsSync::readBack(larp(), QStringLiteral("v1.2.4"), data));
+        // changed in the launcher with the game closed: the file still says 60 until the next Play
+        settings.setGameOverride(id, QStringLiteral("frameRate"), QStringLiteral("30"));
+        QVERIFY(LarpSettingsSync::adopt(settings, larp(), id, LarpSettingsSync::readBack(larp(), QStringLiteral("v1.2.4"), data)).isEmpty());
+        QCOMPARE(settings.gameOverrides(id).value(QStringLiteral("frameRate")).toString(), QStringLiteral("30"));
+        // a value never seen is not taken over a choice of the launcher's own
+        AppSettings other(dir.filePath(QStringLiteral("other.ini")));
+        other.setGameOverride(id, QStringLiteral("frameRate"), QStringLiteral("30"));
+        QVERIFY(LarpSettingsSync::adopt(other, larp(), id, LarpSettingsSync::readBack(larp(), QStringLiteral("v1.2.4"), data)).isEmpty());
+        QCOMPARE(other.gameOverrides(id).value(QStringLiteral("frameRate")).toString(), QStringLiteral("30"));
+    }
+
+#ifdef XSEMU_FAKE_EMULATOR_PATH
+    void launchWritesThenRuns()
+    {
+        QString data;
+        const Game game = installFakeLarp(&data);
+        QVERIFY(game.isValid());
+        auto settings = freshSettings(game);
+        settings->setGameOverride(game.titleId(), QStringLiteral("frameRate"), QStringLiteral("60"));
+        Run run(*settings);
+        const QJsonObject env = startAndRecord(run, game);
+        QVERIFY2(!env.isEmpty(), "the run started and recorded its environment");
+        QVERIFY2(!env.contains(QStringLiteral("LARP_FRAME_RATE")), qPrintable(QJsonDocument(env).toJson()));
+        QVERIFY(env.contains(QStringLiteral("LARP_DATA_DIR"))); // the rest as before
+        QCOMPARE(frameRateIn(data), QStringLiteral("60"));
+        QVERIFY(stop(run));
+    }
+
+    void sessionEndAdoptsF10()
+    {
+        QString data;
+        const Game game = installFakeLarp(&data);
+        QVERIFY(game.isValid());
+        auto settings = freshSettings(game);
+        settings->setGameOverride(game.titleId(), QStringLiteral("frameRate"), QStringLiteral("60"));
+        {
+            Run run(*settings);
+            QVERIFY(!startAndRecord(run, game).isEmpty());
+            QCOMPARE(frameRateIn(data), QStringLiteral("60"));
+            setFrameRateIn(data, QStringLiteral("40")); // the player picks 40 in the F10 menu
+            QVERIFY(stop(run));
+        }
+        QCOMPARE(settings->gameOverrides(game.titleId()).value(QStringLiteral("frameRate")).toString(), QStringLiteral("40"));
+        Run again(*settings);
+        QVERIFY(!startAndRecord(again, game).isEmpty());
+        QCOMPARE(frameRateIn(data), QStringLiteral("40"));
+        QVERIFY(stop(again));
+    }
+
+    void noWriteWhileRunning()
+    {
+        QString data;
+        const Game game = installFakeLarp(&data);
+        QVERIFY(game.isValid());
+        auto settings = freshSettings(game);
+        settings->setGameOverride(game.titleId(), QStringLiteral("frameRate"), QStringLiteral("60"));
+        {
+            Run run(*settings);
+            QVERIFY(!startAndRecord(run, game).isEmpty());
+            settings->setGameOverride(game.titleId(), QStringLiteral("frameRate"), QStringLiteral("30"));
+            QTest::qWait(300);
+            QCOMPARE(frameRateIn(data), QStringLiteral("60"));
+            QVERIFY(stop(run));
+        }
+        QCOMPARE(frameRateIn(data), QStringLiteral("60"));
+        QCOMPARE(settings->gameOverrides(game.titleId()).value(QStringLiteral("frameRate")).toString(), QStringLiteral("30"));
+        Run again(*settings);
+        QVERIFY(!startAndRecord(again, game).isEmpty());
+        QCOMPARE(frameRateIn(data), QStringLiteral("30"));
+        QVERIFY(stop(again));
+    }
+#endif
 };
 
 QTEST_GUILESS_MAIN(TestLarpSettings)

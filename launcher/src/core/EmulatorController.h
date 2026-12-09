@@ -190,6 +190,9 @@ private:
     std::function<QString(const QString&)> m_coverUrl;
     QStringList m_runMods; // the run's enabled mods, for the scripts' XSEMU_MODS
     QStringList m_runLoads; // XSEmu Reloaded: what larp loads this run (ModDeploy::larpLoads)
+    // XSEmu Reloaded: the run's larp data folder and version, whose settings files are read back at its end (LarpSettingsSync)
+    QString m_larpData;
+    QString m_larpVersion;
     bool m_keptAwake = false;
     QPointer<ProcessTree> m_process;
     QLocalServer* m_server = nullptr;

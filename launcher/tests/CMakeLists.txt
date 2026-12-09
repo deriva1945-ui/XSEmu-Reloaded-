@@ -124,6 +124,13 @@ xsemu_test(tst_tuning xsemu_catalog_real)
 xsemu_test(tst_block3 xsemu_catalog_real)
 xsemu_test(tst_runnerfix xsemu_catalog_real)
 xsemu_test(tst_larpsettings xsemu_catalog_real)
+
+# larp's settings files at Play and at the session's end, with a copy of fake-xsemu as larp.exe
+if(XSEMU_FAKE_EMULATOR)
+    add_dependencies(tst_larpsettings fake-xsemu)
+    target_compile_definitions(tst_larpsettings PRIVATE XSEMU_FAKE_EMULATOR_PATH="$<TARGET_FILE:fake-xsemu>")
+    set_tests_properties(tst_larpsettings PROPERTIES RESOURCE_LOCK emulator_slot)
+endif()
 xsemu_test(tst_block3ui)
 target_link_libraries(tst_block3ui PRIVATE xsemu_ui)
 xsemu_test(tst_runnersetup)

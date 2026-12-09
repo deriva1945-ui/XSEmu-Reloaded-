@@ -1,4 +1,5 @@
 #include "EmulatorController.h"
+#include "LarpSettingsSync.h"
 #include "ControlsIni.h"
 #include "SessionScripts.h"
 #include "GamepadInput.h"
@@ -359,7 +360,7 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
                                                      spec.tokens(game.folder, QDir(game.folder).filePath(game.exe), game.titleId(), device, 0), program);
     const QString folder = mods.gameFolder;
     const auto tokens = spec.tokens(folder, QDir(folder).filePath(game.exe), game.titleId(), device, 0);
-    const QVariantMap overrides = m_settings.gameOverrides(game.titleId());
+    QVariantMap overrides = m_settings.gameOverrides(game.titleId());
     QString why = mods.error;
     if (why.isEmpty())
         why = spec.clearCachesOfOtherVersions();
@@ -423,8 +424,27 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
     m_perf.clear();
     m_stallsLog = QDir(spec.homeDir()).filePath(QStringLiteral("data/stalls.log"));
     m_stallsFrom = RunnerReports::sizeOf(m_stallsLog);
+    // XSEmu Reloaded: the settings larp's own files hold go there, with the game closed, and not
+    // through the environment (which would win over the file and the F10 menu); read back at the end
+    QSet<QString> viaFile;
+    m_larpData.clear();
+    m_larpVersion.clear();
+    if (LarpSettingsSync::appliesTo(spec.id) && !titleData.isEmpty()) {
+        m_larpVersion = m_runners->status(spec.id).installedVersion;
+        // what the F10 menu changed since the launcher last looked (a run outside it) comes first
+        LarpSettingsSync::adopt(m_settings, spec, game.titleId(), LarpSettingsSync::readBack(spec, m_larpVersion, titleData));
+        const LarpSettingsSync::Written written =
+            LarpSettingsSync::writeBeforeLaunch(spec, m_larpVersion, titleData, m_settings.gameOverrides(game.titleId()),
+                                                m_settings.runnerOptions(spec.id, game.titleId()), tokens);
+        for (const QString& line : written.notes)
+            note(line);
+        viaFile = written.viaFile;
+        LarpSettingsSync::remember(m_settings, spec, game.titleId(), LarpSettingsSync::readBack(spec, m_larpVersion, titleData));
+        m_larpData = titleData;
+    }
+    overrides = m_settings.gameOverrides(game.titleId());
     const QHash<QString, bool> choices = m_settings.runnerOptions(spec.id, game.titleId());
-    QProcessEnvironment environment = spec.processEnvironment(tokens, choices, true, overrides);
+    QProcessEnvironment environment = spec.processEnvironment(tokens, choices, true, overrides, viaFile);
     // a game's own controls file (the controlsFile setting) starts as a copy of the shared one
     if (const QString controls = environment.value(QStringLiteral("LARP_CONTROLS_INI")); !controls.isEmpty()
         && QDir::cleanPath(QDir::fromNativeSeparators(controls)) != QDir::cleanPath(ControlsIni::sharedFile(spec.homeDir()))) {
@@ -797,6 +817,15 @@ void EmulatorController::onFinished(int exitCode, int exitStatus)
             info.stalls = RunnerReports::stallsSince(m_stallsLog, m_stallsFrom);
         info.saveSnapshot = m_saveSnapshot;
         info.loaded = m_runLoads;
+        // XSEmu Reloaded: what the F10 menu changed this session becomes the game's choice, so the
+        // next Play writes the same; a launcher change made while it ran is kept for the next Play
+        if (!m_larpData.isEmpty()) {
+            const QStringList taken = LarpSettingsSync::adopt(m_settings, runner(), m_game.titleId(),
+                                                              LarpSettingsSync::readBack(runner(), m_larpVersion, m_larpData));
+            if (!taken.isEmpty())
+                note(XT("Settings changed in the F10 menu, kept for the next Play: %1.").arg(taken.join(QStringLiteral(", "))));
+            m_larpData.clear();
+        }
         m_perf.clear();
     }
     if (m_exitLine) {
