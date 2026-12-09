@@ -283,6 +283,22 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
 - Las copias de partida antes de cada sesión guardan también `settings.ini` y `menu_style.ini`, y
   restaurarlas los devuelve. Las copias antiguas, sin ellos, se restauran igual.
 
+## El lanzador se aparta mientras juegas
+
+- Mientras larp o larp-amd juegan en su propia ventana, el lanzador baja su prioridad a «por debajo de
+  lo normal», pide a Windows el modo de eficiencia (EcoQoS) y devuelve la memoria que no va a usar. Al
+  acabar la partida vuelve a la prioridad que tenía. Con XSEmu Core no cambia nada: su vista va dentro
+  del lanzador.
+- Durante la partida no hay animaciones: el punto que «respira» se queda quieto y las transiciones van
+  directas. La Biblioteca, la ficha del juego, el Calentamiento y la barra lateral no se repintan con
+  cada dato de la partida mientras estás en el juego: se ponen al día de una vez al volver al lanzador o
+  al acabar.
+- La barra flotante ya no aparece sola cuando el juego pasa al frente: sale con el ratón arriba del todo
+  de la ventana del juego o con Ctrl+Shift+H. Solo vigila mientras hay partida y solo lee el título del
+  juego mientras se ve.
+- Medido con una partida de prueba: el lanzador entero gasta menos del 0,5 % de un núcleo mientras se
+  juega.
+
 ## Actualizaciones del lanzador
 
 - "Actualizar" abre primero un diálogo con las notas de la versión y el enlace a su página; solo se

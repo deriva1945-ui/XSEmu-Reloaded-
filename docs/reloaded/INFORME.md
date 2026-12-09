@@ -262,6 +262,33 @@ Plan «fuente única de ajustes», tareas 1 a 7, un commit por tarea en `reloade
   la corrección, primero la prueba en rojo.
 - **Sin probar**: una partida real con el F10.
 
+## Undécima sesión (9 de diciembre de 2026): el lanzador se aparta (plan 2)
+
+Plan «el lanzador se aparta mientras larp juega», tareas 1 a 5, un commit por tarea en `reloaded`.
+
+- **QuietMode** (`f33684b9`): mientras larp juega en su propia ventana, el lanzador baja su prioridad,
+  activa EcoQoS y recorta su memoria de trabajo. Todo se devuelve al volver a Idle. Un Core por protocolo no entra en este modo.
+- **La interfaz se aparta** (`b032853f`):
+  - se detienen las animaciones (`Motion::reduced()` y el pulso del Badge);
+  - `widgets/QuietGate` retiene los refrescos de estadísticas de cuatro páginas mientras el jugador
+    está en el juego, y debe uno que se hace al volver o al terminar.
+- **La barra flotante** (`e9494adf`):
+  - solo vigila mientras dura la partida;
+  - ya no aparece sola: se muestra con el ratón en la franja de arriba o con el atajo;
+  - lee el título del juego solo mientras está visible.
+- **Medida del coste** (`13459091`, `7e899512`): `tst_quiet` lanza `fake-xsemu` como larp, con una ventana
+  fuera de pantalla y un título de FPS, y mide la CPU de todo el lanzador durante 20 s con
+  `GetProcessTimes`. Comprueba además que no queda ninguna otra ventana visible y que la barra está oculta.
+  - La primera medida en Release dio 0,587 %, por encima del objetivo.
+  - La causa: el mando se leía en sus cuatro ranuras diez veces por segundo, y XInput tarda en
+    responder por una ranura vacía. Ahora las vacías se leen una vez por segundo.
+  - Además, 8 s eran poca medida: cada paso de 15,6 ms valía un 0,2 %.
+  - Ahora: **0,309 % de un núcleo en Release** y 0,315 % en Debug (objetivo: < 0,5 %).
+- **Pruebas**: ctest en Release, 38 de 38 en verde, con `tst_ingame` aparte (104 s) y `tst_quiet` repetida tras la corrección. Scripts e i18n en verde. No hay textos nuevos.
+- **Sin cubrir**: en las plataformas sin ventanas, la parte de `tst_ingame` que comprueba que la barra
+  no aparece sola se salta. Probarla de verdad exigiría poner el juego falso en primer plano y
+  quitarle el foco al escritorio del usuario.
+
 ## Aviso
 
 Durante la sesión se instaló el paquete de Python `jsonschema` (con `pip`) para ejecutar el
