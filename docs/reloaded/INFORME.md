@@ -354,6 +354,11 @@ Plan «escáner del equipo», tareas 1 a 3, en `reloaded`.
   de los eventos con datos sintéticos, la oferta, el bloque del informe, el registro y el permiso con
   un elevador de prueba (nunca se cambia el grupo de verdad), y una sesión real de fake-xsemu como
   larp: recibe `LARP_D3D12_DRED=1`, el informe trae el bloque y la siguiente sesión ya es normal.
+- **Plan 6, tarea 2**: la fila de «Qué pasó» y el diálogo del permiso (`tst_whathappened`,
+  `deepDiagnosisFromTheCard`, con un elevador de prueba). En el repositorio del mod menu (commit
+  446e0a6): `Menu::alAccion` y `TextoAccion` dan la línea `accion:`, con la prueba `PruebaAcciones`
+  (una línea por acción, la tecla mantenida avisa una vez, una excepción no sale, corte UTF-8) y el
+  interruptor `registro_acciones` en `ajustes.ini`; paquete regenerado (2026.12.09.2237).
 
 ## Aviso
 

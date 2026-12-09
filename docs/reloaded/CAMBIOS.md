@@ -387,6 +387,10 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
   del sistema, vale desde el próximo inicio de sesión) y se pide con un solo aviso de Windows. Queda
   en el registro de cambios con «Volver a como estaba», que saca la cuenta del grupo (también con
   aviso). Sin él el diagnóstico se hace igual, sin esa medición.
+- El mod menu AlicuecanoV6 escribe en su registro una línea corta por cada acción del jugador
+  (`accion: <opción> = <valor>`), justo antes de hacerla, una sola vez aunque se mantenga la tecla y
+  sin poder cerrar nada si falla. «Qué pasó» nombra la última si el juego se cerró. Se apaga con
+  `registro_acciones 0` en `ajustes.ini` del menú.
 
 ## Actualizaciones del lanzador
 
