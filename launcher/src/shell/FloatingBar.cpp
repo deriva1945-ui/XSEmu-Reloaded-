@@ -61,6 +61,7 @@ FloatingBar::FloatingBar(Services& services)
     , m_stats(new Label({}, Label::Style::SmallStrong, Theme::Role::HudText))
     , m_show(new Button(XT("Show XSEmu Reloaded"), Button::Variant::OnArt, Button::Size::Tiny, QStringLiteral("back")))
     , m_stop(new Button(XT("Stop"), Button::Variant::DangerGhost, Button::Size::Tiny, QStringLiteral("stop")))
+    , m_pause(new Button(XT("Pause"), Button::Variant::OnArt, Button::Size::Tiny, QStringLiteral("pause")))
     , m_fade(new QPropertyAnimation(this, "windowOpacity", this))
 {
     setObjectName(QStringLiteral("floatingBar"));
@@ -72,6 +73,8 @@ FloatingBar::FloatingBar(Services& services)
     m_stats->setObjectName(QStringLiteral("floatingStats"));
     m_show->setToolTip(XT("Show XSEmu Reloaded"));
     m_stop->setToolTip(XT("Stop the game"));
+    m_pause->setObjectName(QStringLiteral("floatingPause"));
+    m_pause->hide();
 
     auto* v = new QHBoxLayout(this);
     v->setContentsMargins(0, 0, 0, 0);
@@ -87,6 +90,7 @@ FloatingBar::FloatingBar(Services& services)
     h->addWidget(m_time);
     h->addWidget(m_stats);
     h->addWidget(m_show);
+    h->addWidget(m_pause);
     h->addWidget(m_stop);
     v->addWidget(m_pill);
 #ifdef Q_OS_WIN
@@ -102,6 +106,14 @@ FloatingBar::FloatingBar(Services& services)
     });
     connect(m_show, &Button::clicked, this, &FloatingBar::showLauncher);
     connect(m_stop, &Button::clicked, &m_s.emulator, &EmulatorController::stop);
+    connect(m_pause, &Button::clicked, this, &FloatingBar::onPause);
+    m_disarm.setSingleShot(true);
+    m_disarm.setInterval(6000);
+    connect(&m_disarm, &QTimer::timeout, this, &FloatingBar::disarm);
+    connect(&m_s.emulator, &EmulatorController::frozenChanged, this, [this] {
+        disarm();
+        sync();
+    });
     connect(&m_s.emulator, &EmulatorController::stateChanged, this, [this](EmulatorController::State st) {
         if (st == EmulatorController::State::Idle) {
             m_moved = false;
@@ -170,8 +182,16 @@ void FloatingBar::sync()
         m_runner->setText(m_s.emulator.runner().name);
         m_time->setText(st == S::Booting    ? XT("Starting")
                         : st == S::Stopping ? XT("Stopping")
+                        : m_s.emulator.frozen() ? XT("Paused")
                                             : runningFor(m_s.emulator.sessionSeconds()));
         m_stop->setEnabled(st != S::Stopping);
+        // Pause is asked about only while the bar shows: nothing more on each tick while hidden
+        const bool frozen = m_s.emulator.frozen();
+        const bool offer = frozen || (m_revealed && m_s.emulator.canFreeze());
+        if (m_pause->isHidden() == offer) {
+            m_pause->setVisible(offer);
+            adjustSize();
+        }
         // the title once a second while it shows: larp updates it about that often
         if (game && m_revealed && m_titleTick++ % 4 == 0)
             readTitle();
@@ -179,6 +199,13 @@ void FloatingBar::sync()
     if (m_screenshot) {
         if (!m_revealed)
             reveal();
+        return;
+    }
+    // paused: it stays where Resume can be reached (a frozen game's window may not count as in front)
+    if (m_s.emulator.frozen()) {
+        reveal();
+        if (!m_moved)
+            place();
         return;
     }
 
@@ -202,6 +229,38 @@ void FloatingBar::sync()
     }
     if (m_revealed && !m_moved)
         place();
+}
+
+void FloatingBar::onPause()
+{
+    if (m_s.emulator.frozen()) {
+        m_s.emulator.unfreeze();
+        m_s.emulator.focusGame();
+        return;
+    }
+    if (!m_armed) {
+        // asked in one line, on the button itself: no dialog over the game
+        m_armed = true;
+        m_pause->setText(XT("Pause? The sound or online play may cut out. Click again"));
+        m_pause->setVariant(Button::Variant::Soft);
+        adjustSize();
+        m_since.restart();
+        m_disarm.start();
+        return;
+    }
+    disarm();
+    m_s.emulator.freeze();
+}
+
+void FloatingBar::disarm()
+{
+    m_armed = false;
+    m_disarm.stop();
+    const bool frozen = m_s.emulator.frozen();
+    m_pause->setText(frozen ? XT("Resume") : XT("Pause"));
+    m_pause->setIconName(frozen ? QStringLiteral("play") : QStringLiteral("pause"));
+    m_pause->setVariant(frozen ? Button::Variant::Soft : Button::Variant::OnArt);
+    adjustSize();
 }
 
 void FloatingBar::reveal()

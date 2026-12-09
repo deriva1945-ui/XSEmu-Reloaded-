@@ -5,6 +5,7 @@
 #include "app/Services.h"
 #include "core/DiscordPresence.h"
 #include "widgets/Button.h"
+#include "widgets/SegmentedControl.h"
 #include "widgets/Text.h"
 #include "widgets/Toggle.h"
 
@@ -103,6 +104,27 @@ QWidget* SettingsSections::session(Services& s)
     sec.row(XT("Game menu on the gamepad"),
             XT("On by default. Hold View and Menu (Back and Start) together for a second during a game: a menu over the game offers to go back to it, close it, or force it closed when it no longer answers. The pads are read ten times a second while a game runs, nothing more."),
             padMenu);
+    // Pause by freezing the game (GamePause): off by default; the longest pause sits under Advanced
+    auto* pause = new Toggle;
+    pause->setObjectName(QStringLiteral("gamePause"));
+    pause->setChecked(s.settings.gamePause());
+    QObject::connect(pause, &Toggle::toggled, &s.settings, &AppSettings::setGamePause);
+    sec.row(XT("Pause the game"),
+            XT("Off by default. Adds Pause to the game menu and to the game bar: the game's processes are frozen until you resume, "
+               "with the same buttons or Resume. The time paused does not count as played, nor in the session's frame rate. "
+               "A pause can cut the sound or drop online play."),
+            pause);
+    static const QList<int> limits{0, 15, 30, 60, 120};
+    auto* limit = new SegmentedControl({XT("None"), XT("15 min"), XT("30 min"), XT("1 h"), XT("2 h")});
+    limit->setObjectName(QStringLiteral("gamePauseLimit"));
+    limit->setCurrentIndex(qMax(0, int(limits.indexOf(s.settings.gamePauseLimitMinutes()))));
+    QObject::connect(limit, &SegmentedControl::currentChanged, &s.settings, [&s](int index) {
+        s.settings.setGamePauseLimitMinutes(limits.value(index));
+    });
+    SettingsKit::Row* limitRow = sec.row(XT("Longest pause (Advanced)"),
+                                         XT("None by default. After this long the game resumes by itself."), limit);
+    limitRow->setVisible(pause->isChecked());
+    QObject::connect(pause, &Toggle::toggled, limitRow, &QWidget::setVisible);
 
     sec.caps(XT("Memory"));
     auto* adaptive = new Toggle;

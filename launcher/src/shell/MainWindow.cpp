@@ -106,6 +106,14 @@ MainWindow::MainWindow(Services& services, QWidget* parent)
     });
     // the pause menu a gamepad opens while a game runs (Back + Start held)
     connect(&m_s.emulator, &EmulatorController::gamepadMenuRequested, this, [this] {
+        // a paused game: the same buttons resume it (Settings → While playing → Pause the game)
+        if (m_s.emulator.frozen()) {
+            if (m_pauseMenu)
+                m_pauseMenu->hide();
+            m_s.emulator.unfreeze();
+            m_s.emulator.focusGame();
+            return;
+        }
         if (!m_pauseMenu)
             m_pauseMenu = new PauseMenu(m_s.emulator, this);
         m_pauseMenu->open(m_s.emulator.game().title());

@@ -145,6 +145,7 @@ add_library(xsemu_core STATIC
     src/core/KnownIssues.cpp src/core/KnownIssues.h
     src/core/PresetSigning.cpp src/core/PresetSigning.h
     src/core/QuietMode.cpp src/core/QuietMode.h
+    src/core/GamePause.cpp src/core/GamePause.h
     src/core/GraphicsPreset.cpp src/core/GraphicsPreset.h
     src/core/HardwareInfo.cpp src/core/HardwareInfo.h
     src/core/LaunchConfig.cpp src/core/LaunchConfig.h

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Game.h"
+#include "GamePause.h"
 #include "ProcessTree.h"
 #include "Protocol.h"
 #include "Runner.h"
@@ -158,8 +159,23 @@ public:
     QJsonObject coreSettingValues() const { return m_coreValues; }
     // Ask the Core to change a setting; it answers with coreSettingsChanged, or coreSettingError.
     void setCoreSetting(const QString& id, const QJsonValue& value);
-    // Seconds since the game first reported running this session (pauses included), 0 before.
-    qint64 sessionSeconds() const { return m_playClock.isValid() ? m_playClock.elapsed() / 1000 : 0; }
+    // Seconds played since the game first reported running this session, 0 before. A protocol Core's
+    // pauses are included; the time a runner spent frozen (freeze) is not.
+    qint64 sessionSeconds() const { return m_playClock.isValid() ? (m_playClock.elapsed() - pausedMs()) / 1000 : 0; }
+
+    // XSEmu Reloaded: Pause by freezing the run's processes (GamePause; Settings → While playing, off by
+    // default), for a runner in its own window, which has no pause of its own. canFreeze: on, and such a
+    // runner is running now. freeze suspends the run's whole tree, never the launcher, and the state
+    // becomes Paused; unfreeze resumes it. Close the game, Force close, the run's end and the
+    // controller's own end all resume it first. The time frozen is not time played, and the session's
+    // frame-rate summary leaves it out. The confirmation before a pause is the interface's.
+    bool canFreeze() const;
+    bool freeze();
+    bool unfreeze();
+    bool frozen() const { return m_freeze && m_freeze->paused(); }
+    qint64 pausedMs() const { return m_freeze ? m_freeze->pausedMs() : 0; }
+    // Tests: the freezer the next pauses use (systemFreezer() otherwise: ntdll's NtSuspendProcess).
+    void setFreezer(std::unique_ptr<ProcessFreezer> freezer);
 
     // The command line and environment start() uses (tested).
     static QStringList runArguments(const QString& gameFolder, quintptr hostWindow, const QString& pipeName, const QString& settingsFile = {});
@@ -180,6 +196,8 @@ signals:
     void coreSettingError(const QString& id, const QString& message); // a set the Core could not apply
     // XSEmu Reloaded: Back and Start held on a gamepad while a game runs (Settings → While playing)
     void gamepadMenuRequested();
+    // XSEmu Reloaded: the run was frozen or thawed (freeze, unfreeze, the longest pause reached)
+    void frozenChanged(bool frozen);
 
 private:
     void setState(State s);
@@ -257,6 +275,14 @@ private:
     // what the report needs from the start of a larp session (the logs' paths and sizes); runnerId empty: none
     SessionReport::Session m_session;
     const HardwareMonitor* m_hardware = nullptr;
+    // XSEmu Reloaded: the pause by freezing; the frame rate is not sampled for kThawSettleMs after a
+    // thaw (the runner's counter still spans the pause), nor the stalls it logged for the pause counted
+    static constexpr int kThawSettleMs = 3000;
+    std::unique_ptr<GamePause> m_freeze;
+    QTimer m_freezeLimit;
+    qint64 m_perfFrom = 0;      // m_playClock time the frame rate is sampled again from
+    int m_stallsAtFreeze = -1;  // larp's stalls.log count when frozen
+    int m_stallsPaused = 0;     // stalls logged across the pauses, left out of the summary
 };
 
 Q_DECLARE_METATYPE(EmulatorController::ExitInfo)
