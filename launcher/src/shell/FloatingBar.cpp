@@ -105,9 +105,13 @@ FloatingBar::FloatingBar(Services& services)
     connect(&m_s.emulator, &EmulatorController::stateChanged, this, [this](EmulatorController::State st) {
         if (st == EmulatorController::State::Idle) {
             m_moved = false;
-            m_wasWanted = false;
             m_stats->clear();
         }
+        // follow the game only while a runner plays in its own window
+        if (st != EmulatorController::State::Idle && !m_s.emulator.runner().speaksCoreProtocol())
+            m_poll.start();
+        else
+            m_poll.stop();
         sync();
     });
     connect(&m_s.emulator, &EmulatorController::gameWindowChanged, this, &FloatingBar::sync);
@@ -118,7 +122,6 @@ FloatingBar::FloatingBar(Services& services)
     connect(&Theme::instance(), &Theme::changed, this, qOverload<>(&QWidget::update));
     m_poll.setInterval(250);
     connect(&m_poll, &QTimer::timeout, this, &FloatingBar::sync);
-    m_poll.start();
 #ifdef Q_OS_WIN
     m_hotkey = RegisterHotKey(reinterpret_cast<HWND>(winId()), kHotkeyId, MOD_CONTROL | MOD_SHIFT | MOD_NOREPEAT, 'H');
 #endif
@@ -153,7 +156,6 @@ void FloatingBar::sync()
     const quintptr game = m_s.emulator.gameWindow();
     if (!ownWindow && !m_screenshot) {
         m_revealed = false;
-        m_wasWanted = false;
         m_fade->stop();
         hide();
         return;
@@ -170,8 +172,8 @@ void FloatingBar::sync()
                         : st == S::Stopping ? XT("Stopping")
                                             : runningFor(m_s.emulator.sessionSeconds()));
         m_stop->setEnabled(st != S::Stopping);
-        // the title once a second: larp updates it about that often
-        if (game && m_titleTick++ % 4 == 0)
+        // the title once a second while it shows: larp updates it about that often
+        if (game && m_revealed && m_titleTick++ % 4 == 0)
             readTitle();
     }
     if (m_screenshot) {
@@ -182,7 +184,6 @@ void FloatingBar::sync()
 
     const bool wanted = game && NativeWindow::isForeground(game, isVisible() ? winId() : 0);
     if (!wanted) {
-        m_wasWanted = false;
         if (m_revealed)
             fadeOut();
         return;
@@ -192,8 +193,7 @@ void FloatingBar::sync()
     const bool atTop = !area.isEmpty() && mouse.x() >= area.left() && mouse.x() <= area.right() && mouse.y() >= area.top() - 2
                        && mouse.y() <= area.top() + kTopStrip;
     const bool over = isVisible() && frameGeometry().contains(mouse);
-    if (!m_wasWanted || atTop) {
-        m_wasWanted = true; // the game (back) in front: the bar shows for a while
+    if (atTop) {
         reveal();
     } else if (over || m_dragging) {
         m_since.restart();
@@ -242,6 +242,16 @@ void FloatingBar::showForScreenshot()
     m_time->setText(runningFor(42 * 60));
     m_stats->setText(XT("%1 fps · %2 ms").arg(59).arg(17.1, 0, 'f', 1));
     sync();
+}
+
+void FloatingBar::toggle()
+{
+    if (m_revealed) {
+        fadeOut();
+    } else if (m_s.emulator.gameWindow()) {
+        readTitle();
+        reveal();
+    }
 }
 
 void FloatingBar::place()
@@ -304,10 +314,7 @@ bool FloatingBar::nativeEvent(const QByteArray& type, void* message, qintptr* re
 #ifdef Q_OS_WIN
     const MSG* msg = static_cast<const MSG*>(message);
     if (msg->message == WM_HOTKEY && msg->wParam == kHotkeyId) {
-        if (m_revealed)
-            fadeOut();
-        else if (m_s.emulator.gameWindow())
-            reveal();
+        toggle();
         return true;
     }
 #endif

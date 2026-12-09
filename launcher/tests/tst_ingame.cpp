@@ -238,25 +238,33 @@ void TestInGame::runnerKeepsItsOwnWindow()
     const Game game = fixtureGame(QStringLiteral("Signal Garden"));
     m_s->settings.setGameOverride(game.titleId(), QStringLiteral("runner"), kStandIn);
     EmulatorController& emu = m_s->emulator;
+    FloatingBar* bar = m_w->floatingBar();
+    QVERIFY(!bar->polling()); // nothing to follow: the bar's timer is off
     m_w->play(game);
     QVERIFY(emu.isActive());
     QCOMPARE(emu.runner().id, kStandIn);
+    QVERIFY(bar->polling());
     QVERIFY(!m_w->isInGame()); // never embedded: the library stays, the game gets its own window
     QVERIFY(!emu.canPause() && !emu.canOverlay());
     if (QGuiApplication::platformName() != QLatin1String("xcb") && QGuiApplication::platformName() != QLatin1String("windows")) {
         emu.stop();
         QTRY_COMPARE_WITH_TIMEOUT(emu.state(), State::Idle, 15000);
+        QVERIFY(!bar->polling());
         QSKIP("finding the runner's own window needs X11 or Windows");
     }
     QTRY_COMPARE_WITH_TIMEOUT(emu.state(), State::Running, 10000);
     QVERIFY(emu.gameWindow() != 0);
-    FloatingBar* bar = m_w->floatingBar();
+    // the bar never puts itself over the game: only the top of its window or Ctrl+Shift+H bring it
+    QTest::qWait(1000);
+    QVERIFY(!bar->isVisible());
+    bar->toggle();
     QTRY_VERIFY_WITH_TIMEOUT(bar->isVisible(), 5000);
     auto* stop = bar->findChild<QAbstractButton*>(QStringLiteral("floatingStop"));
     QVERIFY(stop);
     QTest::mouseClick(stop, Qt::LeftButton);
     QTRY_COMPARE_WITH_TIMEOUT(emu.state(), State::Idle, 15000);
     QTRY_VERIFY_WITH_TIMEOUT(!bar->isVisible(), 5000);
+    QVERIFY(!bar->polling());
 }
 
 void TestInGame::stopReturnsToLibrary()

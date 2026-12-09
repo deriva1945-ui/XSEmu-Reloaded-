@@ -14,9 +14,10 @@ class Services;
 // The bar over a third-party runner's own game window (such runners are never embedded): the game,
 // the runner, how long it has run, the frame rate the runner's title shows (and its pipelines while it
 // loads them), Show XSEmu Reloaded and Stop. A frameless tool window on a solid background, against the
-// top edge of the runner's window and centred, until dragged. It shows while the runner's window (or the
-// bar) has the keyboard, fades out after kVisibleMs without the mouse over it, and comes back with the
-// mouse at the top of the game's window or with Ctrl+Shift+H (Windows), which also hides it at once.
+// top edge of the runner's window and centred, until dragged. It never puts itself over the game: it
+// shows with the mouse at the top of the game's window or with Ctrl+Shift+H (Windows), which also hides
+// it at once, and fades out after kVisibleMs without the mouse over it. It follows the game only while a
+// runner plays in its own window (its timer is off otherwise), and reads the title only while shown.
 class FloatingBar : public QWidget {
     Q_OBJECT
 public:
@@ -27,6 +28,9 @@ public:
 
     // Screenshot fixtures only: show it without a runner window to follow.
     void showForScreenshot();
+    // what Ctrl+Shift+H does: show it over the game, or hide it
+    void toggle();
+    bool polling() const { return m_poll.isActive(); }
 
 signals:
     void showLauncher();
@@ -62,7 +66,6 @@ private:
     bool m_dragging = false;
     bool m_moved = false;
     bool m_revealed = false;  // shown, or fading in; false while hidden or fading out
-    bool m_wasWanted = false; // the runner's window had the keyboard at the last poll
     bool m_hotkey = false;
     bool m_screenshot = false;
     int m_titleTick = 0;
