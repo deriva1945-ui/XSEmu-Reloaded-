@@ -71,6 +71,9 @@ struct Palette {
 
     static Palette light();
     static Palette dark();
+    // XSEmu Reloaded: the same palette with every text at 7:1 or more and borders at 3:1 or more
+    // (Settings → Accessibility → High contrast)
+    static Palette highContrast(const Palette& base, bool dark);
 };
 
 class Theme : public QObject {
@@ -93,6 +96,9 @@ public:
     Mode mode() const { return m_mode; }
     void setMode(Mode mode);
     bool isDark() const { return m_dark; }
+    // XSEmu Reloaded: Settings → Accessibility → High contrast, applied at once (Palette::highContrast)
+    bool highContrast() const { return m_highContrast; }
+    void setHighContrast(bool on);
     const Palette& palette() const { return m_palette; }
 
     static QColor color(Role role);
@@ -123,6 +129,7 @@ private:
 
     Mode m_mode = Mode::System;
     bool m_dark = false;
+    bool m_highContrast = false;
     Palette m_palette;
     QApplication* m_app = nullptr;
 };

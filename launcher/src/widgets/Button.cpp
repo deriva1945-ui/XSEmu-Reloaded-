@@ -136,6 +136,17 @@ void Button::changeEvent(QEvent* e)
     QAbstractButton::changeEvent(e);
 }
 
+// XSEmu Reloaded: a button that shows only an icon is named by its tooltip, so a screen reader says
+// what it does
+bool Button::event(QEvent* e)
+{
+    if (e->type() == QEvent::ToolTipChange && text().isEmpty() && (accessibleName().isEmpty() || m_namedByTip)) {
+        setAccessibleName(toolTip());
+        m_namedByTip = true;
+    }
+    return QAbstractButton::event(e);
+}
+
 void Button::paintEvent(QPaintEvent*)
 {
     const Palette& c = Theme::instance().palette();
@@ -256,7 +267,7 @@ void Button::paintEvent(QPaintEvent*)
         p.drawLine(QPointF(r.right() - 0.5, r.top() + radius), QPointF(r.right() - 0.5, r.bottom() - radius));
     }
     if (m_focusRing && hasFocus() && isEnabled()) {
-        p.setPen(QPen(Theme::withAlpha(c.accent, 0.9), 1.5));
+        p.setPen(QPen(Theme::withAlpha(c.accent, 0.9), Theme::instance().highContrast() ? 2.5 : 1.5));
         p.setBrush(Qt::NoBrush);
         p.drawPath(shape(r.adjusted(-0.25, -0.25, 0.25, 0.25), radius, m_attachment));
     }

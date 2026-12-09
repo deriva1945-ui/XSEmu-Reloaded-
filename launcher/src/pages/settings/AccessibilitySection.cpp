@@ -8,7 +8,7 @@
 #include "widgets/Toggle.h"
 
 // XSEmu Reloaded: Accessibility. Text size (AppSettings::textScale, Theme::setTextScale at start),
-// fewer animations (AppSettings::reduceMotion, XSEMU_REDUCED_MOTION for Motion::reduced at start) and
+// high contrast (AppSettings::highContrast, Theme::setHighContrast at once), fewer animations (AppSettings::reduceMotion, XSEMU_REDUCED_MOTION for Motion::reduced at start) and
 // TV mode at start (AppSettings::tvModeAtStart, MainWindow::openTvMode). The first two take effect the
 // next time the launcher starts: the pages are built with their sizes then.
 QWidget* SettingsSections::accessibility(Services& s)
@@ -34,6 +34,15 @@ QWidget* SettingsSections::accessibility(Services& s)
     sec.row(XT("Fewer animations"),
             XT("Pages, dialogs and progress change at once instead of sliding and fading. Windows' own \"Animation effects\" setting does the same. Takes effect the next time XSEmu Reloaded starts."),
             motion);
+
+    auto* contrast = new Toggle;
+    contrast->setObjectName(QStringLiteral("highContrast"));
+    contrast->setAccessibleName(XT("High contrast"));
+    contrast->setChecked(s.settings.highContrast());
+    QObject::connect(contrast, &Toggle::toggled, &s.settings, &AppSettings::setHighContrast);
+    sec.row(XT("High contrast"),
+            XT("Darker text on light, brighter text on dark, firmer borders and a thicker focus ring. Takes effect at once."),
+            contrast);
 
     sec.caps(XT("TV and gamepad"));
     auto* tv = new Toggle;

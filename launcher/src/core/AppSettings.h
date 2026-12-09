@@ -99,6 +99,7 @@ public:
         static constexpr const char* TvModeAtStart = "app/tvModeAtStart";        // XSEmu Reloaded
         static constexpr const char* TextScale = "app/textScale";                // XSEmu Reloaded
         static constexpr const char* ReduceMotion = "app/reduceMotion";          // XSEmu Reloaded
+        static constexpr const char* HighContrast = "app/highContrast";          // XSEmu Reloaded
         static constexpr const char* TrustedPresetKeys = "presets/trustedKeys";  // XSEmu Reloaded
         static constexpr const char* LinuxTool = "linux/tool";
         static constexpr const char* LinuxUmuRun = "linux/umuRun";
@@ -238,6 +239,8 @@ public:
     void setTextScale(int percent);
     bool reduceMotion() const;
     void setReduceMotion(bool on);
+    bool highContrast() const;
+    void setHighContrast(bool on);
     QStringList trustedPresetKeys() const;
     void setTrustedPresetKeys(const QStringList& keys);
 

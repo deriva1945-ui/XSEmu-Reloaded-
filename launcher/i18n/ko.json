@@ -1416,6 +1416,8 @@
  "Makes every text in the launcher bigger. Takes effect the next time XSEmu Reloaded starts.": "런처의 모든 글자를 크게 합니다. 다음에 XSEmu Reloaded를 시작할 때 적용됩니다.",
  "Fewer animations": "애니메이션 줄이기",
  "Pages, dialogs and progress change at once instead of sliding and fading. Windows' own \"Animation effects\" setting does the same. Takes effect the next time XSEmu Reloaded starts.": "페이지, 대화 상자, 진행 상태가 미끄러지거나 흐려지지 않고 바로 바뀝니다. Windows의 \"애니메이션 효과\" 설정도 같은 효과를 냅니다. 다음에 XSEmu Reloaded를 시작할 때 적용됩니다.",
+ "High contrast": "고대비",
+ "Darker text on light, brighter text on dark, firmer borders and a thicker focus ring. Takes effect at once.": "밝은 배경에는 더 진한 글자, 어두운 배경에는 더 밝은 글자, 더 뚜렷한 테두리와 더 굵은 포커스 링. 바로 적용됩니다.",
  "TV and gamepad": "TV와 게임패드",
  "Start in TV mode": "TV 모드로 시작",
  "The launcher opens with the library's covers on the whole screen, to choose with a gamepad: the D-pad moves, A plays, B leaves. TV mode is also in the sidebar.": "런처가 라이브러리 표지를 전체 화면으로 열어 게임패드로 고를 수 있습니다: 방향 패드로 이동, A로 플레이, B로 나가기. TV 모드는 사이드바에도 있습니다.",

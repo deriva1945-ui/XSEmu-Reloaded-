@@ -1416,6 +1416,8 @@
  "Makes every text in the launcher bigger. Takes effect the next time XSEmu Reloaded starts.": "放大启动器中的所有文字。下次启动 XSEmu Reloaded 时生效。",
  "Fewer animations": "减少动画",
  "Pages, dialogs and progress change at once instead of sliding and fading. Windows' own \"Animation effects\" setting does the same. Takes effect the next time XSEmu Reloaded starts.": "页面、对话框和进度会立即切换，而不是滑动和淡入淡出。Windows 的“动画效果”设置也有同样作用。下次启动 XSEmu Reloaded 时生效。",
+ "High contrast": "高对比度",
+ "Darker text on light, brighter text on dark, firmer borders and a thicker focus ring. Takes effect at once.": "浅色上文字更深，深色上文字更亮，边框更清晰，焦点框更粗。立即生效。",
  "TV and gamepad": "电视和手柄",
  "Start in TV mode": "以电视模式启动",
  "The launcher opens with the library's covers on the whole screen, to choose with a gamepad: the D-pad moves, A plays, B leaves. TV mode is also in the sidebar.": "启动器以全屏显示游戏库封面，便于用手柄选择：方向键移动，A 开始游戏，B 退出。侧边栏中也有电视模式。",

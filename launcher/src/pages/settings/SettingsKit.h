@@ -35,6 +35,7 @@ protected:
 
 private:
     QHBoxLayout* m_row;
+    QString m_title;
     Label* m_help;
     Label* m_why;
     bool m_border = true;

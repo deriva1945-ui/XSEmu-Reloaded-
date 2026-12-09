@@ -266,6 +266,8 @@ int AppSettings::textScale() const
 void AppSettings::setTextScale(int percent) { write(Key::TextScale, percent == 125 || percent == 150 ? percent : 100); }
 bool AppSettings::reduceMotion() const { return read(Key::ReduceMotion, false).toBool(); }
 void AppSettings::setReduceMotion(bool on) { write(Key::ReduceMotion, on); }
+bool AppSettings::highContrast() const { return read(Key::HighContrast, false).toBool(); }
+void AppSettings::setHighContrast(bool on) { write(Key::HighContrast, on); }
 QStringList AppSettings::trustedPresetKeys() const { return read(Key::TrustedPresetKeys).toStringList(); }
 void AppSettings::setTrustedPresetKeys(const QStringList& keys) { write(Key::TrustedPresetKeys, keys); }
 

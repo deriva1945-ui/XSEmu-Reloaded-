@@ -101,6 +101,40 @@ Palette Palette::dark()
     return p;
 }
 
+Palette Palette::highContrast(const Palette& base, bool dark)
+{
+    Palette p = base;
+    if (dark) {
+        p.text = QColor(0xFF, 0xFF, 0xFF);
+        p.text2 = QColor(0xDA, 0xDA, 0xDA);
+        p.text3 = QColor(0xC4, 0xC4, 0xC4);
+        p.divider = QColor(0x4A, 0x4A, 0x4A);
+        p.border = QColor(0x8A, 0x8A, 0x8A);
+        p.borderStrong = QColor(0xB0, 0xB0, 0xB0);
+        p.accentText = QColor(0xFF, 0x8A, 0x90);
+    } else {
+        p.text = QColor(0x00, 0x00, 0x00);
+        p.text2 = QColor(0x2A, 0x2A, 0x2A);
+        p.text3 = QColor(0x3D, 0x3D, 0x3D);
+        p.divider = QColor(0x9A, 0x9A, 0x9A);
+        p.border = QColor(0x6E, 0x6E, 0x6E);
+        p.borderStrong = QColor(0x3D, 0x3D, 0x3D);
+        p.accentText = QColor(0x8A, 0x10, 0x1A);
+        p.success = QColor(0x17, 0x6B, 0x30);
+        p.warning = QColor(0x7A, 0x53, 0x00);
+        p.danger = QColor(0xB2, 0x3A, 0x12);
+    }
+    return p;
+}
+
+void Theme::setHighContrast(bool on)
+{
+    if (on == m_highContrast)
+        return;
+    m_highContrast = on;
+    refresh();
+}
+
 Theme& Theme::instance()
 {
     static Theme* t = new Theme;
@@ -152,6 +186,8 @@ void Theme::refresh()
 {
     m_dark = m_mode == Mode::Dark || (m_mode == Mode::System && systemIsDark());
     m_palette = m_dark ? Palette::dark() : Palette::light();
+    if (m_highContrast)
+        m_palette = Palette::highContrast(m_palette, m_dark);
     if (m_app) {
         QPalette pal;
         pal.setColor(QPalette::Window, m_palette.bg);

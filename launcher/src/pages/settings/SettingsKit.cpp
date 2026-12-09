@@ -35,7 +35,8 @@ Row::Row(const QString& label, const QString& help, QWidget* parent)
     auto* text = new QVBoxLayout;
     text->setSpacing(3);
     // XSEmu Reloaded: every row's words go through the language in use (Language.h)
-    auto* title = new Label(XTs(label), Label::Style::BodyMedium);
+    m_title = XTs(label);
+    auto* title = new Label(m_title, Label::Style::BodyMedium);
     title->setWordWrap(true);
     text->addWidget(title);
     m_help->setWordWrap(true);
@@ -49,6 +50,11 @@ Row::Row(const QString& label, const QString& help, QWidget* parent)
 
 void Row::addControl(QWidget* w)
 {
+    // XSEmu Reloaded: a control with no name of its own is named by its row, for screen readers
+    if (w->accessibleName().isEmpty())
+        w->setAccessibleName(m_title);
+    if (w->accessibleDescription().isEmpty() && !m_help->text().isEmpty())
+        w->setAccessibleDescription(m_help->text());
     m_row->addWidget(w, 0, Qt::AlignVCenter);
 }
 

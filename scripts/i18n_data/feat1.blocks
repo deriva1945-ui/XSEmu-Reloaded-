@@ -1,0 +1,48 @@
+#1
+es: %1 y este PC han jugado por turnos con %2: ninguno tiene todas las sesiones. La copia más reciente de %1 es del %3; restaura la que quieras conservar, después de copiar la de este PC con Copiar ahora.
+fr: %1 et ce PC ont joué à tour de rôle avec %2 : aucun n'a toutes les sessions. La copie la plus récente de %1 date du %3 ; restaurez celle que vous voulez garder, après avoir copié celle de ce PC avec Copier maintenant.
+de: %1 und dieser PC haben abwechselnd mit %2 gespielt: keiner hat alle Sitzungen. Die neueste Kopie von %1 ist vom %3; stelle die wieder her, die du behalten willst, nachdem du die dieses PCs mit Jetzt kopieren gesichert hast.
+it: %1 e questo PC hanno giocato a turno con %2: nessuno dei due ha tutte le sessioni. La copia più recente di %1 è del %3; ripristina quella che vuoi tenere, dopo aver copiato quella di questo PC con Copia ora.
+pt: %1 e este PC jogaram alternadamente com %2: nenhum tem todas as sessões. A cópia mais recente de %1 é de %3; restaure a que quer manter, depois de copiar a deste PC com Copiar agora.
+pl: %1 i ten komputer grały na zmianę z %2: żaden nie ma wszystkich sesji. Najnowsza kopia z %1 pochodzi z %3; przywróć tę, którą chcesz zachować, po skopiowaniu kopii z tego komputera przyciskiem Kopiuj teraz.
+ru: %1 и этот ПК играли по очереди с %2: ни у одного нет всех сеансов. Самая новая копия %1 — от %3; восстановите ту, которую хотите сохранить, сначала скопировав копию этого ПК кнопкой «Копировать сейчас».
+ja: %1 とこの PC が交互に %2 でプレイしました。どちらにもすべてのセッションはありません。%1 の最新のコピーは %3 のものです。この PC のものを「今すぐコピー」で保存してから、残したい方を復元してください。
+ko: %1와(과) 이 PC가 번갈아 %2(으)로 플레이했습니다. 어느 쪽에도 모든 세션이 있지 않습니다. %1의 최신 복사본은 %3의 것입니다. 이 PC의 것을 "지금 복사"로 복사한 뒤 남기고 싶은 쪽을 복원하세요.
+zh: %1 和这台电脑轮流用 %2 游玩：两边都没有全部会话。%1 最新的副本来自 %3；先用“立即复制”复制这台电脑的副本，再恢复你想保留的那个。
+tw: %1 和這台電腦輪流用 %2 遊玩：兩邊都沒有全部工作階段。%1 最新的副本來自 %3；先用「立即複製」複製這台電腦的副本，再還原你想保留的那個。
+#2
+es: %1 jugó con %2 después de este PC: su copia más reciente es del %3. Restáurala para seguir donde lo dejaste allí.
+fr: %1 a joué avec %2 après ce PC : sa copie la plus récente date du %3. Restaurez-la pour reprendre là où vous vous êtes arrêté.
+de: %1 hat nach diesem PC mit %2 gespielt: seine neueste Kopie ist vom %3. Stelle sie wieder her, um dort weiterzumachen, wo du aufgehört hast.
+it: %1 ha giocato con %2 dopo questo PC: la sua copia più recente è del %3. Ripristinala per riprendere da dove avevi lasciato.
+pt: %1 jogou com %2 depois deste PC: a cópia mais recente é de %3. Restaure-a para continuar de onde parou lá.
+pl: %1 grał z %2 po tym komputerze: jego najnowsza kopia pochodzi z %3. Przywróć ją, aby kontynuować tam, gdzie skończyłeś.
+ru: %1 играл с %2 после этого ПК: его самая новая копия — от %3. Восстановите её, чтобы продолжить с того места, где остановились там.
+ja: %1 はこの PC の後に %2 でプレイしました。最新のコピーは %3 のものです。そこで中断したところから続けるには復元してください。
+ko: %1이(가) 이 PC 이후에 %2(으)로 플레이했습니다. 최신 복사본은 %3의 것입니다. 그곳에서 멈춘 지점부터 이어 하려면 복원하세요.
+zh: %1 在这台电脑之后用 %2 游玩过：它最新的副本来自 %3。恢复它即可从那里中断的地方继续。
+tw: %1 在這台電腦之後用 %2 遊玩過：它最新的副本來自 %3。還原它即可從那裡中斷的地方繼續。
+#3
+es: Alto contraste
+fr: Contraste élevé
+de: Hoher Kontrast
+it: Contrasto elevato
+pt: Alto contraste
+pl: Wysoki kontrast
+ru: Высокая контрастность
+ja: ハイコントラスト
+ko: 고대비
+zh: 高对比度
+tw: 高對比
+#4
+es: Texto más oscuro sobre claro, más brillante sobre oscuro, bordes más firmes y un anillo de foco más grueso. Se aplica al momento.
+fr: Texte plus foncé sur fond clair, plus clair sur fond sombre, bordures plus nettes et anneau de focus plus épais. S'applique immédiatement.
+de: Dunklerer Text auf Hell, hellerer Text auf Dunkel, kräftigere Ränder und ein dickerer Fokusrahmen. Wirkt sofort.
+it: Testo più scuro sul chiaro, più chiaro sullo scuro, bordi più netti e un anello di focus più spesso. Si applica subito.
+pt: Texto mais escuro sobre claro, mais claro sobre escuro, bordas mais firmes e um anel de foco mais grosso. Aplica-se na hora.
+pl: Ciemniejszy tekst na jasnym tle, jaśniejszy na ciemnym, wyraźniejsze obramowania i grubsza ramka fokusu. Działa od razu.
+ru: Более тёмный текст на светлом, более яркий на тёмном, чёткие рамки и толстая рамка фокуса. Применяется сразу.
+ja: 明るい背景ではより濃い文字、暗い背景ではより明るい文字、はっきりした枠線と太いフォーカス枠。すぐに反映されます。
+ko: 밝은 배경에는 더 진한 글자, 어두운 배경에는 더 밝은 글자, 더 뚜렷한 테두리와 더 굵은 포커스 링. 바로 적용됩니다.
+zh: 浅色上文字更深，深色上文字更亮，边框更清晰，焦点框更粗。立即生效。
+tw: 淺色上文字更深，深色上文字更亮，邊框更清晰，焦點框更粗。立即生效。

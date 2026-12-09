@@ -48,6 +48,7 @@ protected:
     void enterEvent(QEnterEvent*) override;
     void leaveEvent(QEvent*) override;
     void changeEvent(QEvent*) override;
+    bool event(QEvent*) override;
     void focusInEvent(QFocusEvent*) override;
     void focusOutEvent(QFocusEvent*) override;
 
@@ -66,5 +67,6 @@ private:
     bool m_hover = false;
     Tween* m_hoverT;
     Tween* m_pressT;
+    bool m_namedByTip = false; // the accessible name came from the tooltip (an icon-only button)
     bool m_focusRing = false; // keyboard focus only; a click or the window's first focus shows no ring
 };

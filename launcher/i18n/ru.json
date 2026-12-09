@@ -1416,6 +1416,8 @@
  "Makes every text in the launcher bigger. Takes effect the next time XSEmu Reloaded starts.": "Увеличивает весь текст лаунчера. Вступает в силу при следующем запуске XSEmu Reloaded.",
  "Fewer animations": "Меньше анимаций",
  "Pages, dialogs and progress change at once instead of sliding and fading. Windows' own \"Animation effects\" setting does the same. Takes effect the next time XSEmu Reloaded starts.": "Страницы, диалоги и индикаторы меняются сразу, без сдвига и растворения. То же делает параметр Windows «Эффекты анимации». Вступает в силу при следующем запуске XSEmu Reloaded.",
+ "High contrast": "Высокая контрастность",
+ "Darker text on light, brighter text on dark, firmer borders and a thicker focus ring. Takes effect at once.": "Более тёмный текст на светлом, более яркий на тёмном, чёткие рамки и толстая рамка фокуса. Применяется сразу.",
  "TV and gamepad": "Телевизор и геймпад",
  "Start in TV mode": "Запускать в режиме ТВ",
  "The launcher opens with the library's covers on the whole screen, to choose with a gamepad: the D-pad moves, A plays, B leaves. TV mode is also in the sidebar.": "Лаунчер открывается с обложками библиотеки на весь экран, чтобы выбирать геймпадом: крестовина перемещает, A запускает, B выходит. Режим ТВ есть и на боковой панели.",

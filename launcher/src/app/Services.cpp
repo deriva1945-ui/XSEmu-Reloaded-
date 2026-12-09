@@ -39,6 +39,7 @@ Services::Services(QObject* parent)
     emulator.setCoverUrl([this](const QString& titleId) { return covers.publicArtUrl(titleId, CoverCache::Kind::Grid); });
     emulator.setHardware(&hardware);
     warmup.setRunners(&runners);
+    Theme::instance().setHighContrast(settings.highContrast());
     Theme::instance().setMode(Theme::Mode(int(settings.theme())));
     LaunchConfig::followShaderCacheDir(settings);
     library.setFolders(settings.gameFolders());
@@ -59,6 +60,8 @@ Services::Services(QObject* parent)
     connect(&settings, &AppSettings::changed, this, [this](const QString& key) {
         if (key == QLatin1String(AppSettings::Key::Theme))
             Theme::instance().setMode(Theme::Mode(int(settings.theme())));
+        else if (key == QLatin1String(AppSettings::Key::HighContrast))
+            Theme::instance().setHighContrast(settings.highContrast());
         else if (key == QLatin1String(AppSettings::Key::GameFolders))
             library.setFolders(settings.gameFolders());
         else if (key == QLatin1String(AppSettings::Key::BusyMarker))
