@@ -360,6 +360,24 @@ Plan «escáner del equipo», tareas 1 a 3, en `reloaded`.
   (una línea por acción, la tecla mantenida avisa una vez, una excepción no sale, corte UTF-8) y el
   interruptor `registro_acciones` en `ajustes.ini`; paquete regenerado (2026.12.09.2237).
 
+## Decimoquinta sesión (10 de diciembre de 2026): nube, primera ejecución y accesibilidad
+
+- **Funciones ya existentes, no rehechas**: los scripts antes y después de jugar (`SessionScripts`) y
+  la pausa suspendiendo el proceso (`GamePause`).
+- **Conflictos en la nube**: `SaveSnapshots::cloudNotices` (pruebas `aCloudConflictIsNamed` en
+  `tst_tuning` y `anotherPcThatPlayedAfterIsNamed` en `tst_savespage`).
+- **Inicio rápido que se retoma**: `AppSettings::quickStartStep`; prueba `resumesAtTheStepItWasLeftOn`
+  en `tst_quickstart`.
+- **Accesibilidad**: `Palette::highContrast`, el ajuste «Alto contraste» y los nombres accesibles;
+  pruebas `highContrastMeetsTheRatio` (contraste medido con la fórmula de WCAG) y
+  `controlsHaveNamesForScreenReaders` en `tst_block3ui`. La escala de la interfaz y la navegación con
+  mando y teclado ya existían (tamaño del texto, modo TV, menú del mando).
+- **Idiomas**: 4 textos nuevos en los 12 idiomas (`scripts/i18n_data/feat1*`).
+- **tst_perf en Release**: falla en este equipo por carga (otro juego abierto, CPU al 77 %). El
+  presupuesto de 16 ms de Detalles del juego también lo pasaba la versión del final del plan 5
+  (22 ms) con la misma carga, así que no es una regresión. El cierre de fake-xsemu con 0xC0000409
+  (cuadro de Qt sin plugin de plataforma) lo corrigió el commit `963cfbb1`.
+
 ## Aviso
 
 Durante la sesión se instaló el paquete de Python `jsonschema` (con `pip`) para ejecutar el

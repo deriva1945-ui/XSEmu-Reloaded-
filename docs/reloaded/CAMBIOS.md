@@ -98,7 +98,7 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
   comprueba por SHA-256 y XSEmu solo se lee. Código: `XsemuImport`, `XsemuImportDialog`.
 - **Copias de partidas antes de cada sesión**: al pulsar Jugar se copian las partidas del juego en
   `<datos del lanzador>\save-snapshots` (las 10 últimas por juego y runner); la página Partidas tiene
-  «Copias antes de cada sesión» con «Restaurar», que antes copia lo que hay. Código: `SaveSnapshots`.
+  «Copias antes de cada sesión» con «Restaurar», que antes copia lo que hay (como en toda restauración). Código: `SaveSnapshots`.
 - **Caché de larp** (Runners → larp → Caché): tamaño, «Hacer copia» (en `cache-backups`, comprobada por
   hash, con la GPU y el driver con que se hizo), «Restaurar copia» y «Vaciar» (con confirmación). Avisa
   de que los pipelines solo sirven con la misma GPU y driver. Código: `CacheTools`.
@@ -391,6 +391,22 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
   (`accion: <opción> = <valor>`), justo antes de hacerla, una sola vez aunque se mantenga la tecla y
   sin poder cerrar nada si falla. «Qué pasó» nombra la última si el juego se cerró. Se apaga con
   `registro_acciones 0` en `ajustes.ini` del menú.
+
+## Partidas en la nube, primera ejecución y accesibilidad
+
+- **Conflictos de la carpeta en la nube** (Partidas → Historial de partidas): cada copia que va a la
+  carpeta en la nube lleva el nombre del PC que la hizo. Si otro PC jugó después que este, la lista lo
+  dice y propone restaurar su copia; si los dos jugaron desde la última copia común lo marca como
+  conflicto, sin elegir por el jugador ni sobrescribir nada: se trae una copia solo a mano, y antes se
+  copia lo que hay. Sigue apagado hasta que se elige una carpeta. Código: `SaveSnapshots::cloudNotices`.
+- **Inicio rápido que se retoma**: cada paso guarda lo elegido (consola, sin conexión) y, si el
+  lanzador se cierra a medias, vuelve a abrir en el mismo paso con lo elegido. «Omitir por ahora» y
+  «Terminar» lo dan por hecho. Los pasos que instalan algo siguen con su botón de reintentar.
+- **Alto contraste** (Ajustes → Accesibilidad): texto más oscuro sobre claro y más claro sobre oscuro
+  (7:1 o más), bordes más firmes (3:1) y un anillo de foco más grueso; se aplica al momento.
+- **Nombres para lectores de pantalla**: los botones que solo llevan icono toman su nombre accesible
+  de su descripción emergente, y cada control de Ajustes lleva como nombre el título de su fila y
+  como descripción su ayuda.
 
 ## Actualizaciones del lanzador
 
