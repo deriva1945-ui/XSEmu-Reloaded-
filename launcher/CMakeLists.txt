@@ -182,7 +182,7 @@ add_library(xsemu_core STATIC
     src/core/SessionReport.cpp src/core/SessionReport.h
     src/core/GpuProcessMemory.cpp src/core/GpuProcessMemory.h
     src/core/Diagnosis.cpp src/core/Diagnosis.h "${XSEMU_DIAGNOSIS_RULES_CPP}"
-    src/core/TuningRules.cpp src/core/TuningRules.h "${XSEMU_TUNING_RULES_CPP}"
+    src/core/TuningRules.cpp src/core/TuningRules.h src/core/TuningLog.cpp src/core/TuningLog.h "${XSEMU_TUNING_RULES_CPP}"
     src/core/RunnerSetup.cpp src/core/RunnerSetup.h
     src/core/RunnerUpdate.cpp src/core/RunnerUpdate.h
     src/core/SaveArchive.cpp src/core/SaveArchive.h src/core/SaveData.h

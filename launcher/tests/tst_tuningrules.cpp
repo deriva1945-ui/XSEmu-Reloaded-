@@ -1,7 +1,10 @@
 // XSEmu Reloaded, plan 5: the settings Analyze my PC proposes (runners/tuning-rules.json, TuningRules).
 #include "AppSettings.h"
 #include "Runner.h"
+#include "TuningLog.h"
 #include "TuningRules.h"
+
+#include <QTemporaryDir>
 
 #include <QJsonObject>
 #include <QTest>
@@ -24,6 +27,12 @@ private slots:
     void frameRateFromSessions();
     void adviceChangesNothing();
     void presetsNeverHoldHighRisk();
+    // TuningLog (task 2)
+    void logAppliesABatchAndUndoesIt();
+    void logUndoKeepsThePlayersChoice();
+    void logUndoesOneOfABatch();
+    void logStepIsUndoneByItsCaller();
+    void logSurvivesARestartAndDismisses();
 };
 
 namespace {
@@ -78,9 +87,10 @@ const Proposal* byId(const QList<Proposal>& ps, const QString& id)
     return nullptr;
 }
 
-QJsonObject report(double fps)
+// a session whose slowest 1% of frames ran at `low` frames a second
+QJsonObject report(double low)
 {
-    return QJsonObject{{QStringLiteral("fpsAverage"), fps}};
+    return QJsonObject{{QStringLiteral("fpsAverage"), low + 10}, {QStringLiteral("fpsLow1"), low}};
 }
 }
 
@@ -219,9 +229,9 @@ void TestTuningRules::fitDisplayAndFpsFit()
     QCOMPARE(TuningRules::fitDisplay(1920, 1200, res), QStringLiteral("1920x1080"));
     QCOMPARE(TuningRules::fitDisplay(800, 600, res), QString());
     const QStringList fps{"", "30", "40", "60"};
-    QCOMPARE(TuningRules::fpsFit({report(44), report(52)}, fps), QStringLiteral("40"));
-    QCOMPARE(TuningRules::fpsFit({report(25)}, fps), QStringLiteral("30"));
-    QCOMPARE(TuningRules::fpsFit({}, fps), QString());
+    QCOMPARE(TuningRules::fpsFit(60, fps), QStringLiteral("40"));
+    QCOMPARE(TuningRules::fpsFit(40, fps), QStringLiteral("30"));
+    QCOMPARE(TuningRules::fpsFit(30, fps), QString());
 
     Inputs in = goodPc();
     in.scan.display.width = 1920;
@@ -241,11 +251,21 @@ void TestTuningRules::frameRateFromSessions()
     const Proposal* fr = byId(ps, "frame-rate-fit");
     QVERIFY2(fr, qPrintable(ids(ps).join(',')));
     QCOMPARE(fr->change.key, QStringLiteral("frameRate"));
-    QCOMPARE(fr->change.value.toString(), QStringLiteral("30"));
+    QCOMPARE(fr->change.value.toString(), QStringLiteral("40")); // one step down from 60
+    // at 40 the next step is 30
+    in.overrides.insert("frameRate", "40");
+    in.reports = {report(25), report(28)};
+    fr = nullptr;
+    ps = TuningRules::propose(TuningRules::builtIn(), in);
+    for (const Proposal& p : ps)
+        if (p.rule.id == QLatin1String("frame-rate-fit"))
+            QCOMPARE(p.change.value.toString(), QStringLiteral("30"));
+    QVERIFY(ids(ps).contains("frame-rate-fit"));
+    in.overrides.remove("frameRate");
     // one session is not enough, and a run that keeps up proposes nothing
     in.reports = {report(30)};
     QVERIFY(!ids(TuningRules::propose(TuningRules::builtIn(), in)).contains("frame-rate-fit"));
-    in.reports = {report(59), report(58)};
+    in.reports = {report(50), report(48)}; // 1% low at 80% of the cap: kept
     QVERIFY(!ids(TuningRules::propose(TuningRules::builtIn(), in)).contains("frame-rate-fit"));
 }
 
@@ -273,6 +293,137 @@ void TestTuningRules::presetsNeverHoldHighRisk()
         if (r.risk == TuningRules::Risk::High)
             QVERIFY2(r.presets.isEmpty(), qPrintable(r.id));
     }
+}
+
+namespace {
+Proposal overrideProposal(const QString& rule, const QString& key, const QVariant& value)
+{
+    Proposal p;
+    p.rule.id = rule;
+    p.rule.revision = 1;
+    p.rule.kind = TuningRules::Kind::Setting;
+    p.label = rule;
+    p.from = QStringLiteral("before");
+    p.to = QStringLiteral("after");
+    p.change = {key, value};
+    return p;
+}
+} // namespace
+
+void TestTuningRules::logAppliesABatchAndUndoesIt()
+{
+    QTemporaryDir dir;
+    AppSettings s(dir.filePath("s.ini"));
+    s.setGameOverride("1234ABCD", "frameRate", "60");
+    s.setWindowGameBarAutoHide(false);
+    TuningLog::Log log(dir.filePath("tuning-log.json"));
+
+    Proposal app;
+    app.rule.id = "bar-auto-hide";
+    app.rule.revision = 1;
+    app.rule.kind = TuningRules::Kind::App;
+    app.appKey = "windowBarAutoHide";
+    app.appValue = true;
+    const QString batch = log.apply(s, "1234ABCD",
+                                    {overrideProposal("frame-rate-fit", "frameRate", "40"),
+                                     overrideProposal("textures", "textureBudget", "512"), app});
+    QVERIFY(!batch.isEmpty());
+    QCOMPARE(s.gameOverrides("1234ABCD").value("frameRate").toString(), QStringLiteral("40"));
+    QCOMPARE(s.gameOverrides("1234ABCD").value("textureBudget").toString(), QStringLiteral("512"));
+    QVERIFY(s.windowGameBarAutoHide());
+    QCOMPARE(log.entries("1234ABCD").size(), 3);
+    QVERIFY(log.entries("OTHER000").isEmpty());
+
+    const QList<TuningLog::Result> r = log.undoBatch(s, batch);
+    QCOMPARE(r.size(), 3);
+    for (const TuningLog::Result& x : r)
+        QCOMPARE(x, TuningLog::Result::Undone);
+    QCOMPARE(s.gameOverrides("1234ABCD").value("frameRate").toString(), QStringLiteral("60"));
+    QVERIFY(!s.gameOverrides("1234ABCD").contains("textureBudget"));
+    QVERIFY(!s.windowGameBarAutoHide());
+    for (const TuningLog::Entry& e : log.entries("1234ABCD"))
+        QVERIFY(e.undone);
+    // undoing twice changes nothing
+    for (const TuningLog::Result& x : log.undoBatch(s, batch))
+        QCOMPARE(x, TuningLog::Result::AlreadyUndone);
+}
+
+void TestTuningRules::logUndoKeepsThePlayersChoice()
+{
+    QTemporaryDir dir;
+    AppSettings s(dir.filePath("s.ini"));
+    TuningLog::Log log(dir.filePath("tuning-log.json"));
+    log.apply(s, "1234ABCD", {overrideProposal("frame-rate-fit", "frameRate", "40")});
+    s.setGameOverride("1234ABCD", "frameRate", "30"); // the player chose since
+    const QString id = log.entries("1234ABCD").first().id;
+    QCOMPARE(log.undo(s, id), TuningLog::Result::Kept);
+    QCOMPARE(s.gameOverrides("1234ABCD").value("frameRate").toString(), QStringLiteral("30"));
+    QVERIFY(log.entries("1234ABCD").first().undone); // nothing left to take back
+}
+
+void TestTuningRules::logUndoesOneOfABatch()
+{
+    QTemporaryDir dir;
+    AppSettings s(dir.filePath("s.ini"));
+    TuningLog::Log log(dir.filePath("tuning-log.json"));
+    log.apply(s, "1234ABCD", {overrideProposal("a-rule", "frameRate", "40"), overrideProposal("b-rule", "keptMips", "1")});
+    QString idA;
+    for (const TuningLog::Entry& e : log.entries("1234ABCD"))
+        if (e.rule == QLatin1String("a-rule@1"))
+            idA = e.id;
+    QCOMPARE(log.undo(s, idA), TuningLog::Result::Undone);
+    QVERIFY(!s.gameOverrides("1234ABCD").contains("frameRate"));
+    QCOMPARE(s.gameOverrides("1234ABCD").value("keptMips").toString(), QStringLiteral("1"));
+    QCOMPARE(log.undo(s, QStringLiteral("no-such-id")), TuningLog::Result::Unknown);
+}
+
+void TestTuningRules::logStepIsUndoneByItsCaller()
+{
+    QTemporaryDir dir;
+    AppSettings s(dir.filePath("s.ini"));
+    TuningLog::Log log(dir.filePath("tuning-log.json"));
+    Proposal step;
+    step.rule.id = "nvidia-profile";
+    step.rule.revision = 2;
+    step.rule.kind = TuningRules::Kind::Step;
+    step.stepKey = "nvidiaProfile";
+    step.label = "NVIDIA profile";
+    log.apply(s, "1234ABCD", {step});
+    const TuningLog::Entry e = log.entries("1234ABCD").first();
+    QCOMPARE(e.kind, QStringLiteral("step"));
+    QCOMPARE(e.key, QStringLiteral("nvidiaProfile"));
+    QCOMPARE(e.rule, QStringLiteral("nvidia-profile@2"));
+    QCOMPARE(log.undo(s, e.id), TuningLog::Result::NeedsStep); // the page runs the step's undo
+    QVERIFY(!log.entries("1234ABCD").first().undone);
+    log.markUndone(e.id);
+    QVERIFY(log.entries("1234ABCD").first().undone);
+}
+
+void TestTuningRules::logSurvivesARestartAndDismisses()
+{
+    QTemporaryDir dir;
+    AppSettings s(dir.filePath("s.ini"));
+    const QString path = dir.filePath("tuning-log.json");
+    {
+        TuningLog::Log log(path);
+        log.apply(s, "1234ABCD", {overrideProposal("frame-rate-fit", "frameRate", "40")});
+        log.dismiss("1234ABCD", "hdr-on@1");
+        log.dismiss("1234ABCD", "hdr-on@1");
+    }
+    TuningLog::Log again(path);
+    QCOMPARE(again.entries("1234ABCD").size(), 1);
+    QCOMPARE(again.entries("1234ABCD").first().from, QStringLiteral("before"));
+    QCOMPARE(again.dismissed("1234ABCD"), QStringList{"hdr-on@1"});
+    QVERIFY(again.dismissed("OTHER000").isEmpty());
+    QCOMPARE(again.undo(s, again.entries("1234ABCD").first().id), TuningLog::Result::Undone);
+    // a file that is not JSON starts an empty log and is kept aside, never lost
+    QFile f(path);
+    QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+    f.write("not json");
+    f.close();
+    TuningLog::Log broken(path);
+    QVERIFY(broken.entries("1234ABCD").isEmpty());
+    QVERIFY(QFile::exists(path + ".bad"));
 }
 
 QTEST_GUILESS_MAIN(TestTuningRules)

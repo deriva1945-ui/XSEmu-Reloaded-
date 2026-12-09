@@ -249,35 +249,18 @@ const Rules& builtIn(QString* why)
     return rules;
 }
 
-QString fpsFit(const QList<QJsonObject>& reports, const QStringList& choices)
+QString fpsFit(int target, const QStringList& choices)
 {
-    double low = std::numeric_limits<double>::max();
-    int sessions = 0;
-    for (const QJsonObject& r : reports.mid(0, 2)) {
-        const double avg = r.value(QLatin1String("fpsAverage")).toDouble(-1);
-        if (avg > 0) {
-            low = std::min(low, avg);
-            ++sessions;
-        }
-    }
-    if (sessions == 0)
-        return {};
-    QString best, lowest;
-    int bestRate = 0, lowestRate = std::numeric_limits<int>::max();
+    QString best;
+    int bestRate = 0;
     for (const QString& c : choices) {
         const int rate = c.toInt();
-        if (rate <= 0)
-            continue;
-        if (rate <= low && rate > bestRate) {
+        if (rate > 0 && rate < target && rate > bestRate) {
             bestRate = rate;
             best = c;
         }
-        if (rate < lowestRate) {
-            lowestRate = rate;
-            lowest = c;
-        }
     }
-    return best.isEmpty() ? lowest : best;
+    return best;
 }
 
 QString fitDisplay(int displayWidth, int displayHeight, const QStringList& choices)
@@ -353,10 +336,10 @@ QVariantMap facts(const Inputs& in)
             int sessions = 0;
             double ratio = std::numeric_limits<double>::max();
             for (const QJsonObject& r : in.reports.mid(0, 2)) {
-                const double avg = r.value(QLatin1String("fpsAverage")).toDouble(-1);
-                if (avg > 0) {
+                const double low = r.value(QLatin1String("fpsLow1")).toDouble(-1);
+                if (low > 0) {
                     ++sessions;
-                    ratio = std::min(ratio, avg / target);
+                    ratio = std::min(ratio, low / target);
                 }
             }
             f.insert(QStringLiteral("fpsSessions"), sessions);
@@ -401,7 +384,7 @@ QList<Proposal> propose(const Rules& rules, const Inputs& in, const QStringList&
             if (want == QLatin1String("$fitDisplay"))
                 want = fitDisplay(in.scan.display.width, in.scan.display.height, s->values);
             else if (want == QLatin1String("$fpsFit"))
-                want = fpsFit(in.reports, s->values);
+                want = fpsFit(frameRateTarget(in), s->values);
             const QString now = settingValue(*s, in.overrides);
             if ((want.isEmpty() && r.value.toString().startsWith(QLatin1Char('$'))) || !s->values.contains(want) || want == now)
                 continue;

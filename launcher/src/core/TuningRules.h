@@ -84,9 +84,10 @@ struct Proposal {
 // dismissKey() is in `dismissed` (the player chose not to see them again; a new revision is proposed again).
 QList<Proposal> propose(const Rules& rules, const Inputs& in, const QStringList& dismissed = {});
 
-// The frame-rate choice the last sessions keep up with (the highest of 30, 40 and 60 at or under the
-// lower session's average), and the largest resolution choice that fits the monitor; empty: none.
-QString fpsFit(const QList<QJsonObject>& reports, const QStringList& choices);
+// The next frame-rate cap below `target` among the choices (60 -> 40 -> 30), and the largest
+// resolution choice that fits the monitor; empty: none. fpsLowRatio is the lower of the last two
+// sessions' 1% low frame rate over the cap.
+QString fpsFit(int target, const QStringList& choices);
 QString fitDisplay(int displayWidth, int displayHeight, const QStringList& choices);
 
 QString vendorName(quint32 vendorId); // "nvidia", "amd", "intel", "other"; empty for 0
