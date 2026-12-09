@@ -139,6 +139,25 @@ int runGame(const QString& kind, int argc, char** argv)
         });
         fpsTitle.start(1000);
     }
+    // larp's own record of a crash (XSEmu Reloaded, plan 3): play.log beside its bin folder, an entry in
+    // the title's crashes.log (FAKE_XSEMU_CRASHES_LOG), then an access violation's exit code
+    if (scenario == QLatin1String("larp_crash")) {
+        QTimer::singleShot(bootMs + 1500, &app, [] {
+            const QString logs = QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("../logs"));
+            QDir().mkpath(logs);
+            QFile play(QDir(logs).filePath(QStringLiteral("play.log")));
+            if (play.open(QIODevice::WriteOnly | QIODevice::Truncate))
+                play.write("nv profile     shader heap: 512 MiB, the driver's default\n");
+            play.close();
+            QFile crashes(qEnvironmentVariable("FAKE_XSEMU_CRASHES_LOG"));
+            if (crashes.open(QIODevice::Append))
+                crashes.write("unix time 1700000500, process 77\n"
+                              "larp: unhandled exception 0xc0000005 at larp-image-0123456789abcdef.dll+0x116f575 (read 0x9c)\n"
+                              "  #0  larp-image-0123456789abcdef.dll+0x116f575\n\n");
+            crashes.close();
+            std::_Exit(int(0xC0000005u));
+        });
+    }
     if (scenario == QLatin1String("crash")) {
         QTimer::singleShot(bootMs + 2500, &app, [] {
             say(QStringLiteral("access violation in the title at 0x0000000140a1b2c3"));

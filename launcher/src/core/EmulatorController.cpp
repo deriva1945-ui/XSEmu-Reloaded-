@@ -5,6 +5,7 @@
 #include "GamepadInput.h"
 #include "SessionCheckpoint.h"
 #include "SessionLearning.h"
+#include "SessionReport.h"
 #include "core/Language.h"
 
 #include "AppSettings.h"
@@ -429,6 +430,26 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
     m_perf.clear();
     m_stallsLog = QDir(spec.homeDir()).filePath(QStringLiteral("data/stalls.log"));
     m_stallsFrom = RunnerReports::sizeOf(m_stallsLog);
+    // XSEmu Reloaded, plan 3: where larp's logs of this session will be, and how far they go now
+    m_session = {};
+    if (ModDeploy::isLarp(spec) && m_runners) {
+        const QString exe = m_runners->status(spec.id).executable;
+        const QDir bin = QFileInfo(exe).absoluteDir();
+        m_session.runnerId = spec.id;
+        m_session.runnerVersion = m_runners->status(spec.id).installedVersion;
+        m_session.titleId = game.titleId();
+        m_session.startedAt = QDateTime::currentDateTime();
+        m_session.riskyOn = GameTuning::riskyOptionsOn(spec, m_settings.runnerOptions(spec.id, game.titleId()));
+        if (!titleData.isEmpty()) {
+            m_session.crashesLog = QDir(titleData).filePath(QStringLiteral("crashes.log"));
+            m_session.crashesFrom = RunnerReports::sizeOf(m_session.crashesLog);
+        }
+        if (!exe.isEmpty()) {
+            m_session.playLog = QDir::cleanPath(bin.filePath(QStringLiteral("../logs/play.log")));
+            m_session.shviLog = bin.filePath(QStringLiteral("shvi/shvi.log"));
+            m_session.shviFrom = RunnerReports::sizeOf(m_session.shviLog);
+        }
+    }
     // XSEmu Reloaded: the settings larp's own files hold go there, with the game closed, and not
     // through the environment (which would win over the file and the F10 menu); read back at the end
     QSet<QString> viaFile;
@@ -892,6 +913,34 @@ void EmulatorController::onFinished(int exitCode, int exitStatus)
         info.message = XT("XSEmu Core could not be started: %1").arg(m_process->errorString());
     } else {
         info.kind = ExitInfo::Kind::Crash;
+    }
+
+    // XSEmu Reloaded, plan 3: larp's session report, read from its logs now that the game is closed
+    if (!m_session.runnerId.isEmpty()) {
+        using K = ExitInfo::Kind;
+        SessionReport::Session& r = m_session;
+        r.endedBy = info.kind == K::Crash ? QStringLiteral("crash")
+                  : info.kind == K::DeviceRemoved ? QStringLiteral("deviceRemoved")
+                  : info.kind == K::TitleExit ? QStringLiteral("byItself")
+                  : info.kind == K::Stopped ? QStringLiteral("stopped") : QStringLiteral("error");
+        r.exitCode = static_cast<quint32>(info.exitCode);
+        r.runSeconds = info.playedSeconds;
+        r.at = info.at;
+        r.loaded = info.loaded;
+        r.vramSamples = info.vramSamples;
+        r.ramFreeMinMb = info.ramFreeMinMb;
+        r.stalls = info.stalls;
+        r.fpsAverage = info.fpsAverage;
+        r.fpsLow1 = info.fpsLow1;
+        if (m_hardware && m_hardware->ready()) {
+            r.vramCardBytes = static_cast<qint64>(m_hardware->info().dedicatedVramBytes);
+            r.gpuVendor = m_hardware->info().gpuVendorId;
+        }
+        info.report = SessionReport::build(r);
+        QString why;
+        if (!SessionReport::save(Paths::launcherDataDir(), m_game.titleId(), info.report, &why))
+            note(XT("The session's report could not be saved: %1").arg(why));
+        m_session = {};
     }
 
     if (m_playClock.isValid())

@@ -35,6 +35,7 @@ Services::Services(QObject* parent)
     });
     emulator.setRunners(&runners);
     emulator.setCoverUrl([this](const QString& titleId) { return covers.publicArtUrl(titleId, CoverCache::Kind::Grid); });
+    emulator.setHardware(&hardware);
     warmup.setRunners(&runners);
     Theme::instance().setMode(Theme::Mode(int(settings.theme())));
     LaunchConfig::followShaderCacheDir(settings);

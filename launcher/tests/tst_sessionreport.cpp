@@ -1,14 +1,28 @@
 // XSEmu Reloaded, plan 3: what larp, the game and the mods left about a session (SessionReport).
+#include "AppSettings.h"
+#include "DevFixtures.h"
+#include "EmulatorController.h"
 #include "GpuProcessMemory.h"
+#include "Library.h"
+#include "ProcessGate.h"
+#include "Runner.h"
+#include "RunnerManager.h"
 #include "SessionReport.h"
 
 #include <QCoreApplication>
+#include <QJsonDocument>
+#include <QSignalSpy>
+#include <functional>
+#include <memory>
 #ifdef Q_OS_WIN
 #include <windows.h>
 #endif
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonObject>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -21,6 +35,10 @@ private slots:
     void lastModMenuAction();
     void gpuMemoryAnswersQuickly();
     void gpuMemoryKeepsTheLastSamples();
+    void buildReadsTheSessionOnly();
+    void aModPluginIsNamed();
+    void saveKeepsThePreviousReport();
+    void aCrashedRunLeavesItsReport();
 };
 
 namespace {
@@ -161,6 +179,148 @@ void TestSessionReport::gpuMemoryKeepsTheLastSamples()
     QVERIFY(!GpuProcessMemory::nearLimit({-1, 7 * gib}, 8 * gib));
     QVERIFY(!GpuProcessMemory::nearLimit({8 * gib}, 0));
     QVERIFY(!GpuProcessMemory::nearLimit({}, 8 * gib));
+}
+
+namespace {
+void writeFile(const QString& path, const QByteArray& text)
+{
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QFile f(path);
+    QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+    f.write(text);
+}
+}
+
+void TestSessionReport::buildReadsTheSessionOnly()
+{
+    QTemporaryDir dir;
+    SessionReport::Session s;
+    s.titleId = QStringLiteral("1234ABCD");
+    s.runnerId = QStringLiteral("larp");
+    s.endedBy = QStringLiteral("crash");
+    s.exitCode = 0xC0000005u;
+    s.runSeconds = 900;
+    s.startedAt = QDateTime::currentDateTime().addSecs(-900);
+    s.at = QDateTime::currentDateTime();
+    s.crashesLog = dir.filePath(QStringLiteral("crashes.log"));
+    s.playLog = dir.filePath(QStringLiteral("play.log"));
+    s.shviLog = dir.filePath(QStringLiteral("shvi.log"));
+    // what was there before the session is not this session's
+    writeFile(s.crashesLog, "unix time 1, process 1\nlarp: unhandled exception 0xc0000005 at larp.exe+0x10\n\n");
+    writeFile(s.shviLog, "[01:00:00.000] [plugin] alicuecanov6: accion: old one\n");
+    s.crashesFrom = QFileInfo(s.crashesLog).size();
+    s.shviFrom = QFileInfo(s.shviLog).size();
+    QFile c(s.crashesLog);
+    QVERIFY(c.open(QIODevice::Append));
+    c.write("unix time 2, process 2\nlarp: unhandled exception 0xc0000005 at larp-image-0123.dll+0x20 (read 0x0)\n  #0  larp-image-0123.dll+0x20\n");
+    c.close();
+    writeFile(s.playLog, "nv profile     shader heap: 1024 MiB\n");
+    QFile v(s.shviLog);
+    QVERIFY(v.open(QIODevice::Append));
+    v.write("[01:10:00.000] [plugin] alicuecanov6: accion: tiempo poner 12\n");
+    v.close();
+
+    const QJsonObject r = SessionReport::build(s);
+    const QJsonArray crashes = r.value(QStringLiteral("crashes")).toArray();
+    QCOMPARE(crashes.size(), 1);
+    QCOMPARE(crashes.first().toObject().value(QStringLiteral("module")).toString(), QStringLiteral("larp-image-0123.dll"));
+    QCOMPARE(crashes.first().toObject().value(QStringLiteral("code")).toString(), QStringLiteral("0xC0000005"));
+    QCOMPARE(r.value(QStringLiteral("exitCode")).toString(), QStringLiteral("0xC0000005"));
+    QCOMPARE(r.value(QStringLiteral("playLog")).toObject().value(QStringLiteral("shaderHeapMiB")).toInt(), 1024);
+    QCOMPARE(r.value(QStringLiteral("modMenuAction")).toString(), QStringLiteral("tiempo poner 12"));
+    const QJsonObject d = r.value(QStringLiteral("diagnosis")).toObject();
+    QCOMPARE(d.value(QStringLiteral("category")).toString(), QStringLiteral("gameCrash"));
+    QCOMPARE(d.value(QStringLiteral("rule")).toString(), QStringLiteral("game-code"));
+
+    // a play.log older than the session is another run's and is not read
+    s.startedAt = QDateTime::currentDateTime().addSecs(3600);
+    QCOMPARE(SessionReport::build(s).value(QStringLiteral("playLog")).toObject().value(QStringLiteral("shaderHeapMiB")).toInt(), -1);
+}
+
+void TestSessionReport::aModPluginIsNamed()
+{
+    SessionReport::Session s;
+    s.endedBy = QStringLiteral("crash");
+    s.loaded = {QStringLiteral("plugin FreeCam.dll"), QStringLiteral("winmm.dll beside larp.exe")};
+    SessionReport::CrashEntry c;
+    c.module = QStringLiteral("FreeCam.dll");
+    QVERIFY(SessionReport::facts(s, {c}, {}, {}).value(QStringLiteral("crashModuleIsMod")).toBool());
+    c.module = QStringLiteral("winmm.dll");
+    QVERIFY(SessionReport::facts(s, {c}, {}, {}).value(QStringLiteral("crashModuleIsMod")).toBool());
+    c.module = QStringLiteral("larp.exe");
+    QVERIFY(!SessionReport::facts(s, {c}, {}, {}).value(QStringLiteral("crashModuleIsMod")).toBool());
+}
+
+void TestSessionReport::saveKeepsThePreviousReport()
+{
+    QTemporaryDir dir;
+    QVERIFY(SessionReport::load(dir.path(), QStringLiteral("1234ABCD")).isEmpty());
+    QVERIFY(SessionReport::save(dir.path(), QStringLiteral("1234ABCD"), {{QStringLiteral("n"), 1}}));
+    QVERIFY(SessionReport::save(dir.path(), QStringLiteral("1234ABCD"), {{QStringLiteral("n"), 2}}));
+    QCOMPARE(SessionReport::load(dir.path(), QStringLiteral("1234ABCD")).value(QStringLiteral("n")).toInt(), 2);
+    QCOMPARE(SessionReport::load(dir.path(), QStringLiteral("1234ABCD"), true).value(QStringLiteral("n")).toInt(), 1);
+    QVERIFY(SessionReport::reportPath(dir.path(), QStringLiteral("1234ABCD")).endsWith(QLatin1String("sessions/1234ABCD.report.json")));
+}
+
+// larp (a copy of fake-xsemu) crashes: the launcher reads the logs it left and saves the session's report
+void TestSessionReport::aCrashedRunLeavesItsReport()
+{
+#if defined(XSEMU_FAKE_EMULATOR_PATH) && defined(Q_OS_WIN)
+    QTemporaryDir root;
+    qputenv("XSEMU_RUNNERS_DIR", root.filePath(QStringLiteral("runners")).toUtf8());
+    qputenv("XSEMU_LAUNCHER_DATA", root.filePath(QStringLiteral("launcher")).toUtf8());
+    qputenv("XCL_DATA_ROOT", root.filePath(QStringLiteral("xcl")).toUtf8());
+    qputenv("QT_QPA_PLATFORM", "windows");
+    qputenv("FAKE_XSEMU_AWAY", "1");
+    qputenv("FAKE_XSEMU_SCENARIO", "larp_crash");
+
+    const RunnerSpec& spec = *Runners::find(QStringLiteral("larp"));
+    const QString exe = QDir(spec.installDir()).filePath(spec.executable);
+    QDir().mkpath(QFileInfo(exe).absolutePath());
+    QVERIFY(QFile::copy(QStringLiteral(XSEMU_FAKE_EMULATOR_PATH), exe));
+    writeFile(QDir(spec.dataDir()).filePath(QStringLiteral("runner.json")),
+              QJsonDocument(QJsonObject{{QStringLiteral("id"), spec.id}, {QStringLiteral("version"), QStringLiteral("v1.2.6")},
+                                        {QStringLiteral("executable"), spec.executable}}).toJson());
+    const QString games = root.filePath(QStringLiteral("games"));
+    QVERIFY(DevFixtures::materialize(QStringLiteral(XSEMU_FIXTURES_DIR "/games"), games));
+    Game game;
+    for (const Game& g : Library::scan({games}, 3, false)) {
+        if (g.title() == QLatin1String("Signal Garden"))
+            game = g;
+    }
+    QVERIFY(game.isValid());
+    // an older crash of the title, from before this session
+    const QString crashes = QDir(spec.homeDir()).filePath(QStringLiteral("data/%1/crashes.log").arg(game.xboxTitleId));
+    writeFile(crashes, "unix time 1, process 1\nlarp: unhandled exception 0xc0000005 at old.dll+0x1\n\n");
+    qputenv("FAKE_XSEMU_CRASHES_LOG", crashes.toUtf8());
+
+    AppSettings settings(root.filePath(QStringLiteral("settings.ini")));
+    settings.setLaunchNeedMb(0);
+    settings.setGameOverride(game.titleId(), QStringLiteral("runner"), QStringLiteral("larp"));
+    ProcessGate gate;
+    RunnerManager runners;
+    EmulatorController emu(settings, gate);
+    emu.setRunners(&runners);
+    QSignalSpy exited(&emu, &EmulatorController::exited);
+    QString error;
+    QVERIFY2(emu.start(game, 0, &error), qPrintable(error));
+    QVERIFY(exited.wait(20000));
+    const auto info = exited.first().first().value<EmulatorController::ExitInfo>();
+    QCOMPARE(int(info.kind), int(EmulatorController::ExitInfo::Kind::Crash));
+
+    const QJsonObject r = SessionReport::load(qEnvironmentVariable("XSEMU_LAUNCHER_DATA"), game.titleId());
+    QCOMPARE(r, info.report);
+    QCOMPARE(r.value(QStringLiteral("exitCode")).toString(), QStringLiteral("0xC0000005"));
+    QCOMPARE(r.value(QStringLiteral("runnerVersion")).toString(), QStringLiteral("v1.2.6"));
+    const QJsonArray list = r.value(QStringLiteral("crashes")).toArray();
+    QCOMPARE(list.size(), 1); // this session's entry, not the older one
+    QCOMPARE(list.first().toObject().value(QStringLiteral("module")).toString(), QStringLiteral("larp-image-0123456789abcdef.dll"));
+    QVERIFY(r.value(QStringLiteral("playLog")).toObject().value(QStringLiteral("heapAtDefault")).toBool());
+    QVERIFY(r.value(QStringLiteral("runSeconds")).toInteger() >= 0);
+    QCOMPARE(r.value(QStringLiteral("diagnosis")).toObject().value(QStringLiteral("category")).toString(), QStringLiteral("gameCrash"));
+#else
+    QSKIP("needs fake-xsemu and Windows");
+#endif
 }
 
 QTEST_GUILESS_MAIN(TestSessionReport)

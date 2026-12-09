@@ -16,7 +16,9 @@
 #include <QTimer>
 
 #include "GpuProcessMemory.h"
+#include "HardwareInfo.h"
 #include "RunnerReports.h"
+#include "SessionReport.h"
 
 #include <memory>
 #include <optional>
@@ -84,6 +86,9 @@ public:
         // read) and the least free system memory seen while it played (MB, -1 unknown)
         QList<qint64> vramSamples;
         qint64 ramFreeMinMb = -1;
+        // XSEmu Reloaded, plan 3: larp's session report (SessionReport::build), saved in
+        // <launcher data>/sessions/<id>.report.json; empty for other runners
+        QJsonObject report;
     };
 
     struct LaunchCheck {
@@ -104,6 +109,9 @@ public:
     void setRunners(RunnerManager* runners) { m_runners = runners; }
     // XSEmu Reloaded: the public address of a game's cover, for Discord's presence (CoverArtService).
     void setCoverUrl(std::function<QString(const QString& titleId)> coverUrl) { m_coverUrl = std::move(coverUrl); }
+    // XSEmu Reloaded, plan 3: the PC's GPU as the launcher read it once (HardwareMonitor), for the
+    // session report's video memory; without it the report has no card size.
+    void setHardware(const HardwareMonitor* hardware) { m_hardware = hardware; }
     // The runner a game would start with now (RunnerManager::runnerFor); nullptr when there is none,
     // so the player has to pick one first. Without a RunnerManager: the game's choice, if curated.
     const RunnerSpec* runnerFor(const Game& game) const;
@@ -243,6 +251,9 @@ private:
     // XSEmu Reloaded, plan 3: read in pollMemory (every 2 s), only while a runner plays
     std::unique_ptr<GpuProcessMemory> m_gpuMemory;
     qint64 m_ramFreeMinMb = -1;
+    // what the report needs from the start of a larp session (the logs' paths and sizes); runnerId empty: none
+    SessionReport::Session m_session;
+    const HardwareMonitor* m_hardware = nullptr;
 };
 
 Q_DECLARE_METATYPE(EmulatorController::ExitInfo)

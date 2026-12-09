@@ -13,9 +13,12 @@
 //                XMP/EXPO) and a lost device ("device removed").
 //   shvi.log     the mod menu's log: its last "accion: <what>" line is the last thing the player used.
 
+#include <QDateTime>
+#include <QJsonObject>
 #include <QList>
 #include <QString>
 #include <QStringList>
+#include <QVariantMap>
 
 namespace SessionReport {
 
@@ -50,5 +53,42 @@ QString lastAction(const QString& text);
 // The text appended to path after `from` bytes (from its start when it is now shorter), at most
 // maxBytes of its end; empty when the file is missing.
 QString readSince(const QString& path, qint64 from, qint64 maxBytes = 1 << 20);
+
+// The session as the launcher saw it (EmulatorController, at the end of a larp run).
+struct Session {
+    QString titleId;
+    QString runnerId;
+    QString runnerVersion;
+    QString endedBy;          // "crash", "deviceRemoved", "byItself", "stopped", "error"
+    qint64 exitCode = 0;      // as the process gave it (0xC0000005 is 3221225477)
+    qint64 runSeconds = 0;
+    QDateTime startedAt;
+    QDateTime at;             // when it ended
+    QStringList loaded;       // what larp loaded (ModDeploy::larpLoads)
+    QStringList riskyOn;      // the experimental switches that were on, by their labels
+    QList<qint64> vramSamples;
+    qint64 vramCardBytes = 0;
+    quint32 gpuVendor = 0;
+    qint64 ramFreeMinMb = -1;
+    int stalls = -1;
+    double fpsAverage = -1;
+    double fpsLow1 = -1;
+    QString crashesLog;       // <runner data>/<TitleId>/crashes.log, and its size at the start
+    qint64 crashesFrom = 0;
+    QString playLog;          // read only when written since startedAt
+    QString shviLog;          // the mod menu's log, and its size at the start
+    qint64 shviFrom = 0;
+};
+
+// The classifier's facts (Diagnosis.h) for a session and what its logs said.
+QVariantMap facts(const Session& s, const QList<CrashEntry>& crashes, const PlayLogFacts& play, const QString& action);
+// The session's report: it reads the logs, takes the facts and classifies them with the built-in rules.
+QJsonObject build(const Session& s);
+// <launcher data>/sessions/<id>.report.json, or the one before it (.report.prev.json)
+QString reportPath(const QString& launcherData, const QString& titleId, bool previous = false);
+// Writes the report; the one there before becomes the previous one.
+bool save(const QString& launcherData, const QString& titleId, const QJsonObject& report, QString* why = nullptr);
+// The saved report; empty when there is none or it does not read.
+QJsonObject load(const QString& launcherData, const QString& titleId, bool previous = false);
 
 }
