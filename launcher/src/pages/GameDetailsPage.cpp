@@ -43,6 +43,8 @@
 #include "widgets/SegmentedControl.h"
 #include "widgets/Text.h"
 #include "widgets/Toggle.h"
+#include "pages/TuningPanel.h"
+#include "core/SessionReport.h"
 
 #include <QDesktopServices>
 #include <QSysInfo>
@@ -1697,9 +1699,54 @@ QString GameDetailsPage::pcScanNote() const
 {
     if (m_s.pcScanner.scanning())
         return XT("Analyzing this PC…");
-    if (m_s.pcScanner.hasResult() && m_s.pcScanner.result().scannedAt.isValid())
-        return XT("Analyzed %1").arg(lowerFirst(Format::ago(m_s.pcScanner.result().scannedAt.toLocalTime())));
+    if (m_s.pcScanner.hasResult() && m_s.pcScanner.result().scannedAt.isValid()) {
+        QString note = XT("Analyzed %1").arg(lowerFirst(Format::ago(m_s.pcScanner.result().scannedAt.toLocalTime())));
+        int n = 0;
+        const RunnerSpec* runner = m_s.emulator.runnerFor(m_game);
+        if (runner && !runner->speaksCoreProtocol()) {
+            const auto ps = TuningRules::propose(TuningRules::builtIn(), tuningInputs(runner),
+                                                 const_cast<GameDetailsPage*>(this)->tuningLog().dismissed(m_game.titleId()));
+            for (const TuningRules::Proposal& p : ps)
+                n += p.advice() ? 0 : 1;
+        }
+        if (n)
+            note += QStringLiteral(" · ") + (n == 1 ? XT("1 suggested change") : XT("%1 suggested changes").arg(n));
+        return note;
+    }
     return XT("The monitor, CPU, memory, disks, power plan and Windows' gaming settings, read without changing anything.");
+}
+
+TuningLog::Log& GameDetailsPage::tuningLog()
+{
+    if (!m_tuningLog)
+        m_tuningLog = std::make_unique<TuningLog::Log>(TuningLog::defaultPath());
+    return *m_tuningLog;
+}
+
+TuningRules::Inputs GameDetailsPage::tuningInputs(const RunnerSpec* runner) const
+{
+    TuningRules::Inputs in;
+    const HardwareInfo hw = m_s.hardware.info();
+    in.gpuVendorId = hw.gpuVendorId;
+    in.vramBytes = hw.dedicatedVramBytes;
+    in.ramBytes = hw.totalRamBytes;
+    if (m_s.pcScanner.hasResult()) {
+        in.scan = m_s.pcScanner.result();
+        in.scanned = in.scan.scannedAt.isValid();
+    }
+    in.runner = runner;
+    const QString id = m_game.titleId();
+    if (runner)
+        in.options = m_s.settings.runnerOptions(runner->id, id);
+    in.overrides = m_s.settings.gameOverrides(id);
+    in.defaultConsole = m_s.settings.defaultDeviceType();
+    in.barAutoHide = m_s.settings.windowGameBarAutoHide();
+    for (bool previous : {false, true}) {
+        const QJsonObject r = SessionReport::load(Paths::launcherDataDir(), id, previous);
+        if (!r.isEmpty())
+            in.reports << r;
+    }
+    return in;
 }
 
 void GameDetailsPage::openPcScan(bool asked)
@@ -1738,6 +1785,19 @@ void GameDetailsPage::openPcScan(bool asked)
                 lv->addWidget(detail);
             }
             lines->addWidget(line);
+        }
+        // XSEmu Reloaded, plan 5: what Reloaded proposes for this game, and what it changed
+        const RunnerSpec* r = m_s.emulator.runnerFor(m_game);
+        if (r && !r->speaksCoreProtocol()) {
+            auto* panel = new TuningPanel(m_s.settings, m_s.runnerSetup, tuningLog(), m_game.titleId(),
+                                          [this, r] { return tuningInputs(r); });
+            connect(panel, &TuningPanel::changed, this, [this] {
+                if (m_pcScanNote)
+                    m_pcScanNote->setText(pcScanNote());
+                QTimer::singleShot(0, this, &GameDetailsPage::refreshOverrides);
+            });
+            lines->addSpacing(8);
+            lines->addWidget(panel);
         }
     };
     if (asked && runner && m_s.hardware.ready())

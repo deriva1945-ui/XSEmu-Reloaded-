@@ -4,10 +4,13 @@
 #include "core/GameOverrides.h"
 #include "core/GameTuning.h"
 #include "core/Game.h"
+#include "core/TuningLog.h"
+#include "core/TuningRules.h"
 
 #include <QJsonObject>
 #include <QSpacerItem>
 #include <QWidget>
+#include <memory>
 
 class ArtworkCard;
 class Badge;
@@ -60,6 +63,9 @@ private:
     void addPcScan(const RunnerSpec* runner); // XSEmu Reloaded, plan 4: "This PC" and Analyze my PC
     void openPcScan(bool asked);
     QString pcScanNote() const;
+    // XSEmu Reloaded, plan 5: what TuningRules reads for this game, and the log of what it applied
+    TuningRules::Inputs tuningInputs(const RunnerSpec* runner) const;
+    TuningLog::Log& tuningLog();
     QString remedyText(const QList<GameTuning::Change>& changes) const;
     void chooseOverride(int index, const QVariant& value);
     void refreshRunProfile();
@@ -118,5 +124,6 @@ private:
     qint64 m_freeMinMb = -1;
 
     Label* m_pcScanNote = nullptr; // the This PC row's note, rebuilt with the overrides card
+    std::unique_ptr<TuningLog::Log> m_tuningLog;
     QString m_pcScanFor;           // the game the background scan was last checked for
 };
