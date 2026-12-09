@@ -65,11 +65,23 @@ struct Migration {
     QStringList changes; // what the first write changes in the files: "frame_rate: default → 60"
 };
 Migration migrateOnce(AppSettings& settings, const RunnerSpec& spec, const QString& version, const QString& titleId, const QString& titleData);
-// Puts back both files from their *.antes-sincronizar.bak, the game's choices the move changed, and
-// takes the mark away (the next Play moves them again).
+// Puts back both files from their *.antes-sincronizar.bak and the game's choices the move changed, and
+// marks the game as declined: it is not moved again, and its settings go through the environment as
+// before, until Game details takes it up again (reactivate).
 bool undoMigration(AppSettings& settings, const QString& runnerId, const QString& titleId, const QString& titleData, QString* error);
-// The variables larp's catalog entry set for every run before the move, whose value now goes to the file
+bool declined(const AppSettings& settings, const QString& runnerId, const QString& titleId);
+// Takes the "declined" mark away: the next Play moves the settings into larp's files again.
+void reactivate(AppSettings& settings, const QString& runnerId, const QString& titleId);
+// True when this game's settings live in larp's files: moved, not declined, a version the map knows.
+bool inEffect(const AppSettings& settings, const RunnerSpec& spec, const QString& version, const QString& titleId);
+// The variables larp's catalog entry set for every run before the move (LARP_FRAME_RATE=60,
+// LARP_PROMPTS=auto, LARP_DS_TRIGGERS=1), whose value now goes to the files.
 QList<QPair<QString, QString>> retiredEnvironment();
+// Of those, the ones a run still gets through the environment: all of them while the files do not hold
+// them (not moved yet, declined, a larp the map does not know, the file not there), none once they do.
+// viaFile: what writeBeforeLaunch put in the files this time.
+QList<QPair<QString, QString>> environmentStillNeeded(const AppSettings& settings, const RunnerSpec& spec, const QString& version,
+                                                      const QString& titleId, const QString& titleData, const QSet<QString>& viaFile);
 
 // The setting and option keys larp's files hold for this version: Game details says these are also
 // changed in the F10 menu.

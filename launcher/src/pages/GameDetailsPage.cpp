@@ -724,7 +724,7 @@ void GameDetailsPage::setGame(const Game& game)
     if (!(m_s.emulator.isActive() && m_s.emulator.game().titleId() == game.titleId())) {
         if (const RunnerSpec* runner = m_s.emulator.runnerFor(game); runner && LarpSettingsSync::appliesTo(runner->id)) {
             const QString titleData = RunnerReports::titleDataDir(QDir(runner->homeDir()).filePath(QStringLiteral("data")), game.xboxTitleId);
-            if (!titleData.isEmpty() && !m_s.settings.larpFileSync(runner->id, game.titleId()).isEmpty())
+            if (!titleData.isEmpty() && LarpSettingsSync::inEffect(m_s.settings, *runner, m_s.runners.status(runner->id).installedVersion, game.titleId()))
                 LarpSettingsSync::adopt(m_s.settings, *runner, game.titleId(),
                                         LarpSettingsSync::readBack(*runner, m_s.runners.status(runner->id).installedVersion, titleData));
         }
@@ -1157,7 +1157,9 @@ void GameDetailsPage::refreshOverrides()
     const RunnerSpec* runner = m_s.emulator.runnerFor(m_game);
     const QList<GameOverrides::Row> rows = GameOverrides::rows(m_s.settings, id, runner);
     // XSEmu Reloaded: the ones larp's settings files hold, which its F10 menu changes too
-    const QSet<QString> f10 = runner ? LarpSettingsSync::covered(*runner, m_s.runners.status(runner->id).installedVersion) : QSet<QString>();
+    const QSet<QString> f10 = runner && LarpSettingsSync::inEffect(m_s.settings, *runner, m_s.runners.status(runner->id).installedVersion, id)
+                                  ? LarpSettingsSync::covered(*runner, m_s.runners.status(runner->id).installedVersion)
+                                  : QSet<QString>();
 
     // rows are kept while they stay the same from the top (InfoCard::reuse); from the first one that
     // changed on, they are built again
@@ -1625,6 +1627,20 @@ void GameDetailsPage::addLarpSyncNotice(const RunnerSpec* runner)
     const QString id = m_game.titleId();
     const QString runnerId = runner->id;
     QVariantMap state = m_s.settings.larpFileSync(runnerId, id);
+    if (state.value(QStringLiteral("declined")).toBool()) {
+        // after Undo: as before, with a quiet way back
+        auto* back = new Button(XT("Keep them in larp's files from the next Play"), Button::Variant::Link, Button::Size::Small);
+        back->setObjectName(QStringLiteral("reactivateLarpSync"));
+        connect(back, &Button::clicked, this, [this, runnerId, id] {
+            LarpSettingsSync::reactivate(m_s.settings, runnerId, id);
+            QTimer::singleShot(0, this, &GameDetailsPage::refreshOverrides);
+        });
+        auto* note = new Label(XT("This game's larp settings go as environment variables, as before: the F10 menu does not see the launcher's choices."),
+                               Label::Style::Caption, Theme::Role::Text3);
+        note->setWordWrap(true);
+        m_overrides->addRow(XT("larp's settings"), back, note, QStringLiteral("#larpSyncOff"), Qt::AlignLeft);
+        return;
+    }
     if (!state.value(QStringLiteral("notice")).toBool())
         return;
     const QString titleData = RunnerReports::titleDataDir(QDir(runner->homeDir()).filePath(QStringLiteral("data")), m_game.xboxTitleId);

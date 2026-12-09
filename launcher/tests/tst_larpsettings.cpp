@@ -6,6 +6,7 @@
 #include "DevFixtures.h"
 #include "EmulatorController.h"
 #include "GameOverrides.h"
+#include "Language.h"
 #include "LarpIni.h"
 #include "LarpSettingsMap.h"
 #include "LarpSettingsSync.h"
@@ -588,9 +589,121 @@ private slots:
         QVERIFY2(LarpSettingsSync::undoMigration(settings, QStringLiteral("larp"), id, data, &error), qPrintable(error));
         QCOMPARE(readAll(QDir(data).filePath(QStringLiteral("settings.ini"))), readAll(QDir(kFixtures).filePath(QStringLiteral("settings.ini"))));
         QCOMPARE(readAll(QDir(data).filePath(QStringLiteral("menu_style.ini"))), readAll(QDir(kFixtures).filePath(QStringLiteral("menu_style.ini"))));
-        QVERIFY(settings.larpFileSync(QStringLiteral("larp"), id).isEmpty());
+        QVERIFY(LarpSettingsSync::declined(settings, QStringLiteral("larp"), id)); // Undo lasts: never moved again
         QVERIFY(!settings.gameOverrides(id).contains(QStringLiteral("frameRate"))); // the game's choices as before
         QVERIFY(!LarpSettingsSync::undoMigration(settings, QStringLiteral("larp"), id, data, &error));
+        const QByteArray undone = readAll(QDir(data).filePath(QStringLiteral("settings.ini")));
+        QVERIFY(!LarpSettingsSync::migrateOnce(settings, larp(), QStringLiteral("v1.2.4"), id, data).done);
+        QCOMPARE(readAll(QDir(data).filePath(QStringLiteral("settings.ini"))), undone);
+        // Game details can take it up again: the next Play moves them
+        LarpSettingsSync::reactivate(settings, QStringLiteral("larp"), id);
+        QVERIFY(!LarpSettingsSync::declined(settings, QStringLiteral("larp"), id));
+        QVERIFY(LarpSettingsSync::migrateOnce(settings, larp(), QStringLiteral("v1.2.4"), id, data).done);
+    }
+
+    // the base environment's LARP_PROMPTS=auto and LARP_DS_TRIGGERS=1 won over the F10 menu: they move
+    // into menu_style.ini like the frame rate, and leave the catalog's base environment
+    void migrationRetiredMenuKeys()
+    {
+        QTemporaryDir dir;
+        const QString data = titleData(dir);
+        AppSettings settings(dir.filePath(QStringLiteral("launcher.ini")));
+        const QString id = QStringLiteral("Game.Pkg");
+        const auto m = LarpSettingsSync::migrateOnce(settings, larp(), QStringLiteral("v1.2.4"), id, data);
+        QVERIFY(m.done);
+        QVERIFY2(m.changes.contains(QStringLiteral("prompts: (none) \u2192 auto")), qPrintable(m.changes.join(QLatin1Char('|'))));
+        QVERIFY2(m.changes.contains(QStringLiteral("ds_triggers: (none) \u2192 1")), qPrintable(m.changes.join(QLatin1Char('|'))));
+        LarpSettingsSync::writeBeforeLaunch(larp(), QStringLiteral("v1.2.4"), data, settings.gameOverrides(id), kOwnLanguage);
+        const auto menu = LarpIni::load(QDir(data).filePath(QStringLiteral("menu_style.ini")), nullptr);
+        QCOMPARE(menu->value({}, QStringLiteral("prompts")), QStringLiteral("auto"));
+        QCOMPARE(menu->value({}, QStringLiteral("ds_triggers")), QStringLiteral("1"));
+        QCOMPARE(menu->value({}, QStringLiteral("display_mode")), QStringLiteral("borderless"));
+        // a choice of the launcher's own is what goes, as it went over the base one before
+        QTemporaryDir dir2;
+        const QString data2 = titleData(dir2);
+        AppSettings chosen(dir2.filePath(QStringLiteral("launcher.ini")));
+        chosen.setGameOverride(id, QStringLiteral("prompts"), QStringLiteral("xbox"));
+        QVERIFY(LarpSettingsSync::migrateOnce(chosen, larp(), QStringLiteral("v1.2.4"), id, data2).done);
+        LarpSettingsSync::writeBeforeLaunch(larp(), QStringLiteral("v1.2.4"), data2, chosen.gameOverrides(id), kOwnLanguage);
+        QCOMPARE(LarpIni::load(QDir(data2).filePath(QStringLiteral("menu_style.ini")), nullptr)->value({}, QStringLiteral("prompts")), QStringLiteral("xbox"));
+        // none of the three is in the catalog's base environment any more
+        const QProcessEnvironment env = larp().processEnvironment({}, {}, false, {});
+        for (const auto& [name, value] : LarpSettingsSync::retiredEnvironment())
+            QVERIFY2(!env.contains(name), qPrintable(name));
+    }
+
+    // where the files do not hold them (Undo, a larp the map does not know, no file yet), the retired
+    // base variables still go through the environment, as before
+    void retiredStayOnEnvironmentWhenNotSynced()
+    {
+        QTemporaryDir dir;
+        const QString data = titleData(dir);
+        AppSettings settings(dir.filePath(QStringLiteral("launcher.ini")));
+        const QString id = QStringLiteral("Game.Pkg");
+        const auto names = [](const QList<QPair<QString, QString>>& list) {
+            QStringList out;
+            for (const auto& [name, value] : list)
+                out << name + QLatin1Char('=') + value;
+            out.sort();
+            return out;
+        };
+        const QStringList all{QStringLiteral("LARP_DS_TRIGGERS=1"), QStringLiteral("LARP_FRAME_RATE=60"), QStringLiteral("LARP_PROMPTS=auto")};
+        QCOMPARE(names(LarpSettingsSync::environmentStillNeeded(settings, larp(), QStringLiteral("v1.2.4"), id, data, {})), all); // not moved yet
+        QCOMPARE(names(LarpSettingsSync::environmentStillNeeded(settings, larp(), QStringLiteral("v9.9.9"), id, data, {})), all);
+        QVERIFY(LarpSettingsSync::migrateOnce(settings, larp(), QStringLiteral("v1.2.4"), id, data).done);
+        QVERIFY(LarpSettingsSync::environmentStillNeeded(settings, larp(), QStringLiteral("v1.2.4"), id, data, {}).isEmpty());
+        QCOMPARE(names(LarpSettingsSync::environmentStillNeeded(settings, larp(), QStringLiteral("v9.9.9"), id, data, {})), all);
+        QString error;
+        QVERIFY(LarpSettingsSync::undoMigration(settings, QStringLiteral("larp"), id, data, &error));
+        QCOMPARE(names(LarpSettingsSync::environmentStillNeeded(settings, larp(), QStringLiteral("v1.2.4"), id, data, {})), all);
+        QVERIFY(LarpSettingsSync::environmentStillNeeded(settings, larp(), QStringLiteral("v1.2.4"), id, QString(), {}).size() == 3);
+    }
+
+    // A check run by hand on COPIES of a player's real files (XSEMU_LARP_REAL_COPY: a folder holding a
+    // copy of settings.ini and menu_style.ini; never the originals): migrate, write and read back with the
+    // choices of that player's launcher keep every comment line and the file's own language.
+    void realCopyCycle()
+    {
+        const QString folder = qEnvironmentVariable("XSEMU_LARP_REAL_COPY");
+        if (folder.isEmpty())
+            QSKIP("XSEMU_LARP_REAL_COPY is not set");
+        Language::install(*QCoreApplication::instance(), QString()); // the launcher's automatic choice: the system's
+        const QString path = QDir(folder).filePath(QStringLiteral("settings.ini"));
+        const QByteArray before = readAll(path);
+        QVERIFY(!before.isEmpty());
+        const auto comments = [](const QByteArray& text) {
+            QList<QByteArray> out;
+            for (const QByteArray& line : text.split('\n')) {
+                if (line.trimmed().startsWith(';') || line.trimmed().startsWith('['))
+                    out << line;
+            }
+            return out;
+        };
+        const QString language = LarpIni::load(path, nullptr)->value(QStringLiteral("picture"), QStringLiteral("language"));
+        QTemporaryDir dir;
+        AppSettings settings(dir.filePath(QStringLiteral("launcher.ini")));
+        const QString id = QStringLiteral("Game.Pkg");
+        settings.setGameOverride(id, QStringLiteral("frameRate"), QStringLiteral("60"));
+        settings.setGameOverride(id, QStringLiteral("resolution"), QStringLiteral("1920x1080"));
+        settings.setRunnerOption(QStringLiteral("larp"), QStringLiteral("mfgUnlocker"), false);
+        const auto m = LarpSettingsSync::migrateOnce(settings, larp(), QStringLiteral("v1.2.4"), id, folder);
+        QVERIFY(m.done);
+        qInfo().noquote() << "changes:" << m.changes.join(QStringLiteral(", ")) << "| launcher language:" << Language::current();
+        const auto w = LarpSettingsSync::writeBeforeLaunch(larp(), QStringLiteral("v1.2.4"), folder, settings.gameOverrides(id),
+                                                           settings.runnerOptions(QStringLiteral("larp"), id));
+        qInfo().noquote() << "via file:" << QStringList(w.viaFile.begin(), w.viaFile.end()).join(QStringLiteral(", ")) << "| notes:" << w.notes.join(QStringLiteral(" / "));
+        const auto rb = LarpSettingsSync::readBack(larp(), QStringLiteral("v1.2.4"), folder);
+        QCOMPARE(rb.settings.value(QStringLiteral("frameRate")).toString(), QStringLiteral("60"));
+        const QByteArray after = readAll(path);
+        QCOMPARE(comments(after), comments(before));
+        QCOMPARE(LarpIni::load(path, nullptr)->value(QStringLiteral("picture"), QStringLiteral("language")), language);
+        // every line that was there is still there, but for the keys written
+        int kept = 0;
+        const QList<QByteArray> afterLines = after.split('\n');
+        for (const QByteArray& line : before.split('\n'))
+            kept += afterLines.contains(line) ? 1 : 0;
+        qInfo().noquote() << "lines kept as they were:" << kept << "of" << before.split('\n').size();
+        QVERIFY(kept >= before.split('\n').size() - 4);
     }
 
 #ifdef XSEMU_FAKE_EMULATOR_PATH
@@ -629,6 +742,33 @@ private slots:
         QVERIFY(!startAndRecord(again, game).isEmpty());
         QCOMPARE(frameRateIn(data), QStringLiteral("40"));
         QVERIFY(stop(again));
+    }
+
+    void undoThenPlayKeepsTheEnvironment()
+    {
+        QString data;
+        const Game game = installFakeLarp(&data);
+        QVERIFY(game.isValid());
+        auto settings = freshSettings(game);
+        {
+            Run run(*settings);
+            QVERIFY(!startAndRecord(run, game).isEmpty());
+            QVERIFY(stop(run));
+        }
+        QVERIFY(!settings->larpFileSync(QStringLiteral("larp"), game.titleId()).isEmpty());
+        QString error;
+        QVERIFY2(LarpSettingsSync::undoMigration(*settings, QStringLiteral("larp"), game.titleId(), data, &error), qPrintable(error));
+        QCOMPARE(readAll(QDir(data).filePath(QStringLiteral("settings.ini"))), readAll(QDir(kFixtures).filePath(QStringLiteral("settings.ini"))));
+        Run again(*settings);
+        const QJsonObject env = startAndRecord(again, game);
+        QVERIFY(!env.isEmpty());
+        QCOMPARE(readAll(QDir(data).filePath(QStringLiteral("settings.ini"))), readAll(QDir(kFixtures).filePath(QStringLiteral("settings.ini"))));
+        QCOMPARE(readAll(QDir(data).filePath(QStringLiteral("menu_style.ini"))), readAll(QDir(kFixtures).filePath(QStringLiteral("menu_style.ini"))));
+        QCOMPARE(env.value(QStringLiteral("LARP_FRAME_RATE")).toString(), QStringLiteral("60"));
+        QCOMPARE(env.value(QStringLiteral("LARP_PROMPTS")).toString(), QStringLiteral("auto"));
+        QCOMPARE(env.value(QStringLiteral("LARP_DS_TRIGGERS")).toString(), QStringLiteral("1"));
+        QVERIFY(stop(again));
+        QVERIFY(LarpSettingsSync::declined(*settings, QStringLiteral("larp"), game.titleId()));
     }
 
     void noWriteWhileRunning()

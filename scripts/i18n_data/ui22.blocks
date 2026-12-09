@@ -1,0 +1,24 @@
+#1
+es: Guardarlos en los archivos de larp desde el siguiente Jugar
+fr: Les garder dans les fichiers de larp dès le prochain lancement
+de: Ab dem nächsten Spielen in larps Dateien speichern
+it: Tenerle nei file di larp dal prossimo avvio
+pt: Guardá-las nos arquivos do larp a partir do próximo Jogar
+pl: Zapisuj je w plikach larp od następnego Graj
+ru: Хранить их в файлах larp со следующего запуска
+ja: 次のプレイから larp のファイルに保存する
+ko: 다음 플레이부터 larp 파일에 저장
+zh: 从下次游玩起保存在 larp 的文件中
+tw: 從下次遊玩起儲存在 larp 的檔案中
+#2
+es: Los ajustes de larp de este juego van como variables de entorno, como antes: el menú F10 no ve lo que elige el lanzador.
+fr: Les réglages de larp de ce jeu passent par des variables d'environnement, comme avant : le menu F10 ne voit pas les choix du lanceur.
+de: larps Einstellungen für dieses Spiel gehen wie bisher als Umgebungsvariablen: Das F10-Menü sieht die Auswahl des Launchers nicht.
+it: Le impostazioni di larp di questo gioco passano come variabili d'ambiente, come prima: il menu F10 non vede le scelte del launcher.
+pt: As configurações do larp deste jogo vão como variáveis de ambiente, como antes: o menu F10 não vê as escolhas do inicializador.
+pl: Ustawienia larp tej gry idą jako zmienne środowiskowe, jak dotąd: menu F10 nie widzi wyborów launchera.
+ru: Настройки larp для этой игры передаются через переменные окружения, как раньше: меню F10 не видит выбор лаунчера.
+ja: このゲームの larp 設定はこれまでどおり環境変数で渡されます：F10 メニューにはランチャーの選択が見えません。
+ko: 이 게임의 larp 설정은 이전처럼 환경 변수로 전달됩니다: F10 메뉴에는 런처의 선택이 보이지 않습니다.
+zh: 此游戏的 larp 设置照旧通过环境变量传递：F10 菜单看不到启动器的选择。
+tw: 此遊戲的 larp 設定照舊透過環境變數傳遞：F10 選單看不到啟動器的選擇。

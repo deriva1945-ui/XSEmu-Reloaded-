@@ -431,8 +431,9 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
     QSet<QString> viaFile;
     m_larpData.clear();
     m_larpVersion.clear();
-    if (LarpSettingsSync::appliesTo(spec.id) && !titleData.isEmpty()) {
-        m_larpVersion = m_runners->status(spec.id).installedVersion;
+    const QString larpVersion = LarpSettingsSync::appliesTo(spec.id) ? m_runners->status(spec.id).installedVersion : QString();
+    if (LarpSettingsSync::appliesTo(spec.id) && !titleData.isEmpty() && !LarpSettingsSync::declined(m_settings, spec.id, game.titleId())) {
+        m_larpVersion = larpVersion;
         // the first time, what reached the game before becomes the launcher's choice (Undo on Game details)
         if (const LarpSettingsSync::Migration moved = LarpSettingsSync::migrateOnce(m_settings, spec, m_larpVersion, game.titleId(), titleData); moved.done)
             note(XT("larp's settings are kept in its own files from now on (copies: *.antes-sincronizar.bak). Changed in them: %1")
@@ -451,6 +452,11 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
     overrides = m_settings.gameOverrides(game.titleId());
     const QHash<QString, bool> choices = m_settings.runnerOptions(spec.id, game.titleId());
     QProcessEnvironment environment = spec.processEnvironment(tokens, choices, true, overrides, viaFile);
+    // the base variables larp's files took over, wherever the files do not hold them (declined, an unknown larp)
+    for (const auto& [name, value] : LarpSettingsSync::environmentStillNeeded(m_settings, spec, larpVersion, game.titleId(), titleData, viaFile)) {
+        if (!environment.contains(name))
+            environment.insert(name, value);
+    }
     // a game's own controls file (the controlsFile setting) starts as a copy of the shared one
     if (const QString controls = environment.value(QStringLiteral("LARP_CONTROLS_INI")); !controls.isEmpty()
         && QDir::cleanPath(QDir::fromNativeSeparators(controls)) != QDir::cleanPath(ControlsIni::sharedFile(spec.homeDir()))) {

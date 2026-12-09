@@ -243,7 +243,11 @@ QSet<QString> covered(const RunnerSpec& spec, const QString& version)
     return out;
 }
 
-QList<QPair<QString, QString>> retiredEnvironment() { return {qMakePair(QStringLiteral("LARP_FRAME_RATE"), QStringLiteral("60"))}; }
+QList<QPair<QString, QString>> retiredEnvironment()
+{
+    return {qMakePair(QStringLiteral("LARP_FRAME_RATE"), QStringLiteral("60")), qMakePair(QStringLiteral("LARP_PROMPTS"), QStringLiteral("auto")),
+            qMakePair(QStringLiteral("LARP_DS_TRIGGERS"), QStringLiteral("1"))};
+}
 
 namespace {
 const QString kBackup = QStringLiteral(".antes-sincronizar.bak");
@@ -282,12 +286,24 @@ Migration migrateOnce(AppSettings& settings, const RunnerSpec& spec, const QStri
     }
 
     const QVariantMap was = settings.gameOverrides(titleId);
-    // the retired base environment won over the file
-    for (const RunnerSpec::Setting& s : spec.settings) {
-        for (const auto& [name, value] : retiredEnvironment()) {
-            if (s.variable == name && RunnerSpec::settingValue(s, was).isEmpty() && s.values.contains(value))
-                settings.setGameOverride(titleId, s.key, value);
+    // the retired base environment won over the file: a setting that offers the value takes it as the
+    // game's choice; one the launcher has no setting for (or none with that value) goes into the file now
+    QList<QPair<LarpKey, QString>> direct;
+    for (const auto& [name, value] : retiredEnvironment()) {
+        const auto key = LarpSettingsMap::find(*keys, name);
+        if (!key)
+            continue;
+        const RunnerSpec::Setting* setting = nullptr;
+        for (const RunnerSpec::Setting& s : spec.settings) {
+            if (s.variable == name)
+                setting = &s;
         }
+        if (setting && !RunnerSpec::settingValue(*setting, was).isEmpty())
+            continue; // the launcher's own choice went over the base one, and still does
+        if (setting && setting->values.contains(value))
+            settings.setGameOverride(titleId, setting->key, value);
+        else if (key->values.isEmpty() || key->values.contains(value))
+            direct << qMakePair(*key, value);
     }
     // where nothing was set the file was what the game applied: it becomes the game's choice
     settings.clearGameOverride(titleId, seenKey(spec.id));
@@ -297,6 +313,18 @@ Migration migrateOnce(AppSettings& settings, const RunnerSpec& spec, const QStri
     const QVariantMap overrides = settings.gameOverrides(titleId);
     const QHash<QString, bool> choices = settings.runnerOptions(spec.id, titleId);
     QHash<QString, std::optional<LarpIni>> files;
+    for (const auto& [key, value] : std::as_const(direct)) {
+        const QString path = QDir(titleData).filePath(key.file);
+        auto ini = LarpIni::load(path, nullptr);
+        const QString now = inFile(files, titleData, key);
+        if (!ini || now == value)
+            continue;
+        ini->set(key.section, key.key, value);
+        if (ini->save(path, nullptr)) {
+            m.changes << QStringLiteral("%1: %2 \u2192 %3").arg(key.key, now, value);
+            files.remove(key.file); // read again below
+        }
+    }
     for (const RunnerSpec::Setting& s : spec.settings) {
         const QString value = RunnerSpec::settingValue(s, overrides);
         const auto key = s.variable.isEmpty() ? std::nullopt : LarpSettingsMap::find(*keys, s.variable);
@@ -347,7 +375,7 @@ Migration migrateOnce(AppSettings& settings, const RunnerSpec& spec, const QStri
 bool undoMigration(AppSettings& settings, const QString& runnerId, const QString& titleId, const QString& titleData, QString* error)
 {
     const QVariantMap state = settings.larpFileSync(runnerId, titleId);
-    if (state.isEmpty()) {
+    if (state.isEmpty() || state.value(QStringLiteral("declined")).toBool()) {
         if (error)
             *error = XT("larp's settings were not moved for this game.");
         return false;
@@ -373,8 +401,42 @@ bool undoMigration(AppSettings& settings, const QString& runnerId, const QString
             settings.setGameOverride(titleId, it.key(), it.value());
     }
     settings.clearGameOverride(titleId, seenKey(runnerId));
-    settings.clearLarpFileSync(runnerId, titleId);
+    // declined: not moved again, the environment as before, until Game details takes it up again
+    settings.setLarpFileSync(runnerId, titleId,
+                             {{QStringLiteral("declined"), true}, {QStringLiteral("at"), QDateTime::currentDateTimeUtc().toString(Qt::ISODate)}});
     return true;
+}
+
+bool declined(const AppSettings& settings, const QString& runnerId, const QString& titleId)
+{
+    return settings.larpFileSync(runnerId, titleId).value(QStringLiteral("declined")).toBool();
+}
+
+void reactivate(AppSettings& settings, const QString& runnerId, const QString& titleId) { settings.clearLarpFileSync(runnerId, titleId); }
+
+bool inEffect(const AppSettings& settings, const RunnerSpec& spec, const QString& version, const QString& titleId)
+{
+    const QVariantMap state = settings.larpFileSync(spec.id, titleId);
+    return appliesTo(spec.id) && !state.isEmpty() && !state.value(QStringLiteral("declined")).toBool() && LarpSettingsMap::forVersion(version);
+}
+
+QList<QPair<QString, QString>> environmentStillNeeded(const AppSettings& settings, const RunnerSpec& spec, const QString& version,
+                                                      const QString& titleId, const QString& titleData, const QSet<QString>& viaFile)
+{
+    QList<QPair<QString, QString>> out;
+    if (!appliesTo(spec.id))
+        return out;
+    const bool synced = inEffect(settings, spec, version, titleId) && !titleData.isEmpty();
+    const auto keys = LarpSettingsMap::forVersion(version);
+    for (const auto& pair : retiredEnvironment()) {
+        if (viaFile.contains(pair.first))
+            continue;
+        const auto key = keys ? LarpSettingsMap::find(*keys, pair.first) : std::nullopt;
+        if (synced && key && QFileInfo::exists(QDir(titleData).filePath(key->file)))
+            continue;
+        out << pair;
+    }
+    return out;
 }
 
 }

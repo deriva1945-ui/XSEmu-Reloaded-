@@ -67,8 +67,6 @@
         "LARP_CONTROLS_INI={runnerDir}/controls.ini",
         "LARP_DLSS_PATH={installDir}\\Larp\\bin\\dlss",
         "LARP_FSR_PATH={installDir}\\Larp\\bin\\fsr",
-        "LARP_DS_TRIGGERS=1",
-        "LARP_PROMPTS=auto",
         "LARP_TRAINER=1"
       ],
       "clearEnvironment": [
@@ -507,8 +505,6 @@
         "LARP_CONTROLS_INI={runnerDir}/controls.ini",
         "LARP_DLSS_PATH={installDir}\\Larp\\bin\\dlss",
         "LARP_FSR_PATH={installDir}\\Larp\\bin\\fsr",
-        "LARP_DS_TRIGGERS=1",
-        "LARP_PROMPTS=auto",
         "LARP_TRAINER=1"
       ],
       "clearEnvironment": [
