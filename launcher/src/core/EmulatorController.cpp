@@ -567,6 +567,17 @@ void EmulatorController::sessionExtras(bool on, int exitCode)
         m_keptAwake = false;
     }
 #endif
+    syncDiscord(on);
+}
+
+void EmulatorController::refreshDiscordPresence()
+{
+    if (isActive() && !(m_discord && m_discord->active()))
+        syncDiscord(true);
+}
+
+void EmulatorController::syncDiscord(bool on)
+{
     const QString discordId = DiscordPresence::clientIdFor(m_settings.discordClientId());
     if (on && m_settings.discordPresence() && !discordId.isEmpty()) {
         if (!m_discord)

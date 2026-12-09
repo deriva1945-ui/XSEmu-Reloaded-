@@ -1,6 +1,10 @@
 #include "DiscordPresence.h"
 
+#include "AppSettings.h"
+
 #include <QCoreApplication>
+#include <QDir>
+#include <QFileInfo>
 #include <QJsonDocument>
 #include <QLocalSocket>
 #include <QRegularExpression>
@@ -33,11 +37,45 @@ bool pipeFree(const QString& name)
 }
 } // namespace
 
+QStringList DiscordPresence::defaultPipeNames()
+{
+    QStringList names;
+    for (int i = 0; i < 10; ++i)
+        names << QStringLiteral("discord-ipc-%1").arg(i);
+    return names;
+}
+
+bool DiscordPresence::running(const QStringList& pipes)
+{
+    for (const QString& name : pipes) {
+#ifdef Q_OS_WIN
+        // there and free, or there and busy: either way Discord is running
+        if (WaitNamedPipeW(reinterpret_cast<const wchar_t*>(pipePath(name).utf16()), 1) || GetLastError() == ERROR_SEM_TIMEOUT)
+            return true;
+#else
+        if (QFileInfo::exists(QDir::isAbsolutePath(name) ? name : QDir(QDir::tempPath()).filePath(name)))
+            return true;
+        if (const QString runtime = qEnvironmentVariable("XDG_RUNTIME_DIR"); !runtime.isEmpty() && QFileInfo::exists(QDir(runtime).filePath(name)))
+            return true;
+#endif
+    }
+    return false;
+}
+
+bool DiscordPresence::takeOffer(AppSettings& settings, const QStringList& pipes, const QString& builtIn)
+{
+    if (settings.discordOffered() || settings.discordPresence() || clientIdFor(settings.discordClientId(), builtIn).isEmpty())
+        return false;
+    if (!running(pipes))
+        return false; // asked another time, when Discord is open
+    settings.setDiscordOffered(true);
+    return true;
+}
+
 DiscordPresence::DiscordPresence(QObject* parent)
     : QObject(parent)
+    , m_pipes(defaultPipeNames())
 {
-    for (int i = 0; i < 10; ++i)
-        m_pipes << QStringLiteral("discord-ipc-%1").arg(i);
     m_retry.setInterval(kRetryMs);
     connect(&m_retry, &QTimer::timeout, this, &DiscordPresence::retry);
 }

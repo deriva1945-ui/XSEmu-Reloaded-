@@ -141,6 +141,11 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
     cierra la conexión, un temporizador lo vuelve a intentar cada 45 s mientras dure la partida. Nada
     por fotograma ni esperas en el hilo de la interfaz (una tubería ocupada se salta, no se espera).
     Al terminar se limpia la actividad y se para el temporizador.
+  - **Ofrecimiento único**: sigue desactivado por defecto. La primera vez que se pulsa Jugar con
+    Discord abierto (existe alguna tubería `discord-ipc-N`; se mira sin conectarse), el recuadro
+    «Ahora jugando» de la Biblioteca muestra una línea no modal: «¿Mostrar en Discord a qué juegas?»
+    con Sí / No. Sí lo activa ya para esa partida. No se vuelve a preguntar nunca
+    (`play/discordOffered`); el interruptor de Ajustes sigue ahí.
   - **Portada**: la dirección https de la imagen de SteamGridDB que ya muestra el lanzador (guardada
     en `covers\index.json`). Sin dirección pública (portada propia o ninguna), el recurso que se ponga
     en Avanzado, o ninguna imagen. Solo sale la dirección pública (https, sin consulta ni usuario), y

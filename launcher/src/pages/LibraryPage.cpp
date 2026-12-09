@@ -505,6 +505,34 @@ void LibraryPage::rebuild()
     refreshState();
 }
 
+void LibraryPage::offerDiscord()
+{
+    if (!m_discordOffer) {
+        m_discordOffer = new QWidget;
+        m_discordOffer->setObjectName(QStringLiteral("discordOffer"));
+        auto* row = new QHBoxLayout(m_discordOffer);
+        row->setContentsMargins(0, 0, 0, 0);
+        row->setSpacing(8);
+        auto* text = new Label(XT("Show what you play on Discord?"), Label::Style::Small, Theme::Role::Text2);
+        auto* yes = new Button(XT("Yes"), Button::Variant::Link, Button::Size::Small);
+        yes->setObjectName(QStringLiteral("discordOfferYes"));
+        auto* no = new Button(XT("No"), Button::Variant::Link, Button::Size::Small);
+        no->setObjectName(QStringLiteral("discordOfferNo"));
+        row->addWidget(text);
+        row->addWidget(yes);
+        row->addWidget(no);
+        row->addStretch(1);
+        m_banner->body()->addWidget(m_discordOffer);
+        connect(yes, &Button::clicked, this, [this] {
+            m_s.settings.setDiscordPresence(true);
+            m_s.emulator.refreshDiscordPresence();
+            m_discordOffer->hide();
+        });
+        connect(no, &Button::clicked, m_discordOffer, &QWidget::hide); // Settings → While playing still has it
+    }
+    m_discordOffer->show();
+}
+
 void LibraryPage::refreshState()
 {
     const ShaderCacheInfo& cache = m_s.shaderCache.snapshot();
@@ -540,6 +568,8 @@ void LibraryPage::refreshState()
     }
 
     const bool active = st != EmulatorController::State::Idle;
+    if (m_discordOffer && !active)
+        m_discordOffer->hide(); // the offer goes with the run
     const bool searching = !m_search->text().trimmed().isEmpty();
     Motion::reveal(m_banner, active && !searching);
     Motion::reveal(m_hero, !active && !searching && m_heroGame.isValid());

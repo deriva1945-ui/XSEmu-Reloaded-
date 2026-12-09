@@ -87,6 +87,7 @@ public:
         static constexpr const char* DiscordPresence = "play/discordPresence";   // XSEmu Reloaded
         static constexpr const char* DiscordClientId = "play/discordClientId";   // XSEmu Reloaded
         static constexpr const char* DiscordCoverAsset = "play/discordCoverAsset"; // XSEmu Reloaded
+        static constexpr const char* DiscordOffered = "play/discordOffered";     // XSEmu Reloaded
         static constexpr const char* ScriptStart = "play/scriptStart";           // XSEmu Reloaded
         static constexpr const char* ScriptEnd = "play/scriptEnd";               // XSEmu Reloaded
         static constexpr const char* AdaptiveMemory = "play/adaptiveMemory";     // XSEmu Reloaded
@@ -198,6 +199,9 @@ public:
     // public address. Empty: no picture then.
     QString discordCoverAsset() const;
     void setDiscordCoverAsset(const QString& name);
+    // Whether the one-time offer at Play was shown (DiscordPresence::takeOffer): never asked again.
+    bool discordOffered() const;
+    void setDiscordOffered(bool shown);
     // XSEmu Reloaded: a program or script run when a game starts and when it ends (SessionScripts),
     // for every game; a game's own (its overrides' "script/start" and "script/end") goes first.
     QString scriptStart() const;

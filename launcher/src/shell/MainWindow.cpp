@@ -11,6 +11,7 @@
 #include "TitleBar.h"
 #include "app/Services.h"
 #include "core/NativeWindow.h"
+#include "core/DiscordPresence.h"
 #include "pages/FirstLaunchPage.h"
 #include "pages/GameDetailsPage.h"
 #include "pages/ImportSettingsDialog.h"
@@ -272,6 +273,9 @@ void MainWindow::start(const Game& game)
         LaunchErrors::showExit(this, info, [this, game] { play(game); });
         return;
     }
+    // the first Play with Discord open offers its presence, once, in a line of the Now playing banner
+    if (DiscordPresence::takeOffer(m_s.settings))
+        m_library->offerDiscord();
     if (!m_s.emulator.runner().speaksCoreProtocol()) {
         showPage(Page::Library); // it opens its own window; the library says so and the floating bar follows it
         return;

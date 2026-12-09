@@ -125,6 +125,8 @@ public:
 
     State state() const { return m_state; }
     bool isActive() const { return m_state != State::Idle; }
+    // XSEmu Reloaded: Discord's presence turned on during a run (the offer at Play): shown from now on.
+    void refreshDiscordPresence();
     Game game() const { return m_game; }
     QString runnerId() const { return m_runnerId; } // the runner of the game running now (or last)
     Stats stats() const { return m_stats; }
@@ -181,6 +183,7 @@ private:
 
     // XSEmu Reloaded: keep the PC awake, Discord's presence and the player's start and end scripts for the run
     void sessionExtras(bool on, int exitCode = 0);
+    void syncDiscord(bool on);
 
     AppSettings& m_settings;
     ProcessGate& m_gate;

@@ -236,6 +236,8 @@ bool AppSettings::discordPresence() const { return read(Key::DiscordPresence, fa
 void AppSettings::setDiscordPresence(bool on) { write(Key::DiscordPresence, on); }
 QString AppSettings::discordCoverAsset() const { return read(Key::DiscordCoverAsset).toString(); }
 void AppSettings::setDiscordCoverAsset(const QString& name) { write(Key::DiscordCoverAsset, name.trimmed()); }
+bool AppSettings::discordOffered() const { return read(Key::DiscordOffered, false).toBool(); }
+void AppSettings::setDiscordOffered(bool shown) { write(Key::DiscordOffered, shown); }
 QString AppSettings::discordClientId() const { return read(Key::DiscordClientId).toString(); }
 void AppSettings::setDiscordClientId(const QString& id) { write(Key::DiscordClientId, id.trimmed()); }
 QString AppSettings::scriptStart() const { return read(Key::ScriptStart).toString().trimmed(); }

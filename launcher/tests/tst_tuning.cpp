@@ -750,6 +750,40 @@ private slots:
         QVERIFY(!presence.active()); // no ID: nothing to retry
     }
 
+    void discordIsOfferedOnceWhenItIsOpen()
+    {
+        const QString name = QStringLiteral("xsemu-test-discord-") + QUuid::createUuid().toString(QUuid::Id128);
+        const QStringList pipes{QStringLiteral("xsemu-test-no-such-pipe-") + QUuid::createUuid().toString(QUuid::Id128), name};
+        const QString builtIn = QStringLiteral("111111111111111111");
+        QTemporaryDir dir;
+        AppSettings settings(dir.filePath(QStringLiteral("settings.ini")));
+        QVERIFY(!settings.discordPresence()); // still off by default
+        QVERIFY(!DiscordPresence::running(pipes));
+        // Discord closed: not asked, and not used up
+        QVERIFY(!DiscordPresence::takeOffer(settings, pipes, builtIn));
+        QVERIFY(!settings.discordOffered());
+        QLocalServer server;
+        QVERIFY(server.listen(name));
+        QVERIFY(DiscordPresence::running(pipes));
+        // no ID anywhere: nothing to offer
+        QVERIFY(!DiscordPresence::takeOffer(settings, pipes, QString()));
+        QVERIFY(!settings.discordOffered());
+        // the first Play with Discord open asks, once; never again, whatever the answer
+        QVERIFY(DiscordPresence::takeOffer(settings, pipes, builtIn));
+        QVERIFY(settings.discordOffered());
+        QVERIFY(!settings.discordPresence()); // asking changes nothing by itself
+        QVERIFY(!DiscordPresence::takeOffer(settings, pipes, builtIn));
+        QVERIFY(!server.hasPendingConnections()); // looking for Discord does not connect to it
+        // already on: nothing to offer either
+        QTemporaryDir dir2;
+        AppSettings on(dir2.filePath(QStringLiteral("settings.ini")));
+        on.setDiscordPresence(true);
+        QVERIFY(!DiscordPresence::takeOffer(on, pipes, builtIn));
+        // the offer survives a restart of the launcher
+        AppSettings again(dir.filePath(QStringLiteral("settings.ini")));
+        QVERIFY(!DiscordPresence::takeOffer(again, pipes, builtIn));
+    }
+
     void discordNeedsAnIdAndDiscord()
     {
         DiscordPresence presence;

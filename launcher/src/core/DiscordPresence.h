@@ -23,6 +23,7 @@
 #include <QString>
 #include <QTimer>
 
+class AppSettings;
 class QLocalSocket;
 
 class DiscordPresence : public QObject {
@@ -59,7 +60,14 @@ public:
     static bool validClientId(const QString& clientId);
 
     // The pipe names tried, in order ("discord-ipc-0" ... "discord-ipc-9"); a test sets its own.
+    static QStringList defaultPipeNames();
     void setPipeNames(const QStringList& names) { m_pipes = names; }
+    // Whether Discord is running on this PC: one of its pipes is there. It neither connects nor waits.
+    static bool running(const QStringList& pipes = defaultPipeNames());
+    // The one-time offer at Play: true only the first time Discord is open while the presence is off and
+    // an ID is there to use; it is then noted, so it is never asked again whatever the answer.
+    static bool takeOffer(AppSettings& settings, const QStringList& pipes = defaultPipeNames(),
+                          const QString& builtIn = QString::fromLatin1(kBuiltInClientId));
 
     // How often a session without Discord tries again; a test sets a shorter one.
     static constexpr int kRetryMs = 45000;
