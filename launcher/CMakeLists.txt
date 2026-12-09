@@ -77,6 +77,16 @@ add_custom_command(OUTPUT "${XSEMU_RUNNER_CATALOG_CPP}"
     COMMENT "Building in runners/catalog.json"
     VERBATIM)
 set_source_files_properties("${XSEMU_RUNNER_CATALOG_CPP}" PROPERTIES SKIP_AUTOMOC ON SKIP_AUTOUIC ON)
+# XSEmu Reloaded: runners/larp-settings-map.json, built in for LarpSettingsMap (which LARP_* variable is
+# which key of larp's settings.ini or menu_style.ini, by larp version)
+set(XSEMU_LARP_SETTINGS_MAP "${CMAKE_CURRENT_SOURCE_DIR}/../runners/larp-settings-map.json")
+set(XSEMU_LARP_SETTINGS_MAP_CPP "${CMAKE_CURRENT_BINARY_DIR}/LarpSettingsMapBuiltIn.cpp")
+add_custom_command(OUTPUT "${XSEMU_LARP_SETTINGS_MAP_CPP}"
+    COMMAND "${CMAKE_COMMAND}" "-DIN=${XSEMU_LARP_SETTINGS_MAP}" "-DOUT=${XSEMU_LARP_SETTINGS_MAP_CPP}" "-DFUNC=larpSettingsMapBuiltIn" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedFile.cmake"
+    DEPENDS "${XSEMU_LARP_SETTINGS_MAP}" "${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedFile.cmake"
+    COMMENT "Building in runners/larp-settings-map.json"
+    VERBATIM)
+set_source_files_properties("${XSEMU_LARP_SETTINGS_MAP_CPP}" PROPERTIES SKIP_AUTOMOC ON SKIP_AUTOUIC ON)
 # XSEmu Reloaded: the launcher builds in its own list (larp only); the tests build in upstream XSEmu's
 # list at 56518da0 instead (scripts/test_data/upstream_catalog.json), which has a runner of every kind
 # for them to try the launcher's logic on. tst_runnercatalog also checks the real list on its own.
@@ -128,6 +138,7 @@ add_library(xsemu_core STATIC
     src/core/HardwareInfo.cpp src/core/HardwareInfo.h
     src/core/LaunchConfig.cpp src/core/LaunchConfig.h
     src/core/ModDeploy.cpp src/core/ModDeploy.h
+    src/core/LarpSettingsMap.cpp src/core/LarpSettingsMap.h "${XSEMU_LARP_SETTINGS_MAP_CPP}"
     src/core/ModLibrary.cpp src/core/ModLibrary.h
     src/core/ModMenu.cpp src/core/ModMenu.h
     src/core/NativeWindow.cpp src/core/NativeWindow.h

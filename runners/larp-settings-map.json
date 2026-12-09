@@ -1,0 +1,2071 @@
+{
+  "source": "github.com/larpcity/larp (scripts/gen_larp_settings_map.py)",
+  "versions": {
+    "v1.2.3": [
+      {
+        "variable": "LARP_NO_ADVISOR",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "advisor",
+        "values": [
+          "1",
+          "0"
+        ]
+      },
+      {
+        "variable": "LARP_CONTROLS",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "controls",
+        "values": [
+          "auto",
+          "mnk",
+          "pad"
+        ]
+      },
+      {
+        "variable": "LARP_DISPLAY_MODE",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "display_mode",
+        "values": [
+          "windowed",
+          "borderless"
+        ]
+      },
+      {
+        "variable": "LARP_DS_TRIGGERS",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "ds_triggers",
+        "values": [
+          "auto",
+          "1",
+          "0"
+        ]
+      },
+      {
+        "variable": "LARP_FG_BACKEND",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "fg_backend",
+        "values": [
+          "ngx",
+          "streamline"
+        ]
+      },
+      {
+        "variable": "LARP_MFG_UNLOCKER",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "mfg_unlocker",
+        "values": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "variable": "LARP_PANEL_COLOR",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "panel_color",
+        "values": [
+          "black",
+          "plum",
+          "graphite",
+          "navy",
+          "petrol",
+          "forest",
+          "wine",
+          "violet",
+          "brown",
+          "midnight"
+        ]
+      },
+      {
+        "variable": "LARP_PANEL_CORNER",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "panel_corner",
+        "values": [
+          "top-left",
+          "top-right",
+          "bottom-left",
+          "bottom-right"
+        ]
+      },
+      {
+        "variable": "LARP_PANEL_OPACITY",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "panel_opacity",
+        "values": [
+          "50",
+          "0",
+          "25",
+          "75",
+          "100"
+        ]
+      },
+      {
+        "variable": "LARP_PANEL_SCALE",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "panel_scale",
+        "values": [
+          "50",
+          "60",
+          "70",
+          "80",
+          "90",
+          "100",
+          "110",
+          "120",
+          "130",
+          "140",
+          "150"
+        ]
+      },
+      {
+        "variable": "LARP_PANEL_SMALL_DETAIL",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "panel_small_detail",
+        "values": [
+          "1",
+          "0"
+        ]
+      },
+      {
+        "variable": "LARP_PERF_OVERLAY",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "perf_overlay",
+        "values": [
+          "0",
+          "mini",
+          "1"
+        ]
+      },
+      {
+        "variable": "LARP_PROMPTS",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "prompts",
+        "values": [
+          "auto",
+          "xbox",
+          "playstation",
+          "keys"
+        ]
+      },
+      {
+        "variable": "LARP_STRETCH",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "stretch",
+        "values": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "variable": "LARP_EXPOSURE",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "exposure",
+        "values": [
+          "-2.0",
+          "-1.5",
+          "-1.0",
+          "-0.75",
+          "-0.5",
+          "-0.25",
+          "0.0",
+          "+0.25",
+          "+0.5",
+          "+0.75",
+          "+1.0",
+          "+1.5",
+          "+2.0"
+        ]
+      },
+      {
+        "variable": "LARP_FIRST_PERSON",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "first_person",
+        "values": [
+          "off",
+          "on"
+        ]
+      },
+      {
+        "variable": "LARP_FRAME_GENERATION",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "frame_generation",
+        "values": [
+          "off",
+          "2x",
+          "3x",
+          "4x",
+          "5x",
+          "6x"
+        ]
+      },
+      {
+        "variable": "LARP_FRAME_GENERATOR",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "frame_generator",
+        "values": [
+          "dlss",
+          "fsr",
+          "mvfg",
+          "ditto"
+        ]
+      },
+      {
+        "variable": "LARP_FRAME_RATE",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "frame_rate",
+        "values": [
+          "30",
+          "40",
+          "60"
+        ]
+      },
+      {
+        "variable": "LARP_HUD_PLACEMENT",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "hud_placement",
+        "values": [
+          "centered",
+          "screen edges"
+        ]
+      },
+      {
+        "variable": "LARP_HUD_SCALE",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "hud_scale",
+        "values": [
+          "50%",
+          "75%",
+          "100%",
+          "125%",
+          "150%"
+        ]
+      },
+      {
+        "variable": "LARP_LANGUAGE",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "language",
+        "values": [
+          "en",
+          "de",
+          "fr",
+          "pl",
+          "tr",
+          "zh-CN",
+          "zh-TW",
+          "es",
+          "pt-BR",
+          "ru"
+        ]
+      },
+      {
+        "variable": "LARP_CVV",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "nvapi_cvv",
+        "values": [
+          "off",
+          "on"
+        ]
+      },
+      {
+        "variable": "LARP_REFLEX",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "reflex",
+        "values": [
+          "off",
+          "on",
+          "boost"
+        ]
+      },
+      {
+        "variable": "LARP_RESOLUTION",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "resolution",
+        "values": [
+          "3840x2160",
+          "5120x1440",
+          "3440x1440",
+          "2560x1440",
+          "1920x1080",
+          "1664x936",
+          "1280x720"
+        ]
+      },
+      {
+        "variable": "LARP_TEXTURE_DETAIL",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "texture_detail",
+        "values": [
+          "full",
+          "1 level down",
+          "2 levels down"
+        ]
+      },
+      {
+        "variable": "LARP_UPSCALER",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "upscaler",
+        "values": [
+          "off",
+          "dlss",
+          "fsr",
+          "dittosr"
+        ]
+      },
+      {
+        "variable": "LARP_UPSCALER_SCALE",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "upscaler_mode",
+        "values": [
+          "native",
+          "ultra quality",
+          "quality",
+          "balanced",
+          "performance",
+          "ultra performance"
+        ]
+      },
+      {
+        "variable": "LARP_SHARPENING",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "upscaler_sharpening",
+        "values": [
+          "off",
+          "0.1",
+          "0.2",
+          "0.3",
+          "0.4",
+          "0.5",
+          "0.6",
+          "0.7",
+          "0.8",
+          "0.9",
+          "1"
+        ]
+      }
+    ],
+    "v1.2.4": [
+      {
+        "variable": "LARP_NO_ADVISOR",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "advisor",
+        "values": [
+          "1",
+          "0"
+        ]
+      },
+      {
+        "variable": "LARP_CONTROLS",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "controls",
+        "values": [
+          "auto",
+          "mnk",
+          "pad"
+        ]
+      },
+      {
+        "variable": "LARP_DISPLAY_MODE",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "display_mode",
+        "values": [
+          "windowed",
+          "borderless"
+        ]
+      },
+      {
+        "variable": "LARP_DS_HAPTICS",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "ds_haptics",
+        "values": [
+          "auto",
+          "1",
+          "0"
+        ]
+      },
+      {
+        "variable": "LARP_DS_LIGHTBAR",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "ds_lightbar",
+        "values": [
+          "dynamic",
+          "off",
+          "blue",
+          "red",
+          "amber",
+          "magenta",
+          "white"
+        ]
+      },
+      {
+        "variable": "LARP_DS_TRIGGER_STRENGTH",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "ds_trigger_strength",
+        "values": [
+          "strong",
+          "medium",
+          "weak",
+          "off"
+        ]
+      },
+      {
+        "variable": "LARP_DS_TRIGGERS",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "ds_triggers",
+        "values": [
+          "auto",
+          "1",
+          "0"
+        ]
+      },
+      {
+        "variable": "LARP_FG_BACKEND",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "fg_backend",
+        "values": [
+          "ngx",
+          "streamline"
+        ]
+      },
+      {
+        "variable": "LARP_HAPTICS_GAIN_DB",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "haptics_gain",
+        "values": [
+          "8",
+          "0",
+          "4",
+          "6",
+          "10",
+          "12",
+          "14"
+        ]
+      },
+      {
+        "variable": "LARP_MFG_UNLOCKER",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "mfg_unlocker",
+        "values": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "variable": "LARP_PANEL_COLOR",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "panel_color",
+        "values": [
+          "black",
+          "plum",
+          "graphite",
+          "navy",
+          "petrol",
+          "forest",
+          "wine",
+          "violet",
+          "brown",
+          "midnight"
+        ]
+      },
+      {
+        "variable": "LARP_PANEL_CORNER",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "panel_corner",
+        "values": [
+          "top-left",
+          "top-right",
+          "bottom-left",
+          "bottom-right"
+        ]
+      },
+      {
+        "variable": "LARP_PANEL_OPACITY",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "panel_opacity",
+        "values": [
+          "50",
+          "0",
+          "25",
+          "75",
+          "100"
+        ]
+      },
+      {
+        "variable": "LARP_PANEL_SCALE",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "panel_scale",
+        "values": [
+          "50",
+          "60",
+          "70",
+          "80",
+          "90",
+          "100",
+          "110",
+          "120",
+          "130",
+          "140",
+          "150"
+        ]
+      },
+      {
+        "variable": "LARP_PANEL_SMALL_DETAIL",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "panel_small_detail",
+        "values": [
+          "1",
+          "0"
+        ]
+      },
+      {
+        "variable": "LARP_PERF_OVERLAY",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "perf_overlay",
+        "values": [
+          "0",
+          "mini",
+          "1"
+        ]
+      },
+      {
+        "variable": "LARP_PROMPTS",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "prompts",
+        "values": [
+          "auto",
+          "xbox",
+          "playstation",
+          "keys"
+        ]
+      },
+      {
+        "variable": "LARP_STRETCH",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "stretch",
+        "values": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "variable": "LARP_EXPOSURE",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "exposure",
+        "values": [
+          "-2.0",
+          "-1.5",
+          "-1.0",
+          "-0.75",
+          "-0.5",
+          "-0.25",
+          "0.0",
+          "+0.25",
+          "+0.5",
+          "+0.75",
+          "+1.0",
+          "+1.5",
+          "+2.0"
+        ]
+      },
+      {
+        "variable": "LARP_FIRST_PERSON",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "first_person",
+        "values": [
+          "off",
+          "on"
+        ]
+      },
+      {
+        "variable": "LARP_FRAME_GENERATION",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "frame_generation",
+        "values": [
+          "off",
+          "2x",
+          "3x",
+          "4x",
+          "5x",
+          "6x"
+        ]
+      },
+      {
+        "variable": "LARP_FRAME_GENERATOR",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "frame_generator",
+        "values": [
+          "dlss",
+          "fsr",
+          "mvfg",
+          "ditto"
+        ]
+      },
+      {
+        "variable": "LARP_FRAME_RATE",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "frame_rate",
+        "values": [
+          "30",
+          "40",
+          "60"
+        ]
+      },
+      {
+        "variable": "LARP_HUD_PLACEMENT",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "hud_placement",
+        "values": [
+          "centered",
+          "screen edges"
+        ]
+      },
+      {
+        "variable": "LARP_HUD_SCALE",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "hud_scale",
+        "values": [
+          "50%",
+          "75%",
+          "100%",
+          "125%",
+          "150%"
+        ]
+      },
+      {
+        "variable": "LARP_LANGUAGE",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "language",
+        "values": [
+          "en",
+          "de",
+          "fr",
+          "pl",
+          "tr",
+          "zh-CN",
+          "zh-TW",
+          "es",
+          "pt-BR",
+          "ru",
+          "it"
+        ]
+      },
+      {
+        "variable": "LARP_CVV",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "nvapi_cvv",
+        "values": [
+          "off",
+          "on"
+        ]
+      },
+      {
+        "variable": "LARP_REFLEX",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "reflex",
+        "values": [
+          "off",
+          "on",
+          "boost"
+        ]
+      },
+      {
+        "variable": "LARP_RESOLUTION",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "resolution",
+        "values": [
+          "3840x2160",
+          "5120x1440",
+          "3440x1440",
+          "2560x1440",
+          "1920x1080",
+          "1664x936",
+          "1280x720"
+        ]
+      },
+      {
+        "variable": "LARP_TEXTURE_DETAIL",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "texture_detail",
+        "values": [
+          "full",
+          "1 level down",
+          "2 levels down"
+        ]
+      },
+      {
+        "variable": "LARP_UPSCALER",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "upscaler",
+        "values": [
+          "off",
+          "dlss",
+          "fsr",
+          "dittosr"
+        ]
+      },
+      {
+        "variable": "LARP_UPSCALER_SCALE",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "upscaler_mode",
+        "values": [
+          "native",
+          "ultra quality",
+          "quality",
+          "balanced",
+          "performance",
+          "ultra performance"
+        ]
+      },
+      {
+        "variable": "LARP_SHARPENING",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "upscaler_sharpening",
+        "values": [
+          "off",
+          "0.1",
+          "0.2",
+          "0.3",
+          "0.4",
+          "0.5",
+          "0.6",
+          "0.7",
+          "0.8",
+          "0.9",
+          "1"
+        ]
+      }
+    ],
+    "v1.2.5": [
+      {
+        "variable": "LARP_NO_ADVISOR",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "advisor",
+        "values": [
+          "1",
+          "0"
+        ]
+      },
+      {
+        "variable": "LARP_CONTROLS",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "controls",
+        "values": [
+          "auto",
+          "mnk",
+          "pad"
+        ]
+      },
+      {
+        "variable": "LARP_DISPLAY_MODE",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "display_mode",
+        "values": [
+          "windowed",
+          "borderless"
+        ]
+      },
+      {
+        "variable": "LARP_DS_HAPTICS",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "ds_haptics",
+        "values": [
+          "auto",
+          "1",
+          "0"
+        ]
+      },
+      {
+        "variable": "LARP_DS_LIGHTBAR",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "ds_lightbar",
+        "values": [
+          "dynamic",
+          "off",
+          "blue",
+          "red",
+          "amber",
+          "magenta",
+          "white"
+        ]
+      },
+      {
+        "variable": "LARP_DS_TRIGGER_STRENGTH",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "ds_trigger_strength",
+        "values": [
+          "strong",
+          "medium",
+          "weak",
+          "off"
+        ]
+      },
+      {
+        "variable": "LARP_DS_TRIGGERS",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "ds_triggers",
+        "values": [
+          "auto",
+          "1",
+          "0"
+        ]
+      },
+      {
+        "variable": "LARP_FG_BACKEND",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "fg_backend",
+        "values": [
+          "ngx",
+          "streamline"
+        ]
+      },
+      {
+        "variable": "LARP_HAPTICS_GAIN_DB",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "haptics_gain",
+        "values": [
+          "8",
+          "0",
+          "4",
+          "6",
+          "10",
+          "12",
+          "14"
+        ]
+      },
+      {
+        "variable": "LARP_MFG_UNLOCKER",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "mfg_unlocker",
+        "values": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "variable": "LARP_PANEL_COLOR",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "panel_color",
+        "values": [
+          "black",
+          "plum",
+          "graphite",
+          "navy",
+          "petrol",
+          "forest",
+          "wine",
+          "violet",
+          "brown",
+          "midnight"
+        ]
+      },
+      {
+        "variable": "LARP_PANEL_CORNER",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "panel_corner",
+        "values": [
+          "top-left",
+          "top-right",
+          "bottom-left",
+          "bottom-right"
+        ]
+      },
+      {
+        "variable": "LARP_PANEL_OPACITY",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "panel_opacity",
+        "values": [
+          "50",
+          "0",
+          "25",
+          "75",
+          "100"
+        ]
+      },
+      {
+        "variable": "LARP_PANEL_SCALE",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "panel_scale",
+        "values": [
+          "50",
+          "60",
+          "70",
+          "80",
+          "90",
+          "100",
+          "110",
+          "120",
+          "130",
+          "140",
+          "150"
+        ]
+      },
+      {
+        "variable": "LARP_PANEL_SMALL_DETAIL",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "panel_small_detail",
+        "values": [
+          "1",
+          "0"
+        ]
+      },
+      {
+        "variable": "LARP_PERF_OVERLAY",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "perf_overlay",
+        "values": [
+          "0",
+          "mini",
+          "1"
+        ]
+      },
+      {
+        "variable": "LARP_PROMPTS",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "prompts",
+        "values": [
+          "auto",
+          "xbox",
+          "playstation",
+          "keys"
+        ]
+      },
+      {
+        "variable": "LARP_STRETCH",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "stretch",
+        "values": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "variable": "LARP_EXPOSURE",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "exposure",
+        "values": [
+          "-2.0",
+          "-1.5",
+          "-1.0",
+          "-0.75",
+          "-0.5",
+          "-0.25",
+          "0.0",
+          "+0.25",
+          "+0.5",
+          "+0.75",
+          "+1.0",
+          "+1.5",
+          "+2.0"
+        ]
+      },
+      {
+        "variable": "LARP_FIRST_PERSON",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "first_person",
+        "values": [
+          "off",
+          "on"
+        ]
+      },
+      {
+        "variable": "LARP_FRAME_GENERATION",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "frame_generation",
+        "values": [
+          "off",
+          "2x",
+          "3x",
+          "4x",
+          "5x",
+          "6x"
+        ]
+      },
+      {
+        "variable": "LARP_FRAME_GENERATOR",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "frame_generator",
+        "values": [
+          "dlss",
+          "fsr",
+          "mvfg",
+          "ditto"
+        ]
+      },
+      {
+        "variable": "LARP_FRAME_RATE",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "frame_rate",
+        "values": [
+          "30",
+          "40",
+          "60"
+        ]
+      },
+      {
+        "variable": "LARP_HUD_PLACEMENT",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "hud_placement",
+        "values": [
+          "centered",
+          "screen edges"
+        ]
+      },
+      {
+        "variable": "LARP_HUD_SCALE",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "hud_scale",
+        "values": [
+          "50%",
+          "75%",
+          "100%",
+          "125%",
+          "150%"
+        ]
+      },
+      {
+        "variable": "LARP_LANGUAGE",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "language",
+        "values": [
+          "en",
+          "de",
+          "fr",
+          "pl",
+          "tr",
+          "zh-CN",
+          "zh-TW",
+          "es",
+          "pt-BR",
+          "ru",
+          "it"
+        ]
+      },
+      {
+        "variable": "LARP_CVV",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "nvapi_cvv",
+        "values": [
+          "off",
+          "on"
+        ]
+      },
+      {
+        "variable": "LARP_REFLEX",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "reflex",
+        "values": [
+          "off",
+          "on",
+          "boost"
+        ]
+      },
+      {
+        "variable": "LARP_RESOLUTION",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "resolution",
+        "values": [
+          "3840x2160",
+          "5120x1440",
+          "3440x1440",
+          "2560x1440",
+          "1920x1080",
+          "1664x936",
+          "1280x720"
+        ]
+      },
+      {
+        "variable": "LARP_TEXTURE_DETAIL",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "texture_detail",
+        "values": [
+          "full",
+          "1 level down",
+          "2 levels down"
+        ]
+      },
+      {
+        "variable": "LARP_UPSCALER",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "upscaler",
+        "values": [
+          "off",
+          "dlss",
+          "fsr",
+          "dittosr"
+        ]
+      },
+      {
+        "variable": "LARP_UPSCALER_SCALE",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "upscaler_mode",
+        "values": [
+          "native",
+          "ultra quality",
+          "quality",
+          "balanced",
+          "performance",
+          "ultra performance"
+        ]
+      },
+      {
+        "variable": "LARP_SHARPENING",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "upscaler_sharpening",
+        "values": [
+          "off",
+          "0.1",
+          "0.2",
+          "0.3",
+          "0.4",
+          "0.5",
+          "0.6",
+          "0.7",
+          "0.8",
+          "0.9",
+          "1"
+        ]
+      }
+    ],
+    "v1.2.6-rc.2": [
+      {
+        "variable": "LARP_NO_ADVISOR",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "advisor",
+        "values": [
+          "1",
+          "0"
+        ]
+      },
+      {
+        "variable": "LARP_CONTROLS",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "controls",
+        "values": [
+          "auto",
+          "mnk",
+          "pad"
+        ]
+      },
+      {
+        "variable": "LARP_DISPLAY_MODE",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "display_mode",
+        "values": [
+          "windowed",
+          "borderless"
+        ]
+      },
+      {
+        "variable": "LARP_DS_HAPTICS",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "ds_haptics",
+        "values": [
+          "auto",
+          "1",
+          "0"
+        ]
+      },
+      {
+        "variable": "LARP_DS_LIGHTBAR",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "ds_lightbar",
+        "values": [
+          "dynamic",
+          "off",
+          "blue",
+          "red",
+          "amber",
+          "magenta",
+          "white"
+        ]
+      },
+      {
+        "variable": "LARP_DS_TRIGGER_STRENGTH",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "ds_trigger_strength",
+        "values": [
+          "strong",
+          "medium",
+          "weak",
+          "off"
+        ]
+      },
+      {
+        "variable": "LARP_DS_TRIGGERS",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "ds_triggers",
+        "values": [
+          "auto",
+          "1",
+          "0"
+        ]
+      },
+      {
+        "variable": "LARP_FG_BACKEND",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "fg_backend",
+        "values": [
+          "ngx",
+          "streamline"
+        ]
+      },
+      {
+        "variable": "LARP_HAPTICS_GAIN_DB",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "haptics_gain",
+        "values": [
+          "8",
+          "0",
+          "4",
+          "6",
+          "10",
+          "12",
+          "14"
+        ]
+      },
+      {
+        "variable": "LARP_MFG_UNLOCKER",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "mfg_unlocker",
+        "values": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "variable": "LARP_PANEL_COLOR",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "panel_color",
+        "values": [
+          "black",
+          "plum",
+          "graphite",
+          "navy",
+          "petrol",
+          "forest",
+          "wine",
+          "violet",
+          "brown",
+          "midnight"
+        ]
+      },
+      {
+        "variable": "LARP_PANEL_CORNER",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "panel_corner",
+        "values": [
+          "top-left",
+          "top-right",
+          "bottom-left",
+          "bottom-right"
+        ]
+      },
+      {
+        "variable": "LARP_PANEL_OPACITY",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "panel_opacity",
+        "values": [
+          "50",
+          "0",
+          "25",
+          "75",
+          "100"
+        ]
+      },
+      {
+        "variable": "LARP_PANEL_SCALE",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "panel_scale",
+        "values": [
+          "50",
+          "60",
+          "70",
+          "80",
+          "90",
+          "100",
+          "110",
+          "120",
+          "130",
+          "140",
+          "150"
+        ]
+      },
+      {
+        "variable": "LARP_PANEL_SMALL_DETAIL",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "panel_small_detail",
+        "values": [
+          "1",
+          "0"
+        ]
+      },
+      {
+        "variable": "LARP_PERF_OVERLAY",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "perf_overlay",
+        "values": [
+          "0",
+          "mini",
+          "1"
+        ]
+      },
+      {
+        "variable": "LARP_PROMPTS",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "prompts",
+        "values": [
+          "auto",
+          "xbox",
+          "playstation",
+          "keys"
+        ]
+      },
+      {
+        "variable": "LARP_STRETCH",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "stretch",
+        "values": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "variable": "LARP_EXPOSURE",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "exposure",
+        "values": [
+          "-2.0",
+          "-1.5",
+          "-1.0",
+          "-0.75",
+          "-0.5",
+          "-0.25",
+          "0.0",
+          "+0.25",
+          "+0.5",
+          "+0.75",
+          "+1.0",
+          "+1.5",
+          "+2.0"
+        ]
+      },
+      {
+        "variable": "LARP_FIRST_PERSON",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "first_person",
+        "values": [
+          "off",
+          "on"
+        ]
+      },
+      {
+        "variable": "LARP_FRAME_GENERATION",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "frame_generation",
+        "values": [
+          "off",
+          "2x",
+          "3x",
+          "4x",
+          "5x",
+          "6x"
+        ]
+      },
+      {
+        "variable": "LARP_FRAME_GENERATOR",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "frame_generator",
+        "values": [
+          "dlss",
+          "fsr",
+          "mvfg",
+          "ditto"
+        ]
+      },
+      {
+        "variable": "LARP_FRAME_RATE",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "frame_rate",
+        "values": [
+          "30",
+          "40",
+          "60"
+        ]
+      },
+      {
+        "variable": "LARP_HUD_PLACEMENT",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "hud_placement",
+        "values": [
+          "centered",
+          "screen edges"
+        ]
+      },
+      {
+        "variable": "LARP_HUD_SCALE",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "hud_scale",
+        "values": [
+          "50%",
+          "75%",
+          "100%",
+          "125%",
+          "150%"
+        ]
+      },
+      {
+        "variable": "LARP_LANGUAGE",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "language",
+        "values": [
+          "en",
+          "de",
+          "fr",
+          "pl",
+          "tr",
+          "zh-CN",
+          "zh-TW",
+          "es",
+          "pt-BR",
+          "ru",
+          "it"
+        ]
+      },
+      {
+        "variable": "LARP_CVV",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "nvapi_cvv",
+        "values": [
+          "off",
+          "on"
+        ]
+      },
+      {
+        "variable": "LARP_REFLEX",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "reflex",
+        "values": [
+          "off",
+          "on",
+          "boost"
+        ]
+      },
+      {
+        "variable": "LARP_RESOLUTION",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "resolution",
+        "values": [
+          "3840x2160",
+          "5120x1440",
+          "3440x1440",
+          "2560x1440",
+          "1920x1080",
+          "1664x936",
+          "1280x720"
+        ]
+      },
+      {
+        "variable": "LARP_TEXTURE_DETAIL",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "texture_detail",
+        "values": [
+          "full",
+          "1 level down",
+          "2 levels down"
+        ]
+      },
+      {
+        "variable": "LARP_UPSCALER",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "upscaler",
+        "values": [
+          "off",
+          "dlss",
+          "fsr",
+          "dittosr"
+        ]
+      },
+      {
+        "variable": "LARP_UPSCALER_SCALE",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "upscaler_mode",
+        "values": [
+          "native",
+          "ultra quality",
+          "quality",
+          "balanced",
+          "performance",
+          "ultra performance"
+        ]
+      },
+      {
+        "variable": "LARP_SHARPENING",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "upscaler_sharpening",
+        "values": [
+          "off",
+          "0.1",
+          "0.2",
+          "0.3",
+          "0.4",
+          "0.5",
+          "0.6",
+          "0.7",
+          "0.8",
+          "0.9",
+          "1"
+        ]
+      }
+    ],
+    "v1.3.0-rc.1": [
+      {
+        "variable": "LARP_NO_ADVISOR",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "advisor",
+        "values": [
+          "1",
+          "0"
+        ]
+      },
+      {
+        "variable": "LARP_CONTROLS",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "controls",
+        "values": [
+          "auto",
+          "mnk",
+          "pad"
+        ]
+      },
+      {
+        "variable": "LARP_DISPLAY_MODE",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "display_mode",
+        "values": [
+          "windowed",
+          "borderless"
+        ]
+      },
+      {
+        "variable": "LARP_DS_HAPTICS",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "ds_haptics",
+        "values": [
+          "auto",
+          "1",
+          "0"
+        ]
+      },
+      {
+        "variable": "LARP_DS_LIGHTBAR",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "ds_lightbar",
+        "values": [
+          "dynamic",
+          "off",
+          "blue",
+          "red",
+          "amber",
+          "magenta",
+          "white"
+        ]
+      },
+      {
+        "variable": "LARP_DS_TRIGGER_STRENGTH",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "ds_trigger_strength",
+        "values": [
+          "strong",
+          "medium",
+          "weak",
+          "off"
+        ]
+      },
+      {
+        "variable": "LARP_DS_TRIGGERS",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "ds_triggers",
+        "values": [
+          "auto",
+          "1",
+          "0"
+        ]
+      },
+      {
+        "variable": "LARP_FG_BACKEND",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "fg_backend",
+        "values": [
+          "ngx",
+          "streamline"
+        ]
+      },
+      {
+        "variable": "LARP_HAPTICS_GAIN_DB",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "haptics_gain",
+        "values": [
+          "8",
+          "0",
+          "4",
+          "6",
+          "10",
+          "12",
+          "14"
+        ]
+      },
+      {
+        "variable": "LARP_MFG_UNLOCKER",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "mfg_unlocker",
+        "values": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "variable": "LARP_PANEL_COLOR",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "panel_color",
+        "values": [
+          "black",
+          "plum",
+          "graphite",
+          "navy",
+          "petrol",
+          "forest",
+          "wine",
+          "violet",
+          "brown",
+          "midnight"
+        ]
+      },
+      {
+        "variable": "LARP_PANEL_CORNER",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "panel_corner",
+        "values": [
+          "top-left",
+          "top-right",
+          "bottom-left",
+          "bottom-right"
+        ]
+      },
+      {
+        "variable": "LARP_PANEL_OPACITY",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "panel_opacity",
+        "values": [
+          "50",
+          "0",
+          "25",
+          "75",
+          "100"
+        ]
+      },
+      {
+        "variable": "LARP_PANEL_SCALE",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "panel_scale",
+        "values": [
+          "50",
+          "60",
+          "70",
+          "80",
+          "90",
+          "100",
+          "110",
+          "120",
+          "130",
+          "140",
+          "150"
+        ]
+      },
+      {
+        "variable": "LARP_PANEL_SMALL_DETAIL",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "panel_small_detail",
+        "values": [
+          "1",
+          "0"
+        ]
+      },
+      {
+        "variable": "LARP_PERF_OVERLAY",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "perf_overlay",
+        "values": [
+          "0",
+          "mini",
+          "1"
+        ]
+      },
+      {
+        "variable": "LARP_PROMPTS",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "prompts",
+        "values": [
+          "auto",
+          "xbox",
+          "playstation",
+          "keys"
+        ]
+      },
+      {
+        "variable": "LARP_STRETCH",
+        "file": "menu_style.ini",
+        "section": "",
+        "key": "stretch",
+        "values": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "variable": "LARP_EXPOSURE",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "exposure",
+        "values": [
+          "-2.0",
+          "-1.5",
+          "-1.0",
+          "-0.75",
+          "-0.5",
+          "-0.25",
+          "0.0",
+          "+0.25",
+          "+0.5",
+          "+0.75",
+          "+1.0",
+          "+1.5",
+          "+2.0"
+        ]
+      },
+      {
+        "variable": "LARP_FIRST_PERSON",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "first_person",
+        "values": [
+          "off",
+          "on"
+        ]
+      },
+      {
+        "variable": "LARP_FRAME_GENERATION",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "frame_generation",
+        "values": [
+          "off",
+          "2x",
+          "3x",
+          "4x",
+          "5x",
+          "6x"
+        ]
+      },
+      {
+        "variable": "LARP_FRAME_GENERATOR",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "frame_generator",
+        "values": [
+          "dlss",
+          "fsr",
+          "mvfg",
+          "ditto"
+        ]
+      },
+      {
+        "variable": "LARP_FRAME_RATE",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "frame_rate",
+        "values": [
+          "30",
+          "40",
+          "60"
+        ]
+      },
+      {
+        "variable": "LARP_HUD_PLACEMENT",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "hud_placement",
+        "values": [
+          "centered",
+          "screen edges"
+        ]
+      },
+      {
+        "variable": "LARP_HUD_SCALE",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "hud_scale",
+        "values": [
+          "50%",
+          "75%",
+          "100%",
+          "125%",
+          "150%"
+        ]
+      },
+      {
+        "variable": "LARP_LANGUAGE",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "language",
+        "values": [
+          "en",
+          "de",
+          "fr",
+          "pl",
+          "tr",
+          "zh-CN",
+          "zh-TW",
+          "es",
+          "pt-BR",
+          "ru",
+          "it"
+        ]
+      },
+      {
+        "variable": "LARP_CVV",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "nvapi_cvv",
+        "values": [
+          "off",
+          "on"
+        ]
+      },
+      {
+        "variable": "LARP_REFLEX",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "reflex",
+        "values": [
+          "off",
+          "on",
+          "boost"
+        ]
+      },
+      {
+        "variable": "LARP_RESOLUTION",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "resolution",
+        "values": [
+          "3840x2160",
+          "5120x1440",
+          "3440x1440",
+          "2560x1440",
+          "1920x1080",
+          "1664x936",
+          "1280x720"
+        ]
+      },
+      {
+        "variable": "LARP_TEXTURE_DETAIL",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "texture_detail",
+        "values": [
+          "full",
+          "1 level down",
+          "2 levels down"
+        ]
+      },
+      {
+        "variable": "LARP_UPSCALER",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "upscaler",
+        "values": [
+          "off",
+          "dlss",
+          "fsr",
+          "dittosr"
+        ]
+      },
+      {
+        "variable": "LARP_UPSCALER_SCALE",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "upscaler_mode",
+        "values": [
+          "native",
+          "ultra quality",
+          "quality",
+          "balanced",
+          "performance",
+          "ultra performance"
+        ]
+      },
+      {
+        "variable": "LARP_SHARPENING",
+        "file": "settings.ini",
+        "section": "picture",
+        "key": "upscaler_sharpening",
+        "values": [
+          "off",
+          "0.1",
+          "0.2",
+          "0.3",
+          "0.4",
+          "0.5",
+          "0.6",
+          "0.7",
+          "0.8",
+          "0.9",
+          "1"
+        ]
+      }
+    ]
+  }
+}
