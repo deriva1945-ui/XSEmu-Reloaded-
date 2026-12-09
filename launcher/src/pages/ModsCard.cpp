@@ -43,6 +43,8 @@ ModsCard::ModsCard(Services& services, bool manage, QWidget* parent)
         if (key == QLatin1String(AppSettings::Key::GameOverrides) || key == QLatin1String(AppSettings::Key::DefaultRunner))
             refresh();
     });
+    // XSEmu Reloaded: the "takes effect at the next Play" line follows the game starting and ending
+    connect(&m_s.emulator, &EmulatorController::stateChanged, this, &ModsCard::refreshLater);
 }
 
 // the rows are rebuilt once the click or switch that changed them has returned: rebuilding deletes
@@ -87,6 +89,35 @@ void ModsCard::refresh()
     how->setObjectName(QStringLiteral("modsHow"));
     how->setContentsMargins(16, 12, 16, 12);
     add(how);
+    // XSEmu Reloaded: a change while the game plays touches nothing of the run; it is for the next Play
+    if (m_s.emulator.isActive() && m_s.emulator.game().titleId() == id) {
+        auto* playing = wrapped(XT("The game is playing: what you change here takes effect at the next Play. The files in place for this run stay until it ends."),
+                                Label::Style::Small, Theme::Role::Warning);
+        playing->setObjectName(QStringLiteral("modsWhilePlaying"));
+        playing->setContentsMargins(16, 12, 16, 12);
+        add(playing);
+    }
+    // XSEmu Reloaded: larp's own loader against these mods (name clashes, the global folder, winmm.dll
+    // with the MFG unlocker, ViceHook plugins on an older larp); warnings only
+    if (runner && ModDeploy::isLarp(*runner)) {
+        ModDeploy::LarpLoader loader;
+        const RunnerManager::Status st = m_s.runners.status(runner->id);
+        loader.program = st.executable;
+        loader.version = st.installedVersion;
+        const QHash<QString, bool> choices = m_s.settings.runnerOptions(runner->id, id);
+        for (const RunnerSpec::Option& option : runner->options) {
+            if (option.key == QLatin1String("mfgUnlocker"))
+                loader.mfgUnlocker = RunnerSpec::optionOn(option, choices);
+        }
+        loader.localAppData = qEnvironmentVariable("LOCALAPPDATA");
+        const QStringList warnings = ModDeploy::loaderWarnings(*runner, plan, loader);
+        if (!warnings.isEmpty()) {
+            auto* warn = wrapped(warnings.join(QLatin1Char('\n')), Label::Style::Small, Theme::Role::Warning);
+            warn->setObjectName(QStringLiteral("modsLoaderWarnings"));
+            warn->setContentsMargins(16, 12, 16, 12);
+            add(warn);
+        }
+    }
 
     const qsizetype enabled = plan.mods.size();
     m_count->setText(order.isEmpty() ? XT("None") : XT("%1 of %2 on").arg(enabled).arg(order.size()));

@@ -275,32 +275,38 @@ private slots:
     {
         QTest::addColumn<QString>("prefix");
         QTest::addColumn<bool>("updateUsable");
-        QTest::newRow("update archive with Larp/") << QStringLiteral("Larp/") << true;
-        QTest::newRow("update archive with bin/ at the top") << QString() << true;
-        QTest::newRow("update archive without the program") << QStringLiteral("none") << false;
+        QTest::addColumn<QString>("tag");
+        QTest::newRow("update archive with Larp/") << QStringLiteral("Larp/") << true << QStringLiteral("v1.2.4");
+        QTest::newRow("update archive with bin/ at the top") << QString() << true << QStringLiteral("v1.2.4");
+        QTest::newRow("update archive without the program") << QStringLiteral("none") << false << QStringLiteral("v1.2.4");
+        // LarpCity's newer releases: the same layout (Larp\ at the top), extracted over the install
+        QTest::newRow("v1.2.5") << QStringLiteral("Larp/") << true << QStringLiteral("v1.2.5");
+        QTest::newRow("v1.2.6-rc.2") << QStringLiteral("Larp/") << true << QStringLiteral("v1.2.6-rc.2");
+        QTest::newRow("v1.3.0-rc.1") << QStringLiteral("Larp/") << true << QStringLiteral("v1.3.0-rc.1");
     }
 
     void anUpdateOverTheInstalledLarpLands()
     {
         QFETCH(QString, prefix);
         QFETCH(bool, updateUsable);
+        QFETCH(QString, tag);
         installedWithData();
         const QString pkg = m_dir.filePath(QStringLiteral("pkg-%1").arg(QTest::currentDataTag()).replace(QLatin1Char(' '), QLatin1Char('-')));
         QDir(pkg).removeRecursively();
-        put(QDir(pkg).filePath(QStringLiteral("full/Larp/bin/larp.exe")), "larp v1.2.4 full");
+        put(QDir(pkg).filePath(QStringLiteral("full/Larp/bin/larp.exe")), QStringLiteral("larp %1 full").arg(tag).toUtf8());
         put(QDir(pkg).filePath(QStringLiteral("full/Larp/README.txt")), "readme");
         if (prefix == QLatin1String("none"))
             put(QDir(pkg).filePath(QStringLiteral("update/Larp/shader-replace/a.bin")), "shader");
         else
-            put(QDir(pkg).filePath(QStringLiteral("update/%1bin/larp.exe").arg(prefix)), "larp v1.2.4 update");
-        const QString full = QDir(pkg).filePath(QStringLiteral("larp-v1.2.4-windows-FULL.zip"));
-        const QString update = QDir(pkg).filePath(QStringLiteral("larp-v1.2.4-windows-UPDATE.zip"));
+            put(QDir(pkg).filePath(QStringLiteral("update/%1bin/larp.exe").arg(prefix)), QStringLiteral("larp %1 update").arg(tag).toUtf8());
+        const QString full = QDir(pkg).filePath(QStringLiteral("larp-%1-windows-FULL.zip").arg(tag));
+        const QString update = QDir(pkg).filePath(QStringLiteral("larp-%1-windows-UPDATE.zip").arg(tag));
         QVERIFY(zip(QDir(pkg).filePath(QStringLiteral("full")), {QStringLiteral("Larp")}, full));
         QVERIFY(zip(QDir(pkg).filePath(QStringLiteral("update")), QDir(QDir(pkg).filePath(QStringLiteral("update"))).entryList(QDir::Dirs | QDir::NoDotAndDotDot), update));
 
         RunnerUpdate::Entry entry;
         entry.kind = RunnerUpdate::Kind::Release;
-        entry.tag = QStringLiteral("v1.2.4");
+        entry.tag = tag;
         entry.assetName = QFileInfo(full).fileName();
         entry.assetUrl = QUrl::fromLocalFile(full).toString();
         entry.sha256 = sha256(full);
@@ -317,15 +323,58 @@ private slots:
         QVERIFY2(done.first().at(1).toBool(), qPrintable(done.first().at(2).toString() + QStringLiteral("\n") + log));
         const RunnerManager::Status st = m.status(kId);
         QCOMPARE(st.state, RunnerManager::State::Installed);
-        QCOMPARE(st.installedVersion, QStringLiteral("v1.2.4"));
+        QCOMPARE(st.installedVersion, tag);
         QCOMPARE(st.previousVersion, QStringLiteral("v1.2.3"));
         const QString exe = QDir(larp().installDir()).filePath(larp().executable);
-        QCOMPARE(readAll(exe), updateUsable ? QByteArray("larp v1.2.4 update") : QByteArray("larp v1.2.4 full"));
+        QCOMPARE(readAll(exe), updateUsable ? QByteArray(QStringLiteral("larp %1 update").arg(tag).toUtf8()) : QByteArray(QStringLiteral("larp %1 full").arg(tag).toUtf8()));
         // the update archive carries only what changed: what it lacks comes from the installed copy
         if (updateUsable)
             QCOMPARE(readAll(QDir(larp().installDir()).filePath(QStringLiteral("Larp/bin/xinput1_4.dll"))), QByteArray("mod menu"));
         QCOMPARE(readAll(QDir(saves()).filePath(QStringLiteral("0123/4567/slot1.dat"))), QByteArray("my game"));
         QCOMPARE(readAll(QDir(runnerDir()).filePath(QStringLiteral("cache/pipelines/blobs.bin"))), QByteArray("hours of compiling"));
+    }
+
+    // LarpCity's releases after v1.2.4: their order, and that a prerelease is offered only on a channel
+    // the player picked (the real catalog's larp entry)
+    void newerLarpVersionsAndChannels()
+    {
+        QVERIFY(RunnerUpdate::isNewerTag(QStringLiteral("v1.2.5"), QStringLiteral("v1.2.4")));
+        QVERIFY(RunnerUpdate::isNewerTag(QStringLiteral("v1.2.6-rc.2"), QStringLiteral("v1.2.5")));
+        QVERIFY(RunnerUpdate::isNewerTag(QStringLiteral("v1.2.6-rc.2"), QStringLiteral("v1.2.6-rc.1")));
+        QVERIFY(!RunnerUpdate::isNewerTag(QStringLiteral("v1.2.6-rc.2"), QStringLiteral("v1.2.6")));
+        QVERIFY(RunnerUpdate::isNewerTag(QStringLiteral("v1.3.0-rc.1"), QStringLiteral("v1.2.6-rc.2")));
+        QVERIFY(!RunnerUpdate::isNewerTag(QStringLiteral("v1.2.4"), QStringLiteral("v1.3.0-rc.1")));
+        const RunnerSpec& spec = larp();
+        QVERIFY(spec.requireSha256);
+        const RunnerSpec stable = spec.forChannel(QString());
+        QVERIFY(stable.ownsTag(QStringLiteral("v1.2.5")));
+        QVERIFY(!stable.ownsTag(QStringLiteral("v1.2.6-rc.2")));
+        QVERIFY(!stable.ownsTag(QStringLiteral("v1.3.0-rc.1")));
+        QVERIFY(!stable.prereleaseVersions); // v1.2.5 is published as a prerelease: not offered on stable
+        const RunnerSpec rc = spec.forChannel(QStringLiteral("rc"));
+        QVERIFY(rc.ownsTag(QStringLiteral("v1.2.6-rc.2")));
+        QVERIFY(rc.ownsTag(QStringLiteral("v1.3.0-rc.1")));
+        QVERIFY(rc.ownsTag(QStringLiteral("v1.2.5")));
+        QVERIFY(rc.prereleaseVersions);
+    }
+
+    // the shader cache line of each release's notes, in LarpCity's words
+    void cacheImpactOfTheNewerReleases()
+    {
+        QCOMPARE(GameTuning::cacheCost(QStringLiteral("> - **Shader cache impact: NONE vs v1.2.4 and rc.1.** Translated shaders are reused.")),
+                 GameTuning::CacheCost::None);
+        QCOMPARE(GameTuning::cacheCost(QStringLiteral("> - **Shader cache impact: NONE vs v1.2.6-rc.1, v1.2.5 and v1.2.4.**\nrc.1 plus 13 reviewed Cache: NONE changes")),
+                 GameTuning::CacheCost::None);
+        // v1.3.0-rc.1: a section of its own, the translation FULL once, then a partial pipeline rebuild;
+        // an earlier line mentions v1.2.5's "Cache: NONE" fixes, which is not this release's cost
+        const QString v130 = QStringLiteral("v1.2.4 plus the reviewed Cache: NONE fixes.\n### Shader cache impact\n"
+                                            "- **Shader translation: FULL, once** (about 5 minutes on an RTX 3070 Ti).\n"
+                                            "- **Pipelines:** rebuilt for the programs whose translated output changed.");
+        QCOMPARE(GameTuning::cacheCost(v130), GameTuning::CacheCost::Full);
+        QCOMPARE(GameTuning::cacheCost(QStringLiteral("Cache: PARTIAL")), GameTuning::CacheCost::Partial);
+        QCOMPARE(GameTuning::cacheCost(QStringLiteral("Cache: shader-change")), GameTuning::CacheCost::Full);
+        QCOMPARE(GameTuning::cacheCost(QStringLiteral("Bug fixes.")), GameTuning::CacheCost::Unknown);
+        QVERIFY(!GameTuning::cacheCostText(GameTuning::CacheCost::Full).isEmpty());
     }
 };
 

@@ -378,6 +378,22 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
         note(XT("Mods: the mod menu is beside %1 for this run (F4 opens it).").arg(spec.name));
     for (const QString& line : mods.skipped + mods.notes)
         note(line);
+    // XSEmu Reloaded: larp's own loader, against this run's mods (warnings only), and what it loads
+    m_runLoads.clear();
+    if (ModDeploy::isLarp(spec)) {
+        ModDeploy::LarpLoader loader;
+        loader.program = program;
+        loader.version = m_runners->status(spec.id).installedVersion;
+        const QHash<QString, bool> choices = m_settings.runnerOptions(spec.id, game.titleId());
+        for (const RunnerSpec::Option& option : spec.options) {
+            if (option.key == QLatin1String("mfgUnlocker"))
+                loader.mfgUnlocker = RunnerSpec::optionOn(option, choices);
+        }
+        loader.localAppData = qEnvironmentVariable("LOCALAPPDATA");
+        for (const QString& line : ModDeploy::loaderWarnings(spec, modPlan, loader))
+            note(line);
+        m_runLoads = ModDeploy::larpLoads(modPlan, mods.modMenu, loader);
+    }
     // a copy of the saves before the session, the newest ten kept (SaveSnapshots; Saves page restores)
     m_saveSnapshot.clear();
     const QString titleData = RunnerReports::titleDataDir(QDir(spec.homeDir()).filePath(QStringLiteral("data")), game.xboxTitleId);
@@ -780,6 +796,7 @@ void EmulatorController::onFinished(int exitCode, int exitStatus)
         if (!m_stallsLog.isEmpty() && QFileInfo::exists(m_stallsLog))
             info.stalls = RunnerReports::stallsSince(m_stallsLog, m_stallsFrom);
         info.saveSnapshot = m_saveSnapshot;
+        info.loaded = m_runLoads;
         m_perf.clear();
     }
     if (m_exitLine) {

@@ -94,4 +94,24 @@ bool hardLink(const QString& existing, const QString& link);
 // one that cannot.
 QString describe(const RunnerSpec& spec);
 
+// --- XSEmu Reloaded: larp's own mod loader --------------------------------------------------------
+// larp (apps/larp/src/mods.rs, v1.2.4 to v1.3.0-rc.1) loads every .dll and .asi of <Larp>\mods, then
+// <Larp>\bin\mods, then %LOCALAPPDATA%\larp\mods, a file name already loaded from an earlier folder
+// skipped; from v1.2.6 an .asi beside ViceHook.dll is left to ViceHook. A winmm.dll beside larp.exe is
+// loaded as a proxy before anything else, and LARP_MFG_UNLOCKER=1 looks for one (or MFGUnlocker.dll).
+struct LarpLoader {
+    QString program;       // larp.exe; its folder is <Larp>\bin
+    QString version;       // the installed tag ("v1.2.4"); empty: unknown
+    bool mfgUnlocker = false;
+    QString localAppData;  // %LOCALAPPDATA%; empty: none
+};
+// Whether the runner is larp (its mod loader is the one above).
+bool isLarp(const RunnerSpec& spec);
+// What the player should know about a run's mods against larp's loader; empty when nothing. Never a
+// reason not to play: each line goes to the run's log and the game's Mods card.
+QStringList loaderWarnings(const RunnerSpec& spec, const Plan& plan, const LarpLoader& loader);
+// What larp loads for a run, one line each, for the session's record (crash doctor, bug report): the
+// mod menu, the plugins put in place, a winmm.dll beside larp.exe, and the global folder's files.
+QStringList larpLoads(const Plan& plan, bool modMenu, const LarpLoader& loader);
+
 }

@@ -39,6 +39,8 @@ private slots:
     void catalogDeclaresHowEachRunnerLoadsMods();
     void catalogRefusesABadModsField_data();
     void catalogRefusesABadModsField();
+    void larpsLoaderIsWarnedAboutNotBlocked();
+    void undoPutsBackIntoARecreatedRunnerFolder();
 
 private:
     Game makeGame(const QString& name);
@@ -566,6 +568,112 @@ void TestMods::catalogRefusesABadModsField()
     QVERIFY2(bad.usable(), qPrintable(bad.error));
     QCOMPARE(bad.skippedIds, QStringList{QStringLiteral("modded")});
     QVERIFY2(bad.skipped.first().contains(why), qPrintable(bad.skipped.first()));
+}
+
+// XSEmu Reloaded: larp's own loader (apps/larp/src/mods.rs, v1.2.4 to v1.3.0-rc.1) against a game's
+// plugins: a name larp skips, the global folder, winmm.dll with the MFG unlocker, ViceHook plugins on a
+// larp older than v1.2.6. Warnings only: the run's plan and apply() are unchanged.
+void TestMods::larpsLoaderIsWarnedAboutNotBlocked()
+{
+    const Game game = makeGame(QStringLiteral("Coastline"));
+    const ModLibrary lib(m_mods);
+    QString error;
+    const QString src = m_dir->filePath(QStringLiteral("src/vice"));
+    write(QDir(src).filePath(QStringLiteral("ViceHook.dll")), "host");
+    write(QDir(src).filePath(QStringLiteral("trainer.asi")), "asi");
+    write(QDir(src).filePath(QStringLiteral("winmm.dll")), "unlocker");
+    const auto plugin = lib.add(src, game, QStringLiteral("Vice"), {}, &error);
+    QVERIFY2(plugin && plugin->plugin, qPrintable(error));
+    const ModDeploy::Plan plan = ModDeploy::plan(lib, game.titleId());
+    QCOMPARE(plan.plugins.size(), 3);
+
+    RunnerSpec larp = runner(QStringLiteral("larp"), true, QStringLiteral("{installDir}/Larp/mods"), {QStringLiteral("dll"), QStringLiteral("asi")});
+    QVERIFY(ModDeploy::isLarp(larp));
+    QVERIFY(ModDeploy::isLarp(runner(QStringLiteral("larp-amd"), true)));
+    QVERIFY(!ModDeploy::isLarp(runner(QStringLiteral("linker"), true)));
+
+    const QString bin = m_dir->filePath(QStringLiteral("runners/larp/app/Larp/bin"));
+    write(QDir(bin).filePath(QStringLiteral("larp.exe")), "MZ larp");
+    ModDeploy::LarpLoader loader;
+    loader.program = QDir(bin).filePath(QStringLiteral("larp.exe"));
+    loader.version = QStringLiteral("v1.2.6-rc.2");
+    loader.localAppData = m_dir->filePath(QStringLiteral("localappdata"));
+    QVERIFY(ModDeploy::loaderWarnings(larp, plan, loader).isEmpty()); // nothing else there, v1.2.6
+
+    // larp v1.2.4 and v1.2.5 load every .asi themselves: a ViceHook plugin would run twice
+    for (const QString& old : {QStringLiteral("v1.2.4"), QStringLiteral("v1.2.5")}) {
+        loader.version = old;
+        const QStringList w = ModDeploy::loaderWarnings(larp, plan, loader);
+        QCOMPARE(w.size(), 1);
+        QVERIFY2(w.first().contains(QStringLiteral("ViceHook")) && w.first().contains(old), qPrintable(w.first()));
+    }
+    for (const QString& newer : {QStringLiteral("v1.2.6-rc.1"), QStringLiteral("v1.2.6-rc.2"), QStringLiteral("v1.3.0-rc.1")}) {
+        loader.version = newer;
+        QVERIFY2(ModDeploy::loaderWarnings(larp, plan, loader).isEmpty(), qPrintable(newer));
+    }
+
+    // a file of the same name in <Larp>\bin\mods is skipped by larp; the global folder loads in every game;
+    // the unlocker on with a winmm.dll among the mods
+    write(QDir(bin).filePath(QStringLiteral("mods/trainer.asi")), "the player's older copy");
+    write(QDir(loader.localAppData).filePath(QStringLiteral("larp/mods/everywhere.dll")), "global");
+    write(QDir(loader.localAppData).filePath(QStringLiteral("larp/mods/readme.txt")), "not a mod");
+    loader.mfgUnlocker = true;
+    const QStringList w = ModDeploy::loaderWarnings(larp, plan, loader);
+    QCOMPARE(w.size(), 3);
+    QVERIFY2(w.at(0).contains(QStringLiteral("trainer.asi")), qPrintable(w.at(0)));
+    QVERIFY2(w.at(1).contains(QStringLiteral("everywhere.dll")) && !w.at(1).contains(QStringLiteral("readme")), qPrintable(w.at(1)));
+    QVERIFY2(w.at(2).contains(QStringLiteral("winmm.dll")), qPrintable(w.at(2)));
+    QVERIFY(ModDeploy::loaderWarnings(runner(QStringLiteral("linker"), true, QStringLiteral("{installDir}/mods")), plan, loader).isEmpty());
+
+    // what the session record lists
+    write(QDir(bin).filePath(QStringLiteral("winmm.dll")), "proxy beside larp.exe");
+    const QStringList loads = ModDeploy::larpLoads(plan, true, loader);
+    QVERIFY2(loads.contains(QStringLiteral("mod menu (xinput1_4.dll, shvi)")), qPrintable(loads.join(QLatin1Char('|'))));
+    QVERIFY(loads.contains(QStringLiteral("plugin ViceHook.dll")));
+    QVERIFY(loads.contains(QStringLiteral("plugin trainer.asi")));
+    QVERIFY(loads.contains(QStringLiteral("winmm.dll beside larp.exe")));
+    QVERIFY(loads.contains(QStringLiteral("bin\\mods\\trainer.asi")));
+    QVERIFY(loads.contains(QStringLiteral("%LOCALAPPDATA%\\larp\\mods\\everywhere.dll")));
+
+    // apply() is not stopped by any of it
+    const ModDeploy::Applied a = ModDeploy::apply(larp, plan, m_mods, game, larp.tokens(game.folder, {}, {}, {}, 0));
+    QVERIFY2(a.ok(), qPrintable(a.error));
+    QCOMPARE(a.plugins, 3);
+    QVERIFY2(ModDeploy::undo(m_mods, game.titleId(), &error), qPrintable(error));
+}
+
+// XSEmu Reloaded: a run's plugins are in the runner's folder when it is uninstalled and installed again
+// (the program goes, the folder is made again): undo() still puts the player's own file back, and the
+// next apply() works.
+void TestMods::undoPutsBackIntoARecreatedRunnerFolder()
+{
+    const Game game = makeGame(QStringLiteral("Coastline"));
+    const ModLibrary lib(m_mods);
+    QString error;
+    const QString src = m_dir->filePath(QStringLiteral("src/plugin"));
+    write(QDir(src).filePath(QStringLiteral("fps.asi")), "mod's");
+    QVERIFY2(lib.add(src, game, QStringLiteral("Fps"), {}, &error), qPrintable(error));
+    const RunnerSpec larp = runner(QStringLiteral("larp"), true, QStringLiteral("{installDir}/Larp/mods"), {QStringLiteral("dll"), QStringLiteral("asi")});
+    const QString into = QDir(larp.installDir()).filePath(QStringLiteral("Larp/mods"));
+    write(QDir(into).filePath(QStringLiteral("fps.asi")), "the player's");
+
+    const ModDeploy::Plan plan = ModDeploy::plan(lib, game.titleId());
+    ModDeploy::Applied a = ModDeploy::apply(larp, plan, m_mods, game, larp.tokens(game.folder, {}, {}, {}, 0));
+    QVERIFY2(a.ok(), qPrintable(a.error));
+    QCOMPARE(read(QDir(into).filePath(QStringLiteral("fps.asi"))), QByteArray("mod's"));
+
+    // the program is uninstalled while the run's files are there, then installed again without Larp\mods
+    QVERIFY(QDir(Paths::runnerDir(larp.id)).removeRecursively());
+    write(QDir(larp.installDir()).filePath(QStringLiteral("Larp/bin/larp.exe")), "MZ reinstalled");
+    QVERIFY2(ModDeploy::undo(m_mods, game.titleId(), &error), qPrintable(error));
+    QCOMPARE(read(QDir(into).filePath(QStringLiteral("fps.asi"))), QByteArray("the player's"));
+    QVERIFY(ModDeploy::appliedFor(m_mods, game.titleId()).isEmpty());
+
+    a = ModDeploy::apply(larp, plan, m_mods, game, larp.tokens(game.folder, {}, {}, {}, 0));
+    QVERIFY2(a.ok(), qPrintable(a.error));
+    QCOMPARE(read(QDir(into).filePath(QStringLiteral("fps.asi"))), QByteArray("mod's"));
+    QVERIFY2(ModDeploy::undo(m_mods, game.titleId(), &error), qPrintable(error));
+    QCOMPARE(read(QDir(into).filePath(QStringLiteral("fps.asi"))), QByteArray("the player's"));
 }
 
 QTEST_GUILESS_MAIN(TestMods)

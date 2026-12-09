@@ -33,4 +33,6 @@ Each catalog entry declares it in `mods` (`runners/catalog.schema.json`): `gameF
 
 The MFG Unlocker switches that SandBar and Darner offer stay off in the catalog, as before.
 
+larp's own loader (v1.2.4 to v1.3.0-rc.1) loads `<Larp>\mods`, then `<Larp>\bin\mods`, then `%LOCALAPPDATA%\larp\mods`, a file name already loaded from an earlier folder skipped; from v1.2.6 an `.asi` beside `ViceHook.dll` is left to ViceHook. `ModDeploy::loaderWarnings` tells the player, without stopping the run, about a name larp skips, files in the global folder, a `winmm.dll` or `MFGUnlocker.dll` with the MFG unlocker on, and ViceHook plugins on a larp older than v1.2.6. `ModDeploy::larpLoads` is what a larp run loaded, kept with the session for the crash doctor and the bug report.
+
 Not covered: an online mod catalog or downloads, editing a mod's files, and whether a runner's shader or pipeline cache keys on the game's folder path (a run from the linked folder may build its cache again once).

@@ -43,6 +43,10 @@ QString markdown(const Info& i)
         out << QString() << QStringLiteral("### Experimental switches on");
         out << QStringLiteral("- ") + i.experimental.join(QStringLiteral("\n- "));
     }
+    if (!i.loaded.isEmpty()) {
+        out << QString() << QStringLiteral("### Loaded in the last run");
+        out << QStringLiteral("- ") + i.loaded.join(QStringLiteral("\n- "));
+    }
     out << QString() << QStringLiteral("### Variables");
     out << (i.variables.isEmpty() ? QStringLiteral("- none beyond the defaults") : QStringLiteral("- `") + i.variables.join(QStringLiteral("`\n- `")) + QLatin1Char('`'));
     out << QString() << QStringLiteral("### Mods");

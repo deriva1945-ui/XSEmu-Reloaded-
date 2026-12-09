@@ -236,6 +236,27 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
   pipelines) llevan un aviso; el doctor de cierres los nombra si el juego se cerró enseguida o se
   colgó con ellos encendidos y ofrece apagarlos para ese juego; el informe de errores los lista
   (`GameTuning::addRiskyOptions`).
+- Las versiones nuevas de larp (v1.2.5, v1.2.6-rc.2, v1.3.0-rc.1) se instalan y actualizan con el
+  mismo formato de versión, SHA-256 y archivo UPDATE (`Larp\` arriba). Las preversiones solo se
+  ofrecen en el canal «Release candidates» que elige el jugador. El aviso de caché entiende la nueva
+  forma de las notas («Shader cache impact», «Shader translation: FULL, once» en v1.3.0).
+
+## Mods con larp
+
+- El lanzador compara los mods del juego con el cargador propio de larp (`apps/larp/src/mods.rs`) y
+  avisa sin bloquear (`ModDeploy::loaderWarnings`):
+  - un plugin con el mismo nombre que otro de `Larp\bin\mods`, que larp salta;
+  - DLL o .asi en `%LOCALAPPDATA%\larp\mods`, que larp carga en todos los juegos;
+  - un `winmm.dll` o `MFGUnlocker.dll` con el desbloqueo de MFG encendido;
+  - plugins de ViceHook con un larp anterior a v1.2.6.
+- Cada sesión guarda qué cargó larp (mod menu, plugins, `winmm.dll` junto a larp.exe, `bin\mods` y la
+  carpeta global); el doctor de cierres lo enseña y el informe de errores lo lista
+  (`ModDeploy::larpLoads`).
+- La tarjeta de Mods dice que un cambio con el juego abierto vale para el próximo Jugar: los archivos
+  de la partida en curso no se tocan.
+- Arreglado: si la carpeta del runner se borraba y se volvía a crear (desinstalar, reinstalar) con
+  plugins puestos, deshacerlos fallaba siempre y Jugar quedaba bloqueado; ahora el archivo del
+  jugador vuelve a su sitio.
 
 ## Actualizaciones del lanzador
 

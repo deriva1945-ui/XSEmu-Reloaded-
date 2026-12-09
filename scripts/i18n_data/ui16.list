@@ -1,0 +1,6 @@
+larp skips %1 in %2: a mod of this game has a file of the same name, which loads first.
+larp also loads %1 file(s) from %2 in every game, outside the launcher's mods: %3.
+The multi frame generation unlocker is on and a winmm.dll or MFGUnlocker.dll is there too: larp may load the wrong one. Keep only one of them.
+This larp (%1) loads every .asi itself, also the ones ViceHook.dll loads, so they may run twice or fail: ViceHook plugins need larp v1.2.6 or newer.
+Loaded that session
+The game is playing: what you change here takes effect at the next Play. The files in place for this run stay until it ends.

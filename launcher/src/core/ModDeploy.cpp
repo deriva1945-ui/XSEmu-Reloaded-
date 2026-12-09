@@ -3,6 +3,7 @@
 
 #include "Game.h"
 #include "ModMenu.h"
+#include "RunnerUpdate.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -14,6 +15,7 @@
 #include <QJsonObject>
 #include <QMap>
 #include <QSaveFile>
+#include <QSet>
 
 #ifdef Q_OS_WIN
 #include <windows.h>
@@ -319,9 +321,11 @@ bool undo(const QString& modsRoot, const QString& game, QString* error)
         const QString target = QDir(into).filePath(name);
         const QString kept = QDir(backup).filePath(name);
         if (QFileInfo::exists(kept)) {
+            // XSEmu Reloaded: the runner's folder may be gone since (an uninstall, a reinstall); the
+            // player's file still goes back, into the folder made again
             if (QFileInfo::exists(target) && !QFile::remove(target))
                 problems << QStringLiteral("could not remove %1").arg(QDir::toNativeSeparators(target));
-            else if (!QFile::rename(kept, target))
+            else if (!QDir().mkpath(into) || !QFile::rename(kept, target))
                 problems << QStringLiteral("could not put %1 back").arg(QDir::toNativeSeparators(target));
         } else if (!v.toObject().value(QLatin1String("original")).toBool() && QFileInfo::exists(target) && !QFile::remove(target)) {
             problems << QStringLiteral("could not remove %1").arg(QDir::toNativeSeparators(target));
@@ -429,6 +433,105 @@ QString describe(const RunnerSpec& spec)
         text = XT("Plugin mods (%1) go in its %2 folder for the run. It loads no mods that replace game files.")
                    .arg(exts(m.pluginExtensions), pluginFolder(m.pluginsInto));
     return m.note.isEmpty() ? text : text + QLatin1Char(' ') + m.note;
+}
+
+bool isLarp(const RunnerSpec& spec)
+{
+    return spec.id == QLatin1String("larp") || spec.id.startsWith(QLatin1String("larp-"));
+}
+
+namespace {
+
+bool isModFile(const QString& name)
+{
+    return name.endsWith(QLatin1String(".dll"), Qt::CaseInsensitive) || name.endsWith(QLatin1String(".asi"), Qt::CaseInsensitive);
+}
+
+QStringList modFilesIn(const QString& dir)
+{
+    QStringList out;
+    if (dir.isEmpty())
+        return out;
+    for (const QString& name : QDir(dir).entryList(QDir::Files | QDir::Hidden | QDir::System, QDir::Name)) {
+        if (isModFile(name))
+            out << name;
+    }
+    return out;
+}
+
+QString globalModsDir(const LarpLoader& loader)
+{
+    return loader.localAppData.isEmpty() ? QString() : QDir(loader.localAppData).filePath(QStringLiteral("larp/mods"));
+}
+
+// v1.2.6 is the first larp that leaves an .asi beside ViceHook.dll to ViceHook (ASI_HOSTS)
+bool leavesAsiToHost(const QString& version)
+{
+    if (version.isEmpty())
+        return true; // unknown: do not warn
+    return !RunnerUpdate::isNewerTag(QStringLiteral("v1.2.6-rc.1"), version);
+}
+
+}
+
+QStringList loaderWarnings(const RunnerSpec& spec, const Plan& plan, const LarpLoader& loader)
+{
+    QStringList out;
+    if (!isLarp(spec))
+        return out;
+    QSet<QString> ours;
+    bool asi = false;
+    bool host = false;
+    bool winmm = false;
+    for (const auto& [name, from] : plan.plugins) {
+        ours.insert(name.toLower());
+        asi = asi || name.endsWith(QLatin1String(".asi"), Qt::CaseInsensitive);
+        host = host || name.compare(QLatin1String("ViceHook.dll"), Qt::CaseInsensitive) == 0;
+        winmm = winmm || name.compare(QLatin1String("winmm.dll"), Qt::CaseInsensitive) == 0
+                || name.compare(QLatin1String("MFGUnlocker.dll"), Qt::CaseInsensitive) == 0;
+    }
+    // the folders larp looks in after <Larp>\mods, where the launcher puts plugins
+    const QString exeDir = loader.program.isEmpty() ? QString() : QFileInfo(loader.program).absolutePath();
+    const QString binMods = exeDir.isEmpty() ? QString() : QDir(exeDir).filePath(QStringLiteral("mods"));
+    const QString global = globalModsDir(loader);
+    for (const QString& dir : {binMods, global}) {
+        for (const QString& name : modFilesIn(dir)) {
+            if (ours.contains(name.toLower()))
+                out << XT("larp skips %1 in %2: a mod of this game has a file of the same name, which loads first.")
+                           .arg(name, QDir::toNativeSeparators(dir));
+        }
+    }
+    const QStringList globalFiles = modFilesIn(global);
+    if (!globalFiles.isEmpty())
+        out << XT("larp also loads %1 file(s) from %2 in every game, outside the launcher's mods: %3.")
+                   .arg(globalFiles.size())
+                   .arg(QDir::toNativeSeparators(global), globalFiles.join(QStringLiteral(", ")));
+    const bool winmmBeside = !exeDir.isEmpty() && QFileInfo::exists(QDir(exeDir).filePath(QStringLiteral("winmm.dll")));
+    if (loader.mfgUnlocker && (winmm || winmmBeside))
+        out << XT("The multi frame generation unlocker is on and a winmm.dll or MFGUnlocker.dll is there too: larp may load the wrong one. Keep only one of them.");
+    if (host && asi && !leavesAsiToHost(loader.version))
+        out << XT("This larp (%1) loads every .asi itself, also the ones ViceHook.dll loads, so they may run twice or fail: ViceHook plugins need larp v1.2.6 or newer.")
+                   .arg(loader.version);
+    return out;
+}
+
+QStringList larpLoads(const Plan& plan, bool modMenu, const LarpLoader& loader)
+{
+    QStringList out;
+    if (modMenu)
+        out << QStringLiteral("mod menu (xinput1_4.dll, shvi)");
+    for (const auto& [name, from] : plan.plugins)
+        out << QStringLiteral("plugin %1").arg(name);
+    const QString exeDir = loader.program.isEmpty() ? QString() : QFileInfo(loader.program).absolutePath();
+    if (!exeDir.isEmpty() && QFileInfo::exists(QDir(exeDir).filePath(QStringLiteral("winmm.dll"))))
+        out << QStringLiteral("winmm.dll beside larp.exe");
+    if (!exeDir.isEmpty()) {
+        for (const QString& name : modFilesIn(QDir(exeDir).filePath(QStringLiteral("mods"))))
+            out << QStringLiteral("bin\\mods\\%1").arg(name);
+    }
+    for (const QString& name : modFilesIn(globalModsDir(loader)))
+        out << QStringLiteral("%LOCALAPPDATA%\\larp\\mods\\%1").arg(name);
+    return out;
 }
 
 }

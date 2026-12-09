@@ -77,6 +77,7 @@ public:
         double worstMs = -1;
         int stalls = -1;
         QString saveSnapshot; // the copy of the saves taken before the session, when one was
+        QStringList loaded;   // XSEmu Reloaded: what larp loaded this session (ModDeploy::larpLoads)
     };
 
     struct LaunchCheck {
@@ -188,6 +189,7 @@ private:
     class GamepadInput* m_pad = nullptr; // the pause menu's chord while a game runs
     std::function<QString(const QString&)> m_coverUrl;
     QStringList m_runMods; // the run's enabled mods, for the scripts' XSEMU_MODS
+    QStringList m_runLoads; // XSEmu Reloaded: what larp loads this run (ModDeploy::larpLoads)
     bool m_keptAwake = false;
     QPointer<ProcessTree> m_process;
     QLocalServer* m_server = nullptr;

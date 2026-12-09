@@ -1,0 +1,72 @@
+#1
+es: larp omite %1 en %2: un mod de este juego tiene un archivo con el mismo nombre, que se carga antes.
+fr: larp ignore %1 dans %2 : un mod de ce jeu a un fichier du même nom, qui est chargé avant.
+de: larp überspringt %1 in %2: Eine Mod dieses Spiels hat eine gleichnamige Datei, die zuerst geladen wird.
+it: larp salta %1 in %2: una mod di questo gioco ha un file con lo stesso nome, che viene caricato prima.
+pt: O larp ignora %1 em %2: um mod deste jogo tem um arquivo com o mesmo nome, que é carregado antes.
+pl: larp pomija %1 w %2: mod tej gry ma plik o tej samej nazwie, który wczytuje się wcześniej.
+ru: larp пропускает %1 в %2: у мода этой игры есть файл с тем же именем, который загружается раньше.
+ja: larp は %2 の %1 を読み込みません：このゲームの MOD に同じ名前のファイルがあり、そちらが先に読み込まれます。
+ko: larp가 %2의 %1을(를) 건너뜁니다: 이 게임의 모드에 같은 이름의 파일이 있고, 그 파일이 먼저 로드됩니다.
+zh: larp 会跳过 %2 中的 %1：此游戏的某个模组有同名文件，会先被加载。
+tw: larp 會略過 %2 中的 %1：此遊戲的某個模組有同名檔案，會先被載入。
+#2
+es: larp también carga %1 archivo(s) de %2 en todos los juegos, fuera de los mods del lanzador: %3.
+fr: larp charge aussi %1 fichier(s) depuis %2 dans tous les jeux, en dehors des mods du lanceur : %3.
+de: larp lädt außerdem %1 Datei(en) aus %2 in jedem Spiel, außerhalb der Mods des Launchers: %3.
+it: larp carica anche %1 file da %2 in ogni gioco, al di fuori delle mod del launcher: %3.
+pt: O larp também carrega %1 arquivo(s) de %2 em todos os jogos, fora dos mods do inicializador: %3.
+pl: larp wczytuje też %1 plik(ów) z %2 w każdej grze, poza modami launchera: %3.
+ru: larp также загружает %1 файл(ов) из %2 во всех играх, помимо модов лаунчера: %3.
+ja: larp はランチャーの MOD とは別に、すべてのゲームで %2 から %1 個のファイルも読み込みます：%3。
+ko: larp는 런처의 모드와 별개로 모든 게임에서 %2의 파일 %1개도 로드합니다: %3.
+zh: larp 还会在每个游戏中加载 %2 中的 %1 个文件，这些不属于启动器的模组：%3。
+tw: larp 還會在每個遊戲中載入 %2 中的 %1 個檔案，這些不屬於啟動器的模組：%3。
+#3
+es: El desbloqueador de la generación de fotogramas múltiple está activado y también hay un winmm.dll o MFGUnlocker.dll: larp puede cargar el que no es. Deja solo uno de ellos.
+fr: Le déverrouilleur de la génération d'images multiple est activé et un winmm.dll ou MFGUnlocker.dll est aussi présent : larp risque de charger le mauvais. N'en gardez qu'un seul.
+de: Der Entsperrer für die Multi-Frame-Generation ist an, und es liegt auch eine winmm.dll oder MFGUnlocker.dll vor: larp lädt womöglich die falsche. Behalte nur eine davon.
+it: Lo sblocco della generazione di fotogrammi multipla è attivo e c'è anche un winmm.dll o MFGUnlocker.dll: larp potrebbe caricare quello sbagliato. Tienine solo uno.
+pt: O desbloqueador da geração de quadros múltipla está ativado e também há um winmm.dll ou MFGUnlocker.dll: o larp pode carregar o errado. Mantenha só um deles.
+pl: Odblokowanie wieloklatkowego generowania klatek jest włączone, a jest też winmm.dll lub MFGUnlocker.dll: larp może wczytać niewłaściwy. Zostaw tylko jeden z nich.
+ru: Разблокировщик многокадровой генерации включён, и рядом есть winmm.dll или MFGUnlocker.dll: larp может загрузить не тот. Оставьте только один из них.
+ja: マルチフレーム生成のアンロッカーがオンで、winmm.dll または MFGUnlocker.dll もあります：larp が違うほうを読み込むおそれがあります。どちらか一つだけにしてください。
+ko: 멀티 프레임 생성 잠금 해제가 켜져 있고 winmm.dll 또는 MFGUnlocker.dll도 있습니다: larp가 잘못된 것을 로드할 수 있습니다. 하나만 남겨 두세요.
+zh: 多帧生成解锁器已开启，同时还存在 winmm.dll 或 MFGUnlocker.dll：larp 可能会加载错误的那个。请只保留其中一个。
+tw: 多影格生成解鎖器已開啟，同時還有 winmm.dll 或 MFGUnlocker.dll：larp 可能會載入錯誤的那個。請只保留其中一個。
+#4
+es: Este larp (%1) carga por sí mismo cada .asi, también los que carga ViceHook.dll, así que pueden ejecutarse dos veces o fallar: los plugins de ViceHook necesitan larp v1.2.6 o posterior.
+fr: Ce larp (%1) charge lui-même chaque .asi, y compris ceux que charge ViceHook.dll : ils peuvent donc s'exécuter deux fois ou échouer. Les plugins ViceHook nécessitent larp v1.2.6 ou plus récent.
+de: Dieses larp (%1) lädt jede .asi selbst, auch die, die ViceHook.dll lädt, sodass sie doppelt laufen oder fehlschlagen können: ViceHook-Plugins brauchen larp v1.2.6 oder neuer.
+it: Questo larp (%1) carica da solo ogni .asi, anche quelli che carica ViceHook.dll, quindi possono essere eseguiti due volte o fallire: i plugin di ViceHook richiedono larp v1.2.6 o successivo.
+pt: Este larp (%1) carrega sozinho cada .asi, inclusive os que o ViceHook.dll carrega, então eles podem rodar duas vezes ou falhar: os plugins do ViceHook precisam do larp v1.2.6 ou mais recente.
+pl: Ten larp (%1) sam wczytuje każdy plik .asi, także te, które wczytuje ViceHook.dll, więc mogą uruchomić się dwa razy lub zawieść: wtyczki ViceHook wymagają larp v1.2.6 lub nowszego.
+ru: Этот larp (%1) сам загружает каждый .asi, в том числе те, что загружает ViceHook.dll, поэтому они могут запуститься дважды или не сработать: плагинам ViceHook нужен larp v1.2.6 или новее.
+ja: この larp（%1）は ViceHook.dll が読み込む .asi も含め、すべての .asi を自分で読み込むため、二重に実行されたり失敗したりすることがあります：ViceHook のプラグインには larp v1.2.6 以降が必要です。
+ko: 이 larp(%1)는 ViceHook.dll이 로드하는 것을 포함해 모든 .asi를 직접 로드하므로 두 번 실행되거나 실패할 수 있습니다: ViceHook 플러그인에는 larp v1.2.6 이상이 필요합니다.
+zh: 此 larp（%1）会自行加载每个 .asi，包括 ViceHook.dll 加载的那些，因此它们可能运行两次或失败：ViceHook 插件需要 larp v1.2.6 或更高版本。
+tw: 此 larp（%1）會自行載入每個 .asi，包括 ViceHook.dll 載入的那些，因此它們可能執行兩次或失敗：ViceHook 外掛需要 larp v1.2.6 或更新版本。
+#5
+es: Cargado en esa sesión
+fr: Chargé lors de cette session
+de: In dieser Sitzung geladen
+it: Caricato in quella sessione
+pt: Carregado nessa sessão
+pl: Wczytane w tej sesji
+ru: Загружено в том сеансе
+ja: そのセッションで読み込まれたもの
+ko: 그 세션에서 로드된 항목
+zh: 该会话中加载的内容
+tw: 該工作階段中載入的內容
+#6
+es: El juego se está jugando: lo que cambies aquí se aplica en el próximo Jugar. Los archivos puestos para esta partida se quedan hasta que termine.
+fr: Le jeu est en cours : ce que vous changez ici s'applique au prochain Jouer. Les fichiers mis en place pour cette partie restent jusqu'à sa fin.
+de: Das Spiel läuft: Was du hier änderst, gilt ab dem nächsten Spielen. Die für diese Sitzung bereitgelegten Dateien bleiben, bis sie endet.
+it: Il gioco è in corso: ciò che cambi qui vale dal prossimo Gioca. I file messi per questa partita restano finché non finisce.
+pt: O jogo está em execução: o que você mudar aqui vale a partir do próximo Jogar. Os arquivos colocados para esta sessão ficam até ela terminar.
+pl: Gra jest uruchomiona: to, co tu zmienisz, zadziała przy następnym Graj. Pliki przygotowane na tę sesję zostają do jej końca.
+ru: Игра запущена: то, что вы здесь измените, применится при следующем «Играть». Файлы, подготовленные для этого запуска, остаются до его окончания.
+ja: ゲームをプレイ中です：ここでの変更は次の「プレイ」から反映されます。今回のプレイ用に配置したファイルは終了するまでそのままです。
+ko: 게임이 실행 중입니다: 여기서 바꾼 내용은 다음 플레이부터 적용됩니다. 이번 실행을 위해 놓인 파일은 끝날 때까지 그대로 있습니다.
+zh: 游戏正在运行：在此所做的更改将在下次“游玩”时生效。为本次运行放置的文件会保留到运行结束。
+tw: 遊戲正在執行：在此所做的變更會在下次「遊玩」時生效。為本次執行放置的檔案會保留到執行結束。

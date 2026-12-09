@@ -802,6 +802,9 @@ void GameDetailsPage::onExit(const EmulatorController::ExitInfo& info)
     }
     if (info.stalls >= 0)
         run.insert(QStringLiteral("runnerStalls"), info.stalls);
+    // XSEmu Reloaded: what larp loaded this session, so a crash with mods can be put down to them
+    if (!info.loaded.isEmpty())
+        run.insert(QStringLiteral("loaded"), info.loaded);
     // the crash doctor reads the code of the last crash (a removed device counts as its own code)
     if (info.kind == K::Crash)
         run.insert(QStringLiteral("exitCode"), info.exitCode);
@@ -1351,6 +1354,9 @@ void GameDetailsPage::refreshCrashes()
         m_crashCard->addText(XT("Crash dumps"), XT("%1 files · %2").arg(r.dumps.size()).arg(Format::bytes(r.dumps.size() > 0 ? r.dumpBytes : 0)));
     if (diag.known() || remedyApplied)
         addCrashDoctor(diag, *runner, remedyApplied);
+    // XSEmu Reloaded: what larp loaded in that session (mod menu, plugins, winmm.dll, the global folder)
+    if (const QStringList loaded = lastRun.value(QStringLiteral("loaded")).toStringList(); !loaded.isEmpty() && (diag.known() || GameTuning::suspiciousRun(lastRun)))
+        m_crashCard->addText(XT("Loaded that session"), loaded.join(QStringLiteral(" \u00B7 ")), Theme::Role::Text2);
     m_crashCard->end();
 
     QList<QWidget*> trailing;
@@ -1784,6 +1790,7 @@ void GameDetailsPage::reportProblem()
         }
         // XSEmu Reloaded: the experimental switches that were on, and a run that ended by itself at once
         info.experimental = GameTuning::riskyOptionsOn(spec, m_s.settings.runnerOptions(spec.id, titleId));
+        info.loaded = run.value(QStringLiteral("loaded")).toStringList();
         if (run.value(QStringLiteral("ended")).toString() == QLatin1String("byItself"))
             info.endedBySelfAfter = run.value(QStringLiteral("seconds")).toLongLong();
         QGuiApplication::clipboard()->setText(BugReport::markdown(info));

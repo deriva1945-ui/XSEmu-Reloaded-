@@ -220,6 +220,26 @@ tras desinstalarlo, no se podía volver a instalar.
   desinstalar con clic real; que los interruptores sean de verdad la causa del cierre (no hay registro:
   la desinstalación borró `crashes.log`).
 
+## Novena sesión (9 de diciembre de 2026): larp 1.2.5, 1.2.6-rc.2 y 1.3.0-rc.1, y los mods
+
+- **Versiones nuevas**: leídas sus notas y el código en GitHub (sin bajar los zip). Las tres son
+  preversiones; el canal estable no las ofrece y el canal «Release candidates» sí. El UPDATE.zip
+  lleva `Larp\` arriba, como v1.2.4, y se instala igual. Las variables de entorno que pasa el
+  lanzador siguen en `docs/environment-variables.md` de v1.3.0-rc.1. v1.3.0-rc.1 traduce todos los
+  sombreadores una vez (unos 5 minutos): el aviso de caché lo dice ahora; antes no entendía su forma
+  de escribirlo. La caché no se borra al cambiar de versión.
+- **Perfil de NVIDIA**: el nuestro pone 0x001ABC0F a 0x40000000, lo mismo que
+  `larp.exe nv-profile --mb 1024` (1024 << 20). Sin cambios.
+- **Teclas**: el mod menu usa Retroceso (y 0 del teclado numérico) para volver atrás, la tecla con la
+  que larp 1.2.6 sale del taller. Queda anotado; el menú está en su propio repositorio.
+- **Mods**: avisos frente al cargador de larp, registro de lo que se cargó en cada sesión, aviso en la
+  tarjeta de Mods con el juego abierto, y deshacer los plugins en una carpeta de runner creada de
+  nuevo.
+- **Pruebas nuevas**: `tst_runnerfix` (actualizar a v1.2.5, v1.2.6-rc.2 y v1.3.0-rc.1, orden de
+  versiones y canales, aviso de caché con las notas reales); `tst_mods` (avisos del cargador de larp
+  con v1.2.4 a v1.3.0-rc.1, lo cargado por sesión, deshacer en una carpeta recreada).
+- **Sin probar**: la descarga real de esas versiones y una partida con ellas.
+
 ## Aviso
 
 Durante la sesión se instaló el paquete de Python `jsonschema` (con `pip`) para ejecutar el

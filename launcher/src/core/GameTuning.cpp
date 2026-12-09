@@ -277,17 +277,25 @@ GraphicsFile graphicsFile(const QString& gameDir, int depth)
 
 CacheCost cacheCost(const QString& releaseNotes)
 {
+    const auto word = [](const QString& w) {
+        const QString x = w.toLower();
+        return x == QLatin1String("none") ? CacheCost::None : x == QLatin1String("partial") ? CacheCost::Partial : CacheCost::Full;
+    };
+    // LarpCity's headline first: "Shader cache impact: NONE vs v1.2.4", and from v1.3.0 a section
+    // "Shader cache impact" whose lines say "Shader translation: FULL, once" and "Pipelines: ..."; the
+    // older "Cache: NONE" label after them (a release's notes may also mention other releases' labels)
+    static const QRegularExpression impact(QStringLiteral("cache\\s+impact\\W{0,6}(none|partial|full)\\b"), QRegularExpression::CaseInsensitiveOption);
+    if (const QRegularExpressionMatch m = impact.match(releaseNotes); m.hasMatch())
+        return word(m.captured(1));
+    static const QRegularExpression translation(QStringLiteral("shader\\s+translation\\W{0,6}(none|partial|full)\\b"), QRegularExpression::CaseInsensitiveOption);
+    if (const QRegularExpressionMatch m = translation.match(releaseNotes); m.hasMatch())
+        return word(m.captured(1));
     static const QRegularExpression re(QStringLiteral("\\bcache\\s*[:=]\\s*\\**\\s*(none|partial|full|shader-change)\\b"),
                                        QRegularExpression::CaseInsensitiveOption);
     const QRegularExpressionMatch m = re.match(releaseNotes);
     if (!m.hasMatch())
         return CacheCost::Unknown;
-    const QString word = m.captured(1).toLower();
-    if (word == QLatin1String("none"))
-        return CacheCost::None;
-    if (word == QLatin1String("partial"))
-        return CacheCost::Partial;
-    return CacheCost::Full;
+    return m.captured(1).compare(QLatin1String("shader-change"), Qt::CaseInsensitive) == 0 ? CacheCost::Full : word(m.captured(1));
 }
 
 QString cacheCostText(CacheCost cost)

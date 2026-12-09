@@ -40,6 +40,7 @@ struct Info {
     // the game ended by itself lasted (-1: it did not)
     QStringList experimental;
     qint64 endedBySelfAfter = -1;
+    QStringList loaded;    // what larp loaded in the last run (ModDeploy::larpLoads)
 };
 
 QString markdown(const Info& info);
