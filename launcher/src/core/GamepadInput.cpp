@@ -54,8 +54,10 @@ bool GamepadInput::available() const { return m_get != nullptr; }
 void GamepadInput::start(int intervalMs)
 {
     m_timer.setInterval(intervalMs);
-    if (available() && !m_timer.isActive())
+    if (available() && !m_timer.isActive()) {
+        m_tick = 0; // the first tick looks at every slot
         m_timer.start();
+    }
 }
 
 void GamepadInput::stop()
@@ -110,16 +112,28 @@ void GamepadInput::feed(quint32 held, qint64 now)
     m_held = held;
 }
 
+quint32 GamepadInput::slotsToRead(quint64 tick, quint32 connected)
+{
+    return tick % kRescanTicks == 0 ? 0xFu : (connected & 0xFu);
+}
+
 void GamepadInput::poll()
 {
     if (!m_get)
         return;
     const auto get = reinterpret_cast<GetState>(m_get);
+    const quint32 read = slotsToRead(m_tick++, m_connected);
     quint32 held = 0;
     for (unsigned long i = 0; i < 4; ++i) {
+        if (!(read & (1u << i)))
+            continue;
         XState s{};
-        if (get(i, &s) == 0)
+        if (get(i, &s) == 0) {
+            m_connected |= 1u << i;
             held |= buttons(s.buttons, s.lx, s.ly);
+        } else {
+            m_connected &= ~(1u << i);
+        }
     }
     feed(held, padClock().elapsed());
 }

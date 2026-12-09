@@ -44,6 +44,7 @@ private slots:
     void gamepadButtonsFromStick();
     void gamepadPressAndRepeat();
     void gamepadMenuChord();
+    void gamepadEmptySlotsReadOnceASecond();
     void sessionVerdicts();
     void ladderSteps();
     void learnMovesTheStepAndTakesItBack();
@@ -64,6 +65,18 @@ void TestBlock3::gamepadButtonsFromStick()
     QCOMPARE(GamepadInput::buttons(0, -20000, 0), quint32(GamepadInput::Left));
     QCOMPARE(GamepadInput::buttons(0, 20000, 0), quint32(GamepadInput::Right));
     QCOMPARE(GamepadInput::buttons(0, 10000, -10000), quint32(0)); // inside the dead zone
+}
+
+void TestBlock3::gamepadEmptySlotsReadOnceASecond()
+{
+    // XInput is slow to answer for a slot with no pad: the empty ones are read on every tenth tick only
+    const quint32 all = 0xF;
+    QCOMPARE(GamepadInput::slotsToRead(0, 0), all);          // the first tick looks at every slot
+    QCOMPARE(GamepadInput::slotsToRead(1, 0), quint32(0));   // no pad: nothing until the next rescan
+    QCOMPARE(GamepadInput::slotsToRead(9, 0), quint32(0));
+    QCOMPARE(GamepadInput::slotsToRead(10, 0), all);
+    QCOMPARE(GamepadInput::slotsToRead(3, 0x2), quint32(0x2)); // a pad in slot 1: read on every tick
+    QCOMPARE(GamepadInput::slotsToRead(20, 0x2), all);
 }
 
 void TestBlock3::gamepadPressAndRepeat()

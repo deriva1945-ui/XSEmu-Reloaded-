@@ -22,6 +22,7 @@
 #include <QEventLoop>
 #include <QTimer>
 #include <QFile>
+#include <QHash>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QTemporaryDir>
@@ -52,6 +53,36 @@ void idleFor(int ms)
     QTimer::singleShot(ms, &loop, &QEventLoop::quit);
     loop.exec();
 }
+
+// which objects get timer events (and how many) while it watches: what the launcher still does
+class TimerCensus : public QObject {
+public:
+    QHash<QString, int> counts;
+    bool eventFilter(QObject* o, QEvent* e) override
+    {
+        if (e->type() == QEvent::Timer) {
+            QString who = QString::fromLatin1(o->metaObject()->className());
+            if (!o->objectName().isEmpty())
+                who += QLatin1Char('#') + o->objectName();
+            if (const auto* t = qobject_cast<QTimer*>(o))
+                who += QStringLiteral("/%1ms").arg(t->interval());
+            for (QObject* p = o->parent(); p; p = p->parent()) {
+                who += QLatin1Char('<') + QString::fromLatin1(p->metaObject()->className());
+                break;
+            }
+            ++counts[who];
+        }
+        return false;
+    }
+    QString text() const
+    {
+        QStringList lines;
+        for (auto it = counts.cbegin(); it != counts.cend(); ++it)
+            lines << QStringLiteral("%1 x%2").arg(it.key()).arg(it.value());
+        lines.sort();
+        return lines.join(QStringLiteral("; "));
+    }
+};
 
 int runningAnimations(const QObject* root)
 {
@@ -275,12 +306,15 @@ void TestQuiet::costStaysUnderHalfACore()
     QVERIFY(QuietMode::active());
     QuietMode::setInFront(false); // the player is in the game
     idleFor(2000);
+    TimerCensus census;
+    qApp->installEventFilter(&census);
     const qint64 cpu0 = cpuMs();
     QElapsedTimer wall;
     wall.start();
-    idleFor(8000);
+    idleFor(20000); // GetProcessTimes counts in 15.6 ms steps: 20 s makes one step 0.08%
     const qint64 cpu = cpuMs() - cpu0;
     const qint64 ms = wall.elapsed();
+    qApp->removeEventFilter(&census);
     QCOMPARE(s->emulator.state(), EmulatorController::State::Running);
     // nothing of the launcher's over the game: the main window stays behind it, and the bar was not asked for
     QVERIFY(!w->floatingBar()->isVisible());
@@ -291,6 +325,7 @@ void TestQuiet::costStaysUnderHalfACore()
     qunsetenv("FAKE_XSEMU_FPS_TITLE");
     const double share = 100.0 * double(cpu) / double(ms);
     qInfo("launcher while larp plays: %lld ms of CPU in %lld ms, %.3f%% of one core", cpu, ms, share);
+    qInfo("timers while it played: %s", qPrintable(census.text()));
 #ifdef QT_NO_DEBUG
     const bool strict = true;
 #else
