@@ -1,0 +1,18 @@
+On
+Set
+The driver's 512 MiB shader heap can end the game with the graphics device removed. larp's profile raises it to 1 GiB. Windows asks for administrator rights.
+As a Series S the game asks for less video memory, which a card with 12 GB or less runs out of as a Series X.
+Keeps texture detail within the card's memory, against slowdowns to a few frames a second and choppy audio.
+With 8 GB of video memory or less the title's own streaming budget does not fit: a lower one drops some texture detail instead.
+The game renders larger than the monitor shows: the monitor's own size looks the same and needs less video memory.
+Keeping every graphics pipeline needs 64 GB of memory or more; with less, memory runs out during long sessions.
+The multi frame generation unlocker is for NVIDIA RTX 40 and 50 cards; on this card it does nothing but can close the game at its start.
+Preloading reads the game's data into memory ahead; with 16 GB or less it can leave too little for the game.
+In the last two sessions the slowest moments fell well below the frame-rate cap. A cap this PC holds feels smoother than one it keeps missing.
+Windows HDR is on for this monitor: HDR10 output uses it. Colours can look wrong if Windows HDR is turned off later.
+Hide the bar over the game until the mouse reaches the top
+Nothing of the launcher stays over the game while you play.
+Memory runs below its rated speed
+A power saving plan is in use
+Little space left on the game's disk
+The game is on a hard drive

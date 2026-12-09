@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "XSEmu Reloaded settings proposal rules",
+  "type": "object",
+  "required": ["version", "rules"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1 },
+    "about": { "type": "string" },
+    "rules": { "type": "array", "items": { "$ref": "#/$defs/rule" } }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "rule": {
+      "type": "object",
+      "required": ["id", "revision", "certainty", "source", "when", "change", "why", "risk", "recommended", "presets"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "revision": { "type": "integer", "minimum": 1 },
+        "certainty": { "enum": ["sure", "possible"] },
+        "source": { "type": "string", "minLength": 10 },
+        "when": { "$ref": "#/$defs/group" },
+        "change": { "$ref": "#/$defs/change" },
+        "label": { "type": "string", "minLength": 3 },
+        "why": { "type": "string", "minLength": 10 },
+        "risk": { "enum": ["low", "medium", "high"] },
+        "recommended": { "type": "boolean" },
+        "presets": { "type": "array", "uniqueItems": true, "items": { "enum": ["stable", "balanced", "quality"] } }
+      },
+      "additionalProperties": false
+    },
+    "change": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["option", "setting", "console", "step", "app", "advice"] },
+        "key": { "type": "string", "minLength": 1 },
+        "value": { "type": ["string", "boolean"] }
+      },
+      "additionalProperties": false
+    },
+    "group": {
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "all": { "type": "array", "items": { "$ref": "#/$defs/test" } },
+        "any": { "type": "array", "items": { "$ref": "#/$defs/test" } }
+      },
+      "additionalProperties": false
+    },
+    "test": {
+      "oneOf": [
+        { "$ref": "#/$defs/group" },
+        {
+          "type": "object",
+          "required": ["fact"],
+          "properties": {
+            "fact": { "type": "string", "pattern": "^(gpuVendor|vramGiB|ramGiB|displayWidth|displayHeight|refreshHz|hdr|nvidiaProfile|hags|gameMode|powerSaver|ramBelowRated|diskFreeGiB|diskHdd|barAutoHide|console|resolutionAboveDisplay|fpsSessions|fpsLowRatio|frameRateTarget|option\\.[A-Za-z0-9_]+|setting\\.[A-Za-z0-9_]+)$" },
+            "eq": {}, "ne": {},
+            "in": { "type": "array" },
+            "matches": { "type": "string" },
+            "lt": { "type": "number" },
+            "gte": { "type": "number" }
+          },
+          "minProperties": 2,
+          "maxProperties": 2,
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

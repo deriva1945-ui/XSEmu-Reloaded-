@@ -96,6 +96,15 @@ add_custom_command(OUTPUT "${XSEMU_DIAGNOSIS_RULES_CPP}"
     COMMENT "Building in runners/diagnosis-rules.json"
     VERBATIM)
 set_source_files_properties("${XSEMU_DIAGNOSIS_RULES_CPP}" PROPERTIES SKIP_AUTOMOC ON SKIP_AUTOUIC ON)
+# XSEmu Reloaded, plan 5: runners/tuning-rules.json, built in for TuningRules (Analyze my PC's proposals)
+set(XSEMU_TUNING_RULES "${CMAKE_CURRENT_SOURCE_DIR}/../runners/tuning-rules.json")
+set(XSEMU_TUNING_RULES_CPP "${CMAKE_CURRENT_BINARY_DIR}/TuningRulesBuiltIn.cpp")
+add_custom_command(OUTPUT "${XSEMU_TUNING_RULES_CPP}"
+    COMMAND "${CMAKE_COMMAND}" "-DIN=${XSEMU_TUNING_RULES}" "-DOUT=${XSEMU_TUNING_RULES_CPP}" "-DFUNC=tuningRulesBuiltIn" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedFile.cmake"
+    DEPENDS "${XSEMU_TUNING_RULES}" "${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedFile.cmake"
+    COMMENT "Building in runners/tuning-rules.json"
+    VERBATIM)
+set_source_files_properties("${XSEMU_TUNING_RULES_CPP}" PROPERTIES SKIP_AUTOMOC ON SKIP_AUTOUIC ON)
 # XSEmu Reloaded: the launcher builds in its own list (larp only); the tests build in upstream XSEmu's
 # list at 56518da0 instead (scripts/test_data/upstream_catalog.json), which has a runner of every kind
 # for them to try the launcher's logic on. tst_runnercatalog also checks the real list on its own.
@@ -173,6 +182,7 @@ add_library(xsemu_core STATIC
     src/core/SessionReport.cpp src/core/SessionReport.h
     src/core/GpuProcessMemory.cpp src/core/GpuProcessMemory.h
     src/core/Diagnosis.cpp src/core/Diagnosis.h "${XSEMU_DIAGNOSIS_RULES_CPP}"
+    src/core/TuningRules.cpp src/core/TuningRules.h "${XSEMU_TUNING_RULES_CPP}"
     src/core/RunnerSetup.cpp src/core/RunnerSetup.h
     src/core/RunnerUpdate.cpp src/core/RunnerUpdate.h
     src/core/SaveArchive.cpp src/core/SaveArchive.h src/core/SaveData.h

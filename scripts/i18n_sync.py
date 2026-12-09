@@ -6,7 +6,8 @@ It collects every English text that goes through the language in use:
   - the Settings rows, group captions and section headings (SettingsKit translates them centrally),
   - the Settings sub-navigation names (SettingsPage.cpp),
   - the runner list's texts people read (runners/catalog.json: summary, note, options, settings and
-    setup steps; RunnerCatalog translates them as it reads them).
+    setup steps; RunnerCatalog translates them as it reads them),
+  - the settings proposals' texts (runners/tuning-rules.json: label and why; TuningRules translates them).
 
 Each language file maps the English text to its translation; "" means not translated yet (the
 launcher then shows English). Existing translations are kept, texts no longer used are dropped, and
@@ -27,6 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "launcher" / "src"
 I18N = ROOT / "launcher" / "i18n"
 CATALOG = ROOT / "runners" / "catalog.json"
+TUNING_RULES = ROOT / "runners" / "tuning-rules.json"
 CODES = ["es", "es-mx", "en", "fr", "de", "it", "pt-br", "pl", "ru", "ja", "ko", "zh-hans", "zh-hant"]
 
 STRING = r'"((?:[^"\\]|\\.)*)"'
@@ -92,6 +94,11 @@ def collect() -> list[str]:
                         add(label, raw=True)
         for channel in runner.get("channels", []):
             add(channel.get("label", ""), raw=True)
+    # XSEmu Reloaded, plan 5: what Analyze my PC proposes, and why
+    if TUNING_RULES.exists():
+        for rule in json.loads(TUNING_RULES.read_text(encoding="utf-8")).get("rules", []):
+            for key in ("label", "why"):
+                add(rule.get(key, ""), raw=True)
     return list(found)
 
 

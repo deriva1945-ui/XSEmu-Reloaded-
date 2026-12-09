@@ -16,6 +16,8 @@
 #include <QStringList>
 #include <QVariantMap>
 
+#include <functional>
+
 namespace Diagnosis {
 
 enum class Category { Unknown, DeviceLost, OutOfVram, OutOfRam, GameCrash, LarpCrash, ModCrash, Experimental, CleanExit };
@@ -45,6 +47,13 @@ const Rules& builtIn(QString* why = nullptr);
 Result classify(const Rules& rules, const QVariantMap& facts);
 
 QString categoryId(Category c); // "deviceLost", as in the rules file
+
+// The "when" of a rule, shared with runners/tuning-rules.json (TuningRules): groups of "all" and "any",
+// each test one fact with one of eq, ne, in, matches, lt, gte. checkWhen says why one is malformed
+// (a fact `known` refuses, an unknown test, a pattern that does not compile); holds evaluates it.
+using KnownFact = std::function<bool(const QString& fact)>;
+bool checkWhen(const QJsonObject& when, const KnownFact& known, const QString& rule, QString* why = nullptr);
+bool holds(const QJsonObject& when, const QVariantMap& facts);
 Category categoryFrom(const QString& id);
 
 }

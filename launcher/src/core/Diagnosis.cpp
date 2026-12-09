@@ -33,9 +33,9 @@ const QStringList& ops()
     return o;
 }
 
-bool checkGroup(const QJsonObject& g, const QString& rule, QString* why);
+bool checkGroup(const QJsonObject& g, const KnownFact& known, const QString& rule, QString* why);
 
-bool checkTest(const QJsonValue& v, const QString& rule, QString* why)
+bool checkTest(const QJsonValue& v, const KnownFact& known, const QString& rule, QString* why)
 {
     if (!v.isObject()) {
         *why = QStringLiteral("rule %1: a test that is not an object").arg(rule);
@@ -43,9 +43,9 @@ bool checkTest(const QJsonValue& v, const QString& rule, QString* why)
     }
     const QJsonObject t = v.toObject();
     if (!t.contains(QLatin1String("fact")))
-        return checkGroup(t, rule, why);
+        return checkGroup(t, known, rule, why);
     const QString fact = t.value(QLatin1String("fact")).toString();
-    if (!factNames().contains(fact)) {
+    if (!known(fact)) {
         *why = QStringLiteral("rule %1: unknown fact \"%2\"").arg(rule, fact);
         return false;
     }
@@ -76,7 +76,7 @@ bool checkTest(const QJsonValue& v, const QString& rule, QString* why)
     return true;
 }
 
-bool checkGroup(const QJsonObject& g, const QString& rule, QString* why)
+bool checkGroup(const QJsonObject& g, const KnownFact& known, const QString& rule, QString* why)
 {
     if (g.isEmpty()) {
         *why = QStringLiteral("rule %1: an empty group").arg(rule);
@@ -92,7 +92,7 @@ bool checkGroup(const QJsonObject& g, const QString& rule, QString* why)
             return false;
         }
         for (const QJsonValue& v : it.value().toArray()) {
-            if (!checkTest(v, rule, why))
+            if (!checkTest(v, known, rule, why))
                 return false;
         }
     }
@@ -111,12 +111,12 @@ bool equal(const QVariant& fact, const QJsonValue& want)
     return fact.toString().compare(want.toString(), Qt::CaseInsensitive) == 0;
 }
 
-bool holds(const QJsonObject& g, const QVariantMap& facts);
+bool holdsGroup(const QJsonObject& g, const QVariantMap& facts);
 
 bool test(const QJsonObject& t, const QVariantMap& facts)
 {
     if (!t.contains(QLatin1String("fact")))
-        return holds(t, facts);
+        return holdsGroup(t, facts);
     const QString name = t.value(QLatin1String("fact")).toString();
     if (!facts.contains(name))
         return false;
@@ -147,7 +147,7 @@ bool test(const QJsonObject& t, const QVariantMap& facts)
     return false;
 }
 
-bool holds(const QJsonObject& g, const QVariantMap& facts)
+bool holdsGroup(const QJsonObject& g, const QVariantMap& facts)
 {
     if (g.contains(QLatin1String("all"))) {
         for (const QJsonValue& v : g.value(QLatin1String("all")).toArray()) {
@@ -170,6 +170,17 @@ bool holds(const QJsonObject& g, const QVariantMap& facts)
     return true;
 }
 
+}
+
+bool checkWhen(const QJsonObject& when, const KnownFact& known, const QString& rule, QString* why)
+{
+    QString local;
+    return checkGroup(when, known, rule, why ? why : &local);
+}
+
+bool holds(const QJsonObject& when, const QVariantMap& facts)
+{
+    return holdsGroup(when, facts);
 }
 
 QString categoryId(Category c)
@@ -240,7 +251,7 @@ Rules load(const QByteArray& json, QString* why)
             return {};
         }
         r.when = o.value(QLatin1String("when")).toObject();
-        if (!checkGroup(r.when, r.id, w))
+        if (!checkGroup(r.when, [](const QString& f) { return factNames().contains(f); }, r.id, w))
             return {};
         for (const QJsonValue& x : o.value(QLatin1String("offer")).toArray()) {
             if (!offers().contains(x.toString())) {

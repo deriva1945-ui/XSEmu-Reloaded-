@@ -1,0 +1,216 @@
+#1
+es: Activado
+fr: Activé
+de: An
+it: Attivo
+pt: Ativado
+pl: Włączone
+ru: Вкл.
+ja: オン
+ko: 켜짐
+zh: 开
+tw: 開
+#2
+es: Configurado
+fr: Configuré
+de: Eingerichtet
+it: Impostato
+pt: Configurado
+pl: Ustawione
+ru: Настроено
+ja: 設定済み
+ko: 설정됨
+zh: 已设置
+tw: 已設定
+#3
+es: El montón de sombreadores de 512 MiB del controlador puede cerrar el juego con el dispositivo gráfico retirado. El perfil de larp lo sube a 1 GiB. Windows pide permisos de administrador.
+fr: Le tas de shaders de 512 Mio du pilote peut fermer le jeu avec le périphérique graphique retiré. Le profil de larp le porte à 1 Gio. Windows demande les droits d'administrateur.
+de: Der 512-MiB-Shader-Heap des Treibers kann das Spiel mit entferntem Grafikgerät beenden. larps Profil hebt ihn auf 1 GiB an. Windows fragt nach Administratorrechten.
+it: L'heap degli shader da 512 MiB del driver può chiudere il gioco con il dispositivo grafico rimosso. Il profilo di larp lo porta a 1 GiB. Windows chiede i diritti di amministratore.
+pt: O heap de shaders de 512 MiB do driver pode fechar o jogo com o dispositivo gráfico removido. O perfil do larp o aumenta para 1 GiB. O Windows pede direitos de administrador.
+pl: Sterta shaderów sterownika o rozmiarze 512 MiB może zakończyć grę z usuniętym urządzeniem graficznym. Profil larp zwiększa ją do 1 GiB. Windows poprosi o uprawnienia administratora.
+ru: Куча шейдеров драйвера в 512 МиБ может закрыть игру с ошибкой «графическое устройство удалено». Профиль larp увеличивает её до 1 ГиБ. Windows запросит права администратора.
+ja: ドライバーの 512 MiB のシェーダーヒープでは、グラフィックデバイスが取り外された状態でゲームが終了することがあります。larp のプロファイルはこれを 1 GiB に増やします。Windows が管理者権限を求めます。
+ko: 드라이버의 512 MiB 셰이더 힙 때문에 그래픽 장치가 제거되며 게임이 종료될 수 있습니다. larp 프로필이 이를 1 GiB로 늘립니다. Windows에서 관리자 권한을 요청합니다.
+zh: 驱动程序 512 MiB 的着色器堆可能导致游戏因图形设备被移除而结束。larp 的配置文件将其提高到 1 GiB。Windows 会请求管理员权限。
+tw: 驅動程式 512 MiB 的著色器堆積可能使遊戲因圖形裝置被移除而結束。larp 的設定檔將其提高到 1 GiB。Windows 會要求系統管理員權限。
+#4
+es: Como Series S el juego pide menos memoria de vídeo, que en una tarjeta de 12 GB o menos se agota como Series X.
+fr: En Series S le jeu demande moins de mémoire vidéo, qu'une carte de 12 Go ou moins épuise en Series X.
+de: Als Series S verlangt das Spiel weniger Videospeicher, der einer Karte mit 12 GB oder weniger als Series X ausgeht.
+it: Come Series S il gioco chiede meno memoria video, che una scheda da 12 GB o meno esaurisce come Series X.
+pt: Como Series S o jogo pede menos memória de vídeo, que uma placa de 12 GB ou menos esgota como Series X.
+pl: Jako Series S gra prosi o mniej pamięci wideo, której karcie z 12 GB lub mniej brakuje jako Series X.
+ru: В режиме Series S игра запрашивает меньше видеопамяти, которой карте с 12 ГБ или меньше не хватает в режиме Series X.
+ja: Series S としてはゲームが要求するビデオメモリが少なくなります。12 GB 以下のカードでは Series X だと不足します。
+ko: Series S로 실행하면 게임이 비디오 메모리를 덜 요구합니다. 12GB 이하 카드는 Series X로 실행하면 메모리가 부족해집니다.
+zh: 作为 Series S，游戏请求的显存更少；12 GB 或更少的显卡作为 Series X 会耗尽显存。
+tw: 作為 Series S，遊戲要求的顯示記憶體較少；12 GB 或更少的顯示卡作為 Series X 會耗盡顯示記憶體。
+#5
+es: Mantiene el detalle de las texturas dentro de la memoria de la tarjeta, contra bajones a pocos fotogramas por segundo y audio entrecortado.
+fr: Garde le détail des textures dans la mémoire de la carte, contre les chutes à quelques images par seconde et le son haché.
+de: Hält die Texturdetails im Speicher der Karte, gegen Einbrüche auf wenige Bilder pro Sekunde und abgehackten Ton.
+it: Mantiene il dettaglio delle texture nella memoria della scheda, contro i cali a pochi fotogrammi al secondo e l'audio a scatti.
+pt: Mantém o detalhe das texturas dentro da memória da placa, contra quedas para poucos quadros por segundo e áudio picotado.
+pl: Utrzymuje szczegóły tekstur w pamięci karty, przeciw spadkom do kilku klatek na sekundę i rwącemu się dźwiękowi.
+ru: Держит детализацию текстур в пределах памяти карты — против просадок до нескольких кадров в секунду и прерывистого звука.
+ja: テクスチャの詳細をカードのメモリ内に収め、数フレーム毎秒への低下や途切れる音声を防ぎます。
+ko: 텍스처 디테일을 카드 메모리 안에 유지하여 초당 몇 프레임으로 떨어지는 현상과 끊기는 오디오를 막습니다.
+zh: 将纹理细节保持在显卡内存之内，避免帧率降到每秒几帧以及音频断续。
+tw: 將材質細節保持在顯示卡記憶體之內，避免幀率降到每秒幾幀以及音訊斷續。
+#6
+es: Con 8 GB de memoria de vídeo o menos, el presupuesto de streaming del propio título no cabe: uno más bajo sacrifica algo de detalle de texturas.
+fr: Avec 8 Go de mémoire vidéo ou moins, le budget de streaming du titre ne tient pas : un budget plus bas sacrifie un peu de détail de textures.
+de: Mit 8 GB Videospeicher oder weniger passt das Streaming-Budget des Titels nicht: ein niedrigeres opfert etwas Texturdetail.
+it: Con 8 GB di memoria video o meno il budget di streaming del titolo non ci sta: uno più basso rinuncia a un po' di dettaglio delle texture.
+pt: Com 8 GB de memória de vídeo ou menos, o orçamento de streaming do próprio título não cabe: um mais baixo abre mão de algum detalhe de texturas.
+pl: Przy 8 GB pamięci wideo lub mniej budżet strumieniowania tytułu się nie mieści: niższy poświęca część szczegółów tekstur.
+ru: При 8 ГБ видеопамяти или меньше собственный бюджет подгрузки игры не помещается: более низкий жертвует частью детализации текстур.
+ja: ビデオメモリが 8 GB 以下ではタイトル自身のストリーミング予算が収まりません。低い予算ではテクスチャの詳細が一部下がります。
+ko: 비디오 메모리가 8GB 이하이면 타이틀 자체의 스트리밍 예산이 맞지 않습니다. 더 낮은 예산은 텍스처 디테일을 일부 줄입니다.
+zh: 显存为 8 GB 或更少时，游戏自身的流式加载预算放不下：较低的预算会舍弃部分纹理细节。
+tw: 顯示記憶體為 8 GB 或更少時，遊戲本身的串流預算放不下：較低的預算會捨棄部分材質細節。
+#7
+es: El juego se renderiza más grande de lo que muestra el monitor: el tamaño del propio monitor se ve igual y necesita menos memoria de vídeo.
+fr: Le jeu est rendu plus grand que ce qu'affiche le moniteur : la taille du moniteur donne la même image et demande moins de mémoire vidéo.
+de: Das Spiel rendert größer, als der Monitor zeigt: die eigene Größe des Monitors sieht gleich aus und braucht weniger Videospeicher.
+it: Il gioco viene renderizzato più grande di quanto mostri il monitor: la dimensione del monitor appare uguale e richiede meno memoria video.
+pt: O jogo é renderizado maior do que o monitor mostra: o tamanho do próprio monitor fica igual e precisa de menos memória de vídeo.
+pl: Gra renderuje się w większym rozmiarze, niż pokazuje monitor: rozmiar monitora wygląda tak samo i wymaga mniej pamięci wideo.
+ru: Игра рендерится крупнее, чем показывает монитор: собственный размер монитора выглядит так же и требует меньше видеопамяти.
+ja: ゲームはモニターの表示より大きく描画されています。モニター本来のサイズでも見た目は同じで、ビデオメモリも少なく済みます。
+ko: 게임이 모니터가 표시하는 것보다 크게 렌더링됩니다. 모니터 자체 크기로도 똑같이 보이며 비디오 메모리가 덜 필요합니다.
+zh: 游戏的渲染尺寸大于显示器所显示的尺寸：使用显示器本身的尺寸看起来一样，并且需要更少的显存。
+tw: 遊戲的算繪尺寸大於螢幕所顯示的尺寸：使用螢幕本身的尺寸看起來一樣，並且需要較少的顯示記憶體。
+#8
+es: Conservar todas las canalizaciones gráficas necesita 64 GB de memoria o más; con menos, la memoria se agota en sesiones largas.
+fr: Garder tous les pipelines graphiques demande 64 Go de mémoire ou plus ; avec moins, la mémoire s'épuise lors des longues sessions.
+de: Alle Grafik-Pipelines zu behalten braucht 64 GB Speicher oder mehr; mit weniger geht der Speicher in langen Sitzungen aus.
+it: Conservare tutte le pipeline grafiche richiede 64 GB di memoria o più; con meno, la memoria si esaurisce nelle sessioni lunghe.
+pt: Manter todos os pipelines gráficos precisa de 64 GB de memória ou mais; com menos, a memória se esgota em sessões longas.
+pl: Zachowanie wszystkich potoków graficznych wymaga 64 GB pamięci lub więcej; przy mniejszej pamięć kończy się w długich sesjach.
+ru: Хранение всех графических конвейеров требует 64 ГБ памяти или больше; с меньшим объёмом память кончается в долгих сессиях.
+ja: すべてのグラフィックパイプラインを保持するには 64 GB 以上のメモリが必要です。それ未満では長時間のセッション中にメモリが不足します。
+ko: 모든 그래픽 파이프라인을 유지하려면 64GB 이상의 메모리가 필요합니다. 그보다 적으면 긴 세션 중에 메모리가 부족해집니다.
+zh: 保留所有图形管线需要 64 GB 或更多内存；内存更少时，长时间游戏会耗尽内存。
+tw: 保留所有圖形管線需要 64 GB 或更多記憶體；記憶體較少時，長時間遊戲會耗盡記憶體。
+#9
+es: El desbloqueador de generación de fotogramas múltiple es para tarjetas NVIDIA RTX 40 y 50; en esta tarjeta no hace nada, pero puede cerrar el juego al arrancar.
+fr: Le déverrouillage de la génération d'images multiple est destiné aux cartes NVIDIA RTX 40 et 50 ; sur cette carte il ne fait rien mais peut fermer le jeu au démarrage.
+de: Der Multi-Frame-Generation-Unlocker ist für NVIDIA-RTX-40- und -50-Karten; auf dieser Karte bewirkt er nichts, kann das Spiel aber beim Start beenden.
+it: Lo sblocco della generazione di fotogrammi multipla è per le schede NVIDIA RTX 40 e 50; su questa scheda non fa nulla ma può chiudere il gioco all'avvio.
+pt: O desbloqueador de geração de quadros múltipla é para placas NVIDIA RTX 40 e 50; nesta placa ele não faz nada, mas pode fechar o jogo ao iniciar.
+pl: Odblokowanie wielokrotnego generowania klatek jest dla kart NVIDIA RTX 40 i 50; na tej karcie nic nie daje, a może zamknąć grę przy starcie.
+ru: Разблокировка многокадровой генерации предназначена для карт NVIDIA RTX 40 и 50; на этой карте она ничего не даёт, но может закрыть игру при запуске.
+ja: マルチフレーム生成のアンロッカーは NVIDIA RTX 40 / 50 シリーズ向けです。このカードでは効果がなく、起動時にゲームが終了することがあります。
+ko: 멀티 프레임 생성 잠금 해제는 NVIDIA RTX 40 및 50 카드용입니다. 이 카드에서는 효과가 없으며 시작 시 게임이 종료될 수 있습니다.
+zh: 多帧生成解锁器适用于 NVIDIA RTX 40 和 50 系列显卡；在这张显卡上没有作用，但可能使游戏在启动时关闭。
+tw: 多幀生成解鎖器適用於 NVIDIA RTX 40 和 50 系列顯示卡；在這張顯示卡上沒有作用，但可能使遊戲在啟動時關閉。
+#10
+es: La precarga lee los datos del juego en memoria por adelantado; con 16 GB o menos puede dejar demasiado poca para el juego.
+fr: Le préchargement lit les données du jeu en mémoire à l'avance ; avec 16 Go ou moins il peut en laisser trop peu au jeu.
+de: Das Vorladen liest die Daten des Spiels vorab in den Speicher; mit 16 GB oder weniger bleibt dem Spiel womöglich zu wenig.
+it: Il precaricamento legge in anticipo i dati del gioco in memoria; con 16 GB o meno può lasciarne troppo poca al gioco.
+pt: O pré-carregamento lê os dados do jogo na memória antecipadamente; com 16 GB ou menos pode deixar pouca memória para o jogo.
+pl: Wstępne wczytywanie wczytuje dane gry do pamięci z wyprzedzeniem; przy 16 GB lub mniej może zostawić grze za mało.
+ru: Предзагрузка заранее читает данные игры в память; при 16 ГБ или меньше самой игре может остаться слишком мало.
+ja: プリロードはゲームのデータを先にメモリへ読み込みます。16 GB 以下ではゲームに残るメモリが少なくなりすぎることがあります。
+ko: 미리 불러오기는 게임 데이터를 메모리에 먼저 읽어 둡니다. 16GB 이하에서는 게임에 남는 메모리가 너무 적을 수 있습니다.
+zh: 预加载会提前把游戏数据读入内存；内存为 16 GB 或更少时，留给游戏的内存可能太少。
+tw: 預先載入會提前把遊戲資料讀入記憶體；記憶體為 16 GB 或更少時，留給遊戲的記憶體可能太少。
+#11
+es: En las dos últimas sesiones los momentos más lentos quedaron muy por debajo del límite de fotogramas. Un límite que este PC mantiene se siente más fluido que uno que no alcanza.
+fr: Lors des deux dernières sessions, les moments les plus lents sont tombés bien en dessous de la limite d'images. Une limite que ce PC tient paraît plus fluide qu'une qu'il manque sans cesse.
+de: In den letzten zwei Sitzungen lagen die langsamsten Momente weit unter der Bildratenbegrenzung. Eine Grenze, die dieser PC hält, fühlt sich flüssiger an als eine, die er ständig verfehlt.
+it: Nelle ultime due sessioni i momenti più lenti sono scesi molto sotto il limite di fotogrammi. Un limite che questo PC regge risulta più fluido di uno che manca di continuo.
+pt: Nas duas últimas sessões, os momentos mais lentos ficaram bem abaixo do limite de quadros. Um limite que este PC mantém parece mais fluido do que um que ele não alcança.
+pl: W dwóch ostatnich sesjach najwolniejsze chwile spadały znacznie poniżej limitu klatek. Limit, który ten PC utrzymuje, jest płynniejszy niż taki, którego ciągle nie osiąga.
+ru: В двух последних сессиях самые медленные моменты сильно опускались ниже ограничения кадров. Предел, который этот ПК держит, ощущается плавнее, чем тот, до которого он не дотягивает.
+ja: 直近 2 回のセッションでは、最も遅い場面がフレームレート上限を大きく下回りました。この PC が維持できる上限のほうが、届かない上限より滑らかに感じられます。
+ko: 최근 두 세션에서 가장 느린 순간이 프레임 제한보다 크게 낮았습니다. 이 PC가 유지할 수 있는 제한이 계속 못 미치는 제한보다 더 부드럽게 느껴집니다.
+zh: 在最近两次游戏中，最慢的时刻远低于帧率上限。这台电脑能保持的上限比总是达不到的上限更流畅。
+tw: 在最近兩次遊戲中，最慢的時刻遠低於幀率上限。這台電腦能維持的上限比總是達不到的上限更流暢。
+#12
+es: Windows HDR está activado en este monitor: la salida HDR10 lo usa. Los colores pueden verse mal si después se desactiva Windows HDR.
+fr: Le HDR de Windows est activé pour ce moniteur : la sortie HDR10 l'utilise. Les couleurs peuvent paraître fausses si le HDR de Windows est désactivé ensuite.
+de: Windows-HDR ist für diesen Monitor an: die HDR10-Ausgabe nutzt es. Die Farben können falsch aussehen, wenn Windows-HDR später ausgeschaltet wird.
+it: L'HDR di Windows è attivo per questo monitor: l'uscita HDR10 lo usa. I colori possono apparire sbagliati se in seguito l'HDR di Windows viene disattivato.
+pt: O HDR do Windows está ativado neste monitor: a saída HDR10 o utiliza. As cores podem parecer erradas se o HDR do Windows for desativado depois.
+pl: HDR systemu Windows jest włączony dla tego monitora: wyjście HDR10 z niego korzysta. Kolory mogą wyglądać źle, jeśli HDR systemu Windows zostanie później wyłączony.
+ru: Для этого монитора включён HDR Windows: вывод HDR10 им пользуется. Цвета могут выглядеть неправильно, если потом выключить HDR Windows.
+ja: このモニターでは Windows HDR がオンです。HDR10 出力はこれを使います。後で Windows HDR をオフにすると色がおかしく見えることがあります。
+ko: 이 모니터는 Windows HDR이 켜져 있습니다. HDR10 출력이 이를 사용합니다. 나중에 Windows HDR을 끄면 색이 이상하게 보일 수 있습니다.
+zh: 此显示器已开启 Windows HDR：HDR10 输出会使用它。如果之后关闭 Windows HDR，颜色可能显示不正确。
+tw: 此螢幕已開啟 Windows HDR：HDR10 輸出會使用它。如果之後關閉 Windows HDR，色彩可能顯示不正確。
+#13
+es: Ocultar la barra sobre el juego hasta que el ratón llegue arriba
+fr: Masquer la barre au-dessus du jeu jusqu'à ce que la souris atteigne le haut
+de: Die Leiste über dem Spiel ausblenden, bis die Maus den oberen Rand erreicht
+it: Nascondi la barra sopra il gioco finché il mouse non raggiunge il bordo superiore
+pt: Ocultar a barra sobre o jogo até o mouse chegar ao topo
+pl: Ukryj pasek nad grą, dopóki mysz nie dotrze do góry
+ru: Скрывать панель над игрой, пока мышь не дойдёт до верха
+ja: マウスが上端に来るまでゲーム上のバーを隠す
+ko: 마우스가 위쪽에 닿을 때까지 게임 위의 막대 숨기기
+zh: 在鼠标移到顶部之前隐藏游戏上方的栏
+tw: 在滑鼠移到頂端之前隱藏遊戲上方的列
+#14
+es: Nada del lanzador se queda sobre el juego mientras juegas.
+fr: Rien du lanceur ne reste au-dessus du jeu pendant que vous jouez.
+de: Nichts vom Launcher bleibt über dem Spiel, während du spielst.
+it: Nulla del launcher resta sopra il gioco mentre giochi.
+pt: Nada do iniciador fica sobre o jogo enquanto você joga.
+pl: Nic z launchera nie zostaje nad grą podczas grania.
+ru: Ничто из лаунчера не остаётся поверх игры, пока вы играете.
+ja: プレイ中、ランチャーの何もゲームの上に残りません。
+ko: 플레이하는 동안 런처의 어떤 것도 게임 위에 남지 않습니다.
+zh: 游戏时，启动器的任何内容都不会停留在游戏上方。
+tw: 遊戲時，啟動器的任何內容都不會停留在遊戲上方。
+#15
+es: La memoria funciona por debajo de su velocidad nominal
+fr: La mémoire fonctionne sous sa vitesse nominale
+de: Der Arbeitsspeicher läuft unter seiner Nenngeschwindigkeit
+it: La memoria funziona sotto la sua velocità nominale
+pt: A memória funciona abaixo da velocidade nominal
+pl: Pamięć działa poniżej swojej prędkości znamionowej
+ru: Память работает ниже своей номинальной частоты
+ja: メモリが定格速度より低い速度で動作しています
+ko: 메모리가 정격 속도보다 낮게 작동합니다
+zh: 内存运行速度低于其额定速度
+tw: 記憶體運作速度低於其額定速度
+#16
+es: Se está usando un plan de ahorro de energía
+fr: Un mode d'économie d'énergie est utilisé
+de: Ein Energiesparplan ist aktiv
+it: È in uso una combinazione per il risparmio energetico
+pt: Um plano de economia de energia está em uso
+pl: Używany jest plan oszczędzania energii
+ru: Используется схема энергосбережения
+ja: 省電力プランが使用されています
+ko: 절전 전원 관리 옵션을 사용 중입니다
+zh: 正在使用节能电源计划
+tw: 正在使用省電電源計畫
+#17
+es: Queda poco espacio en el disco del juego
+fr: Il reste peu d'espace sur le disque du jeu
+de: Wenig Platz auf dem Laufwerk des Spiels
+it: Poco spazio libero sul disco del gioco
+pt: Pouco espaço livre no disco do jogo
+pl: Mało miejsca na dysku gry
+ru: На диске игры осталось мало места
+ja: ゲームのディスクの空き容量が少なくなっています
+ko: 게임 디스크의 남은 공간이 적습니다
+zh: 游戏所在磁盘空间不足
+tw: 遊戲所在磁碟空間不足
+#18
+es: El juego está en un disco duro
+fr: Le jeu est sur un disque dur
+de: Das Spiel liegt auf einer Festplatte
+it: Il gioco è su un disco rigido
+pt: O jogo está em um disco rígido
+pl: Gra znajduje się na dysku twardym
+ru: Игра находится на жёстком диске
+ja: ゲームはハードディスク上にあります
+ko: 게임이 하드 드라이브에 있습니다
+zh: 游戏位于机械硬盘上
+tw: 遊戲位於傳統硬碟上
