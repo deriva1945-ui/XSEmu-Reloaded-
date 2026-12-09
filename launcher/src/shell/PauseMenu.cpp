@@ -19,6 +19,7 @@ PauseMenu::PauseMenu(EmulatorController& emulator, QWidget* parent)
     , m_emulator(emulator)
     , m_pad(new GamepadInput(this))
     , m_title(new Label({}, Label::Style::SectionTitle))
+    , m_confirm(new Label(XT("A pause can cut the sound or drop online play. Press A again to pause."), Label::Style::Small, Theme::Role::Warning))
 {
     setAttribute(Qt::WA_TranslucentBackground);
     setAccessibleName(XT("Game menu"));
@@ -32,6 +33,7 @@ PauseMenu::PauseMenu(EmulatorController& emulator, QWidget* parent)
     v->addWidget(hint);
     v->addSpacing(6);
     const QList<QPair<QString, QString>> rows{{XT("Back to the game"), QStringLiteral("play")},
+                                              {XT("Pause"), QStringLiteral("pause")},
                                               {XT("Close the game"), QStringLiteral("stop")},
                                               {XT("Force close"), QStringLiteral("close-circle")}};
     for (const auto& [text, icon] : rows) {
@@ -40,11 +42,19 @@ PauseMenu::PauseMenu(EmulatorController& emulator, QWidget* parent)
         v->addWidget(b);
         const int index = int(m_buttons.size());
         connect(b, &QAbstractButton::clicked, this, [this, index] {
-            choose(index);
+            const int at = int(m_shown.indexOf(index));
+            if (at < 0)
+                return;
+            if (at != m_current)
+                choose(at);
             activate();
         });
         m_buttons << b;
     }
+    m_confirm->setObjectName(QStringLiteral("pauseConfirm"));
+    m_confirm->setWordWrap(true);
+    m_confirm->hide();
+    v->addWidget(m_confirm);
     m_buttons.last()->setToolTip(XT("Ends the game now, without waiting for it to close itself; what it had not saved is lost."));
     setFixedWidth(380);
     connect(m_pad, &GamepadInput::pressed, this, [this](GamepadInput::Button button) {
@@ -52,7 +62,7 @@ PauseMenu::PauseMenu(EmulatorController& emulator, QWidget* parent)
         case GamepadInput::Up: choose(m_current - 1); break;
         case GamepadInput::Down: choose(m_current + 1); break;
         case GamepadInput::A: activate(); break;
-        case GamepadInput::B: hide(); break;
+        case GamepadInput::B: goBack(); break;
         default: break;
         }
     });
@@ -60,12 +70,17 @@ PauseMenu::PauseMenu(EmulatorController& emulator, QWidget* parent)
         if (s == EmulatorController::State::Idle)
             hide();
     });
+    // the pause's longest time, or a resume from elsewhere: the rows follow
+    connect(&m_emulator, &EmulatorController::frozenChanged, this, [this] {
+        if (isVisible())
+            refresh();
+    });
 }
 
 void PauseMenu::open(const QString& gameName)
 {
     m_title->setText(gameName.isEmpty() ? XT("Game menu") : gameName);
-    choose(0);
+    refresh();
     adjustSize();
     if (QScreen* screen = QGuiApplication::primaryScreen()) {
         const QRect r = screen->geometry();
@@ -78,24 +93,80 @@ void PauseMenu::open(const QString& gameName)
         m_pad->start(60);
 }
 
+void PauseMenu::refresh()
+{
+    const bool paused = m_emulator.frozen();
+    m_buttons.at(0)->setText(paused ? XT("Resume") : XT("Back to the game"));
+    m_buttons.at(0)->setAccessibleName(m_buttons.at(0)->text());
+    m_shown = {0};
+    if (!paused && m_emulator.canFreeze())
+        m_shown << 1;
+    m_shown << 2 << 3;
+    for (int i = 0; i < m_buttons.size(); ++i)
+        m_buttons.at(i)->setVisible(m_shown.contains(i));
+    choose(0);
+    adjustSize();
+}
+
+QStringList PauseMenu::actions() const
+{
+    QStringList out;
+    for (const int i : m_shown) {
+        switch (i) {
+        case 0: out << (m_emulator.frozen() ? QStringLiteral("resume") : QStringLiteral("back")); break;
+        case 1: out << QStringLiteral("pause"); break;
+        case 2: out << QStringLiteral("stop"); break;
+        default: out << QStringLiteral("force"); break;
+        }
+    }
+    return out;
+}
+
 void PauseMenu::choose(int index)
 {
-    m_current = qBound(0, index, int(m_buttons.size()) - 1);
+    if (m_shown.isEmpty())
+        return;
+    m_current = qBound(0, index, int(m_shown.size()) - 1);
+    // the question before a pause holds only while Pause stays chosen
+    m_armed = false;
+    m_confirm->hide();
     for (int i = 0; i < m_buttons.size(); ++i)
-        m_buttons.at(i)->setVariant(i == m_current ? Button::Variant::Primary : Button::Variant::Secondary);
-    m_buttons.at(m_current)->setFocus(Qt::TabFocusReason);
+        m_buttons.at(i)->setVariant(i == m_shown.at(m_current) ? Button::Variant::Primary : Button::Variant::Secondary);
+    m_buttons.at(m_shown.at(m_current))->setFocus(Qt::TabFocusReason);
 }
 
 void PauseMenu::activate()
 {
-    const int chosen = m_current;
+    const QString chosen = currentAction();
+    if (chosen == QLatin1String("pause")) {
+        if (!m_armed) {
+            m_armed = true;
+            m_confirm->show();
+            adjustSize();
+            return;
+        }
+        m_armed = false;
+        m_confirm->hide();
+        if (m_emulator.freeze())
+            refresh(); // the menu stays over the paused game, Resume chosen
+        else
+            choose(m_current);
+        return;
+    }
     hide();
-    if (chosen == 1)
-        m_emulator.stop();
-    else if (chosen == 2)
+    if (chosen == QLatin1String("stop"))
+        m_emulator.stop(); // a paused game is resumed first (EmulatorController::stop)
+    else if (chosen == QLatin1String("force"))
         m_emulator.forceStop();
     else
-        m_emulator.focusGame();
+        goBack();
+}
+
+void PauseMenu::goBack()
+{
+    hide();
+    m_emulator.unfreeze();
+    m_emulator.focusGame();
 }
 
 void PauseMenu::keyPressEvent(QKeyEvent* event)
@@ -106,7 +177,7 @@ void PauseMenu::keyPressEvent(QKeyEvent* event)
     case Qt::Key_Return:
     case Qt::Key_Enter:
     case Qt::Key_Space: activate(); return;
-    case Qt::Key_Escape: hide(); m_emulator.focusGame(); return;
+    case Qt::Key_Escape: goBack(); return;
     default: QWidget::keyPressEvent(event);
     }
 }

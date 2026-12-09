@@ -147,6 +147,7 @@ if(XSEMU_FAKE_EMULATOR)
 endif()
 # the game's pause by freezing its processes (GamePause): states, time played, thaw on exit, close from a pause
 xsemu_test(tst_gamepause xsemu_catalog_real)
+target_link_libraries(tst_gamepause PRIVATE xsemu_ui)
 if(XSEMU_FAKE_EMULATOR)
     add_dependencies(tst_gamepause fake-xsemu)
     target_compile_definitions(tst_gamepause PRIVATE XSEMU_FAKE_EMULATOR_PATH="$<TARGET_FILE:fake-xsemu>")

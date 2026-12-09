@@ -18,6 +18,8 @@ class Services;
 // shows with the mouse at the top of the game's window or with Ctrl+Shift+H (Windows), which also hides
 // it at once, and fades out after kVisibleMs without the mouse over it. It follows the game only while a
 // runner plays in its own window (its timer is off otherwise), and reads the title only while shown.
+// With Pause on (Settings → While playing) it offers Pause: the first click turns the button into a line
+// saying what a pause may do, the second pauses (GamePause); while paused it stays shown with Resume.
 class FloatingBar : public QWidget {
     Q_OBJECT
 public:
@@ -48,6 +50,8 @@ private:
     void reveal();   // show (fading in) and start the time it stays
     void fadeOut();  // fade, then hide; it comes back with reveal()
     void readTitle(); // the frame rate and pipelines in the runner's window title
+    void onPause();   // Pause (asked first), or Resume while paused
+    void disarm();    // the question before a pause goes back to Pause
 
     Services& m_s;
     QWidget* m_pill;
@@ -58,6 +62,9 @@ private:
     Label* m_stats;
     Button* m_show;
     Button* m_stop;
+    Button* m_pause;
+    bool m_armed = false;
+    QTimer m_disarm;
     QTimer m_poll;
     QElapsedTimer m_since; // since it was last revealed
     QPropertyAnimation* m_fade;

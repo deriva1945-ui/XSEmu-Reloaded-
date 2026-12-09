@@ -8,8 +8,10 @@
 #include "ProcessGate.h"
 #include "Runner.h"
 #include "RunnerManager.h"
+#include "shell/PauseMenu.h"
+#include "widgets/Text.h"
 
-#include <QCoreApplication>
+#include <QApplication>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
@@ -119,6 +121,7 @@ private slots:
     void closeFromPauseThawsFirst();
     void controllerThawsWhenItGoes();
     void realFreezeOfTheRun();
+    void menuOffersPause();
 };
 
 void TestGamePause::initTestCase()
@@ -401,5 +404,70 @@ void TestGamePause::realFreezeOfTheRun()
 #endif
 }
 
-QTEST_GUILESS_MAIN(TestGamePause)
+void TestGamePause::menuOffersPause()
+{
+#if defined(XSEMU_FAKE_EMULATOR_PATH) && defined(Q_OS_WIN)
+    const Game game = installFakeLarp();
+    QVERIFY(!game.folder.isEmpty());
+    auto settings = settingsFor(game);
+    settings->setGamePause(false);
+    ProcessGate gate;
+    RunnerManager runners;
+    EmulatorController emu(*settings, gate);
+    emu.setRunners(&runners);
+    auto log = std::make_shared<Log>();
+    emu.setFreezer(std::make_unique<FakeFreezer>(log));
+    QString error;
+    QVERIFY2(emu.start(game, 0, &error), qPrintable(error));
+    QVERIFY(waitFor([&] { return emu.state() == EmulatorController::State::Running; }, 15000));
+    PauseMenu menu(emu);
+    const QStringList plain{QStringLiteral("back"), QStringLiteral("stop"), QStringLiteral("force")};
+    // off: no Pause in the menu
+    menu.open(game.title());
+    QCOMPARE(menu.actions(), plain);
+    menu.hide();
+    settings->setGamePause(true);
+    menu.open(game.title());
+    QCOMPARE(menu.actions(), (QStringList{QStringLiteral("back"), QStringLiteral("pause"), QStringLiteral("stop"), QStringLiteral("force")}));
+    // Pause asks first, in a line, without a dialog: the first A only says what it may do
+    QTest::keyClick(&menu, Qt::Key_Down);
+    QCOMPARE(menu.currentAction(), QStringLiteral("pause"));
+    auto* confirm = menu.findChild<Label*>(QStringLiteral("pauseConfirm"));
+    QVERIFY(confirm);
+    QVERIFY(!confirm->isVisibleTo(&menu));
+    QTest::keyClick(&menu, Qt::Key_Return);
+    QVERIFY(!emu.frozen());
+    QVERIFY(confirm->isVisibleTo(&menu));
+    QVERIFY(menu.isVisible());
+    // moving away takes the question back
+    QTest::keyClick(&menu, Qt::Key_Down);
+    QVERIFY(!confirm->isVisibleTo(&menu));
+    QTest::keyClick(&menu, Qt::Key_Up);
+    QTest::keyClick(&menu, Qt::Key_Return);
+    QTest::keyClick(&menu, Qt::Key_Return);
+    QVERIFY(emu.frozen());
+    // paused: the menu stays, with Resume first and chosen
+    QVERIFY(menu.isVisible());
+    QCOMPARE(menu.actions(), (QStringList{QStringLiteral("resume"), QStringLiteral("stop"), QStringLiteral("force")}));
+    QCOMPARE(menu.currentAction(), QStringLiteral("resume"));
+    // B (Escape) goes back to the game, which resumes it
+    QTest::keyClick(&menu, Qt::Key_Escape);
+    QVERIFY(!emu.frozen());
+    QVERIFY(!menu.isVisible());
+    // Close the game from the pause: thawed first, then closed
+    QVERIFY(emu.freeze());
+    menu.open(game.title());
+    QCOMPARE(menu.currentAction(), QStringLiteral("resume"));
+    QTest::keyClick(&menu, Qt::Key_Down);
+    QCOMPARE(menu.currentAction(), QStringLiteral("stop"));
+    QTest::keyClick(&menu, Qt::Key_Return);
+    QVERIFY(!emu.frozen());
+    QCOMPARE(emu.state(), EmulatorController::State::Stopping);
+    QVERIFY(waitFor([&] { return emu.state() == EmulatorController::State::Idle; }, 15000));
+#else
+    QSKIP("needs fake-xsemu on Windows");
+#endif
+}
+
+QTEST_MAIN(TestGamePause)
 #include "tst_gamepause.moc"
