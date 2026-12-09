@@ -39,7 +39,7 @@ GpuProcessMemory::~GpuProcessMemory()
 void GpuProcessMemory::keep(qint64 v)
 {
     m_samples.append(v);
-    while (m_samples.size() > kKept)
+    while (m_samples.size() > m_kept)
         m_samples.removeFirst();
 }
 

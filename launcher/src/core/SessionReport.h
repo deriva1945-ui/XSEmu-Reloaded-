@@ -78,6 +78,7 @@ struct Session {
     QString playLog;          // read only when written since startedAt
     QString shviLog;          // the mod menu's log, and its size at the start
     qint64 shviFrom = 0;
+    QJsonObject deep;         // plan 6: what a deep diagnosis measured (DeepDiagnosis::block); empty otherwise
 };
 
 // The classifier's facts (Diagnosis.h) for a session and what its logs said.
@@ -102,6 +103,7 @@ struct Description {
     QStringList evidence;   // one line each
     QStringList tries;      // one line each
     QStringList offers;     // the rules' offer ids, for the buttons
+    QStringList deep;       // plan 6: what the deep diagnosis measured, one line each (empty: not diagnosed)
 };
 Description describe(const QJsonObject& report);
 

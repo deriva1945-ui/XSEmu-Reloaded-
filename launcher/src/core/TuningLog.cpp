@@ -227,6 +227,34 @@ QString Log::apply(AppSettings& settings, const QString& titleId, const QList<Tu
     return batch;
 }
 
+QString Log::recordSystem(const QString& titleId, const QString& key, const QString& label, const QString& from, const QString& to)
+{
+    Entry e;
+    e.id = newId();
+    e.batch = newId();
+    e.at = QDateTime::currentDateTimeUtc();
+    e.titleId = titleId;
+    e.kind = QStringLiteral("system");
+    e.key = key;
+    e.label = label;
+    e.from = from;
+    e.to = to;
+    m_entries << e;
+    while (m_entries.size() > kMaxEntries)
+        m_entries.removeFirst();
+    save();
+    return e.id;
+}
+
+Entry Log::openSystem(const QString& key) const
+{
+    for (auto it = m_entries.crbegin(); it != m_entries.crend(); ++it) {
+        if (it->kind == QLatin1String("system") && it->key == key && !it->undone)
+            return *it;
+    }
+    return {};
+}
+
 Result Log::undo(AppSettings& settings, const QString& entryId)
 {
     const int i = indexOf(entryId);
@@ -235,7 +263,7 @@ Result Log::undo(AppSettings& settings, const QString& entryId)
     Entry& e = m_entries[i];
     if (e.undone)
         return Result::AlreadyUndone;
-    if (e.kind == QLatin1String("step"))
+    if (e.kind == QLatin1String("step") || e.kind == QLatin1String("system"))
         return Result::NeedsStep;
 
     Result r = Result::Undone;

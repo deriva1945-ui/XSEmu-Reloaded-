@@ -61,6 +61,8 @@ public:
     ~RunnerSetup() override;
 
     void setElevator(std::unique_ptr<Elevator> elevator) { m_elevator = std::move(elevator); }
+    // The same prompt for the launcher's own changes as administrator (the deep diagnosis' Windows group).
+    Elevator& elevator() { return *m_elevator; }
 
     State state(const QString& runnerId, const QString& key) const;
     // Whether the step is for a PC with this GPU vendor (0: not known yet, which every step is for).

@@ -183,6 +183,8 @@ add_library(xsemu_core STATIC
     src/core/GpuProcessMemory.cpp src/core/GpuProcessMemory.h
     src/core/Diagnosis.cpp src/core/Diagnosis.h "${XSEMU_DIAGNOSIS_RULES_CPP}"
     src/core/TuningRules.cpp src/core/TuningRules.h src/core/TuningLog.cpp src/core/TuningLog.h "${XSEMU_TUNING_RULES_CPP}"
+    src/core/PerfLogGroup.cpp src/core/PerfLogGroup.h src/core/PresentWatch.cpp src/core/PresentWatch.h
+    src/core/DeepDiagnosis.cpp src/core/DeepDiagnosis.h
     src/core/RunnerSetup.cpp src/core/RunnerSetup.h
     src/core/RunnerUpdate.cpp src/core/RunnerUpdate.h
     src/core/SaveArchive.cpp src/core/SaveArchive.h src/core/SaveData.h
@@ -218,7 +220,7 @@ if(XSEMU_DEV_BUSY_MARKER)
 endif()
 target_link_libraries(xsemu_core PUBLIC Qt6::Core Qt6::Network PRIVATE xsemu_miniz)
 if(WIN32)
-    target_link_libraries(xsemu_core PUBLIC dxgi psapi user32 shell32 ole32 bcrypt pdh powrprof advapi32)
+    target_link_libraries(xsemu_core PUBLIC dxgi psapi user32 shell32 ole32 bcrypt pdh powrprof advapi32 netapi32)
 elseif(UNIX AND NOT APPLE)
     # other processes' windows (NativeWindow) on X11
     find_package(PkgConfig QUIET)

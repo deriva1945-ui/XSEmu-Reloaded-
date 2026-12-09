@@ -6,6 +6,7 @@
 #include "SessionCheckpoint.h"
 #include "SessionLearning.h"
 #include "SessionReport.h"
+#include "DeepDiagnosis.h"
 #include "core/Language.h"
 
 #include "AppSettings.h"
@@ -72,7 +73,7 @@ EmulatorController::EmulatorController(AppSettings& settings, ProcessGate& gate,
     });
     m_windowTimer.setInterval(250);
     connect(&m_windowTimer, &QTimer::timeout, this, &EmulatorController::pollGameWindow);
-    m_memoryTimer.setInterval(2000);
+    m_memoryTimer.setInterval(kMemoryPollMs);
     connect(&m_memoryTimer, &QTimer::timeout, this, &EmulatorController::pollMemory);
     m_titleTimer.setInterval(1000);
     connect(&m_titleTimer, &QTimer::timeout, this, &EmulatorController::pollTitle);
@@ -504,6 +505,13 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
         if (ControlsIni::ensureGameFile(QDir::fromNativeSeparators(controls), ControlsIni::sharedFile(spec.homeDir())))
             note(XT("Controls: this game's own file, %1.").arg(QDir::toNativeSeparators(controls)));
     }
+    // XSEmu Reloaded, plan 6: the one session the player chose to diagnose; it is disarmed as it starts, so a
+    // launcher that does not see its end does not diagnose the next one too
+    m_deep = !m_session.runnerId.isEmpty() && DeepDiagnosis::armed(m_settings, game.titleId());
+    if (m_deep) {
+        DeepDiagnosis::prepare(environment);
+        DeepDiagnosis::disarm(m_settings, game.titleId());
+    }
 #ifdef Q_OS_WIN
     // the mod menu keeps the player's settings, saved cars and places outside the runner (ModMenu)
     if (ModMenu::appliesTo(spec.id)) {
@@ -556,6 +564,20 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
     m_gpuMemory.reset();
     if (!spec.speaksCoreProtocol())
         m_gpuMemory = std::make_unique<GpuProcessMemory>(p->processId());
+    m_present.reset();
+    m_presentError.clear();
+    m_presentStart = PresentWatch::Start::NotSupported;
+    m_memoryTimer.setInterval(m_deep ? DeepDiagnosis::kPollMs : kMemoryPollMs);
+    if (m_deep) {
+        if (m_gpuMemory)
+            m_gpuMemory->setKept(DeepDiagnosis::kVramKept);
+        m_present = std::make_unique<PresentWatch>();
+        m_presentStart = m_present->start(&m_presentError);
+        if (m_presentStart != PresentWatch::Start::Started)
+            m_present.reset();
+        note(m_presentStart == PresentWatch::Start::Started ? XT("Deep diagnosis: on for this session, with the frames to the screen measured.")
+                                                            : XT("Deep diagnosis: on for this session, without the frames to the screen."));
+    }
     m_windowTimer.start();
     m_memoryTimer.start();
     m_titleTimer.start();
@@ -837,6 +859,8 @@ void EmulatorController::pollMemory()
             m_ramFreeMinMb = m_ramFreeMinMb < 0 ? freeMb : qMin(m_ramFreeMinMb, freeMb);
         if (m_gpuMemory)
             m_gpuMemory->sample();
+        if (m_present)
+            m_present->notePids(m_process->pids());
     }
     if (changed)
         emit statsChanged();
@@ -893,6 +917,20 @@ void EmulatorController::onFinished(int exitCode, int exitStatus)
         info.ramFreeMinMb = m_ramFreeMinMb;
         if (m_gpuMemory)
             info.vramSamples = m_gpuMemory->samples();
+        if (m_deep) {
+            DeepDiagnosis::Measured measured;
+            measured.present = m_presentStart;
+            measured.presentError = m_presentError;
+            if (m_present)
+                measured.counts = m_present->stop();
+            measured.vramSamples = info.vramSamples;
+            m_session.deep = DeepDiagnosis::block(measured);
+            // the classifier reads the usual last samples, as for any session
+            info.vramSamples = info.vramSamples.mid(qMax<qsizetype>(0, info.vramSamples.size() - GpuProcessMemory::kKept));
+        }
+        m_present.reset();
+        m_deep = false;
+        m_memoryTimer.setInterval(kMemoryPollMs);
         m_gpuMemory.reset();
         // XSEmu Reloaded: what the F10 menu changed this session becomes the game's choice, so the
         // next Play writes the same; a launcher change made while it ran is kept for the next Play

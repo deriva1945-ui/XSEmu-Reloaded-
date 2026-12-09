@@ -17,6 +17,7 @@
 #include <QTimer>
 
 #include "GpuProcessMemory.h"
+#include "PresentWatch.h"
 #include "HardwareInfo.h"
 #include "RunnerReports.h"
 #include "SessionReport.h"
@@ -48,6 +49,7 @@ public:
 
     static constexpr qint64 kRamFloorMb = 1024;     // memwatch stops a run below this
     static constexpr int kStopGraceMs = 5000;
+    static constexpr int kMemoryPollMs = 2000;    // the memory poll while a runner plays (1 s in a deep diagnosis)
 
     struct Stats {
         std::optional<double> fps;
@@ -271,6 +273,11 @@ private:
     QString m_saveSnapshot;
     // XSEmu Reloaded, plan 3: read in pollMemory (every 2 s), only while a runner plays
     std::unique_ptr<GpuProcessMemory> m_gpuMemory;
+    // XSEmu Reloaded, plan 6: the session is a deep diagnosis (DeepDiagnosis), and its present measurement
+    bool m_deep = false;
+    std::unique_ptr<PresentWatch> m_present;
+    PresentWatch::Start m_presentStart = PresentWatch::Start::NotSupported;
+    QString m_presentError;
     qint64 m_ramFreeMinMb = -1;
     // what the report needs from the start of a larp session (the logs' paths and sizes); runnerId empty: none
     SessionReport::Session m_session;

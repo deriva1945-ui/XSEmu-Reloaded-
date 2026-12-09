@@ -35,7 +35,7 @@ struct Entry {
     QDateTime at;    // UTC
     QString titleId;
     QString rule;    // the rule's id@revision
-    QString kind;    // "override", "app" or "step"
+    QString kind;    // "override", "app", "step" or "system" (plan 6: a change to Windows, such as a group)
     QString key;     // the game override key, the launcher setting or the setup step
     QString label, from, to; // in words, as the page showed them
     QVariant value;  // what apply() wrote (none for a step)
@@ -65,6 +65,11 @@ public:
     // In the batch's order; a step answers NeedsStep like undo().
     QList<Result> undoBatch(AppSettings& settings, const QString& batch);
     void markUndone(const QString& entryId);
+    // Plan 6: records a change made to Windows itself (kind "system"), already done by the caller; its undo
+    // answers NeedsStep. Returns the entry's id.
+    QString recordSystem(const QString& titleId, const QString& key, const QString& label, const QString& from, const QString& to);
+    // The newest "system" entry for key that is not undone; empty id when none.
+    Entry openSystem(const QString& key) const;
 
     QStringList dismissed(const QString& titleId) const;
     void dismiss(const QString& titleId, const QString& dismissKey);

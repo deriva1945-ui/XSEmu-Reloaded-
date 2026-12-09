@@ -88,6 +88,7 @@ public:
         static constexpr const char* DiscordClientId = "play/discordClientId";   // XSEmu Reloaded
         static constexpr const char* DiscordCoverAsset = "play/discordCoverAsset"; // XSEmu Reloaded
         static constexpr const char* DiscordOffered = "play/discordOffered";     // XSEmu Reloaded
+        static constexpr const char* PerfLogOffered = "diagnosis/perfLogOffered"; // XSEmu Reloaded, plan 6
         static constexpr const char* ScriptStart = "play/scriptStart";           // XSEmu Reloaded
         static constexpr const char* ScriptEnd = "play/scriptEnd";               // XSEmu Reloaded
         static constexpr const char* AdaptiveMemory = "play/adaptiveMemory";     // XSEmu Reloaded
@@ -204,6 +205,9 @@ public:
     // Whether the one-time offer at Play was shown (DiscordPresence::takeOffer): never asked again.
     bool discordOffered() const;
     void setDiscordOffered(bool shown);
+    // Plan 6: whether the deep diagnosis offered Performance Log Users once (DeepDiagnosis): never asked again.
+    bool perfLogOffered() const;
+    void setPerfLogOffered(bool shown);
     // XSEmu Reloaded: a program or script run when a game starts and when it ends (SessionScripts),
     // for every game; a game's own (its overrides' "script/start" and "script/end") goes first.
     QString scriptStart() const;

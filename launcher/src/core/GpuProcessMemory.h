@@ -23,6 +23,8 @@ public:
     // The last samples, oldest first (at most kKept); -1 for one that could not be read.
     QList<qint64> samples() const { return m_samples; }
     qint64 peak() const;
+    // How many samples are kept (kKept; the deep diagnosis keeps more, DeepDiagnosis::kVramKept).
+    void setKept(int n) { m_kept = qMax(1, n); }
 
     // Whether any of `samples` reached `share` of `cardBytes` (false with no card size or no samples).
     static bool nearLimit(const QList<qint64>& samples, qint64 cardBytes, double share = 0.95);
@@ -33,4 +35,5 @@ private:
     void* m_query = nullptr;
     void* m_counter = nullptr;
     QList<qint64> m_samples;
+    int m_kept = kKept;
 };

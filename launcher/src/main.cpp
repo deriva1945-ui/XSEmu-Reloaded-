@@ -3,6 +3,7 @@
 #include "core/Language.h"
 #include "core/NvidiaProfile.h"
 #include "core/Paths.h"
+#include "core/PerfLogGroup.h"
 #include "core/SteamShortcuts.h"
 #include "app/Services.h"
 #include "shell/MainWindow.h"
@@ -24,6 +25,12 @@ int main(int argc, char** argv)
         if (qstrcmp(argv[i], NvidiaProfile::kCommand) == 0) {
             QCoreApplication core(argc, argv);
             return NvidiaProfile::runCommand(QString::fromLocal8Bit(argv[i + 1]));
+        }
+        // plan 6: "--perf-log-group check|add|remove <SID>", Performance Log Users (PerfLogGroup.h)
+        if (qstrcmp(argv[i], PerfLogGroup::kCommand) == 0) {
+            QCoreApplication core(argc, argv);
+            return PerfLogGroup::runCommand(QString::fromLocal8Bit(argv[i + 1]),
+                                            i + 2 < argc ? QString::fromLocal8Bit(argv[i + 2]) : QString());
         }
     }
     // The game host is a native widget; its siblings stay alien so only the host gets a window.

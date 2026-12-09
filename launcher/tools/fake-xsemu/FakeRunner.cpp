@@ -105,6 +105,17 @@ QString victoryEnvironmentError()
 int runGame(const QString& kind, int argc, char** argv)
 {
     const QString scenario = qEnvironmentVariable("FAKE_XSEMU_SCENARIO", QStringLiteral("ok"));
+    // the runner's own variables, for a test (FAKE_XSEMU_ENV_DUMP: a folder; <kind>.env in it)
+    if (const QString dump = qEnvironmentVariable("FAKE_XSEMU_ENV_DUMP"); !dump.isEmpty()) {
+        QStringList lines;
+        for (const QString& line : QProcessEnvironment::systemEnvironment().toStringList())
+            if (line.startsWith(QLatin1String("LARP_")))
+                lines << line;
+        lines.sort();
+        QFile f(QDir(dump).filePath(kind + QStringLiteral(".env")));
+        if (f.open(QIODevice::WriteOnly | QIODevice::Truncate))
+            f.write(lines.join(QLatin1Char('\n')).toUtf8());
+    }
     QGuiApplication app(argc, argv);
     app.setQuitOnLastWindowClosed(true);
     if (scenario == QLatin1String("files_missing")) {

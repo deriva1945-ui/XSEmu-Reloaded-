@@ -1,5 +1,6 @@
 #include "SessionReport.h"
 
+#include "DeepDiagnosis.h"
 #include "Diagnosis.h"
 #include "Format.h"
 #include "GpuProcessMemory.h"
@@ -257,7 +258,7 @@ QJsonObject build(const Session& s)
     qint64 vramPeak = -1;
     for (qint64 v : s.vramSamples)
         vramPeak = qMax(vramPeak, v);
-    return QJsonObject{
+    QJsonObject report{
         {QStringLiteral("version"), 1},
         {QStringLiteral("titleId"), s.titleId},
         {QStringLiteral("runner"), s.runnerId},
@@ -293,6 +294,9 @@ QJsonObject build(const Session& s)
          }},
         {QStringLiteral("facts"), QJsonObject::fromVariantMap(f)},
     };
+    if (!s.deep.isEmpty())
+        report.insert(QStringLiteral("deep"), s.deep);
+    return report;
 }
 
 QString reportPath(const QString& launcherData, const QString& titleId, bool previous)
@@ -433,6 +437,8 @@ Description describe(const QJsonObject& r)
         else if (o == QLatin1String("checkGraphicsFile"))
             d.tries << XT("Check the game's graphics file");
     }
+    d.deep = DeepDiagnosis::describe(r.value(QStringLiteral("deep")).toObject(),
+                                     r.value(QStringLiteral("vram")).toObject().value(QStringLiteral("cardBytes")).toInteger());
     return d;
 }
 
