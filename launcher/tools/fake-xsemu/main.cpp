@@ -23,8 +23,13 @@
 
 #include <chrono>
 #include <cstdio>
+#include <cstdlib>
 #include <memory>
 #include <thread>
+
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
 
 static int usage(FILE* to = stderr)
 {
@@ -45,8 +50,29 @@ static void dumpEnvironment(const QString& mode)
         f.write(lines.join(QLatin1Char('\n')).toUtf8());
 }
 
+// A test stand-in never stops on a dialog: Qt's fatal messages go to stderr and the process ends at once
+// (Qt would show a message box when no console is attached, and abort() its own one in a debug CRT),
+// and the Qt plugin folder is found even when the environment does not name it.
+static void quietQt()
+{
+#ifdef Q_OS_WIN
+    SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX);
+#endif
+#ifdef FAKE_XSEMU_QT_PLUGINS
+    if (!qEnvironmentVariableIsSet("QT_PLUGIN_PATH") && QDir(QStringLiteral(FAKE_XSEMU_QT_PLUGINS)).exists())
+        qputenv("QT_PLUGIN_PATH", QByteArrayLiteral(FAKE_XSEMU_QT_PLUGINS));
+#endif
+    qInstallMessageHandler([](QtMsgType type, const QMessageLogContext&, const QString& msg) {
+        std::fprintf(stderr, "%s\n", msg.toLocal8Bit().constData());
+        std::fflush(stderr);
+        if (type == QtFatalMsg)
+            std::_Exit(3);
+    });
+}
+
 int main(int argc, char** argv)
 {
+    quietQt();
     QStringList args;
     for (int i = 1; i < argc; ++i)
         args << QString::fromLocal8Bit(argv[i]);

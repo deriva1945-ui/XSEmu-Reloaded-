@@ -5,6 +5,10 @@ add_executable(fake-xsemu main.cpp FakeRun.cpp FakeRun.h FakeRunner.cpp FakeRunn
 target_link_libraries(fake-xsemu PRIVATE Qt6::Gui Qt6::Network)
 set_target_properties(fake-xsemu PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
 xsemu_warnings(fake-xsemu)
+# Qt's own plugin folder, for a fake-xsemu started without QT_PLUGIN_PATH (a test run outside ctest,
+# a copy renamed larp.exe): the Qt deployed beside it holds only qwindows, and Qt would stop with a
+# message box on the desktop when the environment asks for offscreen
+target_compile_definitions(fake-xsemu PRIVATE FAKE_XSEMU_QT_PLUGINS="${QT6_INSTALL_PREFIX}/${QT6_INSTALL_PLUGINS}")
 
 # On X11 the hosted scene follows the launcher's host window; Qt does not track a foreign window's size.
 if(UNIX AND NOT APPLE)
