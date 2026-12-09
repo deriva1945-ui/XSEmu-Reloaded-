@@ -130,6 +130,15 @@ int runGame(const QString& kind, int argc, char** argv)
         if (kind == QLatin1String("kelvaroq"))
             say(QStringLiteral("presenting to a window"));
     });
+    // larp's window title carries its frame rate, rewritten about once a second
+    QTimer fpsTitle;
+    if (kind == QLatin1String("larp") && qEnvironmentVariableIntValue("FAKE_XSEMU_FPS_TITLE") == 1) {
+        QObject::connect(&fpsTitle, &QTimer::timeout, &app, [&scene] {
+            static int tick = 0;
+            scene.setTitle(QStringLiteral("larp - %1 fps - 16.7 ms/frame").arg(++tick % 2 ? 60 : 59));
+        });
+        fpsTitle.start(1000);
+    }
     if (scenario == QLatin1String("crash")) {
         QTimer::singleShot(bootMs + 2500, &app, [] {
             say(QStringLiteral("access violation in the title at 0x0000000140a1b2c3"));

@@ -1,6 +1,10 @@
 // XSEmu Reloaded: the launcher steps aside while a game runs (QuietMode): a lower priority, no
 // animations, no bar over the game unless asked, and a cost under half a core.
 #include "AppSettings.h"
+#include "app/Services.h"
+#include "shell/FloatingBar.h"
+#include "shell/MainWindow.h"
+#include "theme/Theme.h"
 #include "DevFixtures.h"
 #include "EmulatorController.h"
 #include "Library.h"
@@ -15,6 +19,8 @@
 #include <QApplication>
 #include <QDir>
 #include <QElapsedTimer>
+#include <QEventLoop>
+#include <QTimer>
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -28,6 +34,25 @@
 #endif
 
 namespace {
+#ifdef Q_OS_WIN
+qint64 cpuMs()
+{
+    FILETIME created, exited, kernel, user;
+    if (!GetProcessTimes(GetCurrentProcess(), &created, &exited, &kernel, &user))
+        return -1;
+    const auto ms = [](const FILETIME& f) { return qint64((quint64(f.dwHighDateTime) << 32 | f.dwLowDateTime) / 10000); };
+    return ms(kernel) + ms(user);
+}
+#endif
+
+// waits without a busy loop (QTest::qWait polls every few ms, which would be measured as the launcher's)
+void idleFor(int ms)
+{
+    QEventLoop loop;
+    QTimer::singleShot(ms, &loop, &QEventLoop::quit);
+    loop.exec();
+}
+
 int runningAnimations(const QObject* root)
 {
     int n = 0;
@@ -104,6 +129,7 @@ private slots:
     void quietFollowsTheRun();
     void badgeStopsBreathing();
     void gateHoldsWhileAwayAndCatchesUp();
+    void costStaysUnderHalfACore();
 };
 
 void TestQuiet::initTestCase()
@@ -221,6 +247,60 @@ void TestQuiet::gateHoldsWhileAwayAndCatchesUp()
     gate->request();
     QuietMode::leave();
     QCOMPARE(refreshed, 4);
+}
+
+// The whole launcher (its services and main window) while larp plays in its own window and the player
+// is in the game: under half a percent of one core on average from second 2 to second 10, and none of
+// its windows over the game. The target holds for Release builds (or XSEMU_QUIET_STRICT=1); a Debug
+// build only reports the number, as unoptimised Qt says nothing about what ships.
+void TestQuiet::costStaysUnderHalfACore()
+{
+#if defined(XSEMU_FAKE_EMULATOR_PATH) && defined(Q_OS_WIN)
+    const Game game = installFakeLarp();
+    QVERIFY(game.isValid());
+    qputenv("FAKE_XSEMU_FPS_TITLE", "1");
+    Theme::instance().install(*qApp);
+    auto s = std::make_unique<Services>();
+    s->settings.setLaunchNeedMb(0);
+    s->settings.setFirstLaunchDone(true);
+    s->settings.setGameFolders({m_root.filePath(QStringLiteral("games"))});
+    s->settings.setGameOverride(game.titleId(), QStringLiteral("runner"), QStringLiteral("larp"));
+    auto w = std::make_unique<MainWindow>(*s);
+    w->resize(1280, 800);
+    w->show();
+    QVERIFY(QTest::qWaitForWindowExposed(w.get()));
+    QString error;
+    QVERIFY2(s->emulator.start(game, 0, &error), qPrintable(error));
+    QVERIFY(waitFor([&] { return s->emulator.state() == EmulatorController::State::Running; }, 15000));
+    QVERIFY(QuietMode::active());
+    QuietMode::setInFront(false); // the player is in the game
+    idleFor(2000);
+    const qint64 cpu0 = cpuMs();
+    QElapsedTimer wall;
+    wall.start();
+    idleFor(8000);
+    const qint64 cpu = cpuMs() - cpu0;
+    const qint64 ms = wall.elapsed();
+    QCOMPARE(s->emulator.state(), EmulatorController::State::Running);
+    // nothing of the launcher's over the game: the main window stays behind it, and the bar was not asked for
+    QVERIFY(!w->floatingBar()->isVisible());
+    for (QWidget* top : QApplication::topLevelWidgets())
+        QVERIFY2(top == w.get() || !top->isVisible(), qPrintable(top->metaObject()->className()));
+    s->emulator.stop();
+    QVERIFY(waitFor([&] { return s->emulator.state() == EmulatorController::State::Idle; }, 15000));
+    qunsetenv("FAKE_XSEMU_FPS_TITLE");
+    const double share = 100.0 * double(cpu) / double(ms);
+    qInfo("launcher while larp plays: %lld ms of CPU in %lld ms, %.3f%% of one core", cpu, ms, share);
+#ifdef QT_NO_DEBUG
+    const bool strict = true;
+#else
+    const bool strict = qEnvironmentVariableIntValue("XSEMU_QUIET_STRICT") == 1;
+#endif
+    if (strict)
+        QVERIFY2(share < 0.5, qPrintable(QStringLiteral("%1% of one core").arg(share, 0, 'f', 3)));
+#else
+    QSKIP("needs fake-xsemu and Windows");
+#endif
 }
 
 QTEST_MAIN(TestQuiet)
