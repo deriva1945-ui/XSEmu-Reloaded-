@@ -76,6 +76,18 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
   con el ratón arriba o con Ctrl+Mayús+H, con fundido. Muestra los FPS que larp pone en el título de su
   ventana y el progreso de carga de pipelines. La ayuda está en un tooltip.
 
+## Pausa del juego
+
+- Opcional y apagada por defecto (Ajustes → Mientras juegas → «Pausar el juego»). Añade «Pausar» al
+  menú del mando (Back + Start) y a la barra del juego: congela los procesos de larp con
+  NtSuspendProcess de ntdll, todos o ninguno, y nunca el propio lanzador. Se reanuda con los mismos
+  botones o con «Reanudar». Antes de pausar avisa en una línea, sin diálogo, de que puede cortar el
+  sonido o el juego en línea.
+- El juego se reanuda siempre: al cerrar el lanzador, al detener el juego desde la pausa (primero
+  reanuda, luego cierra), ante un fallo del lanzador y al llegar a la pausa máxima (Avanzado; ninguna
+  por defecto).
+- El tiempo en pausa no cuenta como jugado ni en los FPS ni en los tirones de la sesión.
+
 ## Lo que le faltaba al XSEmu original
 
 - **Importar desde XSEmu** (Runners y primer arranque, en «Instalaciones encontradas»): copia de
