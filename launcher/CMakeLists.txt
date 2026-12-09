@@ -87,6 +87,15 @@ add_custom_command(OUTPUT "${XSEMU_LARP_SETTINGS_MAP_CPP}"
     COMMENT "Building in runners/larp-settings-map.json"
     VERBATIM)
 set_source_files_properties("${XSEMU_LARP_SETTINGS_MAP_CPP}" PROPERTIES SKIP_AUTOMOC ON SKIP_AUTOUIC ON)
+# XSEmu Reloaded: runners/diagnosis-rules.json, built in for Diagnosis (the session classifier's rules)
+set(XSEMU_DIAGNOSIS_RULES "${CMAKE_CURRENT_SOURCE_DIR}/../runners/diagnosis-rules.json")
+set(XSEMU_DIAGNOSIS_RULES_CPP "${CMAKE_CURRENT_BINARY_DIR}/DiagnosisRulesBuiltIn.cpp")
+add_custom_command(OUTPUT "${XSEMU_DIAGNOSIS_RULES_CPP}"
+    COMMAND "${CMAKE_COMMAND}" "-DIN=${XSEMU_DIAGNOSIS_RULES}" "-DOUT=${XSEMU_DIAGNOSIS_RULES_CPP}" "-DFUNC=diagnosisRulesBuiltIn" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedFile.cmake"
+    DEPENDS "${XSEMU_DIAGNOSIS_RULES}" "${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedFile.cmake"
+    COMMENT "Building in runners/diagnosis-rules.json"
+    VERBATIM)
+set_source_files_properties("${XSEMU_DIAGNOSIS_RULES_CPP}" PROPERTIES SKIP_AUTOMOC ON SKIP_AUTOUIC ON)
 # XSEmu Reloaded: the launcher builds in its own list (larp only); the tests build in upstream XSEmu's
 # list at 56518da0 instead (scripts/test_data/upstream_catalog.json), which has a runner of every kind
 # for them to try the launcher's logic on. tst_runnercatalog also checks the real list on its own.
@@ -160,6 +169,7 @@ add_library(xsemu_core STATIC
     src/core/RunnerManager.cpp src/core/RunnerManager.h
     src/core/RunnerReports.cpp src/core/RunnerReports.h
     src/core/SessionReport.cpp src/core/SessionReport.h
+    src/core/Diagnosis.cpp src/core/Diagnosis.h "${XSEMU_DIAGNOSIS_RULES_CPP}"
     src/core/RunnerSetup.cpp src/core/RunnerSetup.h
     src/core/RunnerUpdate.cpp src/core/RunnerUpdate.h
     src/core/SaveArchive.cpp src/core/SaveArchive.h src/core/SaveData.h

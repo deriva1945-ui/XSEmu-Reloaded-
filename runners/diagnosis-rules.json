@@ -1,0 +1,173 @@
+{
+  "$schema": "./diagnosis-rules.schema.json",
+  "version": 1,
+  "about": "XSEmu Reloaded's session classifier (launcher/src/core/Diagnosis). After each larp session the launcher puts what it read into facts and the first rule whose 'when' holds names the cause. Texts people read are the launcher's own, by category (translated there); a rule says where its knowledge comes from and how sure it is. Built into the launcher; changed only in the repository.",
+  "rules": [
+    {
+      "id": "device-lost-heap",
+      "category": "deviceLost",
+      "certainty": "sure",
+      "source": "larp's own advisor (apps/larp/src/advisor.rs): the NVIDIA shader heap at its default 512 MiB can cause 0x887A0005 Device Lost; LarpCity's release notes for 1.2.6-rc.2 recommend 1024 MiB on 8 GB cards",
+      "when": {
+        "all": [{ "fact": "heapAtDefault", "eq": true }],
+        "any": [
+          { "fact": "endedBy", "eq": "deviceRemoved" },
+          { "fact": "deviceRemovedLine", "eq": true },
+          { "fact": "crashModule", "matches": "^(nvwgf2umx|nvlddmkm|nvoglv64)" }
+        ]
+      },
+      "offer": ["nvidiaProfile"]
+    },
+    {
+      "id": "device-lost",
+      "category": "deviceLost",
+      "certainty": "sure",
+      "source": "DXGI_ERROR_DEVICE_REMOVED (0x887A0005) and DXGI_ERROR_DEVICE_HUNG (0x887A0006): Microsoft's DXGI error codes; larp writes 'host GPU device removed' to play.log",
+      "when": {
+        "any": [
+          { "fact": "endedBy", "eq": "deviceRemoved" },
+          { "fact": "exitCode", "in": [2289696773, 2289696774] },
+          { "fact": "deviceRemovedLine", "eq": true },
+          { "fact": "crashModule", "matches": "^(nvwgf2umx|nvlddmkm|amdxc64|amdxx64|atidxx64)" }
+        ]
+      },
+      "offer": ["clearCache", "vramAssistant"]
+    },
+    {
+      "id": "mod-menu",
+      "category": "modCrash",
+      "certainty": "sure",
+      "source": "the crash's own module: the mod menu's DLLs (xinput1_4.dll beside larp.exe and its shvi folder)",
+      "when": {
+        "all": [
+          { "fact": "endedBy", "eq": "crash" },
+          { "fact": "modsLoaded", "matches": "mod menu" },
+          { "fact": "crashModule", "matches": "^(shvi|xinput1_4|alicuecano)" }
+        ]
+      },
+      "offer": ["disableMods"]
+    },
+    {
+      "id": "mod-plugin",
+      "category": "modCrash",
+      "certainty": "sure",
+      "source": "the crash's own module: a mod larp loaded (winmm.dll proxy, a plugin from a mods folder, an .asi)",
+      "when": {
+        "all": [
+          { "fact": "endedBy", "eq": "crash" },
+          { "fact": "crashModuleIsMod", "eq": true }
+        ]
+      },
+      "offer": ["disableMods"]
+    },
+    {
+      "id": "out-of-video-memory",
+      "category": "outOfVram",
+      "certainty": "possible",
+      "source": "own measure: the game's dedicated video memory (PDH GPU Process Memory) at 95% of the card or more in the session's last samples",
+      "when": {
+        "all": [
+          { "fact": "vramNearLimit", "eq": true },
+          { "fact": "endedBy", "in": ["crash", "deviceRemoved"] }
+        ]
+      },
+      "offer": ["vramAssistant"]
+    },
+    {
+      "id": "out-of-system-memory",
+      "category": "outOfRam",
+      "certainty": "possible",
+      "source": "own measure: the free system memory the launcher read every 2 s fell under 512 MB",
+      "when": {
+        "all": [
+          { "fact": "ramFreeMinMb", "gte": 0 },
+          { "fact": "ramFreeMinMb", "lt": 512 },
+          { "fact": "endedBy", "eq": "crash" }
+        ]
+      },
+      "offer": ["vramAssistant"]
+    },
+    {
+      "id": "experimental-switches",
+      "category": "experimental",
+      "certainty": "possible",
+      "source": "LarpCity's README and release notes: the MFG unlocker, the preload and keeping every pipeline are experimental and can close the game at its start on some PCs",
+      "when": {
+        "all": [{ "fact": "riskyOn", "eq": true }],
+        "any": [
+          { "fact": "endedBy", "eq": "crash" },
+          { "all": [{ "fact": "endedBy", "eq": "byItself" }, { "fact": "runSeconds", "lt": 120 }] }
+        ]
+      },
+      "offer": ["turnOffRisky"]
+    },
+    {
+      "id": "mod-in-stack",
+      "category": "modCrash",
+      "certainty": "possible",
+      "source": "the crash's stack: a mod's DLL is among the calls that led to it",
+      "when": {
+        "all": [
+          { "fact": "endedBy", "eq": "crash" },
+          { "fact": "stackModules", "matches": "(^| )(shvi|xinput1_4|winmm|alicuecano)" }
+        ]
+      },
+      "offer": ["disableMods"]
+    },
+    {
+      "id": "game-code",
+      "category": "gameCrash",
+      "certainty": "sure",
+      "source": "the crash's own module: larp loads the title's code as larp-image-<build>.dll",
+      "when": {
+        "all": [
+          { "fact": "endedBy", "eq": "crash" },
+          { "fact": "crashModule", "matches": "^larp-image-" }
+        ]
+      },
+      "offer": ["clearCache"]
+    },
+    {
+      "id": "larp-itself",
+      "category": "larpCrash",
+      "certainty": "sure",
+      "source": "the crash's own module: larp.exe or one of larp's own DLLs",
+      "when": {
+        "all": [
+          { "fact": "endedBy", "eq": "crash" },
+          { "fact": "crashModule", "matches": "^(larp\\.exe|larp[-_](?!image-))" }
+        ]
+      },
+      "offer": ["otherRunner"]
+    },
+    {
+      "id": "graphics-file",
+      "category": "gameCrash",
+      "certainty": "possible",
+      "source": "LarpCity's README: exit code 0x80000003 when ttdb_graphics.ttpf is missing",
+      "when": { "all": [{ "fact": "exitCode", "eq": 2147483651 }] },
+      "offer": ["checkGraphicsFile"]
+    },
+    {
+      "id": "closed-by-player",
+      "category": "cleanExit",
+      "certainty": "sure",
+      "source": "the launcher's own record: the player stopped the game, or it ended by itself with code 0 after more than two minutes",
+      "when": {
+        "any": [
+          { "fact": "endedBy", "eq": "stopped" },
+          { "all": [{ "fact": "endedBy", "eq": "byItself" }, { "fact": "runSeconds", "gte": 120 }] }
+        ]
+      },
+      "offer": []
+    },
+    {
+      "id": "quick-clean-exit",
+      "category": "cleanExit",
+      "certainty": "possible",
+      "source": "the launcher's own record: the game ended by itself with code 0 within two minutes and no switch or crash points at a cause",
+      "when": { "all": [{ "fact": "endedBy", "eq": "byItself" }] },
+      "offer": []
+    }
+  ]
+}

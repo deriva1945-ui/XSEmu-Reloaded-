@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "XSEmu Reloaded session classifier rules",
+  "type": "object",
+  "required": ["version", "rules"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1 },
+    "about": { "type": "string" },
+    "rules": { "type": "array", "items": { "$ref": "#/$defs/rule" } }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "rule": {
+      "type": "object",
+      "required": ["id", "category", "certainty", "source", "when", "offer"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "category": { "enum": ["deviceLost", "outOfVram", "outOfRam", "gameCrash", "larpCrash", "modCrash", "experimental", "cleanExit"] },
+        "certainty": { "enum": ["sure", "possible"] },
+        "source": { "type": "string", "minLength": 10 },
+        "when": { "$ref": "#/$defs/group" },
+        "offer": { "type": "array", "items": { "enum": ["nvidiaProfile", "turnOffRisky", "vramAssistant", "clearCache", "disableMods", "otherRunner", "checkGraphicsFile"] } }
+      },
+      "additionalProperties": false
+    },
+    "group": {
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "all": { "type": "array", "items": { "$ref": "#/$defs/test" } },
+        "any": { "type": "array", "items": { "$ref": "#/$defs/test" } }
+      },
+      "additionalProperties": false
+    },
+    "test": {
+      "oneOf": [
+        { "$ref": "#/$defs/group" },
+        {
+          "type": "object",
+          "required": ["fact"],
+          "properties": {
+            "fact": { "enum": ["endedBy", "exitCode", "runSeconds", "crashModule", "crashModuleIsMod", "crashCode", "stackModules", "heapAtDefault", "shaderHeapMiB", "deviceRemovedLine", "vramNearLimit", "ramFreeMinMb", "riskyOn", "modsLoaded", "modMenuAction", "gpuVendor"] },
+            "eq": {}, "ne": {},
+            "in": { "type": "array" },
+            "matches": { "type": "string" },
+            "lt": { "type": "number" },
+            "gte": { "type": "number" }
+          },
+          "minProperties": 2,
+          "maxProperties": 2,
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}
