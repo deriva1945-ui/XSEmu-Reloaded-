@@ -1,0 +1,36 @@
+#1
+es: No se pudo leer %1: %2
+fr: Impossible de lire %1 : %2
+de: %1 konnte nicht gelesen werden: %2
+it: Impossibile leggere %1: %2
+pt: Não foi possível ler %1: %2
+pl: Nie udało się odczytać %1: %2
+ru: Не удалось прочитать %1: %2
+ja: %1 を読み込めませんでした：%2
+ko: %1을(를) 읽을 수 없습니다: %2
+zh: 无法读取 %1：%2
+tw: 無法讀取 %1：%2
+#2
+es: No se pudo hacer una copia de %1 antes de cambiarlo.
+fr: Impossible de faire une copie de %1 avant de le modifier.
+de: Vor dem Ändern konnte keine Kopie von %1 angelegt werden.
+it: Non è stato possibile fare una copia di %1 prima di modificarlo.
+pt: Não foi possível fazer uma cópia de %1 antes de alterá-lo.
+pl: Nie udało się zrobić kopii %1 przed jego zmianą.
+ru: Не удалось сделать копию %1 перед изменением.
+ja: 変更する前に %1 のコピーを作成できませんでした。
+ko: 변경하기 전에 %1의 사본을 만들 수 없습니다.
+zh: 更改前无法创建 %1 的副本。
+tw: 變更前無法建立 %1 的副本。
+#3
+es: No se pudo escribir %1: %2
+fr: Impossible d'écrire %1 : %2
+de: %1 konnte nicht geschrieben werden: %2
+it: Impossibile scrivere %1: %2
+pt: Não foi possível gravar %1: %2
+pl: Nie udało się zapisać %1: %2
+ru: Не удалось записать %1: %2
+ja: %1 を書き込めませんでした：%2
+ko: %1을(를) 쓸 수 없습니다: %2
+zh: 无法写入 %1：%2
+tw: 無法寫入 %1：%2
