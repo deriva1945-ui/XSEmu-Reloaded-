@@ -185,9 +185,10 @@ void FloatingBar::sync()
                         : m_s.emulator.frozen() ? XT("Paused")
                                             : runningFor(m_s.emulator.sessionSeconds()));
         m_stop->setEnabled(st != S::Stopping);
+        // Pause is asked about only while the bar shows: nothing more on each tick while hidden
         const bool frozen = m_s.emulator.frozen();
-        const bool offer = frozen || m_s.emulator.canFreeze();
-        if (m_pause->isVisible() != offer) {
+        const bool offer = frozen || (m_revealed && m_s.emulator.canFreeze());
+        if (m_pause->isHidden() == offer) {
             m_pause->setVisible(offer);
             adjustSize();
         }

@@ -974,8 +974,9 @@ void EmulatorController::simulateForScreenshot(State state, const Game& game, co
 // XSEmu Reloaded: Pause by freezing the run's processes (GamePause)
 bool EmulatorController::canFreeze() const
 {
-    return m_settings.gamePause() && m_state == State::Running && m_process && m_process->state() != QProcess::NotRunning
-        && m_runnerSpec && !m_runnerSpec->speaksCoreProtocol() && !m_stopRequested;
+    // the setting last: it is the one check that reads the settings store
+    return m_state == State::Running && !m_stopRequested && m_process && m_process->state() != QProcess::NotRunning
+        && m_runnerSpec && !m_runnerSpec->speaksCoreProtocol() && m_settings.gamePause();
 }
 
 void EmulatorController::setFreezer(std::unique_ptr<ProcessFreezer> freezer)
