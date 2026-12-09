@@ -13,6 +13,10 @@
 #include "Runner.h"
 #include "RunnerManager.h"
 #include "SessionReport.h"
+#include "DeepDiagnosis.h"
+#include "PerfLogGroup.h"
+#include "RunnerSetup.h"
+#include "TuningLog.h"
 #include "PcScan.h"
 #include "pages/GameDetailsPage.h"
 #include "widgets/Button.h"
@@ -28,6 +32,7 @@
 #include <QTemporaryDir>
 #include <QSignalSpy>
 #include <QTest>
+#include <QTimer>
 
 // file:// addresses the page opens (the ZIP's folder) land here instead of in Explorer
 class UrlCatcher : public QObject {
@@ -44,6 +49,7 @@ private slots:
     void initTestCase();
     void theCardSaysWhatHappened();
     void analyzeMyPc();
+    void deepDiagnosisFromTheCard();
 
 private:
     QTemporaryDir m_dir;
@@ -232,6 +238,108 @@ void TestWhatHappened::analyzeMyPc()
     QVERIFY2(text.contains(QStringLiteral("Power plan:")), qPrintable(text));
 #endif
     QVERIFY2(!text.contains(QStringLiteral("Analyzing this PC")), qPrintable(text));
+}
+
+// XSEmu Reloaded, plan 6: a crash with no clear cause offers a deep diagnosis of the next session, with
+// its cost; armed, it can be called off; Not now is kept for that report. The first time, Performance Log
+// Users is explained and asked through Windows' prompt (a stand-in here), and the change log keeps it.
+namespace {
+class StandInElevator : public RunnerSetup::Elevator {
+public:
+    QStringList* args;
+    explicit StandInElevator(QStringList* a) : args(a) {}
+    void run(const QString&, const QStringList& a, const QString&, QObject* context, std::function<void(int, const QString&)> done) override
+    {
+        *args = a;
+        QTimer::singleShot(0, context, [done] { done(0, QString()); });
+    }
+};
+}
+
+void TestWhatHappened::deepDiagnosisFromTheCard()
+{
+    Services s;
+    s.settings.setFirstLaunchDone(true);
+    s.settings.setGameFolders({m_dir.filePath(QStringLiteral("games"))});
+    s.library.rescanNow();
+    Game game;
+    for (const Game& g : s.library.games()) {
+        if (g.title() == QLatin1String("Signal Garden"))
+            game = g;
+    }
+    QVERIFY(game.isValid());
+    const QString larp = QStringLiteral("larp");
+    const QString exe = m_dir.filePath(QStringLiteral("larp/bin/larp.exe"));
+    QVERIFY(QDir().mkpath(QFileInfo(exe).absolutePath()));
+    QFile program(exe);
+    QVERIFY(program.open(QIODevice::WriteOnly));
+    program.write("MZ");
+    program.close();
+    RunnerManager::Status installed;
+    installed.state = RunnerManager::State::Installed;
+    installed.installedVersion = Runners::find(larp)->pinnedVersion();
+    installed.pinnedVersion = installed.installedVersion;
+    installed.executable = exe;
+    s.runners.simulateForScreenshot(larp, installed);
+    s.settings.setGameOverride(game.titleId(), QStringLiteral("runner"), larp);
+    s.settings.setPerfLogOffered(true);
+    QStringList asked;
+    s.runnerSetup.setElevator(std::make_unique<StandInElevator>(&asked));
+
+    // a crash that left nothing to go on
+    SessionReport::Session session;
+    session.titleId = game.titleId();
+    session.runnerId = larp;
+    session.endedBy = QStringLiteral("crash");
+    session.exitCode = 0xC0000005u;
+    session.runSeconds = 300;
+    session.at = QDateTime::currentDateTime();
+    const QJsonObject report = SessionReport::build(session);
+    QVERIFY(!report.value(QStringLiteral("diagnosis")).toObject().value(QStringLiteral("sure")).toBool());
+    QVERIFY(SessionReport::save(Paths::launcherDataDir(), game.titleId(), report));
+
+    MainWindow w(s);
+    w.resize(1280, 900);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    w.showGameDetails(game);
+    QApplication::processEvents();
+    QWidget* card = w.gameDetailsPage()->findChild<QWidget*>(QStringLiteral("crashCard"));
+    QVERIFY(card);
+    QTRY_VERIFY(find<Button>(card, QStringLiteral("deepDiagnosisOn")));
+    QVERIFY2(shownText(card).contains(QStringLiteral("about 1 %")), qPrintable(shownText(card)));
+
+    find<Button>(card, QStringLiteral("deepDiagnosisOn"))->click();
+    QTRY_VERIFY(find<Button>(card, QStringLiteral("deepDiagnosisOff")));
+    QVERIFY(DeepDiagnosis::armed(s.settings, game.titleId()));
+    QVERIFY(!w.findChild<QWidget*>(QStringLiteral("perfLogDialog"))); // asked before already
+    find<Button>(card, QStringLiteral("deepDiagnosisOff"))->click();
+    QTRY_VERIFY(find<Button>(card, QStringLiteral("deepDiagnosisOn")));
+    QVERIFY(!DeepDiagnosis::armed(s.settings, game.titleId()));
+
+    find<Button>(card, QStringLiteral("deepDiagnosisLater"))->click();
+    QTRY_VERIFY(!find<Button>(card, QStringLiteral("deepDiagnosisOn")));
+    QVERIFY(!DeepDiagnosis::armed(s.settings, game.titleId()));
+
+    // the first time, with the account not in the group: explained, then asked through the prompt
+    if (PerfLogGroup::membership() != PerfLogGroup::Membership::No) {
+        DeepDiagnosis::disarm(s.settings, game.titleId());
+        QSKIP("this account is in Performance Log Users already");
+    }
+    s.settings.clearGameOverride(game.titleId(), QString::fromLatin1(DeepDiagnosis::kDeclinedKey));
+    s.settings.setPerfLogOffered(false);
+    w.showGameDetails(game);
+    QTRY_VERIFY(find<Button>(card, QStringLiteral("deepDiagnosisOn")));
+    find<Button>(card, QStringLiteral("deepDiagnosisOn"))->click();
+    QWidget* dialog = nullptr;
+    QTRY_VERIFY((dialog = w.findChild<QWidget*>(QStringLiteral("perfLogDialog"))));
+    QVERIFY(shownText(dialog).contains(QStringLiteral("Performance Log Users")));
+    QVERIFY(s.settings.perfLogOffered());
+    find<Button>(dialog, QStringLiteral("perfLogAdd"))->click();
+    QTRY_VERIFY(!asked.isEmpty());
+    QCOMPARE(asked.value(1), QStringLiteral("add"));
+    QTRY_VERIFY(!TuningLog::Log(TuningLog::defaultPath()).openSystem(QString::fromLatin1(DeepDiagnosis::kPerfLogEntryKey)).id.isEmpty());
+    DeepDiagnosis::disarm(s.settings, game.titleId());
 }
 
 QTEST_MAIN(TestWhatHappened)

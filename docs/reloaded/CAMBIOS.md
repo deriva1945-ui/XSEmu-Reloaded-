@@ -370,6 +370,24 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
   lanzador. El perfil NVIDIA se aplica y se quita con su propio paso (Windows pide permiso).
 - La fila «Este PC» dice cuántos cambios hay sugeridos.
 
+## Diagnóstico profundo
+
+- Tras un cierre sin causa clara, o tras atascos en dos partidas seguidas con larp, la tarjeta «Qué
+  pasó» ofrece «Diagnosticar la próxima sesión», con su coste dicho antes (≈1 % de CPU y un informe
+  más grande). Vale para una sola sesión y se apaga solo; se puede cancelar, y «Ahora no» no vuelve a
+  preguntar por ese mismo informe.
+- Esa sesión lleva `LARP_D3D12_DRED=1` (el detalle de larp de una tarjeta gráfica perdida), lee la
+  memoria de vídeo cada segundo (en vez de cada 2 s) y, si Windows lo permite, mide cómo llegan los
+  fotogramas a la pantalla (pantalla completa exclusiva, volteo independiente, compuesto por Windows,
+  copiado al escritorio) con los eventos de presentación de Windows, sin programas externos. El
+  informe guarda un bloque `deep` y la tarjeta lo explica. `LARP_LOG` no se toca: sus valores no
+  están documentados y podría costar rendimiento.
+- Esa medición necesita que la cuenta esté en el grupo de Windows «Usuarios del registro de
+  rendimiento». La primera vez se explica el cambio (permanente, deja leer los datos de rendimiento
+  del sistema, vale desde el próximo inicio de sesión) y se pide con un solo aviso de Windows. Queda
+  en el registro de cambios con «Volver a como estaba», que saca la cuenta del grupo (también con
+  aviso). Sin él el diagnóstico se hace igual, sin esa medición.
+
 ## Actualizaciones del lanzador
 
 - "Actualizar" abre primero un diálogo con las notas de la versión y el enlace a su página; solo se

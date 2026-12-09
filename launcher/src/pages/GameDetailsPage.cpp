@@ -20,6 +20,8 @@
 #include "core/GameTuning.h"
 #include "core/ModLibrary.h"
 #include "core/SessionCheckpoint.h"
+#include "core/DeepDiagnosis.h"
+#include "core/PerfLogGroup.h"
 #include "core/SessionReport.h"
 #include "core/HardwareInfo.h"
 #include "core/RunnerSetup.h"
@@ -1369,6 +1371,7 @@ void GameDetailsPage::refreshCrashes()
     const bool remedyApplied = GameTuning::applied(m_s.settings, m_game.titleId(), QStringLiteral("crash"));
     m_crashCard->begin();
     addSessionReport(report);
+    addDeepDiagnosis(report);
     if (r.total == 0 && r.gameLogs.isEmpty() && r.dumps.isEmpty() && !diag.known() && !remedyApplied && report.isEmpty()) {
         m_crashCard->addText(XT("Recorded"), XT("None"), Theme::Role::Text3);
         QList<QWidget*> only;
@@ -1473,6 +1476,92 @@ void GameDetailsPage::addSessionReport(const QJsonObject& report)
         m_crashCard->addText(i == 0 ? XT("Evidence") : QStringLiteral(" "), d.evidence.at(i), Theme::Role::Text2);
     for (int i = 0; i < d.tries.size(); ++i)
         m_crashCard->addText(i == 0 ? XT("What to try") : QStringLiteral(" "), d.tries.at(i), Theme::Role::Text2);
+    for (int i = 0; i < d.deep.size(); ++i)
+        m_crashCard->addText(i == 0 ? XT("Deep diagnosis") : QStringLiteral(" "), d.deep.at(i), Theme::Role::Text2);
+}
+
+// XSEmu Reloaded, plan 6: the deep diagnosis of one session, offered after a crash with no clear cause or
+// after stalls in two sessions in a row (DeepDiagnosis). Armed, it says so and can be called off.
+void GameDetailsPage::addDeepDiagnosis(const QJsonObject& report)
+{
+    const QString id = m_game.titleId();
+    if (DeepDiagnosis::armed(m_s.settings, id)) {
+        auto* off = new Button(XT("Call it off"), Button::Variant::Link, Button::Size::Tiny);
+        off->setObjectName(QStringLiteral("deepDiagnosisOff"));
+        connect(off, &Button::clicked, this, [this, id] {
+            DeepDiagnosis::disarm(m_s.settings, id);
+            QTimer::singleShot(0, this, &GameDetailsPage::refreshCrashes);
+        });
+        auto* what = new Label(XT("On for the next session; it turns itself off when the session ends."), Label::Style::Caption, Theme::Role::Text3);
+        what->setWordWrap(true);
+        m_crashCard->addRow(XT("Deep diagnosis"), off, what, QStringLiteral("#deepArmed"), Qt::AlignLeft);
+        return;
+    }
+    const QJsonObject previous = SessionReport::load(Paths::launcherDataDir(), id, true);
+    const DeepDiagnosis::Offer offer = DeepDiagnosis::pending(m_s.settings, id, report, previous);
+    if (offer == DeepDiagnosis::Offer::None)
+        return;
+    auto* buttons = new QWidget;
+    auto* row = new QHBoxLayout(buttons);
+    row->setContentsMargins(0, 0, 0, 0);
+    row->setSpacing(8);
+    auto* go = new Button(XT("Diagnose the next session"), Button::Variant::Secondary, Button::Size::Small);
+    go->setObjectName(QStringLiteral("deepDiagnosisOn"));
+    go->setToolTip(DeepDiagnosis::costText());
+    connect(go, &Button::clicked, this, [this, id] {
+        DeepDiagnosis::arm(m_s.settings, id);
+        if (DeepDiagnosis::offerPermission(m_s.settings, PerfLogGroup::membership()))
+            offerPerfLogGroup();
+        QTimer::singleShot(0, this, &GameDetailsPage::refreshCrashes);
+    });
+    auto* later = new Button(XT("Not now"), Button::Variant::Link, Button::Size::Tiny);
+    later->setObjectName(QStringLiteral("deepDiagnosisLater"));
+    connect(later, &Button::clicked, this, [this, id, report] {
+        DeepDiagnosis::decline(m_s.settings, id, report);
+        QTimer::singleShot(0, this, &GameDetailsPage::refreshCrashes);
+    });
+    row->addWidget(go);
+    row->addWidget(later);
+    row->addStretch(1);
+    auto* what = new Label(DeepDiagnosis::offerText(offer) + QLatin1Char(' ') + DeepDiagnosis::costText(), Label::Style::Caption, Theme::Role::Text3);
+    what->setWordWrap(true);
+    m_crashCard->addRow(XT("Deep diagnosis"), buttons, what, QStringLiteral("#deepOffer"), Qt::AlignLeft);
+}
+
+// The first time: Performance Log Users, so the diagnosis can see how the frames reach the screen. Said
+// in full before Windows asks; asked once, and the diagnosis runs without it too.
+void GameDetailsPage::offerPerfLogGroup()
+{
+    m_s.settings.setPerfLogOffered(true);
+    auto* d = new Dialog(window(), 520);
+    d->setObjectName(QStringLiteral("perfLogDialog"));
+    d->setTitle(XT("See how the frames reach the screen?"));
+    auto* lead = new Label(DeepDiagnosis::permissionText(), Label::Style::Small, Theme::Role::Text2);
+    lead->setWordWrap(true);
+    d->body()->addWidget(lead);
+    auto* add = new Button(XT("Add me (Windows asks)"), Button::Variant::Primary, Button::Size::Small);
+    add->setObjectName(QStringLiteral("perfLogAdd"));
+    auto* skip = new Button(XT("Not now"), Button::Variant::Secondary, Button::Size::Small);
+    connect(skip, &Button::clicked, d, &Dialog::dismiss);
+    const QString id = m_game.titleId();
+    connect(add, &Button::clicked, d, [this, d, lead, add, skip, id] {
+        add->setEnabled(false);
+        lead->setText(XT("Waiting for Windows' permission prompt…"));
+        QPointer<Dialog> dialog(d);
+        DeepDiagnosis::joinPerfLog(m_s.runnerSetup.elevator(), QCoreApplication::applicationFilePath(), tuningLog(), id, d,
+                                   [dialog, lead, add, skip](bool ok, const QString& error) {
+                                       if (!dialog)
+                                           return;
+                                       lead->setText(ok ? XT("Done. It works from your next sign-in to Windows; until then the diagnosis runs without that measurement.")
+                                                        : XT("Not added: %1. The diagnosis runs without that measurement.").arg(error));
+                                       lead->setRole(ok ? Theme::Role::Text2 : Theme::Role::Danger);
+                                       add->hide();
+                                       skip->setText(XT("Close"));
+                                   });
+    });
+    d->addButton(skip);
+    d->addButton(add);
+    d->open();
 }
 
 // XSEmu Reloaded: "Back to before the last session" (SessionCheckpoint): the per-game settings, the

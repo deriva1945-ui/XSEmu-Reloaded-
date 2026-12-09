@@ -1,0 +1,36 @@
+Frames to the screen: %1
+Frames to the screen: not measured (Windows did not let the launcher read them; see Performance Log Users).
+Frames to the screen: not measured (%1).
+Video memory, read every second: peak %1 of %2 (%3%), %4 into the session.
+Video memory, read every second: peak %1, %2 into the session.
+larp's detail of a lost graphics card (DRED) was on: if the card was lost, larp's crash record says where.
+Windows group %1
+Not a member
+Member
+The cause of this crash is not clear. A deep diagnosis of the next session can tell more.
+The game stalled in the last two sessions. A deep diagnosis of the next session can tell why.
+For one session only: larp records the detail of a lost graphics card, the video memory is read every second and, if Windows allows it, the launcher sees how the frames reach the screen. It costs about 1 % of the CPU and a bigger report, and turns itself off when the session ends.
+To see how the frames reach the screen, Windows asks that your account be in its Performance Log Users group. Adding it takes one Windows permission prompt and it stays (it lets this Windows account read the system's performance data), and it works from your next sign-in. The change log keeps a way back that takes you out of the group. Without it, the diagnosis still runs, without that measurement.
+Deep diagnosis: on for this session, with the frames to the screen measured.
+Deep diagnosis: on for this session, without the frames to the screen.
+Windows did not say which account this is.
+Windows refused the change: it needs an administrator account.
+Windows could not change the group (code %1).
+Exclusive full screen: the game puts its frames on the screen itself.
+Independent flip (likely): the frames go straight to the screen, as in full screen.
+Composed by Windows: the desktop adds a step to each frame, which can add delay and uneven frame pacing.
+Copied into the desktop: the slowest way, often uneven; borderless full screen usually avoids it.
+Windows' hardware flip queue: the frames go to the screen without the desktop's step.
+Not measured: too few frames were seen.
+Windows only lets administrators and Performance Log Users read how frames reach the screen.
+Windows did not start the measurement (error %1).
+Only Windows can say how frames reach the screen.
+Deep diagnosis
+Call it off
+On for the next session; it turns itself off when the session ends.
+Diagnose the next session
+See how the frames reach the screen?
+Add me (Windows asks)
+Waiting for Windows' permission prompt…
+Done. It works from your next sign-in to Windows; until then the diagnosis runs without that measurement.
+Not added: %1. The diagnosis runs without that measurement.

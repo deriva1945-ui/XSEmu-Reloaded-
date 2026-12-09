@@ -348,6 +348,12 @@ Plan «escáner del equipo», tareas 1 a 3, en `reloaded`.
   perfiles, aplicar, volver atrás, descartar, «Ahora no» y el paso NVIDIA por `RunnerSetup` (con el
   programa de prueba, no con el perfil real).
 - **Idiomas**: 47 textos nuevos en los 12 idiomas (`scripts/i18n_data/plan5*`).
+- **Plan 6, tarea 1**: modo de diagnóstico profundo (`DeepDiagnosis`, `PresentWatch`,
+  `PerfLogGroup`), su fila en «Qué pasó», el permiso del grupo con vuelta atrás en el registro de
+  cambios y 36 textos en los 12 idiomas (`scripts/i18n_data/plan6*`). `tst_deepdiag` cubre la lectura
+  de los eventos con datos sintéticos, la oferta, el bloque del informe, el registro y el permiso con
+  un elevador de prueba (nunca se cambia el grupo de verdad), y una sesión real de fake-xsemu como
+  larp: recibe `LARP_D3D12_DRED=1`, el informe trae el bloque y la siguiente sesión ya es normal.
 
 ## Aviso
 

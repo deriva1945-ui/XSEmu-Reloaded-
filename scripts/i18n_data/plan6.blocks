@@ -1,0 +1,432 @@
+#1
+es: Fotogramas a la pantalla: %1
+fr: Images vers l'écran : %1
+de: Bilder zum Bildschirm: %1
+it: Fotogrammi verso lo schermo: %1
+pt: Quadros para a tela: %1
+pl: Klatki na ekran: %1
+ru: Кадры на экран: %1
+ja: 画面へのフレーム: %1
+ko: 화면으로 가는 프레임: %1
+zh: 帧到屏幕：%1
+tw: 影格到螢幕：%1
+#2
+es: Fotogramas a la pantalla: sin medir (Windows no dejó leerlos al lanzador; mira Usuarios del registro de rendimiento).
+fr: Images vers l'écran : non mesuré (Windows n'a pas laissé le lanceur les lire ; voir Utilisateurs du journal de performances).
+de: Bilder zum Bildschirm: nicht gemessen (Windows ließ den Launcher sie nicht lesen; siehe Leistungsprotokollbenutzer).
+it: Fotogrammi verso lo schermo: non misurati (Windows non ha permesso al launcher di leggerli; vedi Performance Log Users).
+pt: Quadros para a tela: não medido (o Windows não deixou o iniciador lê-los; veja Usuários de log de desempenho).
+pl: Klatki na ekran: nie zmierzono (Windows nie pozwolił programowi ich odczytać; zobacz Użytkownicy dzienników wydajności).
+ru: Кадры на экран: не измерено (Windows не дал программе их прочитать; см. «Пользователи журналов производительности»).
+ja: 画面へのフレーム: 未測定 (Windows がランチャーに読ませませんでした。Performance Log Users を参照)。
+ko: 화면으로 가는 프레임: 측정 안 됨 (Windows가 런처의 읽기를 허용하지 않음, Performance Log Users 참고).
+zh: 帧到屏幕：未测量（Windows 不允许启动器读取；参见 Performance Log Users）。
+tw: 影格到螢幕：未測量（Windows 不允許啟動器讀取；請參閱 Performance Log Users）。
+#3
+es: Fotogramas a la pantalla: sin medir (%1).
+fr: Images vers l'écran : non mesuré (%1).
+de: Bilder zum Bildschirm: nicht gemessen (%1).
+it: Fotogrammi verso lo schermo: non misurati (%1).
+pt: Quadros para a tela: não medido (%1).
+pl: Klatki na ekran: nie zmierzono (%1).
+ru: Кадры на экран: не измерено (%1).
+ja: 画面へのフレーム: 未測定 (%1)。
+ko: 화면으로 가는 프레임: 측정 안 됨 (%1).
+zh: 帧到屏幕：未测量（%1）。
+tw: 影格到螢幕：未測量（%1）。
+#4
+es: Memoria de vídeo, leída cada segundo: pico de %1 de %2 (%3%), a los %4 de sesión.
+fr: Mémoire vidéo, lue chaque seconde : pic de %1 sur %2 (%3%), à %4 de session.
+de: Grafikspeicher, jede Sekunde gelesen: Spitze %1 von %2 (%3%), nach %4 der Sitzung.
+it: Memoria video, letta ogni secondo: picco di %1 su %2 (%3%), dopo %4 di sessione.
+pt: Memória de vídeo, lida a cada segundo: pico de %1 de %2 (%3%), aos %4 de sessão.
+pl: Pamięć wideo, odczytywana co sekundę: szczyt %1 z %2 (%3%), po %4 sesji.
+ru: Видеопамять, читается каждую секунду: пик %1 из %2 (%3%), через %4 сеанса.
+ja: ビデオメモリ (毎秒読み取り): ピーク %1 / %2 (%3%)、セッション開始から %4。
+ko: 비디오 메모리(매초 읽음): 최대 %1 / %2 (%3%), 세션 %4 시점.
+zh: 显存（每秒读取）：峰值 %1 / %2（%3%），在会话的第 %4。
+tw: 視訊記憶體（每秒讀取）：峰值 %1 / %2（%3%），在工作階段的第 %4。
+#5
+es: Memoria de vídeo, leída cada segundo: pico de %1, a los %2 de sesión.
+fr: Mémoire vidéo, lue chaque seconde : pic de %1, à %2 de session.
+de: Grafikspeicher, jede Sekunde gelesen: Spitze %1, nach %2 der Sitzung.
+it: Memoria video, letta ogni secondo: picco di %1, dopo %2 di sessione.
+pt: Memória de vídeo, lida a cada segundo: pico de %1, aos %2 de sessão.
+pl: Pamięć wideo, odczytywana co sekundę: szczyt %1, po %2 sesji.
+ru: Видеопамять, читается каждую секунду: пик %1, через %2 сеанса.
+ja: ビデオメモリ (毎秒読み取り): ピーク %1、セッション開始から %2。
+ko: 비디오 메모리(매초 읽음): 최대 %1, 세션 %2 시점.
+zh: 显存（每秒读取）：峰值 %1，在会话的第 %2。
+tw: 視訊記憶體（每秒讀取）：峰值 %1，在工作階段的第 %2。
+#6
+es: El detalle de larp de una tarjeta gráfica perdida (DRED) estaba activado: si se perdió la tarjeta, el registro de cierres de larp dice dónde.
+fr: Le détail de larp sur une carte graphique perdue (DRED) était activé : si la carte a été perdue, le journal de plantages de larp indique où.
+de: larps Details zu einer verlorenen Grafikkarte (DRED) waren an: Ging die Karte verloren, sagt larps Absturzprotokoll, wo.
+it: Il dettaglio di larp su una scheda grafica persa (DRED) era attivo: se la scheda è stata persa, il registro dei crash di larp dice dove.
+pt: O detalhe do larp sobre uma placa gráfica perdida (DRED) estava ativado: se a placa foi perdida, o registro de falhas do larp diz onde.
+pl: Szczegóły larp o utraconej karcie graficznej (DRED) były włączone: jeśli karta została utracona, dziennik awarii larp mówi gdzie.
+ru: Подробности larp о потерянной видеокарте (DRED) были включены: если карта была потеряна, журнал сбоев larp скажет где.
+ja: larp のグラフィックカード喪失の詳細 (DRED) がオンでした。カードが失われた場合、larp のクラッシュ記録に場所が書かれます。
+ko: larp의 그래픽 카드 손실 상세 정보(DRED)가 켜져 있었습니다. 카드가 손실되었다면 larp의 충돌 기록에 위치가 나옵니다.
+zh: larp 的显卡丢失详情（DRED）已开启：如果显卡丢失，larp 的崩溃记录会说明位置。
+tw: larp 的顯示卡遺失詳情（DRED）已開啟：如果顯示卡遺失，larp 的當機記錄會說明位置。
+#7
+es: Grupo de Windows %1
+fr: Groupe Windows %1
+de: Windows-Gruppe %1
+it: Gruppo di Windows %1
+pt: Grupo do Windows %1
+pl: Grupa systemu Windows %1
+ru: Группа Windows %1
+ja: Windows グループ %1
+ko: Windows 그룹 %1
+zh: Windows 组 %1
+tw: Windows 群組 %1
+#8
+es: No es miembro
+fr: Non membre
+de: Kein Mitglied
+it: Non membro
+pt: Não é membro
+pl: Nie jest członkiem
+ru: Не участник
+ja: メンバーではない
+ko: 구성원 아님
+zh: 不是成员
+tw: 不是成員
+#9
+es: Miembro
+fr: Membre
+de: Mitglied
+it: Membro
+pt: Membro
+pl: Członek
+ru: Участник
+ja: メンバー
+ko: 구성원
+zh: 成员
+tw: 成員
+#10
+es: La causa de este cierre no está clara. Un diagnóstico profundo de la próxima sesión puede decir más.
+fr: La cause de ce plantage n'est pas claire. Un diagnostic approfondi de la prochaine session peut en dire plus.
+de: Die Ursache dieses Absturzes ist unklar. Eine Tiefendiagnose der nächsten Sitzung kann mehr sagen.
+it: La causa di questo crash non è chiara. Una diagnosi approfondita della prossima sessione può dire di più.
+pt: A causa desta falha não está clara. Um diagnóstico profundo da próxima sessão pode dizer mais.
+pl: Przyczyna tej awarii nie jest jasna. Głęboka diagnoza następnej sesji może powiedzieć więcej.
+ru: Причина этого сбоя неясна. Глубокая диагностика следующего сеанса может сказать больше.
+ja: このクラッシュの原因ははっきりしません。次のセッションの詳細診断で、より多くがわかります。
+ko: 이 충돌의 원인이 분명하지 않습니다. 다음 세션의 정밀 진단으로 더 알 수 있습니다.
+zh: 此次崩溃的原因不明。对下一次会话进行深度诊断可以提供更多信息。
+tw: 此次當機的原因不明。對下一次工作階段進行深度診斷可以提供更多資訊。
+#11
+es: El juego se atascó en las dos últimas sesiones. Un diagnóstico profundo de la próxima sesión puede decir por qué.
+fr: Le jeu a eu des blocages lors des deux dernières sessions. Un diagnostic approfondi de la prochaine session peut dire pourquoi.
+de: Das Spiel stockte in den letzten beiden Sitzungen. Eine Tiefendiagnose der nächsten Sitzung kann sagen, warum.
+it: Il gioco si è bloccato nelle ultime due sessioni. Una diagnosi approfondita della prossima sessione può dire perché.
+pt: O jogo travou nas duas últimas sessões. Um diagnóstico profundo da próxima sessão pode dizer por quê.
+pl: Gra zacinała się w dwóch ostatnich sesjach. Głęboka diagnoza następnej sesji może powiedzieć dlaczego.
+ru: Игра подвисала в двух последних сеансах. Глубокая диагностика следующего сеанса может сказать почему.
+ja: 直近 2 回のセッションでゲームが止まりました。次のセッションの詳細診断で理由がわかることがあります。
+ko: 최근 두 세션에서 게임이 멈췄습니다. 다음 세션의 정밀 진단으로 이유를 알 수 있습니다.
+zh: 游戏在最近两次会话中出现卡顿。对下一次会话进行深度诊断可以找出原因。
+tw: 遊戲在最近兩次工作階段中出現卡頓。對下一次工作階段進行深度診斷可以找出原因。
+#12
+es: Solo para una sesión: larp registra el detalle de una tarjeta gráfica perdida, la memoria de vídeo se lee cada segundo y, si Windows lo permite, el lanzador ve cómo llegan los fotogramas a la pantalla. Cuesta alrededor del 1 % de la CPU y un informe más grande, y se desactiva solo al terminar la sesión.
+fr: Pour une seule session : larp enregistre le détail d'une carte graphique perdue, la mémoire vidéo est lue chaque seconde et, si Windows le permet, le lanceur voit comment les images arrivent à l'écran. Cela coûte environ 1 % du processeur et un rapport plus gros, et se désactive tout seul à la fin de la session.
+de: Nur für eine Sitzung: larp zeichnet die Details einer verlorenen Grafikkarte auf, der Grafikspeicher wird jede Sekunde gelesen und, wenn Windows es erlaubt, sieht der Launcher, wie die Bilder auf den Bildschirm kommen. Das kostet etwa 1 % der CPU und einen größeren Bericht und schaltet sich am Ende der Sitzung selbst aus.
+it: Solo per una sessione: larp registra il dettaglio di una scheda grafica persa, la memoria video viene letta ogni secondo e, se Windows lo consente, il launcher vede come i fotogrammi arrivano allo schermo. Costa circa l'1 % della CPU e un rapporto più grande, e si disattiva da solo a fine sessione.
+pt: Só para uma sessão: o larp registra o detalhe de uma placa gráfica perdida, a memória de vídeo é lida a cada segundo e, se o Windows permitir, o iniciador vê como os quadros chegam à tela. Custa cerca de 1 % da CPU e um relatório maior, e se desliga sozinho ao fim da sessão.
+pl: Tylko na jedną sesję: larp zapisuje szczegóły utraconej karty graficznej, pamięć wideo jest odczytywana co sekundę, a jeśli Windows pozwoli, program widzi, jak klatki docierają na ekran. Kosztuje to około 1 % procesora i większy raport, a po zakończeniu sesji wyłącza się samo.
+ru: Только на один сеанс: larp записывает подробности потери видеокарты, видеопамять читается каждую секунду, а если Windows позволит, программа видит, как кадры попадают на экран. Это стоит около 1 % процессора и более крупного отчёта и само выключается по окончании сеанса.
+ja: 1 回のセッションのみ: larp がグラフィックカード喪失の詳細を記録し、ビデオメモリを毎秒読み取り、Windows が許せばランチャーがフレームの画面への届き方を確認します。CPU の約 1 % とより大きなレポートが必要で、セッション終了時に自動でオフになります。
+ko: 한 세션만: larp가 그래픽 카드 손실 상세 정보를 기록하고, 비디오 메모리를 매초 읽으며, Windows가 허용하면 런처가 프레임이 화면에 도달하는 방식을 봅니다. CPU의 약 1 %와 더 큰 보고서가 들고, 세션이 끝나면 저절로 꺼집니다.
+zh: 仅限一次会话：larp 记录显卡丢失的详情，每秒读取一次显存，如果 Windows 允许，启动器还会查看帧如何到达屏幕。约占 1 % 的 CPU，报告更大，会话结束时自动关闭。
+tw: 僅限一次工作階段：larp 記錄顯示卡遺失的詳情，每秒讀取一次視訊記憶體，如果 Windows 允許，啟動器還會查看影格如何到達螢幕。約占 1 % 的 CPU，報告更大，工作階段結束時自動關閉。
+#13
+es: Para ver cómo llegan los fotogramas a la pantalla, Windows pide que tu cuenta esté en su grupo Usuarios del registro de rendimiento. Añadirla requiere un aviso de permiso de Windows y es permanente (deja que esta cuenta de Windows lea los datos de rendimiento del sistema), y funciona desde tu próximo inicio de sesión. El registro de cambios guarda una vuelta atrás que te saca del grupo. Sin ello, el diagnóstico se hace igual, sin esa medición.
+fr: Pour voir comment les images arrivent à l'écran, Windows demande que votre compte soit dans son groupe Utilisateurs du journal de performances. L'ajouter demande une invite d'autorisation de Windows et c'est permanent (ce compte Windows peut alors lire les données de performances du système), et cela fonctionne dès votre prochaine ouverture de session. Le journal des changements garde un retour en arrière qui vous retire du groupe. Sans cela, le diagnostic se fait quand même, sans cette mesure.
+de: Um zu sehen, wie die Bilder auf den Bildschirm kommen, verlangt Windows, dass Ihr Konto in seiner Gruppe Leistungsprotokollbenutzer ist. Das Hinzufügen braucht eine Berechtigungsabfrage von Windows und bleibt bestehen (dieses Windows-Konto darf dann die Leistungsdaten des Systems lesen) und wirkt ab Ihrer nächsten Anmeldung. Das Änderungsprotokoll behält einen Weg zurück, der Sie aus der Gruppe nimmt. Ohne das läuft die Diagnose trotzdem, ohne diese Messung.
+it: Per vedere come i fotogrammi arrivano allo schermo, Windows chiede che il tuo account sia nel gruppo Performance Log Users. Aggiungerlo richiede una richiesta di autorizzazione di Windows ed è permanente (permette a questo account di Windows di leggere i dati sulle prestazioni del sistema), e funziona dal tuo prossimo accesso. Il registro delle modifiche conserva un modo per tornare indietro che ti toglie dal gruppo. Senza, la diagnosi si fa comunque, senza quella misura.
+pt: Para ver como os quadros chegam à tela, o Windows pede que sua conta esteja no grupo Usuários de log de desempenho. Adicioná-la exige um aviso de permissão do Windows e é permanente (deixa esta conta do Windows ler os dados de desempenho do sistema), e funciona a partir do seu próximo login. O registro de alterações guarda um caminho de volta que tira você do grupo. Sem isso, o diagnóstico é feito mesmo assim, sem essa medição.
+pl: Aby zobaczyć, jak klatki docierają na ekran, Windows wymaga, by Twoje konto było w grupie Użytkownicy dzienników wydajności. Dodanie wymaga jednego monitu o uprawnienia Windows i jest trwałe (pozwala temu kontu Windows odczytywać dane wydajności systemu), a działa od następnego zalogowania. Dziennik zmian zachowuje drogę powrotu, która usuwa Cię z grupy. Bez tego diagnoza i tak się odbędzie, bez tego pomiaru.
+ru: Чтобы видеть, как кадры попадают на экран, Windows требует, чтобы ваша учётная запись была в группе «Пользователи журналов производительности». Добавление требует одного запроса разрешения Windows и остаётся навсегда (эта учётная запись Windows сможет читать данные о производительности системы), а действует со следующего входа в систему. Журнал изменений хранит путь назад, который выводит вас из группы. Без этого диагностика всё равно пройдёт, но без этого измерения.
+ja: フレームの画面への届き方を見るには、アカウントが Windows の Performance Log Users グループに入っている必要があります。追加には Windows の許可確認が 1 回必要で、変更は残ります (この Windows アカウントがシステムのパフォーマンスデータを読めるようになります)。次回のサインインから有効です。変更履歴に、グループから外す取り消し方法が残ります。追加しなくても、その測定なしで診断は行われます。
+ko: 프레임이 화면에 도달하는 방식을 보려면 Windows가 계정을 Performance Log Users 그룹에 넣도록 요구합니다. 추가하려면 Windows 권한 확인이 한 번 필요하고 계속 유지됩니다(이 Windows 계정이 시스템 성능 데이터를 읽을 수 있게 됨). 다음 로그인부터 적용됩니다. 변경 기록에 그룹에서 빼는 되돌리기 방법이 남습니다. 추가하지 않아도 그 측정 없이 진단은 진행됩니다.
+zh: 要查看帧如何到达屏幕，Windows 要求你的帐户位于 Performance Log Users 组中。添加需要一次 Windows 权限提示，并且会一直保留（允许此 Windows 帐户读取系统的性能数据），从你下次登录起生效。更改记录会保留一个把你移出该组的撤销方法。不添加的话，诊断仍会进行，只是没有这项测量。
+tw: 要查看影格如何到達螢幕，Windows 要求你的帳戶位於 Performance Log Users 群組中。加入需要一次 Windows 權限提示，並且會一直保留（允許此 Windows 帳戶讀取系統的效能資料），從你下次登入起生效。變更記錄會保留一個把你移出該群組的復原方法。不加入的話，診斷仍會進行，只是沒有這項測量。
+#14
+es: Diagnóstico profundo: activo en esta sesión, con la medición de los fotogramas a la pantalla.
+fr: Diagnostic approfondi : actif pour cette session, avec la mesure des images vers l'écran.
+de: Tiefendiagnose: an für diese Sitzung, mit Messung der Bilder zum Bildschirm.
+it: Diagnosi approfondita: attiva per questa sessione, con la misura dei fotogrammi verso lo schermo.
+pt: Diagnóstico profundo: ativo nesta sessão, com a medição dos quadros para a tela.
+pl: Głęboka diagnoza: włączona w tej sesji, z pomiarem klatek na ekran.
+ru: Глубокая диагностика: включена на этот сеанс, с измерением кадров на экран.
+ja: 詳細診断: このセッションでオン、画面へのフレームを測定します。
+ko: 정밀 진단: 이 세션에 켜짐, 화면으로 가는 프레임 측정 포함.
+zh: 深度诊断：本次会话已开启，测量帧到屏幕。
+tw: 深度診斷：本次工作階段已開啟，測量影格到螢幕。
+#15
+es: Diagnóstico profundo: activo en esta sesión, sin los fotogramas a la pantalla.
+fr: Diagnostic approfondi : actif pour cette session, sans les images vers l'écran.
+de: Tiefendiagnose: an für diese Sitzung, ohne die Bilder zum Bildschirm.
+it: Diagnosi approfondita: attiva per questa sessione, senza i fotogrammi verso lo schermo.
+pt: Diagnóstico profundo: ativo nesta sessão, sem os quadros para a tela.
+pl: Głęboka diagnoza: włączona w tej sesji, bez klatek na ekran.
+ru: Глубокая диагностика: включена на этот сеанс, без кадров на экран.
+ja: 詳細診断: このセッションでオン、画面へのフレームはなし。
+ko: 정밀 진단: 이 세션에 켜짐, 화면으로 가는 프레임 제외.
+zh: 深度诊断：本次会话已开启，不含帧到屏幕。
+tw: 深度診斷：本次工作階段已開啟，不含影格到螢幕。
+#16
+es: Windows no dijo qué cuenta es esta.
+fr: Windows n'a pas indiqué de quel compte il s'agit.
+de: Windows hat nicht gesagt, welches Konto dies ist.
+it: Windows non ha detto quale account sia questo.
+pt: O Windows não disse qual é esta conta.
+pl: Windows nie podał, które to konto.
+ru: Windows не сообщил, какая это учётная запись.
+ja: Windows がどのアカウントかを示しませんでした。
+ko: Windows가 어떤 계정인지 알려주지 않았습니다.
+zh: Windows 没有说明这是哪个帐户。
+tw: Windows 沒有說明這是哪個帳戶。
+#17
+es: Windows rechazó el cambio: necesita una cuenta de administrador.
+fr: Windows a refusé le changement : il faut un compte administrateur.
+de: Windows hat die Änderung abgelehnt: Sie braucht ein Administratorkonto.
+it: Windows ha rifiutato la modifica: serve un account amministratore.
+pt: O Windows recusou a alteração: é preciso uma conta de administrador.
+pl: Windows odrzucił zmianę: wymaga konta administratora.
+ru: Windows отклонил изменение: нужна учётная запись администратора.
+ja: Windows が変更を拒否しました。管理者アカウントが必要です。
+ko: Windows가 변경을 거부했습니다. 관리자 계정이 필요합니다.
+zh: Windows 拒绝了此更改：需要管理员帐户。
+tw: Windows 拒絕了此變更：需要系統管理員帳戶。
+#18
+es: Windows no pudo cambiar el grupo (código %1).
+fr: Windows n'a pas pu modifier le groupe (code %1).
+de: Windows konnte die Gruppe nicht ändern (Code %1).
+it: Windows non ha potuto modificare il gruppo (codice %1).
+pt: O Windows não conseguiu alterar o grupo (código %1).
+pl: Windows nie mógł zmienić grupy (kod %1).
+ru: Windows не смог изменить группу (код %1).
+ja: Windows がグループを変更できませんでした (コード %1)。
+ko: Windows가 그룹을 변경하지 못했습니다(코드 %1).
+zh: Windows 无法更改该组（代码 %1）。
+tw: Windows 無法變更該群組（代碼 %1）。
+#19
+es: Pantalla completa exclusiva: el juego pone sus fotogramas en la pantalla él mismo.
+fr: Plein écran exclusif : le jeu affiche lui-même ses images à l'écran.
+de: Exklusiver Vollbildmodus: Das Spiel bringt seine Bilder selbst auf den Bildschirm.
+it: Schermo intero esclusivo: il gioco mette da sé i fotogrammi sullo schermo.
+pt: Tela cheia exclusiva: o próprio jogo põe os quadros na tela.
+pl: Wyłączny pełny ekran: gra sama wyświetla swoje klatki na ekranie.
+ru: Эксклюзивный полноэкранный режим: игра сама выводит кадры на экран.
+ja: 排他的フルスクリーン: ゲーム自身がフレームを画面に表示します。
+ko: 전용 전체 화면: 게임이 직접 프레임을 화면에 표시합니다.
+zh: 独占全屏：游戏自己把帧放到屏幕上。
+tw: 獨佔全螢幕：遊戲自己把影格放到螢幕上。
+#20
+es: Volteo independiente (probable): los fotogramas van directos a la pantalla, como en pantalla completa.
+fr: Retournement indépendant (probable) : les images vont directement à l'écran, comme en plein écran.
+de: Unabhängiger Flip (wahrscheinlich): Die Bilder gehen direkt auf den Bildschirm, wie im Vollbild.
+it: Flip indipendente (probabile): i fotogrammi vanno diretti allo schermo, come a schermo intero.
+pt: Flip independente (provável): os quadros vão direto para a tela, como em tela cheia.
+pl: Niezależne przełączanie (prawdopodobnie): klatki trafiają prosto na ekran, jak w pełnym ekranie.
+ru: Независимая смена кадров (вероятно): кадры идут прямо на экран, как в полноэкранном режиме.
+ja: 独立フリップ (推定): フレームはフルスクリーンと同様に直接画面に届きます。
+ko: 독립 플립(추정): 프레임이 전체 화면처럼 곧바로 화면으로 갑니다.
+zh: 独立翻转（可能）：帧直接到达屏幕，就像全屏一样。
+tw: 獨立翻轉（可能）：影格直接到達螢幕，就像全螢幕一樣。
+#21
+es: Compuesto por Windows: el escritorio añade un paso a cada fotograma, lo que puede añadir retraso y un ritmo de fotogramas irregular.
+fr: Composé par Windows : le bureau ajoute une étape à chaque image, ce qui peut ajouter du délai et un rythme d'images irrégulier.
+de: Von Windows zusammengesetzt: Der Desktop fügt jedem Bild einen Schritt hinzu, was Verzögerung und ungleichmäßige Bildabstände bringen kann.
+it: Composto da Windows: il desktop aggiunge un passaggio a ogni fotogramma, che può aggiungere ritardo e un ritmo irregolare.
+pt: Composto pelo Windows: a área de trabalho acrescenta um passo a cada quadro, o que pode trazer atraso e ritmo de quadros irregular.
+pl: Składane przez Windows: pulpit dodaje krok do każdej klatki, co może dodać opóźnienie i nierówne tempo klatek.
+ru: Компонуется Windows: рабочий стол добавляет шаг к каждому кадру, что может давать задержку и неровный темп кадров.
+ja: Windows による合成: デスクトップが各フレームに 1 段階加えるため、遅延やフレーム間隔の乱れが出ることがあります。
+ko: Windows가 합성: 데스크톱이 각 프레임에 단계를 하나 더해 지연과 고르지 않은 프레임 간격이 생길 수 있습니다.
+zh: 由 Windows 合成：桌面为每一帧增加一个步骤，可能带来延迟和帧间隔不均。
+tw: 由 Windows 合成：桌面為每一個影格增加一個步驟，可能帶來延遲和影格間隔不均。
+#22
+es: Copiado al escritorio: la forma más lenta, a menudo irregular; la pantalla completa sin bordes suele evitarlo.
+fr: Copié dans le bureau : la voie la plus lente, souvent irrégulière ; le plein écran sans bordure l'évite généralement.
+de: In den Desktop kopiert: der langsamste Weg, oft ungleichmäßig; randloses Vollbild vermeidet ihn meist.
+it: Copiato nel desktop: il modo più lento, spesso irregolare; lo schermo intero senza bordi di solito lo evita.
+pt: Copiado para a área de trabalho: o caminho mais lento, muitas vezes irregular; a tela cheia sem bordas costuma evitá-lo.
+pl: Kopiowane na pulpit: najwolniejszy sposób, często nierówny; pełny ekran bez ramki zwykle go unika.
+ru: Копируется на рабочий стол: самый медленный способ, часто неровный; полноэкранный режим без рамки обычно его избегает.
+ja: デスクトップへのコピー: 最も遅く、乱れがちな方法です。ボーダーレスフルスクリーンなら通常は避けられます。
+ko: 데스크톱으로 복사: 가장 느리고 자주 고르지 않은 방식입니다. 테두리 없는 전체 화면이면 보통 피할 수 있습니다.
+zh: 复制到桌面：最慢的方式，常常不均匀；无边框全屏通常可以避免。
+tw: 複製到桌面：最慢的方式，常常不均勻；無邊框全螢幕通常可以避免。
+#23
+es: La cola de volteo por hardware de Windows: los fotogramas van a la pantalla sin el paso del escritorio.
+fr: La file de retournement matérielle de Windows : les images vont à l'écran sans l'étape du bureau.
+de: Windows' Hardware-Flip-Warteschlange: Die Bilder gehen ohne den Schritt des Desktops auf den Bildschirm.
+it: La coda di flip hardware di Windows: i fotogrammi vanno allo schermo senza il passaggio del desktop.
+pt: A fila de flip por hardware do Windows: os quadros vão para a tela sem o passo da área de trabalho.
+pl: Sprzętowa kolejka przełączania Windows: klatki trafiają na ekran bez kroku pulpitu.
+ru: Аппаратная очередь смены кадров Windows: кадры идут на экран без шага рабочего стола.
+ja: Windows のハードウェアフリップキュー: フレームはデスクトップの段階を経ずに画面へ届きます。
+ko: Windows의 하드웨어 플립 대기열: 프레임이 데스크톱 단계 없이 화면으로 갑니다.
+zh: Windows 的硬件翻转队列：帧不经过桌面的步骤直接到达屏幕。
+tw: Windows 的硬體翻轉佇列：影格不經過桌面的步驟直接到達螢幕。
+#24
+es: Sin medir: se vieron muy pocos fotogramas.
+fr: Non mesuré : trop peu d'images ont été vues.
+de: Nicht gemessen: Es wurden zu wenige Bilder gesehen.
+it: Non misurato: sono stati visti troppo pochi fotogrammi.
+pt: Não medido: foram vistos poucos quadros.
+pl: Nie zmierzono: zobaczono zbyt mało klatek.
+ru: Не измерено: замечено слишком мало кадров.
+ja: 未測定: 確認できたフレームが少なすぎます。
+ko: 측정 안 됨: 확인된 프레임이 너무 적습니다.
+zh: 未测量：看到的帧太少。
+tw: 未測量：看到的影格太少。
+#25
+es: Windows solo deja a los administradores y a los Usuarios del registro de rendimiento leer cómo llegan los fotogramas a la pantalla.
+fr: Windows ne laisse que les administrateurs et les Utilisateurs du journal de performances lire comment les images arrivent à l'écran.
+de: Windows lässt nur Administratoren und Leistungsprotokollbenutzer lesen, wie die Bilder auf den Bildschirm kommen.
+it: Windows lascia leggere come i fotogrammi arrivano allo schermo solo agli amministratori e ai Performance Log Users.
+pt: O Windows só deixa administradores e Usuários de log de desempenho lerem como os quadros chegam à tela.
+pl: Windows pozwala odczytać, jak klatki docierają na ekran, tylko administratorom i Użytkownikom dzienników wydajności.
+ru: Windows позволяет читать, как кадры попадают на экран, только администраторам и «Пользователям журналов производительности».
+ja: フレームの画面への届き方を読めるのは、Windows では管理者と Performance Log Users だけです。
+ko: Windows는 관리자와 Performance Log Users만 프레임이 화면에 도달하는 방식을 읽도록 허용합니다.
+zh: Windows 只允许管理员和 Performance Log Users 读取帧如何到达屏幕。
+tw: Windows 只允許系統管理員和 Performance Log Users 讀取影格如何到達螢幕。
+#26
+es: Windows no inició la medición (error %1).
+fr: Windows n'a pas lancé la mesure (erreur %1).
+de: Windows hat die Messung nicht gestartet (Fehler %1).
+it: Windows non ha avviato la misura (errore %1).
+pt: O Windows não iniciou a medição (erro %1).
+pl: Windows nie rozpoczął pomiaru (błąd %1).
+ru: Windows не запустил измерение (ошибка %1).
+ja: Windows が測定を開始しませんでした (エラー %1)。
+ko: Windows가 측정을 시작하지 않았습니다(오류 %1).
+zh: Windows 未启动测量（错误 %1）。
+tw: Windows 未啟動測量（錯誤 %1）。
+#27
+es: Solo Windows puede decir cómo llegan los fotogramas a la pantalla.
+fr: Seul Windows peut dire comment les images arrivent à l'écran.
+de: Nur Windows kann sagen, wie die Bilder auf den Bildschirm kommen.
+it: Solo Windows può dire come i fotogrammi arrivano allo schermo.
+pt: Só o Windows pode dizer como os quadros chegam à tela.
+pl: Tylko Windows może powiedzieć, jak klatki docierają na ekran.
+ru: Только Windows может сказать, как кадры попадают на экран.
+ja: フレームの画面への届き方は Windows でしかわかりません。
+ko: 프레임이 화면에 도달하는 방식은 Windows만 알 수 있습니다.
+zh: 只有 Windows 能说明帧如何到达屏幕。
+tw: 只有 Windows 能說明影格如何到達螢幕。
+#28
+es: Diagnóstico profundo
+fr: Diagnostic approfondi
+de: Tiefendiagnose
+it: Diagnosi approfondita
+pt: Diagnóstico profundo
+pl: Głęboka diagnoza
+ru: Глубокая диагностика
+ja: 詳細診断
+ko: 정밀 진단
+zh: 深度诊断
+tw: 深度診斷
+#29
+es: Cancelarlo
+fr: L'annuler
+de: Absagen
+it: Annullala
+pt: Cancelar
+pl: Odwołaj
+ru: Отменить
+ja: 取りやめる
+ko: 취소
+zh: 取消
+tw: 取消
+#30
+es: Activo para la próxima sesión; se desactiva solo cuando termina la sesión.
+fr: Actif pour la prochaine session ; il se désactive tout seul à la fin de la session.
+de: An für die nächste Sitzung; schaltet sich am Ende der Sitzung selbst aus.
+it: Attiva per la prossima sessione; si disattiva da sola a fine sessione.
+pt: Ativo para a próxima sessão; desliga-se sozinho quando a sessão termina.
+pl: Włączona na następną sesję; wyłącza się sama po zakończeniu sesji.
+ru: Включена на следующий сеанс; выключится сама по окончании сеанса.
+ja: 次のセッションでオン。セッション終了時に自動でオフになります。
+ko: 다음 세션에 켜짐. 세션이 끝나면 저절로 꺼집니다.
+zh: 下一次会话开启；会话结束时自动关闭。
+tw: 下一次工作階段開啟；工作階段結束時自動關閉。
+#31
+es: Diagnosticar la próxima sesión
+fr: Diagnostiquer la prochaine session
+de: Nächste Sitzung diagnostizieren
+it: Diagnostica la prossima sessione
+pt: Diagnosticar a próxima sessão
+pl: Zdiagnozuj następną sesję
+ru: Диагностировать следующий сеанс
+ja: 次のセッションを診断
+ko: 다음 세션 진단
+zh: 诊断下一次会话
+tw: 診斷下一次工作階段
+#32
+es: ¿Ver cómo llegan los fotogramas a la pantalla?
+fr: Voir comment les images arrivent à l'écran ?
+de: Sehen, wie die Bilder auf den Bildschirm kommen?
+it: Vedere come i fotogrammi arrivano allo schermo?
+pt: Ver como os quadros chegam à tela?
+pl: Zobaczyć, jak klatki docierają na ekran?
+ru: Смотреть, как кадры попадают на экран?
+ja: フレームの画面への届き方を確認しますか?
+ko: 프레임이 화면에 도달하는 방식을 볼까요?
+zh: 查看帧如何到达屏幕？
+tw: 查看影格如何到達螢幕？
+#33
+es: Añadirme (Windows pregunta)
+fr: M'ajouter (Windows demande)
+de: Mich hinzufügen (Windows fragt)
+it: Aggiungimi (Windows chiede)
+pt: Adicionar-me (o Windows pergunta)
+pl: Dodaj mnie (Windows zapyta)
+ru: Добавить меня (Windows спросит)
+ja: 追加する (Windows が確認)
+ko: 나를 추가 (Windows가 확인)
+zh: 添加我（Windows 会询问）
+tw: 加入我（Windows 會詢問）
+#34
+es: Esperando el aviso de permiso de Windows…
+fr: En attente de l'invite d'autorisation de Windows…
+de: Warte auf Windows' Berechtigungsabfrage …
+it: In attesa della richiesta di autorizzazione di Windows…
+pt: Aguardando o aviso de permissão do Windows…
+pl: Oczekiwanie na monit o uprawnienia Windows…
+ru: Ожидание запроса разрешения Windows…
+ja: Windows の許可確認を待っています…
+ko: Windows 권한 확인을 기다리는 중…
+zh: 正在等待 Windows 的权限提示…
+tw: 正在等待 Windows 的權限提示…
+#35
+es: Hecho. Funciona desde tu próximo inicio de sesión en Windows; hasta entonces el diagnóstico se hace sin esa medición.
+fr: C'est fait. Cela fonctionne dès votre prochaine ouverture de session Windows ; d'ici là, le diagnostic se fait sans cette mesure.
+de: Erledigt. Es wirkt ab Ihrer nächsten Anmeldung bei Windows; bis dahin läuft die Diagnose ohne diese Messung.
+it: Fatto. Funziona dal tuo prossimo accesso a Windows; fino ad allora la diagnosi si fa senza quella misura.
+pt: Pronto. Funciona a partir do seu próximo login no Windows; até lá, o diagnóstico é feito sem essa medição.
+pl: Gotowe. Działa od następnego zalogowania do Windows; do tego czasu diagnoza odbywa się bez tego pomiaru.
+ru: Готово. Действует со следующего входа в Windows; до тех пор диагностика идёт без этого измерения.
+ja: 完了しました。次回の Windows サインインから有効です。それまでは、その測定なしで診断します。
+ko: 완료되었습니다. 다음 Windows 로그인부터 적용되며, 그때까지는 그 측정 없이 진단합니다.
+zh: 完成。从你下次登录 Windows 起生效；在此之前，诊断不含这项测量。
+tw: 完成。從你下次登入 Windows 起生效；在此之前，診斷不含這項測量。
+#36
+es: No se añadió: %1. El diagnóstico se hace sin esa medición.
+fr: Non ajouté : %1. Le diagnostic se fait sans cette mesure.
+de: Nicht hinzugefügt: %1. Die Diagnose läuft ohne diese Messung.
+it: Non aggiunto: %1. La diagnosi si fa senza quella misura.
+pt: Não adicionado: %1. O diagnóstico é feito sem essa medição.
+pl: Nie dodano: %1. Diagnoza odbywa się bez tego pomiaru.
+ru: Не добавлено: %1. Диагностика идёт без этого измерения.
+ja: 追加されませんでした: %1。その測定なしで診断します。
+ko: 추가되지 않음: %1. 그 측정 없이 진단합니다.
+zh: 未添加：%1。诊断不含这项测量。
+tw: 未加入：%1。診斷不含這項測量。

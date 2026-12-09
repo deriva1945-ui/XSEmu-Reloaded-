@@ -56,6 +56,8 @@ private:
     void refreshOverrides();
     void refreshCrashes();
     void addSessionReport(const QJsonObject& report);
+    void addDeepDiagnosis(const QJsonObject& report); // XSEmu Reloaded, plan 6
+    void offerPerfLogGroup();
     QWidget* undoSessionButton(); // XSEmu Reloaded: a reversible session
     void addCrashDoctor(const GameTuning::Diagnosis& diag, const RunnerSpec& runner, bool applied);
     void addMemoryAssistant(const RunnerSpec* runner);

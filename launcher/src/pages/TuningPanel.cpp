@@ -2,6 +2,7 @@
 
 #include "core/AppSettings.h"
 #include "core/Language.h"
+#include "core/DeepDiagnosis.h"
 #include "core/RunnerSetup.h"
 #include "widgets/Button.h"
 #include "widgets/SegmentedControl.h"
@@ -10,6 +11,7 @@
 
 #include <QHBoxLayout>
 #include <QLocale>
+#include <QCoreApplication>
 #include <QPointer>
 #include <QTimer>
 #include <QVBoxLayout>
@@ -271,6 +273,21 @@ void TuningPanel::addLog()
 void TuningPanel::undoEntry(const TuningLog::Entry& e)
 {
     const TuningLog::Result r = m_log.undo(m_settings, e.id);
+    if (r == TuningLog::Result::NeedsStep && e.kind == QLatin1String("system") && e.key == QLatin1String(DeepDiagnosis::kPerfLogEntryKey)) {
+        // XSEmu Reloaded, plan 6: out of Windows' Performance Log Users again, through Windows' prompt
+        QPointer<TuningPanel> self(this);
+        const QString label = e.label;
+        m_status = XT("Removing %1… Windows may ask for permission.").arg(label);
+        build();
+        DeepDiagnosis::leavePerfLog(m_setup.elevator(), QCoreApplication::applicationFilePath(), m_log, e.id, this, [self, label](bool ok, const QString& error) {
+            if (!self)
+                return;
+            self->m_status = ok ? QString() : XT("%1 was not removed: %2").arg(label, error);
+            self->refresh();
+            emit self->changed();
+        });
+        return;
+    }
     if (r == TuningLog::Result::NeedsStep) {
         const RunnerSpec::SetupStep* s = step(e.key);
         if (!s || !s->undo || !m_runner) {
