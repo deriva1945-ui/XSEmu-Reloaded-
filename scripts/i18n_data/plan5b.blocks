@@ -1,0 +1,348 @@
+#1
+es: 1 cambio sugerido
+fr: 1 changement suggéré
+de: 1 vorgeschlagene Änderung
+it: 1 modifica suggerita
+pt: 1 alteração sugerida
+pl: 1 sugerowana zmiana
+ru: 1 предложенное изменение
+ja: 提案された変更 1 件
+ko: 제안된 변경 1개
+zh: 1 项建议更改
+tw: 1 項建議變更
+#2
+es: %1 cambios sugeridos
+fr: %1 changements suggérés
+de: %1 vorgeschlagene Änderungen
+it: %1 modifiche suggerite
+pt: %1 alterações sugeridas
+pl: Sugerowane zmiany: %1
+ru: Предложенных изменений: %1
+ja: 提案された変更 %1 件
+ko: 제안된 변경 %1개
+zh: %1 项建议更改
+tw: %1 項建議變更
+#3
+es: Riesgo bajo
+fr: Risque faible
+de: Geringes Risiko
+it: Rischio basso
+pt: Risco baixo
+pl: Niskie ryzyko
+ru: Низкий риск
+ja: リスク低
+ko: 위험 낮음
+zh: 低风险
+tw: 低風險
+#4
+es: Riesgo medio
+fr: Risque moyen
+de: Mittleres Risiko
+it: Rischio medio
+pt: Risco médio
+pl: Średnie ryzyko
+ru: Средний риск
+ja: リスク中
+ko: 위험 보통
+zh: 中等风险
+tw: 中等風險
+#5
+es: Riesgo alto
+fr: Risque élevé
+de: Hohes Risiko
+it: Rischio alto
+pt: Risco alto
+pl: Wysokie ryzyko
+ru: Высокий риск
+ja: リスク高
+ko: 위험 높음
+zh: 高风险
+tw: 高風險
+#6
+es: Reloaded ha analizado tu PC
+fr: Reloaded a analysé votre PC
+de: Reloaded hat deinen PC analysiert
+it: Reloaded ha analizzato il tuo PC
+pt: O Reloaded analisou seu PC
+pl: Reloaded przeanalizował Twój komputer
+ru: Reloaded проанализировал ваш ПК
+ja: Reloaded が PC を分析しました
+ko: Reloaded가 PC를 분석했습니다
+zh: Reloaded 已分析你的电脑
+tw: Reloaded 已分析你的電腦
+#7
+es: Nada que cambiar en este juego: sus ajustes ya se adaptan a este PC.
+fr: Rien à changer pour ce jeu : ses réglages conviennent déjà à ce PC.
+de: Für dieses Spiel gibt es nichts zu ändern: Seine Einstellungen passen schon zu diesem PC.
+it: Niente da cambiare per questo gioco: le sue impostazioni sono già adatte a questo PC.
+pt: Nada a mudar neste jogo: as configurações já combinam com este PC.
+pl: Nic do zmiany w tej grze: jej ustawienia już pasują do tego komputera.
+ru: Для этой игры менять нечего: её настройки уже подходят этому ПК.
+ja: このゲームで変更するものはありません。設定はすでにこの PC に合っています。
+ko: 이 게임에서 바꿀 것이 없습니다. 설정이 이미 이 PC에 맞습니다.
+zh: 此游戏无需更改：其设置已适合这台电脑。
+tw: 此遊戲無需變更：其設定已適合這台電腦。
+#8
+es: Equilibrado
+fr: Équilibré
+de: Ausgewogen
+it: Bilanciato
+pt: Equilibrado
+pl: Zrównoważony
+ru: Сбалансированный
+ja: バランス
+ko: 균형
+zh: 均衡
+tw: 均衡
+#9
+es: Máxima calidad
+fr: Qualité maximale
+de: Höchste Qualität
+it: Qualità massima
+pt: Qualidade máxima
+pl: Maksymalna jakość
+ru: Максимальное качество
+ja: 最高品質
+ko: 최고 품질
+zh: 最高画质
+tw: 最高畫質
+#10
+es: %1: %2 → %3
+fr: %1 : %2 → %3
+de: %1: %2 → %3
+it: %1: %2 → %3
+pt: %1: %2 → %3
+pl: %1: %2 → %3
+ru: %1: %2 → %3
+ja: %1：%2 → %3
+ko: %1: %2 → %3
+zh: %1：%2 → %3
+tw: %1：%2 → %3
+#11
+es: Seguro
+fr: Certain
+de: Sicher
+it: Certo
+pt: Certo
+pl: Pewne
+ru: Точно
+ja: 確実
+ko: 확실
+zh: 确定
+tw: 確定
+#12
+es: Probable
+fr: Probable
+de: Wahrscheinlich
+it: Probabile
+pt: Provável
+pl: Prawdopodobne
+ru: Вероятно
+ja: 可能性あり
+ko: 가능성 있음
+zh: 可能
+tw: 可能
+#13
+es: Fuente: %1
+fr: Source : %1
+de: Quelle: %1
+it: Fonte: %1
+pt: Fonte: %1
+pl: Źródło: %1
+ru: Источник: %1
+ja: 出典：%1
+ko: 출처: %1
+zh: 来源：%1
+tw: 來源：%1
+#14
+es: No volver a proponer esta
+fr: Ne plus proposer
+de: Nicht mehr vorschlagen
+it: Non proporlo più
+pt: Não sugerir de novo
+pl: Nie proponuj ponownie
+ru: Больше не предлагать
+ja: 今後は提案しない
+ko: 다시 제안하지 않기
+zh: 不再建议
+tw: 不再建議
+#15
+es: Aplicar lo marcado
+fr: Appliquer la sélection
+de: Auswahl anwenden
+it: Applica selezionati
+pt: Aplicar selecionados
+pl: Zastosuj zaznaczone
+ru: Применить отмеченное
+ja: 選んだものを適用
+ko: 선택한 항목 적용
+zh: 应用所选
+tw: 套用所選
+#16
+es: Mostrar menos
+fr: Afficher moins
+de: Weniger anzeigen
+it: Mostra meno
+pt: Mostrar menos
+pl: Pokaż mniej
+ru: Показать меньше
+ja: 表示を減らす
+ko: 간단히 보기
+zh: 收起
+tw: 收起
+#17
+es: Mostrar todas (%1 más)
+fr: Tout afficher (%1 de plus)
+de: Alle anzeigen (%1 weitere)
+it: Mostra tutte (%1 in più)
+pt: Mostrar todas (mais %1)
+pl: Pokaż wszystkie (jeszcze %1)
+ru: Показать все (ещё %1)
+ja: すべて表示（あと %1 件）
+ko: 모두 보기(%1개 더)
+zh: 显示全部（另有 %1 项）
+tw: 顯示全部（另有 %1 項）
+#18
+es: Conviene saber
+fr: Bon à savoir
+de: Gut zu wissen
+it: Da sapere
+pt: Vale saber
+pl: Warto wiedzieć
+ru: Полезно знать
+ja: 知っておくと役立つこと
+ko: 알아 두면 좋은 점
+zh: 值得了解
+tw: 值得了解
+#19
+es: Cambios que Reloaded hizo en este juego
+fr: Changements faits par Reloaded pour ce jeu
+de: Änderungen, die Reloaded an diesem Spiel vorgenommen hat
+it: Modifiche fatte da Reloaded a questo gioco
+pt: Alterações que o Reloaded fez neste jogo
+pl: Zmiany wprowadzone przez Reloaded w tej grze
+ru: Изменения, которые Reloaded внёс в эту игру
+ja: Reloaded がこのゲームに加えた変更
+ko: Reloaded가 이 게임에 적용한 변경
+zh: Reloaded 对此游戏所做的更改
+tw: Reloaded 對此遊戲所做的變更
+#20
+es: Volver todo a como estaba
+fr: Tout rétablir
+de: Alles zurücksetzen
+it: Ripristina tutto
+pt: Desfazer tudo
+pl: Przywróć wszystko
+ru: Вернуть всё
+ja: すべて元に戻す
+ko: 모두 되돌리기
+zh: 全部还原
+tw: 全部還原
+#21
+es: Revertido
+fr: Rétabli
+de: Zurückgesetzt
+it: Ripristinato
+pt: Desfeito
+pl: Przywrócono
+ru: Возвращено
+ja: 元に戻しました
+ko: 되돌림
+zh: 已还原
+tw: 已還原
+#22
+es: Volver a como estaba
+fr: Rétablir comme avant
+de: Wie vorher
+it: Ripristina com'era
+pt: Voltar ao que era
+pl: Przywróć poprzednie
+ru: Вернуть как было
+ja: 元に戻す
+ko: 이전대로 되돌리기
+zh: 恢复原样
+tw: 恢復原樣
+#23
+es: %1 se puede quitar desde la página Runners.
+fr: %1 peut être retiré depuis la page Runners.
+de: %1 kann auf der Seite Runners entfernt werden.
+it: %1 si può rimuovere dalla pagina Runners.
+pt: %1 pode ser removido na página Runners.
+pl: %1 można usunąć na stronie Runners.
+ru: %1 можно убрать на странице Runners.
+ja: %1 は Runners ページから削除できます。
+ko: %1은(는) Runners 페이지에서 제거할 수 있습니다.
+zh: %1 可在 Runners 页面移除。
+tw: %1 可在 Runners 頁面移除。
+#24
+es: Quitando %1… Windows puede pedir permiso.
+fr: Retrait de %1… Windows peut demander l'autorisation.
+de: %1 wird entfernt … Windows fragt vielleicht nach der Berechtigung.
+it: Rimozione di %1… Windows potrebbe chiedere il permesso.
+pt: Removendo %1… o Windows pode pedir permissão.
+pl: Usuwanie: %1… Windows może poprosić o zgodę.
+ru: Удаляем %1… Windows может запросить разрешение.
+ja: %1 を削除しています… Windows が許可を求める場合があります。
+ko: %1 제거 중… Windows에서 권한을 요청할 수 있습니다.
+zh: 正在移除 %1… Windows 可能会请求权限。
+tw: 正在移除 %1… Windows 可能會要求權限。
+#25
+es: No se quitó %1: %2
+fr: %1 n'a pas été retiré : %2
+de: %1 wurde nicht entfernt: %2
+it: %1 non è stato rimosso: %2
+pt: %1 não foi removido: %2
+pl: Nie usunięto: %1: %2
+ru: %1 не удалось убрать: %2
+ja: %1 を削除できませんでした：%2
+ko: %1을(를) 제거하지 못했습니다: %2
+zh: 未能移除 %1：%2
+tw: 未能移除 %1：%2
+#26
+es: %1 está con otro paso; inténtalo de nuevo en un momento.
+fr: %1 exécute une autre étape ; réessayez dans un instant.
+de: %1 führt gerade einen anderen Schritt aus; versuche es gleich noch einmal.
+it: %1 sta eseguendo un altro passaggio; riprova tra un momento.
+pt: %1 está em outra etapa; tente de novo em instantes.
+pl: %1 wykonuje inny krok; spróbuj za chwilę.
+ru: %1 занят другим шагом; попробуйте чуть позже.
+ja: %1 は別の手順を実行中です。少し待ってからもう一度お試しください。
+ko: %1이(가) 다른 단계를 실행 중입니다. 잠시 후 다시 시도하세요.
+zh: %1 正在执行另一个步骤；请稍后再试。
+tw: %1 正在執行另一個步驟；請稍後再試。
+#27
+es: %1 se dejó como lo pusiste después.
+fr: %1 a été laissé tel que vous l'avez réglé depuis.
+de: %1 bleibt so, wie du es seitdem eingestellt hast.
+it: %1 è rimasto come l'hai impostato dopo.
+pt: %1 ficou como você o definiu depois.
+pl: %1 zostało tak, jak ustawiono później.
+ru: %1 оставлено так, как вы настроили позже.
+ja: %1 はその後あなたが設定したままにしました。
+ko: %1은(는) 이후 직접 설정한 대로 두었습니다.
+zh: %1 保留为你之后设置的值。
+tw: %1 保留為你之後設定的值。
+#28
+es: Configurando %1… Windows puede pedir permiso.
+fr: Réglage de %1… Windows peut demander l'autorisation.
+de: %1 wird eingerichtet … Windows fragt vielleicht nach der Berechtigung.
+it: Impostazione di %1… Windows potrebbe chiedere il permesso.
+pt: Configurando %1… o Windows pode pedir permissão.
+pl: Ustawianie: %1… Windows może poprosić o zgodę.
+ru: Настраиваем %1… Windows может запросить разрешение.
+ja: %1 を設定しています… Windows が許可を求める場合があります。
+ko: %1 설정 중… Windows에서 권한을 요청할 수 있습니다.
+zh: 正在设置 %1… Windows 可能会请求权限。
+tw: 正在設定 %1… Windows 可能會要求權限。
+#29
+es: No se configuró %1: %2
+fr: %1 n'a pas été réglé : %2
+de: %1 wurde nicht eingerichtet: %2
+it: %1 non è stato impostato: %2
+pt: %1 não foi configurado: %2
+pl: Nie ustawiono: %1: %2
+ru: %1 не удалось настроить: %2
+ja: %1 を設定できませんでした：%2
+ko: %1을(를) 설정하지 못했습니다: %2
+zh: 未能设置 %1：%2
+tw: 未能設定 %1：%2

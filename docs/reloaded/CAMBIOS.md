@@ -350,6 +350,26 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
   responde se queda como desconocido. En este PC tarda unos 0,2 s.
 - Lo que Windows no da sin SDKs de terceros (VRR o G-SYNC) no se muestra.
 
+## Ajustes propuestos y registro de cambios
+
+- Debajo de «Analizar mi equipo», «Reloaded ha analizado tu PC» propone cambios para el juego según
+  el análisis, la GPU, la memoria, los interruptores del runner y las dos últimas partidas: perfil
+  NVIDIA sin aplicar, consola y memoria de texturas con poca VRAM, resolución por encima del monitor,
+  conservar pipelines o precarga con poca RAM, desbloqueo MFG sin NVIDIA, un límite de FPS que el PC
+  no sostiene (60 → 40 → 30 según el 1 % low), HDR (solo Máxima calidad) y ocultar la barra encima del
+  juego. Lo demás (RAM sin XMP/EXPO, plan de ahorro, poco espacio, disco duro, modo de juego, HAGS)
+  solo se explica.
+- Cada línea dice «de → a», el porqué, el riesgo, la certeza y la fuente; las recomendadas vienen
+  marcadas. Perfiles Recomendado, Estable, Equilibrado y Máxima calidad; «Mostrar todas»; «Aplicar lo
+  marcado», «Ahora no» y «No volver a proponer esta» (vuelve a salir si la regla cambia de revisión).
+  Nada se aplica sin pulsar.
+- Las reglas están en `runners/tuning-rules.json` (con esquema y `scripts/check_tuning_rules.py`),
+  incorporadas en el ejecutable; no se descargan.
+- Registro de cambios en `tuning-log.json` de los datos del lanzador: «Volver a como estaba» por
+  cambio y «Volver todo a como estaba» por lote, solo donde el valor sigue siendo el que puso el
+  lanzador. El perfil NVIDIA se aplica y se quita con su propio paso (Windows pide permiso).
+- La fila «Este PC» dice cuántos cambios hay sugeridos.
+
 ## Actualizaciones del lanzador
 
 - "Actualizar" abre primero un diálogo con las notas de la versión y el enlace a su página; solo se

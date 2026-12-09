@@ -328,6 +328,27 @@ Plan «escáner del equipo», tareas 1 a 3, en `reloaded`.
 - **Sin cubrir**: VRR o G-SYNC (Windows no lo expone sin el SDK de NVIDIA, que no se añade); el
   escáner solo se ha probado en este PC (NVIDIA, Windows 11).
 
+## Decimocuarta sesión (9 de diciembre de 2026): tiempos fiables y ajustes propuestos (plan 5)
+
+- **Fusiones**: `claude/discord-discreto` y `claude/pausa-suspender` en `reloaded`.
+- **Pruebas de tiempos** (`a46ec56e`): la causa real de que `tst_quiet` fallara (0,56 % de un
+  núcleo) era `ProcessGate`, que hacía una instantánea de todos los procesos cada 2 s incluso
+  mientras el propio lanzador jugaba (el 60 % del coste). Ahora para su sondeo mientras ocupa el
+  hueco: 0,25 %. La CPU se mide por ciclos (`QueryProcessCycleTime`) y se desglosa por hilo; no se
+  ha subido ningún umbral. `tst_perf` solo juzga en Release; Registros no reconstruye filas si nada
+  cambió. Queda un hilo de `QNetworkAccessManager` con ~20 % de ese 0,25 %, sin petición viva
+  conocida; no se ha seguido más.
+- **Mod menu**: el paquete AlicuecanoV6 2026.12.09.1654 está en `build/Release/mods/AlicuecanoV6`:
+  370 archivos, todos con su SHA-256 de `paquete.json`, ninguno sobrante.
+- **Plan 5, tarea 1** (`ed14d121`): `runners/tuning-rules.json` (17 reglas con fuente), esquema,
+  `check_tuning_rules.py` y `TuningRules`; `Diagnosis` comparte su evaluador de condiciones.
+- **Plan 5, tarea 2** (`306043d6`): `TuningLog` (aplicar en lote, deshacer uno o el lote respetando
+  lo que cambió el jugador, descartar por revisión, archivo roto apartado como `.bad`).
+- **Plan 5, tarea 3**: `TuningPanel` en el diálogo «Analizar mi equipo»; `tst_tuningpanel` cubre
+  perfiles, aplicar, volver atrás, descartar, «Ahora no» y el paso NVIDIA por `RunnerSetup` (con el
+  programa de prueba, no con el perfil real).
+- **Idiomas**: 47 textos nuevos en los 12 idiomas (`scripts/i18n_data/plan5*`).
+
 ## Aviso
 
 Durante la sesión se instaló el paquete de Python `jsonschema` (con `pip`) para ejecutar el
