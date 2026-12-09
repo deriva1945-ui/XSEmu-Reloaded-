@@ -20,6 +20,7 @@
 #include "core/GameTuning.h"
 #include "core/ModLibrary.h"
 #include "core/SessionCheckpoint.h"
+#include "core/SessionReport.h"
 #include "core/HardwareInfo.h"
 #include "core/RunnerSetup.h"
 #include "core/GraphicsPreset.h"
@@ -356,7 +357,7 @@ public:
         append({text, QStringLiteral("#heading"), nullptr, nullptr, nullptr, nullptr, nullptr, Theme::Role::Text3, 0, true}, {});
     }
 
-    void addText(const QString& label, const QString& value, Theme::Role role = Theme::Role::Text)
+    Label* addText(const QString& label, const QString& value, Theme::Role role = Theme::Role::Text)
     {
         if (m_next < m_entries.size() && m_entries[m_next].text && m_entries[m_next].label == label) {
             Entry& e = m_entries[m_next++];
@@ -365,13 +366,14 @@ public:
                 e.text->setRole(role);
                 e.role = role;
             }
-            return;
+            return e.text;
         }
         truncate(m_next);
         auto* v = new Label(value, Label::Style::SmallMedium, role);
         v->setWordWrap(true);
         v->setTextInteractionFlags(Qt::TextSelectableByMouse);
         append({label, {}, nullptr, nullptr, v, nullptr, v, role}, {});
+        return v;
     }
 
 private:
@@ -511,7 +513,7 @@ GameDetailsPage::GameDetailsPage(Services& services, QWidget* parent)
     , m_gameCard(new InfoCard(XT("Game"), QStringLiteral("gamepad")))
     , m_cacheCard(new InfoCard(XT("Shader cache"), QStringLiteral("bolt")))
     , m_runCard(new InfoCard(XT("Last run"), QStringLiteral("clock")))
-    , m_crashCard(new InfoCard(XT("Crashes"), QStringLiteral("warning")))
+    , m_crashCard(new InfoCard(XT("What happened"), QStringLiteral("warning")))
     , m_artCard(new ArtworkCard(services))
     , m_mods(new ModsCard(services, false))
     , m_overrides(new InfoCard(XT("Per-game overrides"), QStringLiteral("gear")))
@@ -1335,10 +1337,12 @@ void GameDetailsPage::refreshCrashes()
     const QString dir = runner && !runner->speaksCoreProtocol()
                             ? RunnerReports::titleDataDir(QDir(runner->homeDir()).filePath(QStringLiteral("data")), m_game.xboxTitleId)
                             : QString();
-    m_crashCard->setVisible(!dir.isEmpty());
-    if (dir.isEmpty())
+    // XSEmu Reloaded, plan 3: the last larp session's report (SessionReport), read from its logs at its end
+    const QJsonObject report = runner && !runner->speaksCoreProtocol() ? SessionReport::load(Paths::launcherDataDir(), m_game.titleId()) : QJsonObject();
+    m_crashCard->setVisible(!dir.isEmpty() || !report.isEmpty());
+    if (dir.isEmpty() && report.isEmpty())
         return;
-    const RunnerReports::CrashReport r = RunnerReports::crashes(dir);
+    const RunnerReports::CrashReport r = dir.isEmpty() ? RunnerReports::CrashReport() : RunnerReports::crashes(dir);
     // the crash doctor: the last run's exit code, its likely cause and a remedy that can be taken back
     const QVariantMap lastRun = m_s.settings.lastRun(m_game.titleId());
     const HardwareInfo& hw = m_s.hardware.info();
@@ -1351,7 +1355,8 @@ void GameDetailsPage::refreshCrashes()
         GameTuning::addRiskyOptions(diag, *runner, m_s.settings.runnerOptions(runner->id, m_game.titleId()), GameTuning::suspiciousRun(lastRun));
     const bool remedyApplied = GameTuning::applied(m_s.settings, m_game.titleId(), QStringLiteral("crash"));
     m_crashCard->begin();
-    if (r.total == 0 && r.gameLogs.isEmpty() && r.dumps.isEmpty() && !diag.known() && !remedyApplied) {
+    addSessionReport(report);
+    if (r.total == 0 && r.gameLogs.isEmpty() && r.dumps.isEmpty() && !diag.known() && !remedyApplied && report.isEmpty()) {
         m_crashCard->addText(XT("Recorded"), XT("None"), Theme::Role::Text3);
         QList<QWidget*> only;
         if (QWidget* back = undoSessionButton())
@@ -1383,7 +1388,15 @@ void GameDetailsPage::refreshCrashes()
     m_crashCard->end();
 
     QList<QWidget*> trailing;
+    if (!report.isEmpty()) {
+        // the report with the logs in a ZIP, as "Report a problem" makes it (nothing is sent)
+        auto* save = new Button(XT("Save report"), Button::Variant::Link, Button::Size::Tiny);
+        save->setObjectName(QStringLiteral("saveReport"));
+        connect(save, &Button::clicked, this, &GameDetailsPage::reportProblem);
+        trailing << save;
+    }
     auto* open = new Button(XT("Open folder"), Button::Variant::Link, Button::Size::Tiny);
+    open->setVisible(!dir.isEmpty());
     connect(open, &Button::clicked, this, [dir] {
         const QString temp = QDir(dir).filePath(QStringLiteral("temp"));
         QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(temp).isDir() ? temp : dir));
@@ -1427,6 +1440,26 @@ void GameDetailsPage::refreshCrashes()
     if (QWidget* back = undoSessionButton())
         trailing << back;
     m_crashCard->setTrailing(trailing);
+}
+
+// XSEmu Reloaded, plan 3: the rows of the last session's report on the "What happened" card: how it
+// ended, the cause and how sure, the evidence read from larp's logs, and what to try. The remedies that
+// change settings are the crash doctor's below (GameTuning), so they can be taken back.
+void GameDetailsPage::addSessionReport(const QJsonObject& report)
+{
+    const SessionReport::Description d = SessionReport::describe(report);
+    if (d.ended.isEmpty())
+        return;
+    const QDateTime at = QDateTime::fromString(report.value(QStringLiteral("at")).toString(), Qt::ISODate).toLocalTime();
+    m_crashCard->addText(XT("Last session"), at.isValid() ? QStringLiteral("%1 \u00B7 %2").arg(when(at), d.ended) : d.ended);
+    if (!d.cause.isEmpty()) {
+        Label* cause = m_crashCard->addText(XT("Cause"), d.sure ? d.cause : XT("%1 (possible)").arg(d.cause), d.sure ? Theme::Role::Text : Theme::Role::Text2);
+        cause->setToolTip(XT("Where this comes from: %1").arg(d.source));
+    }
+    for (int i = 0; i < d.evidence.size(); ++i)
+        m_crashCard->addText(i == 0 ? XT("Evidence") : QStringLiteral(" "), d.evidence.at(i), Theme::Role::Text2);
+    for (int i = 0; i < d.tries.size(); ++i)
+        m_crashCard->addText(i == 0 ? XT("What to try") : QStringLiteral(" "), d.tries.at(i), Theme::Role::Text2);
 }
 
 // XSEmu Reloaded: "Back to before the last session" (SessionCheckpoint): the per-game settings, the
@@ -1881,6 +1914,9 @@ void GameDetailsPage::reportProblem()
         QList<BugReport::File> files;
         files.append({QStringLiteral("launcher.log"), QDir(Paths::logsDir(titleId)).filePath(QStringLiteral("launcher.log"))});
         files.append({QStringLiteral("report.json"), Paths::reportJson(titleId)});
+        // XSEmu Reloaded, plan 3: the last two larp sessions' reports (SessionReport)
+        files.append({QStringLiteral("session-report.json"), SessionReport::reportPath(Paths::launcherDataDir(), titleId)});
+        files.append({QStringLiteral("session-report.prev.json"), SessionReport::reportPath(Paths::launcherDataDir(), titleId, true)});
         files.append({QStringLiteral("stalls.log"), QDir(spec.homeDir()).filePath(QStringLiteral("data/stalls.log"))});
         const QString titleData = RunnerReports::titleDataDir(QDir(spec.homeDir()).filePath(QStringLiteral("data")), game.xboxTitleId);
         if (!titleData.isEmpty()) {

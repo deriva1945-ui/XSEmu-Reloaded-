@@ -5,6 +5,7 @@
 #include "core/GameTuning.h"
 #include "core/Game.h"
 
+#include <QJsonObject>
 #include <QSpacerItem>
 #include <QWidget>
 
@@ -51,6 +52,7 @@ private:
     void refresh();
     void refreshOverrides();
     void refreshCrashes();
+    void addSessionReport(const QJsonObject& report);
     QWidget* undoSessionButton(); // XSEmu Reloaded: a reversible session
     void addCrashDoctor(const GameTuning::Diagnosis& diag, const RunnerSpec& runner, bool applied);
     void addMemoryAssistant(const RunnerSpec* runner);

@@ -39,6 +39,7 @@ private slots:
     void aModPluginIsNamed();
     void saveKeepsThePreviousReport();
     void aCrashedRunLeavesItsReport();
+    void describeSaysWhatHappened();
 };
 
 namespace {
@@ -321,6 +322,34 @@ void TestSessionReport::aCrashedRunLeavesItsReport()
 #else
     QSKIP("needs fake-xsemu and Windows");
 #endif
+}
+
+void TestSessionReport::describeSaysWhatHappened()
+{
+    QVERIFY(SessionReport::describe({}).ended.isEmpty());
+    SessionReport::Session s;
+    s.endedBy = QStringLiteral("crash");
+    s.exitCode = 0xC0000005u;
+    s.runSeconds = 900;
+    s.loaded = {QStringLiteral("plugin FreeCam.dll")};
+    s.riskyOn = {QStringLiteral("Preload (LARP_PRELOAD=1)")};
+    s.vramSamples = {qint64(7) << 30};
+    s.vramCardBytes = qint64(8) << 30;
+    s.ramFreeMinMb = 2048;
+    QTemporaryDir dir;
+    s.crashesLog = dir.filePath(QStringLiteral("crashes.log"));
+    writeFile(s.crashesLog, "unix time 2, process 2\nlarp: unhandled exception 0xc0000005 at FreeCam.dll+0x20\n");
+    const SessionReport::Description d = SessionReport::describe(SessionReport::build(s));
+    QVERIFY2(d.ended.contains(QLatin1String("0xC0000005")), qPrintable(d.ended));
+    QCOMPARE(d.cause, QStringLiteral("A mod crashed"));
+    QVERIFY(d.sure);
+    QVERIFY(!d.source.isEmpty());
+    QCOMPARE(d.offers, QStringList{QStringLiteral("disableMods")});
+    QCOMPARE(d.tries.size(), 1);
+    const QString evidence = d.evidence.join(QLatin1Char('\n'));
+    QVERIFY2(evidence.contains(QLatin1String("FreeCam.dll")), qPrintable(evidence));
+    QVERIFY2(evidence.contains(QLatin1String("Preload")), qPrintable(evidence));
+    QVERIFY2(evidence.contains(QLatin1String("Video memory")), qPrintable(evidence));
 }
 
 QTEST_GUILESS_MAIN(TestSessionReport)

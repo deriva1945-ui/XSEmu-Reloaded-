@@ -1,0 +1,177 @@
+// XSEmu Reloaded, plan 3: Game details' "What happened" card, from the last larp session's report
+// (SessionReport): the cause, the evidence and what to try; the crash doctor's remedy applied and
+// taken back through GameTuning; "Save report" making the ZIP with the session's report in it.
+#include "AppSettings.h"
+#include "app/Services.h"
+#include "shell/MainWindow.h"
+#include "theme/Theme.h"
+#include "DevFixtures.h"
+#include "GameTuning.h"
+#include "Library.h"
+#include "Paths.h"
+#include "Runner.h"
+#include "RunnerManager.h"
+#include "SessionReport.h"
+#include "pages/GameDetailsPage.h"
+#include "widgets/Button.h"
+#include "widgets/Toggle.h"
+
+#include <QApplication>
+#include <QDesktopServices>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QLabel>
+#include <QStandardPaths>
+#include <QTemporaryDir>
+#include <QTest>
+
+// file:// addresses the page opens (the ZIP's folder) land here instead of in Explorer
+class UrlCatcher : public QObject {
+    Q_OBJECT
+public:
+    QList<QUrl> opened;
+public slots:
+    void open(const QUrl& url) { opened << url; }
+};
+
+class TestWhatHappened : public QObject {
+    Q_OBJECT
+private slots:
+    void initTestCase();
+    void theCardSaysWhatHappened();
+
+private:
+    QTemporaryDir m_dir;
+};
+
+namespace {
+QString shownText(QWidget* root)
+{
+    QStringList out;
+    for (QLabel* l : root->findChildren<QLabel*>()) {
+        if (l->isVisibleTo(root) && !l->text().isEmpty())
+            out << l->text();
+    }
+    return out.join(QLatin1Char('\n'));
+}
+
+template <typename T> T* find(QWidget* root, const QString& name)
+{
+    for (T* w : root->findChildren<T*>(name)) {
+        if (w->isVisibleTo(root))
+            return w;
+    }
+    return nullptr;
+}
+}
+
+void TestWhatHappened::initTestCase()
+{
+    QStandardPaths::setTestModeEnabled(true);
+    qputenv("XSEMU_RUNNERS_DIR", m_dir.filePath(QStringLiteral("runners")).toUtf8());
+    qputenv("XSEMU_LAUNCHER_DATA", m_dir.filePath(QStringLiteral("launcher")).toUtf8());
+    qputenv("XCL_DATA_ROOT", m_dir.filePath(QStringLiteral("xcl")).toUtf8());
+    QVERIFY(DevFixtures::materialize(QStringLiteral(XSEMU_FIXTURES_DIR "/games"), m_dir.filePath(QStringLiteral("games"))));
+    Theme::instance().install(*qApp);
+}
+
+void TestWhatHappened::theCardSaysWhatHappened()
+{
+    UrlCatcher catcher;
+    QDesktopServices::setUrlHandler(QStringLiteral("file"), &catcher, "open");
+
+    Services s;
+    s.settings.setFirstLaunchDone(true);
+    s.settings.setGameFolders({m_dir.filePath(QStringLiteral("games"))});
+    s.library.rescanNow();
+    Game game;
+    for (const Game& g : s.library.games()) {
+        if (g.title() == QLatin1String("Signal Garden"))
+            game = g;
+    }
+    QVERIFY(game.isValid());
+    const QString larp = QStringLiteral("larp");
+    const QString exe = m_dir.filePath(QStringLiteral("larp/bin/larp.exe"));
+    QVERIFY(QDir().mkpath(QFileInfo(exe).absolutePath()));
+    QFile program(exe);
+    QVERIFY(program.open(QIODevice::WriteOnly));
+    program.write("MZ");
+    program.close();
+    RunnerManager::Status installed;
+    installed.state = RunnerManager::State::Installed;
+    installed.installedVersion = Runners::find(larp)->pinnedVersion();
+    installed.pinnedVersion = installed.installedVersion;
+    installed.executable = exe;
+    s.runners.simulateForScreenshot(larp, installed);
+    s.settings.setGameOverride(game.titleId(), QStringLiteral("runner"), larp);
+
+    // the last session: a crash in the game's code with an experimental switch on, which the rules name first
+    SessionReport::Session session;
+    session.titleId = game.titleId();
+    session.runnerId = larp;
+    session.endedBy = QStringLiteral("crash");
+    session.exitCode = 0xC0000409u;
+    session.runSeconds = 600;
+    session.at = QDateTime::currentDateTime();
+    session.loaded = {QStringLiteral("plugin FreeCam.dll")};
+    session.riskyOn = {QStringLiteral("Preload (LARP_PRELOAD=1)")};
+    session.crashesLog = m_dir.filePath(QStringLiteral("crashes.log"));
+    QFile crashes(session.crashesLog);
+    QVERIFY(crashes.open(QIODevice::WriteOnly));
+    crashes.write("unix time 2, process 2\nlarp: unhandled exception 0xc0000409 at larp-image-0123.dll+0x20\n");
+    crashes.close();
+    QVERIFY(SessionReport::save(Paths::launcherDataDir(), game.titleId(), SessionReport::build(session)));
+    // the crash doctor reads the same exit from the last run
+    s.settings.setLastRun(game.titleId(), {{QStringLiteral("exitCode"), int(0xC0000409u)}, {QStringLiteral("runner"), larp}});
+
+    MainWindow w(s);
+    w.resize(1280, 900);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    w.showGameDetails(game);
+    QApplication::processEvents();
+    QWidget* card = w.gameDetailsPage()->findChild<QWidget*>(QStringLiteral("crashCard"));
+    QVERIFY(card);
+    QTRY_VERIFY(card->isVisibleTo(w.gameDetailsPage()));
+    const QString text = shownText(card);
+    QVERIFY2(text.contains(QStringLiteral("What happened")), qPrintable(text));
+    QVERIFY2(text.contains(QStringLiteral("An experimental switch was on (possible)")), qPrintable(text));
+    QVERIFY2(text.contains(QStringLiteral("larp-image-0123.dll")), qPrintable(text));
+    QVERIFY2(text.contains(QStringLiteral("Preload")), qPrintable(text));
+    QVERIFY2(text.contains(QStringLiteral("Turn off the experimental switches")), qPrintable(text));
+
+    // the remedy goes through GameTuning, and comes back off the same way
+    auto* apply = find<Button>(card, QStringLiteral("applyRemedy"));
+    QVERIFY(apply);
+    apply->click();
+    QTRY_VERIFY(GameTuning::applied(s.settings, game.titleId(), QStringLiteral("crash")));
+    QTRY_VERIFY(find<Button>(card, QStringLiteral("undoRemedy")));
+    find<Button>(card, QStringLiteral("undoRemedy"))->click();
+    QTRY_VERIFY(!GameTuning::applied(s.settings, game.titleId(), QStringLiteral("crash")));
+
+    // "Save report": the ZIP of the logs, with the session's report in it; larp's own package is left out
+    auto* save = find<Button>(card, QStringLiteral("saveReport"));
+    QVERIFY(save);
+    save->click();
+    QWidget* dialog = nullptr;
+    QTRY_VERIFY((dialog = w.findChild<QWidget*>(QStringLiteral("reportProblemDialog"))));
+    for (Toggle* t : dialog->findChildren<Toggle*>())
+        t->setChecked(false);
+    auto* make = dialog->findChild<Button*>(QStringLiteral("makeReport"));
+    QVERIFY(make);
+    make->click();
+    QString zip;
+    QTRY_VERIFY(!(zip = [&] {
+        const QFileInfoList list = QDir(Paths::logsDir(game.titleId())).entryInfoList({QStringLiteral("report-*.zip")}, QDir::Files);
+        return list.isEmpty() ? QString() : list.first().absoluteFilePath();
+    }()).isEmpty());
+    QFile z(zip);
+    QVERIFY(z.open(QIODevice::ReadOnly));
+    QVERIFY(z.readAll().contains("session-report.json"));
+    QVERIFY(!catcher.opened.isEmpty()); // the folder was "opened", into the catcher
+    QDesktopServices::unsetUrlHandler(QStringLiteral("file"));
+}
+
+QTEST_MAIN(TestWhatHappened)
+#include "tst_whathappened.moc"

@@ -91,4 +91,18 @@ bool save(const QString& launcherData, const QString& titleId, const QJsonObject
 // The saved report; empty when there is none or it does not read.
 QJsonObject load(const QString& launcherData, const QString& titleId, bool previous = false);
 
+// What Game details' "What happened" card says about a saved report, in the player's language:
+// how the session ended, the cause the classifier gave (and whether it is sure), the evidence it
+// read, and what to try (the rules' offers in words). Empty when the report is empty.
+struct Description {
+    QString ended;          // "Crashed after 15 min (0xC0000005, access violation)"
+    QString cause;          // "The game's own code" ; empty when the classifier found nothing
+    bool sure = false;
+    QString source;         // where the rule comes from
+    QStringList evidence;   // one line each
+    QStringList tries;      // one line each
+    QStringList offers;     // the rules' offer ids, for the buttons
+};
+Description describe(const QJsonObject& report);
+
 }

@@ -1,7 +1,9 @@
 #include "SessionReport.h"
 
 #include "Diagnosis.h"
+#include "Format.h"
 #include "GpuProcessMemory.h"
+#include "Language.h"
 
 #include <QDir>
 #include <QFile>
@@ -326,6 +328,112 @@ QJsonObject load(const QString& launcherData, const QString& titleId, bool previ
     if (!f.open(QIODevice::ReadOnly))
         return {};
     return QJsonDocument::fromJson(f.readAll()).object();
+}
+
+Description describe(const QJsonObject& r)
+{
+    Description d;
+    if (r.isEmpty())
+        return d;
+    const QString endedBy = r.value(QStringLiteral("endedBy")).toString();
+    const QString code = r.value(QStringLiteral("exitCode")).toString();
+    const QString time = Format::duration(r.value(QStringLiteral("runSeconds")).toInteger());
+    bool ok = false;
+    const QString name = Format::exitCodeName(int(code.mid(2).toUInt(&ok, 16)));
+    const QString codeText = name.isEmpty() ? code : QStringLiteral("%1, %2").arg(code, name);
+    if (endedBy == QLatin1String("crash"))
+        d.ended = XT("Crashed after %1 (%2)").arg(time, codeText);
+    else if (endedBy == QLatin1String("deviceRemoved"))
+        d.ended = XT("The graphics card stopped answering after %1 (%2)").arg(time, codeText);
+    else if (endedBy == QLatin1String("byItself"))
+        d.ended = code == QLatin1String("0x00000000") ? XT("The game closed by itself after %1").arg(time)
+                                                       : XT("The game closed by itself after %1 (%2)").arg(time, codeText);
+    else if (endedBy == QLatin1String("stopped"))
+        d.ended = XT("Closed from the launcher after %1").arg(time);
+    else
+        d.ended = XT("Ended after %1 (%2)").arg(time, codeText);
+
+    const QJsonObject diag = r.value(QStringLiteral("diagnosis")).toObject();
+    const QString category = diag.value(QStringLiteral("category")).toString();
+    const QString rule = diag.value(QStringLiteral("rule")).toString();
+    d.sure = diag.value(QStringLiteral("sure")).toBool();
+    d.source = diag.value(QStringLiteral("source")).toString();
+    if (rule == QLatin1String("device-lost-heap"))
+        d.cause = XT("The graphics card was lost, with the NVIDIA shader heap at its default size");
+    else if (rule == QLatin1String("mod-menu"))
+        d.cause = XT("The mod menu");
+    else if (rule == QLatin1String("mod-in-stack"))
+        d.cause = XT("A mod was among the calls that led to the crash");
+    else if (category == QLatin1String("deviceLost"))
+        d.cause = XT("The graphics card was lost (the driver reset it or it stopped answering)");
+    else if (category == QLatin1String("outOfVram"))
+        d.cause = XT("The game ran out of video memory");
+    else if (category == QLatin1String("outOfRam"))
+        d.cause = XT("The PC ran out of free memory");
+    else if (category == QLatin1String("modCrash"))
+        d.cause = XT("A mod crashed");
+    else if (category == QLatin1String("experimental"))
+        d.cause = XT("An experimental switch was on");
+    else if (category == QLatin1String("gameCrash"))
+        d.cause = rule == QLatin1String("graphics-file") ? XT("The game's graphics file is missing or the wrong size") : XT("The game's own code crashed");
+    else if (category == QLatin1String("larpCrash"))
+        d.cause = XT("larp itself crashed");
+    else if (category == QLatin1String("cleanExit"))
+        d.cause = rule == QLatin1String("quick-clean-exit") ? XT("The game closed soon after it started, without an error") : XT("Nothing went wrong");
+
+    // the evidence the classifier read
+    const QJsonArray crashes = r.value(QStringLiteral("crashes")).toArray();
+    if (!crashes.isEmpty()) {
+        const QJsonObject c = crashes.last().toObject();
+        d.evidence << XT("larp's crash record: %1 at %2").arg(c.value(QStringLiteral("code")).toString(), c.value(QStringLiteral("module")).toString());
+    }
+    const QJsonObject play = r.value(QStringLiteral("playLog")).toObject();
+    if (const int heap = play.value(QStringLiteral("shaderHeapMiB")).toInt(-1); heap >= 0)
+        d.evidence << (play.value(QStringLiteral("heapAtDefault")).toBool() ? XT("NVIDIA shader heap: %1 MiB, the driver's default").arg(heap)
+                                                                             : XT("NVIDIA shader heap: %1 MiB").arg(heap));
+    if (!play.value(QStringLiteral("deviceRemoved")).toArray().isEmpty())
+        d.evidence << XT("play.log says the graphics device was removed");
+    const QJsonObject vram = r.value(QStringLiteral("vram")).toObject();
+    if (const qint64 peak = vram.value(QStringLiteral("peak")).toInteger(-1); peak > 0) {
+        const qint64 card = vram.value(QStringLiteral("cardBytes")).toInteger();
+        d.evidence << (card > 0 ? XT("Video memory at its highest: %1 of %2").arg(Format::bytes(peak), Format::bytes(card))
+                                : XT("Video memory at its highest: %1").arg(Format::bytes(peak)));
+    }
+    if (const qint64 ram = r.value(QStringLiteral("ramFreeMinMb")).toInteger(-1); ram >= 0)
+        d.evidence << XT("Free system memory at its lowest: %1").arg(Format::bytes(ram * 1024 * 1024));
+    if (const QString action = r.value(QStringLiteral("modMenuAction")).toString(); !action.isEmpty())
+        d.evidence << XT("The mod menu's last action: %1").arg(action);
+    QStringList risky;
+    for (const QJsonValue& v : r.value(QStringLiteral("riskyOn")).toArray())
+        risky << v.toString();
+    if (!risky.isEmpty())
+        d.evidence << XT("Experimental switches on: %1").arg(risky.join(QStringLiteral(", ")));
+    QStringList loaded;
+    for (const QJsonValue& v : r.value(QStringLiteral("loaded")).toArray())
+        loaded << v.toString();
+    if (!loaded.isEmpty())
+        d.evidence << XT("Loaded: %1").arg(loaded.join(QStringLiteral(" \u00B7 ")));
+
+    // what to try, by the rules' offers
+    for (const QJsonValue& v : diag.value(QStringLiteral("offer")).toArray()) {
+        const QString o = v.toString();
+        d.offers << o;
+        if (o == QLatin1String("nvidiaProfile"))
+            d.tries << XT("Set larp's NVIDIA driver profile, which raises the shader heap");
+        else if (o == QLatin1String("turnOffRisky"))
+            d.tries << XT("Turn off the experimental switches for this game");
+        else if (o == QLatin1String("vramAssistant"))
+            d.tries << XT("Use less video memory: the memory assistant's settings for this game");
+        else if (o == QLatin1String("clearCache"))
+            d.tries << XT("Clear larp's cache on the Runners page (a backup is made first)");
+        else if (o == QLatin1String("disableMods"))
+            d.tries << XT("Play once without mods: turn them off on the Mods card");
+        else if (o == QLatin1String("otherRunner"))
+            d.tries << XT("Try the other larp build, or report it to LarpCity");
+        else if (o == QLatin1String("checkGraphicsFile"))
+            d.tries << XT("Check the game's graphics file");
+    }
+    return d;
 }
 
 }
