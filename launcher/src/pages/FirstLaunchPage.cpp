@@ -261,8 +261,10 @@ FirstLaunchPage::FirstLaunchPage(Services& services, QWidget* parent)
             m_s.runners.cancel();
     });
     connect(m_next, &Button::clicked, this, [this] {
-        if (m_step < RunnerStep)
+        if (m_step < RunnerStep) {
+            saveChoices();
             setStep(m_step + 1);
+        }
         else
             applyRunner();
     });
@@ -310,7 +312,7 @@ FirstLaunchPage::FirstLaunchPage(Services& services, QWidget* parent)
     ev->addWidget(m_existing);
     m_existingCard->hide();
     connect(m_existing, &FoundInstalls::changed, this, [this] { m_existingCard->setVisible(m_existing->hasSomething()); });
-    setStep(ConsoleStep);
+    setStep(m_s.settings.firstLaunchDone() ? int(ConsoleStep) : m_s.settings.quickStartStep());
 }
 
 void FirstLaunchPage::setStep(int step)
@@ -322,6 +324,7 @@ void FirstLaunchPage::setStep(int step)
         m_stack->addWidget(buildRunners());
     m_column->setContentsMargins(0, m_step == RunnerStep ? 28 : 56, 0, 24);
     m_steps->setStep(m_step);
+    m_s.settings.setQuickStartStep(m_step);
     m_stack->setCurrentIndex(m_step);
     m_version->setVisible(m_step == ConsoleStep);
     m_back->setVisible(m_step > ConsoleStep);
@@ -336,10 +339,16 @@ void FirstLaunchPage::setStep(int step)
         refreshRunnerGames();
 }
 
-void FirstLaunchPage::finish()
+void FirstLaunchPage::saveChoices()
 {
     m_s.settings.setDefaultDeviceType(m_seriesS->isChecked() ? QStringLiteral("lockhart") : QStringLiteral("anaconda"));
     m_s.settings.setOffline(m_offline->isChecked());
+}
+
+void FirstLaunchPage::finish()
+{
+    saveChoices();
+    m_s.settings.setQuickStartStep(0);
     m_s.settings.setFirstLaunchDone(true);
     emit finished();
 }
@@ -353,6 +362,8 @@ QWidget* FirstLaunchPage::buildConsole()
                                XT("Runs on most gaming PCs. XSEmu Core only keeps 1 GB of RAM free while a game runs."), XT("Recommended"));
     auto* seriesX = new ChoiceCard(XT("Series X"), XT("Higher resolution targets"),
                                    XT("Needs much more RAM and VRAM. Pick it only on a 64 GB PC."));
+    m_seriesS->setObjectName(QStringLiteral("consoleSeriesS"));
+    seriesX->setObjectName(QStringLiteral("consoleSeriesX"));
     auto* group = new QButtonGroup(page);
     group->addButton(m_seriesS);
     group->addButton(seriesX);
@@ -473,6 +484,7 @@ QWidget* FirstLaunchPage::buildNetwork()
     ov->addWidget(desc);
     oh->addLayout(ov, 1);
     m_offline = new Toggle;
+    m_offline->setObjectName(QStringLiteral("quickStartOffline"));
     m_offline->setChecked(m_s.settings.offline());
     oh->addWidget(m_offline, 0, Qt::AlignVCenter);
     c->addWidget(m_offlineCard);

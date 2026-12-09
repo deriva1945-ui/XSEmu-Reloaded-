@@ -77,6 +77,7 @@ public:
         static constexpr const char* Language = "ui/language"; // XSEmu Reloaded: Language::Info::code; "" = the system's
         static constexpr const char* GameFolders = "library/folders";
         static constexpr const char* FirstLaunchDone = "app/firstLaunchDone";
+        static constexpr const char* QuickStartStep = "app/quickStartStep";      // XSEmu Reloaded
         static constexpr const char* DefaultDeviceType = "console/defaultDeviceType";
         static constexpr const char* Offline = "network/offline";
         static constexpr const char* OverlayDefault = "overlay/default";
@@ -167,6 +168,9 @@ public:
 
     bool firstLaunchDone() const;
     void setFirstLaunchDone(bool done);
+    // the Quick Start step it was left on, to open there again (0 once it is done)
+    int quickStartStep() const;
+    void setQuickStartStep(int step);
 
     // "lockhart" (Series S, the default) or "anaconda" (Series X): written into a title's xcl.toml
     // before its first launch when the file has no device_type yet.

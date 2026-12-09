@@ -55,6 +55,7 @@ private slots:
     void installOnlyAfterConfirmationAndSaveOnlyToChosenGame();
     void aFailureInsideTheStartDoesNotStrandTheRunnerStep();
     void canFinishWithoutAGame();
+    void resumesAtTheStepItWasLeftOn();
     void keepsSetupRowsWhenCustomRunnerIsAddedAfterSetup();
 
 private:
@@ -223,6 +224,43 @@ void TestQuickStart::canFinishWithoutAGame()
     QVERIFY(click(page, QStringLiteral("Open library")));
     QVERIFY(s.settings.firstLaunchDone());
     QCOMPARE(s.settings.defaultRunner(), QStringLiteral("larp-amd"));
+}
+
+// Closing the launcher halfway through Quick Start opens it again at the same step, with the choices
+// made in the steps before kept; finishing starts it over.
+void TestQuickStart::resumesAtTheStepItWasLeftOn()
+{
+    Services s;
+    s.settings.setFirstLaunchDone(false);
+    s.settings.setQuickStartStep(0);
+    s.settings.setDefaultDeviceType(QStringLiteral("lockhart"));
+    s.settings.setOffline(false);
+    {
+        FirstLaunchPage page(s);
+        page.show();
+        QCOMPARE(page.step(), int(FirstLaunchPage::ConsoleStep));
+        auto* seriesX = page.findChild<QAbstractButton*>(QStringLiteral("consoleSeriesX"));
+        QVERIFY(seriesX);
+        seriesX->click();
+        QVERIFY(click(page, QStringLiteral("Continue")));
+        QCOMPARE(page.step(), int(FirstLaunchPage::NetworkStep));
+        QCOMPARE(s.settings.defaultDeviceType(), QStringLiteral("anaconda"));
+        auto* offline = page.findChild<QAbstractButton*>(QStringLiteral("quickStartOffline"));
+        QVERIFY(offline);
+        offline->click();
+        QVERIFY(click(page, QStringLiteral("Continue")));
+        QVERIFY(s.settings.offline());
+        QCOMPARE(page.step(), int(FirstLaunchPage::FoldersStep));
+    }
+    QCOMPARE(s.settings.quickStartStep(), int(FirstLaunchPage::FoldersStep));
+    FirstLaunchPage again(s);
+    again.show();
+    QCOMPARE(again.step(), int(FirstLaunchPage::FoldersStep));
+    QVERIFY(again.findChild<QAbstractButton*>(QStringLiteral("consoleSeriesX"))->isChecked());
+    QVERIFY(click(again, QStringLiteral("Skip for now")));
+    QVERIFY(s.settings.firstLaunchDone());
+    QCOMPARE(s.settings.quickStartStep(), 0);
+    s.settings.setOffline(false);
 }
 
 void TestQuickStart::keepsSetupRowsWhenCustomRunnerIsAddedAfterSetup()

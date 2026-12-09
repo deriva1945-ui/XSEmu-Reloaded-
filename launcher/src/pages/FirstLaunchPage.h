@@ -22,7 +22,8 @@ class Toggle;
 
 // First launch: Console, Network, Game folders and Runner in a 640 px column
 // with a footer bar. Game folders are written as they are picked, so the library scans them live;
-// finishing writes the console default and the network choice and marks the first launch done.
+// the console and network choices are written as each step is left, and the step reached is kept, so
+// closing the launcher halfway opens Quick Start there again; finishing marks the first launch done.
 class FirstLaunchPage : public QWidget {
     Q_OBJECT
 public:
@@ -30,6 +31,7 @@ public:
 
     explicit FirstLaunchPage(Services& services, QWidget* parent = nullptr);
     void setStep(int step);
+    int step() const { return m_step; }
     FoundInstalls* existingInstalls() const { return m_existing; }
 
 signals:
@@ -52,6 +54,7 @@ private:
     void refreshRunners();
     void refreshRunnerAction();
     void applyRunner();
+    void saveChoices();
     void finish();
 
     struct RunnerRow {

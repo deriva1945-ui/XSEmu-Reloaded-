@@ -207,6 +207,8 @@ void AppSettings::addFoundSaves(const QMap<QString, QString>& byLabel)
 
 bool AppSettings::firstLaunchDone() const { return read(Key::FirstLaunchDone, false).toBool(); }
 void AppSettings::setFirstLaunchDone(bool done) { write(Key::FirstLaunchDone, done); }
+int AppSettings::quickStartStep() const { return qBound(0, read(Key::QuickStartStep, 0).toInt(), 3); }
+void AppSettings::setQuickStartStep(int step) { write(Key::QuickStartStep, step); }
 
 QString AppSettings::defaultDeviceType() const { return read(Key::DefaultDeviceType, QStringLiteral("lockhart")).toString(); }
 void AppSettings::setDefaultDeviceType(const QString& deviceType) { write(Key::DefaultDeviceType, deviceType); }
