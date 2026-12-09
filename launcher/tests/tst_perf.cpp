@@ -5,6 +5,8 @@
 // XSEMU_PERF_BUDGET_MS replaces every budget. XSEMU_PERF_SCALE=1 builds the full PC shape
 // (about 650 MB of manifest, 30k blobs, 166k DXIL files); the default is a tenth of it.
 // XSEMU_PERF_DIR keeps the generated install in that folder and reuses it on the next run.
+// The budgets hold for Release builds (or XSEMU_PERF_STRICT=1); a Debug build reports every number and
+// fails nothing, as unoptimised Qt says nothing about what ships (tst_quiet does the same).
 #include "DevFixtures.h"
 #include "EmulatorController.h"
 #include "app/Services.h"
@@ -113,6 +115,15 @@ static qint64 budgetMs(qint64 standard)
     return qEnvironmentVariableIsSet("XSEMU_PERF_BUDGET_MS") ? qEnvironmentVariable("XSEMU_PERF_BUDGET_MS").toLongLong() : standard;
 }
 
+static bool strict()
+{
+#ifdef QT_NO_DEBUG
+    return true;
+#else
+    return qEnvironmentVariableIntValue("XSEMU_PERF_STRICT") == 1;
+#endif
+}
+
 static double median(QList<double> v)
 {
     std::sort(v.begin(), v.end());
@@ -211,7 +222,10 @@ void TestPerf::pageSwitchesStayFast()
         if (ms > double(steps[i].budget))
             slow << QStringLiteral("%1 %2 ms").arg(QLatin1String(steps[i].name)).arg(ms, 0, 'f', 1);
     }
-    QVERIFY2(slow.isEmpty(), qPrintable(slow.join(QStringLiteral(", "))));
+    if (!slow.isEmpty() && !strict())
+        qInfo("over budget in a Debug build (not judged): %s", qPrintable(slow.join(QStringLiteral(", "))));
+    else
+        QVERIFY2(slow.isEmpty(), qPrintable(slow.join(QStringLiteral(", "))));
 }
 
 // A running game sends stats a few times a second, and every page that shows the game follows them:
@@ -265,7 +279,10 @@ void TestPerf::statsTicksStayCheap()
     }
     s.emulator.stop();
     QTRY_COMPARE_WITH_TIMEOUT(s.emulator.state(), EmulatorController::State::Idle, 10000);
-    QVERIFY2(slow.isEmpty(), qPrintable(slow.join(QStringLiteral(", "))));
+    if (!slow.isEmpty() && !strict())
+        qInfo("over budget in a Debug build (not judged): %s", qPrintable(slow.join(QStringLiteral(", "))));
+    else
+        QVERIFY2(slow.isEmpty(), qPrintable(slow.join(QStringLiteral(", "))));
 }
 
 QTEST_MAIN(TestPerf)

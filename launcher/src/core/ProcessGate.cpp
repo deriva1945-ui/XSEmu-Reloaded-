@@ -91,6 +91,7 @@ bool ProcessGate::acquire(Owner owner, const QString& title, std::function<void(
     m_title = title;
     m_paused = false;
     m_stop = std::move(stop);
+    m_poll.stop();
     emit changed();
     return true;
 }
@@ -103,6 +104,8 @@ void ProcessGate::release(Owner owner)
     m_title.clear();
     m_paused = false;
     m_stop = nullptr;
+    m_poll.start();
+    poll();
     emit changed();
 }
 

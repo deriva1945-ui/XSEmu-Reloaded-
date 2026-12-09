@@ -40,7 +40,9 @@ public:
     // game_scarlett_master.exe running (not counting the launcher and its own helpers, such as the
     // emulator asked --version), or the busy marker file
     // existing. external() looks now, for the check right before starting something. A worker thread
-    // looks every 2 s; lastExternal() is what it saw, for display, and changed() follows a difference.
+    // looks every 2 s while the slot is free; lastExternal() is what it saw, for display, and changed()
+    // follows a difference. While this launcher holds the slot it does not look (nothing can start
+    // anyway, and listing the PC's processes every 2 s is most of what the launcher costs during a game).
     struct External {
         QStringList processes; // "xcl.exe 1234"
         QString marker;        // the busy marker file, when it exists
@@ -50,6 +52,7 @@ public:
     External external() const;
     static External externalFor(const QString& marker, bool includeRunners = false); // safe from any thread
     const External& lastExternal() const { return m_external; }
+    bool watching() const { return m_poll.isActive(); }
     // The file whose existence means "busy" (AppSettings::busyMarker()); empty: none.
     void setBusyMarker(const QString& path);
     QString busyMarker() const { return m_marker; }

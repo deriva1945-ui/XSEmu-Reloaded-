@@ -106,7 +106,9 @@ if(XSEMU_FAKE_EMULATOR)
     target_link_libraries(tst_perf PRIVATE xsemu_ui)
     add_dependencies(tst_perf fake-xsemu)
     target_compile_definitions(tst_perf PRIVATE XSEMU_FAKE_EMULATOR_PATH="$<TARGET_FILE:fake-xsemu>")
-    set_tests_properties(tst_perf PROPERTIES TIMEOUT 600)
+    # it times the UI thread by the clock: another test busy on the same cores would be timed with it,
+    # so it runs alone (RUN_SERIAL), never beside another test under ctest -j
+    set_tests_properties(tst_perf PROPERTIES TIMEOUT 600 RUN_SERIAL TRUE)
 
     # The launcher allows one emulator per PC, and tst_controllers runs a stand-in named xcl.exe to
     # prove it. Every test that asks that question therefore takes turns under ctest -j: the ones that
@@ -143,7 +145,9 @@ target_link_libraries(tst_quiet PRIVATE xsemu_ui)
 if(XSEMU_FAKE_EMULATOR)
     add_dependencies(tst_quiet fake-xsemu)
     target_compile_definitions(tst_quiet PRIVATE XSEMU_FAKE_EMULATOR_PATH="$<TARGET_FILE:fake-xsemu>")
-    set_tests_properties(tst_quiet PROPERTIES RESOURCE_LOCK emulator_slot)
+    # its cost check measures the launcher's own CPU against a fixed share of one core: it runs alone
+    # (RUN_SERIAL), as other tests on the same cores slow every wake-up it measures
+    set_tests_properties(tst_quiet PROPERTIES RESOURCE_LOCK emulator_slot RUN_SERIAL TRUE)
 endif()
 # the game's pause by freezing its processes (GamePause): states, time played, thaw on exit, close from a pause
 xsemu_test(tst_gamepause xsemu_catalog_real)

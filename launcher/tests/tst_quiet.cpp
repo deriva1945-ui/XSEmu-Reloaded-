@@ -28,22 +28,102 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+#include <algorithm>
 #include <memory>
 
 #ifdef Q_OS_WIN
 #include <windows.h>
+#include <intrin.h>
+#include <tlhelp32.h>
 #endif
 
 namespace {
 #ifdef Q_OS_WIN
-qint64 cpuMs()
-{
-    FILETIME created, exited, kernel, user;
-    if (!GetProcessTimes(GetCurrentProcess(), &created, &exited, &kernel, &user))
-        return -1;
-    const auto ms = [](const FILETIME& f) { return qint64((quint64(f.dwHighDateTime) << 32 | f.dwLowDateTime) / 10000); };
-    return ms(kernel) + ms(user);
-}
+// The process's CPU time measured, not sampled. GetProcessTimes charges a whole 15.6 ms clock tick to
+// whichever thread runs when the tick lands, so a launcher that wakes briefly a few times a second is
+// charged by chance: over 20 s its ~100 ms are a handful of ticks, give or take a third, more so on a
+// busy PC. QueryProcessCycleTime counts the cycles its threads really ran, in the processor's
+// time-stamp counter; the counter's rate is taken against the performance counter over the same window.
+struct CpuClock {
+    ULONG64 cycles = 0;
+    unsigned __int64 tsc = 0;
+    LARGE_INTEGER qpc{};
+    static CpuClock now()
+    {
+        CpuClock c;
+        QueryProcessCycleTime(GetCurrentProcess(), &c.cycles);
+        QueryPerformanceCounter(&c.qpc);
+        c.tsc = __rdtsc();
+        return c;
+    }
+    // milliseconds of CPU the process used since `from`
+    double msSince(const CpuClock& from) const
+    {
+        LARGE_INTEGER f;
+        QueryPerformanceFrequency(&f);
+        const double seconds = double(qpc.QuadPart - from.qpc.QuadPart) / double(f.QuadPart);
+        const double tscPerSecond = double(tsc - from.tsc) / seconds;
+        return 1000.0 * double(cycles - from.cycles) / tscPerSecond;
+    }
+};
+
+// Each thread of this process and the cycles it ran, to say where a cost over the target went
+struct ThreadCycles {
+    QHash<DWORD, ULONG64> cycles;
+    QHash<DWORD, QString> names;
+    static ThreadCycles now()
+    {
+        ThreadCycles out;
+        // this thread's first, before the snapshot's own cost lands on it
+        ULONG64 mine = 0;
+        QueryThreadCycleTime(GetCurrentThread(), &mine);
+        out.cycles.insert(GetCurrentThreadId(), mine);
+        const DWORD pid = GetCurrentProcessId();
+        HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
+        if (snap == INVALID_HANDLE_VALUE)
+            return out;
+        THREADENTRY32 e{};
+        e.dwSize = sizeof(e);
+        for (BOOL ok = Thread32First(snap, &e); ok; ok = Thread32Next(snap, &e)) {
+            if (e.th32OwnerProcessID != pid || e.th32ThreadID == GetCurrentThreadId())
+                continue;
+            HANDLE h = OpenThread(THREAD_QUERY_LIMITED_INFORMATION, FALSE, e.th32ThreadID);
+            if (!h)
+                continue;
+            ULONG64 c = 0;
+            QueryThreadCycleTime(h, &c);
+            out.cycles.insert(e.th32ThreadID, c);
+            PWSTR name = nullptr;
+            if (SUCCEEDED(GetThreadDescription(h, &name)) && name) {
+                out.names.insert(e.th32ThreadID, QString::fromWCharArray(name));
+                LocalFree(name);
+            }
+            CloseHandle(h);
+        }
+        CloseHandle(snap);
+        return out;
+    }
+    // the threads that ran the most cycles since `from`, as a share of all their cycles
+    QString text(const ThreadCycles& from) const
+    {
+        QList<QPair<ULONG64, QString>> rows;
+        ULONG64 total = 0;
+        const DWORD main = GetCurrentThreadId();
+        for (auto it = cycles.cbegin(); it != cycles.cend(); ++it) {
+            const ULONG64 used = it.value() - from.cycles.value(it.key(), 0);
+            QString who = it.key() == main ? QStringLiteral("main") : names.value(it.key());
+            if (who.isEmpty())
+                who = QStringLiteral("thread %1").arg(it.key());
+            rows.append({used, who});
+            total += used;
+        }
+        std::sort(rows.begin(), rows.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+        QStringList out;
+        for (const auto& r : rows.mid(0, 8))
+            out << QStringLiteral("%1 %2%").arg(r.second).arg(total ? 100.0 * double(r.first) / double(total) : 0.0, 0, 'f', 1);
+        return out.join(QStringLiteral("; "));
+    }
+};
 #endif
 
 // waits without a busy loop (QTest::qWait polls every few ms, which would be measured as the launcher's)
@@ -308,11 +388,14 @@ void TestQuiet::costStaysUnderHalfACore()
     idleFor(2000);
     TimerCensus census;
     qApp->installEventFilter(&census);
-    const qint64 cpu0 = cpuMs();
+    const ThreadCycles threads0 = ThreadCycles::now(); // taken outside the window: listing threads costs too
+    const CpuClock cpu0 = CpuClock::now();
     QElapsedTimer wall;
     wall.start();
-    idleFor(20000); // GetProcessTimes counts in 15.6 ms steps: 20 s makes one step 0.08%
-    const qint64 cpu = cpuMs() - cpu0;
+    idleFor(20000);
+    const CpuClock cpu1 = CpuClock::now();
+    const ThreadCycles threads1 = ThreadCycles::now();
+    const double cpu = cpu1.msSince(cpu0);
     const qint64 ms = wall.elapsed();
     qApp->removeEventFilter(&census);
     QCOMPARE(s->emulator.state(), EmulatorController::State::Running);
@@ -323,9 +406,10 @@ void TestQuiet::costStaysUnderHalfACore()
     s->emulator.stop();
     QVERIFY(waitFor([&] { return s->emulator.state() == EmulatorController::State::Idle; }, 15000));
     qunsetenv("FAKE_XSEMU_FPS_TITLE");
-    const double share = 100.0 * double(cpu) / double(ms);
-    qInfo("launcher while larp plays: %lld ms of CPU in %lld ms, %.3f%% of one core", cpu, ms, share);
+    const double share = 100.0 * cpu / double(ms);
+    qInfo("launcher while larp plays: %.1f ms of CPU in %lld ms, %.3f%% of one core", cpu, ms, share);
     qInfo("timers while it played: %s", qPrintable(census.text()));
+    qInfo("threads while it played: %s", qPrintable(threads1.text(threads0)));
 #ifdef QT_NO_DEBUG
     const bool strict = true;
 #else

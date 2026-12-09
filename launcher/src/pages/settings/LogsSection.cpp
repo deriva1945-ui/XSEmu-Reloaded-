@@ -15,6 +15,7 @@
 #include "widgets/Text.h"
 #include "widgets/Toggle.h"
 
+#include <QDate>
 #include <QDesktopServices>
 #include <QDir>
 #include <QHBoxLayout>
@@ -23,6 +24,7 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <memory>
 
 namespace {
 
@@ -149,9 +151,26 @@ QWidget* SettingsSections::logs(Services& s)
     gv->setSpacing(0);
     sec.panel()->addWidget(games);
     sec.add(new InfoNote(XT("XSEmu Core keeps the newest log of each game and the one from the run before it.")));
-    const auto refreshGames = [&s, gv] {
-        clear(gv);
+    // the rows are built again only when what they show changed (the games, their covers, each log's
+    // time and size): a show of the section with nothing new costs a stat per game, not 40 rows
+    auto gamesShown = std::make_shared<QString>();
+    auto artChanged = std::make_shared<bool>(true);
+    const auto refreshGames = [&s, gv, gamesShown, artChanged] {
         const QList<Game> list = s.library.games();
+        QString signature;
+        for (const Game& g : list) {
+            const QFileInfo log(Paths::xclLog(g.titleId()));
+            signature += g.titleId() + QLatin1Char('|') + g.title() + QLatin1Char('|')
+                + (log.exists() ? QString::number(log.lastModified().toMSecsSinceEpoch()) + QLatin1Char('/') + QString::number(log.size()) : QString())
+                + QLatin1Char('\n');
+        }
+        // the day changes "Today" into "Yesterday"
+        signature += QDate::currentDate().toString(Qt::ISODate);
+        if (!*artChanged && signature == *gamesShown)
+            return;
+        *gamesShown = signature;
+        *artChanged = false;
+        clear(gv);
         if (list.isEmpty())
             gv->addWidget(emptyLine(XT("Add a game folder and each game's log shows up here after it runs.")));
         bool first = true;
@@ -198,9 +217,20 @@ QWidget* SettingsSections::logs(Services& s)
     cv->setSpacing(0);
     sec.panel()->addWidget(Panel::rule());
     sec.panel()->addWidget(crashes);
-    const auto refreshCrashes = [&s, cv] {
-        clear(cv);
+    auto crashesShown = std::make_shared<QString>();
+    const auto refreshCrashes = [&s, cv, crashesShown] {
         const QList<Dump> dumps = findDumps();
+        QString signature = QDate::currentDate().toString(Qt::ISODate);
+        for (const Dump& d : dumps.mid(0, 10))
+            signature += QLatin1Char('\n') + d.file.absoluteFilePath() + QLatin1Char('|') + QString::number(d.file.lastModified().toMSecsSinceEpoch())
+                + QLatin1Char('|') + QString::number(d.file.size());
+        // a game's name stands in for its folder
+        for (const Game& g : s.library.games())
+            signature += QLatin1Char('\n') + g.titleId() + QLatin1Char('|') + g.title();
+        if (signature == *crashesShown)
+            return;
+        *crashesShown = signature;
+        clear(cv);
         if (dumps.isEmpty())
             cv->addWidget(emptyLine(XT("No crashes so far.")));
         bool first = true;
@@ -232,7 +262,10 @@ QWidget* SettingsSections::logs(Services& s)
     };
     QObject::connect(&s.emulator, &EmulatorController::exited, games, refreshShown);
     QObject::connect(&s.library, &Library::gamesChanged, games, refreshShown);
-    QObject::connect(&s.covers, &CoverArtService::artChanged, games, refreshShown);
+    QObject::connect(&s.covers, &CoverArtService::artChanged, games, [artChanged, refreshShown] {
+        *artChanged = true; // a cover is not in the signature: the next show builds the rows again
+        refreshShown();
+    });
     SettingsKit::onShow(sec.page, refresh);
     QObject::connect(&s.settings, &AppSettings::changed, sec.page, [&s, dumpsOn](const QString& key) {
         if (key == QLatin1String(AppSettings::Key::CrashDumps))

@@ -116,8 +116,11 @@ void TestSettings::gate()
     ProcessGate gate;
     int stops = 0;
     QVERIFY(gate.isFree());
+    QVERIFY(gate.watching());
     QVERIFY(gate.blockedReason(ProcessGate::Action::StartWarmup).isEmpty());
     QVERIFY(gate.acquire(ProcessGate::Owner::Game, QStringLiteral("Signal Garden"), [&] { ++stops; }));
+    // while the launcher's own game holds the slot the PC's processes are not listed every 2 s
+    QVERIFY(!gate.watching());
     QVERIFY(!gate.acquire(ProcessGate::Owner::Warmup, QStringLiteral("x"), [] {}));
     gate.setPaused(true);
     QVERIFY(gate.blockedReason(ProcessGate::Action::StartWarmup).startsWith(QStringLiteral("Signal Garden is paused.")));
@@ -126,8 +129,10 @@ void TestSettings::gate()
     QCOMPARE(stops, 1);
     gate.release(ProcessGate::Owner::Warmup);
     QVERIFY(!gate.isFree());
+    QVERIFY(!gate.watching());
     gate.release(ProcessGate::Owner::Game);
     QVERIFY(gate.isFree());
+    QVERIFY(gate.watching());
 }
 
 void TestSettings::runCommandLine()
