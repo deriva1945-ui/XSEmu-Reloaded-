@@ -1,7 +1,13 @@
 // XSEmu Reloaded, plan 3: what larp, the game and the mods left about a session (SessionReport).
+#include "GpuProcessMemory.h"
 #include "SessionReport.h"
 
+#include <QCoreApplication>
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QTemporaryDir>
 #include <QTest>
@@ -13,6 +19,8 @@ private slots:
     void crashesOnlySinceTheStart();
     void playLogFacts();
     void lastModMenuAction();
+    void gpuMemoryAnswersQuickly();
+    void gpuMemoryKeepsTheLastSamples();
 };
 
 namespace {
@@ -111,6 +119,48 @@ void TestSessionReport::lastModMenuAction()
         "[01:28:32.000] other: line\n");
     QCOMPARE(SessionReport::lastAction(log), QStringLiteral("vehiculo crear id=12"));
     QVERIFY(SessionReport::lastAction(QStringLiteral("nothing\n")).isEmpty());
+}
+
+void TestSessionReport::gpuMemoryAnswersQuickly()
+{
+    // this test's own process holds no GPU device: the counter answers 0 bytes, or -1 where it is missing.
+    // XSEMU_TEST_GPU_PID names a process that does (dwm.exe) to measure a real read.
+    const qint64 pid = qEnvironmentVariableIsSet("XSEMU_TEST_GPU_PID") ? qEnvironmentVariable("XSEMU_TEST_GPU_PID").toLongLong()
+                                                                       : QCoreApplication::applicationPid();
+    GpuProcessMemory mine(pid);
+    mine.sample(); // the first read opens the counter set
+    QElapsedTimer t;
+    t.start();
+    const qint64 v = mine.sample();
+    QVERIFY2(t.elapsed() < 50, qPrintable(QStringLiteral("a read took %1 ms").arg(t.elapsed())));
+    QVERIFY(v >= -1);
+#ifdef Q_OS_WIN
+    // what a read costs in CPU, against the 2 s it runs every
+    const qint64 cpu0 = []{ FILETIME c, e, k, u; GetProcessTimes(GetCurrentProcess(), &c, &e, &k, &u);
+        return (qint64(k.dwHighDateTime) << 32 | k.dwLowDateTime) + (qint64(u.dwHighDateTime) << 32 | u.dwLowDateTime); }();
+    for (int i = 0; i < 400; ++i)
+        mine.sample();
+    const qint64 cpu1 = []{ FILETIME c, e, k, u; GetProcessTimes(GetCurrentProcess(), &c, &e, &k, &u);
+        return (qint64(k.dwHighDateTime) << 32 | k.dwLowDateTime) + (qint64(u.dwHighDateTime) << 32 | u.dwLowDateTime); }();
+    const double msPerRead = (cpu1 - cpu0) / 10000.0 / 400;
+    qInfo("a read costs %.3f ms of CPU (read %lld bytes)", msPerRead, mine.sample());
+    QVERIFY2(msPerRead < 2.0, "a read every 2 s would cost more than a tenth of a percent of a core");
+#endif
+    GpuProcessMemory none(0);
+    QCOMPARE(none.sample(), qint64(-1));
+}
+
+void TestSessionReport::gpuMemoryKeepsTheLastSamples()
+{
+    GpuProcessMemory none(0);
+    for (int i = 0; i < GpuProcessMemory::kKept + 5; ++i)
+        none.sample();
+    QCOMPARE(none.samples().size(), GpuProcessMemory::kKept);
+    const qint64 gib = 1024LL * 1024 * 1024;
+    QVERIFY(GpuProcessMemory::nearLimit({-1, 7 * gib, qint64(7.7 * gib)}, 8 * gib));
+    QVERIFY(!GpuProcessMemory::nearLimit({-1, 7 * gib}, 8 * gib));
+    QVERIFY(!GpuProcessMemory::nearLimit({8 * gib}, 0));
+    QVERIFY(!GpuProcessMemory::nearLimit({}, 8 * gib));
 }
 
 QTEST_GUILESS_MAIN(TestSessionReport)

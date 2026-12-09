@@ -514,6 +514,10 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
     m_killTimer.setInterval(spec.stopGraceMs);
     setState(State::Booting);
     p->startTree(start, arguments);
+    m_ramFreeMinMb = -1;
+    m_gpuMemory.reset();
+    if (!spec.speaksCoreProtocol())
+        m_gpuMemory = std::make_unique<GpuProcessMemory>(p->processId());
     m_windowTimer.start();
     m_memoryTimer.start();
     m_titleTimer.start();
@@ -782,6 +786,10 @@ void EmulatorController::pollMemory()
         const qint64 freeMb = static_cast<qint64>(HardwareInfo::availableRam() / (1024 * 1024));
         changed = changed || m_stats.ramFreeMb != freeMb;
         m_stats.ramFreeMb = freeMb;
+        if (freeMb > 0)
+            m_ramFreeMinMb = m_ramFreeMinMb < 0 ? freeMb : qMin(m_ramFreeMinMb, freeMb);
+        if (m_gpuMemory)
+            m_gpuMemory->sample();
     }
     if (changed)
         emit statsChanged();
@@ -832,6 +840,10 @@ void EmulatorController::onFinished(int exitCode, int exitStatus)
             info.stalls = RunnerReports::stallsSince(m_stallsLog, m_stallsFrom);
         info.saveSnapshot = m_saveSnapshot;
         info.loaded = m_runLoads;
+        info.ramFreeMinMb = m_ramFreeMinMb;
+        if (m_gpuMemory)
+            info.vramSamples = m_gpuMemory->samples();
+        m_gpuMemory.reset();
         // XSEmu Reloaded: what the F10 menu changed this session becomes the game's choice, so the
         // next Play writes the same; a launcher change made while it ran is kept for the next Play
         if (!m_larpData.isEmpty()) {

@@ -15,8 +15,10 @@
 #include <QProcessEnvironment>
 #include <QTimer>
 
+#include "GpuProcessMemory.h"
 #include "RunnerReports.h"
 
+#include <memory>
 #include <optional>
 
 class AppSettings;
@@ -78,6 +80,10 @@ public:
         int stalls = -1;
         QString saveSnapshot; // the copy of the saves taken before the session, when one was
         QStringList loaded;   // XSEmu Reloaded: what larp loaded this session (ModDeploy::larpLoads)
+        // XSEmu Reloaded, plan 3: the game's video memory in the session's last samples (bytes, -1 not
+        // read) and the least free system memory seen while it played (MB, -1 unknown)
+        QList<qint64> vramSamples;
+        qint64 ramFreeMinMb = -1;
     };
 
     struct LaunchCheck {
@@ -234,6 +240,9 @@ private:
     QString m_stallsLog;
     qint64 m_stallsFrom = 0;
     QString m_saveSnapshot;
+    // XSEmu Reloaded, plan 3: read in pollMemory (every 2 s), only while a runner plays
+    std::unique_ptr<GpuProcessMemory> m_gpuMemory;
+    qint64 m_ramFreeMinMb = -1;
 };
 
 Q_DECLARE_METATYPE(EmulatorController::ExitInfo)
