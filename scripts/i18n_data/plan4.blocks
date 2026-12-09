@@ -1,0 +1,336 @@
+#1
+es: %1: %2 libres en %3
+fr: %1 : %2 libres sur %3
+de: %1: %2 frei auf %3
+it: %1: %2 liberi su %3
+pt: %1: %2 livres em %3
+pl: %1: %2 wolne na %3
+ru: %1: свободно %2 на %3
+ja: %1: %3 の空き %2
+ko: %1: %3에 %2 남음
+zh: %1：%3 上可用 %2
+tw: %1：%3 上可用 %2
+#2
+es: Un disco duro: cargar y transmitir el mundo es mucho más lento que desde un SSD.
+fr: Un disque dur : charger et diffuser le monde est bien plus lent que depuis un SSD.
+de: Eine Festplatte: Laden und Streamen der Welt sind viel langsamer als von einer SSD.
+it: Un disco rigido: caricare e trasmettere il mondo è molto più lento che da un SSD.
+pt: Um disco rígido: carregar e transmitir o mundo é muito mais lento do que a partir de um SSD.
+pl: Dysk twardy: wczytywanie i strumieniowanie świata są znacznie wolniejsze niż z SSD.
+ru: Жёсткий диск: загрузка и подгрузка мира намного медленнее, чем с SSD.
+ja: ハードディスクです。SSD より世界の読み込みとストリーミングがかなり遅くなります。
+ko: 하드 디스크입니다. SSD보다 월드 로딩과 스트리밍이 훨씬 느립니다.
+zh: 机械硬盘：加载和流式读取世界比 SSD 慢得多。
+tw: 傳統硬碟：載入和串流世界比 SSD 慢得多。
+#3
+es: Queda poco espacio: la caché de shaders y las copias de partidas necesitan sitio para crecer.
+fr: Il reste peu d'espace : le cache de shaders et les copies de sauvegardes ont besoin de place.
+de: Wenig Platz übrig: der Shader-Cache und die Spielstandkopien brauchen Raum zum Wachsen.
+it: Resta poco spazio: la cache degli shader e le copie dei salvataggi hanno bisogno di spazio.
+pt: Pouco espaço livre: o cache de shaders e as cópias dos saves precisam de espaço para crescer.
+pl: Mało miejsca: pamięć podręczna shaderów i kopie zapisów potrzebują miejsca.
+ru: Мало места: кэшу шейдеров и копиям сохранений нужно место для роста.
+ja: 空き容量が少なくなっています。シェーダーキャッシュとセーブのコピーには空きが必要です。
+ko: 남은 공간이 적습니다. 셰이더 캐시와 세이브 사본이 늘어날 공간이 필요합니다.
+zh: 剩余空间不多：着色器缓存和存档副本需要空间。
+tw: 剩餘空間不多：著色器快取和存檔副本需要空間。
+#4
+es: Un SSD.
+fr: Un SSD.
+de: Eine SSD.
+it: Un SSD.
+pt: Um SSD.
+pl: Dysk SSD.
+ru: SSD.
+ja: SSD です。
+ko: SSD입니다.
+zh: SSD。
+tw: SSD。
+#5
+es: Monitor: %1 × %2 a %3 Hz
+fr: Écran : %1 × %2 à %3 Hz
+de: Monitor: %1 × %2 mit %3 Hz
+it: Monitor: %1 × %2 a %3 Hz
+pt: Monitor: %1 × %2 a %3 Hz
+pl: Monitor: %1 × %2, %3 Hz
+ru: Монитор: %1 × %2, %3 Гц
+ja: モニター: %1 × %2、%3 Hz
+ko: 모니터: %1 × %2, %3Hz
+zh: 显示器：%1 × %2，%3 Hz
+tw: 螢幕：%1 × %2，%3 Hz
+#6
+es: Monitor: %1 × %2
+fr: Écran : %1 × %2
+de: Monitor: %1 × %2
+it: Monitor: %1 × %2
+pt: Monitor: %1 × %2
+pl: Monitor: %1 × %2
+ru: Монитор: %1 × %2
+ja: モニター: %1 × %2
+ko: 모니터: %1 × %2
+zh: 显示器：%1 × %2
+tw: 螢幕：%1 × %2
+#7
+es: HDR activado.
+fr: HDR activé.
+de: HDR ist an.
+it: HDR attivo.
+pt: HDR ativado.
+pl: HDR włączony.
+ru: HDR включён.
+ja: HDR はオンです。
+ko: HDR이 켜져 있습니다.
+zh: HDR 已打开。
+tw: HDR 已開啟。
+#8
+es: HDR desactivado.
+fr: HDR désactivé.
+de: HDR ist aus.
+it: HDR disattivato.
+pt: HDR desativado.
+pl: HDR wyłączony.
+ru: HDR выключен.
+ja: HDR はオフです。
+ko: HDR이 꺼져 있습니다.
+zh: HDR 已关闭。
+tw: HDR 已關閉。
+#9
+es: %1 núcleos, %2 hilos
+fr: %1 cœurs, %2 threads
+de: %1 Kerne, %2 Threads
+it: %1 core, %2 thread
+pt: %1 núcleos, %2 threads
+pl: Rdzenie: %1, wątki: %2
+ru: Ядер: %1, потоков: %2
+ja: %1 コア、%2 スレッド
+ko: %1코어, %2스레드
+zh: %1 核心，%2 线程
+tw: %1 核心，%2 執行緒
+#10
+es: La memoria va a %1 MT/s, por debajo de sus %2 nominales
+fr: La mémoire tourne à %1 MT/s, sous ses %2 nominaux
+de: Der Speicher läuft mit %1 MT/s, unter seinen angegebenen %2
+it: La memoria va a %1 MT/s, sotto i %2 nominali
+pt: A memória roda a %1 MT/s, abaixo dos %2 nominais
+pl: Pamięć działa z %1 MT/s, poniżej znamionowych %2
+ru: Память работает на %1 MT/s, ниже номинальных %2
+ja: メモリは %1 MT/s で動作しています (定格 %2 未満)
+ko: 메모리가 정격 %2보다 낮은 %1 MT/s로 동작합니다
+zh: 内存运行在 %1 MT/s，低于其额定的 %2
+tw: 記憶體運作在 %1 MT/s，低於其額定的 %2
+#11
+es: XMP o EXPO en el firmware del PC (BIOS) fija la velocidad nominal. El lanzador no lo cambia.
+fr: XMP ou EXPO dans le micrologiciel du PC (BIOS) règle la vitesse nominale. Le lanceur ne le modifie pas.
+de: XMP oder EXPO in der Firmware des PCs (BIOS) setzt die angegebene Geschwindigkeit. Der Launcher ändert das nicht.
+it: XMP o EXPO nel firmware del PC (BIOS) imposta la velocità nominale. Il launcher non lo cambia.
+pt: XMP ou EXPO no firmware do PC (BIOS) define a velocidade nominal. O inicializador não altera isso.
+pl: XMP lub EXPO w oprogramowaniu układowym PC (BIOS) ustawia prędkość znamionową. Launcher tego nie zmienia.
+ru: XMP или EXPO в прошивке ПК (BIOS) задаёт номинальную скорость. Лаунчер это не меняет.
+ja: PC のファームウェア (BIOS) の XMP または EXPO が定格速度を設定します。ランチャーは変更しません。
+ko: PC 펌웨어(BIOS)의 XMP 또는 EXPO가 정격 속도를 설정합니다. 런처는 이를 바꾸지 않습니다.
+zh: 电脑固件（BIOS）中的 XMP 或 EXPO 设置额定速度。启动器不会更改它。
+tw: 電腦韌體（BIOS）中的 XMP 或 EXPO 設定額定速度。啟動器不會變更它。
+#12
+es: La memoria va a %1 MT/s
+fr: La mémoire tourne à %1 MT/s
+de: Der Speicher läuft mit %1 MT/s
+it: La memoria va a %1 MT/s
+pt: A memória roda a %1 MT/s
+pl: Pamięć działa z %1 MT/s
+ru: Память работает на %1 MT/s
+ja: メモリは %1 MT/s で動作しています
+ko: 메모리가 %1 MT/s로 동작합니다
+zh: 内存运行在 %1 MT/s
+tw: 記憶體運作在 %1 MT/s
+#13
+es: Plan de energía: %1
+fr: Mode d'alimentation : %1
+de: Energiesparplan: %1
+it: Combinazione per il risparmio di energia: %1
+pt: Plano de energia: %1
+pl: Plan zasilania: %1
+ru: Схема электропитания: %1
+ja: 電源プラン: %1
+ko: 전원 관리 옵션: %1
+zh: 电源计划：%1
+tw: 電源計劃：%1
+#14
+es: Un plan de ahorro de energía frena la CPU y la GPU: elige Equilibrado o Alto rendimiento en las opciones de energía de Windows.
+fr: Un mode économie d'énergie ralentit le CPU et le GPU : choisissez Utilisation normale ou Performances élevées dans les options d'alimentation de Windows.
+de: Ein Energiesparplan bremst CPU und GPU: wähle Ausbalanciert oder Höchstleistung in den Energieoptionen von Windows.
+it: Una combinazione di risparmio energia rallenta CPU e GPU: scegli Bilanciato o Prestazioni elevate nelle opzioni risparmio energia di Windows.
+pt: Um plano de economia de energia deixa a CPU e a GPU mais lentas: escolha Equilibrado ou Alto desempenho nas opções de energia do Windows.
+pl: Plan oszczędzania energii spowalnia CPU i GPU: wybierz Zrównoważony lub Wysoka wydajność w opcjach zasilania Windows.
+ru: Энергосберегающая схема замедляет процессор и видеокарту: выберите «Сбалансированная» или «Высокая производительность» в электропитании Windows.
+ja: 省電力プランは CPU と GPU を遅くします。Windows の電源オプションで「バランス」か「高パフォーマンス」を選んでください。
+ko: 절전 옵션은 CPU와 GPU를 느리게 합니다. Windows 전원 옵션에서 균형 조정 또는 고성능을 선택하세요.
+zh: 节能计划会降低 CPU 和 GPU 的速度：请在 Windows 电源选项中选择“平衡”或“高性能”。
+tw: 省電計劃會降低 CPU 和 GPU 的速度：請在 Windows 電源選項中選擇「平衡」或「高效能」。
+#15
+es: Modo de juego activado
+fr: Mode Jeu activé
+de: Spielmodus ist an
+it: Modalità gioco attiva
+pt: Modo de jogo ativado
+pl: Tryb gry włączony
+ru: Игровой режим включён
+ja: ゲームモードはオンです
+ko: 게임 모드가 켜져 있습니다
+zh: 游戏模式已打开
+tw: 遊戲模式已開啟
+#16
+es: Modo de juego desactivado
+fr: Mode Jeu désactivé
+de: Spielmodus ist aus
+it: Modalità gioco disattivata
+pt: Modo de jogo desativado
+pl: Tryb gry wyłączony
+ru: Игровой режим выключен
+ja: ゲームモードはオフです
+ko: 게임 모드가 꺼져 있습니다
+zh: 游戏模式已关闭
+tw: 遊戲模式已關閉
+#17
+es: El modo de juego de Windows da prioridad al juego. Está en Configuración de Windows, en Juegos.
+fr: Le mode Jeu de Windows donne la priorité au jeu. Il se trouve dans les Paramètres de Windows, sous Jeux.
+de: Der Spielmodus von Windows bevorzugt das Spiel. Er ist in den Windows-Einstellungen unter Spielen.
+it: La modalità gioco di Windows dà la priorità al gioco. Si trova nelle Impostazioni di Windows, in Giochi.
+pt: O Modo de jogo do Windows dá prioridade ao jogo. Fica nas Configurações do Windows, em Jogos.
+pl: Tryb gry Windows daje grze pierwszeństwo. Jest w Ustawieniach Windows, w sekcji Granie.
+ru: Игровой режим Windows ставит игру на первое место. Он находится в параметрах Windows, в разделе «Игры».
+ja: Windows のゲームモードはゲームを優先します。Windows の設定の「ゲーム」にあります。
+ko: Windows 게임 모드는 게임을 우선합니다. Windows 설정의 게임에 있습니다.
+zh: Windows 的游戏模式会优先照顾游戏。它在 Windows 设置的“游戏”中。
+tw: Windows 的遊戲模式會優先照顧遊戲。它在 Windows 設定的「遊戲」中。
+#18
+es: La programación de GPU acelerada por hardware está activada
+fr: La planification GPU à accélération matérielle est activée
+de: Hardwarebeschleunigte GPU-Planung ist an
+it: La pianificazione GPU con accelerazione hardware è attiva
+pt: O agendamento de GPU acelerado por hardware está ativado
+pl: Sprzętowo przyspieszone planowanie GPU jest włączone
+ru: Аппаратное ускорение планирования GPU включено
+ja: ハードウェア アクセラレータによる GPU スケジューリングはオンです
+ko: 하드웨어 가속 GPU 예약이 켜져 있습니다
+zh: 硬件加速 GPU 计划已打开
+tw: 硬體加速 GPU 排程已開啟
+#19
+es: La programación de GPU acelerada por hardware está desactivada
+fr: La planification GPU à accélération matérielle est désactivée
+de: Hardwarebeschleunigte GPU-Planung ist aus
+it: La pianificazione GPU con accelerazione hardware è disattivata
+pt: O agendamento de GPU acelerado por hardware está desativado
+pl: Sprzętowo przyspieszone planowanie GPU jest wyłączone
+ru: Аппаратное ускорение планирования GPU выключено
+ja: ハードウェア アクセラレータによる GPU スケジューリングはオフです
+ko: 하드웨어 가속 GPU 예약이 꺼져 있습니다
+zh: 硬件加速 GPU 计划已关闭
+tw: 硬體加速 GPU 排程已關閉
+#20
+es: La generación de fotogramas la necesita. Está en Configuración de Windows, en Sistema, Pantalla, Gráficos.
+fr: La génération d'images en a besoin. Elle se trouve dans les Paramètres de Windows, sous Système, Écran, Graphiques.
+de: Die Bildgenerierung braucht sie. Sie ist in den Windows-Einstellungen unter System, Bildschirm, Grafik.
+it: La generazione di fotogrammi ne ha bisogno. Si trova nelle Impostazioni di Windows, in Sistema, Schermo, Grafica.
+pt: A geração de quadros precisa dele. Fica nas Configurações do Windows, em Sistema, Tela, Gráficos.
+pl: Generowanie klatek jej potrzebuje. Jest w Ustawieniach Windows, w System, Ekran, Grafika.
+ru: Она нужна для генерации кадров. Находится в параметрах Windows: «Система», «Дисплей», «Графика».
+ja: フレーム生成に必要です。Windows の設定の「システム」→「ディスプレイ」→「グラフィックス」にあります。
+ko: 프레임 생성에 필요합니다. Windows 설정의 시스템, 디스플레이, 그래픽에 있습니다.
+zh: 帧生成需要它。它在 Windows 设置的“系统”、“屏幕”、“图形”中。
+tw: 畫格生成需要它。它在 Windows 設定的「系統」、「顯示器」、「圖形」中。
+#21
+es: El perfil NVIDIA de larp está aplicado: heap de shaders de %1 MiB
+fr: Le profil NVIDIA de larp est appliqué : tas de shaders de %1 Mio
+de: Das NVIDIA-Profil von larp ist gesetzt: Shader-Heap %1 MiB
+it: Il profilo NVIDIA di larp è impostato: heap degli shader di %1 MiB
+pt: O perfil NVIDIA do larp está aplicado: heap de shaders de %1 MiB
+pl: Profil NVIDIA dla larp jest ustawiony: sterta shaderów %1 MiB
+ru: Профиль NVIDIA для larp установлен: куча шейдеров %1 МиБ
+ja: larp の NVIDIA プロファイルは設定済みです: シェーダーヒープ %1 MiB
+ko: larp의 NVIDIA 프로필이 설정되어 있습니다: 셰이더 힙 %1 MiB
+zh: larp 的 NVIDIA 配置文件已设置：着色器堆 %1 MiB
+tw: larp 的 NVIDIA 設定檔已設定：著色器堆積 %1 MiB
+#22
+es: El perfil NVIDIA de larp está aplicado
+fr: Le profil NVIDIA de larp est appliqué
+de: Das NVIDIA-Profil von larp ist gesetzt
+it: Il profilo NVIDIA di larp è impostato
+pt: O perfil NVIDIA do larp está aplicado
+pl: Profil NVIDIA dla larp jest ustawiony
+ru: Профиль NVIDIA для larp установлен
+ja: larp の NVIDIA プロファイルは設定済みです
+ko: larp의 NVIDIA 프로필이 설정되어 있습니다
+zh: larp 的 NVIDIA 配置文件已设置
+tw: larp 的 NVIDIA 設定檔已設定
+#23
+es: El perfil NVIDIA de larp no está aplicado
+fr: Le profil NVIDIA de larp n'est pas appliqué
+de: Das NVIDIA-Profil von larp ist nicht gesetzt
+it: Il profilo NVIDIA di larp non è impostato
+pt: O perfil NVIDIA do larp não está aplicado
+pl: Profil NVIDIA dla larp nie jest ustawiony
+ru: Профиль NVIDIA для larp не установлен
+ja: larp の NVIDIA プロファイルは設定されていません
+ko: larp의 NVIDIA 프로필이 설정되어 있지 않습니다
+zh: larp 的 NVIDIA 配置文件未设置
+tw: larp 的 NVIDIA 設定檔未設定
+#24
+es: Sin él, el heap de shaders se queda en los 512 MiB del controlador. Lo aplica la página Runners, con la petición de administrador de Windows.
+fr: Sans lui, le tas de shaders reste aux 512 Mio du pilote. La page Runners l'applique, avec la demande d'administrateur de Windows.
+de: Ohne es bleibt der Shader-Heap bei den 512 MiB des Treibers. Die Seite Runners setzt es, mit der Administratorabfrage von Windows.
+it: Senza di esso l'heap degli shader resta ai 512 MiB del driver. Lo imposta la pagina Runners, con la richiesta di amministratore di Windows.
+pt: Sem ele, o heap de shaders fica nos 512 MiB do driver. A página Runners o aplica, com o pedido de administrador do Windows.
+pl: Bez niego sterta shaderów zostaje na 512 MiB sterownika. Ustawia go strona Runners, z monitem administratora Windows.
+ru: Без него куча шейдеров остаётся на 512 МиБ драйвера. Его устанавливает страница Runners с запросом администратора Windows.
+ja: これがないとシェーダーヒープはドライバーの 512 MiB のままです。Runners ページで Windows の管理者確認を経て設定します。
+ko: 없으면 셰이더 힙이 드라이버의 512 MiB에 머뭅니다. Runners 페이지에서 Windows 관리자 확인과 함께 설정합니다.
+zh: 没有它，着色器堆会停留在驱动程序的 512 MiB。Runners 页面会通过 Windows 的管理员提示设置它。
+tw: 沒有它，著色器堆積會停留在驅動程式的 512 MiB。Runners 頁面會透過 Windows 的系統管理員提示設定它。
+#25
+es: Analizando este PC…
+fr: Analyse de ce PC…
+de: Dieser PC wird analysiert…
+it: Analisi di questo PC…
+pt: Analisando este PC…
+pl: Analizowanie tego komputera…
+ru: Анализ этого ПК…
+ja: この PC を分析しています…
+ko: 이 PC를 분석하는 중…
+zh: 正在分析这台电脑…
+tw: 正在分析這台電腦…
+#26
+es: Analizar mi equipo
+fr: Analyser mon PC
+de: Meinen PC analysieren
+it: Analizza il mio PC
+pt: Analisar meu PC
+pl: Analizuj mój komputer
+ru: Проанализировать мой ПК
+ja: PC を分析
+ko: 내 PC 분석
+zh: 分析我的电脑
+tw: 分析我的電腦
+#27
+es: Analizado %1
+fr: Analysé %1
+de: Analysiert: %1
+it: Analizzato %1
+pt: Analisado %1
+pl: Przeanalizowano: %1
+ru: Проанализировано: %1
+ja: 分析日時: %1
+ko: 분석: %1
+zh: 分析于 %1
+tw: 分析於 %1
+#28
+es: El monitor, la CPU, la memoria, los discos, el plan de energía y los ajustes de juego de Windows, leídos sin cambiar nada.
+fr: L'écran, le CPU, la mémoire, les disques, le mode d'alimentation et les réglages de jeu de Windows, lus sans rien changer.
+de: Monitor, CPU, Speicher, Laufwerke, Energiesparplan und die Spieleinstellungen von Windows, gelesen ohne etwas zu ändern.
+it: Il monitor, la CPU, la memoria, i dischi, la combinazione di risparmio energia e le impostazioni di gioco di Windows, letti senza cambiare nulla.
+pt: O monitor, a CPU, a memória, os discos, o plano de energia e as configurações de jogo do Windows, lidos sem alterar nada.
+pl: Monitor, CPU, pamięć, dyski, plan zasilania i ustawienia gier Windows, odczytane bez żadnych zmian.
+ru: Монитор, процессор, память, диски, схема электропитания и игровые настройки Windows — читаются без изменений.
+ja: モニター、CPU、メモリ、ディスク、電源プラン、Windows のゲーム設定を、何も変えずに読み取ります。
+ko: 모니터, CPU, 메모리, 디스크, 전원 옵션, Windows 게임 설정을 아무것도 바꾸지 않고 읽습니다.
+zh: 显示器、CPU、内存、磁盘、电源计划和 Windows 的游戏设置，只读取不更改。
+tw: 螢幕、CPU、記憶體、磁碟、電源計劃和 Windows 的遊戲設定，只讀取不變更。

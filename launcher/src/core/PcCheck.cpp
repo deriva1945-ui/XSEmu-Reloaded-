@@ -121,7 +121,7 @@ QList<Item> scanItems(const PcScan::Result& scan)
 
     const PcScan::RamSpeed& ram = scan.ram;
     if (ram.configuredMts > 0 && ram.ratedMts > 0 && ram.configuredMts * 10 < ram.ratedMts * 9)
-        out.append({L::Note, XT("Memory runs at %1 MT/s of its rated %2").arg(ram.configuredMts).arg(ram.ratedMts),
+        out.append({L::Note, XT("Memory runs at %1 MT/s, below its rated %2").arg(ram.configuredMts).arg(ram.ratedMts),
                     XT("XMP or EXPO in the PC's firmware (BIOS) sets the rated speed. The launcher does not change it.")});
     else if (ram.configuredMts > 0)
         out.append({L::Ok, XT("Memory runs at %1 MT/s").arg(ram.configuredMts), QString()});

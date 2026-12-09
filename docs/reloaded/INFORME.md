@@ -310,6 +310,24 @@ Plan «informe de partida y clasificador», tareas 1 a 6, un commit por tarea en
 - **Sin cubrir**: no se ha probado con un cuelgue real de larp (no se lanza el juego); las pruebas
   usan registros con el formato de larp 1.2.6. El contador de memoria de vídeo solo existe en Windows.
 
+## Decimotercera sesión (9 de diciembre de 2026): el escáner del equipo (plan 4)
+
+Plan «escáner del equipo», tareas 1 a 3, en `reloaded`.
+
+- **El escáner** (`af1dca62`): `PcScan` lee monitor y HDR (DXGI), CPU, la RAM por SMBIOS (velocidad
+  nominal y configurada de cada módulo), discos (SSD por `IOCTL_STORAGE_QUERY_PROPERTY`), plan de
+  energía (`powrprof`, parte de Windows), modo de juego, HAGS y el perfil NVIDIA de larp (solo
+  lectura). Cada pieza tiene su tope de tiempo; la huella (GPU, controlador, RAM, monitor) decide si
+  hace falta volver a leer. `PcScanner` lo hace en el pool de hilos y se niega mientras se juega o se
+  precalienta. `tst_pcscan`: SMBIOS de prueba y rota, JSON, huella, guardado, lectura real (174 ms en
+  este PC) y el escáner.
+- **La interfaz** (`05cd18c5`): «Este PC» en la ficha del juego y en el inicio rápido, el diálogo
+  «Analizar mi equipo» y `PcCheck::scanItems`. Un clic durante una lectura en segundo plano espera su
+  turno. `tst_whathappened` cubre la fila, el guardado y el diálogo.
+- **Idiomas**: 28 textos nuevos en los 12 idiomas (`scripts/i18n_data/plan4.*`).
+- **Sin cubrir**: VRR o G-SYNC (Windows no lo expone sin el SDK de NVIDIA, que no se añade); el
+  escáner solo se ha probado en este PC (NVIDIA, Windows 11).
+
 ## Aviso
 
 Durante la sesión se instaló el paquete de Python `jsonschema` (con `pip`) para ejecutar el

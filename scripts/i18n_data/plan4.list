@@ -1,0 +1,28 @@
+%1: %2 free on %3
+A hard drive: loading and streaming the world are much slower than from an SSD.
+Little space left: the shader cache and the save copies need room to grow.
+An SSD.
+Monitor: %1 × %2 at %3 Hz
+Monitor: %1 × %2
+HDR is on.
+HDR is off.
+%1 cores, %2 threads
+Memory runs at %1 MT/s, below its rated %2
+XMP or EXPO in the PC's firmware (BIOS) sets the rated speed. The launcher does not change it.
+Memory runs at %1 MT/s
+Power plan: %1
+A power saving plan slows the CPU and the GPU down: pick Balanced or High performance in Windows' power settings.
+Game Mode is on
+Game Mode is off
+Windows' Game Mode puts the game first. It is in Windows' Settings, under Gaming.
+Hardware-accelerated GPU scheduling is on
+Hardware-accelerated GPU scheduling is off
+Frame generation needs it. It is in Windows' Settings, under System, Display, Graphics.
+larp's NVIDIA profile is set: shader heap %1 MiB
+larp's NVIDIA profile is set
+larp's NVIDIA profile is not set
+Without it the shader heap stays at the driver's 512 MiB. The Runners page sets it, with Windows' administrator prompt.
+Analyzing this PC…
+Analyze my PC
+Analyzed %1
+The monitor, CPU, memory, disks, power plan and Windows' gaming settings, read without changing anything.

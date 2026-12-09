@@ -317,6 +317,20 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
   deshacer. «Guardar informe» hace el ZIP de los registros, ahora con el informe de la sesión dentro.
   No se envía nada.
 
+## Analizar mi equipo
+
+- La ficha de un juego de larp tiene la fila «Este PC» con el botón «Analizar mi equipo». El
+  análisis lee, sin cambiar nada: el monitor (resolución, frecuencia y HDR), la CPU (núcleos e
+  hilos), la velocidad real de la memoria frente a la nominal (si va por debajo, avisa de XMP o EXPO
+  en la BIOS), los discos del juego y de la caché (SSD o disco duro y espacio libre), el plan de
+  energía, el modo de juego de Windows, la programación de GPU acelerada por hardware y si el perfil
+  NVIDIA de larp está aplicado, con su heap de shaders.
+- Se guarda en `pcscan.json` de los datos del lanzador. Al abrir la ficha o el inicio rápido se
+  comprueba en segundo plano si el PC cambió (GPU, controlador, memoria o monitor) y solo entonces
+  se vuelve a leer. Nunca durante una partida, y cada lectura tiene un tope de tiempo: lo que no
+  responde se queda como desconocido. En este PC tarda unos 0,2 s.
+- Lo que Windows no da sin SDKs de terceros (VRR o G-SYNC) no se muestra.
+
 ## Actualizaciones del lanzador
 
 - "Actualizar" abre primero un diálogo con las notas de la versión y el enlace a su página; solo se

@@ -1698,7 +1698,7 @@ QString GameDetailsPage::pcScanNote() const
     if (m_s.pcScanner.scanning())
         return XT("Analyzing this PC…");
     if (m_s.pcScanner.hasResult() && m_s.pcScanner.result().scannedAt.isValid())
-        return XT("Analyzed %1").arg(Format::ago(m_s.pcScanner.result().scannedAt.toLocalTime()));
+        return XT("Analyzed %1").arg(lowerFirst(Format::ago(m_s.pcScanner.result().scannedAt.toLocalTime())));
     return XT("The monitor, CPU, memory, disks, power plan and Windows' gaming settings, read without changing anything.");
 }
 
