@@ -386,6 +386,18 @@ Plan «escáner del equipo», tareas 1 a 3, en `reloaded`.
     selector, grosor del foco).
   - 5 textos nuevos en los 12 idiomas (`scripts/i18n_data/feat2*`).
 
+- **Discord por juego**: `DiscordPresence::appIdForGame` (tabla por SHA-256 del `titleId`),
+  `status_display_type: 2` y la migración que borra un ID propio igual al general (el del usuario lo
+  era). Pruebas en `tst_tuning`:
+  - `discordPicksTheGamesApplication`: el juego con aplicación propia, otro juego, el ID propio y un ID
+    propio que es de los integrados;
+  - `discordReconnectsForAnotherGamesApplication`: otra conexión con el otro `client_id`;
+  - `discordOwnIdEqualToTheGeneralOneIsCleared`;
+  - `discordActivityIsDiscreet`: con `status_display_type`.
+  - Sin textos nuevos.
+- **tst_perf y tst_quiet en Release**: fallaron dentro de la suite con `-j2`, con el lanzador del
+  usuario abierto y la CPU al 85 %. Solos pasan, con los mismos umbrales (17,7 s y 25,1 s).
+
 ## Aviso
 
 Durante la sesión se instaló el paquete de Python `jsonschema` (con `pip`) para ejecutar el

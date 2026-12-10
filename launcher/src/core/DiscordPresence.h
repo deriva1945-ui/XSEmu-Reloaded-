@@ -40,9 +40,17 @@ public:
     static bool takeFrame(QByteArray& buffer, quint32* op, QJsonObject* body);
     static QJsonObject handshake(const QString& clientId);
     // The Discord application built into this launcher: its name is what friends see as "Playing ...".
-    // Empty until one is set up; with none, only an ID of the player's own (Settings, Advanced) works.
+    // The general one ("Partida"), for any game without an application of its own.
     static constexpr const char* kBuiltInClientId = "1579956750428409868";
-    // The ID to connect with: the player's own when it is a valid one, else the built-in one, else none.
+    // XSEmu Reloaded: a game with a Discord application of its own (its name is then what friends see),
+    // by the SHA-256 of its lower-cased Game::titleId(); any other game gets the general one
+    // (kBuiltInClientId). Only the hash is kept here, never the game's name or identifier.
+    static QString appIdForGame(const QString& titleId);
+    // The key the table is kept by (hex SHA-256 of the trimmed, lower-cased titleId), and the lookup by it.
+    static QByteArray titleKey(const QString& titleId);
+    static QString appIdForKey(const QByteArray& key);
+    // The ID to connect with: the player's own when it is a valid one and not one this launcher ships (the
+    // general application's or a game's), else the built-in one, else none.
     static QString clientIdFor(const QString& own, const QString& builtIn = QString::fromLatin1(kBuiltInClientId));
 
     // The activity's picture: the game's cover, an art asset's name or an https address; empty is left out.
@@ -54,7 +62,8 @@ public:
     static Art artFor(const QString& title, const QString& coverUrl, const QString& coverAsset);
     // Only an asset name (letters, digits, '_' and '-') or an https address passes; anything else is dropped.
     static QString imageKey(const QString& value);
-    // SET_ACTIVITY for pid: details "Playing <title>" from start; an empty title clears the activity.
+    // SET_ACTIVITY for pid: details the game's name from start, and status_display_type 2 (details) so the
+    // member list shows the game's name even under the general application; an empty title clears it.
     static QJsonObject setActivity(qint64 pid, const QString& title, const QDateTime& start, const QString& nonce, const Art& art = {});
     // An application ID is a Discord snowflake: 17 to 20 digits.
     static bool validClientId(const QString& clientId);

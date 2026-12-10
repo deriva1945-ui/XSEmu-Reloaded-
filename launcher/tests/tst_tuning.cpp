@@ -27,6 +27,8 @@
 #include <QProcessEnvironment>
 #include <QSignalSpy>
 #include <QTemporaryDir>
+#include <QCryptographicHash>
+#include <QSettings>
 #include <QTest>
 #include <QUuid>
 
@@ -694,7 +696,8 @@ private slots:
         const DiscordPresence::Art art = DiscordPresence::artFor(QStringLiteral("A Game"), QStringLiteral("https://cdn2.steamgriddb.com/grid/abc.png"), QStringLiteral("cover"));
         const QJsonObject body = DiscordPresence::setActivity(42, QStringLiteral("A Game"), QDateTime::fromSecsSinceEpoch(1700000000), QStringLiteral("1"), art);
         const QJsonObject activity = body.value(QStringLiteral("args")).toObject().value(QStringLiteral("activity")).toObject();
-        QCOMPARE(activity.keys(), (QStringList{QStringLiteral("assets"), QStringLiteral("details"), QStringLiteral("timestamps")}));
+        QCOMPARE(activity.keys(), (QStringList{QStringLiteral("assets"), QStringLiteral("details"), QStringLiteral("status_display_type"), QStringLiteral("timestamps")}));
+        QCOMPARE(activity.value(QStringLiteral("status_display_type")).toInt(), 2); // the member list shows the details: the game's name
         QCOMPARE(activity.value(QStringLiteral("assets")).toObject().keys(), (QStringList{QStringLiteral("large_image"), QStringLiteral("large_text")}));
         const QByteArray json = QJsonDocument(body).toJson(QJsonDocument::Compact).toLower();
         for (const char* word : {"small_image", "small_text", "buttons", "xsemu", "reloaded", "larp", "emulat", "runner", "launcher"})
@@ -724,6 +727,86 @@ private slots:
         const QString shipped = QString::fromLatin1(DiscordPresence::kBuiltInClientId);
         QVERIFY(shipped.isEmpty() || DiscordPresence::validClientId(shipped));
         QCOMPARE(DiscordPresence::clientIdFor({}), shipped.isEmpty() ? QString() : shipped);
+    }
+
+    // XSEmu Reloaded: a game with its own Discord application connects with it, any other with the
+    // general one, and the player's own ID under Advanced wins over both
+    void discordPicksTheGamesApplication()
+    {
+        const QString general = QString::fromLatin1(DiscordPresence::kBuiltInClientId);
+        const QString own = QStringLiteral("222222222222222222");
+        QCOMPARE(DiscordPresence::titleKey(QStringLiteral(" Contoso.Game ")),
+                 QCryptographicHash::hash("contoso.game", QCryptographicHash::Sha256).toHex());
+        // the shipped entry, by its key: the game's own application
+        const QByteArray shipped("6b8e98f1a05eff44ddf7d86cdb6e420ba99f7bc496a0e20d5ddde4d47cbb8207");
+        const QString gameApp = DiscordPresence::appIdForKey(shipped);
+        QCOMPARE(gameApp, QStringLiteral("1580380360829698162"));
+        QVERIFY(DiscordPresence::validClientId(gameApp));
+        QVERIFY(gameApp != general);
+        QCOMPARE(DiscordPresence::clientIdFor({}, gameApp), gameApp);
+        QCOMPARE(DiscordPresence::clientIdFor(own, gameApp), own);
+        // any other game, or none: the general one
+        QCOMPARE(DiscordPresence::appIdForGame(QStringLiteral("ContosoStudios.SaveFixture")), general);
+        QCOMPARE(DiscordPresence::appIdForGame({}), general);
+        QCOMPARE(DiscordPresence::clientIdFor({}, DiscordPresence::appIdForGame(QStringLiteral("ContosoStudios.SaveFixture"))), general);
+        QCOMPARE(DiscordPresence::clientIdFor(own, DiscordPresence::appIdForGame(QStringLiteral("ContosoStudios.SaveFixture"))), own);
+        // an "own" ID that is one this launcher ships counts as none: the game's application still wins
+        QCOMPARE(DiscordPresence::clientIdFor(general, gameApp), gameApp);
+        QCOMPARE(DiscordPresence::clientIdFor(QStringLiteral(" ") + gameApp, general), general);
+    }
+
+    // the general application's ID, typed in by hand under Advanced before it was built in, is cleared
+    // once when the settings open; any other own ID stays
+    void discordOwnIdEqualToTheGeneralOneIsCleared()
+    {
+        QTemporaryDir dir;
+        const QString ini = dir.filePath(QStringLiteral("settings.ini"));
+        {
+            QSettings raw(ini, QSettings::IniFormat);
+            raw.setValue(QStringLiteral("play/discordClientId"), QString::fromLatin1(DiscordPresence::kBuiltInClientId));
+        }
+        {
+            AppSettings settings(ini);
+            QVERIFY(settings.discordClientId().isEmpty());
+            settings.setDiscordClientId(QStringLiteral("222222222222222222"));
+        }
+        AppSettings again(ini);
+        QCOMPARE(again.discordClientId(), QStringLiteral("222222222222222222"));
+    }
+
+    // another game at the next Play is another application: the pipe is closed and opened again with the
+    // new client_id
+    void discordReconnectsForAnotherGamesApplication()
+    {
+        const QString name = QStringLiteral("xsemu-test-discord-") + QUuid::createUuid().toString(QUuid::Id128);
+        QLocalServer server;
+        QVERIFY(server.listen(name));
+        DiscordPresence presence;
+        presence.setPipeNames({name});
+        QSignalSpy ready(&presence, &DiscordPresence::ready);
+        const auto session = [&](const QString& clientId, const QString& title, QLocalSocket** client) {
+            presence.start(clientId, title, QDateTime::currentDateTime());
+            if (!QTest::qWaitFor([&server] { return server.hasPendingConnections(); }, 5000))
+                return false;
+            *client = server.nextPendingConnection();
+            QByteArray in;
+            quint32 op = 9;
+            QJsonObject body;
+            if (!nextFrame(*client, in, &op, &body) || op != DiscordPresence::Handshake)
+                return false;
+            if (body.value(QStringLiteral("client_id")).toString() != clientId)
+                return false;
+            (*client)->write(DiscordPresence::frame(DiscordPresence::Frame, QJsonObject{{QStringLiteral("cmd"), QStringLiteral("DISPATCH")}, {QStringLiteral("evt"), QStringLiteral("READY")}}));
+            (*client)->flush();
+            return QTest::qWaitFor([&presence] { return presence.connected(); }, 5000);
+        };
+        QLocalSocket* first = nullptr;
+        QVERIFY(session(QStringLiteral("111111111111111111"), QStringLiteral("A Game"), &first));
+        presence.stop(); // the session ends
+        QTRY_VERIFY_WITH_TIMEOUT(first->state() != QLocalSocket::ConnectedState, 5000);
+        QLocalSocket* second = nullptr;
+        QVERIFY(session(QStringLiteral("333333333333333333"), QStringLiteral("Another Game"), &second));
+        QVERIFY(second != first);
     }
 
     void discordWithoutAnIdNeverConnects()

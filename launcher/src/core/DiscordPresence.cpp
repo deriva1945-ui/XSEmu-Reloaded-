@@ -3,6 +3,7 @@
 #include "AppSettings.h"
 
 #include <QCoreApplication>
+#include <QCryptographicHash>
 #include <QDir>
 #include <QFileInfo>
 #include <QJsonDocument>
@@ -139,7 +140,7 @@ QJsonObject DiscordPresence::setActivity(qint64 pid, const QString& title, const
     if (title.isEmpty()) {
         args.insert(QStringLiteral("activity"), QJsonValue::Null);
     } else {
-        QJsonObject activity{{QStringLiteral("details"), title.left(128)}};
+        QJsonObject activity{{QStringLiteral("details"), title.left(128)}, {QStringLiteral("status_display_type"), 2}};
         if (start.isValid())
             activity.insert(QStringLiteral("timestamps"), QJsonObject{{QStringLiteral("start"), start.toSecsSinceEpoch()}});
         QJsonObject assets;
@@ -155,9 +156,52 @@ QJsonObject DiscordPresence::setActivity(qint64 pid, const QString& title, const
     return QJsonObject{{QStringLiteral("cmd"), QStringLiteral("SET_ACTIVITY")}, {QStringLiteral("args"), args}, {QStringLiteral("nonce"), nonce}};
 }
 
+namespace {
+struct GameApp {
+    const char* key; // DiscordPresence::titleKey() of the game's Game::titleId()
+    const char* appId;
+};
+// the title XSEmu was first tried with
+constexpr GameApp kGames[] = {
+    {"6b8e98f1a05eff44ddf7d86cdb6e420ba99f7bc496a0e20d5ddde4d47cbb8207", "1580380360829698162"},
+};
+
+// an ID this launcher ships (the general application or a game's): never "the player's own"
+bool shippedId(const QString& id)
+{
+    if (id == QLatin1String(DiscordPresence::kBuiltInClientId))
+        return true;
+    for (const GameApp& g : kGames) {
+        if (id == QLatin1String(g.appId))
+            return true;
+    }
+    return false;
+}
+}
+
+QByteArray DiscordPresence::titleKey(const QString& titleId)
+{
+    return QCryptographicHash::hash(titleId.trimmed().toLower().toUtf8(), QCryptographicHash::Sha256).toHex();
+}
+
+QString DiscordPresence::appIdForKey(const QByteArray& key)
+{
+    for (const GameApp& g : kGames) {
+        if (key == g.key)
+            return QString::fromLatin1(g.appId);
+    }
+    return QString::fromLatin1(kBuiltInClientId);
+}
+
+QString DiscordPresence::appIdForGame(const QString& titleId)
+{
+    return titleId.trimmed().isEmpty() ? QString::fromLatin1(kBuiltInClientId) : appIdForKey(titleKey(titleId));
+}
+
 QString DiscordPresence::clientIdFor(const QString& own, const QString& builtIn)
 {
-    if (validClientId(own.trimmed()))
+    // an own ID that is one this launcher ships counts as none: it would hide the game's own application
+    if (validClientId(own.trimmed()) && !shippedId(own.trimmed()))
         return own.trimmed();
     return validClientId(builtIn) ? builtIn : QString();
 }

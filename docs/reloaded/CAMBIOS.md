@@ -146,9 +146,20 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
   - **Discreto**: solo el nombre del juego, el tiempo jugado y la portada. Sin imagen pequeña, sin
     botones y sin mencionar el lanzador, el emulador ni el runner.
   - **Sin configurar nada**: usa la aplicación de Discord integrada (`DiscordPresence::kBuiltInClientId`,
-    vacía hasta que se cree la aplicación; mientras lo esté, el interruptor lo dice en una línea). En
-    Ajustes solo se ve el interruptor; el ID de una aplicación propia y la imagen de portada de
-    reserva van plegados en «Avanzado».
+    «Partida»). En Ajustes solo se ve el interruptor; el ID de una aplicación propia y la imagen de
+    portada de reserva van plegados en «Avanzado».
+  - **Una aplicación por juego**: un juego con aplicación propia en Discord se conecta con ella, y
+    sus amigos ven su nombre en «Jugando a …»; cualquier otro, con la general.
+    - La tabla (`DiscordPresence::appIdForGame`) guarda el SHA-256 del `titleId` del juego, nunca su
+      nombre ni su identificador.
+    - El ID propio de Avanzado manda sobre las dos, salvo si coincide con uno de los que trae el
+      lanzador: entonces cuenta como vacío.
+    - Una migración única borra el ID propio si era el de la aplicación general (se había escrito a
+      mano antes de integrarla), y el campo de Avanzado sale vacío.
+    - Cambiar de juego entre partidas cierra la conexión y la abre con el ID nuevo; durante una
+      partida, nunca.
+    - La actividad lleva `status_display_type: 2`, así que la lista de miembros muestra el nombre del
+      juego aun con la aplicación general.
   - **Reconexión silenciosa**: si Discord no está al pulsar Jugar, se abre después, se reinicia o
     cierra la conexión, un temporizador lo vuelve a intentar cada 45 s mientras dure la partida. Nada
     por fotograma ni esperas en el hilo de la interfaz (una tubería ocupada se salta, no se espera).

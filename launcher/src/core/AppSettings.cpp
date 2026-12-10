@@ -117,6 +117,17 @@ AppSettings::AppSettings(const QString& iniPath, QObject* parent)
 {
     QDir().mkpath(QFileInfo(iniPath).absolutePath());
     m_settings = std::make_unique<QSettings>(iniPath, QSettings::IniFormat);
+    // XSEmu Reloaded, once: an own Discord ID equal to the general application's
+    // (DiscordPresence::kBuiltInClientId), typed in by hand before it was built in, is cleared, so it no
+    // longer hides a game's own application and Advanced shows the field empty
+    const QString migrated = QStringLiteral("migrations/discordGeneralId");
+    if (!m_settings->value(migrated, false).toBool()) {
+        const QString key = QLatin1String(Key::DiscordClientId);
+        if (m_settings->value(key).toString().trimmed() == QLatin1String("1579956750428409868"))
+            m_settings->remove(key);
+        m_settings->setValue(migrated, true);
+        m_settings->sync();
+    }
 }
 
 AppSettings::~AppSettings() = default;

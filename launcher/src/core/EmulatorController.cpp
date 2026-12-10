@@ -642,7 +642,9 @@ void EmulatorController::refreshDiscordPresence()
 
 void EmulatorController::syncDiscord(bool on)
 {
-    const QString discordId = DiscordPresence::clientIdFor(m_settings.discordClientId());
+    // the game's own Discord application when it has one, else the general one; Advanced's own ID wins.
+    // A start with another ID closes the pipe and opens it again (DiscordPresence::start), only at Play.
+    const QString discordId = DiscordPresence::clientIdFor(m_settings.discordClientId(), DiscordPresence::appIdForGame(m_game.titleId()));
     if (on && m_settings.discordPresence() && !discordId.isEmpty()) {
         if (!m_discord)
             m_discord = new DiscordPresence(this);
