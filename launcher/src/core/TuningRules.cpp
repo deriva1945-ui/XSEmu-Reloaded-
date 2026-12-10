@@ -43,7 +43,7 @@ bool knownFact(const QString& f)
 
 const QStringList& computed()
 {
-    static const QStringList c{QStringLiteral("$fitDisplay"), QStringLiteral("$fpsFit")};
+    static const QStringList c{QStringLiteral("$fitDisplay"), QStringLiteral("$fpsFit"), QStringLiteral("$seriesXFit")};
     return c;
 }
 
@@ -385,6 +385,9 @@ QList<Proposal> propose(const Rules& rules, const Inputs& in, const QStringList&
                 want = fitDisplay(in.scan.display.width, in.scan.display.height, s->values);
             else if (want == QLatin1String("$fpsFit"))
                 want = fpsFit(frameRateTarget(in), s->values);
+            else if (want == QLatin1String("$seriesXFit"))
+                want = GameTuning::seriesXResolution(in.vramBytes ? in.vramBytes : in.scan.vramBytes, in.scan.display.width,
+                                                     in.scan.display.height, s->values);
             const QString now = settingValue(*s, in.overrides);
             if ((want.isEmpty() && r.value.toString().startsWith(QLatin1Char('$'))) || !s->values.contains(want) || want == now)
                 continue;

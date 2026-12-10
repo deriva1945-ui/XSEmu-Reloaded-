@@ -22,6 +22,58 @@
       "recommendFor": "nvidia",
       "recommendWhy": "larp (Community) publishes its Windows release for NVIDIA GPUs",
       "licence": "GPL-3.0-or-later",
+      "terms": [
+        {
+          "name": "larp (LarpCity) · NVIDIA",
+          "licence": "GPL-3.0-or-later",
+          "url": "https://github.com/larpcity/larp/blob/v1.2.3/LICENSE",
+          "from": "runner"
+        },
+        {
+          "name": "Replacement shaders made from game files",
+          "licence": "unknown",
+          "from": "package",
+          "note": "Compiled from a game's own shader programs; they carry no licence of their own."
+        },
+        {
+          "name": "Microsoft DirectX 12 Agility SDK",
+          "licence": "Microsoft Software License Terms (DirectX)",
+          "url": "https://www.nuget.org/packages/Microsoft.Direct3D.D3D12/1.620.2/License",
+          "from": "package"
+        },
+        {
+          "name": "NVIDIA DLSS",
+          "licence": "NVIDIA RTX SDKs License",
+          "url": "https://github.com/NVIDIA/DLSS/blob/main/LICENSE.txt",
+          "from": "package"
+        },
+        {
+          "name": "AMD FidelityFX SDK",
+          "licence": "AMD FidelityFX SDK License (binary redistribution)",
+          "url": "https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/blob/main/Kits/FidelityFX/docs/license.md",
+          "from": "package"
+        },
+        {
+          "name": "Microsoft Visual C++ runtime",
+          "licence": "Microsoft Visual C++ Runtime license terms",
+          "url": "https://visualstudio.microsoft.com/license-terms/vs2022-cruntime/",
+          "from": "package"
+        },
+        {
+          "name": "NVIDIA Streamline 2.14.16",
+          "licence": "MIT",
+          "url": "https://github.com/NVIDIA-RTX/Streamline/blob/v2.14.16/license.txt",
+          "from": "fetch",
+          "note": "XSEmu Reloaded: only on NVIDIA and only when the player accepts its offer in Game details."
+        },
+        {
+          "name": "Microsoft D3DCompiler 47",
+          "licence": "Microsoft Windows SDK License Terms",
+          "url": "https://learn.microsoft.com/en-us/legal/windows-sdk/license",
+          "from": "fetch",
+          "note": "On Linux only: put into the runner's Wine prefix from Microsoft's Windows SDK."
+        }
+      ],
       "note": "LarpCity's own release package, unchanged, downloaded from its GitHub releases and checked against its SHA-256. It includes compiled replacement shaders made from game files, and NVIDIA's DLSS files under NVIDIA's own licence. On an NVIDIA card it needs a larger shader heap in the driver against crashes with the graphics device removed: XSEmu Reloaded checks it before every Play and, only after you say yes, writes it with NVIDIA's driver settings API, with Windows asking for administrator rights once (Set NVIDIA driver profile, below; Remove takes it away). The first start translates every shader and builds the pipelines; later runs and most updates reuse them, so keep the cache.",
       "linux": {
         "support": "supported",
@@ -504,6 +556,45 @@
       "recommendFor": "amd",
       "recommendWhy": "LarpCity publishes this build for AMD Radeon cards",
       "licence": "GPL-3.0-or-later",
+      "terms": [
+        {
+          "name": "larp (LarpCity) · AMD",
+          "licence": "GPL-3.0-or-later",
+          "url": "https://github.com/larpcity/larp/blob/v1.2.4-amd/LICENSE",
+          "from": "runner"
+        },
+        {
+          "name": "Replacement shaders made from game files",
+          "licence": "unknown",
+          "from": "package",
+          "note": "Compiled from a game's own shader programs; they carry no licence of their own."
+        },
+        {
+          "name": "Microsoft DirectX 12 Agility SDK",
+          "licence": "Microsoft Software License Terms (DirectX)",
+          "url": "https://www.nuget.org/packages/Microsoft.Direct3D.D3D12/1.620.2/License",
+          "from": "package"
+        },
+        {
+          "name": "NVIDIA DLSS",
+          "licence": "NVIDIA RTX SDKs License",
+          "url": "https://github.com/NVIDIA/DLSS/blob/main/LICENSE.txt",
+          "from": "package",
+          "note": "Unused on AMD cards."
+        },
+        {
+          "name": "AMD FidelityFX SDK",
+          "licence": "AMD FidelityFX SDK License (binary redistribution)",
+          "url": "https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/blob/main/Kits/FidelityFX/docs/license.md",
+          "from": "package"
+        },
+        {
+          "name": "Microsoft Visual C++ runtime",
+          "licence": "Microsoft Visual C++ Runtime license terms",
+          "url": "https://visualstudio.microsoft.com/license-terms/vs2022-cruntime/",
+          "from": "package"
+        }
+      ],
       "note": "LarpCity's own AMD package, unchanged, downloaded from its GitHub releases and checked against its SHA-256. LarpCity marks its AMD builds as test builds (pre-releases). It includes compiled replacement shaders made from game files. AMD's driver needs no profile change for it. If a crash names amdxc64.dll, update the Radeon driver and this runner.",
       "install": "release",
       "releaseTag": "v1.2.4-amd",

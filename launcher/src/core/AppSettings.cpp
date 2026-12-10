@@ -223,6 +223,8 @@ void AppSettings::setQuickStartStep(int step) { write(Key::QuickStartStep, step)
 
 QString AppSettings::defaultDeviceType() const { return read(Key::DefaultDeviceType, QStringLiteral("lockhart")).toString(); }
 void AppSettings::setDefaultDeviceType(const QString& deviceType) { write(Key::DefaultDeviceType, deviceType); }
+bool AppSettings::seriesXBalance() const { return read(Key::SeriesXBalance, true).toBool(); }
+void AppSettings::setSeriesXBalance(bool on) { write(Key::SeriesXBalance, on); }
 
 bool AppSettings::offline() const { return read(Key::Offline, true).toBool(); }
 void AppSettings::setOffline(bool offline) { write(Key::Offline, offline); }
@@ -462,6 +464,15 @@ void AppSettings::setRunnerSetup(const QString& id, const QString& key, const QV
     one.insert(key, state);
     all.insert(id, one);
     write(Key::RunnerSetup, QString::fromUtf8(QJsonDocument(QJsonObject::fromVariantMap(all)).toJson(QJsonDocument::Compact)));
+}
+
+QString AppSettings::acceptedRunnerTerms(const QString& id) const { return readMap(Key::RunnerTerms).value(id).toString(); }
+
+void AppSettings::setAcceptedRunnerTerms(const QString& id, const QString& key)
+{
+    QVariantMap all = readMap(Key::RunnerTerms);
+    all.insert(id, key);
+    write(Key::RunnerTerms, QString::fromUtf8(QJsonDocument(QJsonObject::fromVariantMap(all)).toJson(QJsonDocument::Compact)));
 }
 
 QHash<QString, bool> AppSettings::runnerOptions(const QString& id, const QString& titleId) const

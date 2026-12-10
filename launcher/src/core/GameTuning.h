@@ -103,6 +103,41 @@ struct VramAdvice {
 };
 VramAdvice vramAdvice(quint64 vramBytes, const QString& runnerId);
 
+// --- Series X balance (XSEmu Reloaded) ------------------------------------------------------------
+//
+// XSEmu Core was made for Series S (core/crates/memory/src/profile.rs: its Series X profile only grows
+// the memory, 10,208 MiB against 7,998, and keeps Lockhart's GPU; ARCHITECTURE.md: "The default console
+// profile is Series S"), and upstream discontinued it on 2026-12-07. With larp the console is its own
+// `--console series-x`, and the title asks for more video memory as a Series X (its streaming budget is
+// 6236 MB against 3977 MB, runners/catalog.json). The Series X balance is what brings a Series X run
+// within this PC with larp's own settings only, the ones its catalog entry names:
+//   video memory <= 12.5 GB  keptMips 512 (LARP_KEPT_MIPS_MB) and a resolution (LARP_RESOLUTION) of at
+//                            most 2560x1440 ("below 3840x2160 a Series X needs less video memory")
+//   video memory <= 8.5 GB   also at most 1920x1080 and the lower stream budget (--stream-budget 2000)
+//   memory < 17 GB           preload off (LARP_PRELOAD costs memory)
+//   memory < 60 GB           keep every pipeline off (LARP_KEEP_GRAPHICS_PIPELINES wants 64 GB)
+// A resolution is never above the monitor's when Analyze my PC knows it. Nothing for a value 0 (unknown).
+inline constexpr char kSeriesXSource[] = "seriesx"; // the journal: gameOverrides "tuning/seriesx"
+
+// The largest of `choices` ("2560x1440", ...) the video memory allows a Series X, within the monitor
+// when its size is known (0: unknown); empty when the card needs no cap (more than 12.5 GB) or none fits.
+QString seriesXResolution(quint64 vramBytes, int displayWidth, int displayHeight, const QStringList& choices);
+
+struct SeriesXPc {
+    quint64 vramBytes = 0, ramBytes = 0; // 0: unknown
+    int displayWidth = 0, displayHeight = 0;
+};
+// The balance for one game's runner: only the settings and switches `spec` has; `choices` is
+// AppSettings::runnerOptions(spec.id, titleId), for the switches it turns off only when they are on.
+VramAdvice seriesXBalance(const RunnerSpec& spec, const SeriesXPc& pc, const QHash<QString, bool>& choices);
+
+// Before a run: when the game runs as a Series X (deviceType "anaconda"), applies the balance for the
+// game, reversibly, under kSeriesXSource, leaving alone every key the player chose himself; when it
+// runs as a Series S, takes the balance back. Returns one line for the run's log, empty when nothing
+// changed.
+QString balanceSeriesX(AppSettings& settings, const QString& titleId, const RunnerSpec& spec, const QString& deviceType,
+                       const SeriesXPc& pc);
+
 // --- graphics file --------------------------------------------------------------------------------
 
 constexpr qint64 kGraphicsFileBytes = 34411776;

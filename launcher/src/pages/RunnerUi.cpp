@@ -13,6 +13,8 @@
 #include "widgets/Button.h"
 #include "widgets/Card.h"
 #include "widgets/Dialog.h"
+#include "widgets/Icon.h"
+#include "widgets/Motion.h"
 #include "widgets/InfoNote.h"
 #include "widgets/ReleaseNotes.h"
 #include "widgets/Text.h"
@@ -25,7 +27,9 @@
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <memory>
+#include <optional>
 #include <QLocale>
+#include <QPointer>
 #include <QRegularExpression>
 #include <QUrl>
 #include <QVBoxLayout>
@@ -293,7 +297,258 @@ QList<const RunnerSpec*> displayOrder(Services& s, const QString& first)
     return order;
 }
 
+namespace {
+
+QString fromHeading(RunnerSpec::Term::From from)
+{
+    switch (from) {
+    case RunnerSpec::Term::From::Runner:
+        return XT("The runner");
+    case RunnerSpec::Term::From::Package:
+        return XT("In its download");
+    case RunnerSpec::Term::From::Fetch:
+        return XT("Fetched from their publishers when it installs");
+    case RunnerSpec::Term::From::Build:
+        return XT("Downloaded to build it on this PC");
+    case RunnerSpec::Term::From::Runtime:
+        return XT("Downloaded by the runner itself, when it asks");
+    }
+    return {};
+}
+
+QString licenceText(const RunnerSpec::Term& term)
+{
+    return term.unknown() ? XT("Licence unknown") : term.licence;
+}
+
+// the part's licence as a link to its text, or a warning that nobody knows it
+QWidget* licenceLink(const RunnerSpec::Term& term, const QString& text, Button::Size size)
+{
+    if (term.unknown()) {
+        // lined up with a link's icon and text
+        auto* w = new QWidget;
+        auto* h = new QHBoxLayout(w);
+        h->setContentsMargins(10, 0, 10, 0);
+        h->setSpacing(7);
+        h->addWidget(new IconView(QStringLiteral("warning"), Theme::Role::Warning, 15), 0, Qt::AlignVCenter);
+        h->addWidget(new Label(text, Label::Style::Small, Theme::Role::Warning), 0, Qt::AlignVCenter);
+        w->setFixedHeight(int(size));
+        w->setToolTip(XT("Nobody knows its licence: it comes with none of its own."));
+        return w;
+    }
+    auto* link = new Button(text, Button::Variant::Link, size, QStringLiteral("external"));
+    link->setToolTip(term.url);
+    QObject::connect(link, &Button::clicked, link, [url = QUrl(term.url)] { QDesktopServices::openUrl(url); });
+    return link;
+}
+
+void openInstallConfirm(QWidget* window, Services& s, const QString& runnerId, std::function<void()> confirmed);
+
+}
+
+void withTerms(QWidget* window, Services& s, const QString& runnerId, const QString& verb, std::function<void()> accepted)
+{
+    if (s.runners.termsAccepted(runnerId)) {
+        accepted();
+        return;
+    }
+    openTerms(window, s, runnerId, verb, std::move(accepted));
+}
+
+void openTerms(QWidget* window, Services& s, const QString& runnerId, const QString& verb, std::function<void()> accepted)
+{
+    const RunnerSpec* spec = s.runners.spec(runnerId);
+    if (!spec || spec->terms.isEmpty())
+        return;
+    const QString before = s.settings.acceptedRunnerTerms(runnerId);
+    const bool changed = !before.isEmpty() && before != spec->termsKey();
+    auto* d = new Dialog(window, 560);
+    d->setObjectName(QStringLiteral("termsDialog"));
+    d->setIcon(QStringLiteral("file"), int(Theme::Tone::Accent));
+    d->setTitle(XT("Terms for %1").arg(spec->name));
+    auto* lead = new Label(QStringLiteral("%1 and the files that come with it are made by their authors and vendors, and each comes under its own licence "
+                                          "and terms, not from XSEmu. XSEmu Launcher only downloads and installs them for you. Read them, then accept "
+                                          "them all to continue.")
+                               .arg(spec->name),
+                           Label::Style::Small, Theme::Role::Text2);
+    lead->setWordWrap(true);
+    d->body()->addWidget(lead);
+    if (changed) {
+        d->body()->addSpacing(10);
+        auto* note = new InfoNote(XT("These terms changed since you last accepted them for %1: a part was added or its terms are new.").arg(spec->name),
+                                  Theme::Tone::Warning, QStringLiteral("warning"));
+        note->setObjectName(QStringLiteral("termsChanged"));
+        note->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Minimum);
+        d->body()->addWidget(note);
+    }
+    d->body()->addSpacing(14);
+
+    auto* table = new Card(Card::Kind::Sunken, Metrics::RadiusLg);
+    table->setObjectName(QStringLiteral("termsList"));
+    auto* v = new QVBoxLayout(table);
+    v->setContentsMargins(14, 12, 14, 12);
+    v->setSpacing(6);
+    int unknown = 0;
+    std::optional<RunnerSpec::Term::From> group;
+    for (const RunnerSpec::Term& term : spec->terms) {
+        if (group != term.from) {
+            if (group)
+                v->addSpacing(8);
+            group = term.from;
+            v->addWidget(new Label(fromHeading(term.from), Label::Style::Caps, Theme::Role::Text3));
+        }
+        unknown += term.unknown() ? 1 : 0;
+        auto* row = new QVBoxLayout;
+        row->setSpacing(0);
+        auto* name = new Label(term.name, Label::Style::SmallMedium, Theme::Role::Text);
+        name->setWordWrap(true);
+        row->addWidget(name);
+        row->addWidget(licenceLink(term, licenceText(term), Button::Size::Tiny), 0, Qt::AlignLeft);
+        if (!term.note.isEmpty()) {
+            auto* note = new Label(term.note, Label::Style::Caption, Theme::Role::Text3);
+            note->setWordWrap(true);
+            row->addWidget(note);
+        }
+        v->addLayout(row);
+        v->addSpacing(4);
+    }
+    d->body()->addWidget(table);
+    d->body()->addSpacing(10);
+    const QString unknownLine = unknown ? QStringLiteral(" Nobody knows the licence of %1 of them, so its terms cannot be read before you accept.").arg(unknown == 1 ? QStringLiteral("one") : QString::number(unknown))
+                                        : QString();
+    auto* foot = new Label(XT("Accepting is remembered for %1 on this PC; the launcher asks again only when these terms change.%2").arg(spec->name, unknownLine),
+                           Label::Style::Caption, Theme::Role::Text3);
+    foot->setWordWrap(true);
+    d->body()->addWidget(foot);
+
+    auto* cancel = new Button(QStringLiteral("Cancel"), Button::Variant::Secondary, Button::Size::Small);
+    cancel->setObjectName(QStringLiteral("cancelTerms"));
+    QObject::connect(cancel, &Button::clicked, d, &Dialog::dismiss);
+    d->addButton(cancel);
+    auto* accept = new Button(XT("Accept and %1").arg(verb), Button::Variant::Primary, Button::Size::Small, QStringLiteral("check"));
+    accept->setObjectName(QStringLiteral("acceptTerms"));
+    QObject::connect(accept, &Button::clicked, d, [d, &s, window, runnerId, verb, shown = spec->termsKey(), accepted = std::move(accepted)] {
+        d->dismiss();
+        // exactly the terms this dialog listed: a catalog refresh that changed them meanwhile shows them again
+        if (!s.runners.acceptTerms(runnerId, shown)) {
+            if (s.runners.spec(runnerId))
+                withTerms(window, s, runnerId, verb, accepted);
+            return;
+        }
+        if (accepted)
+            accepted();
+    });
+    d->addButton(accept);
+    d->open();
+}
+
+QWidget* termsList(const RunnerSpec& spec)
+{
+    auto* w = new QWidget;
+    w->setObjectName(QStringLiteral("runnerTerms-") + spec.id);
+    auto* v = new QVBoxLayout(w);
+    v->setContentsMargins(0, 0, 0, 0);
+    v->setSpacing(2);
+    for (const RunnerSpec::Term& term : spec.terms)
+        v->addWidget(licenceLink(term, QStringLiteral("%1 \u00B7 %2").arg(term.name, licenceText(term)), Button::Size::Tiny), 0, Qt::AlignLeft);
+    return w;
+}
+
+QString termsStatus(Services& s, const RunnerSpec& spec)
+{
+    if (spec.terms.isEmpty())
+        return {};
+    if (s.runners.termsAccepted(spec.id))
+        return XT("Accepted on this PC. Each part comes from its author or vendor under the terms above, not from XSEmu.");
+    if (s.settings.acceptedRunnerTerms(spec.id).isEmpty())
+        return XT("Not accepted yet: installing or updating %1 asks first. Each part comes from its author or vendor under the terms above, not from XSEmu.").arg(spec.name);
+    return XT("Changed since you accepted them: the next install or update of %1 asks again.").arg(spec.name);
+}
+
+TermsRow::TermsRow(Services& s, const RunnerSpec& spec)
+    : m_s(s)
+    , m_id(spec.id)
+    , m_state(new Label({}, Label::Style::Small, Theme::Role::Text3))
+    , m_full(new QWidget)
+    , m_status(new Label({}, Label::Style::Caption, Theme::Role::Text3))
+    , m_toggle(new Button({}, Button::Variant::Link, Button::Size::Tiny))
+{
+    setObjectName(QStringLiteral("runnerTermsRow-") + spec.id);
+    auto* v = new QVBoxLayout(this);
+    v->setContentsMargins(0, 0, 0, 0);
+    v->setSpacing(6);
+
+    auto* line = new QHBoxLayout;
+    line->setContentsMargins(0, 0, 0, 0);
+    line->setSpacing(6);
+    const auto dot = [line] { line->addWidget(new Label(QStringLiteral("\u00B7"), Label::Style::Small, Theme::Role::Text3), 0, Qt::AlignVCenter); };
+    const qsizetype parts = spec.terms.size();
+    const qsizetype unknown = std::count_if(spec.terms.begin(), spec.terms.end(), [](const RunnerSpec::Term& t) { return t.unknown(); });
+    auto* count = new Label(parts == 1 ? QStringLiteral("1 part") : QStringLiteral("%1 parts").arg(parts), Label::Style::Small, Theme::Role::Text2);
+    count->setObjectName(QStringLiteral("runnerTermsParts-") + spec.id);
+    line->addWidget(count, 0, Qt::AlignVCenter);
+    if (unknown) {
+        dot();
+        auto* u = new Label(unknown == 1 ? QStringLiteral("1 licence unknown") : QStringLiteral("%1 licences unknown").arg(unknown), Label::Style::Small, Theme::Role::Warning);
+        u->setObjectName(QStringLiteral("runnerTermsUnknown-") + spec.id);
+        u->setToolTip(XT("Nobody knows the licence of %1: it comes with none of its own.").arg(unknown == 1 ? QStringLiteral("one part") : QStringLiteral("these parts")));
+        line->addWidget(u, 0, Qt::AlignVCenter);
+    }
+    dot();
+    m_state->setObjectName(QStringLiteral("runnerTermsState-") + spec.id);
+    line->addWidget(m_state, 0, Qt::AlignVCenter);
+    m_toggle->setObjectName(QStringLiteral("runnerTermsToggle-") + spec.id);
+    line->addWidget(m_toggle, 0, Qt::AlignVCenter);
+    line->addStretch(1);
+    v->addLayout(line);
+
+    auto* fv = new QVBoxLayout(m_full);
+    fv->setContentsMargins(0, 0, 0, 0);
+    fv->setSpacing(6);
+    fv->addWidget(termsList(spec));
+    m_status->setObjectName(QStringLiteral("runnerTermsStatus-") + spec.id);
+    m_status->setWordWrap(true);
+    fv->addWidget(m_status);
+    m_full->hide();
+    v->addWidget(m_full);
+
+    QObject::connect(m_toggle, &Button::clicked, this, [this] { setExpanded(!expanded()); });
+    setExpanded(false);
+    refresh();
+}
+
+void TermsRow::setExpanded(bool expanded)
+{
+    m_expanded = expanded;
+    m_toggle->setText(expanded ? XT("Hide terms") : XT("Show terms"));
+    m_toggle->setIconName(expanded ? QStringLiteral("chevron-up") : QStringLiteral("chevron-down"));
+    Motion::reveal(m_full, expanded);
+}
+
+void TermsRow::refresh()
+{
+    const RunnerSpec* spec = Runners::find(m_id);
+    if (!spec || spec->terms.isEmpty())
+        return;
+    const bool accepted = m_s.runners.termsAccepted(m_id);
+    const bool changed = !accepted && !m_s.settings.acceptedRunnerTerms(m_id).isEmpty();
+    m_state->setText(accepted ? XT("Accepted on this PC") : changed ? XT("Changed since you accepted them") : XT("Not accepted yet"));
+    m_state->setRole(changed ? Theme::Role::Warning : Theme::Role::Text3);
+    m_status->setText(termsStatus(m_s, *spec));
+}
+
 void confirmInstall(QWidget* window, Services& s, const QString& runnerId, std::function<void()> confirmed)
+{
+    QPointer<QWidget> win = window;
+    withTerms(window, s, runnerId, QStringLiteral("continue"), [win, &s, runnerId, confirmed = std::move(confirmed)]() mutable {
+        if (win)
+            openInstallConfirm(win, s, runnerId, std::move(confirmed));
+    });
+}
+
+namespace {
+
+void openInstallConfirm(QWidget* window, Services& s, const QString& runnerId, std::function<void()> confirmed)
 {
     const RunnerSpec* spec = s.runners.spec(runnerId);
     if (!spec)
@@ -444,8 +699,6 @@ void confirmInstall(QWidget* window, Services& s, const QString& runnerId, std::
     d->open();
 }
 
-namespace {
-
 // One version in the picker: what it is, when it was published, what the launcher knows about it, and
 // the button that installs exactly it.
 QWidget* versionRow(Services& s, const RunnerSpec& spec, const RunnerUpdate::Entry& version,
@@ -506,7 +759,9 @@ QWidget* versionRow(Services& s, const RunnerSpec& spec, const RunnerUpdate::Ent
         go->setEnabled(false);
         go->setToolTip(XT("Wait for the install that is running."));
     }
-    QObject::connect(go, &Button::clicked, row, [&s, window, id = spec.id, version, starting] { confirmVersion(window, s, id, version, starting); });
+    QObject::connect(go, &Button::clicked, row, [&s, window, id = spec.id, version, starting] {
+        withTerms(window, s, id, QStringLiteral("continue"), [&s, window, id, version, starting] { confirmVersion(window, s, id, version, starting); });
+    });
     h->addWidget(go, 0, Qt::AlignVCenter);
     return row;
 }
@@ -816,15 +1071,25 @@ void changeLocation(QWidget* window, Services& s, const QString& runnerId, const
         *folder = dir;
         refresh();
     });
-    QObject::connect(go, &Button::clicked, d, [d, &s, runnerId, folder, rebuild, why] {
-        QString error;
+    QObject::connect(go, &Button::clicked, d, [d, &s, runnerId, folder, rebuild, why, window] {
         const auto how = rebuild && rebuild->isChecked() ? RunnerManager::Relocation::Rebuild : RunnerManager::Relocation::Move;
-        if (!s.runners.relocate(runnerId, *folder, how, &error)) {
-            why->setText(error);
-            why->show();
-            return;
-        }
-        d->dismiss();
+        const QPointer<Dialog> dialog = d;
+        const auto relocate = [dialog, &s, runnerId, folder, how, why] {
+            if (!dialog)
+                return;
+            QString error;
+            if (!s.runners.relocate(runnerId, *folder, how, &error)) {
+                why->setText(error);
+                why->show();
+                return;
+            }
+            dialog->dismiss();
+        };
+        // a rebuild downloads the runner again, so its terms come first; a move copies what is there
+        if (how == RunnerManager::Relocation::Rebuild)
+            withTerms(window, s, runnerId, QStringLiteral("rebuild"), relocate);
+        else
+            relocate();
     });
     d->open();
 }

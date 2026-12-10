@@ -158,6 +158,54 @@ private slots:
         QVERIFY(twelve.changes.contains(Change{QStringLiteral("device_type"), QStringLiteral("lockhart")}));
     }
 
+    // XSEmu Reloaded: the Series X balance, with larp's own settings only
+    void fitsSeriesXToTheCard()
+    {
+        const QStringList sizes{QString(), QStringLiteral("3840x2160"), QStringLiteral("2560x1440"), QStringLiteral("1920x1080"),
+                                QStringLiteral("1664x936"), QStringLiteral("1280x720")};
+        QVERIFY(seriesXResolution(0, 0, 0, sizes).isEmpty());
+        QVERIFY(seriesXResolution(16 * kGiB, 0, 0, sizes).isEmpty());
+        QCOMPARE(seriesXResolution(12 * kGiB, 0, 0, sizes), QStringLiteral("2560x1440"));
+        QCOMPARE(seriesXResolution(12 * kGiB, 1920, 1080, sizes), QStringLiteral("1920x1080")); // never above the monitor
+        QCOMPARE(seriesXResolution(8 * kGiB, 3840, 2160, sizes), QStringLiteral("1920x1080"));
+        QCOMPARE(seriesXResolution(8 * kGiB, 1600, 900, sizes), QStringLiteral("1280x720"));
+
+        const RunnerSpec* larp = Runners::find(QStringLiteral("larp"));
+        QVERIFY(larp);
+        const QString preload = AppSettings::gameOptionKey(larp->id, QStringLiteral("preload"));
+        const QString stream = AppSettings::gameOptionKey(larp->id, QStringLiteral("streamBudget"));
+        QVERIFY(!seriesXBalance(*larp, {24 * kGiB, 64 * kGiB, 3840, 2160}, {}).any()); // a big PC keeps the title's own
+        const VramAdvice twelve = seriesXBalance(*larp, {12 * kGiB, 32 * kGiB, 0, 0}, {});
+        QVERIFY(twelve.changes.contains(Change{QStringLiteral("keptMips"), QStringLiteral("512")}));
+        QVERIFY(twelve.changes.contains(Change{QStringLiteral("resolution"), QStringLiteral("2560x1440")}));
+        for (const Change& c : twelve.changes)
+            QVERIFY2(c.key != QLatin1String("device_type") && c.key != stream, qPrintable(c.key)); // it stays a Series X
+        const VramAdvice eight = seriesXBalance(*larp, {8 * kGiB, 16 * kGiB, 0, 0}, {{QStringLiteral("preload"), true}});
+        QVERIFY(eight.changes.contains(Change{QStringLiteral("resolution"), QStringLiteral("1920x1080")}));
+        QVERIFY(eight.changes.contains(Change{stream, true}));
+        QVERIFY(eight.changes.contains(Change{preload, false}));
+        QVERIFY(!eight.summary.isEmpty());
+
+        // applied before a Series X run, a choice of the player's own left alone, taken back for a Series S
+        QTemporaryDir dir;
+        AppSettings settings(dir.filePath(QStringLiteral("settings.ini")));
+        settings.setGameOverride(kTitle, QStringLiteral("keptMips"), QStringLiteral("1024"));
+        const SeriesXPc pc{12 * kGiB, 32 * kGiB, 0, 0};
+        QVERIFY(!balanceSeriesX(settings, kTitle, *larp, QStringLiteral("anaconda"), pc).isEmpty());
+        QCOMPARE(settings.gameOverrides(kTitle).value(QStringLiteral("resolution")).toString(), QStringLiteral("2560x1440"));
+        QCOMPARE(settings.gameOverrides(kTitle).value(QStringLiteral("keptMips")).toString(), QStringLiteral("1024"));
+        QVERIFY(balanceSeriesX(settings, kTitle, *larp, QStringLiteral("anaconda"), pc).isEmpty()); // nothing new
+        QVERIFY(!balanceSeriesX(settings, kTitle, *larp, QStringLiteral("lockhart"), pc).isEmpty());
+        QVERIFY(!settings.gameOverrides(kTitle).contains(QStringLiteral("resolution")));
+        QCOMPARE(settings.gameOverrides(kTitle).value(QStringLiteral("keptMips")).toString(), QStringLiteral("1024"));
+        // the switch off takes it back too
+        balanceSeriesX(settings, kTitle, *larp, QStringLiteral("anaconda"), pc);
+        QVERIFY(applied(settings, kTitle, QString::fromLatin1(kSeriesXSource)));
+        settings.setSeriesXBalance(false);
+        QVERIFY(!balanceSeriesX(settings, kTitle, *larp, QStringLiteral("anaconda"), pc).isEmpty());
+        QVERIFY(!applied(settings, kTitle, QString::fromLatin1(kSeriesXSource)));
+    }
+
     void findsAndSizesTheGraphicsFile()
     {
         QTemporaryDir dir;

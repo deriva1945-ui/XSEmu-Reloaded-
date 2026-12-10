@@ -1,7 +1,8 @@
 # Cambios de XSEmu Reloaded respecto a XSEmu
 
 XSEmu Reloaded es una versión modificada de [XSEmu](https://github.com/zortos293/XSEmu) (GPL-3.0-or-later).
-Base: XSEmu v0.7.1, commit `56518da0`. Cambios desde el 7 de diciembre de 2026. Esta lista cumple el
+Base: XSEmu v0.7.1, commit `56518da0`, con XSEmu v0.7.3 fusionada (commit `78213461`, que añade el runner jaxe
+al catálogo de upstream). Cambios desde el 7 de diciembre de 2026. Esta lista cumple el
 aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están en [CREDITOS.md](../../CREDITOS.md).
 
 ## Nombre y datos
@@ -469,6 +470,32 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
   - El selector segmentado se lee como un desplegable con su valor.
   - El buscador tiene nombre.
   - El elemento activo de la barra lateral también muestra el foco.
+
+## Fusión con XSEmu v0.7.3
+
+- Se fusionó XSEmu upstream hasta `78213461` (v0.7.3 más el runner jaxe en su catálogo). Entra lo que
+  no depende de qué runners haya: los **términos de cada runner** (`terms` en el catálogo, que hay que
+  aceptar antes de instalar, actualizar o adoptar; la fila «Términos» en Runners), los `fetches` de los
+  paquetes, la lectura de `readSetting` y las carpetas de partidas de otros runners en AppData y
+  LocalAppData para importar partidas. Los textos nuevos de upstream se traducen como los demás.
+- El catálogo sigue siendo solo larp de LarpCity, ahora con sus términos (larp, shaders de reemplazo,
+  Agility SDK, DLSS, FidelityFX, runtime de VC++, Streamline y D3DCompiler). Los runners que upstream
+  añadió (Clancy, VODKA, jaxe, larp Community 1.3.0 y su versión AMD, GIMZZY 4.0.0) no se incorporan.
+
+## Series X equilibrada
+
+- XSEmu Core se pensó para Series S (su perfil Series X solo amplía la memoria, 10.208 MiB frente a
+  7.998, y conserva la GPU de Lockhart) y upstream lo dio por descontinuado el 7-12-2026. Con larp la
+  consola es su propio `--console series-x`.
+- Nuevo interruptor **Ajustes → Consola → Adaptar Series X a este PC** (activado). Antes de cada
+  partida como Series X el lanzador ajusta, por juego y de forma reversible, solo ajustes reales de
+  larp según la memoria de vídeo y la RAM: hasta 2560x1440 y 512 MB de texturas con 12 GB o menos,
+  hasta 1920x1080 y el presupuesto de streaming bajo con 8 GB, y precarga y «conservar todos los
+  pipelines» desactivados si falta RAM. Nunca por encima del monitor (si «Analizar mi equipo» lo
+  conoce). Un valor que elijas tú se respeta; volver a Series S o apagar el interruptor lo deshace.
+- «Analizar mi equipo» propone, para un juego en Series X con 12 GB o menos, quedarse en Series X a
+  una resolución que quepa (perfiles Equilibrado y Calidad); pasar a Series S queda en el perfil Estable.
+- Los textos de la consola ya no hablan de XSEmu Core ni piden 64 GB para Series X.
 
 ## Aspecto
 

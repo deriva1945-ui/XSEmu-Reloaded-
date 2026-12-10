@@ -36,6 +36,7 @@
 #include <QLocalSocket>
 #include "DiscordPresence.h"
 #include "GameTuning.h"
+#include "PcScan.h"
 #include <QLocale>
 
 #include <atomic>
@@ -467,6 +468,25 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
             m_session.shviLog = bin.filePath(QStringLiteral("shvi/shvi.log"));
             m_session.shviFrom = RunnerReports::sizeOf(m_session.shviLog);
         }
+    }
+    // XSEmu Reloaded: a Series X run gets larp's memory settings for this PC (GameTuning::balanceSeriesX),
+    // reversibly; a Series S run takes them back. Before larp's files are written, so they carry them.
+    if (ModDeploy::isLarp(spec)) {
+        GameTuning::SeriesXPc pc;
+        if (m_hardware && m_hardware->ready()) {
+            pc.vramBytes = m_hardware->info().dedicatedVramBytes;
+            pc.ramBytes = m_hardware->info().totalRamBytes;
+        }
+        if (PcScan::Result scan; PcScan::load(Paths::launcherDataDir(), &scan)) {
+            pc.displayWidth = scan.display.width;
+            pc.displayHeight = scan.display.height;
+            if (!pc.vramBytes)
+                pc.vramBytes = scan.vramBytes;
+            if (!pc.ramBytes)
+                pc.ramBytes = scan.ramBytes;
+        }
+        if (const QString line = GameTuning::balanceSeriesX(m_settings, game.titleId(), spec, device, pc); !line.isEmpty())
+            note(line);
     }
     // XSEmu Reloaded: the settings larp's own files hold go there, with the game closed, and not
     // through the environment (which would win over the file and the F10 menu); read back at the end

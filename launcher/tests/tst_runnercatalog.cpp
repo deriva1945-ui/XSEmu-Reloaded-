@@ -14,6 +14,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QScopeGuard>
+#include <QSet>
 #include <QSignalSpy>
 #include <QTcpServer>
 #include <QTcpSocket>
@@ -133,6 +134,11 @@ private slots:
     void eachBuiltInRunnerSaysWhereItComesFromAndNeverNamesTheDownloadMirror();
     void setupStepsKeysAndRunnerArgumentsAreReadAndABrokenStepLeavesTheEntryOut();
     void theLinuxBlockIsReadAndForLinuxAppliesIt();
+    void clancyIsItsAuthorsGitHubPackageWithTheFilesItsLauncherFetches();
+    void termsAreReadAndABrokenOneLeavesTheEntryOut();
+    void everyBuiltInRunnerListsTheTermsItsFilesComeUnder();
+    void vodkaIsItsAuthorsGitHubPackageWithTheFilesItsLauncherFetches();
+    void jaxeIsItsAuthorsPackageFromTheCommunityMirrorWithItsLicencesAndXess();
 
 private:
     QTemporaryDir m_dir;
@@ -282,6 +288,15 @@ void TestRunnerCatalog::anEntryThatBreaksARuleIsLeftOutByName()
                                      {QStringLiteral("toFile"), QStringLiteral("b.txt")}, {QStringLiteral("oldPrefix"), QStringLiteral("A_")}, {QStringLiteral("newPrefix"), QStringLiteral("B_")}}}),
          QStringLiteral("fromRunner")},
         {with(releaseRunner(QStringLiteral("odd-tool")), QStringLiteral("toolchains"), QJsonArray{QStringLiteral("zig")}), QStringLiteral("zig")},
+        {with(releaseRunner(QStringLiteral("fetch-half")), QStringLiteral("fetches"),
+              QJsonArray{QJsonObject{{QStringLiteral("url"), QStringLiteral("https://example.org/a.zip")}, {QStringLiteral("sha256"), QString(64, QLatin1Char('b'))},
+                                     {QStringLiteral("to"), QStringLiteral("bin/a.dll")}, {QStringLiteral("member"), QStringLiteral("a.dll")}}}),
+         QStringLiteral("archiveSha256")},
+        {with(releaseRunner(QStringLiteral("fetch-out")), QStringLiteral("fetches"),
+              QJsonArray{QJsonObject{{QStringLiteral("url"), QStringLiteral("https://example.org/a.zip")}, {QStringLiteral("sha256"), QString(64, QLatin1Char('b'))},
+                                     {QStringLiteral("to"), QStringLiteral("bin/a.dll")}, {QStringLiteral("member"), QStringLiteral("../a.dll")},
+                                     {QStringLiteral("archiveSha256"), QString(64, QLatin1Char('c'))}}}),
+         QStringLiteral("member")},
         {with(releaseRunner(QStringLiteral("good")), QStringLiteral("name"), QStringLiteral("A second good")), QStringLiteral("taken")},
     };
     QJsonArray runners{good};
@@ -1066,8 +1081,8 @@ void TestRunnerCatalog::eachBuiltInRunnerSaysWhereItComesFromAndNeverNamesTheDow
     QVERIFY(byId.contains(QStringLiteral("larp")) && byId.contains(QStringLiteral("larp-gimzzy")));
     QCOMPARE(byId.value(QStringLiteral("larp"))->source.kind, Kind::Fluxer);
     QVERIFY(byId.value(QStringLiteral("larp"))->source.url.startsWith(QLatin1String("https://fluxer.com/channels/")));
-    QCOMPARE(byId.value(QStringLiteral("larp-gimzzy"))->source.kind, Kind::Discord);
-    QVERIFY(byId.value(QStringLiteral("larp-gimzzy"))->source.url.startsWith(QLatin1String("https://discord.com/channels/")));
+    QCOMPARE(byId.value(QStringLiteral("larp-gimzzy"))->source.kind, Kind::Fluxer);
+    QVERIFY(byId.value(QStringLiteral("larp-gimzzy"))->source.url.startsWith(QLatin1String("https://fluxer.com/channels/")));
     QVERIFY(byId.contains(QStringLiteral("larp-community")));
     QCOMPARE(byId.value(QStringLiteral("larp-community"))->source.url, QStringLiteral("https://github.com/larpcity/larp"));
     QVERIFY(byId.contains(QStringLiteral("darner")));
@@ -1097,8 +1112,11 @@ void TestRunnerCatalog::theLinuxBlockIsReadAndForLinuxAppliesIt()
     QCOMPARE(community.setup.size(), 1);
     const RunnerSpec onLinux = community.forLinux();
     QCOMPARE(onLinux.releaseTag, community.linuxBuild.releaseTag);
-    QCOMPARE(onLinux.assetName, QStringLiteral("larp-v1.2.3-linux.1-linux-FULL.zip"));
+    QCOMPARE(onLinux.assetName, community.linuxBuild.assetName);
+    QVERIFY(onLinux.assetName.contains(QStringLiteral("-linux-")));
     QCOMPARE(onLinux.assetSha256, community.linuxBuild.assetSha256);
+    QCOMPARE(onLinux.fileSha256, community.linuxBuild.fileSha256); // the Linux build's own larp.exe
+    QVERIFY(onLinux.fileSha256 != community.fileSha256);
     QCOMPARE(onLinux.executable, community.executable);
     QVERIFY(onLinux.setup.isEmpty()); // the NVIDIA driver profile means nothing under Proton
     QVERIFY(onLinux.recommendedFor(RunnerSpec::Vendor::Nvidia) && onLinux.recommendedFor(RunnerSpec::Vendor::Amd));
@@ -1108,7 +1126,7 @@ void TestRunnerCatalog::theLinuxBlockIsReadAndForLinuxAppliesIt()
     QCOMPARE(twice.assetName, onLinux.assetName);
     QCOMPARE(twice.disclaimer, onLinux.disclaimer);
 
-    for (const char* id : {"larp", "larp-amd", "larp-gimzzy", "sandbar", "darner"}) {
+    for (const char* id : {"larp", "larp-amd", "larp-gimzzy", "clancy", "vodka", "jaxe", "sandbar", "darner"}) {
         const RunnerSpec r = byId(id);
         QCOMPARE(r.linuxBuild.support, S::Experimental);
         const RunnerSpec l = r.forLinux();
@@ -1118,6 +1136,14 @@ void TestRunnerCatalog::theLinuxBlockIsReadAndForLinuxAppliesIt()
         QCOMPARE(l.recommendFor, RunnerSpec::Vendor::Any); // never recommended there
         QVERIFY(l.setup.isEmpty());
     }
+    // larp (Community)'s AMD build is Windows only: on Linux its Linux package serves AMD cards
+    const RunnerSpec communityAmd = byId("larp-community-amd");
+    QCOMPARE(communityAmd.repo, community.repo);
+    QVERIFY(communityAmd.assetName.contains(QStringLiteral("-amd-windows-amd-")));
+    QCOMPARE(communityAmd.recommendFor, RunnerSpec::Vendor::Amd);
+    QVERIFY(communityAmd.setup.isEmpty());
+    QCOMPARE(communityAmd.linuxBuild.support, S::None);
+    QCOMPARE(communityAmd.forLinux().recommendFor, RunnerSpec::Vendor::Any);
     const RunnerSpec lite = byId("victory-lite");
     QCOMPARE(lite.linuxBuild.support, S::None);
     QCOMPARE(lite.forLinux().recommendMaxVramBytes, quint64(0));
@@ -1294,6 +1320,245 @@ void TestRunnerCatalog::setupStepsKeysAndRunnerArgumentsAreReadAndABrokenStepLea
         QCOMPARE(args.at(args.indexOf(QStringLiteral("--card-budget")) + 1), QStringLiteral("6144"));
         QCOMPARE(args.last(), QStringLiteral("-skipToIIS"));
     }
+}
+
+// Clancy's release zip leaves the third-party DLLs to its own launcher; the catalog fetches the same
+// pinned files into the package with each licence beside them, and names no add-on switch.
+void TestRunnerCatalog::clancyIsItsAuthorsGitHubPackageWithTheFilesItsLauncherFetches()
+{
+    const RunnerCatalog c = RunnerCatalog::parse(RunnerCatalog::builtIn());
+    const auto it = std::find_if(c.runners.begin(), c.runners.end(), [](const RunnerSpec& r) { return r.id == QLatin1String("clancy"); });
+    QVERIFY(it != c.runners.end());
+    const RunnerSpec& clancy = *it;
+    QCOMPARE(clancy.repo, QStringLiteral("ka1qux/clancy-larp"));
+    QVERIFY(clancy.fromGitHub() && clancy.assetUrl.isEmpty()); // GitHub's own release download
+    QCOMPARE(clancy.source.url, QStringLiteral("https://github.com/ka1qux/clancy-larp"));
+    QCOMPARE(clancy.licence, QStringLiteral("GPL-3.0-or-later"));
+    QCOMPARE(clancy.assetName, QStringLiteral("Clancy-%1.zip").arg(clancy.releaseTag.mid(1)));
+    QCOMPARE(clancy.recommendFor, RunnerSpec::Vendor::Any);
+    QCOMPARE(clancy.executable, QStringLiteral("bin/clancy.exe"));
+    QVERIFY(std::any_of(clancy.fileSha256.cbegin(), clancy.fileSha256.cend(), [&clancy](const auto& file) { return file.first == clancy.executable; }));
+
+    QSet<QString> places;
+    for (const RunnerSpec::Fetch& f : clancy.fetches) {
+        QVERIFY2(f.url.startsWith(QLatin1String("https://")), qPrintable(f.url));
+        QVERIFY2(!places.contains(f.to), qPrintable(f.to));
+        places.insert(f.to);
+        QCOMPARE(f.member.isEmpty(), f.archiveSha256.isEmpty());
+    }
+    for (const char* dll : {"bin/D3D12/D3D12Core.dll", "bin/D3D12/d3d12SDKLayers.dll", "bin/fsr/amd_fidelityfx_loader_dx12.dll",
+                            "bin/fsr/amd_fidelityfx_upscaler_dx12.dll", "bin/fsr/amd_fidelityfx_framegeneration_dx12.dll", "bin/dlss/nvngx_dlss.dll",
+                            "bin/dlss/nvngx_dlssg.dll", "bin/xess/libxess_fg.dll", "bin/xess/libxell.dll"})
+        QVERIFY2(places.contains(QString::fromLatin1(dll)), dll);
+    // a licence beside every folder of third-party files
+    for (const char* folder : {"bin/D3D12/", "bin/fsr/", "bin/dlss/", "bin/xess/"}) {
+        QVERIFY2(std::any_of(places.cbegin(), places.cend(), [folder](const QString& to) {
+                     return to.startsWith(QLatin1String(folder)) && to.contains(QLatin1String("icense"), Qt::CaseInsensitive);
+                 }),
+                 folder);
+    }
+
+    QStringList set;
+    for (const auto& [name, value] : clancy.environment)
+        set << name;
+    for (const char* name : {"CLANCY_CACHE_DIR", "CLANCY_DATA_DIR", "CLANCY_FSR_PATH", "CLANCY_DLSS_PATH", "CLANCY_XESS_PATH"})
+        QVERIFY2(set.contains(QString::fromLatin1(name)), name);
+    for (const QString& name : clancy.clearEnvironment) {
+        QVERIFY2(name.startsWith(QLatin1String("CLANCY_")), qPrintable(name));
+        QVERIFY2(!set.contains(name), qPrintable(name));
+    }
+    // its store answers own no add-on whatever the environment says: there is no switch to set
+    QVERIFY(!(set + clancy.clearEnvironment).join(QLatin1Char(' ')).contains(QLatin1String("OWNED")));
+    QCOMPARE(clancy.setup.size(), 1);
+    QCOMPARE(clancy.setup.first().apply.args, (QStringList{QStringLiteral("nv-profile"), QStringLiteral("--mb"), QStringLiteral("2048")}));
+    QCOMPARE(clancy.mods.pluginsInto, QStringLiteral("{installDir}/mods"));
+}
+
+void TestRunnerCatalog::termsAreReadAndABrokenOneLeavesTheEntryOut()
+{
+    const auto term = [](const char* name, const char* licence, const char* from, const char* url) {
+        QJsonObject o{{QStringLiteral("name"), QLatin1String(name)}, {QStringLiteral("licence"), QLatin1String(licence)}, {QStringLiteral("from"), QLatin1String(from)}};
+        if (url)
+            o.insert(QStringLiteral("url"), QLatin1String(url));
+        return o;
+    };
+    const QJsonArray terms{term("Runner", "GPL-3.0-or-later", "runner", "https://example.org/LICENSE"),
+                           with(term("Upscaler", "Vendor licence", "fetch", "https://example.org/upscaler"), QStringLiteral("note"), QStringLiteral("Fetched at install.")),
+                           term("Shaders", "unknown", "package", nullptr), term("Toolchain", "MIT", "build", "https://example.org/mit"),
+                           term("Runtime part", "Vendor licence", "runtime", "https://example.org/runtime")};
+    const auto broken = [&](const QString& id, const QJsonObject& t) {
+        return with(releaseRunner(id), QStringLiteral("terms"), QJsonArray{terms.first(), t});
+    };
+    const QList<QPair<QJsonObject, QString>> bad = {
+        {broken(QStringLiteral("no-url"), term("Part", "MIT", "package", nullptr)), QStringLiteral("terms[].url is missing")},
+        {broken(QStringLiteral("unknown-with-url"), term("Part", "unknown", "package", "https://example.org/")), QStringLiteral("terms[].url is set for an unknown licence")},
+        {broken(QStringLiteral("http-url"), term("Part", "MIT", "package", "http://example.org/")), QStringLiteral("terms[].url is not an https URL")},
+        {broken(QStringLiteral("odd-from"), term("Part", "MIT", "somewhere", "https://example.org/")), QStringLiteral("terms[].from")},
+        {broken(QStringLiteral("no-name"), with(term("Part", "MIT", "package", "https://example.org/"), QStringLiteral("name"), QJsonValue(QJsonValue::Undefined))), QStringLiteral("terms[].name is missing")},
+        {broken(QStringLiteral("no-licence"), with(term("Part", "MIT", "package", "https://example.org/"), QStringLiteral("licence"), QJsonValue(QJsonValue::Undefined))), QStringLiteral("terms[].licence is missing")},
+        {with(releaseRunner(QStringLiteral("not-a-list")), QStringLiteral("terms"), QStringLiteral("MIT")), QStringLiteral("terms is not a list")},
+    };
+    QJsonArray runners{with(releaseRunner(QStringLiteral("with-terms")), QStringLiteral("terms"), terms), releaseRunner(QStringLiteral("without-terms"))};
+    for (const auto& [e, why] : bad)
+        runners << e;
+    const RunnerCatalog c = RunnerCatalog::parse(document(runners));
+    QVERIFY2(c.usable(), qPrintable(c.error));
+    QCOMPARE(c.runners.size(), 2);
+    QCOMPARE(c.skipped.size(), bad.size());
+    for (int i = 0; i < bad.size(); ++i)
+        QVERIFY2(c.skipped.at(i).contains(bad.at(i).second), qPrintable(c.skipped.at(i)));
+
+    const QList<RunnerSpec::Term>& read = c.runners.first().terms;
+    QCOMPARE(read.size(), 5);
+    QCOMPARE(read.at(0).from, RunnerSpec::Term::From::Runner);
+    QCOMPARE(read.at(0).licence, QStringLiteral("GPL-3.0-or-later"));
+    QCOMPARE(read.at(1).from, RunnerSpec::Term::From::Fetch);
+    QCOMPARE(read.at(1).url, QStringLiteral("https://example.org/upscaler"));
+    QCOMPARE(read.at(1).note, QStringLiteral("Fetched at install."));
+    QVERIFY(read.at(2).unknown() && read.at(2).url.isEmpty());
+    QCOMPARE(read.at(3).from, RunnerSpec::Term::From::Build);
+    QCOMPARE(read.at(4).from, RunnerSpec::Term::From::Runtime);
+    QCOMPARE(c.runners.first().termsKey().size(), 64);
+    // an entry with none has nothing to accept
+    QVERIFY(c.runners.at(1).terms.isEmpty());
+    QVERIFY(c.runners.at(1).termsKey().isEmpty());
+}
+
+void TestRunnerCatalog::everyBuiltInRunnerListsTheTermsItsFilesComeUnder()
+{
+    const RunnerCatalog c = RunnerCatalog::parse(RunnerCatalog::builtIn());
+    QVERIFY2(c.skipped.isEmpty(), qPrintable(c.skipped.join(QLatin1Char('\n'))));
+    for (const RunnerSpec& r : c.runners) {
+        QVERIFY2(!r.terms.isEmpty(), qPrintable(r.id));
+        QCOMPARE(r.terms.first().from, RunnerSpec::Term::From::Runner);
+        QVERIFY2(r.terms.first().licence.startsWith(r.licence), qPrintable(r.id));
+        QSet<QString> names;
+        for (const RunnerSpec::Term& t : r.terms) {
+            QVERIFY2(!names.contains(t.name), qPrintable(r.id + QLatin1String(": ") + t.name));
+            names.insert(t.name);
+            QVERIFY2(t.unknown() || t.url.startsWith(QLatin1String("https://")), qPrintable(r.id + QLatin1String(": ") + t.name));
+        }
+        // what the launcher fetches for it is listed as fetched
+        const bool fetched = std::any_of(r.terms.cbegin(), r.terms.cend(), [](const RunnerSpec::Term& t) { return t.from == RunnerSpec::Term::From::Fetch; });
+        QCOMPARE(fetched, !r.fetches.isEmpty() || !r.linuxBuild.prefixFiles.isEmpty());
+    }
+}
+
+// VODKA's release zip leaves the third-party DLLs to its own launcher; the catalog fetches the same pinned
+// files into the package with each licence beside them, and LARP_OWNED, which names add-ons owned, is
+// cleared and never set.
+void TestRunnerCatalog::vodkaIsItsAuthorsGitHubPackageWithTheFilesItsLauncherFetches()
+{
+    const RunnerCatalog c = RunnerCatalog::parse(RunnerCatalog::builtIn());
+    const auto it = std::find_if(c.runners.begin(), c.runners.end(), [](const RunnerSpec& r) { return r.id == QLatin1String("vodka"); });
+    QVERIFY(it != c.runners.end());
+    const RunnerSpec& vodka = *it;
+    QCOMPARE(vodka.repo, QStringLiteral("skuza-oss/vodka"));
+    QVERIFY(vodka.fromGitHub() && vodka.assetUrl.isEmpty()); // GitHub's own release download
+    QCOMPARE(vodka.source.url, QStringLiteral("https://github.com/skuza-oss/vodka"));
+    QCOMPARE(vodka.licence, QStringLiteral("GPL-3.0-or-later"));
+    QCOMPARE(vodka.assetName, QStringLiteral("vodka-win64.zip"));
+    QCOMPARE(vodka.recommendFor, RunnerSpec::Vendor::Any);
+    QCOMPARE(vodka.executable, QStringLiteral("vodka.exe"));
+    QVERIFY(std::any_of(vodka.fileSha256.cbegin(), vodka.fileSha256.cend(), [&vodka](const auto& file) { return file.first == vodka.executable; }));
+
+    QSet<QString> places;
+    for (const RunnerSpec::Fetch& f : vodka.fetches) {
+        QVERIFY2(f.url.startsWith(QLatin1String("https://")), qPrintable(f.url));
+        QVERIFY2(!places.contains(f.to), qPrintable(f.to));
+        places.insert(f.to);
+        QCOMPARE(f.member.isEmpty(), f.archiveSha256.isEmpty());
+    }
+    // what runtimes.rs installs, in the folders process.rs points vodka.exe at
+    for (const char* dll : {"D3D12/D3D12Core.dll", "SDL3.dll", "dlss/nvngx_dlss.dll", "dlss/nvngx_dlssd.dll", "dlss-int8/dlssg_sm86.dll",
+                            "dlss-int8/dlssg_sm86/runtime/nvngx_dlssg.dll", "streamline/sl.interposer.dll", "streamline/sl.common.dll",
+                            "streamline/sl.dlss_g.dll", "streamline/sl.reflex.dll", "streamline/sl.pcl.dll", "streamline/nvngx_dlssg.dll",
+                            "mfg/MFGUnlocker.dll", "fsr/amd_fidelityfx_loader_dx12.dll", "fsr/amd_fidelityfx_upscaler_dx12.dll",
+                            "fsr/amd_fidelityfx_framegeneration_dx12.dll"})
+        QVERIFY2(places.contains(QString::fromLatin1(dll)), dll);
+    // a licence beside every folder of third-party files, and SDL3's beside its DLL
+    for (const char* folder : {"D3D12/", "dlss/", "dlss-int8/", "streamline/", "mfg/", "fsr/", "sdl3-"}) {
+        QVERIFY2(std::any_of(places.cbegin(), places.cend(), [folder](const QString& to) {
+                     return to.startsWith(QLatin1String(folder)) && to.contains(QLatin1String("icense"), Qt::CaseInsensitive);
+                 }),
+                 folder);
+    }
+
+    QStringList set;
+    for (const auto& [name, value] : vodka.environment)
+        set << name;
+    for (const RunnerSpec::Option& o : vodka.options) {
+        for (const auto& [name, value] : o.environment)
+            set << name;
+    }
+    for (const RunnerSpec::Setting& s : vodka.settings)
+        set << s.variable;
+    for (const char* name : {"LARP_CACHE_DIR", "LARP_DATA_DIR", "LARP_DLSS_PATH", "LARP_FSR_PATH", "LARP_STREAMLINE_DIR", "LARP_DLSS_INT8_DIR"})
+        QVERIFY2(set.contains(QString::fromLatin1(name)), name);
+    QVERIFY(!set.join(QLatin1Char(' ')).contains(QLatin1String("OWNED")));
+    QVERIFY(vodka.clearEnvironment.contains(QStringLiteral("LARP_OWNED")));
+    for (const QString& name : vodka.clearEnvironment)
+        QVERIFY2(name.startsWith(QLatin1String("LARP_")), qPrintable(name));
+    QCOMPARE(vodka.setup.size(), 1);
+    QCOMPARE(vodka.setup.first().apply.args, QStringList{QStringLiteral("nvprofile")});
+    QCOMPARE(vodka.mods.pluginsInto, QStringLiteral("{installDir}/mods"));
+}
+
+// jaxe's package carries its third-party DLLs but not their licences, and leaves XeSS to its own
+// launcher: the catalog fetches those licences beside their parts and Intel's pinned XeSS files. Its
+// only home is the community mirror, whose name is shown instead of its host.
+void TestRunnerCatalog::jaxeIsItsAuthorsPackageFromTheCommunityMirrorWithItsLicencesAndXess()
+{
+    const RunnerCatalog c = RunnerCatalog::parse(RunnerCatalog::builtIn());
+    const auto it = std::find_if(c.runners.begin(), c.runners.end(), [](const RunnerSpec& r) { return r.id == QLatin1String("jaxe"); });
+    QVERIFY(it != c.runners.end());
+    const RunnerSpec& jaxe = *it;
+    QCOMPARE(jaxe.repo, QStringLiteral("MrEikka/jaxe"));
+    QCOMPARE(jaxe.forge, QStringLiteral("https://git.gtahub.st"));
+    QVERIFY(!jaxe.fromGitHub() && jaxe.assetUrl.isEmpty());
+    QCOMPARE(jaxe.downloadUrl(), QStringLiteral("https://git.gtahub.st/MrEikka/jaxe/releases/download/%1/jaxe-%1.zip").arg(jaxe.releaseTag));
+    QCOMPARE(jaxe.forgeName(), QStringLiteral("the community mirror"));
+    QCOMPARE(jaxe.source.label, QStringLiteral("the community mirror"));
+    QCOMPARE(jaxe.licence, QStringLiteral("GPL-3.0-or-later"));
+    QCOMPARE(jaxe.recommendFor, RunnerSpec::Vendor::Any);
+    QCOMPARE(jaxe.executable, QStringLiteral("bin/jaxe.exe"));
+    QVERIFY(std::any_of(jaxe.fileSha256.cbegin(), jaxe.fileSha256.cend(), [&jaxe](const auto& file) { return file.first == jaxe.executable; }));
+
+    QSet<QString> places;
+    for (const RunnerSpec::Fetch& f : jaxe.fetches) {
+        QVERIFY2(f.url.startsWith(QLatin1String("https://")), qPrintable(f.url));
+        QVERIFY2(!places.contains(f.to), qPrintable(f.to));
+        places.insert(f.to);
+        QCOMPARE(f.member.isEmpty(), f.archiveSha256.isEmpty());
+    }
+    for (const char* dll : {"bin/xess/libxess.dll", "bin/xess/libxess_fg.dll", "bin/xess/libxell.dll"})
+        QVERIFY2(places.contains(QString::fromLatin1(dll)), dll);
+    // the package's own DLLs are not fetched over it
+    for (const char* dll : {"bin/D3D12/D3D12Core.dll", "bin/fsr/amd_fidelityfx_upscaler_dx12.dll", "bin/SDL3.dll"})
+        QVERIFY2(!places.contains(QString::fromLatin1(dll)), dll);
+    // a licence beside every third-party part the package carries or the launcher fetches
+    for (const char* prefix : {"bin/D3D12/", "bin/fsr/", "bin/SDL3-", "bin/xess/", "optiscaler/", "licenses/D3D12MemoryAllocator", "licenses/NVIDIAImageScaling"}) {
+        QVERIFY2(std::any_of(places.cbegin(), places.cend(), [prefix](const QString& to) {
+                     return to.startsWith(QLatin1String(prefix)) && to.contains(QLatin1String("icense"), Qt::CaseInsensitive);
+                 }),
+                 prefix);
+    }
+
+    QHash<QString, QString> set;
+    for (const auto& [name, value] : jaxe.environment)
+        set.insert(name, value);
+    for (const char* name : {"JAXE_CACHE_DIR", "JAXE_DATA_DIR", "JAXE_FSR_PATH", "JAXE_DLSS_PATH", "JAXE_XESS_PATH"})
+        QVERIFY2(set.contains(QString::fromLatin1(name)), name);
+    QCOMPARE(set.value(QStringLiteral("JAXE_OWNED_ADDONS")), QStringLiteral("0"));
+    for (const QString& name : jaxe.clearEnvironment) {
+        QVERIFY2(name.startsWith(QLatin1String("JAXE_")), qPrintable(name));
+        QVERIFY2(!set.contains(name), qPrintable(name));
+    }
+    QVERIFY(jaxe.clearEnvironment.contains(QStringLiteral("JAXE_ULTRAWIDE_DLL")));
+    QCOMPARE(jaxe.terms.first().name, QStringLiteral("jaxe"));
+    QCOMPARE(jaxe.setup.size(), 1);
+    QCOMPARE(jaxe.setup.first().apply.args, (QStringList{QStringLiteral("nv-profile"), QStringLiteral("--mb"), QStringLiteral("2048")}));
+    QCOMPARE(jaxe.mods.pluginsInto, QStringLiteral("{installDir}/mods"));
 }
 
 QTEST_GUILESS_MAIN(TestRunnerCatalog)

@@ -319,6 +319,8 @@ private slots:
         RunnerManager m;
         QSignalSpy done(&m, &RunnerManager::installFinished);
         QString why;
+        // upstream v0.7.3: nothing installs before the player accepts the terms its files come under
+        QVERIFY(m.acceptTerms(kId, m.spec(kId)->termsKey()));
         QVERIFY2(m.installChosen(kId, entry, &why), qPrintable(why));
         QVERIFY(done.wait(60000));
         const QString log = QString::fromUtf8(readAll(m.installLogPath(kId)));
