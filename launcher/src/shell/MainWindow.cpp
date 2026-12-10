@@ -132,6 +132,7 @@ MainWindow::MainWindow(Services& services, QWidget* parent)
     connect(m_library, &LibraryPage::detailsRequested, this, &MainWindow::showGameDetails);
     connect(m_library, &LibraryPage::addGamesRequested, this, &MainWindow::addGameFolder);
     connect(m_library, &LibraryPage::nowPlayingRequested, this, &MainWindow::enterInGame);
+    connect(m_library, &LibraryPage::tvModeRequested, this, &MainWindow::openTvMode); // XSEmu Reloaded
     connect(m_settings, &SettingsPage::addGamesRequested, this, &MainWindow::addGameFolder);
     connect(m_details, &GameDetailsPage::back, this, [this] { showPage(Page::Library); });
     connect(m_details, &GameDetailsPage::playRequested, this, &MainWindow::play);

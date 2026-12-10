@@ -4,6 +4,8 @@
 #include "SaveSnapshots.h"
 #include "SaveTransfer.h"
 #include "app/Services.h"
+#include "widgets/Button.h"
+#include "widgets/OfferLine.h"
 #include "shell/MainWindow.h"
 #include "theme/Theme.h"
 #include "widgets/ProgressBlock.h"
@@ -83,6 +85,7 @@ private slots:
     void customRunnerIsASaveSourceAndTarget();
     void theSavesShownAreThoseOfThePickedGame();
     void anotherPcThatPlayedAfterIsNamed();
+    void oneDriveIsOfferedOnceAsTheCloudFolder();
 };
 
 void TestSavesPage::savesPageTransfersAndRestoresASlot()
@@ -300,6 +303,59 @@ void TestSavesPage::anotherPcThatPlayedAfterIsNamed()
     picker->setCurrentIndex(picker->findData(second.package));
     picker->setCurrentIndex(picker->findData(first.package));
     QTRY_VERIFY(w.findChild<QLabel*>(QStringLiteral("cloudConflict")));
+}
+
+// with OneDrive on the PC and no cloud folder, the save history offers it in one line, once; the answer
+// "Use OneDrive" makes it the cloud folder
+void TestSavesPage::oneDriveIsOfferedOnceAsTheCloudFolder()
+{
+    QTemporaryDir roots;
+    QVERIFY(roots.isValid());
+    qputenv("XSEMU_LAUNCHER_DATA", roots.filePath(QStringLiteral("app")).toUtf8());
+    qputenv("XCL_DATA_ROOT", roots.filePath(QStringLiteral("core")).toUtf8());
+    qputenv("XSEMU_RUNNERS_DIR", roots.filePath(QStringLiteral("runners")).toUtf8());
+    qputenv("XCL_DXIL_CACHE", roots.filePath(QStringLiteral("dxil")).toUtf8());
+    const QString oneDrive = roots.filePath(QStringLiteral("OneDrive"));
+    QVERIFY(QDir().mkpath(oneDrive));
+    const QByteArray realOneDrive = qgetenv("OneDrive");
+    qputenv("OneDrive", oneDrive.toUtf8());
+    Theme::instance().install(*qApp);
+    Services s;
+    s.settings.setFirstLaunchDone(true);
+    QVERIFY(s.settings.saveCloudFolder().isEmpty());
+    MainWindow w(s);
+    w.resize(1280, 720);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    w.showPage(Page::Saves);
+    const SaveTransfer::Title first = addGame(s, roots.path(), QStringLiteral("ContosoStudios.SaveFixture"), QStringLiteral("1A2B3C4D"));
+    const SaveTransfer::Title second = addGame(s, roots.path(), QStringLiteral("FabrikamGames.OtherFixture"), QStringLiteral("0BADF00D"));
+    const QString folder = SaveSnapshots::root(Paths::launcherDataDir()) + QLatin1Char('/') + first.package + QStringLiteral("/larp/20261201-100000");
+    QVERIFY(QDir().mkpath(folder + QStringLiteral("/saves")));
+    QFile f(folder + QStringLiteral("/snapshot.json"));
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write(QJsonDocument(QJsonObject{{QStringLiteral("reason"), QStringLiteral("session")}}).toJson());
+    f.close();
+    auto* picker = w.findChild<QComboBox*>(QStringLiteral("savesGame"));
+    QVERIFY(picker);
+    QTRY_COMPARE(picker->count(), 2);
+    picker->setCurrentIndex(picker->findData(second.package));
+    picker->setCurrentIndex(picker->findData(first.package));
+    QTRY_VERIFY(w.findChild<OfferLine*>(QStringLiteral("saveCloudOffer")));
+    QVERIFY(s.settings.offered(QStringLiteral("saveCloud")));
+    // still there after the page draws again, until it is answered
+    picker->setCurrentIndex(picker->findData(second.package));
+    picker->setCurrentIndex(picker->findData(first.package));
+    // the rows answer once the new title's scan has landed
+    QTRY_VERIFY(w.findChild<OfferLine*>(QStringLiteral("saveCloudOffer"))
+                && w.findChild<OfferLine*>(QStringLiteral("saveCloudOffer"))->yesButton()->isEnabled());
+    w.findChild<OfferLine*>(QStringLiteral("saveCloudOffer"))->yesButton()->click();
+    QCOMPARE(s.settings.saveCloudFolder(), oneDrive);
+    QTRY_VERIFY(!w.findChild<OfferLine*>(QStringLiteral("saveCloudOffer")));
+    if (realOneDrive.isEmpty())
+        qunsetenv("OneDrive");
+    else
+        qputenv("OneDrive", realOneDrive);
 }
 
 QTEST_MAIN(TestSavesPage)

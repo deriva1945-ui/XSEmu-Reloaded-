@@ -20,6 +20,7 @@
 #include "widgets/Shell.h"
 #include "widgets/Dialog.h"
 #include "widgets/InfoNote.h"
+#include "widgets/OfferLine.h"
 #include "widgets/PageHeader.h"
 #include "widgets/ProgressBlock.h"
 #include "widgets/Text.h"
@@ -454,6 +455,27 @@ void SavesPage::render(const QList<Inventory>& inventory)
             if (!std::exchange(first, false))
                 layout->addWidget(Panel::rule());
             layout->addWidget(label);
+        }
+        // XSEmu Reloaded: OneDrive offered once as the cloud folder, while none is chosen; until it is
+        // answered it stays through this run's refreshes
+        const QString oneDrive = qEnvironmentVariable("OneDrive");
+        if (cloud.isEmpty() && !oneDrive.isEmpty() && QFileInfo(oneDrive).isDir()
+            && (m_cloudOfferLive || !m_s.settings.offered(QStringLiteral("saveCloud")))) {
+            m_s.settings.setOffered(QStringLiteral("saveCloud"));
+            m_cloudOfferLive = true;
+            auto* offer = new OfferLine(XT("OneDrive is on this PC. Keep a copy of each of these there too, so another PC can bring them back?"),
+                                        XT("Use OneDrive"));
+            offer->setObjectName(QStringLiteral("saveCloudOffer"));
+            offer->setContentsMargins(16, 10, 16, 10);
+            if (!std::exchange(first, false))
+                layout->addWidget(Panel::rule());
+            layout->addWidget(offer);
+            connect(offer, &OfferLine::accepted, this, [this, oneDrive] {
+                m_cloudOfferLive = false;
+                m_s.settings.setSaveCloudFolder(oneDrive);
+                QTimer::singleShot(0, this, &SavesPage::refresh);
+            });
+            connect(offer, &OfferLine::declined, this, [this] { m_cloudOfferLive = false; });
         }
         for (const SaveSnapshots::Snapshot& snap : snapshots) {
             if (!std::exchange(first, false))

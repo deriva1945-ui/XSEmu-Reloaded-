@@ -208,6 +208,10 @@ public:
     QString discordCoverAsset() const;
     void setDiscordCoverAsset(const QString& name);
     // Whether the one-time offer at Play was shown (DiscordPresence::takeOffer): never asked again.
+    // XSEmu Reloaded: a feature offered once in its own line (OfferLine), by name ("tvMode", "saveCloud"):
+    // never offered again once it was shown
+    bool offered(const QString& name) const;
+    void setOffered(const QString& name);
     bool discordOffered() const;
     void setDiscordOffered(bool shown);
     // Plan 6: whether the deep diagnosis offered Performance Log Users once (DeepDiagnosis): never asked again.

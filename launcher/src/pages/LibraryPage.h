@@ -41,9 +41,11 @@ signals:
     void detailsRequested(const Game& game);
     void addGamesRequested();
     void nowPlayingRequested();
+    void tvModeRequested(); // XSEmu Reloaded: the gamepad offer's "Open TV mode"
 
 protected:
     void resizeEvent(QResizeEvent*) override;
+    void showEvent(QShowEvent*) override;
     bool eventFilter(QObject* o, QEvent* e) override;
     void dragEnterEvent(QDragEnterEvent*) override;
     void dragLeaveEvent(QDragLeaveEvent*) override;
@@ -67,6 +69,7 @@ private:
     Button* m_resume;
     Button* m_stop;
     QWidget* m_discordOffer = nullptr;
+    QWidget* m_offers = nullptr; // XSEmu Reloaded: OfferLines, under the banner
     Shell* m_games;
     Label* m_sectionHint;
     SortButton* m_sort;

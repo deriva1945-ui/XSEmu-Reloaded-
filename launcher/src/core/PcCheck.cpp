@@ -160,8 +160,16 @@ QList<Item> scanItems(const PcScan::Result& scan)
     return out;
 }
 
+namespace {
+int s_gamepadsForTests = -1;
+}
+
+void setGamepadsForTests(int count) { s_gamepadsForTests = count; }
+
 int connectedGamepads()
 {
+    if (s_gamepadsForTests >= 0)
+        return s_gamepadsForTests;
 #ifdef Q_OS_WIN
     // XINPUT_STATE is 16 bytes; XInputGetState answers ERROR_SUCCESS for a connected pad
     struct State {

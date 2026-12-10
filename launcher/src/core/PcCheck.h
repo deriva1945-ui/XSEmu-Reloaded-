@@ -34,6 +34,8 @@ QList<Item> scanItems(const PcScan::Result& scan);
 // This PC's Windows and the pads XInput sees now (xinput1_4.dll from System32, loaded only for this).
 Input current();
 int connectedGamepads();
+// Tests: the pad count connectedGamepads() answers (-1, the default, reads XInput)
+void setGamepadsForTests(int count);
 
 // The runner the GPU's vendor suits: "larp" (NVIDIA), "larp-amd" (AMD), empty when neither.
 QString runnerForVendor(quint32 vendorId);

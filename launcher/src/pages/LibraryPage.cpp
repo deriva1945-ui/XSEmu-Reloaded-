@@ -5,6 +5,8 @@
 #include "PageScaffold.h"
 #include "app/Services.h"
 #include "core/Format.h"
+#include "core/PcCheck.h"
+#include "widgets/OfferLine.h"
 #include "core/ShaderCacheInfo.h"
 #include "shell/LaunchErrors.h"
 #include "widgets/Badge.h"
@@ -289,6 +291,12 @@ LibraryPage::LibraryPage(Services& services, QWidget* parent)
 
     page.content->addWidget(m_hero);
     page.content->addWidget(m_banner);
+    m_offers = new QWidget;
+    m_offers->setObjectName(QStringLiteral("libraryOffers"));
+    auto* offers = new QVBoxLayout(m_offers);
+    offers->setContentsMargins(0, 0, 0, 0);
+    m_offers->hide();
+    page.content->addWidget(m_offers);
 
     // All games / Results for "...": the grid in a shell, the sort menu in its strip
     m_games->addHeaderWidget(m_sectionHint);
@@ -503,6 +511,26 @@ void LibraryPage::rebuild()
     m_columns = 0;
     layoutGrid();
     refreshState();
+}
+
+// XSEmu Reloaded: TV mode offered once, the first time the library opens with a gamepad connected and
+// nothing playing; Settings → Accessibility and the sidebar keep it after that
+void LibraryPage::showEvent(QShowEvent* e)
+{
+    QWidget::showEvent(e);
+    if (m_s.settings.offered(QStringLiteral("tvMode")) || m_s.settings.tvModeAtStart()
+        || m_s.emulator.state() != EmulatorController::State::Idle || PcCheck::connectedGamepads() <= 0)
+        return;
+    m_s.settings.setOffered(QStringLiteral("tvMode"));
+    auto* offer = new OfferLine(XT("A gamepad is connected. Pick and play games with it in TV mode?"), XT("Open TV mode"));
+    offer->setObjectName(QStringLiteral("tvModeOffer"));
+    m_offers->layout()->addWidget(offer);
+    m_offers->show();
+    connect(offer, &OfferLine::accepted, this, [this] {
+        m_offers->hide();
+        emit tvModeRequested();
+    });
+    connect(offer, &OfferLine::declined, m_offers, &QWidget::hide);
 }
 
 void LibraryPage::offerDiscord()

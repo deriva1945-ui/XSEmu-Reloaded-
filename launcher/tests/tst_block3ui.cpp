@@ -8,6 +8,16 @@
 #include "theme/Theme.h"
 #include "widgets/Button.h"
 #include "widgets/Toggle.h"
+#include "core/PcCheck.h"
+#include "shell/MainWindow.h"
+#include "widgets/ChoiceCard.h"
+#include "widgets/OfferLine.h"
+#include "widgets/SearchBox.h"
+#include "widgets/SegmentedControl.h"
+
+#include <QAccessibleInterface>
+#include <QLineEdit>
+#include <QVBoxLayout>
 
 #include <QAccessible>
 #include <cmath>
@@ -26,6 +36,8 @@ private slots:
     void textScale();
     void highContrastMeetsTheRatio();
     void controlsHaveNamesForScreenReaders();
+    void keyboardReachesEveryControlAndShowsIt();
+    void gamepadOffersTvModeOnce();
 
 private:
     QTemporaryDir m_dir;
@@ -174,6 +186,81 @@ void TestBlock3Ui::controlsHaveNamesForScreenReaders()
     own->setAccessibleName(QStringLiteral("Its own name"));
     row.addControl(own);
     QCOMPARE(own->accessibleName(), QStringLiteral("Its own name"));
+}
+
+// Tab walks the controls in the order they are laid out, each one a screen reader can name, and the
+// focus ring is the same accent pen everywhere, firmer in high contrast
+void TestBlock3Ui::keyboardReachesEveryControlAndShowsIt()
+{
+    QWidget host;
+    auto* v = new QVBoxLayout(&host);
+    auto* search = new SearchBox(QStringLiteral("Search games"));
+    auto* seg = new SegmentedControl({QStringLiteral("Default"), QStringLiteral("On"), QStringLiteral("Off")});
+    seg->setAccessibleName(QStringLiteral("Frame generation"));
+    auto* toggle = new Toggle;
+    toggle->setAccessibleName(QStringLiteral("Offline mode"));
+    auto* card = new ChoiceCard(QStringLiteral("Series X"), QStringLiteral("Higher resolution targets"), QStringLiteral("Needs more memory."));
+    auto* button = new Button(QStringLiteral("Play"));
+    for (QWidget* w : {static_cast<QWidget*>(search), static_cast<QWidget*>(seg), static_cast<QWidget*>(toggle), static_cast<QWidget*>(card), static_cast<QWidget*>(button)})
+        v->addWidget(w);
+    host.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&host));
+    host.activateWindow();
+    search->setFocus(Qt::TabFocusReason);
+    QTRY_VERIFY(search->findChild<QLineEdit*>()->hasFocus());
+    const QList<QWidget*> order{seg, toggle, card, button};
+    for (QWidget* expected : order) {
+        QTest::keyClick(QApplication::focusWidget(), Qt::Key_Tab);
+        QCOMPARE(QApplication::focusWidget(), expected);
+    }
+    for (QWidget* w : {static_cast<QWidget*>(search->findChild<QLineEdit*>()), static_cast<QWidget*>(seg), static_cast<QWidget*>(toggle), static_cast<QWidget*>(card), static_cast<QWidget*>(button)}) {
+        QAccessibleInterface* a = QAccessible::queryAccessibleInterface(w);
+        QVERIFY(a);
+        QVERIFY2(!a->text(QAccessible::Name).isEmpty(), qPrintable(QString::fromLatin1(w->metaObject()->className())));
+    }
+    QAccessibleInterface* segA = QAccessible::queryAccessibleInterface(seg);
+    QCOMPARE(segA->text(QAccessible::Value), QStringLiteral("Default"));
+    seg->setFocus(Qt::TabFocusReason);
+    QTest::keyClick(seg, Qt::Key_Right);
+    QCOMPARE(segA->text(QAccessible::Value), QStringLiteral("On"));
+    QCOMPARE(card->accessibleDescription(), QStringLiteral("Higher resolution targets Needs more memory."));
+
+    QCOMPARE(Theme::focusPen().color(), Theme::instance().palette().accent);
+    QCOMPARE(Theme::focusPen().widthF(), 2.0);
+    Theme::instance().setHighContrast(true);
+    QCOMPARE(Theme::focusPen().widthF(), 3.0);
+    Theme::instance().setHighContrast(false);
+}
+
+// with a gamepad connected, the library offers TV mode in one line, once; "Open TV mode" opens it
+void TestBlock3Ui::gamepadOffersTvModeOnce()
+{
+    PcCheck::setGamepadsForTests(1);
+    Services s;
+    s.settings.setFirstLaunchDone(true);
+    s.settings.setArtLookups(false);
+    {
+        MainWindow w(s);
+        w.resize(1280, 800);
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+        auto* offer = w.findChild<OfferLine*>(QStringLiteral("tvModeOffer"));
+        QTRY_VERIFY(offer && offer->isVisible());
+        QVERIFY(s.settings.offered(QStringLiteral("tvMode")));
+        offer->yesButton()->click();
+        QVERIFY(!offer->isVisible());
+        auto* tv = w.findChild<TvMode*>();
+        QTRY_VERIFY(tv && tv->isVisible());
+    }
+    {
+        MainWindow w(s);
+        w.resize(1280, 800);
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+        QTest::qWait(50);
+        QVERIFY(!w.findChild<OfferLine*>(QStringLiteral("tvModeOffer"))); // offered once only
+    }
+    PcCheck::setGamepadsForTests(-1);
 }
 
 QTEST_MAIN(TestBlock3Ui)

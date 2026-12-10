@@ -2003,7 +2003,7 @@ void GameDetailsPage::addToSteam()
     poll->setInterval(2000);
     connect(poll, &QTimer::timeout, d, checkSteam);
     poll->start();
-    connect(add, &Button::clicked, d, [this, d, game, userDir, status] {
+    connect(add, &Button::clicked, d, [this, game, userDir, status, poll, add, cancel] {
         const QString exe = QDir::toNativeSeparators(QCoreApplication::applicationFilePath());
         SteamShortcuts::Shortcut sc;
         sc.appName = game.title();
@@ -2022,16 +2022,15 @@ void GameDetailsPage::addToSteam()
             status->show();
             return;
         }
-        d->dismiss();
-        auto* ok = new Dialog(window(), 460);
-        ok->setTitle(XT("Added to Steam"));
-        auto* l = new Label(XT("Open Steam: %1 is in your library with %2 artwork file(s).").arg(game.title()).arg(done.art), Label::Style::Small, Theme::Role::Text2);
-        l->setWordWrap(true);
-        ok->body()->addWidget(l);
-        auto* close = new Button(XT("Close"), Button::Variant::Primary, Button::Size::Small);
-        connect(close, &Button::clicked, ok, &Dialog::dismiss);
-        ok->addButton(close);
-        ok->open();
+        // XSEmu Reloaded: the result in the same dialog, not a second one on top
+        poll->stop();
+        status->setRole(Theme::Role::Success);
+        status->setText(XT("Open Steam: %1 is in your library with %2 artwork file(s).").arg(game.title()).arg(done.art));
+        status->show();
+        add->hide();
+        cancel->setText(XT("Close"));
+        cancel->setVariant(Button::Variant::Primary);
+        cancel->setFocus(Qt::OtherFocusReason);
     });
     d->addButton(add);
     d->open();
