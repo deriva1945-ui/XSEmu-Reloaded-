@@ -378,6 +378,14 @@ Plan «escáner del equipo», tareas 1 a 3, en `reloaded`.
   (22 ms) con la misma carga, así que no es una regresión. El cierre de fake-xsemu con 0xC0000409
   (cuadro de Qt sin plugin de plataforma) lo corrigió el commit `963cfbb1`.
 
+- **Pasada «implícito y accesible»**:
+  - Ofertas de una línea: `OfferLine` y `AppSettings::offered`; pruebas `gamepadOffersTvModeOnce`
+    (`tst_block3ui`) y `oneDriveIsOfferedOnceAsTheCloudFolder` (`tst_savespage`).
+  - «Añadir a Steam» en un solo diálogo.
+  - Foco y nombres: prueba `keyboardReachesEveryControlAndShowsIt` (orden de Tab, nombres, valor del
+    selector, grosor del foco).
+  - 5 textos nuevos en los 12 idiomas (`scripts/i18n_data/feat2*`).
+
 ## Aviso
 
 Durante la sesión se instaló el paquete de Python `jsonschema` (con `pip`) para ejecutar el

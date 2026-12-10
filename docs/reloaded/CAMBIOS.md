@@ -413,6 +413,22 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
 - "Actualizar" abre primero un diálogo con las notas de la versión y el enlace a su página; solo se
   instala con "Instalar la actualización".
 
+## Más fácil de descubrir y de usar sin ratón
+
+- **Ofertas de una línea**: una función que no se ve se ofrece una sola vez, en su momento, en una
+  línea dentro de la página con «Sí» y «No, gracias» (`widgets/OfferLine`), nunca en un diálogo.
+  - Con un mando conectado, la Biblioteca ofrece el modo TV.
+  - Con OneDrive en el PC y sin carpeta en la nube, el historial de partidas ofrece usar OneDrive.
+    Sigue desactivado hasta que se dice que sí.
+- **Menos avisos**: «Añadir a Steam» muestra el resultado en el mismo diálogo, no en un segundo.
+- **Teclado y lector de pantalla**:
+  - El anillo de foco es el mismo en todos los controles (`Theme::focusPen`), más grueso en alto
+    contraste.
+  - Las tarjetas de elección se alcanzan con Tab y se leen con su descripción.
+  - El selector segmentado se lee como un desplegable con su valor.
+  - El buscador tiene nombre.
+  - El elemento activo de la barra lateral también muestra el foco.
+
 ## Aspecto
 
 - Paleta roja, negra y gris (claro y oscuro); logotipo en rojo.
