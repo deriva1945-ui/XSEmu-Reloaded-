@@ -41,9 +41,14 @@ struct Package {
     QJsonObject json;   // paquete.json as it was read
 };
 
-// The package the launcher carries: <application folder>\mods\AlicuecanoV6, or XSEMU_MODMENU_PACKAGE when
-// set (tests).
+// The package in use: XSEMU_MODMENU_PACKAGE when set (tests); else the newer (ModMenuUpdate::compareVersions)
+// of shippedDir() and updatesDir() that reads, the shipped one when they are the same version.
 QString bundledDir();
+// XSEmu Reloaded (2026-12-10): the package the launcher carries, <application folder>\mods\AlicuecanoV6.
+QString shippedDir();
+// Where the mod menu's own updates go (ModMenuUpdate): <mods>\paquetes\AlicuecanoV6, in the launcher's
+// data, so neither a launcher update nor a rebuild touches it.
+QString updatesDir();
 // Reads <dir>\paquete.json (a UTF-8 BOM is allowed). False with *error when it is missing, unreadable or
 // names a file outside the package.
 bool readPackage(const QString& dir, Package* out, QString* error);

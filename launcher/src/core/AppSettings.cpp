@@ -128,6 +128,26 @@ AppSettings::AppSettings(const QString& iniPath, QObject* parent)
         m_settings->setValue(migrated, true);
         m_settings->sync();
     }
+    // XSEmu Reloaded (2026-12-10), once: update checks are now off by default (nothing leaves the PC unless
+    // the player turns it on); an install that already ran with the old default keeps them as they were
+    const QString updatesOff = QStringLiteral("migrations/updatesOffByDefault");
+    if (!m_settings->value(updatesOff, false).toBool()) {
+        const QString key = QLatin1String(Key::CheckForUpdates);
+        if (!m_settings->contains(key) && m_settings->value(QLatin1String(Key::FirstLaunchDone), false).toBool())
+            m_settings->setValue(key, true);
+        m_settings->setValue(updatesOff, true);
+        m_settings->sync();
+    }
+}
+
+bool AppSettings::takeMigration(const char* name)
+{
+    const QString key = QString::fromLatin1(name);
+    if (m_settings->value(key, false).toBool())
+        return false;
+    m_settings->setValue(key, true);
+    m_settings->sync();
+    return true;
 }
 
 AppSettings::~AppSettings() = default;
@@ -751,7 +771,7 @@ void AppSettings::setLastRun(const QString& titleId, const QVariantMap& run)
     write(Key::PlayStats, QString::fromUtf8(QJsonDocument(QJsonObject::fromVariantMap(all)).toJson(QJsonDocument::Compact)));
 }
 
-bool AppSettings::checkForUpdates() const { return read(Key::CheckForUpdates, true).toBool(); }
+bool AppSettings::checkForUpdates() const { return read(Key::CheckForUpdates, false).toBool(); }
 void AppSettings::setCheckForUpdates(bool on) { write(Key::CheckForUpdates, on); }
 
 bool AppSettings::prereleaseUpdates() const

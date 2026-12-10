@@ -20,10 +20,28 @@ project(XSEmuReloaded VERSION ${XSEMU_LAUNCHER_FAMILY} DESCRIPTION "XSEmu Reload
 # as its updates, and whose runners/catalog.json it reads. Empty: no launcher update check and no
 # remote runner list, only the one built in (the runner pins can still be checked against larp's own
 # releases). Set it once the project has its own repository.
-set(XSEMU_UPDATE_REPOSITORY "" CACHE STRING "GitHub owner/name of XSEmu Reloaded's releases; empty: none")
-if(XSEMU_UPDATE_REPOSITORY AND NOT XSEMU_UPDATE_REPOSITORY MATCHES "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
-    message(FATAL_ERROR "XSEMU_UPDATE_REPOSITORY '${XSEMU_UPDATE_REPOSITORY}' must be owner/name")
+# XSEmu Reloaded (2026-12-10): the defaults live in Repositorios.cmake, the one place to edit; a value given
+# here (-D...) wins. One that starts with "OWNER/" is the placeholder and the launcher treats it as none.
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/Repositorios.cmake")
+set(XSEMU_UPDATE_REPOSITORY "" CACHE STRING "GitHub owner/name of XSEmu Reloaded's releases; empty: Repositorios.cmake")
+set(XSEMU_MODMENU_REPOSITORY "" CACHE STRING "GitHub owner/name of the AlicuecanoV6 mod menu's releases; empty: Repositorios.cmake")
+set(XSEMU_UPDATE_REPOSITORY_USED "${XSEMU_UPDATE_REPOSITORY}")
+if(NOT XSEMU_UPDATE_REPOSITORY_USED)
+    set(XSEMU_UPDATE_REPOSITORY_USED "${XSEMU_DEFAULT_UPDATE_REPOSITORY}")
 endif()
+set(XSEMU_MODMENU_REPOSITORY_USED "${XSEMU_MODMENU_REPOSITORY}")
+if(NOT XSEMU_MODMENU_REPOSITORY_USED)
+    set(XSEMU_MODMENU_REPOSITORY_USED "${XSEMU_DEFAULT_MODMENU_REPOSITORY}")
+endif()
+foreach(_repo IN ITEMS XSEMU_UPDATE_REPOSITORY_USED XSEMU_MODMENU_REPOSITORY_USED)
+    if(${_repo} AND NOT ${_repo} MATCHES "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+        message(FATAL_ERROR "${_repo} '${${_repo}}' must be owner/name")
+    endif()
+endforeach()
+if(XSEMU_UPDATE_REPOSITORY_USED MATCHES "^OWNER/")
+    set(XSEMU_UPDATE_REPOSITORY_USED "")
+endif()
+message(STATUS "Launcher releases: '${XSEMU_UPDATE_REPOSITORY_USED}'; mod menu releases: '${XSEMU_MODMENU_REPOSITORY_USED}'")
 set(XSEMU_EXECUTABLE_NAME "XSEmuReloaded")
 
 set(CMAKE_CXX_STANDARD 17)
@@ -164,6 +182,7 @@ add_library(xsemu_core STATIC
     src/core/LarpSettingsMap.cpp src/core/LarpSettingsMap.h src/core/LarpIni.cpp src/core/LarpIni.h src/core/LarpSettingsSync.cpp src/core/LarpSettingsSync.h "${XSEMU_LARP_SETTINGS_MAP_CPP}"
     src/core/ModLibrary.cpp src/core/ModLibrary.h
     src/core/ModMenu.cpp src/core/ModMenu.h
+    src/core/ModMenuUpdate.cpp src/core/ModMenuUpdate.h
     src/core/NativeWindow.cpp src/core/NativeWindow.h
     src/core/NvidiaProfile.cpp src/core/NvidiaProfile.h
     src/core/Language.cpp src/core/Language.h i18n/i18n.qrc
@@ -211,7 +230,8 @@ target_include_directories(xsemu_core PUBLIC src src/core)
 # NVAPI's public headers (MIT, NVIDIA), for NvidiaProfile; the driver's nvapi64.dll is loaded at run time
 target_include_directories(xsemu_core SYSTEM PRIVATE third_party/nvapi)
 target_compile_definitions(xsemu_core PUBLIC XSEMU_VERSION="${XSEMU_LAUNCHER_VERSION}"
-    XSEMU_UPDATE_REPOSITORY="${XSEMU_UPDATE_REPOSITORY}" XSEMU_EXECUTABLE_NAME="${XSEMU_EXECUTABLE_NAME}")
+    XSEMU_UPDATE_REPOSITORY="${XSEMU_UPDATE_REPOSITORY_USED}" XSEMU_MODMENU_REPOSITORY="${XSEMU_MODMENU_REPOSITORY_USED}"
+    XSEMU_EXECUTABLE_NAME="${XSEMU_EXECUTABLE_NAME}")
 if(XSEMU_LAUNCHER_RELEASED)
     target_compile_definitions(xsemu_core PUBLIC XSEMU_RELEASED=1)
 else()

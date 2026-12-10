@@ -72,6 +72,12 @@ public:
     using Fetch = std::function<QByteArray(const QUrl&, QString* error, int timeoutMs)>;
     using Download = std::function<bool(const QUrl&, const QString& file, const std::function<bool(qint64, qint64)>& progress, QString* error)>;
 
+    // XSEmu Reloaded: the default transport and unpacking, for the mod menu's own updates (ModMenuUpdate).
+    // Blocking: call them from a worker thread.
+    static QByteArray httpFetch(const QUrl& url, QString* error, int timeoutMs);
+    static bool httpDownload(const QUrl& url, const QString& file, const std::function<bool(qint64, qint64)>& progress, QString* error);
+    static bool unzip(const QString& zip, const QString& dir, QString* error);
+
     explicit UpdateService(AppSettings& settings, ProcessGate& gate, QObject* parent = nullptr);
     ~UpdateService() override;
 

@@ -64,3 +64,11 @@ report.prev.json
 # Python bytecode of the scripts
 __pycache__/
 
+
+# XSEmu Reloaded: copias de seguridad, ajustes locales y carpetas de herramientas que no se publican
+*.bak
+*.antes-*
+.claude/
+.vs/
+.vscode/
+CMakeUserPresets.json

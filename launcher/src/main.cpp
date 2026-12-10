@@ -1,6 +1,8 @@
 #include "app/DevLever.h"
 #include "core/AppSettings.h"
 #include "core/Language.h"
+#include "core/ModLibrary.h"
+#include "core/ModMenu.h"
 #include "core/NvidiaProfile.h"
 #include "core/Paths.h"
 #include "core/PerfLogGroup.h"
@@ -12,6 +14,9 @@
 #include "widgets/Icon.h"
 
 #include <QApplication>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
 #include <QTextStream>
 #include <QTimer>
 #include <memory>
@@ -74,6 +79,19 @@ int main(int argc, char** argv)
     SmoothScroll::install(app);
     QApplication::setWindowIcon(Icon::appIcon());
     Services services;
+    // XSEmu Reloaded (2026-12-10), once: the preinstalled mod menu now starts off in a new install; one that
+    // already used it (its data folder, or a game's saved order naming it) keeps it on
+    if (services.settings.takeMigration("migrations/modMenuOffByDefault") && services.settings.firstLaunchDone()) {
+        const ModLibrary mods(Paths::modsDir());
+        bool used = QFileInfo::exists(ModMenu::dataDir(Paths::modsDir()));
+        for (const QFileInfo& f : QDir(QDir(Paths::modsDir()).filePath(QStringLiteral("order"))).entryInfoList({QStringLiteral("*.json")}, QDir::Files)) {
+            QFile file(f.absoluteFilePath());
+            if (!used && file.open(QIODevice::ReadOnly) && file.readAll().contains(ModLibrary::modMenuId().toUtf8()))
+                used = true;
+        }
+        if (used)
+            mods.setPreinstalledOn(true);
+    }
     MainWindow window(services);
 
 #ifdef XSEMU_DEV_TOOLS
@@ -120,8 +138,10 @@ int main(int argc, char** argv)
     // installed without the user asking for it. The test lever checks whether or not the user's
     // settings ask for checks: the point of the lever is to run the whole path in a scratch folder
     // with a settings file it wrote itself.
+    // XSEmu Reloaded: the automatic check is off by default and also waits while [network] offline is on;
+    // Check now in Settings > Updates still asks when the player presses it.
     if (testLever == QLatin1String("install")
-        || (services.settings.checkForUpdates() && services.settings.firstLaunchDone()))
+        || (services.settings.checkForUpdates() && services.settings.firstLaunchDone() && !services.settings.offline()))
         QTimer::singleShot(6000, &services.updates, [&services] { services.updates.check(false); });
     // The runner list from main (runners/catalog.json), once per start: a runner added there or a pin
     // moved there reaches this launcher without a release of it. The saved or built-in list is in use

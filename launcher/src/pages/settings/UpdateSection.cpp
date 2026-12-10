@@ -4,6 +4,7 @@
 #include "app/Services.h"
 #include "core/Paths.h"
 #include "core/UpdateService.h"
+#include "core/ModMenuUpdate.h"
 #include "core/Language.h"
 #include "widgets/Button.h"
 #include "widgets/Dialog.h"
@@ -37,12 +38,59 @@ QWidget* SettingsSections::updates(Services& s)
     auto* note = new InfoNote({}, Theme::Tone::Neutral);
     sec.add(note, 16);
 
+    // XSEmu Reloaded (2026-12-10): the mod menu updates apart from the launcher, from its own repository,
+    // only when asked (no automatic check). It lands in the launcher's data, so a launcher update keeps it.
+    sec.caps(XT("AlicuecanoV6 mod menu"));
+    auto* menuVersion = SettingsKit::status({});
+    auto* menuCheck = new Button(XT("Check for an update"), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("refresh"));
+    menuCheck->setObjectName(QStringLiteral("checkModMenuUpdate"));
+    SettingsKit::Row* menuRow = sec.row(XT("Installed version"), {}, menuVersion);
+    menuRow->addControl(menuCheck);
+    auto* menuInstall = new Button(XT("Install"), Button::Variant::Primary, Button::Size::Small, QStringLiteral("download"));
+    menuInstall->setObjectName(QStringLiteral("installModMenuUpdate"));
+    sec.row(XT("Mod menu update"),
+            XT("Downloads the package from the mod menu's GitHub releases, checks its SHA-256 and every file, and keeps the earlier one. Used from the next Play; the game must be closed."),
+            menuInstall);
+    auto* menuBack = new Button(XT("Go back to the earlier version"), Button::Variant::Ghost, Button::Size::Small, QStringLiteral("refresh"));
+    menuBack->setObjectName(QStringLiteral("restoreModMenu"));
+    SettingsKit::Row* backRow = sec.row(XT("Earlier version"), {}, menuBack);
+    auto* menuNote = new InfoNote({}, Theme::Tone::Neutral);
+    sec.add(menuNote, 16);
+    const auto syncMenu = [&s, menuVersion, menuCheck, menuInstall, menuBack, menuNote, backRow] {
+        s.modMenuUpdates.refresh();
+        const ModMenuUpdater::Status st = s.modMenuUpdates.status();
+        menuVersion->setText(st.installed.isEmpty() ? XT("Not included") : st.installed);
+        menuCheck->setEnabled(!st.busy());
+        menuInstall->setEnabled(!st.busy() && st.offer.valid() && s.modMenuUpdates.canChange());
+        menuBack->setEnabled(!st.busy() && !st.previous.isEmpty() && s.modMenuUpdates.canChange());
+        backRow->setVisible(!st.previous.isEmpty());
+        menuBack->setText(st.previous.isEmpty() ? XT("Go back to the earlier version") : XT("Go back to %1").arg(st.previous));
+        QString message = st.message;
+        if (message.isEmpty())
+            message = ModMenuUpdate::repository().isEmpty()
+                          ? XT("This build has no repository for the mod menu's releases yet.")
+                          : XT("Nothing is asked of GitHub until you press Check for an update.");
+        if (st.busy() && st.total > 0 && st.done >= 0)
+            message += QStringLiteral(" %1%").arg(qRound(100.0 * double(st.done) / double(st.total)));
+        menuNote->setText(message);
+        menuNote->setTone(st.state == ModMenuUpdater::State::Failed
+                              ? Theme::Tone::Danger
+                              : (st.state == ModMenuUpdater::State::Available ? Theme::Tone::Accent : Theme::Tone::Neutral));
+    };
+    syncMenu();
+    QObject::connect(&s.modMenuUpdates, &ModMenuUpdater::changed, sec.page, syncMenu);
+    QObject::connect(&s.gate, &ProcessGate::changed, sec.page, syncMenu);
+    QObject::connect(menuCheck, &Button::clicked, menuCheck, [&s] { s.modMenuUpdates.check(); });
+    QObject::connect(menuInstall, &Button::clicked, menuInstall, [&s] { s.modMenuUpdates.install(); });
+    QObject::connect(menuBack, &Button::clicked, menuBack, [&s] { s.modMenuUpdates.restorePrevious(); });
+    SettingsKit::onShow(sec.page, syncMenu);
+
     sec.caps(XT("Checking"));
     auto* automatic = new Toggle;
     automatic->setChecked(s.settings.checkForUpdates());
     QObject::connect(automatic, &Toggle::toggled, &s.settings, &AppSettings::setCheckForUpdates);
     sec.row(XT("Check for updates automatically"),
-            XT("Asks GitHub for the newest release a few seconds after the launcher starts. The update itself is never installed without you."),
+            XT("Off by default. Asks GitHub for the newest launcher release a few seconds after it starts (not while the network is set offline) and lets runner lists refresh. Nothing is installed without you."),
             automatic);
     auto* prereleases = new Toggle;
     prereleases->setChecked(s.settings.prereleaseUpdates());
@@ -69,7 +117,8 @@ QWidget* SettingsSections::updates(Services& s)
 
         QString message = st.message;
         if (st.error.isEmpty() && message.isEmpty())
-            message = XT("Updates are checked a few seconds after the launcher starts.");
+            message = s.settings.checkForUpdates() ? XT("Updates are checked a few seconds after the launcher starts.")
+                                                   : XT("Nothing is asked of GitHub until you press Check now.");
         if (st.busy() && st.total > 0 && st.done >= 0)
             message += QStringLiteral(" %1%").arg(qRound(100.0 * double(st.done) / double(st.total)));
         note->setText(message);

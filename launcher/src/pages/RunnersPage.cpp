@@ -880,7 +880,7 @@ private:
         head->addWidget(new Badge(XT("Preinstalled"), Theme::Tone::Accent, Badge::Kind::Chip));
         head->addStretch(1);
         text->addLayout(head);
-        auto* what = new Label(XT("A mod menu that opens in the game with F4, with ScriptHook VI, which loads it. It is on the Mods page, on by default: "
+        auto* what = new Label(XT("A mod menu that opens in the game with F4, with ScriptHook VI, which loads it. It is on the Mods page, off until you turn it on there: "
                                   "each Play puts it beside %1's program and closing the game takes it away, so updating %1 never loses it. "
                                   "Its settings, saved cars and places are kept with the launcher's data. Both are free software under the GPL-3.0.")
                                    .arg(m_spec.name),

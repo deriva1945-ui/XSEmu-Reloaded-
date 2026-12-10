@@ -1,3 +1,7 @@
+# XSEmu Reloaded: the launcher alone. The AlicuecanoV6 mod menu is not in this zip: it has its own
+# repository and releases (launcher/cmake/Repositorios.cmake) and the launcher installs it from there.
+# The build updates from the repository this workflow runs in (github.repository).
+#
 # A tagged release: one zip of the launcher, the Linux launcher's AppImage and xsemu-manifest.json
 # (scripts/package_release.py). The launcher updates itself from these assets
 # (launcher/src/core/UpdateService.cpp). The linux job builds the AppImage first; when it fails, the
@@ -54,7 +58,8 @@ jobs:
         shell: pwsh
         env:
           LAUNCHER_VERSION: ${{ steps.version.outputs.version }}
-        run: ./scripts/configure-launcher-release.ps1 -Version $env:LAUNCHER_VERSION
+          UPDATE_REPOSITORY: ${{ github.repository }}
+        run: ./scripts/configure-launcher-release.ps1 -Version $env:LAUNCHER_VERSION -UpdateRepository $env:UPDATE_REPOSITORY
       - name: Build the launcher
         run: cmake --build build --target XSEmuReloaded
       - name: Package the AppImage
@@ -111,7 +116,8 @@ jobs:
         shell: pwsh
         env:
           LAUNCHER_VERSION: ${{ steps.version.outputs.version }}
-        run: ./scripts/configure-launcher-release.ps1 -Version $env:LAUNCHER_VERSION
+          UPDATE_REPOSITORY: ${{ github.repository }}
+        run: ./scripts/configure-launcher-release.ps1 -Version $env:LAUNCHER_VERSION -UpdateRepository $env:UPDATE_REPOSITORY
       - name: Build the launcher
         run: cmake --build build
       - name: Install the launcher and deploy Qt

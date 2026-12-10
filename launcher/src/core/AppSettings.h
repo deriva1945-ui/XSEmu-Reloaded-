@@ -151,6 +151,8 @@ public:
     ~AppSettings() override;
 
     QString fileName() const;
+    // True the first time it is asked for name (a [migrations] key), then false: a one-time step.
+    bool takeMigration(const char* name);
     // Reads the file again: another QSettings on it wrote (XsemuImport); what this one set is kept.
     void reload();
 
@@ -416,8 +418,10 @@ public:
     QVariantMap lastRun(const QString& titleId) const;
     void setLastRun(const QString& titleId, const QVariantMap& run);
 
-    // Updates of the launcher and of the bundled XSEmu Core, from the GitHub releases of zortos293/XSEmu
-    // (UpdateService). On by default, and off means no request at all.
+    // Updates of the launcher and of the bundled XSEmu Core, from the GitHub releases of XSEmu Reloaded's
+    // repository (UpdateService), and the runners' lists. XSEmu Reloaded: off by default, and off means no
+    // request at all; the automatic launcher check also waits while offline(). An install from before
+    // keeps its old default (migrations/updatesOffByDefault).
     bool checkForUpdates() const;
     void setCheckForUpdates(bool on);
     // Offer pre-release versions (0.1.0-pre.2) as well as releases. On by default for a pre-release

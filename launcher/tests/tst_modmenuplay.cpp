@@ -110,6 +110,8 @@ private slots:
         qputenv("XSEMU_MODMENU_PACKAGE", m_tmp->filePath(QStringLiteral("launcher/mods/AlicuecanoV6")).toUtf8());
         qputenv("XSEMU_RUNNERS_DIR", m_tmp->filePath(QStringLiteral("runners")).toUtf8());
         m_mods = m_tmp->filePath(QStringLiteral("data/mods"));
+        // XSEmu Reloaded: the menu starts off in a new install; these play with it turned on
+        QVERIFY(ModLibrary(m_mods).setPreinstalledOn(true));
         m_install = m_tmp->filePath(QStringLiteral("runners/larp/app"));
         m_bin = m_install + QStringLiteral("/Larp/bin");
         m_program = m_bin + QStringLiteral("/larp.exe");
@@ -130,6 +132,26 @@ private slots:
     {
         qunsetenv("XSEMU_MODMENU_PACKAGE");
         m_tmp.reset();
+    }
+
+    void isOffInANewInstallUntilTurnedOn()
+    {
+        const ModLibrary fresh(m_tmp->filePath(QStringLiteral("fresh/mods")));
+        QVERIFY(!fresh.preinstalledOn());
+        QCOMPARE(fresh.order(m_game.titleId()).size(), 1);
+        QVERIFY(!fresh.order(m_game.titleId()).first().enabled);
+        QVERIFY(!ModDeploy::plan(fresh, m_game.titleId()).modMenu);
+        // the player turns it on for a game: saved, so it stays on
+        QVERIFY(fresh.setEnabled(m_game.titleId(), ModLibrary::modMenuId(), true));
+        QVERIFY(fresh.order(m_game.titleId()).first().enabled);
+        QVERIFY(ModDeploy::plan(fresh, m_game.titleId()).modMenu);
+        // the migration of an install that used it turns it on where nothing was chosen; a choice wins
+        const ModLibrary used(m_tmp->filePath(QStringLiteral("used/mods")));
+        QVERIFY(used.setEnabled(QStringLiteral("Other.Game"), ModLibrary::modMenuId(), false));
+        QVERIFY(used.setPreinstalledOn(true));
+        QVERIFY(used.preinstalledOn());
+        QVERIFY(used.order(m_game.titleId()).first().enabled);
+        QVERIFY(!used.order(QStringLiteral("Other.Game")).first().enabled);
     }
 
     void isOnEveryGamesOrder()

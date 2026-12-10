@@ -61,7 +61,13 @@ public:
     bool remove(const QString& id, QString* error = nullptr) const;
 
     // The game's mods in load order: the saved order, then any added since (enabled), less removed ones.
+    // XSEmu Reloaded (2026-12-10): the preinstalled mod menu, in a game's order for the first time, comes
+    // off unless preinstalledOn() (the player turns it on in Mods).
     QList<ModSlot> order(const QString& game) const;
+    // Whether the preinstalled mod menu starts on in a game with no saved choice for it: off unless
+    // <mods>/preinstalled.json says {"alicuecanov6": true} (the migration of an install that used it).
+    bool preinstalledOn() const;
+    bool setPreinstalledOn(bool on) const;
     QList<Mod> modsFor(const QString& game) const; // in load order
     bool setEnabled(const QString& game, const QString& id, bool enabled) const;
     bool move(const QString& game, const QString& id, int to) const; // to: its new index in order()

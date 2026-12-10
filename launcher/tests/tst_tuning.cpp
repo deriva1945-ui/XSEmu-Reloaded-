@@ -618,9 +618,9 @@ private slots:
         QVERIFY(md.contains(QStringLiteral("`LARP_HDR=1`")));
         QVERIFY(md.contains(QStringLiteral("- Mods:")) || md.contains(QStringLiteral("### Mods\n- none")));
 
-        QCOMPARE(BugReport::sanitize(QStringLiteral("C:\\Users\\deriv\\AppData and C:/Users/deriv/x, user deriv"), QStringLiteral("C:/Users/deriv"), QStringLiteral("deriv")),
+        QCOMPARE(BugReport::sanitize(QStringLiteral("C:\\Users\\jugador\\AppData and C:/Users/jugador/x, user jugador"), QStringLiteral("C:/Users/jugador"), QStringLiteral("jugador")),
                  QStringLiteral("%USERPROFILE%\\AppData and %USERPROFILE%/x, user <user>"));
-        QCOMPARE(BugReport::sanitize(QStringLiteral("{\"p\":\"C:\\\\Users\\\\deriv\\\\a\"}"), QStringLiteral("C:/Users/deriv"), QString()),
+        QCOMPARE(BugReport::sanitize(QStringLiteral("{\"p\":\"C:\\\\Users\\\\jugador\\\\a\"}"), QStringLiteral("C:/Users/jugador"), QString()),
                  QStringLiteral("{\"p\":\"%USERPROFILE%\\\\a\"}"));
         QCOMPARE(BugReport::reportedVariables({QStringLiteral("LARP_HDR=1"), QStringLiteral("LARP_DATA_DIR=C:\\x"), QStringLiteral("PATH=a"), QStringLiteral("LARP_EMPTY=")}),
                  QStringList{QStringLiteral("LARP_HDR=1")});
@@ -631,7 +631,7 @@ private slots:
             QFile f(log);
             QVERIFY(f.open(QIODevice::WriteOnly));
             f.write(QByteArray(BugReport::kMaxFileBytes, 'a'));
-            f.write("\nstarted C:/Users/deriv/game\n");
+            f.write("\nstarted C:/Users/jugador/game\n");
         }
         const QString dump = dir.filePath(QStringLiteral("x.dmp"));
         { QFile f(dump); QVERIFY(f.open(QIODevice::WriteOnly)); f.write("MDMP"); }
@@ -639,7 +639,7 @@ private slots:
         QString error;
         const QString zip = dir.filePath(QStringLiteral("out/report.zip"));
         QVERIFY(BugReport::writeZip(zip, {{QStringLiteral("launcher.log"), log}, {QStringLiteral("x.dmp"), dump}, {QStringLiteral("none.log"), dir.filePath(QStringLiteral("none"))}},
-                                    QStringLiteral("C:/Users/deriv"), QStringLiteral("deriv"), &added, &error));
+                                    QStringLiteral("C:/Users/jugador"), QStringLiteral("jugador"), &added, &error));
         QCOMPARE(added, 1);
         QFile z(zip);
         QVERIFY(z.open(QIODevice::ReadOnly));

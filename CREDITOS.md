@@ -46,13 +46,15 @@ su código es trabajo de otras personas, que se reconoce aquí. Las licencias de
 
 ## AlicuecanoV6 menu (mod incluido de forma opcional)
 
-- El lanzador lleva el paquete del menú en `mods\AlicuecanoV6\` y solo lo instala, actualiza o quita
-  cuando lo pides (Runners > larp > detalles). Antes de copiar nada comprueba el SHA-256 de cada
+- Viene **desactivado**: se activa por juego en la página Mods. Se actualiza aparte del lanzador, desde
+  las releases de su propio repositorio, solo cuando lo pides (Ajustes > Actualizaciones); una
+  compilación local puede llevarlo en `mods\AlicuecanoV6\`. Antes de copiar nada comprueba el SHA-256 de cada
   archivo con su `paquete.json`; al quitarlo borra solo sus archivos y devuelve el `xinput1_4.dll`
   que hubiera antes (guardado como `xinput1_4.dll.bak`). Las partidas no se tocan.
 - **Código fuente (GPL-3.0, sección 6):** quien comparta este paquete (el `.asi`, `shvi_core.dll` o el
   proxy `xinput1_4.dll`) debe compartir también su código fuente: el de ScriptHook VI está en
-  <https://github.com/modpapi/scripthook-vi> y el del menú se publica junto a su `.asi`.
+  <https://github.com/modpapi/scripthook-vi> (y, con los cambios del menú, en el fork que se enlace en
+  cada release del menú) y el del menú se publica junto a su `.asi`.
 
 - Menú de trucos de **Alicuecano** para el juego que ejecuta larp, hecho sobre ScriptHook VI. Licencia: GPL-3.0-or-later.
 - Sus créditos completos están en el `CREDITOS.md` del propio menú, que se instala junto a él:

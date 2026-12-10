@@ -9,9 +9,25 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
 
 - El programa se llama **XSEmu Reloaded** (`XSEmuReloaded.exe`). Sus datos van a
   `%LOCALAPPDATA%\XSEmuReloaded\`, separados de los de XSEmu, que no se tocan.
-- El repositorio del que se buscan actualizaciones (del lanzador y de la lista de runners) se fija al
-  compilar con `-DXSEMU_UPDATE_REPOSITORY=propietario/nombre`, o con la variable de entorno del mismo
-  nombre. Sin él, el lanzador no consulta nada y usa la lista de runners que lleva dentro.
+- El repositorio del que se buscan actualizaciones (del lanzador y de la lista de runners) se fija en
+  `launcher/cmake/Repositorios.cmake` (o al compilar con `-DXSEMU_UPDATE_REPOSITORY=propietario/nombre`,
+  o con la variable de entorno del mismo nombre). Mientras sea el marcador `OWNER/...` o esté vacío, el
+  lanzador no consulta nada y usa la lista de runners que lleva dentro.
+- La búsqueda automática de actualizaciones viene desactivada (2026-12-10) y no corre con la red en modo
+  sin conexión; una instalación anterior conserva lo que tenía.
+
+## Mod menu AlicuecanoV6 (2026-12-10)
+
+- Viene desactivado en una instalación nueva (`<datos>\mods\preinstalled.json` lo cambia; la página
+  Mods guarda la elección por juego). Una instalación que ya lo usaba (su carpeta de datos o un orden de
+  mods que lo nombra) lo mantiene activado, una sola vez (`migrations/modMenuOffByDefault`).
+- Se actualiza aparte del lanzador, desde las releases de su propio repositorio
+  (`XSEMU_MODMENU_REPOSITORY`, en `Repositorios.cmake`): `alicuecanov6-manifest.json` con versión y
+  SHA-256, y `AlicuecanoV6-<versión>.zip`. Solo cuando se pulsa en Ajustes → Actualizaciones, nunca con
+  un juego o un precalentamiento en marcha. Se comprueba el zip y cada archivo de `paquete.json`, se
+  instala en `<datos>\mods\paquetes\AlicuecanoV6` con la versión anterior guardada como
+  `AlicuecanoV6.anterior`, y cualquier fallo deja la anterior como estaba. Se usa la más nueva entre esa
+  y la que trae el lanzador.
 
 ## Runners
 

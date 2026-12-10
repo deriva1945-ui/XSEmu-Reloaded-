@@ -201,6 +201,21 @@ QByteArray userAgentFor(const QString& launcherVersion)
 
 }
 
+QByteArray UpdateService::httpFetch(const QUrl& url, QString* error, int timeoutMs)
+{
+    return fetchDefault(url, userAgentFor(QStringLiteral(XSEMU_VERSION)), timeoutMs, error);
+}
+
+bool UpdateService::httpDownload(const QUrl& url, const QString& file, const std::function<bool(qint64, qint64)>& progress, QString* error)
+{
+    return downloadDefault(url, userAgentFor(QStringLiteral(XSEMU_VERSION)), file, progress, error);
+}
+
+bool UpdateService::unzip(const QString& zip, const QString& dir, QString* error)
+{
+    return extract(zip, dir, error);
+}
+
 UpdateService::UpdateService(AppSettings& settings, ProcessGate& gate, QObject* parent)
     : QObject(parent)
     , m_settings(settings)

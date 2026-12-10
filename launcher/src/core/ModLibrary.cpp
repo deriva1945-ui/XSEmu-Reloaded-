@@ -360,11 +360,26 @@ QList<ModSlot> ModLibrary::order(const QString& game) const
         seen.insert(id);
         out << ModSlot{id, v.toObject().value(QLatin1String("enabled")).toBool(true)};
     }
+    const bool menuOn = preinstalledOn();
     for (const Mod& m : std::as_const(all)) {
         if (!seen.contains(m.id))
-            out << ModSlot{m.id, true};
+            out << ModSlot{m.id, m.preinstalled ? menuOn : true};
     }
     return out;
+}
+
+bool ModLibrary::preinstalledOn() const
+{
+    return readJson(QDir(m_root).filePath(QStringLiteral("preinstalled.json"))).object().value(modMenuId()).toBool(false);
+}
+
+bool ModLibrary::setPreinstalledOn(bool on) const
+{
+    const QString path = QDir(m_root).filePath(QStringLiteral("preinstalled.json"));
+    QJsonObject o = readJson(path).object();
+    o.insert(modMenuId(), on);
+    QDir().mkpath(m_root);
+    return writeJson(path, QJsonDocument(o));
 }
 
 QList<Mod> ModLibrary::modsFor(const QString& game) const

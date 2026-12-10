@@ -12,6 +12,7 @@ Services::Services(QObject* parent)
     , warmup(settings, gate)
     , covers(settings)
     , updates(settings, gate)
+    , modMenuUpdates(settings, gate)
     , pcScanner(Paths::launcherDataDir())
 {
     pcScanner.setBusy([this] { return emulator.isActive() || warmup.isActive(); });

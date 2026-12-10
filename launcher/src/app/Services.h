@@ -4,6 +4,7 @@
 #include "core/CoverArtService.h"
 #include "core/EmulatorController.h"
 #include "core/HardwareInfo.h"
+#include "core/ModMenuUpdate.h"
 #include "core/Library.h"
 #include "core/PcScan.h"
 #include "core/ProcessGate.h"
@@ -37,6 +38,7 @@ public:
     ShaderCacheMonitor shaderCache;
     Toolchains toolchains;
     UpdateService updates;
+    ModMenuUpdater modMenuUpdates; // XSEmu Reloaded: the mod menu's own releases, only when asked
     HardwareMonitor hardware;
     PcScanner pcScanner; // XSEmu Reloaded, plan 4: the PC scan, never while a game or a warm-up runs
 

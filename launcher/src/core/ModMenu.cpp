@@ -1,6 +1,8 @@
 #include "core/ModMenu.h"
 
 #include "core/Language.h"
+#include "core/ModMenuUpdate.h"
+#include "core/Paths.h"
 
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -135,12 +137,30 @@ QString recordPath()
     return QStringLiteral("shvi/alicuecanov6/paquete.json");
 }
 
+QString shippedDir()
+{
+    return QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("mods/AlicuecanoV6"));
+}
+
+QString updatesDir()
+{
+    return QDir(Paths::modsDir()).filePath(QStringLiteral("paquetes/AlicuecanoV6"));
+}
+
 QString bundledDir()
 {
     const QByteArray env = qgetenv("XSEMU_MODMENU_PACKAGE");
     if (!env.isEmpty())
         return QString::fromLocal8Bit(env);
-    return QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("mods/AlicuecanoV6"));
+    const QString shipped = shippedDir();
+    const QString updated = updatesDir();
+    Package a;
+    Package b;
+    if (!readPackage(updated, &b, nullptr))
+        return shipped;
+    if (!readPackage(shipped, &a, nullptr))
+        return updated;
+    return ModMenuUpdate::compareVersions(b.version, a.version) > 0 ? updated : shipped;
 }
 
 bool readPackage(const QString& dir, Package* out, QString* error)
