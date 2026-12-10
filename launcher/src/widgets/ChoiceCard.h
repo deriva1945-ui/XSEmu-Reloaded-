@@ -16,9 +16,12 @@ public:
 
 protected:
     void paintEvent(QPaintEvent*) override;
+    void focusInEvent(QFocusEvent*) override;
+    void focusOutEvent(QFocusEvent*) override;
 
 private:
     QString m_facts;
     QString m_advice;
     QString m_tag;
+    bool m_keyboardFocus = false;
 };

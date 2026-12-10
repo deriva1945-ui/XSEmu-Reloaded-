@@ -267,7 +267,7 @@ void Button::paintEvent(QPaintEvent*)
         p.drawLine(QPointF(r.right() - 0.5, r.top() + radius), QPointF(r.right() - 0.5, r.bottom() - radius));
     }
     if (m_focusRing && hasFocus() && isEnabled()) {
-        p.setPen(QPen(Theme::withAlpha(c.accent, 0.9), Theme::instance().highContrast() ? 2.5 : 1.5));
+        p.setPen(Theme::focusPen());
         p.setBrush(Qt::NoBrush);
         p.drawPath(shape(r.adjusted(-0.25, -0.25, 0.25, 0.25), radius, m_attachment));
     }

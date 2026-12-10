@@ -19,6 +19,7 @@ SearchBox::SearchBox(const QString& placeholder, QWidget* parent)
     setCursor(Qt::IBeamCursor);
     m_edit->setFrame(false);
     m_edit->setPlaceholderText(placeholder);
+    m_edit->setAccessibleName(placeholder); // XSEmu Reloaded: a screen reader names the field
     m_edit->installEventFilter(this);
     setFocusProxy(m_edit);
     connect(m_edit, &QLineEdit::textChanged, this, [this](const QString& t) {

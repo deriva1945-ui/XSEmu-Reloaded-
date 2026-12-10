@@ -272,6 +272,12 @@ QColor Theme::toneSoft(Tone tone)
     return color(Role::Sunken);
 }
 
+QPen Theme::focusPen()
+{
+    const Theme& t = instance();
+    return QPen(t.palette().accent, t.highContrast() ? 3.0 : 2.0);
+}
+
 QColor Theme::withAlpha(QColor c, double alpha)
 {
     c.setAlphaF(static_cast<float>(c.alphaF() * alpha));

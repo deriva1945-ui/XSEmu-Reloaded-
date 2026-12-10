@@ -2,6 +2,7 @@
 
 #include "theme/Theme.h"
 
+#include <QFocusEvent>
 #include <QPainter>
 #include <QPainterPath>
 
@@ -19,6 +20,9 @@ ChoiceCard::ChoiceCard(const QString& title, const QString& facts, const QString
     setText(title);
     setCheckable(true);
     setCursor(Qt::PointingHandCursor);
+    setFocusPolicy(Qt::StrongFocus);
+    // XSEmu Reloaded: a screen reader reads the title as the name and the facts and advice after it
+    setAccessibleDescription(advice.isEmpty() ? facts : facts + QLatin1Char(' ') + advice);
     QSizePolicy sp(QSizePolicy::Expanding, QSizePolicy::Preferred);
     sp.setHeightForWidth(true);
     setSizePolicy(sp);
@@ -82,4 +86,21 @@ void ChoiceCard::paintEvent(QPaintEvent*)
         p.setPen(c.text3);
         p.drawText(QRectF(kTextX, y, tw, r.bottom() - y), Qt::TextWordWrap, m_advice);
     }
+    if (hasFocus() && m_keyboardFocus) {
+        p.setPen(Theme::focusPen());
+        p.setBrush(Qt::NoBrush);
+        p.drawRoundedRect(QRectF(rect()).adjusted(1.5, 1.5, -1.5, -1.5), Metrics::RadiusXl, Metrics::RadiusXl);
+    }
+}
+
+void ChoiceCard::focusInEvent(QFocusEvent* e)
+{
+    m_keyboardFocus = e->reason() == Qt::TabFocusReason || e->reason() == Qt::BacktabFocusReason || e->reason() == Qt::OtherFocusReason;
+    QAbstractButton::focusInEvent(e);
+}
+
+void ChoiceCard::focusOutEvent(QFocusEvent* e)
+{
+    m_keyboardFocus = false;
+    QAbstractButton::focusOutEvent(e);
 }

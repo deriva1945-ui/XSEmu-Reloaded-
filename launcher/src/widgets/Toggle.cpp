@@ -70,7 +70,7 @@ void Toggle::paintEvent(QPaintEvent*)
     p.drawRoundedRect(QRectF(x, 2, w, 16), 8, 8);
     if (hasFocus() && m_keyboardFocus) {
         p.setBrush(Qt::NoBrush);
-        p.setPen(QPen(c.accentSoft, 2));
+        p.setPen(Theme::focusPen());
         p.drawRoundedRect(QRectF(1, 1, 34, 18), 9, 9);
     }
 }

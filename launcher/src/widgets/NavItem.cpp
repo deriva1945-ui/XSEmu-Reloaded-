@@ -96,8 +96,8 @@ void NavItem::paintEvent(QPaintEvent*)
         p.setBrush(Theme::withAlpha(c.hover, hover));
         p.drawRoundedRect(r, Metrics::RadiusLg, Metrics::RadiusLg);
     }
-    if (hasFocus() && !isChecked()) {
-        p.setPen(QPen(Theme::withAlpha(c.accent, 0.7), 1));
+    if (hasFocus()) {
+        p.setPen(Theme::focusPen());
         p.setBrush(Qt::NoBrush);
         p.drawRoundedRect(r.adjusted(0.5, 0.5, -0.5, -0.5), Metrics::RadiusLg, Metrics::RadiusLg);
     }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QColor>
+#include <QPen>
 #include <QFont>
 #include <QObject>
 #include <QString>
@@ -105,6 +106,8 @@ public:
     static QColor toneColor(Tone tone);     // the strong colour (dot, text)
     static QColor toneSoft(Tone tone);      // the soft background
     static QColor withAlpha(QColor c, double alpha);
+    // XSEmu Reloaded: the one keyboard focus ring every control draws: the accent, 2 px (3 px in high contrast)
+    static QPen focusPen();
 
     // Inter if installed, else Segoe UI Variable / Segoe UI, else the system font.
     static QFont font(int px, int weight = 400, double letterSpacingEm = 0.0);

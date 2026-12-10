@@ -178,7 +178,7 @@ void CoverTile::paintEvent(QPaintEvent*)
         p.setPen(c.text3);
         p.drawText(QRectF(a.left(), cy + 15, a.width(), 16), Qt::AlignCenter, XT("or drop a folder here"));
         if (hasFocus()) {
-            p.setPen(QPen(c.accent, 1.5));
+            p.setPen(Theme::focusPen());
             p.setBrush(Qt::NoBrush);
             p.drawRoundedRect(a.adjusted(-2, -2, 2, 2), radius + 2, radius + 2);
         }
@@ -191,7 +191,7 @@ void CoverTile::paintEvent(QPaintEvent*)
         outer.addRoundedRect(a.adjusted(-4, -4, 4, 4), radius + 4, radius + 4);
         QPainterPath gap;
         gap.addRoundedRect(a.adjusted(-2, -2, 2, 2), radius + 2, radius + 2);
-        p.fillPath(outer.subtracted(gap), sel > 0.001 ? Theme::withAlpha(c.accent, sel) : c.accentSoft);
+        p.fillPath(outer.subtracted(gap), sel > 0.001 ? Theme::withAlpha(c.accent, hasFocus() ? 1.0 : sel) : c.accent);
     }
     if (hover > 0.001 && m_kind == Kind::Art) {
         // a soft shadow under the lifted art

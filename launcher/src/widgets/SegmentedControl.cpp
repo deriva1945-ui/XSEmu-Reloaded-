@@ -3,15 +3,49 @@
 #include "Motion.h"
 #include "theme/Theme.h"
 
+#include <QAccessible>
+#include <QAccessibleWidget>
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPainterPath>
 
+namespace {
+// XSEmu Reloaded: a screen reader hears the control's name (its settings row) and the chosen segment as
+// its value, the way it reads a list box
+class SegmentedAccessible : public QAccessibleWidget {
+public:
+    explicit SegmentedAccessible(SegmentedControl* w)
+        : QAccessibleWidget(w, QAccessible::ComboBox)
+    {
+    }
+    QString text(QAccessible::Text t) const override
+    {
+        if (t == QAccessible::Value) {
+            const auto* seg = static_cast<const SegmentedControl*>(widget());
+            return seg->items().value(seg->currentIndex());
+        }
+        return QAccessibleWidget::text(t);
+    }
+};
+
+QAccessibleInterface* segmentedFactory(const QString& className, QObject* object)
+{
+    if (className == QLatin1String("SegmentedControl") && object && object->isWidgetType())
+        return new SegmentedAccessible(static_cast<SegmentedControl*>(object));
+    return nullptr;
+}
+}
+
 SegmentedControl::SegmentedControl(const QStringList& items, QWidget* parent)
     : QWidget(parent)
     , m_slide(new Tween(this, Motion::Base, Motion::out(), 1))
 {
+    static const bool registered = [] {
+        QAccessible::installFactory(segmentedFactory);
+        return true;
+    }();
+    Q_UNUSED(registered)
     setFocusPolicy(Qt::StrongFocus);
     setMouseTracking(true);
     // Horizontal Preferred, not Fixed: the card this sits in must be able to narrow it (the labels
@@ -42,6 +76,10 @@ void SegmentedControl::setCurrentIndex(int index)
     m_slide->set(0);
     m_slide->to(1);
     update();
+    if (QAccessible::isActive()) {
+        QAccessibleValueChangeEvent ev(this, m_items.value(index));
+        QAccessible::updateAccessibility(&ev);
+    }
     emit currentChanged(index);
 }
 
@@ -121,7 +159,7 @@ void SegmentedControl::paintEvent(QPaintEvent*)
         p.drawText(r, Qt::AlignCenter, QFontMetrics(p.font()).elidedText(m_items[i], Qt::ElideRight, int(r.width()) - 8));
     }
     if (hasFocus() && m_keyboardFocus) {
-        p.setPen(QPen(c.accent, 1));
+        p.setPen(Theme::focusPen());
         p.setBrush(Qt::NoBrush);
         p.drawRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), 7, 7);
     }
