@@ -171,7 +171,13 @@ void TestTuningRules::smallCardOnNvidia()
     QCOMPARE(byId(ps, "nvidia-profile")->stepKey, QStringLiteral("nvidiaProfile"));
 
     in.overrides.insert("device_type", "anaconda");
-    QVERIFY(ids(TuningRules::propose(TuningRules::builtIn(), in)).contains("vram-console"));
+    const QList<Proposal> asX = TuningRules::propose(TuningRules::builtIn(), in);
+    QVERIFY(ids(asX).contains("vram-console"));
+    // XSEmu Reloaded: or it stays a Series X at a size the card holds (the Series X balance's)
+    const Proposal* size = byId(asX, "seriesx-resolution");
+    QVERIFY2(size, qPrintable(ids(asX).join(',')));
+    QCOMPARE(size->change.key, QStringLiteral("resolution"));
+    QCOMPARE(size->change.value.toString(), QStringLiteral("1920x1080")); // 8 GB: at most 1920x1080
 }
 
 void TestTuningRules::amdRunnerHasNoNvidiaStep()

@@ -79,6 +79,7 @@ public:
         static constexpr const char* FirstLaunchDone = "app/firstLaunchDone";
         static constexpr const char* QuickStartStep = "app/quickStartStep";      // XSEmu Reloaded
         static constexpr const char* DefaultDeviceType = "console/defaultDeviceType";
+        static constexpr const char* SeriesXBalance = "console/seriesXBalance";
         static constexpr const char* Offline = "network/offline";
         static constexpr const char* OverlayDefault = "overlay/default";
         static constexpr const char* KeepAwake = "play/keepAwake";               // XSEmu Reloaded
@@ -178,6 +179,10 @@ public:
     // before its first launch when the file has no device_type yet.
     QString defaultDeviceType() const;
     void setDefaultDeviceType(const QString& deviceType);
+    // XSEmu Reloaded, on by default: a game that runs as a Series X gets larp's memory settings for this
+    // PC before each run (GameTuning::balanceSeriesX), reversibly; off takes them back at the next run.
+    bool seriesXBalance() const;
+    void setSeriesXBalance(bool on);
 
     // On by default: games start with XCL_NETWORK=0.
     bool offline() const;

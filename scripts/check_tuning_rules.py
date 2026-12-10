@@ -31,7 +31,7 @@ OPS = {"eq", "ne", "in", "matches", "lt", "gte"}
 KINDS = {"option", "setting", "console", "step", "app", "advice"}
 CONSOLES = {"lockhart", "anaconda"}
 APP_KEYS = {"windowBarAutoHide"}
-COMPUTED = {"$fitDisplay", "$fpsFit"}
+COMPUTED = {"$fitDisplay", "$fpsFit", "$seriesXFit"}
 PRESETS = {"stable", "balanced", "quality"}
 
 

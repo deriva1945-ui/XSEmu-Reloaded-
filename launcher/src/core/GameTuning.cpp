@@ -245,6 +245,119 @@ VramAdvice vramAdvice(quint64 vramBytes, const QString& runnerId)
     return a;
 }
 
+// --- Series X balance -----------------------------------------------------------------------------
+
+QString seriesXResolution(quint64 vramBytes, int displayWidth, int displayHeight, const QStringList& choices)
+{
+    if (vramBytes == 0 || vramBytes > 12 * kGiB + kGiB / 2)
+        return {};
+    const bool small = vramBytes <= 8 * kGiB + kGiB / 2;
+    int maxW = small ? 1920 : 2560, maxH = small ? 1080 : 1440;
+    if (displayWidth > 0 && displayHeight > 0) {
+        maxW = qMin(maxW, displayWidth);
+        maxH = qMin(maxH, displayHeight);
+    }
+    QString best;
+    qint64 bestArea = 0;
+    for (const QString& c : choices) {
+        const QStringList p = c.split(QLatin1Char('x'));
+        if (p.size() != 2)
+            continue;
+        const int w = p[0].toInt(), h = p[1].toInt();
+        if (w <= 0 || h <= 0 || w > maxW || h > maxH)
+            continue;
+        if (qint64(w) * h > bestArea) {
+            bestArea = qint64(w) * h;
+            best = c;
+        }
+    }
+    return best;
+}
+
+VramAdvice seriesXBalance(const RunnerSpec& spec, const SeriesXPc& pc, const QHash<QString, bool>& choices)
+{
+    VramAdvice a;
+    a.vramBytes = pc.vramBytes;
+    const auto setting = [&spec](const char* key) -> const RunnerSpec::Setting* {
+        for (const RunnerSpec::Setting& s : spec.settings) {
+            if (s.key == QLatin1String(key))
+                return &s;
+        }
+        return nullptr;
+    };
+    const auto option = [&spec](const char* key) -> const RunnerSpec::Option* {
+        for (const RunnerSpec::Option& o : spec.options) {
+            if (o.key == QLatin1String(key))
+                return &o;
+        }
+        return nullptr;
+    };
+    QStringList said;
+    if (pc.vramBytes > 0 && pc.vramBytes <= 12 * kGiB + kGiB / 2) {
+        if (const RunnerSpec::Setting* s = setting("keptMips"); s && s->values.contains(QStringLiteral("512")))
+            a.changes << Change{QStringLiteral("keptMips"), QStringLiteral("512")};
+        if (const RunnerSpec::Setting* s = setting("resolution")) {
+            if (const QString r = seriesXResolution(pc.vramBytes, pc.displayWidth, pc.displayHeight, s->values); !r.isEmpty()) {
+                a.changes << Change{QStringLiteral("resolution"), r};
+                said << r;
+            }
+        }
+        said << XT("512 MB for texture detail");
+        if (pc.vramBytes <= 8 * kGiB + kGiB / 2 && option("streamBudget")) {
+            a.changes << Change{optionKey(spec.id, "streamBudget"), true};
+            said << XT("the lower stream budget");
+        }
+    }
+    if (const RunnerSpec::Option* o = option("preload"); o && pc.ramBytes > 0 && pc.ramBytes < 17 * kGiB && RunnerSpec::optionOn(*o, choices)) {
+        a.changes << Change{optionKey(spec.id, "preload"), false};
+        said << XT("preload off");
+    }
+    if (const RunnerSpec::Option* o = option("keepPipelines"); o && pc.ramBytes > 0 && pc.ramBytes < 60 * kGiB && RunnerSpec::optionOn(*o, choices)) {
+        a.changes << Change{optionKey(spec.id, "keepPipelines"), false};
+        said << XT("keeping every pipeline off");
+    }
+    if (a.any())
+        a.summary = XT("Series X on this PC (%1 GB of video memory, %2 GB of memory): %3.")
+                        .arg(pc.vramBytes ? gib(pc.vramBytes) : QStringLiteral("?"), pc.ramBytes ? gib(pc.ramBytes) : QStringLiteral("?"),
+                             said.join(QStringLiteral(", ")));
+    return a;
+}
+
+QString balanceSeriesX(AppSettings& settings, const QString& titleId, const RunnerSpec& spec, const QString& deviceType,
+                       const SeriesXPc& pc)
+{
+    const QString source = QString::fromLatin1(kSeriesXSource);
+    if (deviceType != QLatin1String("anaconda") || !settings.seriesXBalance()) {
+        QStringList kept;
+        if (!undo(settings, titleId, source, &kept))
+            return {};
+        return deviceType == QLatin1String("anaconda") ? XT("Series X balance: off, the settings it chose were taken back.")
+                                                       : XT("Series S: the settings the Series X balance chose were taken back.");
+    }
+    const VramAdvice balance = seriesXBalance(spec, pc, settings.runnerOptions(spec.id, titleId));
+    const QList<Change> had = appliedChanges(settings, titleId, source);
+    const QVariantMap now = settings.gameOverrides(titleId);
+    const auto ours = [&](const QString& key) {
+        for (const Change& c : had) {
+            if (c.key == key)
+                return same(now.value(key), c.value);
+        }
+        return false;
+    };
+    QList<Change> wanted;
+    for (const Change& c : balance.changes) {
+        if (!now.contains(c.key) || ours(c.key)) // a value the player chose himself stays
+            wanted << c;
+    }
+    if (wanted == had)
+        return {};
+    undo(settings, titleId, source);
+    if (wanted.isEmpty())
+        return XT("Series X balance: nothing to change on this PC any more, its settings were taken back.");
+    apply(settings, titleId, source, wanted);
+    return balance.summary;
+}
+
 // --- graphics file --------------------------------------------------------------------------------
 
 GraphicsFile graphicsFile(const QString& gameDir, int depth)

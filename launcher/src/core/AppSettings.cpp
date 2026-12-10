@@ -223,6 +223,8 @@ void AppSettings::setQuickStartStep(int step) { write(Key::QuickStartStep, step)
 
 QString AppSettings::defaultDeviceType() const { return read(Key::DefaultDeviceType, QStringLiteral("lockhart")).toString(); }
 void AppSettings::setDefaultDeviceType(const QString& deviceType) { write(Key::DefaultDeviceType, deviceType); }
+bool AppSettings::seriesXBalance() const { return read(Key::SeriesXBalance, true).toBool(); }
+void AppSettings::setSeriesXBalance(bool on) { write(Key::SeriesXBalance, on); }
 
 bool AppSettings::offline() const { return read(Key::Offline, true).toBool(); }
 void AppSettings::setOffline(bool offline) { write(Key::Offline, offline); }

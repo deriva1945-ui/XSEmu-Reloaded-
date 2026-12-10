@@ -17,7 +17,7 @@
     },
     {
       "id": "vram-console",
-      "revision": 1,
+      "revision": 2,
       "certainty": "sure",
       "source": "the runner catalog (runners/catalog.json, larp's stream budget): the title needs about 6.2 GB for streaming as a Series X and 4 GB as a Series S; the launcher's memory assistant (GameTuning::vramAdvice)",
       "when": { "all": [{ "fact": "vramGiB", "gte": 1 }, { "fact": "vramGiB", "lt": 12.5 }] },
@@ -25,7 +25,19 @@
       "why": "As a Series S the game asks for less video memory, which a card with 12 GB or less runs out of as a Series X.",
       "risk": "low",
       "recommended": true,
-      "presets": ["stable", "balanced"]
+      "presets": ["stable"]
+    },
+    {
+      "id": "seriesx-resolution",
+      "revision": 1,
+      "certainty": "sure",
+      "source": "the runner catalog (LARP_RESOLUTION): below 3840x2160 a Series X needs less video memory; the Series X balance (GameTuning::seriesXResolution): at most 2560x1440 with 12 GB or less, 1920x1080 with 8 GB or less, never above the monitor",
+      "when": { "all": [{ "fact": "console", "eq": "anaconda" }, { "fact": "vramGiB", "gte": 1 }, { "fact": "vramGiB", "lt": 12.5 }] },
+      "change": { "kind": "setting", "key": "resolution", "value": "$seriesXFit" },
+      "why": "Keeps the game a Series X within the card's video memory: a smaller size needs less of it.",
+      "risk": "low",
+      "recommended": true,
+      "presets": ["balanced", "quality"]
     },
     {
       "id": "vram-kept-mips",

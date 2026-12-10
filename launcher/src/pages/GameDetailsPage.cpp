@@ -1725,6 +1725,26 @@ void GameDetailsPage::addMemoryAssistant(const RunnerSpec* runner)
     if (!runner || runner->speaksCoreProtocol() || !m_s.hardware.ready())
         return;
     const QString id = m_game.titleId();
+    // a game that runs as a Series X gets the Series X balance at its start instead of a move to Series S
+    if (m_s.settings.seriesXBalance() && LaunchConfig::deviceType(m_s.settings, id, *runner) == QLatin1String("anaconda")
+        && !GameTuning::applied(m_s.settings, id, QStringLiteral("vram"))) {
+        GameTuning::SeriesXPc pc{m_s.hardware.info().dedicatedVramBytes, m_s.hardware.info().totalRamBytes, 0, 0};
+        if (PcScan::Result scan; PcScan::load(Paths::launcherDataDir(), &scan)) {
+            pc.displayWidth = scan.display.width;
+            pc.displayHeight = scan.display.height;
+        }
+        const QString source = QString::fromLatin1(GameTuning::kSeriesXSource);
+        const bool inEffect = GameTuning::applied(m_s.settings, id, source);
+        const GameTuning::VramAdvice balance = GameTuning::seriesXBalance(*runner, pc, m_s.settings.runnerOptions(runner->id, id));
+        if (!inEffect && !balance.any())
+            return;
+        auto* note = new Label(inEffect ? XT("In effect: %1").arg(remedyText(GameTuning::appliedChanges(m_s.settings, id, source)))
+                                        : balance.summary + QLatin1Char(' ') + XT("Applied when the game starts; a value you choose yourself stays."),
+                               Label::Style::Caption, Theme::Role::Text3);
+        note->setWordWrap(true);
+        m_overrides->addRow(XT("Series X balance"), new QWidget, note, QStringLiteral("#seriesx"), Qt::AlignLeft);
+        return;
+    }
     const GameTuning::VramAdvice advice = GameTuning::vramAdvice(m_s.hardware.info().dedicatedVramBytes, runner->id);
     const bool applied = GameTuning::applied(m_s.settings, id, QStringLiteral("vram"));
     if (!advice.any() && !applied)

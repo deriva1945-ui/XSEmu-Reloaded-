@@ -356,12 +356,12 @@ void FirstLaunchPage::finish()
 QWidget* FirstLaunchPage::buildConsole()
 {
     QVBoxLayout* c = nullptr;
-    QWidget* page = stepPage(ConsoleStep, XT("Which console should XSEmu Core be?"),
+    QWidget* page = stepPage(ConsoleStep, XT("Which console should the game run as?"),
                              XT("Games pick their memory budget and resolution from the console model. You can change this later in Settings \u2192 Console."), &c);
     m_seriesS = new ChoiceCard(XT("Series S"), XT("Lower resolution targets"),
-                               XT("Runs on most gaming PCs. XSEmu Core only keeps 1 GB of RAM free while a game runs."), XT("Recommended"));
+                               XT("Runs on most gaming PCs, with the smallest memory budget."), XT("Recommended"));
     auto* seriesX = new ChoiceCard(XT("Series X"), XT("Higher resolution targets"),
-                                   XT("Needs much more RAM and VRAM. Pick it only on a 64 GB PC."));
+                                   XT("Needs more RAM and VRAM. The launcher fits larp's resolution and texture memory to this PC."));
     m_seriesS->setObjectName(QStringLiteral("consoleSeriesS"));
     seriesX->setObjectName(QStringLiteral("consoleSeriesX"));
     auto* group = new QButtonGroup(page);
@@ -386,12 +386,18 @@ QWidget* FirstLaunchPage::buildConsole()
         const qint64 ramGb = qint64((hw.totalRamBytes + (512ULL << 20)) >> 30);
         QString text = XT("This PC has %1 GB of RAM").arg(ramGb);
         if (hw.gpuName.isEmpty())
-            text += XT(", and XSEmu Core couldn't read its GPU.");
+            text += XT(", and the launcher couldn't read its GPU.");
         else if (hw.dedicatedVramBytes > 0)
             text += XT(" and %1 with %2.").arg(hw.gpuName, Format::gigabytes(qint64(hw.dedicatedVramBytes), 0));
         else
             text += XT(" and %1.").arg(hw.gpuName);
-        text += ramGb >= 64 ? XT(" Either console fits; Series S is the safe choice.") : XT(" Series S is the safe choice.");
+        // XSEmu Reloaded: a Series X gets the Series X balance (GameTuning::balanceSeriesX) on smaller PCs
+        if (ramGb >= 64)
+            text += XT(" Either console fits.");
+        else if (hw.dedicatedVramBytes > (25ULL << 29) && ramGb >= 32)
+            text += XT(" Either console fits; as a Series X the launcher turns off what needs 64 GB.");
+        else
+            text += XT(" Series S is the safe choice; as a Series X the launcher lowers the resolution and texture memory to fit this PC.");
         note->setText(text);
     };
     showHardware();
