@@ -5,8 +5,11 @@
 #include <QList>
 #include <QString>
 
+#include <QWidget>
+
 class Badge;
-class QWidget;
+class Button;
+class Label;
 class Services;
 
 // Pieces every runner surface shares (Runners page, the "Runs with" picker, launch errors).
@@ -53,10 +56,44 @@ Runners::Recommendation recommendation(Services& s);
 // installed ones, then the rest.
 QList<const RunnerSpec*> displayOrder(Services& s, const QString& first = {});
 
+// The terms a runner's files come under (RunnerSpec::terms), asked before the launcher installs,
+// updates, rebuilds or adopts it. Accepted already as they are now, or none: accepted() runs at once.
+// Otherwise "Terms for larp" lists each part with its licence and a link to the full text, says the
+// files come from their authors and vendors under their own terms and not from XSEmu, and offers
+// "Accept and <verb>": accepting records it (RunnerManager::acceptTerms) and runs accepted(); Cancel
+// runs nothing.
+void withTerms(QWidget* window, Services& s, const QString& runnerId, const QString& verb, std::function<void()> accepted);
+// The dialog withTerms opens, whether or not they are accepted already (the screenshot lever).
+void openTerms(QWidget* window, Services& s, const QString& runnerId, const QString& verb, std::function<void()> accepted);
+// A runner card's list of its terms: one line per part, "NVIDIA DLSS 310.9.16 · NVIDIA RTX SDKs License",
+// each a link to its text ("licence unknown" for a part nobody knows the terms of).
+QWidget* termsList(const RunnerSpec& spec);
+// Where the player stands with them on this PC: accepted, not yet, or changed since.
+QString termsStatus(Services& s, const RunnerSpec& spec);
+// A runner card's Terms row, collapsed to one line: "9 parts · 1 licence unknown · Accepted on this PC"
+// and Show terms, which opens termsList and termsStatus below it. refresh() follows the acceptance.
+class TermsRow : public QWidget {
+public:
+    TermsRow(Services& s, const RunnerSpec& spec);
+    void refresh();
+    bool expanded() const { return m_expanded; }
+    void setExpanded(bool expanded);
+
+private:
+    Services& m_s;
+    const QString m_id;
+    Label* m_state;
+    QWidget* m_full;
+    Label* m_status;
+    Button* m_toggle;
+    bool m_expanded = false;
+};
+
 // "Install Kelvaroq?": what will be downloaded or built (the update, the installed version again, or
 // the pin), its licence, its check, a warning when it is tuned for another GPU vendor than this PC's,
-// then Install. The install starts from the dialog through installConfirmed(); confirmed() runs as it
-// starts, before its first step, so a caller can record it before a synchronous failure reports it.
+// then Install. The runner's terms come first (withTerms). The install starts from the dialog through
+// installConfirmed(); confirmed() runs as it starts, before its first step, so a caller can record it
+// before a synchronous failure reports it.
 void confirmInstall(QWidget* window, Services& s, const QString& runnerId, std::function<void()> confirmed = {});
 
 // "Change where VIctory is kept": where it is now, the folder it moves to (a folder picker) and the

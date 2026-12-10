@@ -36,7 +36,7 @@ def run(text: str) -> tuple[int, str]:
 
 
 # XSEmu Reloaded keeps only LarpCity's larp in its catalog. The rules are tried on upstream XSEmu's
-# catalog at 56518da0, which has a runner of every kind (release, source build, mirrors, a hosted
+# catalog at 78213461, which has a runner of every kind (release, source build, mirrors, a hosted
 # download, Discord and Fluxer sources); the real catalog is checked whole by test_the_real_catalog_passes.
 UPSTREAM = Path(__file__).resolve().parent / "test_data" / "upstream_catalog.json"
 
@@ -125,6 +125,45 @@ class Check(unittest.TestCase):
             edited(lambda c: runner(c, "darner").update(mods={"plugins": {"into": "{runnerDir}/mods", "extensions": [".dll"]}})),
             "darner", "mods/plugins/extensions")
 
+    def test_a_fetch_names_its_archive_with_its_member_and_stays_in_the_package(self):
+        def first_fetch(**change):
+            def edit(c):
+                fetch = runner(c, "clancy")["fetches"][0]
+                fetch.update(change)
+                for key in [k for k, v in change.items() if v is None]:
+                    del fetch[key]
+            return edited(edit)
+
+        self.assertRefused(first_fetch(archiveSha256=None), "clancy", "fetches/0")
+        self.assertRefused(first_fetch(member=None), "clancy", "fetches/0")
+        self.assertRefused(first_fetch(member="../D3D12Core.dll"), "clancy", "fetches/0/member")
+        self.assertRefused(first_fetch(to="../../Startup/x.dll"), "clancy", "fetches/0/to")
+        self.assertRefused(first_fetch(url="http://example.org/x.nupkg"), "clancy", "fetches/0/url")
+
+    def test_every_runner_lists_the_terms_it_comes_under(self):
+        def terms(runner_id, change):
+            return edited(lambda c: change(runner(c, runner_id)["terms"]))
+
+        self.assertRefused(edited(lambda c: runner(c, "darner").pop("terms")), "darner", "'terms' is a required property")
+        self.assertRefused(terms("darner", lambda t: t.clear()), "darner", "terms")
+        self.assertRefused(terms("darner", lambda t: t[1].pop("url")), "darner", "terms/1")
+        self.assertRefused(terms("darner", lambda t: t[1].update(url="http://example.org/LICENSE")), "darner", "terms/1/url")
+        self.assertRefused(terms("darner", lambda t: t[1].update(**{"from": "somewhere"})), "darner", "terms/1/from")
+        # an unknown licence has no text to link to
+        self.assertRefused(terms("larp-gimzzy", lambda t: next(x for x in t if x["licence"] == "unknown").update(url="https://example.org/")),
+                           "larp-gimzzy", "terms/")
+        self.assertRefused(terms("darner", lambda t: t.reverse()), "darner", "own licence")
+        self.assertRefused(terms("darner", lambda t: t.append(dict(t[0]))), "darner", "own licence")
+        self.assertRefused(terms("darner", lambda t: t[0].update(licence="MIT")), "darner", "does not start with its licence 'GPL-3.0'")
+        self.assertRefused(terms("darner", lambda t: t.append(dict(t[1]))), "darner", "more than once")
+        self.assertRefused(terms("clancy", lambda t: [x.update(**{"from": "package"}) for x in t if x["from"] == "fetch"]),
+                           "clancy", "fetches files for it")
+        self.assertRefused(terms("darner", lambda t: t[1].update(**{"from": "fetch"})), "darner", "fetches nothing for it")
+        self.assertRefused(terms("darner", lambda t: t[1].update(**{"from": "build"})), "darner", "not built from source")
+        # a Linux prefix file is fetched too
+        self.assertRefused(terms("larp", lambda t: [x.update(**{"from": "package"}) for x in t if x["from"] == "fetch"]),
+                           "larp", "fetches files for it")
+
     def test_broken_versions_never_name_the_pin_and_caches_to_clear_stay_in_the_runners_folders(self):
         self.assertRefused(edited(lambda c: runner(c, "larp")["brokenVersions"].append(runner(c, "larp")["releaseTag"])), "larp", "pinned version")
         self.assertRefused(edited(lambda c: runner(c, "larp").update(brokenVersions=[""])), "larp", "brokenVersions")
@@ -189,7 +228,9 @@ class Check(unittest.TestCase):
                            "darner", "only a runner whose repo is on GitHub")
         self.assertRefused(edited(lambda c: runner(c, "sandbar")["source"].update(label="Github")), "sandbar", "'GitHub'")
         self.assertRefused(edited(lambda c: runner(c, "larp")["source"].update(label="the larp server")), "larp", "'Fluxer'")
-        self.assertRefused(edited(lambda c: runner(c, "larp-gimzzy")["source"].update(label="GIMZZY's server")), "larp-gimzzy", "'Discord'")
+        self.assertRefused(edited(lambda c: runner(c, "larp-gimzzy")["source"].update(label="GIMZZY's server")), "larp-gimzzy", "'Fluxer'")
+        self.assertRefused(edited(lambda c: runner(c, "larp-gimzzy").update(source={"kind": "discord", "label": "GIMZZY's server"})),
+                           "larp-gimzzy", "'Discord'")
         self.assertRefused(edited(lambda c: runner(c, "larp-gimzzy").update(source={"kind": "github", "label": "GitHub"})),
                            "larp-gimzzy", "only a runner whose repo is on GitHub")
         self.assertRefused(edited(lambda c: runner(c, "sandbar")["source"].update(url="https://github.com/someone/else")),

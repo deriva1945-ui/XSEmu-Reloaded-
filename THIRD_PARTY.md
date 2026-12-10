@@ -8,7 +8,9 @@ of the changes (GPL-3.0 §5a).
 XSEmu Reloaded (2026-12-07 onwards) is a modified version of XSEmu; `CREDITOS.md` names everyone
 it builds on. It removed every runner but LarpCity's larp for NVIDIA and AMD: the rows of the other
 runners (VIctory-LITE, Darner, VIctory-SandBar, larp, larp AMD by iceboerg00, larp GIMZZY) are in
-upstream XSEmu's `THIRD_PARTY.md` at `56518da0`.
+upstream XSEmu's `THIRD_PARTY.md` at `56518da0`. Merging upstream v0.7.3 (`78213461`) kept that
+choice: the runners upstream added since (Clancy, VODKA, jaxe, larp (Community, AMD), larp GIMZZY
+4.0.0) are not in Reloaded's catalog, and their rows are in upstream's `THIRD_PARTY.md` at `78213461`.
 
 The XCL-based Core (`crates/`) and the VIctory-NVIDIA import (`core/`) were removed on 2026-12-02,
 and their entries with them; `git show 987651c:THIRD_PARTY.md` has the list as it was. The new

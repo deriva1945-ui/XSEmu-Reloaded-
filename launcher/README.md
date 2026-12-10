@@ -41,7 +41,7 @@ Runners page (and Quick Start's Runner step, on its own) looks in Downloads, Des
 `Games` folders and the top two levels of each fixed drive, in the background and cancellable, never a
 whole disk; **Scan a folder…** looks deeper in one folder. It knows a runner by its program's name and
 layout, by the marks its package carries (`BUILD.txt`, `XSEMU-PACKAGE.txt`, GIMZZY's `COPYRIGHT-GIMZZY.txt`,
-larp (Community)'s `controls.example.ini`, SandBar's `SOURCE.txt`) and, for its version, by the program's
+larp (Community)'s `controls.example.ini`, its AMD build's `BUILD.txt` naming Windows AMD, SandBar's `SOURCE.txt`) and, for its version, by the program's
 SHA-256 against the catalog's `fileSha256` (or `assetSha256` when the asset is the program); a program
 that matches neither is a "Custom version", which is offered the pin as an update. An earlier XSEmu
 copy's runner folder says what it is in its `runner.json`. **Use in place** registers it as installed
@@ -227,11 +227,15 @@ field ignore it.
 
 **Setup steps, keys and runner arguments.** `setup` lists what a runner needs on the PC before a game plays as meant, done by its own program or script (`program`, inside the install; absent: its executable; a `.ps1` runs through Windows PowerShell), such as larp's NVIDIA driver profile. Each step has an `apply` command and may have a `check` (read-only) and an `undo` (with `undoAction`), each its `args` and what its `exitCodes` mean (`done`, `notDone`, `needsAdmin`, `failed`, `notApplicable`; a code not listed is `failed`), plus `gpu` (the vendor it is for), `elevate`, `checkEveryPlay` and `state`: files inside the install the step writes and its undo reads back, such as a backup of the value its apply replaced. An update or a rebuild copies them into the new copy and a rollback into the copy it restores (`RunnerInstall::carrySetupState`), so an undo after either still finds them. Before Play (`LaunchErrors::setupThenPlay`, `src/core/RunnerSetup`), each step that is due runs as the player, its check or else its apply, and Play goes on without a word when it is set or not needed here; otherwise a dialog says what is missing and offers its action, **Play without it**, or **Cancel**. A step is due until it answered `done` or `notApplicable`, and every time with `checkEveryPlay`; one with `elevate: "always"` and no check runs nothing before Play, so it is asked for until its apply has said `done` once. The action runs as administrator only after the player chose it and only through Windows' own prompt (`ShellExecuteEx` `runas`): from the start with `elevate: "always"`, after it answered `needsAdmin` with `"needsAdmin"`, never with `"never"`. The runner's card lists each step with what it last answered, its action and its undo, and a run that ends badly says when a step is not set. `keys` lists what keys do in the game, shown on the card. A setting's `runnerArguments` go in before a switch's `--` (what follows is the game's) whatever the order. Launchers from before these fields ignore them, so a `runnerArguments` choice passes nothing there.
 
+**Fetched files.** `fetches` lists pinned files a runner needs beside its own download, each an https `url`, the `sha256` of the file put in place and where it goes (`to`). A source build gets them in its checkout before it builds; a release gets them in its unpacked package before it is put in place (`RunnerInstall::fetchReleaseFiles`), `to` relative to the folder its `executable` is relative to. With `member`, the `url` is a zip archive (a `.nupkg` is one) held to `archiveSha256` and downloaded once however many of its members are taken. A file the package already carries at `to` is the author's and is kept; one the installed copy has at the pinned SHA-256 is copied rather than downloaded again, so an update fetches only what changed; a file that does not match its pin fails the install. Clancy uses it for the third-party DLLs its author's package leaves to its own launcher (Microsoft's Agility SDK, AMD's FSR, NVIDIA's DLSS, Intel's XeSS), and VODKA for the same kind (the Agility SDK, SDL3, NVIDIA's DLSS and Streamline, the DLSS INT8 accelerator, MFG Unlocker, AMD's FSR), each with its licence beside it. Launchers from before release fetches install such a package without them.
+
+**Terms.** `terms` lists every licence or set of terms what installing and running the runner puts on the PC comes under: its own first (`from: "runner"`), then each third-party part, by `name` (with its version when known), `licence` (an SPDX id or the terms' own name; `"unknown"` when nobody knows them), `url` (the full text: the copy its publisher keeps at the version used where there is one, else the publisher's official page; none for an unknown licence), `from` (`package`: in the download; `fetch`: fetched by the launcher, a `fetches` file or a Linux prefix file; `build`: what a source build downloads or installs; `runtime`: what the runner downloads itself) and an optional one-sentence `note`. Before the launcher installs, updates, rebuilds elsewhere or adopts a runner (`RunnerUi::withTerms`, and `RunnerManager`, which refuses until then whatever asks it), a dialog lists them grouped by `from`, each with a link to its text, says the files come from their authors and vendors under their own terms and not from XSEmu, and offers Cancel (nothing is installed) or **Accept and ...**. The acceptance is kept per runner in the settings (`runners/terms`) as `RunnerSpec::termsKey`, a SHA-256 of every part's name and licence: a new part or other terms ask again, while a moved link, another note or another order do not. Play never asks, so a copy installed before (or under terms the catalog has since changed) keeps playing; its next install, update, repair or adopt asks once. The runner's card lists them under **Terms** with where the player stands with them. A runner with no `terms` (a user-added one, or a stand-in a test feed re-pins) asks nothing. Launchers from before this field ignore it.
+
 **Adding or changing a runner** is a pull request against `runners/catalog.json` on `main`. Never remove or rename an id: a launcher that drops a runner from its list loses the card that uninstalls it. Retire a runner with `replacedBy` instead. Once it
 merges, every launcher picks it up at its next start or Refresh, without a launcher release. The
 `Launcher` check runs `scripts/check_runner_catalog.py`: the schema, unique ids, references between
 entries, a repository for every release runner, a `source` that matches the repository and never names
-the download mirror, and the file written the canonical way
+the download mirror, `terms` that name the runner's own licence first and list what the launcher fetches, and the file written the canonical way
 (`scripts/runner_catalog.py`, two-space indents). Run it yourself with `jsonschema` installed
 (`python3 -m venv .venv && .venv/bin/pip install jsonschema==4.23.0 && .venv/bin/python scripts/check_runner_catalog.py`).
 Never rename an `id`: settings, install folders and each game's **Runs with** choice name it.
@@ -240,7 +244,9 @@ The pins move by themselves: `.github/workflows/pin-runners.yml` runs `scripts/p
 which moves a release runner's `releaseTag`, `assetName`, `assetSha256` and `fileSha256` to the
 newest release its repository publishes with a digest (asking the runner's mirrors in order when its
 own forge refuses, under the same rules), and merges the change only when nothing else in the file
-moved. A runner with no Git home, whose release asset or source archive comes from an `assetUrl`
+moved. A Gitea or Forgejo forge publishes no digest: there the release's checksum file
+(`<asset stem>.sha256`) is the digest, and without one the asset as the runner's own forge serves it is
+downloaded and hashed; a mirror's release without a checksum file is left to a person. A runner with no Git home, whose release asset or source archive comes from an `assetUrl`
 holding `{tag}`, moves the same way, from the `index.json` beside its `{tag}` folders. A source
 build's commit moves by hand.
 
@@ -250,8 +256,11 @@ its own Linux package (`releaseTag`, `assetName`, `assetSha256` together, plus `
 `fileSha256`) that replaces the Windows pin there, `recommendFor` (vendors, supported runners only) and
 `wine`: `winetricks` verbs and `prefixFiles` its prefix gets once, `environment`, `nvidiaEnvironment`
 and `amdEnvironment` for its Wine runs, and `skipSetup` (setup steps that mean nothing under Wine). A
-runner without the block is not offered on Linux. The Windows launcher ignores it, and the daily pin bump
-moves only the Windows pin.
+runner without the block is not offered on Linux. The Windows launcher ignores it. The daily pin bump
+moves the block's own pin with the Windows one when the same newest release publishes its Linux asset
+(the name with the version moved along), under the same rules; a block with its own `assetUrl` moves
+by hand. Neither pin ever moves to a pre-release, whether the forge flags it or its tag reads as one
+(`v1.3.1-rc.1`).
 
 **Mods.** `mods` says how a runner plays a game's mods ([docs/launcher-mods.md](../docs/launcher-mods.md)): `gameFiles: "linkedFolder"` when it reads the game only from the folder it is given, so a run gets a folder of hard links to the game's files with the mods' files in their place as `{gameDir}`; `plugins` with `into` (inside `{runnerDir}/` or `{installDir}/`) and `extensions` (lowercase, no dot) when it loads DLLs into its own process from a folder, where each plugin is copied for the run and taken out after it. Without `mods` the runner loads no mods, Game details says so, and Play starts without them. Launchers from before this field ignore it.
 
@@ -349,8 +358,9 @@ with a `.fixture` suffix. `DevFixtures::materialize` copies them to their real n
   (light, dark or system, switched live).
 - First launch guides you through console, network, game folders and runner choice, and shows the
   runners it found already on the PC with Use in place and Copy into XSEmu. It recommends
-  larp on NVIDIA systems and larp (AMD) on AMD systems (the first runner in the catalog for the GPU's
-  vendor that the PC can install; a low-VRAM card gets VIctory-LITE). You can choose another runner, install it
+  larp on NVIDIA systems and larp (Community, AMD) on AMD systems, with larp (AMD) where that cannot be
+  installed (the first runner in the catalog for the GPU's vendor that the PC can install; a low-VRAM card
+  gets VIctory-LITE; on Linux, larp (Community) for both). You can choose another runner, install it
   with confirmation, or skip. The choice applies only to the selected game and doesn't start it.
 - Cover, banner, logo and icon art from SteamGridDB for every game, through XSEmu's proxy
   (`tools/sgdb-proxy`, no key needed; hosted on Unkey Compute at

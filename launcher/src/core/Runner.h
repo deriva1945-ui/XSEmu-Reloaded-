@@ -71,6 +71,23 @@ struct RunnerSpec {
     // What its author says the PC needs for it to work as meant, shown on its card, before it installs
     // and, when the recommendation passes it over for that, as the reason; empty: none
     QString disclaimer;
+    // The licences and terms what installing and running it puts on the PC come under (the catalog's
+    // "terms"): its own first, then each third-party part its package carries, the launcher fetches for
+    // it, its build downloads or it downloads itself. The player accepts them before the launcher
+    // installs, updates or adopts it (RunnerManager::termsAccepted); empty: nothing to accept.
+    struct Term {
+        enum class From { Runner, Package, Fetch, Build, Runtime };
+        QString name;    // "NVIDIA DLSS 310.9.16"
+        QString licence; // "NVIDIA RTX SDKs License"; "unknown" when nobody knows it
+        QString url;     // its full text; empty exactly when the licence is unknown
+        From from = From::Package;
+        QString note;    // what it is or when it applies; empty: nothing to add
+        bool unknown() const { return licence == QLatin1String("unknown"); }
+    };
+    QList<Term> terms;
+    // What an acceptance is of: every part's name and licence, in any order, as a SHA-256 in hex. A new
+    // part or other terms change it; a moved link or another note does not. Empty when there are none.
+    QString termsKey() const;
     // The id of the runner that took this one's place. A copy already installed keeps running, but
     // nothing installs, repairs or updates this one any more and the recommendation passes it over.
     QString replacedBy;
@@ -182,10 +199,14 @@ struct RunnerSpec {
     QStringList toolchains;  //   bootstrapped first, in order: "git", "msvc" (VS C++ build tools), "rust"
     struct Fetch {
         QString url;
-        QString sha256;
-        QString to;          // relative to the checkout
+        QString sha256;        // of the file put at to (the member, when one is named)
+        QString to;            // relative to the checkout, or for a release to the unpacked package's root
+        QString member;        // a path inside the zip archive at url to take; empty: url is the file
+        QString archiveSha256; // of the archive at url, when member is named
     };
-    QList<Fetch> fetches;    //   files the build needs that the repository does not carry
+    // Files the build needs that the repository does not carry, or that a release package leaves for
+    // its own script to download (a file the package already has at to is kept)
+    QList<Fetch> fetches;
     QList<QStringList> buildSteps; // commands run in the checkout, each {program, args...}
     QList<QPair<QString, QString>> artifacts; // {built file relative to the target dir, file in bin}
     QString executable;      // the runner's program, relative to its install dir

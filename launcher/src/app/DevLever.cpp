@@ -644,7 +644,8 @@ QStringList DevLever::states()
         QStringLiteral("in-game-boot-error"), QStringLiteral("in-game-back-to-library"),
         QStringLiteral("runners"), QStringLiteral("runners-install-confirm"),
         QStringLiteral("runners-options"), QStringLiteral("runners-larp"), QStringLiteral("runners-larp-amd"),
-        QStringLiteral("runners-larp-setup"), QStringLiteral("runners-mirror"),
+        QStringLiteral("runners-larp-terms"), QStringLiteral("runners-larp-setup"), QStringLiteral("runners-mirror"),
+        QStringLiteral("runners-terms-changed"),
         QStringLiteral("runners-install-error"), QStringLiteral("runners-change-location"), QStringLiteral("runners-update-available"),
         QStringLiteral("runners-versions"), QStringLiteral("runners-rollback"), QStringLiteral("runners-catalog-skipped"),
         QStringLiteral("runners-custom-not-found"), QStringLiteral("runners-custom-remove-confirm"),
@@ -1246,11 +1247,14 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
                 }
             });
         }
-        if (st == QLatin1String("runners-larp") || st == QLatin1String("runners-larp-amd")) {
-            // the card's own switches, scrolled to the top: LarpCity's NVIDIA and AMD runners
-            const QString id = st.mid(QStringLiteral("runners-").size());
-            QTimer::singleShot(350, &w, [&w, id] {
+        if (st == QLatin1String("runners-larp") || st == QLatin1String("runners-larp-amd") || st == QLatin1String("runners-larp-terms")) {
+            // the card's own switches, scrolled to the top: LarpCity's NVIDIA and AMD runners; -terms with its Terms row opened
+            const bool terms = st.endsWith(QLatin1String("-terms"));
+            const QString id = st.mid(QStringLiteral("runners-").size()).chopped(terms ? QStringLiteral("-terms").size() : 0);
+            QTimer::singleShot(350, &w, [&w, id, terms] {
                 QWidget* card = w.findChild<QWidget*>(QStringLiteral("runner-") + id);
+                if (auto* row = terms ? w.findChild<RunnerUi::TermsRow*>(QStringLiteral("runnerTermsRow-") + id) : nullptr)
+                    row->setExpanded(true);
                 for (QScrollArea* area : card ? w.findChildren<QScrollArea*>() : QList<QScrollArea*>()) {
                     if (!area->isAncestorOf(card))
                         continue;
@@ -1445,8 +1449,18 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
         QTimer::singleShot(0, &w, [&w] { w.gameDetailsPage()->findChild<ArtworkCard*>()->chooseMatch(); });
     if (st == QLatin1String("runners-versions"))
         QTimer::singleShot(0, &w, [&w, &s] { RunnerUi::openVersionPicker(&w, s, QStringLiteral("larp")); });
+    // the install confirmation itself: its runner's terms were accepted before
     if (st == QLatin1String("runners-install-confirm"))
-        QTimer::singleShot(0, &w, [&w, &s] { RunnerUi::confirmInstall(&w, s, QStringLiteral("larp")); });
+        QTimer::singleShot(0, &w, [&w, &s] {
+            s.runners.acceptTerms(QStringLiteral("larp"), s.runners.spec(QStringLiteral("larp"))->termsKey());
+            RunnerUi::confirmInstall(&w, s, QStringLiteral("larp"));
+        });
+    // the terms asked again: they changed since the player accepted them
+    if (st == QLatin1String("runners-terms-changed"))
+        QTimer::singleShot(0, &w, [&w, &s] {
+            s.settings.setAcceptedRunnerTerms(QStringLiteral("larp"), QString(64, QLatin1Char('0')));
+            RunnerUi::confirmInstall(&w, s, QStringLiteral("larp"));
+        });
     if (st == QLatin1String("runners-custom-remove-confirm"))
         QTimer::singleShot(0, &w, [&w, &s] {
             for (const RunnerSpec* r : s.runners.specs()) {

@@ -5,7 +5,8 @@ su código es trabajo de otras personas, que se reconoce aquí. Las licencias de
 [`LICENSE`](LICENSE), en [`THIRD_PARTY.md`](THIRD_PARTY.md) y en cada carpeta de `launcher/third_party/`.
 
 > **Aviso de modificación (GPL-3.0, sección 5a).** Este programa es una versión modificada de XSEmu
-> (commit `56518da0` de `zortos293/XSEmu`, 2026-12-07). Los cambios de XSEmu Reloaded empiezan el
+> (commit `56518da0` de `zortos293/XSEmu`, 2026-12-07, con la v0.7.3 de upstream fusionada después: commit
+> `78213461`, 2026-12-10). Los cambios de XSEmu Reloaded empiezan el
 > 2026-12-07 y se describen en [`docs/reloaded/CAMBIOS.md`](docs/reloaded/CAMBIOS.md). Como XSEmu, se
 > distribuye bajo la **GNU GPL versión 3 o posterior**.
 

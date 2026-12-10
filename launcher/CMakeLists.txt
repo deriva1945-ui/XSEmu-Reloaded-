@@ -106,7 +106,7 @@ add_custom_command(OUTPUT "${XSEMU_TUNING_RULES_CPP}"
     VERBATIM)
 set_source_files_properties("${XSEMU_TUNING_RULES_CPP}" PROPERTIES SKIP_AUTOMOC ON SKIP_AUTOUIC ON)
 # XSEmu Reloaded: the launcher builds in its own list (larp only); the tests build in upstream XSEmu's
-# list at 56518da0 instead (scripts/test_data/upstream_catalog.json), which has a runner of every kind
+# list at 78213461 (v0.7.3 + jaxe) instead (scripts/test_data/upstream_catalog.json), which has a runner of every kind
 # for them to try the launcher's logic on. tst_runnercatalog also checks the real list on its own.
 set(XSEMU_UPSTREAM_CATALOG "${CMAKE_CURRENT_SOURCE_DIR}/../scripts/test_data/upstream_catalog.json")
 set(XSEMU_UPSTREAM_CATALOG_CPP "${CMAKE_CURRENT_BINARY_DIR}/RunnerCatalogUpstream.cpp")
