@@ -1,0 +1,63 @@
+name: Fallo
+description: Algo no funciona como debería en el lanzador.
+title: "[Fallo] "
+labels: ["fallo"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por avisar. Este proyecto lo lleva una sola persona a su ritmo, así que cuanto más claro, antes se arregla.
+        **No adjuntes** archivos de juegos, claves, firmware ni volcados.
+  - type: input
+    id: version
+    attributes:
+      label: Versión del lanzador
+      description: Ajustes → Acerca de.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: larp
+    attributes:
+      label: Versión de larp
+      placeholder: "larp NVIDIA v1.2.3"
+    validations:
+      required: true
+  - type: input
+    id: equipo
+    attributes:
+      label: Equipo
+      description: Windows, gráfica y versión del driver, RAM.
+      placeholder: "Windows 11 24H2, RTX 4070 (driver 576.xx), 32 GB"
+    validations:
+      required: true
+  - type: textarea
+    id: que-paso
+    attributes:
+      label: Qué pasó
+      description: Qué hiciste, qué esperabas y qué ocurrió.
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos para que vuelva a pasar
+      placeholder: |
+        1. Abro el lanzador
+        2. Pulso Jugar
+        3. ...
+  - type: textarea
+    id: informe
+    attributes:
+      label: «Qué ha pasado en la última partida» y registros
+      description: Pega el texto de esa tarjeta (Detalles del juego) o el final de launcher.log. Revisa que no lleve datos personales.
+      render: text
+  - type: checkboxes
+    id: comprobaciones
+    attributes:
+      label: Comprobaciones
+      options:
+        - label: He buscado y no hay otro issue igual.
+          required: true
+        - label: No adjunto archivos del juego, claves ni firmware.
+          required: true

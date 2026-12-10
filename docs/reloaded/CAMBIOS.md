@@ -21,8 +21,9 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
 - Viene desactivado en una instalación nueva (`<datos>\mods\preinstalled.json` lo cambia; la página
   Mods guarda la elección por juego). Una instalación que ya lo usaba (su carpeta de datos o un orden de
   mods que lo nombra) lo mantiene activado, una sola vez (`migrations/modMenuOffByDefault`).
-- Se actualiza aparte del lanzador, desde las releases de su propio repositorio
-  (`XSEMU_MODMENU_REPOSITORY`, en `Repositorios.cmake`): `alicuecanov6-manifest.json` con versión y
+- Llega con el lanzador desde `mods/AlicuecanoV6` (sin imágenes de terceros; su código fuente, en
+  `mods/fuentes`). Si se configura un repositorio de releases
+  (`XSEMU_MODMENU_REPOSITORY`, en `Repositorios.cmake`; vacío por defecto), se actualiza aparte del lanzador: `alicuecanov6-manifest.json` con versión y
   SHA-256, y `AlicuecanoV6-<versión>.zip`. Solo cuando se pulsa en Ajustes → Actualizaciones, nunca con
   un juego o un precalentamiento en marcha. Se comprueba el zip y cada archivo de `paquete.json`, se
   instala en `<datos>\mods\paquetes\AlicuecanoV6` con la versión anterior guardada como
@@ -523,8 +524,9 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
 
 - El programa y los archivos de publicación se llaman `XSEmuReloaded` (zip de Windows, AppImage,
   workflows), y la autoactualización busca `XSEmuReloaded.exe` dentro del zip.
-- El zip lleva `mods\AlicuecanoV6`, comprobado contra su `paquete.json`, y el manifiesto lo anota
-  (`modMenu`).
+- El zip lleva `mods\AlicuecanoV6` (desde `mods/AlicuecanoV6` del repositorio, sin imágenes de
+  terceros), comprobado contra su `paquete.json`, y el manifiesto lo anota (`modMenu`). Cada release
+  adjunta además el código fuente del menú (`mods/fuentes/*.zip`).
 
 ## Limpieza
 

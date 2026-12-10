@@ -1,0 +1,24 @@
+name: Petición
+description: Una idea o algo que echas en falta.
+title: "[Petición] "
+labels: ["petición"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Toda idea se lee, pero lo hace una sola persona a su ritmo: no hay fechas prometidas.
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qué problema resuelve
+      description: Qué te pasa ahora o qué te cuesta hacer.
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Cómo te lo imaginas
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Otras opciones que has probado

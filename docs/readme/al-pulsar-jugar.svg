@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="t d">
+  <title id="t">Qué pasa al pulsar Jugar</title>
+  <desc id="d">Cinco pasos: copia de partidas, comprobaciones, ajustes del runner, la partida y el informe de lo que ha pasado.</desc>
+  <rect width="1200" height="300" rx="20" fill="#121215"/>
+  <g font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+    <text x="40" y="50" font-size="24" font-weight="700" fill="#EDEDEF">Qué pasa al pulsar <tspan fill="#FF5A64">Jugar</tspan></text>
+    <path d="M100 150H1100" stroke="#3A3A42" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>
+    <g font-size="15" fill="#B4B4BC" text-anchor="middle">
+      <g transform="translate(140 0)">
+        <circle cx="0" cy="150" r="34" fill="#1E1E23" stroke="#E02F3B" stroke-width="3"/>
+        <text y="158" font-size="22" font-weight="700" fill="#EDEDEF">1</text>
+        <text y="218" font-weight="600" fill="#EDEDEF">Copia de partidas</text>
+        <text y="240">las 10 últimas por juego</text>
+      </g>
+      <g transform="translate(370 0)">
+        <circle cx="0" cy="150" r="34" fill="#1E1E23" stroke="#E02F3B" stroke-width="3"/>
+        <text y="158" font-size="22" font-weight="700" fill="#EDEDEF">2</text>
+        <text y="218" font-weight="600" fill="#EDEDEF">Comprobaciones</text>
+        <text y="240">archivos, driver, perfil NVIDIA</text>
+      </g>
+      <g transform="translate(600 0)">
+        <circle cx="0" cy="150" r="34" fill="#1E1E23" stroke="#E02F3B" stroke-width="3"/>
+        <text y="158" font-size="22" font-weight="700" fill="#EDEDEF">3</text>
+        <text y="218" font-weight="600" fill="#EDEDEF">Ajustes del runner</text>
+        <text y="240">los de este juego, con .bak</text>
+      </g>
+      <g transform="translate(830 0)">
+        <circle cx="0" cy="150" r="34" fill="#E02F3B"/>
+        <path d="M-9 136l24 14-24 14z" fill="#FFFFFF"/>
+        <text y="218" font-weight="600" fill="#EDEDEF">La partida</text>
+        <text y="240">el lanzador se aparta (&lt;0,5 % CPU)</text>
+      </g>
+      <g transform="translate(1060 0)">
+        <circle cx="0" cy="150" r="34" fill="#1E1E23" stroke="#E02F3B" stroke-width="3"/>
+        <text y="158" font-size="22" font-weight="700" fill="#EDEDEF">5</text>
+        <text y="218" font-weight="600" fill="#EDEDEF">«Qué ha pasado»</text>
+        <text y="240">causa probable y qué probar</text>
+      </g>
+    </g>
+    <text x="600" y="282" font-size="13" fill="#7A7A84" text-anchor="middle">Nada se envía a ningún sitio: los informes se quedan en tu PC.</text>
+  </g>
+</svg>

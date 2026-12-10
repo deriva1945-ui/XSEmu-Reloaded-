@@ -1,0 +1,49 @@
+name: Compatibilidad de un juego
+description: Cuenta cómo va un juego con el lanzador y larp en tu PC.
+title: "[Compatibilidad] "
+labels: ["compatibilidad"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Estos informes ayudan a afinar los ajustes que propone el lanzador. **No adjuntes** archivos del juego.
+  - type: input
+    id: juego
+    attributes:
+      label: Juego
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión del lanzador y de larp
+      placeholder: "0.1.0 / larp NVIDIA v1.2.3"
+    validations:
+      required: true
+  - type: input
+    id: equipo
+    attributes:
+      label: Equipo
+      placeholder: "Windows 11, RX 7800 XT (driver 25.x), 32 GB"
+    validations:
+      required: true
+  - type: dropdown
+    id: estado
+    attributes:
+      label: Cómo va
+      options:
+        - Se puede jugar bien
+        - Se puede jugar con fallos
+        - Arranca pero no se puede jugar
+        - No arranca
+    validations:
+      required: true
+  - type: input
+    id: rendimiento
+    attributes:
+      label: Rendimiento
+      description: El resumen de la última partida (FPS medios, tirones).
+  - type: textarea
+    id: ajustes
+    attributes:
+      label: Ajustes que has cambiado y notas

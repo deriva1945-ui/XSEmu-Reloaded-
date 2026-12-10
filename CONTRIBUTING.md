@@ -1,3 +1,36 @@
+# Contribuir a XSEmu Reloaded
+
+Gracias por echar una mano. XSEmu Reloaded lo mantiene **una sola persona, a su ritmo**, así que lo
+que más ayuda es que cada informe o cambio sea fácil de revisar.
+
+## Informar de algo
+
+- **Un fallo:** abre un issue con la plantilla **Fallo**. Incluye la versión del lanzador y de larp, tu
+  gráfica y driver, y qué pasó. El informe de **Qué ha pasado en la última partida** ayuda mucho.
+- **Una idea:** plantilla **Petición**. Cuenta qué problema resuelve.
+- **Cómo va un juego en tu PC:** plantilla **Compatibilidad**.
+- **Un problema de seguridad:** no abras un issue público; mira [SECURITY.md](SECURITY.md).
+- **Nunca** adjuntes archivos de juegos, claves, firmware ni volcados. Los fallos del propio larp van
+  al [repositorio de LarpCity](https://github.com/larpcity/larp); el lanzador te prepara el informe.
+
+## Mandar un cambio
+
+1. Para algo más grande que un arreglo pequeño, abre antes un issue y cuéntalo.
+2. Un cambio por pull request, pequeño y con una sola intención, contra la rama `reloaded`.
+3. Pasa las pruebas y pon los números en la descripción:
+   `ctest --test-dir build\Release --output-on-failure` y, si tocas scripts,
+   `python -m unittest discover -s scripts -p "test_*.py"`.
+4. Si añades, mueves o quitas una ruta, actualiza [AGENTS.md](AGENTS.md) en el mismo cambio.
+5. Si usas herramientas de IA, dilo en la descripción; eres responsable de cada línea.
+6. Al contribuir aceptas que tu aporte se publique bajo la [GPL-3.0-or-later](LICENSE).
+
+Puede que tarde en contestar: no es falta de interés, es que solo hay una persona.
+
+---
+
+Las reglas detalladas de abajo son las de [XSEmu](https://github.com/zortos293/XSEmu), de donde viene
+este proyecto, y siguen valiendo aquí (donde dicen `main`, en Reloaded es `reloaded`).
+
 # Contributing to XSEmu
 
 Thanks for helping. XSEmu gets far more pull requests than one maintainer can read carefully, so

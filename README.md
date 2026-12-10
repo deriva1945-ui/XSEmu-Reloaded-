@@ -1,48 +1,153 @@
-# XSEmu Reloaded
+<div align="center">
 
-> **XSEmu Reloaded** es una versión modificada de XSEmu (GPL-3.0-or-later), basada en XSEmu v0.7.1
-> (`56518da0`) con la v0.7.3 fusionada (`78213461`): solo el runner larp de LarpCity (NVIDIA y AMD), perfil
-> NVIDIA automático con tu confirmación, 13 idiomas y paleta roja. Cambios:
-> [docs/reloaded/CAMBIOS.md](docs/reloaded/CAMBIOS.md) y [CHANGELOG.md](CHANGELOG.md). Créditos:
-> [CREDITOS.md](CREDITOS.md). No es un proyecto oficial de XSEmu ni de LarpCity. Tras esta sección en
-> español sigue el README original de XSEmu.
+<img src="docs/readme/banner.svg" alt="XSEmu Reloaded: lanzador para juegos de Xbox Series en Windows" width="100%">
+
+[![Licencia: GPL-3.0-or-later](https://img.shields.io/badge/licencia-GPL--3.0--or--later-C81E2B)](LICENSE)
+[![Versión 0.1.0](https://img.shields.io/badge/versi%C3%B3n-0.1.0-C81E2B)](CHANGELOG.md)
+[![Plataforma: Windows 10/11 x64](https://img.shields.io/badge/plataforma-Windows%2010%2F11%20x64-1B1B1F)](#requisitos)
+[![Qt 6.8](https://img.shields.io/badge/Qt-6.8-1B1B1F)](https://www.qt.io/)
+[![Idiomas: 13](https://img.shields.io/badge/idiomas-13-1B1B1F)](#características)
+
+**Español** · [English](#english)
+
+</div>
+
+**XSEmu Reloaded** es un lanzador para Windows que organiza y arranca juegos de Xbox Series con el
+runner **larp** de [LarpCity](https://github.com/larpcity/larp). Es una versión modificada de
+[XSEmu](https://github.com/zortos293/XSEmu) de **zortos293** y sus colaboradores, centrada en que todo
+funcione a la primera, que no se pierda nada (partidas, ajustes, caché) y que, si algo falla, sepas
+por qué.
+
+> [!NOTE]
+> XSEmu Reloaded **no es un emulador ni incluye juegos**. Es el programa que hay alrededor: biblioteca,
+> ajustes, copias de seguridad y diagnóstico. Quien ejecuta el juego es larp, un programa aparte de
+> LarpCity que el lanzador descarga de su GitHub oficial cuando tú lo pides.
+
+<div align="center">
+<img src="docs/readme/como-funciona.svg" alt="Cómo funciona: tu juego, XSEmu Reloaded, el runner larp y tu PC" width="100%">
+</div>
+
+## Índice
+
+- [Por qué usarlo](#por-qué-usarlo)
+- [Características](#características)
+- [Requisitos](#requisitos)
+- [Instalar](#instalar)
+- [Actualizar](#actualizar)
+- [Mod menu incluido](#mod-menu-incluido)
+- [Compilar desde el código](#compilar-desde-el-código)
+- [Preguntas frecuentes](#preguntas-frecuentes)
+- [Un proyecto de una sola persona](#un-proyecto-de-una-sola-persona)
+- [Créditos y licencias](#créditos-y-licencias)
+- [Aviso legal](#aviso-legal)
+- [English](#english)
+
+## Por qué usarlo
+
+- **No pierdes nada.** Antes de cada partida se guarda una copia de tus partidas (las 10 últimas por
+  juego), y cualquier ajuste que el lanzador cambia se puede deshacer, uno a uno o todos a la vez.
+- **Sabes qué ha pasado.** Si el juego se cierra, el lanzador lee los registros de larp y te dice la
+  causa probable y qué probar, en tu idioma.
+- **No estorba.** Mientras juegas, el lanzador baja su prioridad y se queda por debajo del 0,5 % de
+  CPU.
+- **No envía nada.** La búsqueda automática de actualizaciones viene desactivada, los informes se
+  quedan en tu PC y nada sale sin que lo pidas.
+- **Convive con el XSEmu original.** Usa su propia carpeta de datos y puede importar lo que tenías en
+  XSEmu sin tocar el original.
+
+<div align="center">
+<img src="docs/readme/al-pulsar-jugar.svg" alt="Qué pasa al pulsar Jugar: copia de partidas, comprobaciones, ajustes del runner, la partida y el informe" width="100%">
+</div>
+
+## Características
+
+Lo que XSEmu Reloaded añade o cambia respecto a XSEmu (lista completa en
+[docs/reloaded/CAMBIOS.md](docs/reloaded/CAMBIOS.md)):
+
+<table>
+<tr><td width="50%" valign="top">
+
+**Juego y runner**
+
+- Un solo runner, bien cuidado: **larp de LarpCity** para NVIDIA y para AMD Radeon (esta última, en
+  pruebas), con versión fijada, SHA-256 comprobado, actualizar, volver atrás y desinstalar.
+- **Perfil del driver de NVIDIA** que larp necesita, aplicado con tu confirmación y quitado al
+  desinstalar.
+- **NVIDIA Streamline** opcional (generación de fotogramas), descargado del GitHub oficial de NVIDIA
+  solo si lo aceptas.
+- Ajustes de larp desde una sola fuente, editor de `controls.ini` y variables avanzadas.
+- Precalentamiento de shaders con el tiempo que tarda en tu PC, caché con copia y restauración, y
+  aviso si cambias de driver.
+- Pausa opcional del juego y barra del juego.
+
+</td><td width="50%" valign="top">
+
+**Diagnóstico y rendimiento**
+
+- **«Qué ha pasado en la última partida»**: causa probable del cierre y qué probar.
+- **Médico de cierres** y **asistente de memoria** que aprende de cada sesión y propone ajustes que
+  puedes deshacer.
+- **Analizar mi equipo**: monitor, HDR, RAM, discos, plan de energía, Game Mode, HAGS y perfil NVIDIA.
+- Diagnóstico profundo opcional de una sesión y problemas conocidos para tu GPU.
+- Resumen de rendimiento de cada partida y registro de todo lo que se ha cambiado.
+- Informe para LarpCity listo para copiar, sin tu nombre de usuario ni rutas personales.
+
+</td></tr>
+<tr><td valign="top">
+
+**Partidas**
+
+- Copia antes de cada sesión y restauración desde la página Partidas.
+- Carpeta en la nube con **OneDrive** o **Google Drive para escritorio**, con aviso de conflictos.
+- Historial de partidas e «Volver a antes de la última sesión».
+
+</td><td valign="top">
+
+**Comodidad**
+
+- **13 idiomas**, tema claro y oscuro en rojo, alto contraste y lectores de pantalla.
+- **Modo TV** y menú del juego con mando.
+- **Añadir a Steam**, **Discord Rich Presence** opcional y scripts antes y después de jugar.
+- Primera ejecución por pasos que se puede retomar, y actualizaciones del lanzador con notas.
+
+</td></tr>
+</table>
+
+## Requisitos
+
+- **Windows 10 u 11 de 64 bits.**
+- **Gráfica NVIDIA** (larp NVIDIA) o **AMD Radeon** (larp AMD, en pruebas) con DirectX 12 y el driver
+  al día. Cada versión de larp indica sus requisitos en su tarjeta de la página Runners.
+- Conexión a internet solo para descargar larp y, si quieres, portadas y actualizaciones.
+- Un juego de Xbox Series que tengas derecho a usar. **Este proyecto no incluye juegos, claves ni
+  firmware, ni explica cómo conseguirlos.**
 
 ## Instalar
 
-1. Descarga `XSEmuReloaded-windows.zip` de la última versión en la página **Releases** de este
-   repositorio y descomprímelo en una carpeta tuya (no hace falta instalador).
-2. Abre `XSEmuReloaded.exe`. Tus ajustes y datos van a `%LOCALAPPDATA%\XSEmuReloaded\`; los del XSEmu
-   original no se tocan.
-3. En **Runners** instala larp (te pide aceptar sus condiciones) y añade la carpeta de tu juego en la
-   Biblioteca.
-
-### El mod menu AlicuecanoV6
-
-El mod menu (F4 en el juego, con ScriptHook VI) **va aparte y viene desactivado**:
-
-- Se instala y se actualiza en **Ajustes → Actualizaciones → Mod menu AlicuecanoV6 → Buscar
-  actualización → Instalar**. Llega de las releases de su propio repositorio (ver
-  `launcher/cmake/Repositorios.cmake`), se comprueba el SHA-256 del zip y el de cada archivo, y se guarda en
-  `%LOCALAPPDATA%\XSEmuReloaded\Launcher\mods\paquetes\AlicuecanoV6`, así que actualizar el lanzador no
-  lo pierde. **Volver a la versión anterior** recupera la que había antes. Con el juego abierto no se
-  instala nada.
-- Para usarlo, actívalo en la página **Mods** del juego. Cada Jugar lo pone junto a larp y al cerrar el
-  juego se quita; desactivarlo no deja nada atrás.
-- Una instalación anterior que ya lo usaba lo mantiene activado.
+1. Descarga `XSEmuReloaded-windows.zip` de la última versión en **Releases** y descomprímelo en una
+   carpeta tuya. No hay instalador.
+2. Abre `XSEmuReloaded.exe`. Tus datos van a `%LOCALAPPDATA%\XSEmuReloaded\`; los del XSEmu original
+   no se tocan (puedes importarlos desde Ajustes).
+3. Sigue la primera ejecución: en **Runners** instala larp (te enseña sus condiciones antes) y añade la
+   carpeta de tu juego en la **Biblioteca**.
+4. Pulsa **Jugar**.
 
 ## Actualizar
 
-Nada sale del PC sin que lo pidas: la búsqueda automática de actualizaciones viene **desactivada**.
+- **Lanzador:** Ajustes → Actualizaciones → **Comprobar ahora**. Si hay versión nueva, te enseña las
+  notas y pide confirmación. La comprobación automática viene desactivada; puedes activarla ahí mismo.
+- **larp:** desde su tarjeta en **Runners**: actualizar, elegir otra versión o volver a la anterior.
 
-- **Lanzador:** Ajustes → Actualizaciones → **Comprobar ahora**; si hay versión nueva, **Actualizar
-  lanzador** enseña las notas y pide confirmación. Si activas *Buscar actualizaciones automáticamente*,
-  se comprueba unos segundos después de arrancar (salvo con la red en modo sin conexión).
-- **Mod menu:** por separado, en la misma página (ver arriba). No hace falta recompilar ni actualizar el
-  lanzador para tener una versión nueva del menú.
+## Mod menu incluido
 
-## Compilar
+El lanzador incluye **AlicuecanoV6**, un mod menu opcional para el **modo historia**, hecho sobre
+[ScriptHook VI](https://github.com/modpapi/scripthook-vi). Viene **desactivado**: se activa por juego en
+la página **Mods** y se actualiza aparte del lanzador. Úsalo solo en el modo historia. No está afiliado
+con la editora del juego ni con su estudio. Su código fuente está en [`mods/fuentes/`](mods/fuentes).
 
-Requisitos: Windows 10/11 x64, Visual Studio 2022 (Build Tools con C++), CMake 3.21 o posterior, Ninja y
+## Compilar desde el código
+
+Necesitas Windows 10/11 x64, Visual Studio 2022 (Build Tools con C++), CMake 3.21 o posterior, Ninja y
 Qt 6.8 (msvc2022_64).
 
 ```bat
@@ -50,138 +155,145 @@ call "%ProgramFiles(x86)%\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\B
 cmake -S launcher -B build\Release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=C:\Qt\6.8.3\msvc2022_64
 cmake --build build\Release
 ctest --test-dir build\Release -j2
+python -m unittest discover -s scripts -p "test_*.py"
 ```
 
-- Para llevar el mod menu junto al lanzador en una compilación local, pasa
-  `-DXSEMU_MODMENU_DIR=<carpeta del menú>\dist\AlicuecanoV6` (el paquete que genera
-  `herramientas\empaquetar.ps1` en el repositorio del menú). Sin él, el lanzador se compila sin el menú y
-  lo instala desde sus releases.
-- Los repositorios de GitHub de los que se actualizan el lanzador y el menú se cambian en **un solo
-  sitio**: `launcher/cmake/Repositorios.cmake` (sustituye `OWNER`). Mientras empiecen por `OWNER/`, el
-  lanzador no pregunta a nadie. La release que crea el workflow usa siempre el repositorio en el que corre.
+- El mod menu se copia junto al lanzador desde [`mods/AlicuecanoV6`](mods/AlicuecanoV6); con
+  `-DXSEMU_MODMENU_DIR=<otra carpeta>` puedes usar otro paquete.
+- Los repositorios de los que se actualizan el lanzador y el menú están en un solo sitio:
+  [`launcher/cmake/Repositorios.cmake`](launcher/cmake/Repositorios.cmake).
+- Para publicar una versión: anota los cambios en [CHANGELOG.md](CHANGELOG.md), crea la etiqueta
+  `vX.Y.Z` y súbela; [`release.yml`](.github/workflows/release.yml) compila, empaqueta y adjunta el
+  código fuente del menú.
+- [AGENTS.md](AGENTS.md) es el mapa del repositorio, y [launcher/README.md](launcher/README.md) la guía
+  del lanzador.
 
-## Publicar una versión
+## Preguntas frecuentes
 
-1. Anota los cambios en [CHANGELOG.md](CHANGELOG.md) (y, si quieres, en `docs/releases/v<versión>.md`,
-   que abre las notas de la release).
-2. `git tag v1.0.0` y `git push origin v1.0.0`. El workflow `.github/workflows/release.yml` compila,
-   empaqueta `XSEmuReloaded-windows.zip` y `xsemu-manifest.json` y crea la release. Una etiqueta con
-   sufijo (`v1.1.0-pre.1`) publica una pre-release.
-3. El mod menu se publica desde su propio repositorio, con su propia versión.
+<details>
+<summary><b>¿Es un emulador?</b></summary>
+
+No. Es un lanzador. El que ejecuta el juego es larp, de LarpCity, un programa aparte con su propia
+licencia (GPL-3.0) que el lanzador descarga de su GitHub oficial y comprueba antes de usar.
+</details>
+
+<details>
+<summary><b>¿Incluye algún juego, clave o archivo de consola?</b></summary>
+
+No, y no explica cómo conseguirlos. Solo funciona con juegos que tengas derecho a usar.
+</details>
+
+<details>
+<summary><b>¿Puedo tenerlo a la vez que el XSEmu original?</b></summary>
+
+Sí. Usa otra carpeta de datos (`%LOCALAPPDATA%\XSEmuReloaded\`) y no toca la del original. Si
+quieres, Ajustes → **Importar desde XSEmu** copia tus ajustes y partidas.
+</details>
+
+<details>
+<summary><b>¿Por qué solo larp?</b></summary>
+
+Para hacer una cosa bien: un runner con versión fijada, comprobado y con todo el diagnóstico pensado
+para él. Los demás runners siguen en el XSEmu original.
+</details>
+
+<details>
+<summary><b>¿Funciona con AMD?</b></summary>
+
+Sí, con la variante AMD de larp, que LarpCity publica como versión de prueba. Los fallos que veas ahí
+ayudan mucho: cuéntalos en un issue.
+</details>
+
+<details>
+<summary><b>¿Envía datos a algún sitio?</b></summary>
+
+No por sí solo. Las portadas se piden a SteamGridDB, las actualizaciones a GitHub y Discord solo si lo
+activas. Los informes de diagnóstico se quedan en tu PC hasta que tú decidas compartirlos.
+</details>
+
+<details>
+<summary><b>El juego se cierra o va mal, ¿qué hago?</b></summary>
+
+Mira **Qué ha pasado en la última partida** en Detalles del juego, prueba lo que propone y, si sigue,
+abre un issue con la plantilla de fallo. Si el fallo es de larp, el lanzador prepara un informe para
+LarpCity.
+</details>
+
+## Un proyecto de una sola persona
+
+XSEmu Reloaded lo hace **una sola persona**, en su tiempo libre y **a su ritmo**. No hay fechas
+prometidas. Si al probarlo **necesitas algo, algo falla o echas algo en falta, dímelo**: abre un
+[issue](../../issues/new/choose) con la plantilla que encaje. Cada informe ayuda, aunque tarde en
+contestar.
+
+Lee [CONTRIBUTING.md](CONTRIBUTING.md) antes de mandar un cambio, y [SECURITY.md](SECURITY.md) si
+encuentras un problema de seguridad.
+
+## Créditos y licencias
+
+XSEmu Reloaded existe gracias al trabajo de otras personas. Detalle completo en
+[CREDITOS.md](CREDITOS.md) y [THIRD_PARTY.md](THIRD_PARTY.md).
+
+| Proyecto | Qué aporta | Licencia |
+|---|---|---|
+| [XSEmu](https://github.com/zortos293/XSEmu) de **zortos293** y colaboradores | La base: el lanzador completo, su diseño y su código | GPL-3.0-or-later |
+| [larp de LarpCity](https://github.com/larpcity/larp) | El runner que ejecuta los juegos (no se incluye; se descarga de su GitHub) | GPL-3.0-or-later |
+| [VIctory](https://github.com/Marvisak/VIctory) de **Marvisak**, [Darner](https://github.com/tyr0nsur/Darner) y [XCL](https://github.com/xcl-dev/xcl) | Los proyectos de los que parten larp y XSEmu | Ver cada proyecto |
+| [ScriptHook VI](https://github.com/modpapi/scripthook-vi) de **modpapi** y su NativeDB | El cargador del mod menu | GPL-3.0-or-later; NativeDB CC BY 4.0 |
+| AlicuecanoV6 de **Alicuecano** | El mod menu opcional ([código](mods/fuentes)) | GPL-3.0-or-later |
+| [scout](https://github.com/voidstar0/scout) de **voidstar0** y [ragetools/vi-data](https://github.com/ragetools/vi-data) | Herramientas y datos que usa el mod menu | MIT / ver proyecto |
+| [NVIDIA Streamline](https://github.com/NVIDIA-RTX/Streamline) | Generación de fotogramas opcional (no se incluye) | MIT |
+| [Qt 6](https://www.qt.io/) | La interfaz | LGPL-3.0 |
+| [NVAPI](https://github.com/NVIDIA/nvapi) | Cabeceras para el perfil del driver de NVIDIA | MIT |
+| [miniz](https://github.com/richgel999/miniz) | Lectura de ZIP de partidas | MIT |
+| [Iconsax](https://github.com/rendinjast/iconsax-react) | Iconos | MIT |
+| [SteamGridDB](https://www.steamgriddb.com/) | Portadas | Términos de su API |
+| [Discord](https://discord.com/) | Rich Presence opcional | Términos de su API |
+
+Las fuentes de datos de referencia del mod menu (<https://gta.wiki> y <https://vicecityhub.eu>) están
+citadas en [CREDITOS.md](CREDITOS.md); sus imágenes no se distribuyen.
+
+**Licencia.** XSEmu Reloaded es software libre bajo la [GNU GPL versión 3 o posterior](LICENSE). Es
+una versión modificada de XSEmu: los cambios empiezan el 2026-12-07 y se describen en
+[docs/reloaded/CAMBIOS.md](docs/reloaded/CAMBIOS.md) (GPL-3.0, sección 5a). El arte de este README y el
+logotipo son originales del proyecto.
+
+## Aviso legal
+
+- XSEmu Reloaded **no está afiliado** con XSEmu, LarpCity, Microsoft, NVIDIA, AMD, la editora del
+  juego ni su estudio, ni lo respaldan. Xbox es marca de Microsoft; el resto de marcas son de sus
+  dueños.
+- Este repositorio **no contiene** archivos de juegos, firmware, claves, SDK de consola ni volcados, y
+  el lanzador no descifra paquetes ni salta protecciones. No subas ninguno de esos archivos en issues
+  ni pull requests.
+- Los runners ejecutan código del juego en tu PC y no son un entorno aislado: usa solo juegos y
+  runners en los que confíes.
+- El mod menu es solo para el modo historia.
 
 ---
 
+## English
 
-<div align="center">
+**XSEmu Reloaded** is a Windows launcher that organises and starts Xbox Series games with
+[LarpCity's](https://github.com/larpcity/larp) **larp** runner. It is a modified version of
+[XSEmu](https://github.com/zortos293/XSEmu) by **zortos293** and contributors (GPL-3.0-or-later).
 
-# XSEmu
-
-**A Windows launcher for Xbox Series X|S (GDK) games and the runners that play them.**
-
-**[Download XSEmu Launcher](https://github.com/zortos293/XSEmu/releases)**
-
-[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
-[![Launcher: Qt 6](https://img.shields.io/badge/launcher-Qt%206-41CD52?logo=qt)](launcher/README.md)
-[![Platform: Windows x64](https://img.shields.io/badge/platform-Windows%20x64-0078D6)](#requirements)
-[![Status: experimental](https://img.shields.io/badge/status-experimental-red)](#status)
-
-</div>
-
-> **XSEmu Core is discontinued.** Development stopped on 7 December 2026 for lack of funding; the project is run by a student and funded only by donations. The last build rendered the in-game scene for the first time. XSEmu Launcher remains in active development, with support for multiple cores, per-core mod support, save transfer between cores and detection of existing installs.
-
-XSEmu Launcher is the desktop app. Add your game folders, browse your library, and pick which
-runner plays each game. The launcher installs community runners on request, each pinned to a
-release or commit and checked against its SHA-256, shows which ones offer a shader pre-cache, moves
-saves between them, and updates itself. When a runner's GitHub or Codeberg home is down, blocked or
-gone, the launcher fetches it from that project's copy on [the community mirror](https://gtahub.st) instead,
-held to the same SHA-256 or commit.
-
-![XSEmu Launcher Library page with the Jump back in banner and the game grid](assets/readme/launcher-library.png)
-
-<details>
-<summary>Runner picker design preview</summary>
-
-![XSEmu Launcher runner picker design on a fictional game's details page](assets/readme/launcher-runner-picker.png)
-
-</details>
-
-**XSEmu Core** was being rebuilt from scratch as a general Xbox Series → Windows translation layer;
-it is discontinued (see the notice above). No Core ships and every game runs with a runner. The earlier Cores (the XCL-based one
-in `crates/` and the VIctory-NVIDIA import in `core/`) were removed on 2026-12-02; git history keeps
-them (`987651c` is the last commit with both).
-
-## Get started
-
-1. Download and extract `XSEmuLauncher-windows.zip` from
-   [Releases](https://github.com/zortos293/XSEmu/releases).
-2. Open `XSEmuLauncher/bin/XSEmuLauncher.exe`.
-3. Add a game folder. Quick Start recommends a runner for your GPU; install
-   it, then launch the game from **Library**. **Runners** lists the others.
-
-Coming from 0.3.0: a game that was set to XSEmu Core now runs with your default runner, or the first
-runner you have installed; with none installed, Play asks you to pick one. Your settings stay as
-they were, and the old Cores' saves show on **Saves**, ready to transfer to a runner.
-
-## Status
-
-XSEmu is experimental software. Runners are third-party programs with their own compatibility and
-their own bugs; this repository makes no compatibility claims for any title.
-
-Runners and the parts they bring (NVIDIA DLSS, AMD FidelityFX, Intel XeSS, Microsoft's Agility SDK
-and others) come from their authors and vendors under their own licences and terms, not from XSEmu.
-Before the launcher installs, updates or adopts a runner from its list, it lists those terms with a
-link to each text (or says the licence is unknown, where nobody knows it), and you must accept them;
-it asks again only when they change. A runner you add yourself comes under its own repository's terms. Each runner's card on
-**Runners** lists them too.
-
-## Requirements
-
-XSEmu Launcher runs on Windows 10 or 11, x64. Each runner lists its own needs on its card (GPU
-vendor, VRAM, the Direct3D 12 runtime on Windows 10). Runners that build from source need the
-toolchains the Runners page names (Git, Rust, the Visual Studio C++ build tools); the launcher can
-install them.
-
-## Build and test
-
-See the [launcher guide](launcher/README.md#build). In short, on Linux:
-
-```sh
-cmake -S launcher -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
-cmake --build build
-(cd build && QT_QPA_PLATFORM=offscreen ctest --output-on-failure)
-python3 -m unittest discover -s scripts -p 'test_*.py'
-```
-
-[AGENTS.md](AGENTS.md) maps the repository: what each folder is for and where its tests live.
-
-## Repository layout
-
-| Path | Contents |
-|---|---|
-| [`launcher/`](launcher/) | XSEmu Launcher, the Qt desktop app: library, runners, saves, settings, updates. |
-| `core/` | The discontinued XSEmu Core's code, unmaintained. |
-| [`docs/`](docs/) | The launcher protocol and the save formats. |
-| [`scripts/`](scripts/) | Release packaging, runner pinning, the PR check. |
-| [`tools/sgdb-proxy/`](tools/sgdb-proxy/) | The SteamGridDB proxy the launcher's cover art goes through. |
-| `assets/` | Logo and README images. |
-
-## Upstream and licence
-
-XSEmu is licensed under [GPL-3.0-or-later](LICENSE). It started from
-[XCL](https://github.com/xcl-dev/xcl) and later carried an import of VIctory-NVIDIA; both are gone from
-the tree now, and [UPSTREAM.md](UPSTREAM.md) says where they live in the history. Third-party sources
-and the runners the launcher fetches are listed with their licences in
-[THIRD_PARTY.md](THIRD_PARTY.md), and each runner's terms, the ones the launcher asks you to accept,
-are its `terms` in [runners/catalog.json](runners/catalog.json). Code ported from another project carries a provenance note in the
-file.
-
-## Legal
-
-XSEmu is not affiliated with or endorsed by Microsoft or AMD. Xbox is a
-trademark of Microsoft.
-
-- This repository contains no game files, console firmware, SDK headers or
-  binaries, keys, or dumps. Do not commit or share any of them.
-- XSEmu does not decrypt packages and does not bypass DRM.
-- Runners run title code natively on your PC and are not a security sandbox. Run only titles and
-  runners you trust.
+- **Not an emulator, no games included.** larp is a separate program the launcher downloads from its
+  official GitHub, with its SHA-256 checked. No game files, keys or firmware are included or explained.
+- **What it adds:** save backups before each session, an undo for every change it makes, a "what
+  happened" report after a crash, a memory assistant that learns from each session, "Analyze my PC",
+  the NVIDIA driver profile larp needs (with your consent), optional NVIDIA Streamline, OneDrive and
+  Google Drive save folders, TV mode with a gamepad, Add to Steam, optional Discord Rich Presence,
+  13 languages, high contrast and screen reader support. Full list (Spanish):
+  [docs/reloaded/CAMBIOS.md](docs/reloaded/CAMBIOS.md).
+- **Requirements:** Windows 10/11 x64, an NVIDIA or AMD Radeon GPU with DirectX 12.
+- **Install:** download `XSEmuReloaded-windows.zip` from **Releases**, unzip, run
+  `XSEmuReloaded.exe`, install larp from **Runners** and add your game folder.
+- **Mod menu:** it ships the optional **AlicuecanoV6** story-mode menu (built on
+  [ScriptHook VI](https://github.com/modpapi/scripthook-vi)), off by default; turn it on per game in
+  **Mods**. Story mode only. Its source is in [`mods/fuentes/`](mods/fuentes).
+- **One person, at their own pace.** This is made by a single person, with no promised dates. If you
+  need something or something breaks while testing, please
+  [open an issue](../../issues/new/choose); English is fine.
+- **Credits:** [CREDITOS.md](CREDITOS.md) and [THIRD_PARTY.md](THIRD_PARTY.md). Not affiliated with or
+  endorsed by XSEmu, LarpCity, Microsoft, NVIDIA, AMD, or the game's publisher or studio.

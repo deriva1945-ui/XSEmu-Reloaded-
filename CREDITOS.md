@@ -44,24 +44,29 @@ su código es trabajo de otras personas, que se reconoce aquí. Las licencias de
   Después copia junto a `larp.exe` (carpeta `streamline\`) solo las 5 DLL de producción, la licencia
   MIT de Streamline y las licencias de NVIDIA que van con esas DLL. Por último borra el zip.
 
-## AlicuecanoV6 menu (mod incluido de forma opcional)
+## AlicuecanoV6 menu (mod opcional incluido)
 
-- Viene **desactivado**: se activa por juego en la página Mods. Se actualiza aparte del lanzador, desde
-  las releases de su propio repositorio, solo cuando lo pides (Ajustes > Actualizaciones); una
-  compilación local puede llevarlo en `mods\AlicuecanoV6\`. Antes de copiar nada comprueba el SHA-256 de cada
-  archivo con su `paquete.json`; al quitarlo borra solo sus archivos y devuelve el `xinput1_4.dll`
-  que hubiera antes (guardado como `xinput1_4.dll.bak`). Las partidas no se tocan.
-- **Código fuente (GPL-3.0, sección 6):** quien comparta este paquete (el `.asi`, `shvi_core.dll` o el
-  proxy `xinput1_4.dll`) debe compartir también su código fuente: el de ScriptHook VI está en
-  <https://github.com/modpapi/scripthook-vi> (y, con los cambios del menú, en el fork que se enlace en
-  cada release del menú) y el del menú se publica junto a su `.asi`.
-
-- Menú de trucos de **Alicuecano** para el juego que ejecuta larp, hecho sobre ScriptHook VI. Licencia: GPL-3.0-or-later.
-- Sus créditos completos están en el `CREDITOS.md` del propio menú, que se instala junto a él:
-  [ScriptHook VI](https://github.com/modpapi/scripthook-vi) de **modpapi** (GPL-3.0-or-later), la
-  NativeDB de ScriptHook VI (CC BY 4.0), [scout](https://github.com/voidstar0/scout) de voidstar0
-  (MIT), [ragetools/vi-data](https://github.com/ragetools/vi-data) e imágenes de referencia de
-  <https://gta.wiki>.
+- Menú de trucos de **Alicuecano** para el modo historia del juego que ejecuta larp, hecho sobre
+  ScriptHook VI. Licencia: GPL-3.0-or-later. Viene **desactivado**: se activa por juego en la página
+  Mods y se actualiza aparte del lanzador. Antes de copiar nada se comprueba el SHA-256 de cada
+  archivo con su `paquete.json`; al quitarlo se borran solo sus archivos y se devuelve el
+  `xinput1_4.dll` que hubiera antes. Las partidas no se tocan.
+- Se distribuye en [`mods/AlicuecanoV6/`](mods/AlicuecanoV6) **sin imágenes de terceros**: el menú
+  usa sus propios iconos de reserva. Úsalo solo en el modo historia; no está pensado para jugar en
+  línea.
+- **Código fuente (GPL-3.0, sección 6).** El del menú va en el propio repositorio
+  ([`mods/fuentes/`](mods/fuentes)) y como archivo adjunto de cada release del lanzador. El de
+  ScriptHook VI está en <https://github.com/modpapi/scripthook-vi>; los cambios usados por el menú, en
+  el fork `https://github.com/<usuario>/scripthook-vi`.
+- Construido sobre (detalle en el `CREDITOS.md` del propio menú, que se instala con él):
+  - [ScriptHook VI](https://github.com/modpapi/scripthook-vi) de **modpapi** (GPL-3.0-or-later) y su
+    NativeDB (CC BY 4.0).
+  - [scout](https://github.com/voidstar0/scout) de **voidstar0** (MIT).
+  - [ragetools/vi-data](https://github.com/ragetools/vi-data).
+  - Nombres y datos de referencia consultados en <https://gta.wiki> y en <https://vicecityhub.eu>
+    (base de datos: <https://vicecityhub.eu/database>; términos: <https://vicecityhub.eu/terms>). Sus
+    imágenes **no** se incluyen en el paquete público.
+- El menú no está afiliado con la editora del juego ni con su estudio, ni lo respaldan.
 
 ## Bibliotecas y recursos usados por el lanzador
 
@@ -72,6 +77,7 @@ su código es trabajo de otras personas, que se reconoce aquí. Las licencias de
 | [miniz](https://github.com/richgel999/miniz) 3.1.2 | Rich Geldreich y colaboradores | MIT | Leer los ZIP de las partidas |
 | [Iconsax](https://github.com/rendinjast/iconsax-react) | rendinjast | MIT | Iconos del lanzador |
 | [SteamGridDB](https://www.steamgriddb.com/) | SteamGridDB | Términos de su API | Portadas, a través del proxy de XSEmu |
+| [Discord](https://discord.com/) (Rich Presence) | Discord | Términos de su API | Estado «Jugando» opcional, por la conexión local de Discord (sin SDK incluido) |
 
 ## Marcas
 

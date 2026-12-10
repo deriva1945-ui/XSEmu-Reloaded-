@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Fallos del runner larp
+    url: https://github.com/larpcity/larp/issues
+    about: Si el fallo es del propio larp (no del lanzador), cuéntaselo a LarpCity. El lanzador te prepara el informe.
+  - name: XSEmu original
+    url: https://github.com/zortos293/XSEmu
+    about: XSEmu Reloaded no es el XSEmu original; sus fallos van a su repositorio.

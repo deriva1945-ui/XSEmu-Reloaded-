@@ -2,7 +2,7 @@
 
 Las versiones del lanzador siguen `MAYOR.MENOR.PARCHE` (etiquetas `vX.Y.Z`; con sufijo, pre-release).
 El detalle de todo lo que cambia respecto a XSEmu está en [docs/reloaded/CAMBIOS.md](docs/reloaded/CAMBIOS.md).
-El mod menu AlicuecanoV6 lleva su propio registro en su repositorio.
+El mod menu AlicuecanoV6 lleva su propio registro en su paquete (`mods/AlicuecanoV6`).
 
 ## Sin publicar
 
@@ -10,8 +10,9 @@ El mod menu AlicuecanoV6 lleva su propio registro en su repositorio.
   Series X.
 - El mod menu AlicuecanoV6 viene **desactivado** en una instalación nueva; se activa por juego en
   **Mods**. Una instalación que ya lo usaba lo mantiene activado.
-- El mod menu se actualiza **por separado**, desde las releases de su propio repositorio (Ajustes →
-  Actualizaciones): zip con SHA-256, cada archivo comprobado, cambio atómico con copia de la versión
+- El mod menu se distribuye con el lanzador (`mods/AlicuecanoV6`, sin imágenes de terceros, con su código
+  fuente en `mods/fuentes`). Puede actualizarse **por separado** si se configura un repositorio de
+  releases (Ajustes → Actualizaciones): zip con SHA-256, cada archivo comprobado, cambio atómico con copia de la versión
   anterior y vuelta atrás si algo falla.
 - La búsqueda automática de actualizaciones viene **desactivada** por defecto y espera mientras la red está
   en modo sin conexión; «Comprobar ahora» sigue preguntando cuando lo pulsas.
