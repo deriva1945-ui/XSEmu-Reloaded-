@@ -1388,6 +1388,8 @@
  "%1 played with %2 after this PC: its newest copy is from %3. Restore it to carry on where you left off there.": "%1 在這台電腦之後用 %2 遊玩過：它最新的副本來自 %3。還原它即可從那裡中斷的地方繼續。",
  "OneDrive is on this PC. Keep a copy of each of these there too, so another PC can bring them back?": "此電腦上有 OneDrive。要在那裡也保留每份的副本，讓其他電腦取回嗎？",
  "Use OneDrive": "使用 OneDrive",
+ "Google Drive is on this PC. Keep a copy of each of these there too, so another PC can bring them back?": "此電腦上有 Google Drive。要在那裡也保留每份的副本，讓其他電腦取回嗎？",
+ "Use Google Drive": "使用 Google Drive",
  "Before a restore": "還原之前",
  "Copied by hand": "手動複製",
  "Before the import": "匯入之前",

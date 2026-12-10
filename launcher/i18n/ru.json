@@ -1388,6 +1388,8 @@
  "%1 played with %2 after this PC: its newest copy is from %3. Restore it to carry on where you left off there.": "%1 играл с %2 после этого ПК: его самая новая копия — от %3. Восстановите её, чтобы продолжить с того места, где остановились там.",
  "OneDrive is on this PC. Keep a copy of each of these there too, so another PC can bring them back?": "На этом ПК есть OneDrive. Хранить там и копию каждой, чтобы другой ПК мог их вернуть?",
  "Use OneDrive": "Использовать OneDrive",
+ "Google Drive is on this PC. Keep a copy of each of these there too, so another PC can bring them back?": "На этом ПК есть Google Drive. Хранить там и копию каждой, чтобы другой ПК мог их вернуть?",
+ "Use Google Drive": "Использовать Google Drive",
  "Before a restore": "Перед восстановлением",
  "Copied by hand": "Скопировано вручную",
  "Before the import": "Перед импортом",

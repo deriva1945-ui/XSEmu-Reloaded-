@@ -7,6 +7,7 @@
 #include "core/Format.h"
 #include "core/Paths.h"
 #include "core/SaveSnapshots.h"
+#include "core/CloudFolders.h"
 
 #include <QFileInfo>
 #include "core/SaveArchive.h"
@@ -459,8 +460,10 @@ void SavesPage::render(const QList<Inventory>& inventory)
         // XSEmu Reloaded: OneDrive offered once as the cloud folder, while none is chosen; until it is
         // answered it stays through this run's refreshes
         const QString oneDrive = qEnvironmentVariable("OneDrive");
+        bool cloudOffered = false;
         if (cloud.isEmpty() && !oneDrive.isEmpty() && QFileInfo(oneDrive).isDir()
             && (m_cloudOfferLive || !m_s.settings.offered(QStringLiteral("saveCloud")))) {
+            cloudOffered = true;
             m_s.settings.setOffered(QStringLiteral("saveCloud"));
             m_cloudOfferLive = true;
             auto* offer = new OfferLine(XT("OneDrive is on this PC. Keep a copy of each of these there too, so another PC can bring them back?"),
@@ -475,7 +478,41 @@ void SavesPage::render(const QList<Inventory>& inventory)
                 m_s.settings.setSaveCloudFolder(oneDrive);
                 QTimer::singleShot(0, this, &SavesPage::refresh);
             });
-            connect(offer, &OfferLine::declined, this, [this] { m_cloudOfferLive = false; });
+            connect(offer, &OfferLine::declined, this, [this] {
+                m_cloudOfferLive = false;
+                QTimer::singleShot(0, this, &SavesPage::refresh); // Google Drive's line, if it has one, comes next
+            });
+        }
+        // XSEmu Reloaded: then Google Drive for desktop, the same way, once (CloudFolders::googleDrive,
+        // read from this PC only, and only while no cloud folder is chosen and this line is still owed)
+        if (cloud.isEmpty() && !cloudOffered && (m_googleOfferLive || !m_s.settings.offered(QStringLiteral("saveCloudGoogle")))) {
+            const QString myDrive = CloudFolders::googleDrive();
+            if (!myDrive.isEmpty()) {
+                m_s.settings.setOffered(QStringLiteral("saveCloudGoogle"));
+                m_googleOfferLive = true;
+                auto* offer = new OfferLine(XT("Google Drive is on this PC. Keep a copy of each of these there too, so another PC can bring them back?"),
+                                            XT("Use Google Drive"));
+                offer->setObjectName(QStringLiteral("saveCloudGoogleOffer"));
+                offer->setToolTip(QDir::toNativeSeparators(CloudFolders::proposedIn(myDrive)));
+                offer->setContentsMargins(16, 10, 16, 10);
+                if (!std::exchange(first, false))
+                    layout->addWidget(Panel::rule());
+                layout->addWidget(offer);
+                connect(offer, &OfferLine::accepted, this, [this, myDrive, layout] {
+                    m_googleOfferLive = false;
+                    const QString folder = CloudFolders::proposedIn(myDrive);
+                    if (!QDir().mkpath(folder)) {
+                        auto* why = wrapped(XT("Could not make %1.").arg(QDir::toNativeSeparators(folder)), Label::Style::Small, Theme::Role::Warning);
+                        why->setObjectName(QStringLiteral("saveCloudGoogleError"));
+                        why->setContentsMargins(16, 10, 16, 10);
+                        layout->addWidget(why);
+                        return;
+                    }
+                    m_s.settings.setSaveCloudFolder(folder);
+                    QTimer::singleShot(0, this, &SavesPage::refresh);
+                });
+                connect(offer, &OfferLine::declined, this, [this] { m_googleOfferLive = false; });
+            }
         }
         for (const SaveSnapshots::Snapshot& snap : snapshots) {
             if (!std::exchange(first, false))

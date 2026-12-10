@@ -1388,6 +1388,8 @@
  "%1 played with %2 after this PC: its newest copy is from %3. Restore it to carry on where you left off there.": "%1이(가) 이 PC 이후에 %2(으)로 플레이했습니다. 최신 복사본은 %3의 것입니다. 그곳에서 멈춘 지점부터 이어 하려면 복원하세요.",
  "OneDrive is on this PC. Keep a copy of each of these there too, so another PC can bring them back?": "이 PC에 OneDrive가 있습니다. 다른 PC에서 되찾을 수 있도록 각 사본을 그곳에도 둘까요?",
  "Use OneDrive": "OneDrive 사용",
+ "Google Drive is on this PC. Keep a copy of each of these there too, so another PC can bring them back?": "이 PC에 Google Drive가 있습니다. 다른 PC에서 되찾을 수 있도록 각 사본을 그곳에도 둘까요?",
+ "Use Google Drive": "Google Drive 사용",
  "Before a restore": "복원 전",
  "Copied by hand": "수동으로 복사",
  "Before the import": "가져오기 전",

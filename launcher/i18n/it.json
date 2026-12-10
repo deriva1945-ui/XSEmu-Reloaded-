@@ -1388,6 +1388,8 @@
  "%1 played with %2 after this PC: its newest copy is from %3. Restore it to carry on where you left off there.": "%1 ha giocato con %2 dopo questo PC: la sua copia più recente è del %3. Ripristinala per riprendere da dove avevi lasciato.",
  "OneDrive is on this PC. Keep a copy of each of these there too, so another PC can bring them back?": "OneDrive è su questo PC. Tenere lì anche una copia di ciascuna, così un altro PC può recuperarle?",
  "Use OneDrive": "Usa OneDrive",
+ "Google Drive is on this PC. Keep a copy of each of these there too, so another PC can bring them back?": "Google Drive è su questo PC. Tenere lì anche una copia di ciascuna, così un altro PC può recuperarle?",
+ "Use Google Drive": "Usa Google Drive",
  "Before a restore": "Prima di un ripristino",
  "Copied by hand": "Copiata a mano",
  "Before the import": "Prima dell'importazione",

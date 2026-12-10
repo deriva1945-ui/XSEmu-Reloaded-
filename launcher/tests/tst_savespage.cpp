@@ -2,6 +2,7 @@
 #include "CustomRunner.h"
 #include "Paths.h"
 #include "SaveSnapshots.h"
+#include "CloudFolders.h"
 #include "SaveTransfer.h"
 #include "app/Services.h"
 #include "widgets/Button.h"
@@ -86,6 +87,8 @@ private slots:
     void theSavesShownAreThoseOfThePickedGame();
     void anotherPcThatPlayedAfterIsNamed();
     void oneDriveIsOfferedOnceAsTheCloudFolder();
+    void googleDriveIsFoundInItsFolders();
+    void googleDriveIsOfferedAfterOneDrive();
 };
 
 void TestSavesPage::savesPageTransfersAndRestoresASlot()
@@ -319,6 +322,7 @@ void TestSavesPage::oneDriveIsOfferedOnceAsTheCloudFolder()
     QVERIFY(QDir().mkpath(oneDrive));
     const QByteArray realOneDrive = qgetenv("OneDrive");
     qputenv("OneDrive", oneDrive.toUtf8());
+    qputenv("XSEMU_TEST_GOOGLE_DRIVE", QByteArray()); // no Google Drive here, whatever this PC has
     Theme::instance().install(*qApp);
     Services s;
     s.settings.setFirstLaunchDone(true);
@@ -356,6 +360,107 @@ void TestSavesPage::oneDriveIsOfferedOnceAsTheCloudFolder()
         qunsetenv("OneDrive");
     else
         qputenv("OneDrive", realOneDrive);
+}
+
+// XSEmu Reloaded: Google Drive for desktop's "My Drive", found in made-up folders laid out as its
+// streamed drive is (no Google Drive needed on this PC)
+void TestSavesPage::googleDriveIsFoundInItsFolders()
+{
+    QTemporaryDir roots;
+    QVERIFY(roots.isValid());
+    const auto make = [&](const QString& volume, const QStringList& folders) {
+        const QString root = roots.filePath(volume);
+        for (const QString& f : folders)
+            QDir().mkpath(QDir(root).filePath(f));
+        QDir().mkpath(root);
+        return root;
+    };
+    // its name in the account's language, beside the shared drives and the hidden shortcuts
+    const QString spanish = make(QStringLiteral("es"), {QStringLiteral(".shortcut-targets-by-id"), QStringLiteral("Unidades compartidas"),
+                                                         QStringLiteral("Mi unidad")});
+    QCOMPARE(CloudFolders::myDriveIn(spanish), QDir::cleanPath(spanish + QStringLiteral("/Mi unidad")));
+    // a language not in the list: the one folder that is not shared drives or other computers
+    const QString other = make(QStringLiteral("xx"), {QStringLiteral("Shared drives"), QStringLiteral("Other computers"), QStringLiteral("Mi Disku")});
+    QCOMPARE(CloudFolders::myDriveIn(other), QDir::cleanPath(other + QStringLiteral("/Mi Disku")));
+    // two that could be it, or none: nothing is offered
+    QVERIFY(CloudFolders::myDriveIn(make(QStringLiteral("two"), {QStringLiteral("Uno"), QStringLiteral("Dos")})).isEmpty());
+    QVERIFY(CloudFolders::myDriveIn(make(QStringLiteral("none"), {QStringLiteral("Shared drives")})).isEmpty());
+    QVERIFY(CloudFolders::myDriveIn(roots.filePath(QStringLiteral("missing"))).isEmpty());
+    QCOMPARE(CloudFolders::proposedIn(QStringLiteral("G:/My Drive")), QStringLiteral("G:/My Drive/XSEmu Reloaded"));
+
+    // DriveFS's preferences: each account's mirrored folder, then its mount point as a drive root
+    const QByteArray prefs = R"({"per_account_preferences":[{"key":"1","value":{"mount_point_path":"G","mirror_path":"D:\\Drive"}},)"
+                             R"({"key":"2","value":{"mount_point_path":"H:\\"}}]})";
+    QCOMPARE(CloudFolders::preferencePaths(prefs), (QStringList{QStringLiteral("D:\\Drive"), QStringLiteral("G:/"), QStringLiteral("H:/")}));
+    QVERIFY(CloudFolders::preferencePaths("not json").isEmpty());
+
+    // the whole search, pointed at a made-up volume
+    const QByteArray real = qgetenv("XSEMU_TEST_GOOGLE_DRIVE");
+    qputenv("XSEMU_TEST_GOOGLE_DRIVE", spanish.toUtf8());
+    QCOMPARE(CloudFolders::googleDrive(), QDir::cleanPath(spanish + QStringLiteral("/Mi unidad")));
+    qputenv("XSEMU_TEST_GOOGLE_DRIVE", QByteArray());
+    QVERIFY(CloudFolders::googleDrive().isEmpty());
+    qputenv("XSEMU_TEST_GOOGLE_DRIVE", real);
+}
+
+// OneDrive's line first; once it is turned down, Google Drive's, once; accepting it makes
+// "<My Drive>/XSEmu Reloaded" the cloud folder
+void TestSavesPage::googleDriveIsOfferedAfterOneDrive()
+{
+    QTemporaryDir roots;
+    QVERIFY(roots.isValid());
+    qputenv("XSEMU_LAUNCHER_DATA", roots.filePath(QStringLiteral("app")).toUtf8());
+    qputenv("XCL_DATA_ROOT", roots.filePath(QStringLiteral("core")).toUtf8());
+    qputenv("XSEMU_RUNNERS_DIR", roots.filePath(QStringLiteral("runners")).toUtf8());
+    qputenv("XCL_DXIL_CACHE", roots.filePath(QStringLiteral("dxil")).toUtf8());
+    const QString oneDrive = roots.filePath(QStringLiteral("OneDrive"));
+    QVERIFY(QDir().mkpath(oneDrive));
+    const QString volume = roots.filePath(QStringLiteral("GoogleDrive"));
+    QVERIFY(QDir().mkpath(volume + QStringLiteral("/My Drive")));
+    QVERIFY(QDir().mkpath(volume + QStringLiteral("/Shared drives")));
+    const QByteArray realOneDrive = qgetenv("OneDrive");
+    qputenv("OneDrive", oneDrive.toUtf8());
+    qputenv("XSEMU_TEST_GOOGLE_DRIVE", volume.toUtf8());
+    Theme::instance().install(*qApp);
+    Services s;
+    s.settings.setFirstLaunchDone(true);
+    MainWindow w(s);
+    w.resize(1280, 720);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    w.showPage(Page::Saves);
+    const SaveTransfer::Title title = addGame(s, roots.path(), QStringLiteral("ContosoStudios.SaveFixture"), QStringLiteral("1A2B3C4D"));
+    const QString folder = SaveSnapshots::root(Paths::launcherDataDir()) + QLatin1Char('/') + title.package + QStringLiteral("/larp/20261201-100000");
+    QVERIFY(QDir().mkpath(folder + QStringLiteral("/saves")));
+    QFile f(folder + QStringLiteral("/snapshot.json"));
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write(QJsonDocument(QJsonObject{{QStringLiteral("reason"), QStringLiteral("session")}}).toJson());
+    f.close();
+    auto* picker = w.findChild<QComboBox*>(QStringLiteral("savesGame"));
+    QVERIFY(picker);
+    QTRY_VERIFY(picker->findData(title.package) >= 0);
+    picker->setCurrentIndex(picker->findData(title.package));
+    // one line at a time: OneDrive's
+    QTRY_VERIFY(w.findChild<OfferLine*>(QStringLiteral("saveCloudOffer"))
+                && w.findChild<OfferLine*>(QStringLiteral("saveCloudOffer"))->noButton()->isEnabled());
+    QVERIFY(!w.findChild<OfferLine*>(QStringLiteral("saveCloudGoogleOffer")));
+    QVERIFY(!s.settings.offered(QStringLiteral("saveCloudGoogle")));
+    w.findChild<OfferLine*>(QStringLiteral("saveCloudOffer"))->noButton()->click();
+    QTRY_VERIFY(!w.findChild<OfferLine*>(QStringLiteral("saveCloudOffer")));
+    QTRY_VERIFY(w.findChild<OfferLine*>(QStringLiteral("saveCloudGoogleOffer"))
+                && w.findChild<OfferLine*>(QStringLiteral("saveCloudGoogleOffer"))->yesButton()->isEnabled());
+    QVERIFY(s.settings.offered(QStringLiteral("saveCloudGoogle")));
+    QVERIFY(s.settings.saveCloudFolder().isEmpty());
+    w.findChild<OfferLine*>(QStringLiteral("saveCloudGoogleOffer"))->yesButton()->click();
+    const QString chosen = QDir::cleanPath(volume + QStringLiteral("/My Drive/XSEmu Reloaded"));
+    QCOMPARE(s.settings.saveCloudFolder(), chosen);
+    QVERIFY(QFileInfo(chosen).isDir());
+    QTRY_VERIFY(!w.findChild<OfferLine*>(QStringLiteral("saveCloudGoogleOffer")));
+    if (realOneDrive.isEmpty())
+        qunsetenv("OneDrive");
+    else
+        qputenv("OneDrive", realOneDrive);
+    qunsetenv("XSEMU_TEST_GOOGLE_DRIVE");
 }
 
 QTEST_MAIN(TestSavesPage)

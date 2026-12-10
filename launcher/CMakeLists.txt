@@ -139,6 +139,7 @@ add_library(xsemu_core STATIC
     src/core/CacheTools.cpp src/core/CacheTools.h
     src/core/CopyVerify.cpp src/core/CopyVerify.h
     src/core/Streamline.cpp src/core/Streamline.h
+    src/core/CloudFolders.cpp src/core/CloudFolders.h
     src/core/Game.cpp src/core/Game.h
     src/core/GameManifest.cpp src/core/GameManifest.h
     src/core/GameOverrides.cpp src/core/GameOverrides.h

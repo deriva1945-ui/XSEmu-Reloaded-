@@ -405,6 +405,16 @@ Plan «escáner del equipo», tareas 1 a 3, en `reloaded`.
   - Pruebas: `tst_streamline` (27), con zips falsos generados en la prueba y descargas por `file://`,
     sin red; `streamlineOfferedOnNvidiaOnly` (`tst_whathappened`) y `tst_runnerfix`.
   - Textos: 25 nuevos en los 12 idiomas (`scripts/i18n_data/feat3*`).
+- **Google Drive como carpeta en la nube**: `CloudFolders` (unidad «Google Drive» por etiqueta de
+  volumen, solo discos fijos, «Mi unidad» en 15 idiomas; si no, las preferencias de DriveFS en el
+  registro). La página de Partidas lo ofrece en una línea tras la de OneDrive, nunca a la vez.
+  - Pruebas en `tst_savespage`: `googleDriveIsFoundInItsFolders` (carpetas falsas con el diseño de
+    la unidad, JSON de preferencias, y `XSEMU_TEST_GOOGLE_DRIVE` en lugar de la búsqueda real) y
+    `googleDriveIsOfferedAfterOneDrive` (primero OneDrive; tras «No, gracias», Google; al aceptar
+    se crea la carpeta). La prueba de OneDrive fija `XSEMU_TEST_GOOGLE_DRIVE` vacío para no
+    depender de este PC.
+  - Textos: 2 nuevos en los 12 idiomas, a partir de los de OneDrive.
+  - Sin probar con un Google Drive real (no lo hay en este PC).
 
 ## Aviso
 

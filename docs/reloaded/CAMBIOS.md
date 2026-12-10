@@ -453,6 +453,14 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
   - Con un mando conectado, la Biblioteca ofrece el modo TV.
   - Con OneDrive en el PC y sin carpeta en la nube, el historial de partidas ofrece usar OneDrive.
     Sigue desactivado hasta que se dice que sí.
+  - Con Google Drive para escritorio, lo mismo con «Mi unidad» (`core/CloudFolders`), de una en una:
+    la línea de Google solo sale cuando no sale la de OneDrive (después de un «No, gracias» a
+    OneDrive, o sin OneDrive). Se busca sin red y solo al dibujar la página: una unidad fija
+    llamada «Google Drive» con «Mi unidad» en cualquiera de sus idiomas (o la única carpeta que no
+    sea «Unidades compartidas» ni «Otros ordenadores»), y si no, las rutas de
+    `HKCU\Software\Google\DriveFS\PerAccountPreferences` (unidad montada o carpeta reflejada). Si
+    no hay nada fiable, no se ofrece. Al aceptar se crea `<Mi unidad>\XSEmu Reloaded` y pasa a ser
+    la carpeta en la nube.
 - **Menos avisos**: «Añadir a Steam» muestra el resultado en el mismo diálogo, no en un segundo.
 - **Teclado y lector de pantalla**:
   - El anillo de foco es el mismo en todos los controles (`Theme::focusPen`), más grueso en alto

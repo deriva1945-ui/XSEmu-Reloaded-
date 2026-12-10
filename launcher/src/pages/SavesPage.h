@@ -67,4 +67,5 @@ private:
     bool m_busy = false;
     bool m_rescanPending = false;
     bool m_cloudOfferLive = false; // XSEmu Reloaded: the OneDrive offer shown this run, not answered yet
+    bool m_googleOfferLive = false; // XSEmu Reloaded: likewise Google Drive's
 };
