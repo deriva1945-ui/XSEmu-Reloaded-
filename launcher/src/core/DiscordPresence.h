@@ -41,7 +41,7 @@ public:
     static QJsonObject handshake(const QString& clientId);
     // The Discord application built into this launcher: its name is what friends see as "Playing ...".
     // Empty until one is set up; with none, only an ID of the player's own (Settings, Advanced) works.
-    static constexpr const char* kBuiltInClientId = "";
+    static constexpr const char* kBuiltInClientId = "1579956750428409868";
     // The ID to connect with: the player's own when it is a valid one, else the built-in one, else none.
     static QString clientIdFor(const QString& own, const QString& builtIn = QString::fromLatin1(kBuiltInClientId));
 
