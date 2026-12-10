@@ -57,7 +57,7 @@ su código es trabajo de otras personas, que se reconoce aquí. Las licencias de
 - **Código fuente (GPL-3.0, sección 6).** El del menú va en el propio repositorio
   ([`mods/fuentes/`](mods/fuentes)) y como archivo adjunto de cada release del lanzador. El de
   ScriptHook VI está en <https://github.com/modpapi/scripthook-vi>; los cambios usados por el menú, en
-  el fork `https://github.com/<usuario>/scripthook-vi`.
+  el fork `https://github.com/deriva1945-ui/scripthook-vi`.
 - Construido sobre (detalle en el `CREDITOS.md` del propio menú, que se instala con él):
   - [ScriptHook VI](https://github.com/modpapi/scripthook-vi) de **modpapi** (GPL-3.0-or-later) y su
     NativeDB (CC BY 4.0).

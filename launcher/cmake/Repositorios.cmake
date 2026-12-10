@@ -11,5 +11,5 @@
 #                                     menú llega con el lanzador (mods/AlicuecanoV6) y no se pregunta a nadie
 #
 # Se pueden sobrescribir al configurar: -DXSEMU_UPDATE_REPOSITORY=yo/otro -DXSEMU_MODMENU_REPOSITORY=yo/otro
-set(XSEMU_DEFAULT_UPDATE_REPOSITORY "OWNER/XSEmu-Reloaded")
+set(XSEMU_DEFAULT_UPDATE_REPOSITORY "deriva1945-ui/XSEmu-Reloaded-")
 set(XSEMU_DEFAULT_MODMENU_REPOSITORY "")
