@@ -158,8 +158,8 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
       mano antes de integrarla), y el campo de Avanzado sale vacío.
     - Cambiar de juego entre partidas cierra la conexión y la abre con el ID nuevo; durante una
       partida, nunca.
-    - La actividad lleva `status_display_type: 2`, así que la lista de miembros muestra el nombre del
-      juego aun con la aplicación general.
+    - La actividad tiene la misma forma que manda discord-rpc (la librería de RPCS3): `details`,
+      `timestamps.start` en segundos, `assets` e `instance: false`; ya no lleva `status_display_type`.
   - **Reconexión silenciosa**: si Discord no está al pulsar Jugar, se abre después, se reinicia o
     cierra la conexión, un temporizador lo vuelve a intentar cada 45 s mientras dure la partida. Nada
     por fotograma ni esperas en el hilo de la interfaz (una tubería ocupada se salta, no se espera).

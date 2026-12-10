@@ -62,8 +62,8 @@ public:
     static Art artFor(const QString& title, const QString& coverUrl, const QString& coverAsset);
     // Only an asset name (letters, digits, '_' and '-') or an https address passes; anything else is dropped.
     static QString imageKey(const QString& value);
-    // SET_ACTIVITY for pid: details the game's name from start, and status_display_type 2 (details) so the
-    // member list shows the game's name even under the general application; an empty title clears it.
+    // SET_ACTIVITY for pid: details the game's name from start (seconds) and instance false, the same shape
+    // discord-rpc (the library RPCS3 uses) sends, with no newer fields; an empty title clears it.
     static QJsonObject setActivity(qint64 pid, const QString& title, const QDateTime& start, const QString& nonce, const Art& art = {});
     // An application ID is a Discord snowflake: 17 to 20 digits.
     static bool validClientId(const QString& clientId);

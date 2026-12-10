@@ -140,7 +140,9 @@ QJsonObject DiscordPresence::setActivity(qint64 pid, const QString& title, const
     if (title.isEmpty()) {
         args.insert(QStringLiteral("activity"), QJsonValue::Null);
     } else {
-        QJsonObject activity{{QStringLiteral("details"), title.left(128)}, {QStringLiteral("status_display_type"), 2}};
+        // the same shape discord-rpc (the library RPCS3 uses) sends: details, timestamps (seconds), assets
+        // and instance false; nothing newer such as status_display_type
+        QJsonObject activity{{QStringLiteral("details"), title.left(128)}, {QStringLiteral("instance"), false}};
         if (start.isValid())
             activity.insert(QStringLiteral("timestamps"), QJsonObject{{QStringLiteral("start"), start.toSecsSinceEpoch()}});
         QJsonObject assets;

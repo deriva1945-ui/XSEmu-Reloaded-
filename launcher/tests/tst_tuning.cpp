@@ -696,8 +696,10 @@ private slots:
         const DiscordPresence::Art art = DiscordPresence::artFor(QStringLiteral("A Game"), QStringLiteral("https://cdn2.steamgriddb.com/grid/abc.png"), QStringLiteral("cover"));
         const QJsonObject body = DiscordPresence::setActivity(42, QStringLiteral("A Game"), QDateTime::fromSecsSinceEpoch(1700000000), QStringLiteral("1"), art);
         const QJsonObject activity = body.value(QStringLiteral("args")).toObject().value(QStringLiteral("activity")).toObject();
-        QCOMPARE(activity.keys(), (QStringList{QStringLiteral("assets"), QStringLiteral("details"), QStringLiteral("status_display_type"), QStringLiteral("timestamps")}));
-        QCOMPARE(activity.value(QStringLiteral("status_display_type")).toInt(), 2); // the member list shows the details: the game's name
+        // the shape discord-rpc (RPCS3's library) sends: no status_display_type, instance false
+        QCOMPARE(activity.keys(), (QStringList{QStringLiteral("assets"), QStringLiteral("details"), QStringLiteral("instance"), QStringLiteral("timestamps")}));
+        QCOMPARE(activity.value(QStringLiteral("instance")), QJsonValue(false));
+        QCOMPARE(activity.value(QStringLiteral("timestamps")).toObject().value(QStringLiteral("start")).toInteger(), 1700000000); // seconds
         QCOMPARE(activity.value(QStringLiteral("assets")).toObject().keys(), (QStringList{QStringLiteral("large_image"), QStringLiteral("large_text")}));
         const QByteArray json = QJsonDocument(body).toJson(QJsonDocument::Compact).toLower();
         for (const char* word : {"small_image", "small_text", "buttons", "xsemu", "reloaded", "larp", "emulat", "runner", "launcher"})
