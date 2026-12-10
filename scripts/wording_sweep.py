@@ -74,6 +74,9 @@ TITLE_IDENTIFIERS = _decode(r"ebpxfgnetnzrfvap\.28872443q20n7", r"7952987n")
 VENDORED_FILES = {
     "launcher/third_party/nvapi/nvapi.h",
 }
+# XSEmu Reloaded: the optional mod menu's package and source, carried as built (mods/AlicuecanoV6,
+# mods/fuentes): its own texts, licences and credits must name what it is for, so they are not swept
+VENDORED_DIRS = ("mods/",)
 
 IDENTIFIER_FILES = {
     "launcher/src/core/SaveTransfer.cpp",
@@ -144,7 +147,7 @@ def sweep(root: Path = ROOT, files: list[str] | None = None) -> dict[str, FileHi
         text = read_text(path)
         if text is None:
             continue
-        if rel in VENDORED_FILES:
+        if rel in VENDORED_FILES or rel.startswith(VENDORED_DIRS):
             continue
         found = scan_text(text, identifiers_are_data=rel in IDENTIFIER_FILES)
         if found.hits or found.kept:

@@ -1,0 +1,333 @@
+﻿FOTOS DE ARMAS Y COCHES DEL MOD MENU (VICE NEON)
+
+Al elegir un arma o un coche en el menu sale su foto al lado.
+Si no hay foto propia se usa el icono de su tipo (los archivos que empiezan por _).
+
+PONER TUS PROPIAS FOTOS
+- Formato PNG o JPG. Mejor apaisadas (2:1), por ejemplo 512x256; si no, se ajustan sin deformarse.
+- Armas: guardalas en  imagenes\armas\  con el nombre de la lista de abajo.
+- Coches: guardalas en  imagenes\coches\  con el nombre del modelo, que sale abajo del menu al
+  elegir el coche (ejemplo: "carbonrs  joaat 0x..." -> carbonrs.png).
+- Los cambios se ven al volver a abrir el juego (o al apagar y encender
+  Ajustes > Aspecto > Imagenes de armas y coches).
+
+DE DONDE SALEN LAS FOTOS
+- La mayoria: gta.wiki (https://gta.wiki).
+- 27 coches y 144 armas (casi todas las armas especiales y las nuevas): base de datos de
+  ViceCityHub, https://vicecityhub.eu/database (recortadas a 512x256).
+  Sus condiciones (https://vicecityhub.eu/terms) no dan licencia de reutilizacion ni la prohiben;
+  son una web de fans no oficial. Si algun autor quiere que se quite su foto, se quita.
+
+NOMBRES DE ARCHIVO DE LAS ARMAS
+
+Pistolas  (icono de reserva: _pistolas.png)
+  pistola_duke_1922.png   = Pistola Duke 1922
+  pistola_fairview_kalinga_50.png   = Pistola Fairview Kalinga .50
+  pistola_girardi_es18.jpg   = Pistola Girardi ES18
+  pistola_girardi_es9.png   = Pistola Girardi ES9
+  pistola_klose_k17.png   = Pistola Klose K17
+  pistola_klose_k17_mcd.jpg   = Pistola Klose K17 MCD
+  pistola_schlamm_drx.png   = Pistola Schlamm DRX
+  pistola_scorpio_nipper_38.png   = Pistola Scorpio Nipper .38
+  taser.png   = Táser
+
+Revólveres  (icono de reserva: _revolveres.png)
+  revolver_duke_mustang_357.png   = Revólver Duke Mustang .357
+  revolver_hawk_little_38.png   = Revólver Hawk & Little .38
+  revolver_hawk_little_morgan.png   = Revólver Hawk & Little Morgan
+  revolver_scorpio_akulus.png   = Revólver Scorpio Akulus
+  revolver_wortham_wcr1.png   = Revólver Wortham WCR1
+
+Subfusiles  (icono de reserva: _subfusiles.png)
+  subfusil_adb_pd_90.png   = Subfusil AdB PD-90
+  subfusil_bzi_vatra.png   = Subfusil BZI Vatra
+  subfusil_deever_tech_dsg.png   = Subfusil Deever Tech DSG
+  subfusil_schlamm_dw_9.png   = Subfusil Schlamm DW-9
+  subfusil_vom_feuer_vf5.png   = Subfusil Vom Feuer VF5
+  subfusil_vom_feuer_vf5c.jpg   = Subfusil Vom Feuer VF5C
+  subfusil_wortham_w_10.png   = Subfusil Wortham W-10
+  subfusil_zhang_wu_type_9.png   = Subfusil Zhang Wu Type 9
+
+Fusiles de asalto  (icono de reserva: _fusiles_de_asalto.png)
+  fusil_adb_fra.png   = Fusil AdB FRA
+  fusil_duke_556.png   = Fusil Duke 556
+  fusil_hillinger_heathen.png   = Fusil Hillinger Heathen
+  fusil_kozlov_hind.jpg   = Fusil Kozlov Hind
+  fusil_kozlov_kz_59.png   = Fusil Kozlov KZ-59
+  fusil_vom_feuer_vf_g1.png   = Fusil Vom Feuer VF-G1
+
+Rifles  (icono de reserva: _rifles.png)
+  rifle_hawk_little_mediator.png   = Rifle Hawk & Little Mediator
+  rifle_hillinger_m306.png   = Rifle Hillinger M306
+  rifle_hillinger_m306_tmr.jpg   = Rifle Hillinger M306 TMR
+  rifle_wortham_w_14.png   = Rifle Wortham W-14
+  rifle_wortham_w_22.png   = Rifle Wortham W-22
+
+Escopetas  (icono de reserva: _escopetas.png)
+  escopeta_fortune_son_gorse_425.jpg   = Escopeta Fortune & Son Gorse 425
+  escopeta_fortune_son_moreland_850.png   = Escopeta Fortune & Son Moreland 850
+  escopeta_girardi_az1200.png   = Escopeta Girardi AZ1200
+  escopeta_girardi_super400.png   = Escopeta Girardi Super400
+  escopeta_girardi_verro.jpg   = Escopeta Girardi Verro
+  escopeta_goodwin_comshot_12.png   = Escopeta Goodwin Comshot 12
+  escopeta_kozlov_kvga_12.png   = Escopeta Kozlov KVGA-12
+  escopeta_mason_keen_longshot.png   = Escopeta Mason & Keen Longshot
+  escopeta_mason_keen_shortstraw.jpg   = Escopeta Mason & Keen Shortstraw
+  escopeta_shrewsbury_drifter.png   = Escopeta Shrewsbury Drifter
+  escopeta_shrewsbury_hobo.jpg   = Escopeta Shrewsbury Hobo
+
+Francotiradores  (icono de reserva: _francotiradores.png)
+  francotirador_fairview_ff_50.png   = Francotirador Fairview FF-50
+  francotirador_fairview_ff_sr.png   = Francotirador Fairview FF-SR
+  francotirador_fortune_son_laird_350.png   = Francotirador Fortune & Son Laird 350
+  francotirador_shrewsbury_sm_69.png   = Francotirador Shrewsbury SM-69
+  francotirador_shrewsbury_sms_01.jpg   = Francotirador Shrewsbury SMS-01
+
+Ametralladoras  (icono de reserva: _ametralladoras.png)
+  ametralladora_adb_m350.png   = Ametralladora AdB M350
+  ametralladora_goodwin_lmg_6.png   = Ametralladora Goodwin LMG 6
+
+Lanzadores  (icono de reserva: _lanzadores.png)
+  arpon_submarino.png   = Arpón submarino
+  lanzacohetes_guiado.png   = Lanzacohetes guiado
+  lanzacohetes_hauners_h_at.jpg   = Lanzacohetes Hauners H-AT
+  lanzagranadas_compacto_hillinger_boomer.png   = Lanzagranadas compacto Hillinger Boomer
+  lanzagranadas_deever_tech_glr40.png   = Lanzagranadas Deever Tech GLR40
+
+Arrojadizas  (icono de reserva: _arrojadizas.png)
+  bomba_lapa.png   = Bomba lapa
+  coctel_molotov.png   = Cóctel molotov
+  granada.png   = Granada
+  granada_aturdidora.jpg   = Granada aturdidora
+
+Cuerpo a cuerpo  (icono de reserva: _cuerpo_a_cuerpo.png)
+  almadena.png   = Almádena
+  bate_de_aluminio.png   = Bate de aluminio
+  bate_de_beisbol.png   = Bate de béisbol
+  cuchillo_de_buceo.jpg   = Cuchillo de buceo
+  cuchillo_de_carnicero.png   = Cuchillo de carnicero
+  cuchillo_de_caza.png   = Cuchillo de caza
+  cuchillo_de_cocina.png   = Cuchillo de cocina
+  cuchillo_de_combate.jpg   = Cuchillo de combate
+  cuchillo_de_filetear.png   = Cuchillo de filetear
+  cuchillo_de_monte.jpg   = Cuchillo de monte
+  cuchillo_de_supervivencia.jpg   = Cuchillo de supervivencia
+  cuchillo_de_verduras.png   = Cuchillo de verduras
+  cuchillo_edc.jpg   = Cuchillo EDC
+  garrote.png   = Garrote
+  laya.png   = Laya
+  laya_modelo_2.png   = Laya (modelo 2)
+  llave_dinamometrica.png   = Llave dinamométrica
+  llave_fija.png   = Llave fija
+  llave_fija_modelo_2.png   = Llave fija (modelo 2)
+  llave_inglesa.png   = Llave inglesa
+  llave_inglesa_modelo_2.png   = Llave inglesa (modelo 2)
+  maceta.png   = Maceta
+  machete.png   = Machete
+  martillo.png   = Martillo
+  martillo_modelo_2.png   = Martillo (modelo 2)
+  mazo.png   = Mazo
+  navaja.png   = Navaja
+  pala.png   = Pala
+  pala_modelo_2.png   = Pala (modelo 2)
+  palanca.jpg   = Palanca
+  palo_de_golf.png   = Palo de golf
+  palo_de_golf_driver.png   = Palo de golf (driver)
+  palo_de_golf_wedge.png   = Palo de golf (wedge)
+  porra.jpg   = Porra
+  puno_americano.png   = Puño americano
+  putter.png   = Putter
+  putter_de_minigolf.png   = Putter de minigolf
+  taco_de_billar.png   = Taco de billar
+  tubo.png   = Tubo
+
+Herramientas  (sin icono de reserva)
+  bidon_de_gasolina.png   = Bidón de gasolina
+  detector_de_metales.jpg   = Detector de metales
+  linterna.jpg   = Linterna
+  linterna_tactica.png   = Linterna táctica
+  prismaticos.jpg   = Prismáticos
+
+NOMBRES DE ARCHIVO DE LAS ARMAS ESPECIALES (submenu "Armas especiales")
+(solo salen si el juego confirma que existen; si no hay foto, se usa el icono de su tipo)
+
+Pistolas  (icono de reserva: _pistolas.png)
+  assassin_nipper_38.jpg   = Assassin Nipper .38
+  black_eagle_import_kalinga_50.png   = Black Eagle Import Kalinga .50
+  brainwasher_1922.jpg   = Brainwasher 1922
+  brian_s_1922.jpg   = Brian's 1922
+  caminos_signature_k17.jpg   = Caminos Signature K17
+  convict_kalinga_50.jpg   = Convict Kalinga .50
+  deadringer_1922.jpg   = Deadringer 1922
+  duke_1922_andrea.png   = Duke 1922 (Andrea)
+  duke_1922_bledar.png   = Duke 1922 (Bledar)
+  duke_1922_gustavo.png   = Duke 1922 (Gustavo)
+  dumpster_k17_mcd.jpg   = Dumpster K17 MCD
+  duval_signature_es9.jpg   = Duval Signature ES9
+  dwnply_s_k17.jpg   = DWNPLY's K17
+  ej_s_k17.jpg   = EJ's K17
+  gil_s_kalinga_50.jpg   = Gil's Kalinga .50
+  girardi_es9_francisco.png   = Girardi ES9 (Francisco)
+  girardi_es9_jason.png   = Girardi ES9 (Jason)
+  klose_k17_drequan.png   = Klose K17 (Drequan)
+  klose_k17_jasir.png   = Klose K17 (Jasir)
+  klose_k17_lucia.png   = Klose K17 (Lucia)
+  klose_k17_vinny.png   = Klose K17 (Vinny)
+  low_point_nipper_38.jpg   = Low Point Nipper .38
+  mahi_nipper_38.jpg   = Mahi Nipper .38
+  martha_s_1922.jpg   = Martha's 1922
+  money_bag_1922.jpg   = Money Bag 1922
+  monty_s_1922.jpg   = Monty's 1922
+  nite_raptor_k17.jpg   = Nite Raptor K17
+  ptt_youngin_k17.jpg   = PTT Youngin$ K17
+  quarter_mile_es9.jpg   = Quarter Mile ES9
+  raul_s_1922.jpg   = Raul's 1922
+  rogue_alpha_drx.jpg   = Rogue Alpha DRX
+  russo_s_1922.jpg   = Russo's 1922
+  san4san_k17.jpg   = San4San K17
+  sand_storm_es9.jpg   = Sand Storm ES9
+  schlamm_drx_dardan.png   = Schlamm DRX (Dardan)
+  schlamm_drx_liz.png   = Schlamm DRX (Liz)
+  schlamm_drx_mendez.png   = Schlamm DRX (Mendez)
+  schlamm_drx_nate.png   = Schlamm DRX (Nate)
+  scorpio_nipper_38_dunk.png   = Scorpio Nipper .38 (Dunk)
+  stoner_k17_mcd.jpg   = Stoner K17 MCD
+  the_guardian_es18.jpg   = The Guardian ES18
+  the_patriarch_drx.jpg   = The Patriarch DRX
+  the_silver_1922.jpg   = The Silver 1922
+  turnt_nipper_38.jpg   = Turnt Nipper .38
+  zodiac_nipper_38.jpg   = Zodiac Nipper .38
+
+Revólveres  (icono de reserva: _revolveres.png)
+  cargo_h_l_38.jpg   = Cargo H&L .38
+  couch_potato_mustang_357.jpg   = Couch Potato Mustang .357
+  donnie_s_h_l_38.jpg   = Donnie's H&L .38
+  duke_mustang_357_billionaire.png   = Duke Mustang .357 (Billionaire)
+  duke_mustang_357_kordell.png   = Duke Mustang .357 (Kordell)
+  honky_tonk_mustang_357.jpg   = Honky Tonk Mustang .357
+  iron_oak_wcr1.jpg   = Iron & Oak WCR1
+  jack_sheepe_h_l_38.jpg   = Jack Sheepe H&L .38
+  kingfishers_akulus.jpg   = Kingfishers Akulus
+  lyle_s_h_l_38.jpg   = Lyle's H&L .38
+  ride_free_h_l_38.jpg   = Ride Free H&L .38
+  swamp_bait_akulus.jpg   = Swamp Bait Akulus
+  wortham_wcr1_andres.png   = Wortham WCR1 (Andres)
+
+Subfusiles  (icono de reserva: _subfusiles.png)
+  bae_luxe_s_w_10.png   = Bae-Luxe's W-10
+  chromium_w_10.jpg   = Chromium W-10
+  chronic_vatra.jpg   = Chronic Vatra
+  conspiracist_type_9.jpg   = Conspiracist Type 9
+  crabshack_vf5.jpg   = Crabshack VF5
+  dazzler_dw_9.jpg   = Dazzler DW-9
+  double_cross_vatra.jpg   = Double Cross Vatra
+  eris_fresh_dsg.jpg   = Eris Fresh DSG
+  furry_dw_9.jpg   = Furry DW-9
+  guardia_brothers_vf5.jpg   = Guardia Brothers VF5
+  kolt_associates_vatra.jpg   = Kolt & Associates Vatra
+  little_friend_w_10.jpg   = Little Friend W-10
+  marabunta_grande_type_9.jpg   = Marabunta Grande Type 9
+  midlife_crisis_vf5.jpg   = Midlife Crisis VF5
+  moneymaker_w_10.jpg   = Moneymaker W-10
+  neon_sunset_type_9.jpg   = Neon Sunset Type 9
+  pocketblast_dsg.png   = Pocketblast DSG
+  roxy_s_w_10.jpg   = Roxy's W-10
+  scrapper_vf5c.jpg   = Scrapper VF5C
+  spangled_vatra.jpg   = Spangled Vatra
+  tyrone_s_w_10.jpg   = Tyrone's W-10
+  zhang_wu_type_9_marcel.png   = Zhang Wu Type 9 (Marcel)
+
+Fusiles de asalto  (icono de reserva: _fusiles_de_asalto.png)
+  adb_fra_erjon.png   = AdB FRA (Erjon)
+  clunker_556.jpg   = Clunker 556
+  cockroach_xtreme_556.jpg   = Cockroach Xtreme 556
+  cold_war_556.jpg   = Cold War 556
+  drug_mule_kz_59.jpg   = Drug Mule KZ-59
+  duke_556_liz.png   = Duke 556 (Liz)
+  duke_556_liz_2.png   = Duke 556 (Liz 2)
+  duke_556_vinny.png   = Duke 556 (Vinny)
+  duke_556_vinny_2.png   = Duke 556 (Vinny 2)
+  grx_556.jpg   = GRX 556
+  guardia_brothers_fra.jpg   = Guardia Brothers FRA
+  hillinger_heathen_francisco.png   = Hillinger Heathen (Francisco)
+  hillinger_heathen_jasir.png   = Hillinger Heathen (Jasir)
+  kingpin_heathen.jpg   = Kingpin Heathen
+  kolt_associates_556.jpg   = Kolt & Associates 556
+  kozlov_hind_raymond.png   = Kozlov Hind (Raymond)
+  kozlov_kz_59_able.png   = Kozlov KZ-59 (Able)
+  kozlov_kz_59_dardan.png   = Kozlov KZ-59 (Dardan)
+  la_polilla_negra_kz_59.jpg   = La Polilla Negra KZ-59
+  la_polilla_negra_vf_g1.jpg   = La Polilla Negra VF-G1
+  little_cuba_hind.jpg   = Little Cuba Hind
+  marabunta_grande_kz_59.jpg   = Marabunta Grande KZ-59
+  nightmare_kz_59.png   = Nightmare KZ-59
+  pete_s_kz_59.jpg   = Pete's KZ-59
+  raul_s_cqb_556.jpg   = Raul's CQB 556
+  raul_s_heist_556.jpg   = Raul's Heist 556
+  san4san_kz_59.jpg   = San4San KZ-59
+  star_spangled_556.jpg   = Star Spangled 556
+  vice_city_heathen.jpg   = Vice City Heathen
+
+Rifles  (icono de reserva: _rifles.png)
+  black_eagle_import_m306_tmr.jpg   = Black Eagle Import M306 TMR
+  copperheads_w_14.jpg   = Copperheads W-14
+  kingfishers_w_22.jpg   = Kingfishers W-22
+  mossy_mediator.jpg   = Mossy Mediator
+  redneck_w_22.jpg   = Redneck W-22
+  shack_attack_w_14.png   = Shack Attack W-14
+
+Escopetas  (icono de reserva: _escopetas.png)
+  backdoor_hobo.jpg   = Backdoor Hobo
+  basher_gorse_425.jpg   = Basher Gorse 425
+  bruiser_super400.jpg   = Bruiser Super400
+  cpd_moreland_850.jpg   = CPD Moreland 850
+  darknite_drifter.jpg   = Darknite Drifter
+  dirty_drifter.jpg   = Dirty Drifter
+  final_chapter_kvga_12.jpg   = Final Chapter KVGA-12
+  final_chapter_shortstraw.jpg   = Final Chapter Shortstraw
+  girardi_super400_nate.png   = Girardi Super400 (Nate)
+  gutterball_moreland_850.jpg   = Gutterball Moreland 850
+  hellspawn_comshot_12.jpg   = Hellspawn Comshot 12
+  hostile_super400.jpg   = Hostile Super400
+  marabunta_grande_hobo.jpg   = Marabunta Grande Hobo
+  nitepower_az1200.jpg   = Nitepower AZ1200
+  san4san_gorse_425.jpg   = San4San Gorse 425
+  smuggler_gorse_425.jpg   = Smuggler Gorse 425
+  throttler_verro.png   = Throttler Verro
+  unpacked_comshot_12.jpg   = Unpacked Comshot 12
+  watcher_pro_moreland_850.jpg   = Watcher Pro Moreland 850
+  woodhatch_longshot.jpg   = Woodhatch Longshot
+
+Francotiradores  (icono de reserva: _francotiradores.png)
+  cruel_huntsman_s_sm_69.jpg   = Cruel Huntsman's SM-69
+  fib_sm_69.jpg   = FIB SM-69
+  fincredible_laird_350.jpg   = Fincredible Laird 350
+  firebreak_sm_69.jpg   = Firebreak SM-69
+  gun_nut_sms_01.jpg   = Gun Nut SMS-01
+  hunter_s_laird_350.jpg   = Hunter's Laird 350
+  iaa_sms_01.jpg   = IAA SMS-01
+  internal_affairs_ff_sr.jpg   = Internal Affairs FF-SR
+  island_poacher_ff_50.jpg   = Island Poacher FF-50
+  killtelligence_sm_69.jpg   = Killtelligence SM-69
+  kingfishers_laird_350.jpg   = Kingfishers Laird 350
+  mister_mangrove_laird_350.jpg   = Mister Mangrove Laird 350
+  twin_s_laird_350.jpg   = Twin's Laird 350
+
+Ametralladoras  (icono de reserva: _ametralladoras.png)
+  adb_m350_kordell.png   = AdB M350 (Kordell)
+  francisco_s_lmg_6.jpg   = Francisco's LMG 6
+  mercenary_lmg_6.jpg   = Mercenary LMG 6
+
+Cuerpo a cuerpo  (icono de reserva: _cuerpo_a_cuerpo.png)
+  bae_luxe_s_bat.jpg   = Bae-Luxe's Bat
+  baseball_bat_roxy.png   = Baseball Bat (Roxy)
+  buntosaurus_bat.png   = Buntosaurus Bat
+  candy_suxxx_bat.png   = Candy Suxxx Bat
+  cursed_knife.jpg   = Cursed Knife
+  donnie_s_knife.jpg   = Donnie's Knife
+  explorer_s_knife.jpg   = Explorer's Knife
+  shark_knife.jpg   = Shark Knife
+  soldier_s_combat_knife.jpg   = Soldier's Combat Knife
+  tallaloko_knife.jpg   = Tallaloko Knife
+
+Para volver a crear los iconos: generar_iconos.ps1 (PowerShell).

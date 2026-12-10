@@ -6,9 +6,10 @@
 #
 #   XSEMU_DEFAULT_UPDATE_REPOSITORY   releases del lanzador (xsemu-manifest.json + XSEmuReloaded-windows.zip)
 #                                     y su runners/catalog.json
-#   XSEMU_DEFAULT_MODMENU_REPOSITORY  releases del mod menu AlicuecanoV6 (alicuecanov6-manifest.json +
-#                                     AlicuecanoV6-<versión>.zip), que se actualiza por separado
+#   XSEMU_DEFAULT_MODMENU_REPOSITORY  opcional: releases de las que actualizar aparte el mod menu incluido
+#                                     (alicuecanov6-manifest.json + AlicuecanoV6-<versión>.zip). Vacío: el
+#                                     menú llega con el lanzador (mods/AlicuecanoV6) y no se pregunta a nadie
 #
 # Se pueden sobrescribir al configurar: -DXSEMU_UPDATE_REPOSITORY=yo/otro -DXSEMU_MODMENU_REPOSITORY=yo/otro
 set(XSEMU_DEFAULT_UPDATE_REPOSITORY "OWNER/XSEmu-Reloaded")
-set(XSEMU_DEFAULT_MODMENU_REPOSITORY "OWNER/alicuecanov6-menu")
+set(XSEMU_DEFAULT_MODMENU_REPOSITORY "")

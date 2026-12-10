@@ -292,9 +292,11 @@ target_link_libraries(${XSEMU_EXECUTABLE_NAME} PRIVATE xsemu_ui)
 xsemu_warnings(${XSEMU_EXECUTABLE_NAME})
 
 # ---- the AlicuecanoV6 mod menu package (XSEmu Reloaded) ----
-# Not kept in the repository (binaries): copied from its build output, when there, into
-# <launcher folder>\mods\AlicuecanoV6, where ModMenu::bundledDir() finds it.
-set(XSEMU_MODMENU_DIR "$ENV{USERPROFILE}/source/alicuecanov6-menu/dist/AlicuecanoV6" CACHE PATH
+# The package the public release carries is kept in the repository (mods/AlicuecanoV6: built binaries,
+# without the third-party reference photos; its source is mods/fuentes). It is copied into
+# <launcher folder>\mods\AlicuecanoV6, where ModMenu::bundledDir() finds it. A local build can point
+# XSEMU_MODMENU_DIR at another package (-DXSEMU_MODMENU_DIR=<folder with paquete.json>).
+set(XSEMU_MODMENU_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../mods/AlicuecanoV6" CACHE PATH
     "The AlicuecanoV6 package folder (with paquete.json) to carry beside the launcher")
 if(WIN32 AND EXISTS "${XSEMU_MODMENU_DIR}/paquete.json")
     add_custom_command(TARGET ${XSEMU_EXECUTABLE_NAME} POST_BUILD

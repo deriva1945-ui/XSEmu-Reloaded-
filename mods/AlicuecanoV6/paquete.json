@@ -1,0 +1,295 @@
+{
+    "nombre": "AlicuecanoV6",
+    "version": "1.0.0",
+    "juego": "GTA VI Xbox 1794606036 (v1.0.2.1)",
+    "runner": "larp",
+    "licencia": "GPL-3.0-or-later",
+    "fuente": "GPL-3.0: share the source code together with the .asi",
+    "archivos": [
+        {
+            "ruta": "xinput1_4.dll",
+            "bytes": 109056,
+            "sha256": "53f3a5b6e988292aff7001eec9fd04af7829bbd7fdb29ed1fb8b6c382d81e5ae"
+        },
+        {
+            "ruta": "licencias/alicuecanov6/CREDITOS.md",
+            "bytes": 5649,
+            "sha256": "68b7649a7b2f2241788fbcdda036f3381bb2e21538496a3d4e6d4281564b29f0"
+        },
+        {
+            "ruta": "licencias/alicuecanov6/LICENSE",
+            "bytes": 35825,
+            "sha256": "bfde1fd94c3b17b89fbbfa6321660c8284f631bf126db1e0a32c897944a842db"
+        },
+        {
+            "ruta": "licencias/alicuecanov6/README.md",
+            "bytes": 6683,
+            "sha256": "78f0fbb6b88298508da960bda7c6ecf6af84a504ceb3fde4c044bad2a94baf52"
+        },
+        {
+            "ruta": "licencias/scripthook-vi/LICENSE",
+            "bytes": 35825,
+            "sha256": "bfde1fd94c3b17b89fbbfa6321660c8284f631bf126db1e0a32c897944a842db"
+        },
+        {
+            "ruta": "licencias/scripthook-vi/README.md",
+            "bytes": 30628,
+            "sha256": "b2d087e22b463241668a94d70539615171a0a331b78b50e8b977f84f24aa6a12"
+        },
+        {
+            "ruta": "shvi/shvi_core.dll",
+            "bytes": 1000448,
+            "sha256": "6491c6bdddafc97d7be8ab3118c150160266966bb3193355898c434c9c46f9c0"
+        },
+        {
+            "ruta": "shvi/alicuecanov6/idiomas/de.txt",
+            "bytes": 36076,
+            "sha256": "a3c6d4c178feb6ee9acded17573bd5d2a5f951f31f819f4bc635357b06c8b434"
+        },
+        {
+            "ruta": "shvi/alicuecanov6/idiomas/en.txt",
+            "bytes": 33533,
+            "sha256": "dc837b0c115782d5cced25515aa508922f20eb0b09fc341476471a9f443798ea"
+        },
+        {
+            "ruta": "shvi/alicuecanov6/idiomas/es-mx.txt",
+            "bytes": 3910,
+            "sha256": "292c47ccfdeb3480a00739f112b6953a5777f4ac8be6bcb1ba1e42576b9fde2b"
+        },
+        {
+            "ruta": "shvi/alicuecanov6/idiomas/fr.txt",
+            "bytes": 36454,
+            "sha256": "17d5592c164db45d347fdfd251821d7b95928f2cdd626322c712884abc2721e1"
+        },
+        {
+            "ruta": "shvi/alicuecanov6/idiomas/it.txt",
+            "bytes": 35177,
+            "sha256": "3a74c84f5aa94a68aaa02685f4da3afd82f16e2d96d3237fa8e5f608972575e6"
+        },
+        {
+            "ruta": "shvi/alicuecanov6/idiomas/ja.txt",
+            "bytes": 37898,
+            "sha256": "28b5ee7006dd302692b8f66dcbd1d3bf07ed791c3bae6604ae1510baba6483a5"
+        },
+        {
+            "ruta": "shvi/alicuecanov6/idiomas/ko.txt",
+            "bytes": 36322,
+            "sha256": "83d1c83d33c073648357cf15f1187326cdd165bae3c84d37e0acf39559228293"
+        },
+        {
+            "ruta": "shvi/alicuecanov6/idiomas/pl.txt",
+            "bytes": 35691,
+            "sha256": "90976487fc3686ffc16679b9b6f9bcbda72ea44904cac7c4d6fe2004cc5e8c48"
+        },
+        {
+            "ruta": "shvi/alicuecanov6/idiomas/pt-br.txt",
+            "bytes": 32993,
+            "sha256": "8763eb47681b0bb169f4ac0c99a136705455af0607b07a3d4208a2bf037c200b"
+        },
+        {
+            "ruta": "shvi/alicuecanov6/idiomas/ru.txt",
+            "bytes": 46616,
+            "sha256": "ecf012627c221607fc77386fa2464dd70c891abeb1600acad9af1054e09357fe"
+        },
+        {
+            "ruta": "shvi/alicuecanov6/idiomas/zh-hans.txt",
+            "bytes": 32793,
+            "sha256": "345ee80dc34b9e7e01af0ae8289762964cd92e17554799e587fc6a018ca6dd2f"
+        },
+        {
+            "ruta": "shvi/alicuecanov6/idiomas/zh-hant.txt",
+            "bytes": 32838,
+            "sha256": "efb9e4c99e483c3639feb5b84a05990fb076940a877885d1f30c9e51b8011d62"
+        },
+        {
+            "ruta": "shvi/imagenes/LEEME.txt",
+            "bytes": 15297,
+            "sha256": "b66acfc58acd24c0275fc03cf8849afd8e81bc42bb6d4e0e7485b1097d6f1133"
+        },
+        {
+            "ruta": "shvi/imagenes/armas/_ametralladoras.png",
+            "bytes": 30154,
+            "sha256": "29a70205cf5ad9db8d849c5041e93bdc57a7493315007866359e447169207dfd"
+        },
+        {
+            "ruta": "shvi/imagenes/armas/_arrojadizas.png",
+            "bytes": 29600,
+            "sha256": "0115171a194328e007e4f936d276e2dffb0808dcde1b8b8365b2e9ffb4cabc04"
+        },
+        {
+            "ruta": "shvi/imagenes/armas/_cuerpo_a_cuerpo.png",
+            "bytes": 34450,
+            "sha256": "eb4a18becf52bb948249d89d54dda1529440747b3b6be194f3f1817f1470bbd4"
+        },
+        {
+            "ruta": "shvi/imagenes/armas/_escopetas.png",
+            "bytes": 28792,
+            "sha256": "70cc9701b655ab22ccce9082d2cb487af3ffbc94d6ea0aded6e179420d293256"
+        },
+        {
+            "ruta": "shvi/imagenes/armas/_francotiradores.png",
+            "bytes": 31793,
+            "sha256": "57e21e33423aeb497e703c5bddef2148049e6ca9651e2f7a6f9486816e186fe4"
+        },
+        {
+            "ruta": "shvi/imagenes/armas/_fusiles_de_asalto.png",
+            "bytes": 30449,
+            "sha256": "4d47d14ffcbefd0593b1791b2f203747761b875be23a9efd8a25fff435e2c4ea"
+        },
+        {
+            "ruta": "shvi/imagenes/armas/_lanzadores.png",
+            "bytes": 29177,
+            "sha256": "015b5ceaf38759ebcfbba1b7a147c21d8aedb37a79bc9e5d7154dd4aef16d423"
+        },
+        {
+            "ruta": "shvi/imagenes/armas/_pistolas.png",
+            "bytes": 27686,
+            "sha256": "fc1c6893415ccab21c5a4de137c78739ace1da7b5720d6c45bd26222702156f2"
+        },
+        {
+            "ruta": "shvi/imagenes/armas/_revolveres.png",
+            "bytes": 28743,
+            "sha256": "5eed583fed1810407b2f52e042317bbdbf8f92fe987ee71cfb74e63ae9e6abde"
+        },
+        {
+            "ruta": "shvi/imagenes/armas/_rifles.png",
+            "bytes": 29192,
+            "sha256": "f998b9c1e0d6b4f58d03951d21b37cbf7b2d65d412fc41e2bdde8ce8204251b7"
+        },
+        {
+            "ruta": "shvi/imagenes/armas/_subfusiles.png",
+            "bytes": 28934,
+            "sha256": "1fb2a2b63b684ace9b05fc1fa77d1e5d19606dc98c35f069affd04b352941bc6"
+        },
+        {
+            "ruta": "shvi/imagenes/coches/_boat.png",
+            "bytes": 27805,
+            "sha256": "9343dce7b3936cf76680a4b7e3b04292a4ed3a653221bf76287871e621d5d719"
+        },
+        {
+            "ruta": "shvi/imagenes/coches/_commercial.png",
+            "bytes": 24984,
+            "sha256": "1be4c5d35e91723dab98937ffc4baf5eee0eeb3f3f52e0473b9c68b1252911df"
+        },
+        {
+            "ruta": "shvi/imagenes/coches/_compact.png",
+            "bytes": 27498,
+            "sha256": "aba4b920183a3d21a99621239fdffd59afe1be6b2758d9ac4c3ad3f37da161bc"
+        },
+        {
+            "ruta": "shvi/imagenes/coches/_coupe.png",
+            "bytes": 26607,
+            "sha256": "a2f9d3301e98a37bd542c2e07388a5b7ad3008ba544b7a908687dc4fc1e88f05"
+        },
+        {
+            "ruta": "shvi/imagenes/coches/_cycle.png",
+            "bytes": 32858,
+            "sha256": "dfe9510a4a37848f2db1d93876e0e197d0c4bdd74c4be4349e7828aef9971eb0"
+        },
+        {
+            "ruta": "shvi/imagenes/coches/_emergency.png",
+            "bytes": 26906,
+            "sha256": "308bb43cbddc88138d241bf6acaa4c12840a3ebcc9e7b63b333ef984b26eb8bf"
+        },
+        {
+            "ruta": "shvi/imagenes/coches/_helicopter.png",
+            "bytes": 28339,
+            "sha256": "ab1d0ab2423f229daf88af286f8bfbcb15c8b46cc04ed95c8c3ea38a363612c2"
+        },
+        {
+            "ruta": "shvi/imagenes/coches/_industrial.png",
+            "bytes": 28442,
+            "sha256": "e06731b3fdadc92a33361680e02d8c2a183dfc300592e4b436e5dafd32e08410"
+        },
+        {
+            "ruta": "shvi/imagenes/coches/_industrial_vehicle.png",
+            "bytes": 28442,
+            "sha256": "e06731b3fdadc92a33361680e02d8c2a183dfc300592e4b436e5dafd32e08410"
+        },
+        {
+            "ruta": "shvi/imagenes/coches/_military.png",
+            "bytes": 23890,
+            "sha256": "6225ccced1b973bebc27831d6bb2faf4e23a7b5a1cf6cb9626407424c83ebf5e"
+        },
+        {
+            "ruta": "shvi/imagenes/coches/_motorcycle.png",
+            "bytes": 30998,
+            "sha256": "ee120ddd6ba91d7adb13319c198ec93689b58d91265965e21e0d4cb734e3e395"
+        },
+        {
+            "ruta": "shvi/imagenes/coches/_muscle.png",
+            "bytes": 26012,
+            "sha256": "7690fd1289091bcf1db24e3a95b49470687ad74d33492dfc8942002f2e65de39"
+        },
+        {
+            "ruta": "shvi/imagenes/coches/_off_road.png",
+            "bytes": 29418,
+            "sha256": "91a9c37dd40c4d905ded8cbba05b13638bb83aa21b4ebca0c3096574b4453292"
+        },
+        {
+            "ruta": "shvi/imagenes/coches/_pickup.png",
+            "bytes": 27702,
+            "sha256": "e39f2de864df1f1d4320f7773e2f71ce360982e81d60587ced8d03a35bde27f1"
+        },
+        {
+            "ruta": "shvi/imagenes/coches/_plane.png",
+            "bytes": 30213,
+            "sha256": "b49012b695dfda5409e502fb175651c9642c6e0bc205c320b698282854ce7c43"
+        },
+        {
+            "ruta": "shvi/imagenes/coches/_rail.png",
+            "bytes": 22989,
+            "sha256": "bfd984ff84552e74ccdb5ff2dd188bdfbb7e322ff8b6851b12f777a97026a2dc"
+        },
+        {
+            "ruta": "shvi/imagenes/coches/_sedan.png",
+            "bytes": 26409,
+            "sha256": "41ecd89e28f67615046dda9bf7b8ad39a4ccf1b9b5e37c94ed271ef51c50f6f8"
+        },
+        {
+            "ruta": "shvi/imagenes/coches/_service.png",
+            "bytes": 25642,
+            "sha256": "50e920899646117c755e88ba76c0a431a84de3d2685516f084cd668e268aebd8"
+        },
+        {
+            "ruta": "shvi/imagenes/coches/_sport.png",
+            "bytes": 27254,
+            "sha256": "0ad5d61e4232b3b4aed8ff7f67a7380fbba1ca870a7f03380703dbfa43fa370a"
+        },
+        {
+            "ruta": "shvi/imagenes/coches/_sport_classic.png",
+            "bytes": 26917,
+            "sha256": "01a02adb208a02bc5d6ec08d5b905bf5cba0cf22132f71e99ac2695582ee880f"
+        },
+        {
+            "ruta": "shvi/imagenes/coches/_super.png",
+            "bytes": 27876,
+            "sha256": "14331982688901ad77aba47dcbb789b3e95a9109e53bd05d3f4c5c67c1169975"
+        },
+        {
+            "ruta": "shvi/imagenes/coches/_suv.png",
+            "bytes": 28094,
+            "sha256": "3a985c173790d64dab6949c2bd97191c5db807d4898d873d73fd122e961d1161"
+        },
+        {
+            "ruta": "shvi/imagenes/coches/_utility.png",
+            "bytes": 25206,
+            "sha256": "c12d7705bb10343649b724fc28b1fa3934ee25726f0278db4896ccb00a735717"
+        },
+        {
+            "ruta": "shvi/imagenes/coches/_van.png",
+            "bytes": 25316,
+            "sha256": "ed7842b50e0719231d2b150f8ae2074ddbf82e13aacf42f8dd52035e0ac60d00"
+        },
+        {
+            "ruta": "shvi/natives/1794606036.json",
+            "bytes": 1252769,
+            "sha256": "41df66b35b6c0cd8c3a20a0d766f5c46c3b28c667681f8c9cd0e34b6e3806385"
+        },
+        {
+            "ruta": "shvi/plugins/alicuecanov6.asi",
+            "bytes": 885760,
+            "sha256": "fee1d1331b8095071befa1069862bc100f92cdae779417629a02d8e995754d4f"
+        }
+    ]
+}

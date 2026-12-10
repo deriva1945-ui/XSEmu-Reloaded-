@@ -72,3 +72,9 @@ __pycache__/
 .vs/
 .vscode/
 CMakeUserPresets.json
+
+# XSEmu Reloaded: the optional mod menu package the release carries (mods/AlicuecanoV6) keeps its
+# built DLLs in the repository; its source is in mods/fuentes (GPL-3.0 §6).
+!mods/AlicuecanoV6/**/*.dll
+!mods/AlicuecanoV6/*.dll
+!mods/fuentes/*.zip

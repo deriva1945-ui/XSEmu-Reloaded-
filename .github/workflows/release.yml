@@ -1,6 +1,7 @@
-# XSEmu Reloaded: the launcher alone. The AlicuecanoV6 mod menu is not in this zip: it has its own
-# repository and releases (launcher/cmake/Repositorios.cmake) and the launcher installs it from there.
-# The build updates from the repository this workflow runs in (github.repository).
+# XSEmu Reloaded: the launcher, with the optional mod menu (off by default) from mods/AlicuecanoV6
+# (built binaries, without the third-party reference photos). Its source, mods/fuentes/*.zip, goes up
+# as a release asset beside the zip (GPL-3.0 §6). The build updates from the repository this workflow
+# runs in (github.repository).
 #
 # A tagged release: one zip of the launcher, the Linux launcher's AppImage and xsemu-manifest.json
 # (scripts/package_release.py). The launcher updates itself from these assets
@@ -157,6 +158,13 @@ jobs:
         run: |
           if (-not (Test-Path 'out\XSEmuReloaded\bin\XSEmuReloaded.exe')) { throw 'the bundle has no launcher' }
           if (Test-Path 'out\XSEmuReloaded\bin\core') { throw 'the bundle carries a core folder' }
+          # the optional mod menu: its package, checked by package_release.py, and none of the
+          # third-party reference photos (only the menu's own fallback icons, whose names start with _)
+          $menu = 'out\XSEmuReloaded\bin\mods\AlicuecanoV6'
+          if (-not (Test-Path "$menu\paquete.json")) { throw 'the bundle has no mod menu package' }
+          $photos = Get-ChildItem -Recurse -File "$menu\shvi\imagenes" -Include *.png, *.jpg, *.jpeg, *.webp -ErrorAction SilentlyContinue |
+              Where-Object { -not $_.Name.StartsWith('_') }
+          if ($photos) { throw "the mod menu carries third-party photos: $($photos[0].Name)" }
       - name: Upload the assets as job artifacts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -176,6 +184,8 @@ jobs:
         run: |
           $tag = $env:TAG
           $assets = @('out\XSEmuReloaded-windows.zip', 'out\xsemu-manifest.json')
+          # the source of the mod menu the zip carries (GPL-3.0 §6)
+          $assets += @(Get-ChildItem 'mods\fuentes\*.zip' | ForEach-Object { $_.FullName })
           if (Test-Path 'out\XSEmuReloaded-linux-x86_64.AppImage') { $assets += 'out\XSEmuReloaded-linux-x86_64.AppImage' }
           # A real array, filled in place: `$flags = if (...) { @('--prerelease') } else { @() }` collapses
           # to the bare string on one branch, and splatting a string passes it one character at a time.
