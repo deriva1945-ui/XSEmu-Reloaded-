@@ -419,6 +419,28 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
   de su descripción emergente, y cada control de Ajustes lleva como nombre el título de su fila y
   como descripción su ayuda.
 
+## NVIDIA Streamline para larp
+
+- larp necesita NVIDIA Streamline para su generación de fotogramas con Streamline
+  (`LARP_FG_BACKEND=streamline`) y para el desbloqueo de MFG, pero su paquete no lo trae.
+- **Cuándo se ofrece**: Detalles del juego lo ofrece en una línea («Necesita NVIDIA Streamline
+  (263 MB, de NVIDIA). ¿Descargar?») solo si se cumplen tres cosas: la gráfica es de NVIDIA, el
+  juego tiene uno de esos dos ajustes activos y la copia de larp todavía no lo tiene. Si dices «Ahora
+  no», la línea se va. Mientras el juego está abierto no se descarga.
+- **Qué se descarga**: el SDK oficial (github.com/NVIDIA-RTX/Streamline, v2.14.16, licencia MIT),
+  fijado en el catálogo (`streamline` en larp: dirección, tamaño y SHA-256). Si el archivo es más
+  grande, o su SHA-256 no coincide, se descarta.
+- **Qué se instala**: del zip solo se sacan las 5 DLL de producción x64 (`sl.interposer`, `sl.common`,
+  `sl.dlss_g`, `sl.reflex`, `sl.pcl`), la licencia MIT (como `LICENSE.txt`) y las licencias de NVIDIA
+  que van junto a esas DLL. Van a `<carpeta de larp.exe>\streamline\`.
+  - Antes de ponerlas en su sitio se comprueba que `sl.interposer.dll` esté firmado por NVIDIA
+    (WinVerifyTrust).
+  - El zip se borra al acabar, haya ido bien o no.
+- **Al actualizar larp** (y al volver a una versión anterior o reconstruirla), la carpeta se copia a
+  la nueva versión, comprobada por SHA-256.
+- Código: `Streamline`. Pruebas: `tst_streamline`, `streamlineOfferedOnNvidiaOnly` (`tst_whathappened`)
+  y la actualización en `tst_runnerfix`.
+
 ## Actualizaciones del lanzador
 
 - "Actualizar" abre primero un diálogo con las notas de la versión y el enlace a su página; solo se

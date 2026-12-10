@@ -1,0 +1,300 @@
+#1
+es: No se pudo copiar NVIDIA Streamline de la copia anterior de %1: %2
+fr: Impossible de copier NVIDIA Streamline depuis la copie précédente de %1 : %2
+de: NVIDIA Streamline konnte nicht aus der vorherigen Kopie von %1 kopiert werden: %2
+it: Impossibile copiare NVIDIA Streamline dalla copia precedente di %1: %2
+pt: Não foi possível copiar o NVIDIA Streamline da cópia anterior de %1: %2
+pl: Nie udało się skopiować NVIDIA Streamline z poprzedniej kopii %1: %2
+ru: Не удалось скопировать NVIDIA Streamline из предыдущей копии %1: %2
+ja: %1 の以前のコピーから NVIDIA Streamline をコピーできませんでした: %2
+ko: %1의 이전 사본에서 NVIDIA Streamline을 복사하지 못했습니다: %2
+zh: 无法从 %1 的上一个副本复制 NVIDIA Streamline：%2
+tw: 無法從 %1 的上一個副本複製 NVIDIA Streamline：%2
+#2
+es: %1 está firmado por %2, no por NVIDIA.
+fr: %1 est signé par %2, pas par NVIDIA.
+de: %1 ist von %2 signiert, nicht von NVIDIA.
+it: %1 è firmato da %2, non da NVIDIA.
+pt: %1 está assinado por %2, não pela NVIDIA.
+pl: %1 jest podpisany przez %2, a nie przez NVIDIA.
+ru: %1 подписан %2, а не NVIDIA.
+ja: %1 は NVIDIA ではなく %2 によって署名されています。
+ko: %1은(는) NVIDIA가 아닌 %2이(가) 서명했습니다.
+zh: %1 由 %2 签名，而不是 NVIDIA。
+tw: %1 由 %2 簽署，而不是 NVIDIA。
+#3
+es: alguien desconocido
+fr: quelqu'un d'inconnu
+de: einem Unbekannten
+it: qualcuno di sconosciuto
+pt: alguém desconhecido
+pl: kogoś nieznanego
+ru: неизвестным
+ja: 不明な署名者
+ko: 알 수 없는 서명자
+zh: 未知签名者
+tw: 未知簽署者
+#4
+es: %1 no tiene una firma válida (0x%2).
+fr: %1 n'a pas de signature valide (0x%2).
+de: %1 hat keine gültige Signatur (0x%2).
+it: %1 non ha una firma valida (0x%2).
+pt: %1 não tem uma assinatura válida (0x%2).
+pl: %1 nie ma prawidłowego podpisu (0x%2).
+ru: У %1 нет действительной подписи (0x%2).
+ja: %1 に有効な署名がありません (0x%2)。
+ko: %1에 유효한 서명이 없습니다(0x%2).
+zh: %1 没有有效的签名（0x%2）。
+tw: %1 沒有有效的簽章（0x%2）。
+#5
+es: No hay nada que descomprimir.
+fr: Rien à décompresser.
+de: Nichts zu entpacken.
+it: Niente da estrarre.
+pt: Nada para descompactar.
+pl: Nie ma czego rozpakować.
+ru: Нечего распаковывать.
+ja: 展開するものがありません。
+ko: 압축을 풀 항목이 없습니다.
+zh: 没有可解压的内容。
+tw: 沒有可解壓縮的內容。
+#6
+es: La descarga de NVIDIA Streamline no es un archivo ZIP válido.
+fr: Le téléchargement de NVIDIA Streamline n'est pas un fichier ZIP valide.
+de: Der NVIDIA-Streamline-Download ist keine gültige ZIP-Datei.
+it: Il download di NVIDIA Streamline non è un file ZIP valido.
+pt: O download do NVIDIA Streamline não é um arquivo ZIP válido.
+pl: Pobrany NVIDIA Streamline nie jest prawidłowym plikiem ZIP.
+ru: Загруженный NVIDIA Streamline — не корректный ZIP-файл.
+ja: ダウンロードした NVIDIA Streamline は有効な ZIP ファイルではありません。
+ko: 다운로드한 NVIDIA Streamline이 올바른 ZIP 파일이 아닙니다.
+zh: 下载的 NVIDIA Streamline 不是有效的 ZIP 文件。
+tw: 下載的 NVIDIA Streamline 不是有效的 ZIP 檔案。
+#7
+es: La descarga de NVIDIA Streamline está dañada.
+fr: Le téléchargement de NVIDIA Streamline est endommagé.
+de: Der NVIDIA-Streamline-Download ist beschädigt.
+it: Il download di NVIDIA Streamline è danneggiato.
+pt: O download do NVIDIA Streamline está danificado.
+pl: Pobrany NVIDIA Streamline jest uszkodzony.
+ru: Загруженный NVIDIA Streamline повреждён.
+ja: ダウンロードした NVIDIA Streamline は破損しています。
+ko: 다운로드한 NVIDIA Streamline이 손상되었습니다.
+zh: 下载的 NVIDIA Streamline 已损坏。
+tw: 下載的 NVIDIA Streamline 已損毀。
+#8
+es: La descarga de NVIDIA Streamline contiene %1 más de una vez.
+fr: Le téléchargement de NVIDIA Streamline contient %1 plus d'une fois.
+de: Der NVIDIA-Streamline-Download enthält %1 mehr als einmal.
+it: Il download di NVIDIA Streamline contiene %1 più di una volta.
+pt: O download do NVIDIA Streamline contém %1 mais de uma vez.
+pl: Pobrany NVIDIA Streamline zawiera %1 więcej niż raz.
+ru: Загруженный NVIDIA Streamline содержит %1 более одного раза.
+ja: ダウンロードした NVIDIA Streamline に %1 が複数含まれています。
+ko: 다운로드한 NVIDIA Streamline에 %1이(가) 두 번 이상 들어 있습니다.
+zh: 下载的 NVIDIA Streamline 中 %1 出现了不止一次。
+tw: 下載的 NVIDIA Streamline 中 %1 出現了不只一次。
+#9
+es: No se puede usar %1 de la descarga de NVIDIA Streamline.
+fr: %1 dans le téléchargement de NVIDIA Streamline est inutilisable.
+de: %1 im NVIDIA-Streamline-Download ist nicht verwendbar.
+it: %1 nel download di NVIDIA Streamline non è utilizzabile.
+pt: Não é possível usar %1 do download do NVIDIA Streamline.
+pl: Nie można użyć %1 z pobranego NVIDIA Streamline.
+ru: %1 из загруженного NVIDIA Streamline нельзя использовать.
+ja: ダウンロードした NVIDIA Streamline の %1 は使用できません。
+ko: 다운로드한 NVIDIA Streamline의 %1은(는) 사용할 수 없습니다.
+zh: 下载的 NVIDIA Streamline 中的 %1 无法使用。
+tw: 下載的 NVIDIA Streamline 中的 %1 無法使用。
+#10
+es: %1 no está en la descarga de NVIDIA Streamline.
+fr: %1 n'est pas dans le téléchargement de NVIDIA Streamline.
+de: %1 ist nicht im NVIDIA-Streamline-Download.
+it: %1 non è nel download di NVIDIA Streamline.
+pt: %1 não está no download do NVIDIA Streamline.
+pl: Brak %1 w pobranym NVIDIA Streamline.
+ru: %1 нет в загруженном NVIDIA Streamline.
+ja: %1 はダウンロードした NVIDIA Streamline に含まれていません。
+ko: 다운로드한 NVIDIA Streamline에 %1이(가) 없습니다.
+zh: 下载的 NVIDIA Streamline 中没有 %1。
+tw: 下載的 NVIDIA Streamline 中沒有 %1。
+#11
+es: No se pudo descomprimir %1 de la descarga de NVIDIA Streamline.
+fr: Impossible de décompresser %1 du téléchargement de NVIDIA Streamline.
+de: %1 aus dem NVIDIA-Streamline-Download konnte nicht entpackt werden.
+it: Impossibile estrarre %1 dal download di NVIDIA Streamline.
+pt: Não foi possível descompactar %1 do download do NVIDIA Streamline.
+pl: Nie udało się rozpakować %1 z pobranego NVIDIA Streamline.
+ru: Не удалось распаковать %1 из загруженного NVIDIA Streamline.
+ja: ダウンロードした NVIDIA Streamline から %1 を展開できませんでした。
+ko: 다운로드한 NVIDIA Streamline에서 %1의 압축을 풀지 못했습니다.
+zh: 无法从下载的 NVIDIA Streamline 中解压 %1。
+tw: 無法從下載的 NVIDIA Streamline 中解壓縮 %1。
+#12
+es: %1 no está firmado por NVIDIA.
+fr: %1 n'est pas signé par NVIDIA.
+de: %1 ist nicht von NVIDIA signiert.
+it: %1 non è firmato da NVIDIA.
+pt: %1 não está assinado pela NVIDIA.
+pl: %1 nie jest podpisany przez NVIDIA.
+ru: %1 не подписан NVIDIA.
+ja: %1 は NVIDIA によって署名されていません。
+ko: %1은(는) NVIDIA가 서명하지 않았습니다.
+zh: %1 不是由 NVIDIA 签名的。
+tw: %1 不是由 NVIDIA 簽署的。
+#13
+es: %1 está en uso; cierra el juego y vuelve a intentarlo.
+fr: %1 est utilisé ; fermez le jeu et réessayez.
+de: %1 wird verwendet; schließe das Spiel und versuche es erneut.
+it: %1 è in uso; chiudi il gioco e riprova.
+pt: %1 está em uso; feche o jogo e tente de novo.
+pl: %1 jest w użyciu; zamknij grę i spróbuj ponownie.
+ru: %1 используется; закройте игру и повторите попытку.
+ja: %1 は使用中です。ゲームを閉じてからもう一度お試しください。
+ko: %1이(가) 사용 중입니다. 게임을 닫고 다시 시도하세요.
+zh: %1 正在使用中；请关闭游戏后重试。
+tw: %1 正在使用中；請關閉遊戲後再試一次。
+#14
+es: No se pudo poner %1 en su sitio.
+fr: Impossible de mettre %1 en place.
+de: %1 konnte nicht an seinen Platz verschoben werden.
+it: Impossibile mettere %1 al suo posto.
+pt: Não foi possível colocar %1 no lugar.
+pl: Nie udało się umieścić %1 na miejscu.
+ru: Не удалось поместить %1 на место.
+ja: %1 を所定の場所に移動できませんでした。
+ko: %1을(를) 제자리로 옮기지 못했습니다.
+zh: 无法将 %1 移到位。
+tw: 無法將 %1 移到定位。
+#15
+es: Este runner no usa NVIDIA Streamline.
+fr: Ce runner n'utilise pas NVIDIA Streamline.
+de: Dieser Runner nutzt NVIDIA Streamline nicht.
+it: Questo runner non usa NVIDIA Streamline.
+pt: Este runner não usa o NVIDIA Streamline.
+pl: Ten runner nie korzysta z NVIDIA Streamline.
+ru: Этот раннер не использует NVIDIA Streamline.
+ja: このランナーは NVIDIA Streamline を使用しません。
+ko: 이 러너는 NVIDIA Streamline을 사용하지 않습니다.
+zh: 此运行器不使用 NVIDIA Streamline。
+tw: 此執行器不使用 NVIDIA Streamline。
+#16
+es: La descarga de NVIDIA Streamline es mayor que la fijada, así que no se usó.
+fr: Le téléchargement de NVIDIA Streamline est plus gros que celui épinglé, il n'a donc pas été utilisé.
+de: Der NVIDIA-Streamline-Download ist größer als der festgelegte und wurde daher nicht verwendet.
+it: Il download di NVIDIA Streamline è più grande di quello fissato, quindi non è stato usato.
+pt: O download do NVIDIA Streamline é maior que o fixado, então não foi usado.
+pl: Pobrany NVIDIA Streamline jest większy niż przypięty, więc go nie użyto.
+ru: Загруженный NVIDIA Streamline больше закреплённого, поэтому он не использован.
+ja: ダウンロードした NVIDIA Streamline が固定されたものより大きいため、使用しませんでした。
+ko: 다운로드한 NVIDIA Streamline이 고정된 것보다 커서 사용하지 않았습니다.
+zh: 下载的 NVIDIA Streamline 比固定版本大，因此未使用。
+tw: 下載的 NVIDIA Streamline 比固定版本大，因此未使用。
+#17
+es: No se pudo descargar NVIDIA Streamline: %1
+fr: Impossible de télécharger NVIDIA Streamline : %1
+de: NVIDIA Streamline konnte nicht heruntergeladen werden: %1
+it: Impossibile scaricare NVIDIA Streamline: %1
+pt: Não foi possível baixar o NVIDIA Streamline: %1
+pl: Nie udało się pobrać NVIDIA Streamline: %1
+ru: Не удалось загрузить NVIDIA Streamline: %1
+ja: NVIDIA Streamline をダウンロードできませんでした: %1
+ko: NVIDIA Streamline을 다운로드하지 못했습니다: %1
+zh: 无法下载 NVIDIA Streamline：%1
+tw: 無法下載 NVIDIA Streamline：%1
+#18
+es: La descarga de NVIDIA Streamline no coincide con el SHA-256 fijado, así que no se usó.
+fr: Le téléchargement de NVIDIA Streamline ne correspond pas au SHA-256 épinglé, il n'a donc pas été utilisé.
+de: Der NVIDIA-Streamline-Download passt nicht zum festgelegten SHA-256 und wurde daher nicht verwendet.
+it: Il download di NVIDIA Streamline non corrisponde allo SHA-256 fissato, quindi non è stato usato.
+pt: O download do NVIDIA Streamline não corresponde ao SHA-256 fixado, então não foi usado.
+pl: Pobrany NVIDIA Streamline nie zgadza się z przypiętym SHA-256, więc go nie użyto.
+ru: Загруженный NVIDIA Streamline не совпадает с закреплённым SHA-256, поэтому он не использован.
+ja: ダウンロードした NVIDIA Streamline が固定された SHA-256 と一致しないため、使用しませんでした。
+ko: 다운로드한 NVIDIA Streamline이 고정된 SHA-256과 일치하지 않아 사용하지 않았습니다.
+zh: 下载的 NVIDIA Streamline 与固定的 SHA-256 不符，因此未使用。
+tw: 下載的 NVIDIA Streamline 與固定的 SHA-256 不符，因此未使用。
+#19
+es: Cancelado.
+fr: Annulé.
+de: Abgebrochen.
+it: Annullato.
+pt: Cancelado.
+pl: Anulowano.
+ru: Отменено.
+ja: キャンセルしました。
+ko: 취소했습니다.
+zh: 已取消。
+tw: 已取消。
+#20
+es: Descargando NVIDIA Streamline… %1%
+fr: Téléchargement de NVIDIA Streamline… %1 %
+de: NVIDIA Streamline wird heruntergeladen … %1 %
+it: Download di NVIDIA Streamline… %1%
+pt: Baixando o NVIDIA Streamline… %1%
+pl: Pobieranie NVIDIA Streamline… %1%
+ru: Загрузка NVIDIA Streamline… %1%
+ja: NVIDIA Streamline をダウンロード中… %1%
+ko: NVIDIA Streamline 다운로드 중… %1%
+zh: 正在下载 NVIDIA Streamline… %1%
+tw: 正在下載 NVIDIA Streamline… %1%
+#21
+es: NVIDIA Streamline
+fr: NVIDIA Streamline
+de: NVIDIA Streamline
+it: NVIDIA Streamline
+pt: NVIDIA Streamline
+pl: NVIDIA Streamline
+ru: NVIDIA Streamline
+ja: NVIDIA Streamline
+ko: NVIDIA Streamline
+zh: NVIDIA Streamline
+tw: NVIDIA Streamline
+#22
+es: Necesita NVIDIA Streamline (%1 MB, de NVIDIA). ¿Descargar?
+fr: NVIDIA Streamline est nécessaire (%1 Mo, de NVIDIA). Le télécharger ?
+de: NVIDIA Streamline wird benötigt (%1 MB, von NVIDIA). Herunterladen?
+it: Serve NVIDIA Streamline (%1 MB, da NVIDIA). Scaricarlo?
+pt: Precisa do NVIDIA Streamline (%1 MB, da NVIDIA). Baixar?
+pl: Wymaga NVIDIA Streamline (%1 MB, od NVIDIA). Pobrać?
+ru: Нужен NVIDIA Streamline (%1 МБ, от NVIDIA). Загрузить?
+ja: NVIDIA Streamline が必要です (%1 MB、NVIDIA 提供)。ダウンロードしますか?
+ko: NVIDIA Streamline이 필요합니다(%1MB, NVIDIA 제공). 다운로드할까요?
+zh: 需要 NVIDIA Streamline（%1 MB，来自 NVIDIA）。要下载吗？
+tw: 需要 NVIDIA Streamline（%1 MB，來自 NVIDIA）。要下載嗎？
+#23
+es: Descargar
+fr: Télécharger
+de: Herunterladen
+it: Scarica
+pt: Baixar
+pl: Pobierz
+ru: Загрузить
+ja: ダウンロード
+ko: 다운로드
+zh: 下载
+tw: 下載
+#24
+es: La generación de fotogramas Streamline de larp y el desbloqueador MFG lo necesitan; el paquete de larp no lo incluye.
+fr: La génération d'images Streamline de larp et le déverrouillage MFG en ont besoin ; le paquet de larp ne l'inclut pas.
+de: larps Streamline-Bildgenerierung und der MFG-Entsperrer brauchen es; larps Paket enthält es nicht.
+it: La generazione di fotogrammi Streamline di larp e lo sblocco MFG ne hanno bisogno; il pacchetto di larp non lo include.
+pt: A geração de quadros Streamline do larp e o desbloqueio de MFG precisam dele; o pacote do larp não o inclui.
+pl: Generowanie klatek Streamline w larp i odblokowanie MFG go potrzebują; pakiet larp go nie zawiera.
+ru: Он нужен генерации кадров Streamline в larp и разблокировке MFG; в пакет larp он не входит.
+ja: larp の Streamline フレーム生成と MFG アンロッカーに必要です。larp のパッケージには含まれていません。
+ko: larp의 Streamline 프레임 생성과 MFG 잠금 해제에 필요합니다. larp 패키지에는 포함되어 있지 않습니다.
+zh: larp 的 Streamline 帧生成和 MFG 解锁需要它；larp 的安装包不包含它。
+tw: larp 的 Streamline 影格生成和 MFG 解鎖需要它；larp 的安裝包不包含它。
+#25
+es: Cierra primero el juego: larp usa estos archivos mientras se ejecuta.
+fr: Fermez d'abord le jeu : larp utilise ces fichiers pendant qu'il tourne.
+de: Schließe zuerst das Spiel: larp nutzt diese Dateien, solange es läuft.
+it: Chiudi prima il gioco: larp usa questi file mentre è in esecuzione.
+pt: Feche o jogo primeiro: o larp usa esses arquivos enquanto está em execução.
+pl: Najpierw zamknij grę: larp używa tych plików podczas działania.
+ru: Сначала закройте игру: larp использует эти файлы во время работы.
+ja: 先にゲームを閉じてください。larp は実行中にこれらのファイルを使用します。
+ko: 먼저 게임을 닫으세요. larp는 실행 중에 이 파일을 사용합니다.
+zh: 请先关闭游戏：larp 运行时会使用这些文件。
+tw: 請先關閉遊戲：larp 執行時會使用這些檔案。

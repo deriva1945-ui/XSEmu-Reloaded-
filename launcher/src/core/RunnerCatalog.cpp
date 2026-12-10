@@ -20,6 +20,7 @@
 #include <QSet>
 #include <QTimer>
 
+#include <algorithm>
 #include <deque>
 #include <utility>
 
@@ -686,6 +687,50 @@ QString readRunner(const QJsonObject& o, RunnerSpec* out)
         }
         if (!s.mods.loadsMods())
             m.fail(QStringLiteral("mods names neither gameFiles nor plugins"));
+        r.fail(m.problem());
+    }
+    if (r.has("streamline")) {
+        Reader m(r.object("streamline"), QStringLiteral("streamline."));
+        RunnerSpec::StreamlinePin& p = s.streamline;
+        p.version = m.str("version", true);
+        p.url = m.str("url", true);
+        if (!p.url.isEmpty() && !p.url.startsWith(QLatin1String("https://")))
+            m.failField(QStringLiteral("url"), QStringLiteral("is not an https address"));
+        p.size = m.integer("size", 0, qint64(4) * 1024 * 1024 * 1024);
+        if (p.size <= 0)
+            m.failField(QStringLiteral("size"), QStringLiteral("is missing"));
+        p.sha256 = m.str("sha256", kSha256, QStringLiteral("is not a lowercase SHA-256"));
+        if (p.sha256.isEmpty())
+            m.failField(QStringLiteral("sha256"), QStringLiteral("is missing"));
+        p.licence = m.str("licence", true);
+        p.zipDir = m.str("zipDir", true);
+        if (!p.zipDir.isEmpty() && !isInside(p.zipDir))
+            m.failField(QStringLiteral("zipDir"), QStringLiteral("is not a folder inside the archive"));
+        p.files = m.list("files");
+        if (p.files.isEmpty())
+            m.failField(QStringLiteral("files"), QStringLiteral("is missing or empty"));
+        static const QRegularExpression dll(QStringLiteral("^[A-Za-z0-9_.-]+\\.dll$"));
+        for (const QString& f : std::as_const(p.files)) {
+            if (!dll.match(f).hasMatch())
+                m.failField(QStringLiteral("files"), QStringLiteral("holds \"%1\", which is not a DLL's name").arg(f));
+        }
+        p.licenceFile = m.str("licenceFile", true);
+        if (!p.licenceFile.isEmpty() && !isInside(p.licenceFile))
+            m.failField(QStringLiteral("licenceFile"), QStringLiteral("is not a file inside the archive"));
+        const QJsonObject bySettings = m.object("neededBySettings");
+        for (auto it = bySettings.begin(); it != bySettings.end(); ++it) {
+            const bool known = std::any_of(s.settings.cbegin(), s.settings.cend(), [&](const RunnerSpec::Setting& x) { return x.key == it.key(); });
+            if (!known || !it.value().isString() || it.value().toString().isEmpty())
+                m.failField(QStringLiteral("neededBySettings"), QStringLiteral("names %1, which is not one of its settings with a value").arg(it.key()));
+            p.neededBySettings.append({it.key(), it.value().toString()});
+        }
+        p.neededByOptions = m.list("neededByOptions");
+        for (const QString& key : std::as_const(p.neededByOptions)) {
+            if (std::none_of(s.options.cbegin(), s.options.cend(), [&](const RunnerSpec::Option& x) { return x.key == key; }))
+                m.failField(QStringLiteral("neededByOptions"), QStringLiteral("names %1, which is not one of its switches").arg(key));
+        }
+        if (p.neededBySettings.isEmpty() && p.neededByOptions.isEmpty())
+            m.fail(QStringLiteral("streamline names nothing that needs it"));
         r.fail(m.problem());
     }
     s.windowReadyLine = r.str("windowReadyLine");

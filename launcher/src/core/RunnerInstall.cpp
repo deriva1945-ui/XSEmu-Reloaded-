@@ -6,6 +6,7 @@
 #include "core/Language.h"
 
 #include "CustomRunner.h"
+#include "Streamline.h"
 #include "Toolchains.h"
 #include "Paths.h"
 #include "ProcessTree.h"
@@ -1015,6 +1016,14 @@ void RunnerInstall::finishInstall(const QString& stagingDir)
         log(XT("%1 could not be copied from the previous copy of %2; place it beside the new copy again.").arg(m_spec.runtimeFile, m_spec.name));
     if (QFileInfo(old).isDir() && !carrySetupState(m_spec, old, app))
         log(XT("What %1's setup steps kept could not all be copied from the previous copy; an undo may not find it.").arg(m_spec.name));
+    // XSEmu Reloaded: NVIDIA Streamline, fetched beside the program only when the player asked for it,
+    // is not in the runner's package: it follows the program into the new copy
+    if (QFileInfo(old).isDir()) {
+        const QString oldExe = QDir(old).filePath(previous.value(QLatin1String("executable")).toString(executable));
+        QString why;
+        if (!Streamline::carry(oldExe, QDir(app).filePath(executable), &why))
+            log(XT("NVIDIA Streamline could not be copied from the previous copy of %1: %2").arg(m_spec.name, why));
+    }
     QFile::setPermissions(QDir(app).filePath(executable), QFile::permissions(QDir(app).filePath(executable)) | QFile::ExeOwner);
     // the install record is what makes the runner Installed: a copy without one is not installed
     QSaveFile f(QDir(m_dir).filePath(QStringLiteral("runner.json")));

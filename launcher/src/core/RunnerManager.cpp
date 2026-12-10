@@ -7,6 +7,7 @@
 #include "RunnerInstall.h"
 #include "RunnerUpdate.h"
 #include "SaveSnapshots.h"
+#include "Streamline.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -913,6 +914,8 @@ bool RunnerManager::rollback(const QString& id, QString* error)
     }
     // what the setup steps kept follows the player to the copy that runs now, so an undo still finds it
     RunnerInstall::carrySetupState(*spec, old, app);
+    // XSEmu Reloaded: so does NVIDIA Streamline, fetched beside the program (Streamline::carry)
+    Streamline::carry(QDir(old).filePath(rec.value(QLatin1String("executable")).toString(spec->executable)), QDir(app).filePath(previousExe));
     if (restoredSpec && !storedKey.isEmpty()) {
         m_custom.insert_or_assign(id, *restoredSpec);
         m_settings->setCustomRunner(storedKey, restoredEntry);
@@ -1192,7 +1195,8 @@ bool RunnerManager::startInstall(const QString& id, const RunnerSpec& chosen, QS
                 bool carried = true;
                 if (const RunnerSpec* now = this->spec(id))
                     carried = RunnerInstall::copyPlacedRuntime(*now, rebuild.oldInstallDir)
-                              && RunnerInstall::carrySetupState(*now, rebuild.oldInstallDir, now->installDir());
+                              && RunnerInstall::carrySetupState(*now, rebuild.oldInstallDir, now->installDir())
+                              && Streamline::carry(QDir(rebuild.oldInstallDir).filePath(now->executable), QDir(now->installDir()).filePath(now->executable));
                 // a copy that did not land leaves the old folder alone: it still has the only copy
                 if (carried)
                     QThreadPool::globalInstance()->start([dir = rebuild.oldDir] { QDir(dir).removeRecursively(); });

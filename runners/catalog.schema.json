@@ -457,6 +457,24 @@
             "note": {"type": "string"}
           }
         },
+        "streamline": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "XSEmu Reloaded: NVIDIA Streamline's runtime, which the runner loads from <its executable's folder>/streamline and its package lacks. The SDK release is pinned by size and SHA-256; only the production DLLs in files are taken from zipDir, with licenceFile. Fetched only when the player says yes to it, on an NVIDIA card, for a setting or switch named here.",
+          "required": ["version", "url", "size", "sha256", "licence", "zipDir", "files", "licenceFile"],
+          "properties": {
+            "version": {"type": "string"},
+            "url": {"type": "string", "pattern": "^https://"},
+            "size": {"type": "integer", "minimum": 1},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "licence": {"type": "string"},
+            "zipDir": {"type": "string"},
+            "files": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+\\.dll$"}},
+            "licenceFile": {"type": "string"},
+            "neededBySettings": {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}},
+            "neededByOptions": {"type": "array", "uniqueItems": true, "items": {"type": "string"}}
+          }
+        },
         "windowReadyLine": {"type": "string"},
         "stop": {"enum": ["controlPipe", "closeWindow", "sysCommandClose", "kill"]},
         "stopGraceMs": {"type": "integer", "minimum": 0, "maximum": 600000},

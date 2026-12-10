@@ -63,6 +63,13 @@ public:
     bool ready() const { return m_ready; }
     const HardwareInfo& info() const { return m_info; }
     QString gpuLabel() const { return m_ready ? m_info.gpuNameOrUnknown() : QStringLiteral("Detecting..."); }
+    // Tests: this PC's reading replaced by a made-up one (call after ready(), or the real one lands over it)
+    void simulate(const HardwareInfo& info)
+    {
+        m_info = info;
+        m_ready = true;
+        emit changed();
+    }
 
 signals:
     void changed();

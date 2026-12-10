@@ -342,6 +342,24 @@ struct RunnerSpec {
         bool loadsMods() const { return gameFiles || !pluginsInto.isEmpty(); }
     };
     ModLoading mods;
+    // XSEmu Reloaded: NVIDIA Streamline's runtime, which larp loads from <its executable's folder>\streamline
+    // and its package lacks (Streamline.h). The SDK release is pinned with its size and SHA-256; only the
+    // production x64 DLLs named here are taken from it, with its licence. Fetched only when the player
+    // says yes to it, on an NVIDIA card, for a choice that needs it. Empty url: the runner needs none.
+    struct StreamlinePin {
+        QString version;     // "v2.14.16"
+        QString url;         // the SDK zip (https)
+        qint64 size = 0;     // its bytes
+        QString sha256;      // its SHA-256, lowercase hex
+        QString licence;     // "MIT"
+        QString zipDir;      // where the production DLLs are inside it: "bin/x64"
+        QStringList files;   // the DLLs taken from zipDir
+        QString licenceFile; // the licence inside it ("license.txt"), kept beside the DLLs as LICENSE.txt
+        QList<QPair<QString, QString>> neededBySettings; // a setting's key and the value that needs it
+        QStringList neededByOptions;                     // switches that need it when on
+        bool present() const { return !url.isEmpty(); }
+    };
+    StreamlinePin streamline;
     QString windowReadyLine; // output line after which its game window may be touched; empty: when visible
     Stop stop = Stop::CloseWindow;
     int stopGraceMs = 5000;

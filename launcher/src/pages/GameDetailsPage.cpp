@@ -33,10 +33,12 @@
 #include "core/PcScan.h"
 #include "core/RunnerReports.h"
 #include "core/ShaderCacheInfo.h"
+#include "core/Streamline.h"
 #include "shell/LaunchErrors.h"
 #include "widgets/Badge.h"
 #include "widgets/Button.h"
 #include "widgets/Motion.h"
+#include "widgets/OfferLine.h"
 #include "widgets/PixelBar.h"
 #include "widgets/Shell.h"
 #include "widgets/CoverThumb.h"
@@ -1247,6 +1249,7 @@ void GameDetailsPage::refreshOverrides()
     }
     addMemoryAssistant(runner);
     addLarpSyncNotice(runner);
+    addStreamlineOffer(runner);
     addPcScan(runner);
     m_overrides->end();
     m_overrideControls = controls;
@@ -1901,6 +1904,90 @@ void GameDetailsPage::openPcScan(bool asked)
 
 // XSEmu Reloaded: once larp's settings moved into its own files (LarpSettingsSync::migrateOnce), a
 // row says so, with Undo (the files and the game's choices as they were) until the player hides it.
+// XSEmu Reloaded: larp's Streamline frame generation and its MFG unlocker need NVIDIA Streamline, which
+// no larp package carries. While this game's choices need it and larp lacks it, on an NVIDIA card only,
+// one line offers it with its size; nothing is fetched without that yes (Streamline.h).
+void GameDetailsPage::addStreamlineOffer(const RunnerSpec* runner)
+{
+    if (!runner || !runner->streamline.present())
+        return;
+    const QString id = m_game.titleId();
+    const QString exe = m_s.runners.status(runner->id).executable;
+    const bool downloading = m_streamline && m_streamline->running();
+    if (!downloading && m_streamlineDeclined.contains(id))
+        return;
+    if (!downloading
+        && !Streamline::shouldOffer(*runner, exe, m_s.hardware.info().gpuVendorId, m_s.settings.runnerOptions(runner->id, id), m_s.settings.gameOverrides(id)))
+        return;
+    const RunnerSpec::StreamlinePin pin = runner->streamline;
+    const QString rowKey = QStringLiteral("#streamline");
+    if (downloading) {
+        auto* box = new QWidget;
+        auto* row = new QHBoxLayout(box);
+        row->setContentsMargins(0, 0, 0, 0);
+        row->setSpacing(8);
+        auto* text = new Label(XT("Downloading NVIDIA Streamline… %1%").arg(m_streamlinePercent), Label::Style::Small, Theme::Role::Text2);
+        text->setObjectName(QStringLiteral("streamlineProgress"));
+        row->addWidget(text, 1);
+        auto* cancel = new Button(XT("Cancel"), Button::Variant::Link, Button::Size::Small);
+        cancel->setObjectName(QStringLiteral("streamlineCancel"));
+        connect(cancel, &Button::clicked, this, [this] {
+            if (m_streamline)
+                m_streamline->cancel();
+        });
+        row->addWidget(cancel);
+        m_overrides->addRow(XT("NVIDIA Streamline"), box, nullptr, rowKey + QStringLiteral("#downloading"), Qt::AlignLeft);
+        return;
+    }
+    const QString sizeMb = QString::number(qRound(double(pin.size) / (1024.0 * 1024.0)));
+    auto* offer = new OfferLine(XT("Needs NVIDIA Streamline (%1 MB, from NVIDIA). Download it?").arg(sizeMb), XT("Download"));
+    offer->setObjectName(QStringLiteral("streamlineOffer"));
+    offer->noButton()->setText(XT("Not now"));
+    Label* note = nullptr;
+    if (!m_streamlineResult.isEmpty()) {
+        note = new Label(m_streamlineResult, Label::Style::Caption, Theme::Role::Text3);
+        note->setObjectName(QStringLiteral("streamlineError"));
+        note->setWordWrap(true);
+    } else {
+        note = new Label(XT("larp's Streamline frame generation and the MFG unlocker need it; larp's package does not include it."),
+                         Label::Style::Caption, Theme::Role::Text3);
+        note->setWordWrap(true);
+    }
+    const QString runnerId = runner->id;
+    connect(offer, &OfferLine::accepted, this, [this, pin, exe, runnerId] {
+        if (m_s.emulator.isActive()) {
+            m_streamlineResult = XT("Close the game first: larp uses these files while it runs.");
+            QTimer::singleShot(0, this, &GameDetailsPage::refreshOverrides);
+            return;
+        }
+        m_streamlineResult.clear();
+        m_streamlinePercent = 0;
+        auto* install = new StreamlineInstall(pin, Streamline::folderFor(exe), Paths::runnerDir(runnerId), this);
+        m_streamline = install;
+        connect(install, &StreamlineInstall::progress, this, [this](qint64 done, qint64 total) {
+            const int percent = total > 0 ? int(done * 100 / total) : 0;
+            if (percent == m_streamlinePercent)
+                return;
+            m_streamlinePercent = percent;
+            if (auto* text = findChild<Label*>(QStringLiteral("streamlineProgress")))
+                text->setText(XT("Downloading NVIDIA Streamline… %1%").arg(percent));
+        });
+        connect(install, &StreamlineInstall::finished, this, [this, install](bool ok, const QString& error) {
+            m_streamlineResult = ok ? QString() : error;
+            install->deleteLater();
+            QTimer::singleShot(0, this, &GameDetailsPage::refreshOverrides);
+        });
+        install->start();
+        QTimer::singleShot(0, this, &GameDetailsPage::refreshOverrides);
+    });
+    // "Not now": not again for this game until the launcher starts again; the choice that needs it stays
+    connect(offer, &OfferLine::declined, this, [this, id] {
+        m_streamlineDeclined.insert(id);
+        QTimer::singleShot(0, this, &GameDetailsPage::refreshOverrides);
+    });
+    m_overrides->addRow(XT("NVIDIA Streamline"), offer, note, rowKey, Qt::AlignLeft);
+}
+
 void GameDetailsPage::addLarpSyncNotice(const RunnerSpec* runner)
 {
     if (!runner || !LarpSettingsSync::appliesTo(runner->id))

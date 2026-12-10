@@ -1,0 +1,25 @@
+NVIDIA Streamline could not be copied from the previous copy of %1: %2
+%1 is signed by %2, not by NVIDIA.
+someone unknown
+%1 has no valid signature (0x%2).
+Nothing to unpack.
+The NVIDIA Streamline download is not a valid ZIP file.
+The NVIDIA Streamline download is damaged.
+The NVIDIA Streamline download holds %1 more than once.
+%1 in the NVIDIA Streamline download cannot be used.
+%1 is not in the NVIDIA Streamline download.
+%1 in the NVIDIA Streamline download could not be unpacked.
+%1 is not signed by NVIDIA.
+%1 is in use; close the game and try again.
+Could not move %1 into place.
+This runner does not use NVIDIA Streamline.
+The NVIDIA Streamline download is larger than the pinned one, so it was not used.
+NVIDIA Streamline could not be downloaded: %1
+The NVIDIA Streamline download does not match the pinned SHA-256, so it was not used.
+Cancelled.
+Downloading NVIDIA Streamline… %1%
+NVIDIA Streamline
+Needs NVIDIA Streamline (%1 MB, from NVIDIA). Download it?
+Download
+larp's Streamline frame generation and the MFG unlocker need it; larp's package does not include it.
+Close the game first: larp uses these files while it runs.

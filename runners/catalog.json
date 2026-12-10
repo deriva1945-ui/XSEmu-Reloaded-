@@ -452,6 +452,18 @@
       ],
       "cacheDir": "{runnerDir}/cache",
       "mods": {"gameFiles": "linkedFolder", "plugins": {"into": "{installDir}/Larp/mods", "extensions": ["dll", "asi"]}},
+      "streamline": {
+        "version": "v2.14.16",
+        "url": "https://github.com/NVIDIA-RTX/Streamline/releases/download/v2.14.16/streamline-sdk-v2.14.16.zip",
+        "size": 276016170,
+        "sha256": "32041e51db0cab709a271b72a352281b690c2abbd669a827809401a5dd23956b",
+        "licence": "MIT",
+        "zipDir": "bin/x64",
+        "files": ["sl.interposer.dll", "sl.common.dll", "sl.dlss_g.dll", "sl.reflex.dll", "sl.pcl.dll"],
+        "licenceFile": "license.txt",
+        "neededBySettings": {"fgBackend": "streamline"},
+        "neededByOptions": ["mfgUnlocker"]
+      },
       "stop": "sysCommandClose",
       "stopGraceMs": 10000,
       "embed": "docked",

@@ -138,6 +138,7 @@ add_library(xsemu_core STATIC
     src/core/Format.cpp src/core/Format.h
     src/core/CacheTools.cpp src/core/CacheTools.h
     src/core/CopyVerify.cpp src/core/CopyVerify.h
+    src/core/Streamline.cpp src/core/Streamline.h
     src/core/Game.cpp src/core/Game.h
     src/core/GameManifest.cpp src/core/GameManifest.h
     src/core/GameOverrides.cpp src/core/GameOverrides.h
@@ -220,7 +221,7 @@ if(XSEMU_DEV_BUSY_MARKER)
 endif()
 target_link_libraries(xsemu_core PUBLIC Qt6::Core Qt6::Network PRIVATE xsemu_miniz)
 if(WIN32)
-    target_link_libraries(xsemu_core PUBLIC dxgi psapi user32 shell32 ole32 bcrypt pdh powrprof advapi32 netapi32)
+    target_link_libraries(xsemu_core PUBLIC dxgi psapi user32 shell32 ole32 bcrypt pdh powrprof advapi32 netapi32 wintrust crypt32)
 elseif(UNIX AND NOT APPLE)
     # other processes' windows (NativeWindow) on X11
     find_package(PkgConfig QUIET)

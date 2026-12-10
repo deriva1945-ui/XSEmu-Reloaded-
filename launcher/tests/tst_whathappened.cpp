@@ -50,6 +50,7 @@ private slots:
     void theCardSaysWhatHappened();
     void analyzeMyPc();
     void deepDiagnosisFromTheCard();
+    void streamlineOfferedOnNvidiaOnly();
 
 private:
     QTemporaryDir m_dir;
@@ -340,6 +341,67 @@ void TestWhatHappened::deepDiagnosisFromTheCard()
     QCOMPARE(asked.value(1), QStringLiteral("add"));
     QTRY_VERIFY(!TuningLog::Log(TuningLog::defaultPath()).openSystem(QString::fromLatin1(DeepDiagnosis::kPerfLogEntryKey)).id.isEmpty());
     DeepDiagnosis::disarm(s.settings, game.titleId());
+}
+
+// XSEmu Reloaded: NVIDIA Streamline (Streamline.h). Offered in one line, with its size, only while this
+// game's choices need it, larp lacks it and the GPU is NVIDIA's; "Not now" takes the line away; nothing
+// is downloaded here (the button that would is never pressed).
+void TestWhatHappened::streamlineOfferedOnNvidiaOnly()
+{
+    Services s;
+    s.settings.setFirstLaunchDone(true);
+    s.settings.setGameFolders({m_dir.filePath(QStringLiteral("games"))});
+    s.library.rescanNow();
+    Game game;
+    for (const Game& g : s.library.games()) {
+        if (g.title() == QLatin1String("Signal Garden"))
+            game = g;
+    }
+    QVERIFY(game.isValid());
+    const QString larp = QStringLiteral("larp");
+    RunnerManager::Status installed;
+    installed.state = RunnerManager::State::Installed;
+    installed.installedVersion = Runners::find(larp)->pinnedVersion();
+    installed.pinnedVersion = installed.installedVersion;
+    installed.executable = m_dir.filePath(QStringLiteral("streamline-larp/Larp/bin/larp.exe"));
+    s.runners.simulateForScreenshot(larp, installed);
+    s.settings.setGameOverride(game.titleId(), QStringLiteral("runner"), larp);
+    s.settings.setGameOverride(game.titleId(), QStringLiteral("fgBackend"), QStringLiteral("streamline"));
+    QTRY_VERIFY_WITH_TIMEOUT(s.hardware.ready(), 15000);
+    HardwareInfo amd;
+    amd.gpuVendorId = 0x1002;
+    s.hardware.simulate(amd);
+
+    MainWindow w(s);
+    w.resize(1280, 900);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    w.showGameDetails(game);
+    QApplication::processEvents();
+    QVERIFY(!find<QWidget>(w.gameDetailsPage(), QStringLiteral("streamlineOffer")));
+
+    HardwareInfo nvidia;
+    nvidia.gpuVendorId = 0x10DE;
+    s.hardware.simulate(nvidia);
+    w.showGameDetails(game);
+    QWidget* offer = nullptr;
+    QTRY_VERIFY((offer = find<QWidget>(w.gameDetailsPage(), QStringLiteral("streamlineOffer"))) != nullptr);
+    QVERIFY2(shownText(offer).contains(QStringLiteral("263 MB")), qPrintable(shownText(offer)));
+    QVERIFY2(shownText(offer).contains(QStringLiteral("NVIDIA")), qPrintable(shownText(offer)));
+
+    // the choice that needs it gone: no line
+    s.settings.setGameOverride(game.titleId(), QStringLiteral("fgBackend"), QVariant());
+    w.showGameDetails(game);
+    QTRY_VERIFY(!find<QWidget>(w.gameDetailsPage(), QStringLiteral("streamlineOffer")));
+    // Not now takes the line away for this game
+    s.settings.setGameOverride(game.titleId(), QStringLiteral("fgBackend"), QStringLiteral("streamline"));
+    w.showGameDetails(game);
+    QTRY_VERIFY((offer = find<QWidget>(w.gameDetailsPage(), QStringLiteral("streamlineOffer"))) != nullptr);
+    Button* no = offer->findChild<Button*>(QStringLiteral("offerNo"));
+    QVERIFY(no);
+    no->click();
+    QTRY_VERIFY(!find<QWidget>(w.gameDetailsPage(), QStringLiteral("streamlineOffer")));
+    QVERIFY(!QFileInfo::exists(m_dir.filePath(QStringLiteral("streamline-larp/Larp/bin/streamline"))));
 }
 
 QTEST_MAIN(TestWhatHappened)

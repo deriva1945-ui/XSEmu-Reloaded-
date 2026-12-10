@@ -8,6 +8,8 @@
 #include "core/TuningRules.h"
 
 #include <QJsonObject>
+#include <QPointer>
+#include <QSet>
 #include <QSpacerItem>
 #include <QWidget>
 #include <memory>
@@ -24,6 +26,7 @@ class QScrollArea;
 class RunProfileEditor;
 class RunsWithSelector;
 class SegmentedControl;
+class StreamlineInstall;
 class Services;
 class Toggle;
 
@@ -62,6 +65,7 @@ private:
     void addCrashDoctor(const GameTuning::Diagnosis& diag, const RunnerSpec& runner, bool applied);
     void addMemoryAssistant(const RunnerSpec* runner);
     void addLarpSyncNotice(const RunnerSpec* runner);
+    void addStreamlineOffer(const RunnerSpec* runner); // XSEmu Reloaded: NVIDIA Streamline for larp
     void addPcScan(const RunnerSpec* runner); // XSEmu Reloaded, plan 4: "This PC" and Analyze my PC
     void openPcScan(bool asked);
     QString pcScanNote() const;
@@ -128,4 +132,10 @@ private:
     Label* m_pcScanNote = nullptr; // the This PC row's note, rebuilt with the overrides card
     std::unique_ptr<TuningLog::Log> m_tuningLog;
     QString m_pcScanFor;           // the game the background scan was last checked for
+
+    // XSEmu Reloaded: NVIDIA Streamline's download, which outlives the card's rows (Streamline.h)
+    QPointer<StreamlineInstall> m_streamline;
+    int m_streamlinePercent = 0;
+    QString m_streamlineResult; // the last download's error, said in the row until the next try
+    QSet<QString> m_streamlineDeclined; // games whose offer got "Not now" since the launcher started
 };

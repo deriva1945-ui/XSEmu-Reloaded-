@@ -397,6 +397,14 @@ Plan «escáner del equipo», tareas 1 a 3, en `reloaded`.
   - Sin textos nuevos.
 - **tst_perf y tst_quiet en Release**: fallaron dentro de la suite con `-j2`, con el lanzador del
   usuario abierto y la CPU al 85 %. Solos pasan, con los mismos umbrales (17,7 s y 25,1 s).
+- **NVIDIA Streamline para larp**: `Streamline` (fijado en el catálogo, se descarga solo si lo
+  aceptas en una oferta de una línea, en equipos con NVIDIA).
+  - Comprobaciones: tamaño, SHA-256, solo las 5 DLL de producción y sus licencias, firma de NVIDIA en
+    `sl.interposer.dll`, todo o nada.
+  - La carpeta pasa a la nueva versión al actualizar larp.
+  - Pruebas: `tst_streamline` (27), con zips falsos generados en la prueba y descargas por `file://`,
+    sin red; `streamlineOfferedOnNvidiaOnly` (`tst_whathappened`) y `tst_runnerfix`.
+  - Textos: 25 nuevos en los 12 idiomas (`scripts/i18n_data/feat3*`).
 
 ## Aviso
 

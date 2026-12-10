@@ -89,6 +89,8 @@ private:
         QDir(runnerDir()).removeRecursively();
         put(QDir(larp().installDir()).filePath(larp().executable), "larp " + version.toUtf8());
         put(QDir(larp().installDir()).filePath(QStringLiteral("Larp/bin/xinput1_4.dll")), "mod menu");
+        // NVIDIA Streamline, fetched beside larp.exe when the player asked for it (Streamline.h)
+        put(QDir(larp().installDir()).filePath(QStringLiteral("Larp/bin/streamline/sl.interposer.dll")), "streamline");
         put(QDir(larp().installDir() + QStringLiteral(".old")).filePath(larp().executable), "larp older");
         put(QDir(runnerDir()).filePath(QStringLiteral("runner.json")),
             QJsonDocument(QJsonObject{{QStringLiteral("id"), kId},
@@ -332,6 +334,8 @@ private slots:
             QCOMPARE(readAll(QDir(larp().installDir()).filePath(QStringLiteral("Larp/bin/xinput1_4.dll"))), QByteArray("mod menu"));
         QCOMPARE(readAll(QDir(saves()).filePath(QStringLiteral("0123/4567/slot1.dat"))), QByteArray("my game"));
         QCOMPARE(readAll(QDir(runnerDir()).filePath(QStringLiteral("cache/pipelines/blobs.bin"))), QByteArray("hours of compiling"));
+        // Streamline is in no larp package: it follows larp.exe into the new copy, whichever archive landed
+        QCOMPARE(readAll(QDir(larp().installDir()).filePath(QStringLiteral("Larp/bin/streamline/sl.interposer.dll"))), QByteArray("streamline"));
     }
 
     // LarpCity's releases after v1.2.4: their order, and that a prerelease is offered only on a channel

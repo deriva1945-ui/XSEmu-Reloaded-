@@ -34,6 +34,15 @@ su código es trabajo de otras personas, que se reconoce aquí. Las licencias de
   sus propias licencias y archivos de terceros: DLSS y Streamline de NVIDIA, FidelityFX de AMD,
   Agility SDK de Microsoft, SDL3 y el runtime de VC++.
 
+## NVIDIA Streamline (descarga opcional para larp)
+
+- Proyecto: <https://github.com/NVIDIA-RTX/Streamline>, versión v2.14.16. Licencia: MIT (NVIDIA
+  Corporation).
+- **XSEmu Reloaded no lo incluye.** Si lo aceptas en Detalles del juego (solo con gráfica NVIDIA y
+  cuando larp lo necesita), el lanzador descarga el SDK oficial de NVIDIA y comprueba su SHA-256.
+  Después copia junto a `larp.exe` (carpeta `streamline\`) solo las 5 DLL de producción, la licencia
+  MIT de Streamline y las licencias de NVIDIA que van con esas DLL. Por último borra el zip.
+
 ## AlicuecanoV6 menu (mod incluido de forma opcional)
 
 - El lanzador lleva el paquete del menú en `mods\AlicuecanoV6\` y solo lo instala, actualiza o quita
