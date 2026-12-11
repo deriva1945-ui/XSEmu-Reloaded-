@@ -35,6 +35,18 @@ su código es trabajo de otras personas, que se reconoce aquí. Las licencias de
   sus propias licencias y archivos de terceros: DLSS y Streamline de NVIDIA, FidelityFX de AMD,
   Agility SDK de Microsoft, SDL3 y el runtime de VC++.
 
+## VODKA (skuza), runner alternativo para NVIDIA RTX
+
+- Proyecto: <https://github.com/skuza-oss/vodka>. Licencia: GPL-3.0-or-later. Autor: **skuza**.
+- Fork de larp (de VIctory a través de la build de CNF) para Windows x64 y solo tarjetas NVIDIA
+  GeForce RTX. Su README da las gracias a larp (Community), la build de GIMZZY, Darner y otros.
+- **XSEmu Reloaded no incluye VODKA.** El lanzador descarga `vodka-win64.zip` de la release v0.5.4 de
+  su GitHub, comprueba su SHA-256 y ejecuta `vodka.exe` como programa aparte (no su lanzador
+  `vodka-launcher.exe`). Los componentes que el paquete deja a su propio lanzador (Agility SDK de
+  Microsoft, SDL3, DLSS y Streamline de NVIDIA, acelerador DLSS INT8 de sdli1995, MFG Unlocker de
+  dashdogy, FidelityFX de AMD y XeSS de Intel) se descargan de sus editores con los mismos SHA-256
+  que fija ese lanzador, cada uno con su licencia al lado, y solo al instalar VODKA.
+
 ## NVIDIA Streamline (descarga opcional para larp)
 
 - Proyecto: <https://github.com/NVIDIA-RTX/Streamline>, versión v2.14.16. Licencia: MIT (NVIDIA

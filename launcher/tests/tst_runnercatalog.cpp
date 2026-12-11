@@ -2,6 +2,7 @@
 // left out and why, the saved copy and the built-in fallback, and a fetch replacing the list in use.
 
 #include "AppSettings.h"
+#include "NvidiaProfile.h"
 #include "Paths.h"
 #include "Runner.h"
 #include "RunnerCatalog.h"
@@ -113,6 +114,7 @@ private slots:
     void init();
     void theBuiltInCatalogIsTheRepositoryFileWhole();
     void theRealCatalogHasLarpForNvidiaAndAmdOnly();
+    void theRealCatalogOffersVodkaForNvidiaAfterLarp();
     void aDocumentOfAnotherSchemaVersionOrNotJsonIsNotUsed();
     void anEntryThatBreaksARuleIsLeftOutByName();
     void unknownFieldsAreIgnoredAndOrderIsKept();
@@ -178,7 +180,7 @@ void TestRunnerCatalog::theBuiltInCatalogIsTheRepositoryFileWhole()
 }
 
 // XSEmu Reloaded: the tests build in upstream XSEmu's list (above); the launcher builds in
-// runners/catalog.json, which has to parse whole and hold LarpCity's two builds and nothing else
+// runners/catalog.json, which has to parse whole and hold LarpCity's two builds first, then VODKA
 void TestRunnerCatalog::theRealCatalogHasLarpForNvidiaAndAmdOnly()
 {
     const QByteArray file = readFile(QStringLiteral(XSEMU_REAL_RUNNER_CATALOG_FILE));
@@ -189,7 +191,7 @@ void TestRunnerCatalog::theRealCatalogHasLarpForNvidiaAndAmdOnly()
     QStringList ids;
     for (const RunnerSpec& r : real.runners)
         ids << r.id;
-    QCOMPARE(ids, (QStringList{QStringLiteral("larp"), QStringLiteral("larp-amd")}));
+    QCOMPARE(ids, (QStringList{QStringLiteral("larp"), QStringLiteral("larp-amd"), QStringLiteral("vodka")}));
     const RunnerSpec& nvidia = real.runners.at(0);
     const RunnerSpec& amd = real.runners.at(1);
     // one GitHub repository publishes both: each runner takes only its own tags
@@ -205,6 +207,62 @@ void TestRunnerCatalog::theRealCatalogHasLarpForNvidiaAndAmdOnly()
     QCOMPARE(nvidia.setup.at(0).key, QStringLiteral("nvidiaProfile"));
     QCOMPARE(nvidia.setup.at(0).program, QStringLiteral("{launcher}"));
     QVERIFY(amd.setup.isEmpty());
+}
+
+// XSEmu Reloaded (2026-12-11): VODKA, skuza's larp fork for NVIDIA RTX cards, pinned to its v0.5.4
+// release with the third-party files its own launcher fetches; marked for NVIDIA after larp, so larp
+// stays the pick, and its driver profile is the launcher's own step, whose list holds vodka.exe.
+void TestRunnerCatalog::theRealCatalogOffersVodkaForNvidiaAfterLarp()
+{
+    const RunnerCatalog real = RunnerCatalog::parse(readFile(QStringLiteral(XSEMU_REAL_RUNNER_CATALOG_FILE)));
+    QVERIFY2(real.usable(), qPrintable(real.error));
+    const auto at = [&real](const char* id) {
+        return std::find_if(real.runners.begin(), real.runners.end(), [id](const RunnerSpec& r) { return r.id == QLatin1String(id); });
+    };
+    QVERIFY(at("vodka") != real.runners.end());
+    QVERIFY(at("larp") < at("vodka")); // the first NVIDIA runner is the recommended one
+    const RunnerSpec& vodka = *at("vodka");
+    QCOMPARE(vodka.repo, QStringLiteral("skuza-oss/vodka"));
+    QVERIFY(vodka.fromGitHub() && vodka.assetUrl.isEmpty());
+    QCOMPARE(vodka.licence, QStringLiteral("GPL-3.0-or-later"));
+    QCOMPARE(vodka.releaseTag, QStringLiteral("v0.5.4"));
+    QCOMPARE(vodka.assetName, QStringLiteral("vodka-win64.zip"));
+    QCOMPARE(vodka.assetSha256, QStringLiteral("390db9da2c6b7a8dfd61b92788b3648462d8c8716c157499d5423fb32dea4381"));
+    QVERIFY(vodka.requireSha256);
+    QVERIFY(vodka.ownsTag(QStringLiteral("v0.5.4")));
+    QCOMPARE(vodka.executable, QStringLiteral("vodka.exe")); // the zip has no top folder; vodka-launcher.exe is not run
+    QCOMPARE(vodka.launchArgs, (QStringList{QStringLiteral("run"), QStringLiteral("{gameExe}"), QStringLiteral("--execute"), QStringLiteral("--console"), QStringLiteral("{console}")}));
+    QCOMPARE(vodka.recommendFor, RunnerSpec::Vendor::Nvidia);
+
+    // the third-party files the package leaves to its own launcher, each pinned, in the folders vodka.exe reads
+    QSet<QString> places;
+    for (const RunnerSpec::Fetch& f : vodka.fetches) {
+        QVERIFY2(f.url.startsWith(QLatin1String("https://")), qPrintable(f.url));
+        QVERIFY2(!places.contains(f.to), qPrintable(f.to));
+        places.insert(f.to);
+    }
+    for (const char* file : {"D3D12/D3D12Core.dll", "SDL3.dll", "dlss/nvngx_dlss.dll", "streamline/sl.interposer.dll", "mfg/MFGUnlocker.dll",
+                             "fsr/amd_fidelityfx_loader_dx12.dll", "xess/libxess.dll", "xess/LICENSE.txt"})
+        QVERIFY2(places.contains(QString::fromLatin1(file)), file);
+
+    QHash<QString, QString> env;
+    for (const auto& [name, value] : vodka.environment)
+        env.insert(name, value);
+    for (const char* name : {"LARP_CACHE_DIR", "LARP_DATA_DIR", "LARP_DLSS_PATH", "LARP_FSR_PATH", "LARP_XESS_PATH", "LARP_STREAMLINE_DIR", "LARP_SHADER_REPLACE"})
+        QVERIFY2(env.contains(QString::fromLatin1(name)), name);
+    QVERIFY(!env.contains(QStringLiteral("LARP_OWNED"))); // no add-on is claimed
+    QVERIFY(vodka.clearEnvironment.contains(QStringLiteral("LARP_OWNED")));
+    for (const QString& name : vodka.clearEnvironment)
+        QVERIFY2(!env.contains(name), qPrintable(name));
+    QCOMPARE(vodka.mods.pluginsInto, QStringLiteral("{installDir}/mods"));
+
+    // the NVIDIA driver profile: larp's own step, whose profile holds vodka.exe as well
+    QCOMPARE(vodka.setup.size(), 1);
+    QCOMPARE(vodka.setup.at(0).key, QStringLiteral("nvidiaProfile"));
+    QCOMPARE(vodka.setup.at(0).program, QStringLiteral("{launcher}"));
+    QCOMPARE(vodka.setup.at(0).gpu, RunnerSpec::Vendor::Nvidia);
+    QVERIFY(NvidiaProfile::executables().contains(QStringLiteral("vodka.exe")));
+    QVERIFY(NvidiaProfile::executables().contains(QStringLiteral("larp.exe")));
 }
 
 void TestRunnerCatalog::aDocumentOfAnotherSchemaVersionOrNotJsonIsNotUsed()

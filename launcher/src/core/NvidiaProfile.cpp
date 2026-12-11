@@ -17,7 +17,7 @@ namespace NvidiaProfile {
 
 QStringList executables()
 {
-    return {QStringLiteral("game_scarlett_master.exe"), QStringLiteral("larp.exe")};
+    return {QStringLiteral("game_scarlett_master.exe"), QStringLiteral("larp.exe"), QStringLiteral("vodka.exe")};
 }
 
 int exitCode(Outcome outcome)
