@@ -32,6 +32,7 @@
 #include <QApplication>
 #include <QComboBox>
 #include <QDir>
+#include <QDesktopServices>
 #include <QFileDialog>
 #include <QHBoxLayout>
 #include <QLocale>
@@ -39,6 +40,7 @@
 #include <QPainterPath>
 #include <QPointer>
 #include <QThreadPool>
+#include <QUrl>
 #include <QVBoxLayout>
 
 #include <utility>
@@ -47,7 +49,11 @@ namespace {
 
 QString when(const QDateTime& time)
 {
-    return time.isValid() ? QLocale().toString(time.toLocalTime(), QLocale::ShortFormat) : XT("Time unknown");
+    if (!time.isValid())
+        return XT("Time unknown");
+    // the date and the time, always both: "10/12/26, 23:41"
+    const QDateTime local = time.toLocalTime();
+    return QLocale().toString(local.date(), QLocale::ShortFormat) + QStringLiteral(", ") + local.time().toString(QStringLiteral("HH:mm"));
 }
 
 Label* wrapped(const QString& text, Label::Style style = Label::Style::Small, Theme::Role role = Theme::Role::Text2)
@@ -402,30 +408,46 @@ void SavesPage::render(const QList<Inventory>& inventory)
     // XSEmu Reloaded: the save history (SaveSnapshots): the copies taken before each session, by hand
     // or before a restore, newest first, each with its tag; the cloud folder's copies come back too
     const QString appData = Paths::launcherDataDir();
+    // the copies from before (folders) get their zip, once; the folders stay as they were
+    SaveSnapshots::migrateLegacy(appData, m_title->package, nullptr, nullptr);
     const QList<SaveSnapshots::Snapshot> snapshots = SaveSnapshots::list(appData, m_title->package);
     const QString cloud = m_s.settings.saveCloudFolder();
     if (!snapshots.isEmpty()) {
         auto* card = new Shell(XT("Save history"), QStringLiteral("clock"));
         card->setObjectName(QStringLiteral("saveSnapshots"));
         card->addHeaderWidget(new Badge(XT("Newest %1 kept").arg(m_s.settings.saveHistoryKeep()), Theme::Tone::Neutral, Badge::Kind::Chip));
-        // a copy now, of the folder the newest copy came from
-        const SaveSnapshots::Snapshot newest = snapshots.first();
+        // a copy now, of the folder the newest copy of the whole folder came from
+        SaveSnapshots::Snapshot newest = snapshots.first();
+        for (const SaveSnapshots::Snapshot& s : snapshots) {
+            if (s.part.isEmpty() && !s.saves.isEmpty()) {
+                newest = s;
+                break;
+            }
+        }
+        const QString label = m_title->name;
         auto* now = new Button(XT("Copy now"), Button::Variant::Secondary, Button::Size::Tiny);
         now->setObjectName(QStringLiteral("snapshotNow"));
         card->addHeaderWidget(now);
-        connect(now, &Button::clicked, this, [this, newest, appData, cloud] {
+        connect(now, &Button::clicked, this, [this, newest, appData, cloud, label] {
             const int keep = m_s.settings.saveHistoryKeep();
             runJob(XT("Copying the saves"), XT("A copy of the saves is in the history."), {newest.runner},
-                   [newest, appData, cloud, keep](const Saves::Progress&) {
+                   [newest, appData, cloud, keep, label](const Saves::Progress&) {
                 QString error;
                 SaveSnapshots::Snapshot made;
-                if (!SaveSnapshots::take(appData, newest.game, newest.runner, newest.saves, QStringLiteral("manual"), &error, &made, keep))
+                if (!SaveSnapshots::take(appData, newest.game, newest.runner, newest.saves, QStringLiteral("manual"), &error, &made, keep, {}, label))
                     return error;
                 if (!cloud.isEmpty() && !made.path.isEmpty())
                     SaveSnapshots::toCloud(made, cloud, &error);
                 return error;
             });
         });
+        // where the zips are: each copy is a .zip named with its date and time, to open or keep anywhere
+        auto* folder = new Button(XT("Open folder"), Button::Variant::Ghost, Button::Size::Tiny);
+        folder->setObjectName(QStringLiteral("snapshotFolder"));
+        const QString folderPath = QDir(SaveSnapshots::root(appData)).filePath(m_title->package);
+        folder->setToolTip(QDir::toNativeSeparators(folderPath));
+        card->addHeaderWidget(folder);
+        connect(folder, &Button::clicked, this, [folderPath] { QDesktopServices::openUrl(QUrl::fromLocalFile(folderPath)); });
         if (!cloud.isEmpty()) {
             auto* pull = new Button(XT("Get from the cloud folder"), Button::Variant::Ghost, Button::Size::Tiny);
             pull->setObjectName(QStringLiteral("snapshotPull"));
@@ -517,17 +539,27 @@ void SavesPage::render(const QList<Inventory>& inventory)
         for (const SaveSnapshots::Snapshot& snap : snapshots) {
             if (!std::exchange(first, false))
                 layout->addWidget(Panel::rule());
-            const QString what = snap.reason == QLatin1String("restore") ? XT("Before a restore")
-                                 : snap.reason == QLatin1String("manual") ? XT("Copied by hand")
-                                 : snap.reason == QLatin1String("import") ? XT("Before the import")
-                                                                          : XT("Before a session");
+            const QString what = snap.reason == QLatin1String("restore")   ? XT("Before a restore")
+                                 : snap.reason == QLatin1String("manual")    ? XT("Copied by hand")
+                                 : snap.reason == QLatin1String("import")    ? XT("Before the import")
+                                 : snap.reason == QLatin1String("uninstall") ? XT("Before uninstalling")
+                                 : snap.reason == QLatin1String("xsemu")     ? XT("XSEmu original")
+                                                                             : XT("Before a session");
             QString title = XT("%1 with %2").arg(what, runnerName(snap.runner));
+            // one save of XSEmu: its own name (the folder of that save)
+            if (!snap.part.isEmpty())
+                title += QStringLiteral("  ·  ") + snap.part.section(QLatin1Char('/'), -1).section(QLatin1Char('~'), 0, 0);
             if (!snap.tag.isEmpty())
                 title = QStringLiteral("“%1”  ·  %2").arg(snap.tag, title);
             QString detail = XT("%1  ·  %2").arg(when(snap.at), Format::bytes(snap.bytes));
+            if (snap.reason == QLatin1String("xsemu"))
+                detail = XT("Saved %1  ·  %2").arg(when(snap.at), Format::bytes(snap.bytes));
             if (snap.pinned)
                 detail += QStringLiteral("  ·  ") + XT("kept");
+            if (!snap.legacy)
+                detail += QStringLiteral("  ·  ") + QFileInfo(snap.path).fileName();
             auto* row = new SaveRow(snap.pinned ? QStringLiteral("save") : QStringLiteral("clock"), title, detail);
+            row->setToolTip(QDir::toNativeSeparators(snap.path));
             auto* tag = new Button(XT("Tag"), Button::Variant::Ghost, Button::Size::Tiny);
             tag->setObjectName(QStringLiteral("tagSnapshot-") + QFileInfo(snap.path).fileName());
             row->addButton(tag);

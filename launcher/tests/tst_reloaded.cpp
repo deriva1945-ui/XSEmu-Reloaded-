@@ -13,6 +13,7 @@
 
 #include <QDateTime>
 #include <QDir>
+#include <QJsonArray>
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -195,15 +196,19 @@ private slots:
         QList<SaveSnapshots::Snapshot> all = SaveSnapshots::list(data, QStringLiteral("Game.Pkg"));
         QCOMPARE(all.size(), SaveSnapshots::kKeep);
         QVERIFY(!QFileInfo::exists(firstOne.path));
-        QCOMPARE(slurp(all.first().path + QStringLiteral("/saves/slot1.sav")), QByteArray("later 10"));
+        QCOMPARE(SaveSnapshots::readFile(all.first(), QStringLiteral("saves/slot1.sav")), QByteArray("later 10"));
+        // every copy is a zip named with the game and the date and time it was taken
+        QVERIFY(all.first().path.endsWith(QLatin1String(".zip")));
+        QVERIFY2(QFileInfo(all.first().path).fileName().startsWith(QStringLiteral("Game.Pkg - ") + all.first().at.toString(QStringLiteral("yyyy-MM-dd HH-mm"))),
+                 qPrintable(all.first().path));
         // restore the oldest kept: the saves become it, and what was there is a "restore" copy
         const SaveSnapshots::Snapshot oldest = all.last();
-        const QByteArray want = slurp(oldest.path + QStringLiteral("/saves/slot1.sav"));
+        const QByteArray want = SaveSnapshots::readFile(oldest, QStringLiteral("saves/slot1.sav"));
         QVERIFY2(SaveSnapshots::restore(data, oldest, &error), qPrintable(error));
         QCOMPARE(slurp(saves + QStringLiteral("/slot1.sav")), want);
         all = SaveSnapshots::list(data, QStringLiteral("Game.Pkg"));
         QCOMPARE(all.first().reason, QStringLiteral("restore"));
-        QCOMPARE(slurp(all.first().path + QStringLiteral("/saves/slot1.sav")), QByteArray("later 10"));
+        QCOMPARE(SaveSnapshots::readFile(all.first(), QStringLiteral("saves/slot1.sav")), QByteArray("later 10"));
         QVERIFY(!QFileInfo::exists(saves + QStringLiteral(".restoring")));
         QVERIFY(!QFileInfo::exists(saves + QStringLiteral(".replaced")));
         QVERIFY(!SaveSnapshots::take(data, QStringLiteral("../x"), QStringLiteral("larp"), saves, QStringLiteral("session"), &error));
@@ -224,10 +229,10 @@ private slots:
         QVERIFY2(SaveSnapshots::take(data, QStringLiteral("Game.Pkg"), QStringLiteral("larp"), saves, QStringLiteral("session"), &error, &made, SaveSnapshots::kKeep,
                                      {title + QStringLiteral("/settings.ini"), title + QStringLiteral("/menu_style.ini"), title + QStringLiteral("/none.ini")}),
                  qPrintable(error));
-        QCOMPARE(slurp(made.path + QStringLiteral("/extra/settings.ini")), slurp(QStringLiteral(XSEMU_FIXTURES_DIR "/larp/settings.ini")));
-        QCOMPARE(slurp(made.path + QStringLiteral("/extra/menu_style.ini")), slurp(QStringLiteral(XSEMU_FIXTURES_DIR "/larp/menu_style.ini")));
+        QCOMPARE(SaveSnapshots::readFile(made, QStringLiteral("extra/settings.ini")), slurp(QStringLiteral(XSEMU_FIXTURES_DIR "/larp/settings.ini")));
+        QCOMPARE(SaveSnapshots::readFile(made, QStringLiteral("extra/menu_style.ini")), slurp(QStringLiteral(XSEMU_FIXTURES_DIR "/larp/menu_style.ini")));
         QCOMPARE(made.extra, (QStringList{QStringLiteral("settings.ini"), QStringLiteral("menu_style.ini")}));
-        const QJsonObject meta = QJsonDocument::fromJson(slurp(made.path + QStringLiteral("/snapshot.json"))).object();
+        const QJsonObject meta = QJsonDocument::fromJson(slurp(made.path.chopped(4) + QStringLiteral(".json"))).object();
         QCOMPARE(meta.value(QStringLiteral("extra")).toVariant().toStringList(), made.extra);
         QCOMPARE(SaveSnapshots::list(data, QStringLiteral("Game.Pkg")).first().extra, made.extra);
     }
@@ -257,7 +262,7 @@ private slots:
         // what was there before the restore is a "restore" copy, settings included
         const SaveSnapshots::Snapshot before = SaveSnapshots::list(data, QStringLiteral("Game.Pkg")).first();
         QCOMPARE(before.reason, QStringLiteral("restore"));
-        QCOMPARE(slurp(before.path + QStringLiteral("/extra/settings.ini")), QByteArray("[picture]\nframe_rate = 30\n"));
+        QCOMPARE(SaveSnapshots::readFile(before, QStringLiteral("extra/settings.ini")), QByteArray("[picture]\nframe_rate = 30\n"));
     }
 
     void oldSnapshotsStillRestore()
@@ -271,8 +276,8 @@ private slots:
         QString error;
         SaveSnapshots::Snapshot made;
         QVERIFY(SaveSnapshots::take(data, QStringLiteral("Game.Pkg"), QStringLiteral("larp"), saves, QStringLiteral("session"), &error, &made)); // as before: no extra
-        QVERIFY(!QFileInfo::exists(made.path + QStringLiteral("/extra")));
-        QVERIFY(!QJsonDocument::fromJson(slurp(made.path + QStringLiteral("/snapshot.json"))).object().contains(QStringLiteral("extra")));
+        QVERIFY(SaveSnapshots::readFile(made, QStringLiteral("extra/settings.ini")).isEmpty());
+        QVERIFY(!QJsonDocument::fromJson(slurp(made.path.chopped(4) + QStringLiteral(".json"))).object().contains(QStringLiteral("extra")));
         put(saves + QStringLiteral("/slot1.sav"), "spoiled");
         QVERIFY2(SaveSnapshots::restore(data, SaveSnapshots::list(data, QStringLiteral("Game.Pkg")).first(), &error), qPrintable(error));
         QCOMPARE(slurp(saves + QStringLiteral("/slot1.sav")), QByteArray("save"));
@@ -343,81 +348,276 @@ private slots:
         QCOMPARE(::driverVersionText(0x10DE, tens), QStringLiteral("610.05"));
     }
 
-    void xsemuImportCopiesAndKeepsTheNewer()
+    static const XsemuImport::Item* itemOf(const XsemuImport::Plan& plan, const QString& id)
+    {
+        for (const XsemuImport::Item& item : plan.items) {
+            if (item.id == id)
+                return &item;
+        }
+        return nullptr;
+    }
+
+    // XSEmu Reloaded: the import never overwrites; XSEmu's saves become zips with the time they were saved
+    void xsemuImportNeverOverwrites()
     {
         QTemporaryDir dir;
         const QString xsemu = dir.filePath(QStringLiteral("XSEmu"));
         const QString runners = dir.filePath(QStringLiteral("Reloaded/runners"));
         const QString data = dir.filePath(QStringLiteral("Reloaded/Launcher"));
         const QString mods = data + QStringLiteral("/mods");
-        const QDateTime old = QDateTime::currentDateTime().addDays(-3);
-        const QDateTime recent = QDateTime::currentDateTime().addDays(-1);
-        // XSEmu: a save newer than Reloaded's, one older, one only there, a dump, the cache, controls
-        put(xsemu + QStringLiteral("/runners/larp/data/1234ABCD/saves/a.sav"), "xsemu newer", recent);
-        put(xsemu + QStringLiteral("/runners/larp/data/1234ABCD/saves/b.sav"), "xsemu older", old);
-        put(xsemu + QStringLiteral("/runners/larp/data/1234ABCD/saves/c.sav"), "only xsemu", old);
+        const QDateTime savedAt(QDate(2026, 12, 10), QTime(23, 41, 5));
+        const QDateTime otherAt(QDate(2026, 12, 9), QTime(8, 5, 0));
+        const QString scid = QStringLiteral("/runners/larp/data/1234ABCD/saves/0009000000000001/00000000-0000-0000-0000-00001234abcd");
+        // XSEmu: one save also here (different), one only there, the game's settings, a dump, the cache, controls, the mod menu
+        put(xsemu + scid + QStringLiteral("/SARC1~aa/v1/0"), "xsemu one", otherAt);
+        put(xsemu + scid + QStringLiteral("/SARC1~aa/v1/manifest"), "m1", otherAt);
+        put(xsemu + scid + QStringLiteral("/SARC2~bb/v1/0"), "xsemu two", savedAt);
+        put(xsemu + QStringLiteral("/runners/larp/data/1234ABCD/settings.ini"), "[picture]\nframe_rate = 60\n");
         put(xsemu + QStringLiteral("/runners/larp/data/1234ABCD/temp/x.dmp"), "dump");
-        put(xsemu + QStringLiteral("/runners/larp/cache/shaders/00/s"), "shader", old);
-        put(xsemu + QStringLiteral("/runners/larp/controls.ini"), "[keys]\n", old);
+        put(xsemu + QStringLiteral("/runners/larp/data/1234ABCD/crashes.log"), "log");
+        put(xsemu + QStringLiteral("/runners/larp/cache/shaders/00/s"), "shader");
+        put(xsemu + QStringLiteral("/runners/larp/controls.ini"), "[keys]\n");
         put(xsemu + QStringLiteral("/runners/larp/app/bin/shvi/alicuecanov6/ajustes.ini"), "[menu]\nx=1\n");
         put(xsemu + QStringLiteral("/runners/other/data/z"), "not a runner here");
         put(xsemu + QStringLiteral("/XSEmuLauncher/save-sync/Pkg.json"), "{}");
         {
             QSettings x(xsemu + QStringLiteral("/XSEmuLauncher/settings.ini"), QSettings::IniFormat);
-            x.setValue(QStringLiteral("games/play"), QStringLiteral(R"({"Pkg":{"seconds":5000,"last":"2026-12-08T00:00:00Z"},"Only":{"seconds":10,"last":"2026-01-01T00:00:00Z"}})"));
             x.setValue(QStringLiteral("games/overrides"), QStringLiteral(R"({"Pkg":{"runner":"larp","resolution":"1920x1080"}})"));
+            x.setValue(QStringLiteral("ui/theme"), QStringLiteral("dark"));
+            x.setValue(QStringLiteral("update/automatic"), false);
         }
-        // Reloaded: a.sav older, b.sav newer
-        put(runners + QStringLiteral("/larp/data/1234ABCD/saves/a.sav"), "reloaded older", old);
-        put(runners + QStringLiteral("/larp/data/1234ABCD/saves/b.sav"), "reloaded newer", recent);
+        // Reloaded: its own SARC1 and settings.ini of the game
+        put(runners + scid.mid(8) + QStringLiteral("/SARC1~aa/v1/0"), "reloaded one");
+        put(runners + scid.mid(8) + QStringLiteral("/SARC1~aa/v1/manifest"), "m1 here");
+        put(runners + QStringLiteral("/larp/data/1234ABCD/settings.ini"), "[picture]\nframe_rate = 30\n");
         QSettings mine(data + QStringLiteral("/settings.ini"), QSettings::IniFormat);
-        mine.setValue(QStringLiteral("games/play"), QStringLiteral(R"({"Pkg":{"seconds":4000,"last":"2026-12-08T10:00:00Z"}})"));
         mine.setValue(QStringLiteral("games/overrides"), QStringLiteral(R"({"Pkg":{"resolution":"2560x1440"}})"));
         mine.sync();
 
-        const XsemuImport::Plan plan = XsemuImport::plan(xsemu, runners, data, mods);
+        const QHash<QString, QString> packages{{QStringLiteral("1234ABCD"), QStringLiteral("Pkg")}};
+        const QHash<QString, QString> names{{QStringLiteral("Pkg"), QStringLiteral("My Game")}};
+        XsemuImport::Plan plan = XsemuImport::plan(xsemu, runners, data, mods, packages, names);
         QVERIFY(!plan.empty());
         for (const XsemuImport::Item& item : plan.items)
             QVERIFY2(!item.from.contains(QLatin1String("/other")), qPrintable(item.from));
+        const XsemuImport::Item* saves = itemOf(plan, QStringLiteral("saves/larp/data/1234ABCD"));
+        QVERIFY(saves);
+        QCOMPARE(saves->parts.size(), 2);
+        QCOMPARE(saves->conflicts, 1);
+        QCOMPARE(saves->group, QStringLiteral("My Game"));
+        QVERIFY(itemOf(plan, QStringLiteral("titlesettings/larp/data/1234ABCD")));
+        QVERIFY(itemOf(plan, QStringLiteral("titledata/larp/data/1234ABCD")));
+        QVERIFY(itemOf(plan, QStringLiteral("cache/larp/")));
+        QVERIFY(itemOf(plan, QStringLiteral("controls/larp/")));
+        QVERIFY(itemOf(plan, QStringLiteral("modmenu/larp")));
+        QVERIFY(itemOf(plan, QStringLiteral("savesync")));
+        QVERIFY(itemOf(plan, QStringLiteral("overrides/Pkg")));
+        const XsemuImport::Item* general = itemOf(plan, QStringLiteral("general"));
+        QVERIFY(general);
+        QCOMPARE(general->files, QStringList{QStringLiteral("ui/theme")}); // never update/*
+        // the player leaves the cache out
+        for (XsemuImport::Item& item : plan.items) {
+            if (item.id.startsWith(QLatin1String("cache/")))
+                item.checked = false;
+        }
         XsemuImport::Report report;
         QString error;
-        QVERIFY2(XsemuImport::run(plan, data, mine, {{QStringLiteral("1234ABCD"), QStringLiteral("Pkg")}}, {}, nullptr, &report, &error), qPrintable(error));
-        const QString saves = runners + QStringLiteral("/larp/data/1234ABCD/saves");
-        QCOMPARE(slurp(saves + QStringLiteral("/a.sav")), QByteArray("xsemu newer"));
-        QCOMPARE(slurp(saves + QStringLiteral("/b.sav")), QByteArray("reloaded newer"));
-        QCOMPARE(slurp(saves + QStringLiteral("/c.sav")), QByteArray("only xsemu"));
+        QVERIFY2(XsemuImport::run(plan, data, mine, packages, {}, nullptr, &report, &error), qPrintable(error));
+        const QString here = runners + scid.mid(8);
+        // the save here stays as it is; the one only in XSEmu is put in
+        QCOMPARE(slurp(here + QStringLiteral("/SARC1~aa/v1/0")), QByteArray("reloaded one"));
+        QCOMPARE(slurp(here + QStringLiteral("/SARC2~bb/v1/0")), QByteArray("xsemu two"));
+        QCOMPARE(slurp(runners + QStringLiteral("/larp/data/1234ABCD/settings.ini")), QByteArray("[picture]\nframe_rate = 30\n"));
         QVERIFY(!QFileInfo::exists(runners + QStringLiteral("/larp/data/1234ABCD/temp/x.dmp")));
-        QCOMPARE(slurp(runners + QStringLiteral("/larp/cache/shaders/00/s")), QByteArray("shader"));
+        QCOMPARE(slurp(runners + QStringLiteral("/larp/data/1234ABCD/crashes.log")), QByteArray("log"));
+        QVERIFY(!QFileInfo::exists(runners + QStringLiteral("/larp/cache/shaders/00/s"))); // left out
         QCOMPARE(slurp(runners + QStringLiteral("/larp/controls.ini")), QByteArray("[keys]\n"));
         QCOMPARE(slurp(ModMenu::dataDir(mods) + QStringLiteral("/ajustes.ini")), QByteArray("[menu]\nx=1\n"));
         QVERIFY(QFileInfo::exists(data + QStringLiteral("/save-sync/Pkg.json")));
+        // XSEmu's differing file kept aside, settings.ini as it was too
+        QVERIFY(!report.aside.isEmpty());
+        QCOMPARE(slurp(report.aside + QStringLiteral("/XSEmu/runners/larp/data/1234ABCD/settings.ini")), QByteArray("[picture]\nframe_rate = 60\n"));
+        QVERIFY(QFileInfo::exists(report.aside + QStringLiteral("/before/settings.ini")));
         // XSEmu's folders untouched
-        QCOMPARE(slurp(xsemu + QStringLiteral("/runners/larp/data/1234ABCD/saves/b.sav")), QByteArray("xsemu older"));
+        QCOMPARE(slurp(xsemu + scid + QStringLiteral("/SARC1~aa/v1/0")), QByteArray("xsemu one"));
         QVERIFY(QFileInfo::exists(xsemu + QStringLiteral("/runners/larp/data/1234ABCD/temp/x.dmp")));
-        // the replaced file and settings.ini backed up; the saves copied before anything
-        QVERIFY(!report.backup.isEmpty());
-        QCOMPARE(slurp(report.backup + QStringLiteral("/runners/larp/data/1234ABCD/saves/a.sav")), QByteArray("reloaded older"));
-        QVERIFY(QFileInfo::exists(report.backup + QStringLiteral("/settings.ini")));
-        QCOMPARE(report.snapshots, 1);
-        QCOMPARE(SaveSnapshots::list(data, QStringLiteral("Pkg")).first().reason, QStringLiteral("import"));
-        QCOMPARE(slurp(SaveSnapshots::list(data, QStringLiteral("Pkg")).first().path + QStringLiteral("/saves/a.sav")), QByteArray("reloaded older"));
-        QVERIFY(report.keptHere >= 1);
-        // settings: the larger play time, the later last play kept, overrides added only where unset
-        const QJsonObject play = QJsonDocument::fromJson(mine.value(QStringLiteral("games/play")).toString().toUtf8()).object();
-        QCOMPARE(play.value(QStringLiteral("Pkg")).toObject().value(QStringLiteral("seconds")).toInteger(), 5000);
-        QCOMPARE(play.value(QStringLiteral("Pkg")).toObject().value(QStringLiteral("last")).toString(), QStringLiteral("2026-12-08T10:00:00Z"));
-        QCOMPARE(play.value(QStringLiteral("Only")).toObject().value(QStringLiteral("seconds")).toInteger(), 10);
-        const QJsonObject over = QJsonDocument::fromJson(mine.value(QStringLiteral("games/overrides")).toString().toUtf8()).object().value(QStringLiteral("Pkg")).toObject();
+        // settings: only what was not set here
+        const QJsonObject over = XsemuImport::jsonValue(mine, QStringLiteral("games/overrides")).value(QStringLiteral("Pkg")).toObject();
         QCOMPARE(over.value(QStringLiteral("resolution")).toString(), QStringLiteral("2560x1440"));
         QCOMPARE(over.value(QStringLiteral("runner")).toString(), QStringLiteral("larp"));
+        QCOMPARE(mine.value(QStringLiteral("ui/theme")).toString(), QStringLiteral("dark"));
+        QVERIFY(!mine.contains(QStringLiteral("update/automatic")));
+        // the saves here were copied first; each of XSEmu's is a zip named with the time it was saved
+        QCOMPARE(report.snapshots, 1);
+        QCOMPARE(report.originals, 2);
+        const QList<SaveSnapshots::Snapshot> list = SaveSnapshots::list(data, QStringLiteral("Pkg"));
+        QStringList names2;
+        SaveSnapshots::Snapshot two;
+        for (const SaveSnapshots::Snapshot& s : list) {
+            names2 << QFileInfo(s.path).fileName();
+            if (s.reason == QLatin1String("xsemu") && s.part.endsWith(QLatin1String("SARC2~bb")))
+                two = s;
+        }
+        QVERIFY2(names2.contains(QStringLiteral("My Game - 2026-12-10 23-41.zip")), qPrintable(names2.join(QLatin1Char('|'))));
+        QVERIFY2(names2.contains(QStringLiteral("My Game - 2026-12-09 08-05.zip")), qPrintable(names2.join(QLatin1Char('|'))));
+        QVERIFY(QFileInfo(two.path).absolutePath().endsWith(QLatin1String("/XSEmu original")));
+        QVERIFY(two.pinned);
+        QCOMPARE(two.at, savedAt);
+        QCOMPARE(SaveSnapshots::readFile(two, QStringLiteral("saves/") + two.part + QStringLiteral("/v1/0")), QByteArray("xsemu two"));
 
-        // a second import finds everything the same
-        const XsemuImport::Plan again = XsemuImport::plan(xsemu, runners, data, mods);
+        // XSEmu's SARC1 restored from its zip: only that save changes, and what was there is a copy first
+        SaveSnapshots::Snapshot one;
+        for (const SaveSnapshots::Snapshot& s : list) {
+            if (s.reason == QLatin1String("xsemu") && s.part.endsWith(QLatin1String("SARC1~aa")))
+                one = s;
+        }
+        QVERIFY(!one.path.isEmpty());
+        QVERIFY2(SaveSnapshots::restore(data, one, &error), qPrintable(error));
+        QCOMPARE(slurp(here + QStringLiteral("/SARC1~aa/v1/0")), QByteArray("xsemu one"));
+        QCOMPARE(slurp(here + QStringLiteral("/SARC2~bb/v1/0")), QByteArray("xsemu two"));
+        const SaveSnapshots::Snapshot before = SaveSnapshots::list(data, QStringLiteral("Pkg")).first();
+        QCOMPARE(before.reason, QStringLiteral("restore"));
+        QCOMPARE(SaveSnapshots::readFile(before, QStringLiteral("saves/0009000000000001/00000000-0000-0000-0000-00001234abcd/SARC1~aa/v1/0")),
+                 QByteArray("reloaded one"));
+        QVERIFY(!QFileInfo::exists(here + QStringLiteral("/SARC1~aa.replaced")));
+
+        // a second import: the same zips are not made twice, nothing is copied over anything
+        const XsemuImport::Plan again = XsemuImport::plan(xsemu, runners, data, mods, packages, names);
         XsemuImport::Report second;
-        QVERIFY(XsemuImport::run(again, data, mine, {}, {}, nullptr, &second, &error));
-        QCOMPARE(second.copied, 0);
-        QVERIFY(second.backup.isEmpty() || QFileInfo::exists(second.backup + QStringLiteral("/settings.ini")));
+        QVERIFY2(XsemuImport::run(again, data, mine, packages, {}, nullptr, &second, &error), qPrintable(error));
+        QCOMPARE(second.originals, 0);
+        QCOMPARE(slurp(runners + QStringLiteral("/larp/data/1234ABCD/settings.ini")), QByteArray("[picture]\nframe_rate = 30\n"));
         QVERIFY(XsemuImport::plan(dir.filePath(QStringLiteral("nothing")), runners, data, mods).empty());
+    }
+
+    // XSEmu Reloaded: XSEmu's play time is added to the one here, once, even when the file has it unquoted
+    void xsemuImportBringsPlayTime()
+    {
+        QTemporaryDir dir;
+        const QString xsemu = dir.filePath(QStringLiteral("XSEmu"));
+        const QString runners = dir.filePath(QStringLiteral("Reloaded/runners"));
+        const QString data = dir.filePath(QStringLiteral("Reloaded/Launcher"));
+        const QString ini = xsemu + QStringLiteral("/XSEmuLauncher/settings.ini");
+        // as a copy made by hand held it: a JSON object without quotes around it, which QSettings splits at the commas
+        put(ini, R"([games]
+play={\"Pkg\":{\"seconds\":36897,\"last\":\"2026-12-08T00:29:50Z\"},\"Only\":{\"seconds\":600,\"last\":\"2026-01-01T00:00:00Z\"}}
+)");
+        {
+            const QSettings x(ini, QSettings::IniFormat);
+            QCOMPARE(XsemuImport::jsonValue(x, QStringLiteral("games/play")).value(QStringLiteral("Pkg")).toObject().value(QStringLiteral("seconds")).toInteger(),
+                     36897);
+        }
+        QSettings mine(data + QStringLiteral("/settings.ini"), QSettings::IniFormat);
+        mine.setValue(QStringLiteral("games/play"), QStringLiteral(R"({"Pkg":{"seconds":9000,"last":"2026-12-10T10:00:00Z"}})"));
+        mine.sync();
+        XsemuImport::Plan plan = XsemuImport::plan(xsemu, runners, data, {});
+        const XsemuImport::Item* pkg = itemOf(plan, QStringLiteral("play/Pkg"));
+        const XsemuImport::Item* only = itemOf(plan, QStringLiteral("play/Only"));
+        QVERIFY(pkg && only);
+        QVERIFY(!pkg->checked); // both have hours: the player chooses
+        QVERIFY(only->checked); // none here: nothing to step on
+        for (XsemuImport::Item& item : plan.items)
+            item.checked = true;
+        XsemuImport::Report report;
+        QString error;
+        QVERIFY2(XsemuImport::run(plan, data, mine, {}, {}, nullptr, &report, &error), qPrintable(error));
+        QJsonObject play = XsemuImport::jsonValue(mine, QStringLiteral("games/play"));
+        QCOMPARE(play.value(QStringLiteral("Pkg")).toObject().value(QStringLiteral("seconds")).toInteger(), 9000 + 36897);
+        QCOMPARE(play.value(QStringLiteral("Pkg")).toObject().value(QStringLiteral("xsemuSeconds")).toInteger(), 36897);
+        QCOMPARE(play.value(QStringLiteral("Pkg")).toObject().value(QStringLiteral("last")).toString(), QStringLiteral("2026-12-10T10:00:00Z"));
+        QCOMPARE(play.value(QStringLiteral("Only")).toObject().value(QStringLiteral("seconds")).toInteger(), 600);
+        QCOMPARE(play.value(QStringLiteral("Only")).toObject().value(QStringLiteral("last")).toString(), QStringLiteral("2026-01-01T00:00:00Z"));
+        // imported again: nothing to add, never counted twice
+        QVERIFY(!itemOf(XsemuImport::plan(xsemu, runners, data, {}), QStringLiteral("play/Pkg")));
+        // played more in XSEmu since: only that is added, marked at first
+        put(ini, "[games]\nplay=\"{\\\"Pkg\\\":{\\\"seconds\\\":40000,\\\"last\\\":\\\"2026-12-11T00:00:00Z\\\"}}\"\n");
+        plan = XsemuImport::plan(xsemu, runners, data, {});
+        pkg = itemOf(plan, QStringLiteral("play/Pkg"));
+        QVERIFY(pkg);
+        QVERIFY(pkg->checked);
+        QVERIFY(XsemuImport::run(plan, data, mine, {}, {}, nullptr, &report, &error));
+        play = XsemuImport::jsonValue(mine, QStringLiteral("games/play"));
+        QCOMPARE(play.value(QStringLiteral("Pkg")).toObject().value(QStringLiteral("seconds")).toInteger(), 9000 + 40000);
+        QCOMPARE(play.value(QStringLiteral("Pkg")).toObject().value(QStringLiteral("last")).toString(), QStringLiteral("2026-12-11T00:00:00Z"));
+        // a failed or left-out item does not stop the hours: they come first
+        QSettings fresh(dir.filePath(QStringLiteral("other.ini")), QSettings::IniFormat);
+        XsemuImport::mergeSettings(ini, fresh, nullptr);
+        QCOMPARE(XsemuImport::jsonValue(fresh, QStringLiteral("games/play")).value(QStringLiteral("Pkg")).toObject().value(QStringLiteral("seconds")).toInteger(),
+                 40000);
+    }
+
+    // XSEmu Reloaded: the copies from before (folders) get a zip each; the folders are not touched
+    void oldSnapshotFoldersBecomeZips()
+    {
+        QTemporaryDir dir;
+        const QString data = dir.filePath(QStringLiteral("launcher"));
+        const QString title = dir.filePath(QStringLiteral("runners/larp/data/1234ABCD"));
+        const QString saves = title + QStringLiteral("/saves");
+        put(saves + QStringLiteral("/slot1.sav"), "now");
+        const QString old = SaveSnapshots::root(data) + QStringLiteral("/Game.Pkg/larp/20261201-101010");
+        put(old + QStringLiteral("/saves/slot1.sav"), "from before");
+        put(old + QStringLiteral("/extra/settings.ini"), "[picture]\nframe_rate = 50\n");
+        put(old + QStringLiteral("/snapshot.json"),
+            QJsonDocument(QJsonObject{{QStringLiteral("saves"), saves},
+                                      {QStringLiteral("reason"), QStringLiteral("session")},
+                                      {QStringLiteral("extra"), QJsonArray{QStringLiteral("settings.ini")}},
+                                      {QStringLiteral("tag"), QStringLiteral("Good one")}})
+                .toJson());
+        // one with no files: nothing to zip, it stays listed as it is
+        const QString empty = SaveSnapshots::root(data) + QStringLiteral("/Game.Pkg/larp/20261130-090000");
+        QVERIFY(QDir().mkpath(empty + QStringLiteral("/saves")));
+        put(empty + QStringLiteral("/snapshot.json"), "{\"reason\":\"session\"}");
+        int made = 0;
+        QString error;
+        QVERIFY2(SaveSnapshots::migrateLegacy(data, QStringLiteral("Game.Pkg"), &made, &error), qPrintable(error));
+        QCOMPARE(made, 1);
+        QVERIFY(QFileInfo::exists(old + QStringLiteral("/saves/slot1.sav"))); // never removed
+        QList<SaveSnapshots::Snapshot> list = SaveSnapshots::list(data, QStringLiteral("Game.Pkg"));
+        QCOMPARE(list.size(), 2);
+        const SaveSnapshots::Snapshot zip = list.first();
+        QVERIFY(!zip.legacy);
+        QCOMPARE(QFileInfo(zip.path).fileName(), QStringLiteral("Game.Pkg - 2026-12-01 10-10.zip"));
+        QCOMPARE(zip.at, QDateTime(QDate(2026, 12, 1), QTime(10, 10, 10)));
+        QCOMPARE(zip.tag, QStringLiteral("Good one"));
+        QVERIFY(list.last().legacy);
+        QVERIFY(SaveSnapshots::isCopy(zip, old)); // a session checkpoint that named the folder still finds it
+        QCOMPARE(SaveSnapshots::readFile(zip, QStringLiteral("saves/slot1.sav")), QByteArray("from before"));
+        // once only
+        QVERIFY(SaveSnapshots::migrateLegacy(data, QStringLiteral("Game.Pkg"), &made, &error));
+        QCOMPARE(made, 0);
+        QCOMPARE(SaveSnapshots::list(data, QStringLiteral("Game.Pkg")).size(), 2);
+        // it restores, settings included, after a copy of what is there
+        QVERIFY2(SaveSnapshots::restore(data, zip, &error), qPrintable(error));
+        QCOMPARE(slurp(saves + QStringLiteral("/slot1.sav")), QByteArray("from before"));
+        QCOMPARE(slurp(title + QStringLiteral("/settings.ini")), QByteArray("[picture]\nframe_rate = 50\n"));
+        QCOMPARE(SaveSnapshots::readFile(SaveSnapshots::list(data, QStringLiteral("Game.Pkg")).first(), QStringLiteral("saves/slot1.sav")), QByteArray("now"));
+    }
+
+    // XSEmu Reloaded: a damaged zip is never restored; the only copy is never removed
+    void damagedCopyIsRefusedAndTheOnlyCopyStays()
+    {
+        QTemporaryDir dir;
+        const QString data = dir.filePath(QStringLiteral("launcher"));
+        const QString saves = dir.filePath(QStringLiteral("runners/larp/data/1234ABCD/saves"));
+        put(saves + QStringLiteral("/slot1.sav"), "good");
+        QString error;
+        SaveSnapshots::Snapshot made;
+        QVERIFY(SaveSnapshots::take(data, QStringLiteral("Game.Pkg"), QStringLiteral("larp"), saves, QStringLiteral("session"), &error, &made, 0, {},
+                                    QStringLiteral("My: Game?")));
+        QCOMPARE(SaveSnapshots::list(data, QStringLiteral("Game.Pkg")).size(), 1); // keep 0 still keeps one
+        QVERIFY2(QFileInfo(made.path).fileName().startsWith(QStringLiteral("My Game - ")), qPrintable(made.path));
+        put(saves + QStringLiteral("/slot1.sav"), "newer");
+        QVERIFY(SaveSnapshots::take(data, QStringLiteral("Game.Pkg"), QStringLiteral("larp"), saves, QStringLiteral("session"), &error, &made, 0));
+        QCOMPARE(SaveSnapshots::list(data, QStringLiteral("Game.Pkg")).size(), 1);
+        QFile f(made.path);
+        QVERIFY(f.open(QIODevice::ReadWrite));
+        f.seek(f.size() / 2);
+        f.write("XXXX");
+        f.close();
+        put(saves + QStringLiteral("/slot1.sav"), "current");
+        QVERIFY(!SaveSnapshots::restore(data, SaveSnapshots::list(data, QStringLiteral("Game.Pkg")).first(), &error));
+        QCOMPARE(slurp(saves + QStringLiteral("/slot1.sav")), QByteArray("current"));
+        QVERIFY(!QFileInfo::exists(saves + QStringLiteral(".restoring")));
     }
 };
 

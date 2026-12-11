@@ -114,15 +114,32 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
 
 ## Lo que le faltaba al XSEmu original
 
-- **Importar desde XSEmu** (Runners y primer arranque, en «Instalaciones encontradas»): copia de
-  `%LOCALAPPDATA%\XSEmu` las partidas y datos de larp, la caché (copiada, nunca movida),
-  `controls.ini`, los ajustes del menú de mods, el tiempo de juego, los ajustes por juego y la
-  sincronización de partidas. Antes de nada copia las partidas (página Partidas); si un archivo está en
-  los dos sitios, gana el más nuevo y el otro se guarda en `import-backups\<fecha>`; cada copia se
-  comprueba por SHA-256 y XSEmu solo se lee. Código: `XsemuImport`, `XsemuImportDialog`.
-- **Copias de partidas antes de cada sesión**: al pulsar Jugar se copian las partidas del juego en
-  `<datos del lanzador>\save-snapshots` (las 10 últimas por juego y runner); la página Partidas tiene
-  «Copias antes de cada sesión» con «Restaurar», que antes copia lo que hay (como en toda restauración). Código: `SaveSnapshots`.
+- **Importar desde XSEmu** (Runners y primer arranque, en «Instalaciones encontradas»; rehecho el
+  2026-12-11): una lista con un interruptor por cosa, con su tamaño y lo que va a pasar: por juego, las
+  partidas, las horas, los ajustes del juego, los ajustes de larp del juego y sus otros datos; por runner,
+  la caché de shaders, los controles, los ajustes del mod menu y los registros; y los ajustes generales,
+  las opciones de los runners y la sincronización de partidas. Viene marcado lo que no pisa nada. **Nunca
+  sobrescribe**: lo de aquí se queda como está y, si el de XSEmu es distinto, se guarda aparte en
+  `<datos>\xsemu-import\<fecha>\XSEmu\...` (también `settings.ini` tal como estaba); los ajustes solo
+  rellenan lo que aquí no está puesto. Cada partida de XSEmu se guarda en un zip con la fecha y hora en
+  que se guardó (`<Juego> - 2026-12-10 23-41.zip`, en la carpeta `XSEmu original`), visible y
+  restaurable desde la página Partidas; la que aquí no existe además se coloca, tras copiar las de aquí.
+  Las horas de XSEmu **se suman** a las de aquí y se apunta cuántas se trajeron (`xsemuSeconds`), así
+  que importar otra vez solo suma lo jugado desde entonces; si los dos tienen horas y nunca se importaron,
+  se pregunta (sin marcar). Se hacen primero los ajustes y las horas, la caché la última, y un fallo en una
+  cosa no impide las demás. XSEmu solo se lee. Código: `XsemuImport`, `XsemuImportDialog`.
+  Antes las horas se perdían: se quedaba el mayor de los dos valores en vez de sumarlos, se procesaban
+  al final (tras copiar la caché, así que un error o cerrar el diálogo las dejaba sin importar) y un
+  valor JSON sin comillas en `settings.ini` se leía como vacío.
+- **Copias de partidas** (rehechas el 2026-12-11): cada copia es un `.zip` con el juego y la fecha y hora
+  en el nombre (`<Juego> - 2026-12-11 18-05.zip`) y un `.json` al lado, en
+  `<datos del lanzador>\save-snapshots\<juego>\<runner>`. Se hace una antes de cada sesión, al importar,
+  antes de desinstalar y antes de restaurar (así una restauración se puede deshacer). Cada zip se
+  comprueba por SHA-256 al escribirlo y antes de restaurarlo; uno dañado no se restaura. Se guardan las
+  últimas que diga Ajustes (10 por defecto) y nunca se borra la única copia ni las etiquetadas o las de
+  XSEmu. Las copias antiguas en carpetas se convierten en zip una vez, sin borrar las carpetas
+  (`migrated.json`). La página Partidas muestra fecha y hora de cada una, el nombre del zip y «Abrir
+  carpeta». Código: `SaveSnapshots`, `SaveZip`.
 - **Caché de larp** (Runners → larp → Caché): tamaño, «Hacer copia» (en `cache-backups`, comprobada por
   hash, con la GPU y el driver con que se hizo), «Restaurar copia» y «Vaciar» (con confirmación). Avisa
   de que los pipelines solo sirven con la misma GPU y driver. Código: `CacheTools`.

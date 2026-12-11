@@ -418,7 +418,7 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
             note(line);
         m_runLoads = ModDeploy::larpLoads(modPlan, mods.modMenu, loader);
     }
-    // a copy of the saves before the session, the newest ten kept (SaveSnapshots; Saves page restores)
+    // a copy of the saves before the session (a zip with the date and time), the newest kept as set (SaveSnapshots; Saves page restores)
     m_saveSnapshot.clear();
     const QString titleData = RunnerReports::titleDataDir(QDir(spec.homeDir()).filePath(QStringLiteral("data")), game.xboxTitleId);
     if (!titleData.isEmpty()) {
@@ -427,7 +427,9 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
         if (SaveSnapshots::take(Paths::launcherDataDir(), game.titleId(), spec.id, QDir(titleData).filePath(QStringLiteral("saves")),
                                 QStringLiteral("session"), &snapWhy, &made, m_settings.saveHistoryKeep(),
                                 // XSEmu Reloaded: larp's settings files of the title go with the saves
-                                {QDir(titleData).filePath(QStringLiteral("settings.ini")), QDir(titleData).filePath(QStringLiteral("menu_style.ini"))})) {
+                                {QDir(titleData).filePath(QStringLiteral("settings.ini")), QDir(titleData).filePath(QStringLiteral("menu_style.ini"))},
+                                // the zip is named after the game, with the date and time
+                                game.title())) {
             if (!made.path.isEmpty()) {
                 m_saveSnapshot = made.path;
                 note(XT("Saves: copied before the session to %1.").arg(QDir::toNativeSeparators(made.path)));
