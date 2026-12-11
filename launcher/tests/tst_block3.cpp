@@ -296,7 +296,7 @@ void TestBlock3::checkpointRoundTrip()
     // what was there before the restore is kept as a snapshot of its own
     bool keptAfter = false;
     for (const auto& s : SaveSnapshots::list(data, title))
-        keptAfter = keptAfter || read(QDir(s.path).filePath(QStringLiteral("saves/slot1.sav"))) == "after";
+        keptAfter = keptAfter || SaveSnapshots::readFile(s, QStringLiteral("saves/slot1.sav")) == "after";
     QVERIFY(keptAfter);
 }
 

@@ -251,7 +251,7 @@ private slots:
         QCOMPARE(kept.size(), 1);
         QCOMPARE(kept.first().runner, kId);
         QCOMPARE(kept.first().reason, QStringLiteral("uninstall"));
-        QCOMPARE(readAll(QDir(kept.first().path).filePath(QStringLiteral("saves/0123/4567/slot1.dat"))), QByteArray("my game"));
+        QCOMPARE(SaveSnapshots::readFile(kept.first(), QStringLiteral("saves/0123/4567/slot1.dat")), QByteArray("my game"));
         QCOMPARE(m.status(kId).state, RunnerManager::State::NotInstalled);
     }
 

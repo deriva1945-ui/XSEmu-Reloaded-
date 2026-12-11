@@ -316,7 +316,7 @@ private slots:
         QVERIFY(SaveSnapshots::toCloud(all.last(), cloud, &error));
         QVERIFY(SaveSnapshots::toCloud(all.last(), cloud, &error)); // there already: nothing to do
         // the copy in the cloud folder was taken on another PC
-        const QString cloudMeta = SaveSnapshots::cloudRoot(cloud) + QStringLiteral("/game/larp/") + QFileInfo(all.last().path).fileName() + QStringLiteral("/snapshot.json");
+        const QString cloudMeta = SaveSnapshots::cloudRoot(cloud) + QStringLiteral("/game/larp/") + QFileInfo(all.last().path).completeBaseName() + QStringLiteral(".json");
         {
             QFile f(cloudMeta);
             QVERIFY(f.open(QIODevice::ReadOnly));

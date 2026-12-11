@@ -106,7 +106,7 @@ bool restore(AppSettings& settings, const ModLibrary& mods, const QString& launc
     bool ok = true;
     if (!c.saveSnapshot.isEmpty()) {
         for (const SaveSnapshots::Snapshot& s : SaveSnapshots::list(launcherData, titleId)) {
-            if (QDir::cleanPath(s.path) == QDir::cleanPath(c.saveSnapshot)) {
+            if (SaveSnapshots::isCopy(s, c.saveSnapshot)) {
                 ok = SaveSnapshots::restore(launcherData, s, error);
                 r.saves = ok;
                 break;
