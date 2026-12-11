@@ -1006,6 +1006,893 @@
           "prereleases": true
         }
       ]
+    },
+    {
+      "id": "vodka",
+      "source": {"kind": "github", "label": "GitHub", "url": "https://github.com/skuza-oss/vodka"},
+      "name": "VODKA (skuza) · NVIDIA RTX",
+      "author": "skuza",
+      "repo": "skuza-oss/vodka",
+      "comments": [
+        "XSEmu Reloaded (2026-12-11): VODKA (github.com/skuza-oss/vodka) is skuza's GPL-3.0-or-later fork of larp (VIctory, then larp's CNF build), for Windows x64 and NVIDIA GeForce RTX cards only (its README: AMD and Intel are not supported). vodka.exe reads larp's LARP_* variables and keeps larp's save layout. Started from upstream XSEmu's VODKA entry (v0.4.15, scripts/test_data/upstream_catalog.json) and checked again against the v0.5.4 tag.",
+        "the pin is v0.5.4 (2026-12-11, not a pre-release, the latest at the time of writing): vodka-win64.zip, 17,200,059 bytes, sha256 390db9da...4381, the digest GitHub publishes for the asset (the release also has SHA256SUMS.txt). It was not downloaded here, so no fileSha256: the zip's layout is the one scripts/build-release.ps1 at the tag makes, with no top folder: vodka.exe, vodka-launcher.exe (the author's Tauri launcher, not run here), shader-replace\\, licenses\\ (D3D12MA's licence and notices, the ultrawide mod's credits), scripts\\get-runtimes.ps1, LICENSE, README.md and CHANGELOG.md.",
+        "fetches: the zip carries no third-party DLL (build-release.ps1 copies none). The author's launcher (launcher/src-tauri/src/runtimes.rs at v0.5.4) and scripts\\get-runtimes.ps1 download them by SHA-256; these are the same files at the same pins as upstream's v0.4.15 entry, plus Intel XeSS SDK 3.0.2 into xess\\, which v0.5.4's launcher added: the Agility SDK 1.620.2 D3D12Core.dll into D3D12\\ (vodka.exe's D3D12SDKPath; without it no device), SDL3 3.4.20 beside vodka.exe, DLSS 310.9.16 and its ray reconstruction into dlss\\, the DLSS INT8 accelerator 0.4.3-bugfix2 into dlss-int8\\, Streamline 2.14.16 into streamline\\, MFG Unlocker 1.7.3 into mfg\\ and FidelityFX SDK 2.4.0 into fsr\\, each with its licence beside it. About 620 MB the first time, only when the player installs VODKA after accepting its terms.",
+        "the launch is the one its launcher starts (launcher/src-tauri/src/process.rs at v0.5.4): vodka.exe run <game exe> --execute --console series-s|series-x [--stream-budget n] [--card-budget n] -- [-skipToIIS], working folder beside vodka.exe, every LARP_* name it reads cleared first, then the runner's own cache, data and bindings.ini, and the fetched folders (LARP_DLSS_PATH, LARP_FSR_PATH, LARP_XESS_PATH, LARP_STREAMLINE_DIR, LARP_DLSS_INT8_DIR) and LARP_SHADER_REPLACE (shader-replace\\ beside vodka.exe, as its launcher sets it). vodka.exe started alone keeps data and cache in %LOCALAPPDATA%\\larp. settings.ini and the F10 menu keep upscaler, frame generation, Reflex, HDR and display mode; they are not set from here.",
+        "add-ons: LARP_OWNED names the add-ons whose licences the store answers as valid. It is cleared with every other LARP_* name and never set, so no add-on is claimed.",
+        "NVIDIA profile: vodka.exe nvprofile puts bit 0x40000000 of setting 0x001ABC0F in the driver's profile for vodka.exe. Here the launcher's own step writes it instead (NvidiaProfile.cpp, whose executables() include vodka.exe), as for larp: checked before every Play, read only, and applied after the player agrees.",
+        "recommendFor nvidia, after larp and larp-amd in the list: larp stays the NVIDIA pick wherever it can be installed, and VODKA is marked for NVIDIA cards (the install dialog warns on any other).",
+        "mods: vodka.exe loads every .dll and .asi in mods\\ beside it before the game starts (LARP_NO_MODS=1 turns it off), so plugins go flat into {installDir}/mods; game-file mods play from the linked folder."
+      ],
+      "summary": "skuza's fork of larp for NVIDIA GeForce RTX cards, tuned for frame rate and video memory: DLSS with frame generation (MFG Unlocker, and an INT8 accelerator for RTX 20 and 30), Streamline and Reflex, FSR and XeSS, DualSense triggers and haptics, built-in ultrawide, mouse and keyboard with an in-game controls editor (F10).",
+      "badge": "NVIDIA RTX",
+      "recommendFor": "nvidia",
+      "recommendWhy": "VODKA is built and tested for NVIDIA GeForce RTX cards only",
+      "licence": "GPL-3.0-or-later",
+      "terms": [
+        {
+          "name": "VODKA",
+          "licence": "GPL-3.0-or-later",
+          "url": "https://github.com/skuza-oss/vodka/blob/v0.5.4/LICENSE",
+          "from": "runner",
+          "note": "Its package also carries its author's own launcher under the same licence; XSEmu does not run it."
+        },
+        {
+          "name": "Replacement shaders made from game files",
+          "licence": "unknown",
+          "from": "package",
+          "note": "Compiled from a game's own shader programs; they carry no licence of their own."
+        },
+        {
+          "name": "D3D12 Memory Allocator",
+          "licence": "MIT",
+          "url": "https://github.com/GPUOpen-LibrariesAndSDKs/D3D12MemoryAllocator/blob/master/LICENSE.txt",
+          "from": "package",
+          "note": "Built into vodka.exe; its licence is in the package's licenses folder."
+        },
+        {
+          "name": "libdeflate 1.27",
+          "licence": "MIT",
+          "url": "https://github.com/skuza-oss/vodka/blob/7c48fd881afb6aaca5a5056d15de48be23c5f0e1/third-party/libdeflate-1.27/COPYING",
+          "from": "package",
+          "note": "Built into vodka.exe."
+        },
+        {
+          "name": "Opus 1.5.2",
+          "licence": "BSD-3-Clause",
+          "url": "https://github.com/skuza-oss/vodka/blob/7c48fd881afb6aaca5a5056d15de48be23c5f0e1/third-party/opus-1.5.2/COPYING",
+          "from": "package",
+          "note": "Built into vodka.exe."
+        },
+        {
+          "name": "Ultrawide mod",
+          "licence": "unknown",
+          "from": "package",
+          "note": "Built into vodka.exe; its repository carries no licence."
+        },
+        {
+          "name": "Rust crates built into vodka.exe",
+          "licence": "Each crate's own licence, not recorded per crate",
+          "url": "https://github.com/skuza-oss/vodka/blob/v0.5.4/Cargo.lock",
+          "from": "package",
+          "note": "Its Cargo.lock lists them."
+        },
+        {
+          "name": "Microsoft DirectX 12 Agility SDK 1.620.2",
+          "licence": "Microsoft Software License Terms (DirectX), with MIT for its code",
+          "url": "https://www.nuget.org/packages/Microsoft.Direct3D.D3D12/1.620.2/License",
+          "from": "fetch"
+        },
+        {
+          "name": "SDL3 3.4.20",
+          "licence": "Zlib",
+          "url": "https://github.com/libsdl-org/SDL/blob/release-3.4.20/LICENSE.txt",
+          "from": "fetch"
+        },
+        {
+          "name": "NVIDIA DLSS 310.9.16",
+          "licence": "NVIDIA RTX SDKs License",
+          "url": "https://github.com/NVIDIA/DLSS/blob/v310.9.16/LICENSE.txt",
+          "from": "fetch",
+          "note": "Super resolution and ray reconstruction."
+        },
+        {
+          "name": "NVIDIA Streamline 2.14.16",
+          "licence": "MIT (Streamline's licence)",
+          "url": "https://github.com/NVIDIA-RTX/Streamline/blob/v2.14.16/license.txt",
+          "from": "fetch"
+        },
+        {
+          "name": "NVIDIA DLSS frame generation runtime",
+          "licence": "NVIDIA RTX SDKs License",
+          "url": "https://github.com/NVIDIA/DLSS/blob/v310.9.16/LICENSE.txt",
+          "from": "fetch",
+          "note": "From Streamline 2.14.16."
+        },
+        {
+          "name": "NVIDIA Reflex",
+          "licence": "NVIDIA Reflex SDK License",
+          "url": "https://github.com/NVIDIA-RTX/Streamline/blob/v2.14.16/external/reflex-sdk-vk/reflex.license.txt",
+          "from": "fetch"
+        },
+        {
+          "name": "DLSS INT8 accelerator 0.4.3-bugfix2",
+          "licence": "MIT",
+          "url": "https://github.com/sdli1995/dlssg_for_sm86/releases/tag/0.4.3-bugfix2",
+          "from": "fetch",
+          "note": "Its own code; its LICENSE.md comes in the release archive and is put beside it."
+        },
+        {
+          "name": "NVIDIA DLSS runtimes in the DLSS INT8 accelerator",
+          "licence": "NVIDIA RTX SDKs License",
+          "url": "https://github.com/NVIDIA/DLSS/blob/main/LICENSE.txt",
+          "from": "fetch",
+          "note": "Unmodified NVIDIA runtimes it carries."
+        },
+        {
+          "name": "Kernel images derived from NVIDIA's in the DLSS INT8 accelerator",
+          "licence": "unknown",
+          "from": "fetch",
+          "note": "Its THIRD_PARTY_NOTICES.txt does not settle their terms."
+        },
+        {
+          "name": "MFG Unlocker 1.7.3",
+          "licence": "MIT",
+          "url": "https://github.com/dashdogy/MFG-Unlocker/blob/v1.7.3/LICENSE",
+          "from": "fetch"
+        },
+        {
+          "name": "Intel XeSS frame generation program data in MFG Unlocker",
+          "licence": "Intel's XeSS SDK terms",
+          "url": "https://github.com/dashdogy/MFG-Unlocker/blob/v1.7.3/NOTICE.md",
+          "from": "fetch"
+        },
+        {
+          "name": "Dear ImGui, MinHook and Ultimate ASI Loader in MFG Unlocker",
+          "licence": "Their own licences, which its NOTICE.md names",
+          "url": "https://github.com/dashdogy/MFG-Unlocker/blob/v1.7.3/NOTICE.md",
+          "from": "fetch"
+        },
+        {
+          "name": "AMD FidelityFX SDK 2.4.0",
+          "licence": "AMD FidelityFX SDK License (binary redistribution)",
+          "url": "https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/blob/v2.4.0/Kits/FidelityFX/docs/license.md",
+          "from": "fetch"
+        },
+        {
+          "name": "Intel XeSS SDK 3.0.2",
+          "licence": "Intel Simplified Software License",
+          "url": "https://github.com/intel/xess/blob/v3.0.2/LICENSE.txt",
+          "from": "fetch"
+        },
+        {
+          "name": "Microsoft D3DCompiler 47",
+          "licence": "Microsoft Windows SDK License Terms",
+          "url": "https://learn.microsoft.com/en-us/legal/windows-sdk/license",
+          "from": "fetch",
+          "note": "On Linux only: put into the runner's Wine prefix from Microsoft's Windows SDK."
+        }
+      ],
+      "note": "Its author's release package from GitHub, unchanged, checked against its SHA-256. The package leaves Microsoft's Direct3D 12 Agility SDK (which it needs to start), SDL3, NVIDIA's DLSS and Streamline, the DLSS INT8 accelerator, MFG Unlocker, AMD's FSR and Intel's XeSS for its own launcher to download; XSEmu Reloaded fetches the same files, at the versions and SHA-256s that launcher pins, from their publishers when it installs VODKA, each under its own licence: about 620 MB the first time. It includes compiled replacement shaders made from game files. Its author builds and tests it on NVIDIA GeForce RTX cards only. On an NVIDIA card it needs a larger shader heap in the driver: XSEmu Reloaded checks it before every Play and sets it once you agree.",
+      "linux": {
+        "support": "experimental",
+        "note": "Experimental on Linux: its author ships only a Windows build for NVIDIA cards, which runs through Proton here, and nobody has reported it playing there yet.",
+        "wine": {
+          "winetricks": ["d3dcompiler_47"],
+          "prefixFiles": [
+            {
+              "url": "https://download.microsoft.com/download/38ab8f6d-3676-4860-ae84-3361308b9d7f/KIT_BUNDLE_WINDOWSSDK_MEDIACREATION/Installers/61d57a7a82309cd161a854a6f4619e52.cab",
+              "sha256": "3e56c1a0867aa04cbca948b3664fcac5d51275865cd044a45a3fd6ce636ee914",
+              "cabMember": "fil3585cb2ea5db13cc0838f8d06b5c9679",
+              "to": "windows/system32/d3dcompiler_47.dll",
+              "replaces": ["e994847e01a6f1e4cbdc5a864616ac262f67ee4f14db194984661a8d927ab7f4"]
+            }
+          ],
+          "environment": ["VKD3D_CONFIG=pipeline_library_app_cache"],
+          "nvidiaEnvironment": [
+            "PROTON_FORCE_NVAPI=1",
+            "VKD3D_FILTER_DEVICE_NAME=NVIDIA",
+            "DXVK_FILTER_DEVICE_NAME=NVIDIA",
+            "__GL_SHADER_DISK_CACHE=1",
+            "__GL_SHADER_DISK_CACHE_SKIP_CLEANUP=1",
+            "__GL_SHADER_DISK_CACHE_PATH={runnerDir}/cache/gl-shader-cache"
+          ],
+          "amdEnvironment": ["AMD_VULKAN_ICD=RADV", "PROTON_FSR4_UPGRADE=1"],
+          "skipSetup": ["nvidiaProfile"]
+        }
+      },
+      "install": "release",
+      "releaseTag": "v0.5.4",
+      "assetName": "vodka-win64.zip",
+      "assetSha256": "390db9da2c6b7a8dfd61b92788b3648462d8c8716c157499d5423fb32dea4381",
+      "fetches": [
+        {
+          "url": "https://api.nuget.org/v3-flatcontainer/microsoft.direct3d.d3d12/1.620.2/microsoft.direct3d.d3d12.1.620.2.nupkg",
+          "sha256": "70a6d47d335b4a15180544c01a35b84474522a369dc582d85fe057313a3aeaa0",
+          "to": "D3D12/D3D12Core.dll",
+          "member": "build/native/bin/x64/D3D12Core.dll",
+          "archiveSha256": "70489669c2bbeaf318b62d72b0ac3e753d521387bfc848c9763791c4e920bfcc"
+        },
+        {
+          "url": "https://api.nuget.org/v3-flatcontainer/microsoft.direct3d.d3d12/1.620.2/microsoft.direct3d.d3d12.1.620.2.nupkg",
+          "sha256": "c30b054818f141f016901bbb6260069bed3bdb0ee30bbad52f389258ec1a50af",
+          "to": "D3D12/LICENSE.txt",
+          "member": "LICENSE.txt",
+          "archiveSha256": "70489669c2bbeaf318b62d72b0ac3e753d521387bfc848c9763791c4e920bfcc"
+        },
+        {
+          "url": "https://api.nuget.org/v3-flatcontainer/microsoft.direct3d.d3d12/1.620.2/microsoft.direct3d.d3d12.1.620.2.nupkg",
+          "sha256": "903df5512f7d02609fed0c780a9b704f5a3eeb6e4d84ebe42a29845c81899a3c",
+          "to": "D3D12/LICENSE-CODE.txt",
+          "member": "LICENSE-CODE.txt",
+          "archiveSha256": "70489669c2bbeaf318b62d72b0ac3e753d521387bfc848c9763791c4e920bfcc"
+        },
+        {
+          "url": "https://github.com/libsdl-org/SDL/releases/download/release-3.4.20/SDL3-3.4.20-win32-x64.zip",
+          "sha256": "66844f10251cc1c10619ed5d8e4e3224f564900ee6d69ba87d63de782addae40",
+          "to": "SDL3.dll",
+          "member": "SDL3.dll",
+          "archiveSha256": "368bed8b24e44ad9ea372990814f2343fcfb9e468abb7f8f4a3bc146c7304752"
+        },
+        {
+          "url": "https://github.com/libsdl-org/SDL/releases/download/release-3.4.20/SDL3-3.4.20-win32-x64.zip",
+          "sha256": "1c040b8271b37e5076359f8fd54240e371114112924d2df81ef87c7d6a1dfdfd",
+          "to": "sdl3-license.txt",
+          "member": "LICENSE.txt",
+          "archiveSha256": "368bed8b24e44ad9ea372990814f2343fcfb9e468abb7f8f4a3bc146c7304752"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/NVIDIA/DLSS/9981c6350dc58c0ce21f024fd65e31e851c31689/lib/Windows_x86_64/rel/nvngx_dlss.dll",
+          "sha256": "d00b5b0ab29c3ca101b70c3a5ecb3a01b7ef33766a3383a28a18623083e6123e",
+          "to": "dlss/nvngx_dlss.dll"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/NVIDIA/DLSS/9981c6350dc58c0ce21f024fd65e31e851c31689/lib/Windows_x86_64/rel/nvngx_dlssd.dll",
+          "sha256": "b49435ae346f227feafe7bbe937d88277ea0ee7323975ec06488f377fdb46cee",
+          "to": "dlss/nvngx_dlssd.dll"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/NVIDIA/DLSS/9981c6350dc58c0ce21f024fd65e31e851c31689/LICENSE.txt",
+          "sha256": "d4216e39ebef5f9b50a6712ebb37beeb5379862a67733a9999c651f21592aaf0",
+          "to": "dlss/LICENSE.txt"
+        },
+        {
+          "url": "https://github.com/sdli1995/dlssg_for_sm86/releases/download/0.4.3-bugfix2/dlssg-release-0.4.3-bugfix2-x64.zip",
+          "sha256": "898190fe1521027cd6b3a2a881a2558a993be7dbf9c94ec90c6128e36f634a56",
+          "to": "dlss-int8/dlssg_sm86.dll",
+          "member": "version.dll",
+          "archiveSha256": "032735c063d372d52961ca4583d449fa2f800be74d5d6373da3ee9b574bc0860"
+        },
+        {
+          "url": "https://github.com/sdli1995/dlssg_for_sm86/releases/download/0.4.3-bugfix2/dlssg-release-0.4.3-bugfix2-x64.zip",
+          "sha256": "2e73ff16db16cf75bd9aecfdbe918520c112db4595572602bab0be311e472fdb",
+          "to": "dlss-int8/dlssg_sm86/backend/sm86_backend.dll",
+          "member": "dlssg_sm86/backend/sm86_backend.dll",
+          "archiveSha256": "032735c063d372d52961ca4583d449fa2f800be74d5d6373da3ee9b574bc0860"
+        },
+        {
+          "url": "https://github.com/sdli1995/dlssg_for_sm86/releases/download/0.4.3-bugfix2/dlssg-release-0.4.3-bugfix2-x64.zip",
+          "sha256": "1b98a185873edefbfac0fbc2874b1da85289b84c963d340f87c7cc5e7eaff7b3",
+          "to": "dlss-int8/dlssg_sm86/kernels/fg_kernels.dll",
+          "member": "dlssg_sm86/kernels/fg_kernels.dll",
+          "archiveSha256": "032735c063d372d52961ca4583d449fa2f800be74d5d6373da3ee9b574bc0860"
+        },
+        {
+          "url": "https://github.com/sdli1995/dlssg_for_sm86/releases/download/0.4.3-bugfix2/dlssg-release-0.4.3-bugfix2-x64.zip",
+          "sha256": "cadee1aa6db3907babdc3285da2aebc4553d92b89c38ba3eae8abd8bba1bea72",
+          "to": "dlss-int8/dlssg_sm86/runtime/nvngx_dlssg.dll",
+          "member": "dlssg_sm86/runtime/nvngx_dlssg.dll",
+          "archiveSha256": "032735c063d372d52961ca4583d449fa2f800be74d5d6373da3ee9b574bc0860"
+        },
+        {
+          "url": "https://github.com/sdli1995/dlssg_for_sm86/releases/download/0.4.3-bugfix2/dlssg-release-0.4.3-bugfix2-x64.zip",
+          "sha256": "858ccff96360c3098db9264cd6f13d04a027e09b6ce7ad5bbc297570e824b4f2",
+          "to": "dlss-int8/dlssg_sm86/sr/nvngx_dlss.dll",
+          "member": "dlssg_sm86/sr/nvngx_dlss.dll",
+          "archiveSha256": "032735c063d372d52961ca4583d449fa2f800be74d5d6373da3ee9b574bc0860"
+        },
+        {
+          "url": "https://github.com/sdli1995/dlssg_for_sm86/releases/download/0.4.3-bugfix2/dlssg-release-0.4.3-bugfix2-x64.zip",
+          "sha256": "da77fb2ee39137145545511b68a179c85942b32615ddc615dcc4807a9c48801c",
+          "to": "dlss-int8/dlssg_sm86/sr/sr_kernels.dll",
+          "member": "dlssg_sm86/sr/sr_kernels.dll",
+          "archiveSha256": "032735c063d372d52961ca4583d449fa2f800be74d5d6373da3ee9b574bc0860"
+        },
+        {
+          "url": "https://github.com/sdli1995/dlssg_for_sm86/releases/download/0.4.3-bugfix2/dlssg-release-0.4.3-bugfix2-x64.zip",
+          "sha256": "8be37e0da7a04852a84e45315f7d231ca59a3c3c71f6b4ea9680e883966b3cbf",
+          "to": "dlss-int8/dlssg_sm86/rr/nvngx_dlssd.dll",
+          "member": "dlssg_sm86/rr/nvngx_dlssd.dll",
+          "archiveSha256": "032735c063d372d52961ca4583d449fa2f800be74d5d6373da3ee9b574bc0860"
+        },
+        {
+          "url": "https://github.com/sdli1995/dlssg_for_sm86/releases/download/0.4.3-bugfix2/dlssg-release-0.4.3-bugfix2-x64.zip",
+          "sha256": "66450c1e516c8341323adb95eb4b872b8165ee6bec0edc0c7919368c94d4cc7a",
+          "to": "dlss-int8/dlssg_sm86/rr/rr_kernels.dll",
+          "member": "dlssg_sm86/rr/rr_kernels.dll",
+          "archiveSha256": "032735c063d372d52961ca4583d449fa2f800be74d5d6373da3ee9b574bc0860"
+        },
+        {
+          "url": "https://github.com/sdli1995/dlssg_for_sm86/releases/download/0.4.3-bugfix2/dlssg-release-0.4.3-bugfix2-x64.zip",
+          "sha256": "7537220f50c6430d953eda8bff01f0817014e604cb3607f3b62c786d070d8570",
+          "to": "dlss-int8/LICENSE.md",
+          "member": "LICENSE.md",
+          "archiveSha256": "032735c063d372d52961ca4583d449fa2f800be74d5d6373da3ee9b574bc0860"
+        },
+        {
+          "url": "https://github.com/sdli1995/dlssg_for_sm86/releases/download/0.4.3-bugfix2/dlssg-release-0.4.3-bugfix2-x64.zip",
+          "sha256": "4963071aad4988b4b2323a35eb36ae0fbb23faba3d50be03cf0d85313f5206b9",
+          "to": "dlss-int8/THIRD_PARTY_NOTICES.txt",
+          "member": "THIRD_PARTY_NOTICES.txt",
+          "archiveSha256": "032735c063d372d52961ca4583d449fa2f800be74d5d6373da3ee9b574bc0860"
+        },
+        {
+          "url": "https://github.com/NVIDIA-RTX/Streamline/releases/download/v2.14.16/streamline-sdk-v2.14.16.zip",
+          "sha256": "b1d7395aebd7b9722841d64dcf7433680020b6a8e421f851c16d5ba0c2182edf",
+          "to": "streamline/sl.interposer.dll",
+          "member": "bin/x64/sl.interposer.dll",
+          "archiveSha256": "32041e51db0cab709a271b72a352281b690c2abbd669a827809401a5dd23956b"
+        },
+        {
+          "url": "https://github.com/NVIDIA-RTX/Streamline/releases/download/v2.14.16/streamline-sdk-v2.14.16.zip",
+          "sha256": "38eea3b4209afc455636ea372b5933d65fcc13becec6c84d101dcfc4d8648f75",
+          "to": "streamline/sl.common.dll",
+          "member": "bin/x64/sl.common.dll",
+          "archiveSha256": "32041e51db0cab709a271b72a352281b690c2abbd669a827809401a5dd23956b"
+        },
+        {
+          "url": "https://github.com/NVIDIA-RTX/Streamline/releases/download/v2.14.16/streamline-sdk-v2.14.16.zip",
+          "sha256": "3ed9538df724993bea8a050195a6a78b9c8c8a566d5b05ade477aab3c390e90f",
+          "to": "streamline/sl.dlss_g.dll",
+          "member": "bin/x64/sl.dlss_g.dll",
+          "archiveSha256": "32041e51db0cab709a271b72a352281b690c2abbd669a827809401a5dd23956b"
+        },
+        {
+          "url": "https://github.com/NVIDIA-RTX/Streamline/releases/download/v2.14.16/streamline-sdk-v2.14.16.zip",
+          "sha256": "443577e869352436ff7ec8f4d9c90418d3e95368436ce219261e0f4f07a38122",
+          "to": "streamline/sl.reflex.dll",
+          "member": "bin/x64/sl.reflex.dll",
+          "archiveSha256": "32041e51db0cab709a271b72a352281b690c2abbd669a827809401a5dd23956b"
+        },
+        {
+          "url": "https://github.com/NVIDIA-RTX/Streamline/releases/download/v2.14.16/streamline-sdk-v2.14.16.zip",
+          "sha256": "5698c38e722318681f215c9fe68e45b9bedd51378acc699d8eee26e961e57770",
+          "to": "streamline/sl.pcl.dll",
+          "member": "bin/x64/sl.pcl.dll",
+          "archiveSha256": "32041e51db0cab709a271b72a352281b690c2abbd669a827809401a5dd23956b"
+        },
+        {
+          "url": "https://github.com/NVIDIA-RTX/Streamline/releases/download/v2.14.16/streamline-sdk-v2.14.16.zip",
+          "sha256": "8d59d49b36410dd6b62fef2503a5871d347415bd85d943fa0848563a95dd50c7",
+          "to": "streamline/nvngx_dlssg.dll",
+          "member": "bin/x64/nvngx_dlssg.dll",
+          "archiveSha256": "32041e51db0cab709a271b72a352281b690c2abbd669a827809401a5dd23956b"
+        },
+        {
+          "url": "https://github.com/NVIDIA-RTX/Streamline/releases/download/v2.14.16/streamline-sdk-v2.14.16.zip",
+          "sha256": "7b6f23e7d6f3ad6292f9308d2b42cdc3d82ae4e9b2abb55f230279d83bedd43d",
+          "to": "streamline/license.txt",
+          "member": "license.txt",
+          "archiveSha256": "32041e51db0cab709a271b72a352281b690c2abbd669a827809401a5dd23956b"
+        },
+        {
+          "url": "https://github.com/NVIDIA-RTX/Streamline/releases/download/v2.14.16/streamline-sdk-v2.14.16.zip",
+          "sha256": "cb251639994465f31d2178c16acedf1ff4f9cef1c370a09782ed36d4c86c1dca",
+          "to": "streamline/3rd-party-licenses.md",
+          "member": "3rd-party-licenses.md",
+          "archiveSha256": "32041e51db0cab709a271b72a352281b690c2abbd669a827809401a5dd23956b"
+        },
+        {
+          "url": "https://github.com/NVIDIA-RTX/Streamline/releases/download/v2.14.16/streamline-sdk-v2.14.16.zip",
+          "sha256": "3027f23ca5a46dd9cb8183fbd522983a86f64d7daac5982912bf9f214671f294",
+          "to": "streamline/nvngx_dlss.license.txt",
+          "member": "bin/x64/nvngx_dlss.license.txt",
+          "archiveSha256": "32041e51db0cab709a271b72a352281b690c2abbd669a827809401a5dd23956b"
+        },
+        {
+          "url": "https://github.com/NVIDIA-RTX/Streamline/releases/download/v2.14.16/streamline-sdk-v2.14.16.zip",
+          "sha256": "ebf83c07fb3b2939908c3795d887afde3161c89a28ba391724efc784ce1bdabe",
+          "to": "streamline/reflex.license.txt",
+          "member": "bin/x64/reflex.license.txt",
+          "archiveSha256": "32041e51db0cab709a271b72a352281b690c2abbd669a827809401a5dd23956b"
+        },
+        {
+          "url": "https://github.com/dashdogy/MFG-Unlocker/releases/download/v1.7.3/MFGUnlocker-v1.7.3.zip",
+          "sha256": "ae31d1d40ad47c017e7a61c94b40ee828475ebc544bf4a84711c70b7fa46db7c",
+          "to": "mfg/MFGUnlocker.dll",
+          "member": "MFGUnlocker.dll",
+          "archiveSha256": "004a22747fd00aa0ea906b5d9a6f2f7ef35578631b7f3849da73cba811cd1222"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/dashdogy/MFG-Unlocker/753953773d4925bece82f92f191d0747b9973105/LICENSE",
+          "sha256": "433da96087fd9b91afd44c6350ca92da53167c9636a0a71e428f71036d8c372f",
+          "to": "mfg/LICENSE"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/dashdogy/MFG-Unlocker/753953773d4925bece82f92f191d0747b9973105/NOTICE.md",
+          "sha256": "5e62fd8b80e448996c61db08e8cfaa623b2152c39172056fede57556ecb6ec8f",
+          "to": "mfg/NOTICE.md"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/7539ae8b6568ad29ed78a753404351daf3b5cca7/Kits/FidelityFX/signedbin/amd_fidelityfx_loader_dx12.dll",
+          "sha256": "e2191d3c0828be45eb8affd4e3ec0378f2293adc345b772a7170edcf3b021ecb",
+          "to": "fsr/amd_fidelityfx_loader_dx12.dll"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/7539ae8b6568ad29ed78a753404351daf3b5cca7/Kits/FidelityFX/signedbin/amd_fidelityfx_upscaler_dx12.dll",
+          "sha256": "aad4fccccb29084a655f9a4f9f613bd22c8c03fb4a0f8840148cc6543b4ccace",
+          "to": "fsr/amd_fidelityfx_upscaler_dx12.dll"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/7539ae8b6568ad29ed78a753404351daf3b5cca7/Kits/FidelityFX/signedbin/amd_fidelityfx_framegeneration_dx12.dll",
+          "sha256": "e6843252f58b0341a0d80f6a20bc0d840643ee95bc48c22cac08745344577bb6",
+          "to": "fsr/amd_fidelityfx_framegeneration_dx12.dll"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/7539ae8b6568ad29ed78a753404351daf3b5cca7/Kits/FidelityFX/docs/license.md",
+          "sha256": "32357259b965d6a8001e9e508ba60eda6034027c5923a7d226ffbaff813c2bfb",
+          "to": "fsr/LICENSE.md"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/skuza-oss/vodka/7c48fd881afb6aaca5a5056d15de48be23c5f0e1/third-party/libdeflate-1.27/COPYING",
+          "sha256": "4ad69099cb4374836fd27583d9991e2838cd86b6e4666ab26b2d32582c91e73a",
+          "to": "licenses/libdeflate-COPYING.txt"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/skuza-oss/vodka/7c48fd881afb6aaca5a5056d15de48be23c5f0e1/third-party/opus-1.5.2/COPYING",
+          "sha256": "01e1167d54a096d123cf6dfbbeb19587278845c6481d2d66d545669846079551",
+          "to": "licenses/opus-COPYING.txt"
+        },
+        {
+          "url": "https://github.com/intel/xess/releases/download/v3.0.2/XeSS_SDK_3.0.2.zip",
+          "sha256": "251659dd84a3e84de67c886a4186e01f3eca49b00641906fe38bb6b807e5d5b7",
+          "to": "xess/libxess.dll",
+          "member": "bin/libxess.dll",
+          "archiveSha256": "88b8a373f30e33f3558a77a93e634f11b8132fc3047ea1a8edeead32b8471990"
+        },
+        {
+          "url": "https://github.com/intel/xess/releases/download/v3.0.2/XeSS_SDK_3.0.2.zip",
+          "sha256": "ec5e0c65e075570c6ede72618bb666d0be0c2e10b2ea9762c0fe8cb8e375ab27",
+          "to": "xess/libxess_fg.dll",
+          "member": "bin/libxess_fg.dll",
+          "archiveSha256": "88b8a373f30e33f3558a77a93e634f11b8132fc3047ea1a8edeead32b8471990"
+        },
+        {
+          "url": "https://github.com/intel/xess/releases/download/v3.0.2/XeSS_SDK_3.0.2.zip",
+          "sha256": "d2030dcd694fda8f2ec7e044b13e6db8f0b56d4ba9113a5efad334e3f3ded8c7",
+          "to": "xess/libxell.dll",
+          "member": "bin/libxell.dll",
+          "archiveSha256": "88b8a373f30e33f3558a77a93e634f11b8132fc3047ea1a8edeead32b8471990"
+        },
+        {
+          "url": "https://github.com/intel/xess/releases/download/v3.0.2/XeSS_SDK_3.0.2.zip",
+          "sha256": "784be42c39a4a4d03cf85d88e15e59d75828fca773ce45b8dbfffbd7eaf208df",
+          "to": "xess/LICENSE.txt",
+          "member": "LICENSE.txt",
+          "archiveSha256": "88b8a373f30e33f3558a77a93e634f11b8132fc3047ea1a8edeead32b8471990"
+        },
+        {
+          "url": "https://github.com/intel/xess/releases/download/v3.0.2/XeSS_SDK_3.0.2.zip",
+          "sha256": "e8d8899dbfc4de0e8ca25560be9358e03c1405d7c956d20a1838c3c709b9b51c",
+          "to": "xess/third-party-programs.txt",
+          "member": "third-party-programs.txt",
+          "archiveSha256": "88b8a373f30e33f3558a77a93e634f11b8132fc3047ea1a8edeead32b8471990"
+        }
+      ],
+      "executable": "vodka.exe",
+      "launchArgs": ["run", "{gameExe}", "--execute", "--console", "{console}"],
+      "environment": [
+        "LARP_CACHE_DIR={runnerDir}/cache",
+        "LARP_DATA_DIR={runnerDir}/data",
+        "LARP_MNK_BINDINGS={runnerDir}/bindings.ini",
+        "LARP_DLSS_PATH={installDir}\\dlss",
+        "LARP_FSR_PATH={installDir}\\fsr",
+        "LARP_XESS_PATH={installDir}\\xess",
+        "LARP_STREAMLINE_DIR={installDir}\\streamline",
+        "LARP_DLSS_INT8_DIR={installDir}\\dlss-int8",
+        "LARP_SHADER_REPLACE={installDir}\\shader-replace"
+      ],
+      "clearEnvironment": [
+        "LARP_AFTERMATH",
+        "LARP_AFTERMATH_PATH",
+        "LARP_AIM_VIGNETTE",
+        "LARP_ALIAS_DIRECT",
+        "LARP_ALIAS_OVERLAP_LIMIT",
+        "LARP_ALIAS_POOL_DUMP",
+        "LARP_ALIAS_SHARE",
+        "LARP_ARENA_KEEP",
+        "LARP_ASK_WHY",
+        "LARP_ASYNC_COMPUTE",
+        "LARP_AUDIO_ASYNC",
+        "LARP_AUDIO_BUFFER_MS",
+        "LARP_AUDIO_PRIORITY",
+        "LARP_AUDIT_DIR",
+        "LARP_AUDIT_MAX_WAVE",
+        "LARP_AUDIT_OUT",
+        "LARP_BCPACK_OLD_BC7",
+        "LARP_BORDERLESS_COMPOSED",
+        "LARP_BORDERLESS_EXACT",
+        "LARP_BORDERLESS_STRETCH",
+        "LARP_BURY_LAG",
+        "LARP_CAPTURE",
+        "LARP_CAPTURE_FRAMES",
+        "LARP_CAPTURE_FULLRES",
+        "LARP_CAPTURE_SCENE",
+        "LARP_CAPTURE_WORLD",
+        "LARP_CAPTURE_WORLD_EVERY",
+        "LARP_CARD_TIMES",
+        "LARP_CARD_WAIT",
+        "LARP_CARD_WAIT_BOUND_S",
+        "LARP_CLASSIFIER_UINT",
+        "LARP_CLZERO_STATS",
+        "LARP_COALESCE_SENDS",
+        "LARP_COLD_SKIP",
+        "LARP_CONTROLS",
+        "LARP_CORES",
+        "LARP_CULL_FIRST",
+        "LARP_D3D12_DEBUG",
+        "LARP_D3D12_DRED",
+        "LARP_D3D12_GBV",
+        "LARP_DARK_EDGES",
+        "LARP_DEFLATE_SRC",
+        "LARP_DENORMALS",
+        "LARP_DEPTH_OF_FIELD",
+        "LARP_DIRTY_4K",
+        "LARP_DISPLAY_MODE",
+        "LARP_DLSS_INT8",
+        "LARP_DLSS_INT8_FG",
+        "LARP_DLSS_JITTER",
+        "LARP_DLSS_LOG",
+        "LARP_DLSS_PRESET",
+        "LARP_DRIVER_CACHE_TRIM",
+        "LARP_DSTORAGE_CACHE_CHECK",
+        "LARP_DSTORAGE_CACHE_GB",
+        "LARP_DSTORAGE_WORKERS",
+        "LARP_DS_HAPTICS",
+        "LARP_DS_LIGHTBAR",
+        "LARP_DS_SDL",
+        "LARP_DS_TOUCHPAD",
+        "LARP_DS_TRIGGERS",
+        "LARP_DS_TRIGGER_RUMBLE",
+        "LARP_DS_TRIGGER_STRENGTH",
+        "LARP_DUALSENSE",
+        "LARP_DUMP_DRAW_BYTES",
+        "LARP_DUMP_TARGETS",
+        "LARP_DXIL",
+        "LARP_EMIT_DUMP",
+        "LARP_EPOCH_SHIFT",
+        "LARP_F16_NATIVE",
+        "LARP_FILLED_LEVELS",
+        "LARP_FIRST_PERSON",
+        "LARP_FRAME_GENERATION",
+        "LARP_FRAME_GENERATOR",
+        "LARP_FRAME_RATE",
+        "LARP_GAME_DIR",
+        "LARP_GPU_TIMING",
+        "LARP_GUARD_HOT",
+        "LARP_HAPTICS_GAIN_DB",
+        "LARP_HAPTICS_LOG",
+        "LARP_HDR",
+        "LARP_HDR_MAX_NITS",
+        "LARP_HDR_PAPER_WHITE",
+        "LARP_HEAP_CHECK",
+        "LARP_HEAP_COALESCE",
+        "LARP_HEAP_SCATTER",
+        "LARP_HEAT_HAZE",
+        "LARP_HOST_FLOAT",
+        "LARP_HOST_MAX_WAVE",
+        "LARP_HOST_NVIDIA",
+        "LARP_INFLATE",
+        "LARP_INPUT_SCRIPT",
+        "LARP_INTERP_HIGH_HALF",
+        "LARP_KEPT_CHECK",
+        "LARP_KEPT_MIPS_MB",
+        "LARP_LAZY_PIPELINES",
+        "LARP_LEAVE_OUT",
+        "LARP_LIGHT_REFRESH",
+        "LARP_LOG",
+        "LARP_LOOP_REPORT",
+        "LARP_MEM_LOG",
+        "LARP_MESH_EDGE_FLAGS",
+        "LARP_MESH_EXACT",
+        "LARP_MFG_STREAMLINE_MOST",
+        "LARP_MFG_UNLOCKER",
+        "LARP_MIP_BIAS",
+        "LARP_MNK",
+        "LARP_MODS_DIR",
+        "LARP_MOUSE_RAW_THREAD",
+        "LARP_NAME_OBJECTS",
+        "LARP_NOTE_BUFFERS",
+        "LARP_NO_MODS",
+        "LARP_NO_TEARING",
+        "LARP_ONE_QUEUE",
+        "LARP_OPT_FEED_UNLOCKED",
+        "LARP_OPT_RELEASE_HELD",
+        "LARP_OPT_VIEW_MIRROR",
+        "LARP_OPUS",
+        "LARP_OPUS_SRC",
+        "LARP_OVERLAY_THEME",
+        "LARP_OWNED",
+        "LARP_PAD_EFFECTS_LOG",
+        "LARP_PAD_SECONDS",
+        "LARP_PATCH_CLZERO",
+        "LARP_PERF_OVERLAY",
+        "LARP_PIPELINE_WORKERS",
+        "LARP_PIX",
+        "LARP_PLACE_MOVE",
+        "LARP_PRELOAD_CPU",
+        "LARP_PRELOAD_THREADS",
+        "LARP_PRIORITY_BOOST",
+        "LARP_PROMPTS",
+        "LARP_QUAD_VARIANT_WAIT",
+        "LARP_RECORD",
+        "LARP_RECORD_BACKLOG_MB",
+        "LARP_RECORD_CHUNK_MB",
+        "LARP_RECORD_CONSTANTS",
+        "LARP_RECORD_COPIES",
+        "LARP_RECORD_CROP",
+        "LARP_RECORD_DEPTH",
+        "LARP_RECORD_FIRST",
+        "LARP_RECORD_FLASH",
+        "LARP_RECORD_POOL_MB",
+        "LARP_RECORD_RING_MB",
+        "LARP_RECORD_TOGGLE_GB",
+        "LARP_REFLEX",
+        "LARP_REFLEX_WITH_XEFG",
+        "LARP_RELAUNCHED_FROM",
+        "LARP_RESIDENCY_ALIAS_POOL",
+        "LARP_RESOLUTION",
+        "LARP_RR",
+        "LARP_RR_CAMERA",
+        "LARP_RR_GBUFFER",
+        "LARP_RR_HIT",
+        "LARP_RR_PRESET",
+        "LARP_RR_PROBE",
+        "LARP_RR_PROBE_DIR",
+        "LARP_RR_TRANSLATION",
+        "LARP_RT",
+        "LARP_RT_FAST_TRACE",
+        "LARP_RT_POSITIONS_MB",
+        "LARP_RT_WHOLE",
+        "LARP_SDL_PATH",
+        "LARP_SEND_AS_PREPARED",
+        "LARP_SEND_AS_PREPARED_PARTS",
+        "LARP_SHADER_LOOP_LIMIT",
+        "LARP_SHADER_NAMES",
+        "LARP_SHADER_OPT",
+        "LARP_SHADER_SAVE",
+        "LARP_SHARPENER",
+        "LARP_SHARPENING",
+        "LARP_SKIP_PIPELINES",
+        "LARP_SLFG_NO_CAMERA",
+        "LARP_SL_BUFFERS",
+        "LARP_STACKS",
+        "LARP_STALL_S",
+        "LARP_STREAMED_FINAL_CHECK",
+        "LARP_SUBRENDER_WORKERS",
+        "LARP_SWEEP",
+        "LARP_TEST_HEATHAZE_DIR",
+        "LARP_TEXTURE_DETAIL",
+        "LARP_TEX_BLOCK_MB",
+        "LARP_TITLE_DENOISERS",
+        "LARP_TRACY_FINE",
+        "LARP_TRACY_WAIT",
+        "LARP_TURN_LIMIT",
+        "LARP_ULTRAWIDE",
+        "LARP_UPSCALER",
+        "LARP_UPSCALER_SCALE",
+        "LARP_VIEW_LIMIT",
+        "LARP_VIEW_SHAPES",
+        "LARP_VIEW_SHAPES_FRAMES",
+        "LARP_VIEW_STRIPES",
+        "LARP_VIGNETTE",
+        "LARP_VSYNC",
+        "LARP_WAIT_PIPELINES",
+        "LARP_WARP",
+        "LARP_WATCH_PICKS",
+        "LARP_WCHEAP_FINAL_CHECK",
+        "LARP_WEATHER_FIX",
+        "LARP_WRITERS",
+        "LARP_XESS_FG",
+        "LARP_XMA_HOLD_MS",
+        "LARP_XMA_REFILL"
+      ],
+      "options": [
+        {
+          "key": "skipIntro",
+          "label": "Skip the intro movies",
+          "description": "-skipToIIS, the game's own argument: it starts at its first interactive screen. On by default, as in VODKA's own launcher.",
+          "on": true,
+          "arguments": ["--", "-skipToIIS"]
+        },
+        {
+          "key": "mfgUnlocker",
+          "label": "MFG Unlocker",
+          "description": "LARP_MFG_UNLOCKER: loads MFG Unlocker (by dashdogy, in mfg\\) for DLSS frame generation through Streamline on GeForce RTX 20, 30 and 40 cards. VODKA's own launcher turns it on by default and closes the unlocker's own first-start menu; here it is off by default, and that menu opens over the game once. With DLSS INT8 on, the INT8 package does frame generation and the unlocker is not loaded.",
+          "on": false,
+          "environment": ["LARP_MFG_UNLOCKER={installDir}\\mfg\\MFGUnlocker.dll"]
+        },
+        {
+          "key": "ultrawide",
+          "label": "Ultrawide",
+          "description": "LARP_ULTRAWIDE=1: the ultrawide mod by outcome built into vodka.exe draws at the monitor's own shape (21:9, 32:9) with the HUD and menus fitted to it; its options are in ultrawide\\uw-options.ini in the install, made at its first start. Off by default.",
+          "on": false,
+          "environment": ["LARP_ULTRAWIDE=1"]
+        },
+        {
+          "key": "perfOverlay",
+          "label": "Performance panel at the start",
+          "description": "LARP_PERF_OVERLAY=1: the F9 panel (frame rate, frame time, video memory) is open from the start; F9 opens and closes it either way.",
+          "on": false,
+          "environment": ["LARP_PERF_OVERLAY=1"]
+        },
+        {
+          "key": "rtOff",
+          "label": "Ray tracing off",
+          "description": "LARP_RT=off: rays trace against an empty scene, only for a card without DXR. The game lights its world with ray tracing, so its lighting breaks and bloom washes out. Off by default (hardware ray tracing).",
+          "on": false,
+          "environment": ["LARP_RT=off"]
+        },
+        {
+          "key": "gpuDebug",
+          "label": "GPU crash data",
+          "description": "LARP_D3D12_DRED=1: Direct3D's device-removed data, so a crash names the command it stopped at in VODKA's log. Small CPU cost.",
+          "on": false,
+          "environment": ["LARP_D3D12_DRED=1"]
+        }
+      ],
+      "settings": [
+        {
+          "key": "resolution",
+          "label": "Resolution",
+          "description": "LARP_RESOLUTION: the size the game makes its window and back buffers at, once at the start. Default: the game's settings file (F10).",
+          "choices": [
+            {"label": "Default (F10's)", "value": ""},
+            {"label": "3840x2160", "value": "3840x2160"},
+            {"label": "2560x1440", "value": "2560x1440"},
+            {"label": "1920x1080", "value": "1920x1080"},
+            {"label": "1664x936", "value": "1664x936"},
+            {"label": "1280x720", "value": "1280x720"}
+          ],
+          "variable": "LARP_RESOLUTION"
+        },
+        {
+          "key": "frameRate",
+          "label": "Frame rate cap",
+          "description": "LARP_FRAME_RATE: the frame rate the game aims for, over the game's settings file. Default: the settings file's (F10).",
+          "choices": [
+            {"label": "Default (F10's)", "value": ""},
+            {"label": "30", "value": "30"},
+            {"label": "40", "value": "40"},
+            {"label": "60", "value": "60"}
+          ],
+          "variable": "LARP_FRAME_RATE"
+        },
+        {
+          "key": "dlssPreset",
+          "label": "DLSS preset",
+          "description": "LARP_DLSS_PRESET: DLSS's render preset (transformer M, L, K or J; CNN E and older). Default: K.",
+          "choices": [
+            {"label": "Default (K)", "value": ""},
+            {"label": "M", "value": "M"},
+            {"label": "L", "value": "L"},
+            {"label": "K", "value": "K"},
+            {"label": "J", "value": "J"},
+            {"label": "E", "value": "E"},
+            {"label": "D", "value": "D"},
+            {"label": "C", "value": "C"},
+            {"label": "B", "value": "B"},
+            {"label": "A", "value": "A"}
+          ],
+          "variable": "LARP_DLSS_PRESET"
+        },
+        {
+          "key": "dlssInt8",
+          "label": "DLSS INT8 (RTX 20 and 30)",
+          "description": "LARP_DLSS_INT8: the DLSS INT8 accelerator (sdli1995's dlssg_for_sm86, in dlss-int8\\) runs DLSS upscaling and ray reconstruction on the tensor cores' INT8 path on GeForce RTX 20 and 30 cards, and does DLSS frame generation itself there. Auto takes INT8 for ray reconstruction and the Performance modes; Preset M or L takes it for every quality mode. Default: off.",
+          "choices": [
+            {"label": "Off", "value": ""},
+            {"label": "Auto, precision", "value": "auto-precision"},
+            {"label": "Auto, performance", "value": "auto-performance"},
+            {"label": "Preset M, precision", "value": "m-int8"},
+            {"label": "Preset M, performance", "value": "m-perf"},
+            {"label": "Preset L, precision", "value": "l-int8"},
+            {"label": "Preset L, performance", "value": "l-perf"}
+          ],
+          "variable": "LARP_DLSS_INT8"
+        },
+        {
+          "key": "streamBudget",
+          "label": "Stream budget",
+          "description": "--stream-budget: the game's budget for streamed textures and geometry, for a card whose memory fills; it drops texture detail to fit. Default: the game's own.",
+          "choices": [
+            {"label": "Default (the game's)", "value": ""},
+            {"label": "2000 MB", "value": "2000"},
+            {"label": "2500 MB", "value": "2500"},
+            {"label": "3000 MB", "value": "3000"},
+            {"label": "4000 MB", "value": "4000"}
+          ],
+          "runnerArguments": ["--stream-budget", "{value}"]
+        },
+        {
+          "key": "cardBudget",
+          "label": "Card memory budget",
+          "description": "--card-budget: the video memory VODKA goes by, in place of the card's own where that is more: for a card other programs share, or to play as a smaller card. Default: the card's own.",
+          "choices": [
+            {"label": "Default (the card's)", "value": ""},
+            {"label": "4 GB", "value": "4096"},
+            {"label": "6 GB", "value": "6144"},
+            {"label": "8 GB", "value": "8192"},
+            {"label": "10 GB", "value": "10240"},
+            {"label": "12 GB", "value": "12288"}
+          ],
+          "runnerArguments": ["--card-budget", "{value}"]
+        },
+        {
+          "key": "dsTriggers",
+          "label": "DualSense adaptive triggers",
+          "description": "LARP_DS_TRIGGERS: the game's own trigger effects on a DualSense's L2 and R2, with its rumble and light bar. By default on while a DualSense is connected.",
+          "choices": [{"label": "Default (on with a DualSense)", "value": ""}, {"label": "Off", "value": "0"}],
+          "variable": "LARP_DS_TRIGGERS"
+        },
+        {
+          "key": "dsTriggerStrength",
+          "label": "DualSense trigger strength",
+          "description": "LARP_DS_TRIGGER_STRENGTH: how stiff the adaptive triggers feel. Default: strong, as on the console.",
+          "choices": [
+            {"label": "Default (strong)", "value": ""},
+            {"label": "Medium", "value": "medium"},
+            {"label": "Weak", "value": "weak"},
+            {"label": "Off", "value": "off"}
+          ],
+          "variable": "LARP_DS_TRIGGER_STRENGTH"
+        },
+        {
+          "key": "dsHaptics",
+          "label": "DualSense haptics",
+          "description": "LARP_DS_HAPTICS: the game's own haptic effects on a DualSense's actuators, over USB only. By default on while a DualSense is connected by cable.",
+          "choices": [{"label": "Default (on over USB)", "value": ""}, {"label": "Off", "value": "0"}],
+          "variable": "LARP_DS_HAPTICS"
+        }
+      ],
+      "setup": [
+        {
+          "key": "nvidiaProfile",
+          "label": "NVIDIA driver profile",
+          "description": "A driver profile against crashes with the graphics device removed on NVIDIA cards: a larger shader heap (setting 0x001ABC0F) for game_scarlett_master.exe, larp.exe and vodka.exe, in a profile named \"XSEmu Reloaded (larp)\". XSEmu Reloaded writes it itself with NVIDIA's driver settings API, as VODKA's own nvprofile command does for vodka.exe; Windows asks for administrator rights only if the driver refuses the write.",
+          "action": "Set NVIDIA driver profile",
+          "undoAction": "Remove NVIDIA driver profile",
+          "gpu": "nvidia",
+          "program": "{launcher}",
+          "check": {
+            "args": ["--nvidia-profile", "check"],
+            "exitCodes": {"0": "done", "4": "notDone", "3": "notApplicable"}
+          },
+          "apply": {
+            "args": ["--nvidia-profile", "apply"],
+            "exitCodes": {"0": "done", "1": "failed", "2": "needsAdmin", "3": "notApplicable"}
+          },
+          "undo": {
+            "args": ["--nvidia-profile", "remove"],
+            "exitCodes": {"0": "done", "1": "failed", "2": "needsAdmin", "3": "notApplicable"}
+          },
+          "elevate": "needsAdmin",
+          "checkEveryPlay": true
+        }
+      ],
+      "keys": [
+        {
+          "keys": "F10",
+          "action": "VODKA's settings menu: picture, upscaler, frame generation, screen effects and a live controls editor, kept for the next start; it also lets the mouse go"
+        },
+        {"keys": "F9", "action": "The performance panel: off, simple, full (frame rate, frame time, video memory, CPU)"}
+      ],
+      "cacheDir": "{runnerDir}/cache",
+      "mods": {"gameFiles": "linkedFolder", "plugins": {"into": "{installDir}/mods", "extensions": ["dll", "asi"]}},
+      "stop": "sysCommandClose",
+      "stopGraceMs": 10000,
+      "embed": "docked",
+      "tagPattern": "v\\d+\\.\\d+\\.\\d+",
+      "requireSha256": true
     }
   ]
 }

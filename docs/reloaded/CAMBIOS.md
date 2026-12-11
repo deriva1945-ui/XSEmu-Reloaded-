@@ -41,6 +41,12 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
 - La búsqueda de actualizaciones de runners muestra las **notas de la versión** antes de instalar.
   Nunca se instala nada sin que lo pulses.
 - La detección de instalaciones previas reconoce las dos variantes por su `BUILD.txt`.
+- **VODKA** (2026-12-11): vuelve al catálogo como runner alternativo, `vodka`, fijado a v0.5.4
+  (`vodka-win64.zip`, SHA-256 comprobado), fork de larp de skuza solo para NVIDIA GeForce RTX. Va
+  marcado para NVIDIA detrás de larp, que sigue siendo el recomendado. Se ejecuta `vodka.exe` (no su
+  lanzador Tauri) y, al instalarlo, se descargan los runtimes que su paquete no trae (Agility SDK,
+  SDL3, DLSS, Streamline, DLSS INT8, MFG Unlocker, FSR y XeSS) con los SHA-256 que fija su autor. El
+  perfil de NVIDIA es el mismo paso del lanzador, que ahora también incluye `vodka.exe`.
 
 ## Arreglo de NVIDIA
 

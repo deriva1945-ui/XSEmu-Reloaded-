@@ -29,7 +29,7 @@ constexpr quint32 kValue = 0x40000000;     // 1 GiB
 constexpr const char* kProfileName = "XSEmu Reloaded (larp)";
 constexpr const char* kCommand = "--nvidia-profile";
 
-QStringList executables(); // game_scarlett_master.exe, larp.exe
+QStringList executables(); // game_scarlett_master.exe, larp.exe, vodka.exe (VODKA, larp's fork)
 
 enum class Outcome { Done, Failed, NeedsAdmin, NotNvidia, NotDone };
 int exitCode(Outcome outcome);
