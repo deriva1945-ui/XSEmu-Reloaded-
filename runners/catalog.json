@@ -475,13 +475,49 @@
           "advanced": true,
           "choices": [{"label": "Default", "value": ""}, {"label": "streamline", "value": "streamline"}],
           "variable": "LARP_FG_BACKEND"
+        },
+        {
+          "key": "frameGeneration",
+          "label": "Frame generation",
+          "description": "LARP_FRAME_GENERATION: generated frames between the game's own (2x doubles the frames shown). Kept in larp's own settings.ini for this game (frame_generation), so the F10 menu shows the same value, and a change there shows here. DLSS frame generation needs an RTX 40 or 50 card (RTX 20 and 30 with the MFG unlocker) and Windows' hardware-accelerated GPU scheduling on; Reflex goes on with it.",
+          "choices": [
+            {"label": "Default (off)", "value": ""},
+            {"label": "Off", "value": "off"},
+            {"label": "2x", "value": "2x"},
+            {"label": "3x", "value": "3x"},
+            {"label": "4x", "value": "4x"}
+          ],
+          "variable": "LARP_FRAME_GENERATION"
+        },
+        {
+          "key": "frameGenerator",
+          "label": "Frame generator",
+          "description": "LARP_FRAME_GENERATOR: dlss (NVIDIA DLSS frame generation, RTX) or fsr (AMD FSR frame generation, any card). Kept in larp's own settings.ini for this game (frame_generator).",
+          "choices": [
+            {"label": "Default", "value": ""},
+            {"label": "DLSS", "value": "dlss"},
+            {"label": "FSR", "value": "fsr"}
+          ],
+          "variable": "LARP_FRAME_GENERATOR"
+        },
+        {
+          "key": "reflex",
+          "label": "NVIDIA Reflex",
+          "description": "LARP_REFLEX: lower input latency on NVIDIA cards; DLSS frame generation needs it on. Kept in larp's own settings.ini for this game (reflex).",
+          "choices": [
+            {"label": "Default", "value": ""},
+            {"label": "Off", "value": "off"},
+            {"label": "On", "value": "on"},
+            {"label": "On + boost", "value": "boost"}
+          ],
+          "variable": "LARP_REFLEX"
         }
       ],
       "setup": [
         {
           "key": "nvidiaProfile",
           "label": "NVIDIA driver profile",
-          "description": "A driver profile against crashes with the graphics device removed on NVIDIA cards: a 1 GiB shader heap (setting 0x001ABC0F = 0x40000000) for game_scarlett_master.exe and larp.exe, in a profile named \"XSEmu Reloaded (larp)\". XSEmu Reloaded writes it itself with NVIDIA's driver settings API (NVAPI), the same change NVIDIA Profile Inspector makes by hand. An application already in another profile keeps it, and that profile gets the setting. Remove deletes the profile.",
+          "description": "A driver profile against crashes with the graphics device removed on NVIDIA cards: a 2048 MiB shader heap (setting 0x001ABC0F = 0x80000000, what larp 1.3.0's README asks for: larp.exe nv-profile --mb 2048) for game_scarlett_master.exe and larp.exe, in a profile named \"XSEmu Reloaded (larp)\". XSEmu Reloaded writes it itself with NVIDIA's driver settings API (NVAPI), the same change NVIDIA Profile Inspector makes by hand. An application already in another profile keeps it, and that profile gets the setting. Remove deletes the profile.",
           "action": "Set NVIDIA driver profile",
           "undoAction": "Remove NVIDIA driver profile",
           "gpu": "nvidia",

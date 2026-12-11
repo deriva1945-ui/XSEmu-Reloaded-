@@ -516,7 +516,9 @@ private slots:
         // a value never seen is not taken over a choice of the launcher's own
         AppSettings other(dir.filePath(QStringLiteral("other.ini")));
         other.setGameOverride(id, QStringLiteral("frameRate"), QStringLiteral("30"));
-        QVERIFY(LarpSettingsSync::adopt(other, larp(), id, LarpSettingsSync::readBack(larp(), QStringLiteral("v1.2.4"), data)).isEmpty());
+        // (the file's other values the launcher has no choice for, such as reflex, are taken)
+        QVERIFY(!LarpSettingsSync::adopt(other, larp(), id, LarpSettingsSync::readBack(larp(), QStringLiteral("v1.2.4"), data))
+                     .contains(QStringLiteral("frameRate")));
         QCOMPARE(other.gameOverrides(id).value(QStringLiteral("frameRate")).toString(), QStringLiteral("30"));
     }
 

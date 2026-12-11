@@ -10,7 +10,7 @@
       "source": "larp's own advisor (apps/larp/src/advisor.rs): the NVIDIA shader heap at its default 512 MiB can end the game with Device Lost; LarpCity's release notes for 1.2.6-rc.2 recommend raising it (1024 MiB on 8 GB cards)",
       "when": { "all": [{ "fact": "gpuVendor", "eq": "nvidia" }, { "fact": "nvidiaProfile", "eq": "no" }] },
       "change": { "kind": "step", "key": "nvidiaProfile" },
-      "why": "The driver's 512 MiB shader heap can end the game with the graphics device removed. larp's profile raises it to 1 GiB. Windows asks for administrator rights.",
+      "why": "The driver's 512 MiB shader heap can end the game with the graphics device removed. larp's profile raises it to 2048 MiB, as larp 1.3.0 asks. Windows asks for administrator rights.",
       "risk": "low",
       "recommended": true,
       "presets": ["stable", "balanced", "quality"]

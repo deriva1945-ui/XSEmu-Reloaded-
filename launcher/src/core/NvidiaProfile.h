@@ -5,7 +5,7 @@
 //
 // What it writes, and only after the player said yes (RunnerSetup's prompt before Play, or the
 // button on the runner's card): a profile named kProfileName with setting 0x001ABC0F (the shader heap
-// size) at kValue (0x40000000, 1 GiB), and the applications game_scarlett_master.exe and larp.exe in
+// size) at kValue (0x80000000, 2048 MiB, as larp 1.3.0 asks: larp.exe nv-profile --mb 2048), and the applications game_scarlett_master.exe and larp.exe in
 // it. An application that already belongs to another profile stays there: that profile gets the
 // setting instead (only raised, never lowered). It is what was otherwise done by hand with NVIDIA
 // Profile Inspector.
@@ -25,7 +25,7 @@
 namespace NvidiaProfile {
 
 constexpr quint32 kSettingId = 0x001ABC0F; // the D3D12 shader heap size, in bytes
-constexpr quint32 kValue = 0x40000000;     // 1 GiB
+constexpr quint32 kValue = 0x80000000;     // 2048 MiB
 constexpr const char* kProfileName = "XSEmu Reloaded (larp)";
 constexpr const char* kCommand = "--nvidia-profile";
 
