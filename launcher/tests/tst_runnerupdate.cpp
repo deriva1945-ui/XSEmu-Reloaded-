@@ -281,6 +281,7 @@ private slots:
     void sumsThatDoNotListTheZipLeaveItUnverified();
     void sumsServedByAMirrorAreNotTrusted();
     void aMissingSumsFileLeavesItUnverified();
+    void aFailingSumsDownloadKeepsThePreviousEntry();
     void aGiteaForgeListsVersions();
     void aRefusingForgeHandsTheCheckToItsMirrors();
     void aRefusingForgeHandsTheVersionListToItsMirrors();
@@ -1660,6 +1661,35 @@ void TestRunnerUpdate::aMissingSumsFileLeavesItUnverified()
     QCOMPARE(done.size(), 1);
     QVERIFY(updates.entry(spec.id).version().isEmpty());
     QVERIFY(!updates.checking());
+    QFile::remove(updates.cachePath());
+}
+
+void TestRunnerUpdate::aFailingSumsDownloadKeepsThePreviousEntry()
+{
+    freshManager();
+    const RunnerSpec spec = sumsSpec(m_github.base());
+    const QString dl = m_github.base() + QStringLiteral("/dl/");
+    const QString full = QStringLiteral("larp-v1.3.1-windows-FULL.zip");
+    const QString hex = QString(64, QLatin1Char('a'));
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/org/larp/releases/latest"),
+                           {200, QJsonDocument(giteaReleaseWith(QStringLiteral("v1.3.1"), {{full, dl + full}, {QStringLiteral("SHA256SUMS.txt"), dl + QStringLiteral("SHA256SUMS.txt")}})).toJson()});
+    m_github.routes.insert(QStringLiteral("/dl/SHA256SUMS.txt"), {200, (hex + QStringLiteral("  ") + full + QStringLiteral("\n")).toUtf8()});
+    RunnerUpdate updates;
+    QSignalSpy first(&updates, &RunnerUpdate::finished);
+    QVERIFY(updates.check({&spec}));
+    QVERIFY(first.wait(15000));
+    QVERIFY(updates.entry(spec.id).verified());
+
+    // the sums cannot be read this time: the verified entry stays and the failure is reported quietly
+    m_github.routes.insert(QStringLiteral("/dl/SHA256SUMS.txt"), {503, "{}"});
+    QSignalSpy second(&updates, &RunnerUpdate::finished);
+    QVERIFY(updates.check({&spec}));
+    QVERIFY(second.wait(15000));
+    QCOMPARE(second.size(), 1);
+    QVERIFY(!second.first().at(0).toBool());
+    QCOMPARE(updates.quietError(), QStringLiteral("127.0.0.1 answered 503"));
+    QCOMPARE(updates.entry(spec.id).sha256, hex);
+    QVERIFY(updates.entry(spec.id).verified());
     QFile::remove(updates.cachePath());
 }
 

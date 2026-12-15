@@ -721,7 +721,21 @@ void RunnerUpdate::answerSums(QNetworkReply* reply, const Pending& pending, Entr
     --m_outstanding;
     const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
     const QByteArray body = reply->readAll();
-    if (reply->error() == QNetworkReply::NoError && status >= 200 && status < 300) {
+    const RunnerSpec at = pending.spec.homes().at(pending.home);
+    const bool ok = reply->error() == QNetworkReply::NoError && status >= 200 && status < 300;
+    if (!ok && status != 404) {
+        // a timeout, a network error or a refusal says nothing about the zip: like any failing home,
+        // keep the previous answer and say so quietly
+        m_anyFailed = true;
+        if (m_firstError.isEmpty())
+            m_firstError = refusal(at, status, reply->errorString());
+        if (m_outstanding == 0)
+            finishPass();
+        else
+            emit changed();
+        return;
+    }
+    if (ok) {
         const QHash<QString, QString> sums = parseSha256Sums(body);
         if (entry.sha256.isEmpty())
             entry.sha256 = sums.value(entry.assetName);
@@ -733,9 +747,8 @@ void RunnerUpdate::answerSums(QNetworkReply* reply, const Pending& pending, Entr
         entry.updateAssetName.clear();
         entry.updateAssetUrl.clear();
     }
-    const RunnerSpec at = pending.spec.homes().at(pending.home);
     if (at.requireSha256 && !entry.verified())
-        m_entries.remove(pending.id); // not listed or not downloadable: never offered
+        m_entries.remove(pending.id); // a 404 or not listed or not downloadable: never offered
     else
         m_entries.insert(pending.id, entry);
     if (m_outstanding == 0)
