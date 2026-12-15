@@ -6,6 +6,26 @@ El mod menu AlicuecanoV6 lleva su propio registro en su paquete (`mods/Alicuecan
 
 ## Sin publicar
 
+- (nada todavía)
+
+## 1.1.0 (11 de diciembre de 2026)
+
+Notas para el jugador: [docs/releases/v1.1.0.md](docs/releases/v1.1.0.md).
+
+- **Importar desde el XSEmu original, cosa por cosa**: horas de juego, ajustes de cada juego, partidas
+  de cada runner, mods y caché. Nunca sobrescribe; cada guardado original se copia en su propio `.zip`
+  con fecha y hora.
+- **Copias de partidas rehechas**: un `.zip` por copia (`<juego> - aaaa-mm-dd hh-mm.zip`), comprobadas
+  con SHA-256 al crearlas y al restaurarlas, con número configurable y la última siempre conservada.
+- **Runner nuevo: VODKA v0.5.4** de skuza (fork de larp para NVIDIA), ofrecido solo con tarjeta NVIDIA
+  y tras aceptar sus términos.
+- **larp**: generación de fotogramas, generador (DLSS o FSR) y NVIDIA Reflex se eligen desde el
+  lanzador; el perfil del driver NVIDIA sube a 2048 MiB de memoria para sombreadores.
+- **Arreglo**: el paquete de la versión se genera bien; los textos del mod menu conservaban otros
+  finales de línea y sus huellas no coincidían con `paquete.json`.
+
+Cambios anteriores que entran en esta primera versión publicada:
+
 - Fusionado XSEmu v0.7.3 (incluye el runner jaxe en el catálogo de upstream) y equilibrado el perfil de
   Series X.
 - El mod menu AlicuecanoV6 viene **desactivado** en una instalación nueva; se activa por juego en
