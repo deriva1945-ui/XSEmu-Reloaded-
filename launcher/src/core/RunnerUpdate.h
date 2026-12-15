@@ -51,6 +51,9 @@ public:
         QString updateAssetName;
         QString updateAssetUrl;
         QString updateSha256;
+        // XSEmu Reloaded: the release's SHA256SUMS.txt (Gitea and Forgejo publish no per-asset digest);
+        // read after the release when the asset has none. Empty: the release has no such file.
+        QString sumsUrl;
         // the mirror that answered (RunnerSpec::sourceLabel of that home) when the runner's own forge
         // did not; empty: its own forge
         QString from;
@@ -78,6 +81,9 @@ public:
     // True when the spec has a repository on a forge to ask for its releases or commits. A runner
     // shared on Fluxer, Discord or a website has none: its pins move with the runner list.
     static bool canAsk(const RunnerSpec& spec);
+    // XSEmu Reloaded: a SHA256SUMS.txt as file name -> lowercase hex. A line is 64 hex digits, spaces,
+    // an optional "*" and the name (any case of hex, CRLF, blank or other lines are ignored).
+    static QHash<QString, QString> parseSha256Sums(const QByteArray& text);
 
     QString cachePath() const;
     // Read the cache; the constructor does this too. Emits nothing.
@@ -144,6 +150,8 @@ private:
     // Ask the next home that has a repository on a forge; false when none is left.
     bool askNext(Pending pending);
     void answer(QNetworkReply* reply, Pending pending);
+    void askSums(const Pending& pending, const Entry& entry);
+    void answerSums(QNetworkReply* reply, const Pending& pending, Entry entry);
     void finishPass();
     void askLists(const QString& id);
     void askList(const RunnerSpec& at, const QString& id, ListKind kind);

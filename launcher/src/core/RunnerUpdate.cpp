@@ -48,6 +48,17 @@ QString repoPath(const RunnerSpec& spec)
     return parts.size() == 2 ? parts.join(QLatin1Char('/')) : QString();
 }
 
+// A GET with the headers every request of a check carries.
+QNetworkRequest requestFor(const QUrl& url, bool github)
+{
+    QNetworkRequest request(url);
+    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("XSEmuReloaded/%1").arg(QStringLiteral(XSEMU_VERSION)));
+    request.setRawHeader("Accept", github ? "application/vnd.github+json" : "application/json");
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+    request.setTransferTimeout(kTimeoutMs);
+    return request;
+}
+
 // One GET of the repository's REST API. GitHub and Gitea/Forgejo name the same resources under
 // /repos/{owner}/{repo}/ and answer in the same shapes as far as a check reads them; they differ in
 // where the API lives (RunnerUpdate::apiBase) and how a page size is asked for.
@@ -65,12 +76,7 @@ QNetworkRequest apiRequest(const RunnerSpec& spec, const QString& endpoint, int 
             query += QStringLiteral("&stat=false&verification=false&files=false"); // the ids and dates only
         url.setQuery(query);
     }
-    QNetworkRequest request(url);
-    request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("XSEmuReloaded/%1").arg(QStringLiteral(XSEMU_VERSION)));
-    request.setRawHeader("Accept", github ? "application/vnd.github+json" : "application/json");
-    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
-    request.setTransferTimeout(kTimeoutMs);
-    return request;
+    return requestFor(url, github);
 }
 
 // Why an API request was not answered, for the quiet error line.
@@ -185,10 +191,24 @@ QJsonObject pickAsset(const QJsonArray& assets, const RunnerSpec& spec, const QS
     return {};
 }
 
+// XSEmu Reloaded: the address of the release's SHA256SUMS.txt (a Gitea or Forgejo release publishes
+// no digests; its sums file lists them). Empty when it has none.
+QString sumsUrlOf(const QJsonArray& assets)
+{
+    for (const QJsonValue& value : assets) {
+        const QJsonObject o = value.toObject();
+        if (o.value(QLatin1String("name")).toString() == QLatin1String("SHA256SUMS.txt")
+            && o.value(QLatin1String("state")).toString(QLatin1String("uploaded")) == QLatin1String("uploaded"))
+            return downloadable(o.value(QLatin1String("browser_download_url")));
+    }
+    return {};
+}
+
 // XSEmu Reloaded: the release's update archive for the full one it picked: the same name with FULL
 // replaced by UPDATE (larp-v1.2.5-windows-FULL.zip -> larp-v1.2.5-windows-UPDATE.zip).
 void pickUpdateAsset(const QJsonArray& assets, const QString& fullName, RunnerUpdate::Entry* entry)
 {
+    const bool haveSums = !entry->sumsUrl.isEmpty(); // its digest may come from the sums file later
     if (!fullName.contains(QLatin1String("FULL")))
         return;
     QString want = fullName;
@@ -200,7 +220,7 @@ void pickUpdateAsset(const QJsonArray& assets, const QString& fullName, RunnerUp
         entry->updateAssetName = want;
         entry->updateAssetUrl = downloadable(o.value(QLatin1String("browser_download_url")));
         entry->updateSha256 = hexDigest(o.value(QLatin1String("digest")));
-        if (entry->updateAssetUrl.isEmpty() || entry->updateSha256.isEmpty()) {
+        if (entry->updateAssetUrl.isEmpty() || (entry->updateSha256.isEmpty() && !haveSums)) {
             // an update archive is only taken when it can be checked
             entry->updateAssetName.clear();
             entry->updateAssetUrl.clear();
@@ -237,6 +257,7 @@ QString readRelease(const QByteArray& body, const RunnerSpec& spec, RunnerUpdate
     // Assets uploaded before GitHub published digests have none, and Gitea and Forgejo publish none:
     // the update is then unverified.
     entry->sha256 = hexDigest(asset.value(QLatin1String("digest")));
+    entry->sumsUrl = sumsUrlOf(release.value(QLatin1String("assets")).toArray());
     pickUpdateAsset(release.value(QLatin1String("assets")).toArray(), entry->assetName, entry);
     return {};
 }
@@ -353,6 +374,7 @@ QList<RunnerUpdate::Entry> readReleaseList(const QByteArray& body, const RunnerS
         entry.sha256 = hexDigest(asset.value(QLatin1String("digest")));
         entry.notes = release.value(QLatin1String("body")).toString();
         entry.pageUrl = release.value(QLatin1String("html_url")).toString();
+        entry.sumsUrl = sumsUrlOf(release.value(QLatin1String("assets")).toArray());
         pickUpdateAsset(release.value(QLatin1String("assets")).toArray(), entry.assetName, &entry);
         if (!entry.version().isEmpty())
             out << entry;
@@ -372,8 +394,8 @@ QString readNewestOwnRelease(const QByteArray& body, const RunnerSpec& spec, Run
     for (const RunnerUpdate::Entry& e : all) {
         if (e.prerelease && !spec.prereleaseVersions)
             continue;
-        if (spec.requireSha256 && !e.verified())
-            continue; // XSEmu Reloaded: never offered without a published SHA-256
+        if (spec.requireSha256 && !e.verified() && e.sumsUrl.isEmpty())
+            continue; // XSEmu Reloaded: never offered without a published SHA-256 (the sums file is read afterwards)
         if (!best || RunnerUpdate::isNewerTag(e.tag, best->tag))
             best = &e;
     }
@@ -436,6 +458,18 @@ QList<qint64> numericParts(const QString& tag)
     return parts;
 }
 
+}
+
+QHash<QString, QString> RunnerUpdate::parseSha256Sums(const QByteArray& text)
+{
+    static const QRegularExpression line(QStringLiteral("^([0-9A-Fa-f]{64})\\s+\\*?(.+?)\\s*$"));
+    QHash<QString, QString> sums;
+    for (const QString& raw : QString::fromUtf8(text).split(QLatin1Char('\n'))) {
+        const QRegularExpressionMatch m = line.match(raw.trimmed());
+        if (m.hasMatch())
+            sums.insert(m.captured(2), m.captured(1).toLower());
+    }
+    return sums;
 }
 
 QString RunnerUpdate::Entry::version() const
@@ -630,6 +664,18 @@ void RunnerUpdate::answer(QNetworkReply* reply, Pending pending)
             // A mirror's digest is the mirror's word, not the project's: what it offers is unverified.
             entry.from = at.sourceLabel();
             entry.sha256.clear();
+            entry.sumsUrl.clear(); // its sums file is the mirror's word too
+            if (entry.updateSha256.isEmpty()) {
+                entry.updateAssetName.clear();
+                entry.updateAssetUrl.clear();
+            }
+        } else if (!entry.version().isEmpty() && !entry.sumsUrl.isEmpty()
+                   && (entry.sha256.isEmpty() || (!entry.updateAssetName.isEmpty() && entry.updateSha256.isEmpty()))) {
+            // XSEmu Reloaded: the forge publishes its digests in the release's SHA256SUMS.txt; the
+            // entry is stored when that answers.
+            askSums(pending, entry);
+            emit changed();
+            return;
         }
         if (entry.version().isEmpty())
             m_entries.remove(pending.id);
@@ -655,6 +701,43 @@ void RunnerUpdate::answer(QNetworkReply* reply, Pending pending)
                 m_firstError = pending.firstError;
         }
     }
+    if (m_outstanding == 0)
+        finishPass();
+    else
+        emit changed();
+}
+
+void RunnerUpdate::askSums(const Pending& pending, const Entry& entry)
+{
+    const RunnerSpec at = pending.spec.homes().at(pending.home);
+    QNetworkReply* reply = m_net->get(requestFor(QUrl(entry.sumsUrl), at.forge.isEmpty()));
+    ++m_outstanding;
+    connect(reply, &QNetworkReply::finished, this, [this, reply, pending, entry] { answerSums(reply, pending, entry); });
+}
+
+void RunnerUpdate::answerSums(QNetworkReply* reply, const Pending& pending, Entry entry)
+{
+    reply->deleteLater();
+    --m_outstanding;
+    const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+    const QByteArray body = reply->readAll();
+    if (reply->error() == QNetworkReply::NoError && status >= 200 && status < 300) {
+        const QHash<QString, QString> sums = parseSha256Sums(body);
+        if (entry.sha256.isEmpty())
+            entry.sha256 = sums.value(entry.assetName);
+        if (!entry.updateAssetName.isEmpty() && entry.updateSha256.isEmpty())
+            entry.updateSha256 = sums.value(entry.updateAssetName);
+    }
+    if (!entry.updateAssetName.isEmpty() && entry.updateSha256.isEmpty()) {
+        // an update archive is only taken when it can be checked
+        entry.updateAssetName.clear();
+        entry.updateAssetUrl.clear();
+    }
+    const RunnerSpec at = pending.spec.homes().at(pending.home);
+    if (at.requireSha256 && !entry.verified())
+        m_entries.remove(pending.id); // not listed or not downloadable: never offered
+    else
+        m_entries.insert(pending.id, entry);
     if (m_outstanding == 0)
         finishPass();
     else

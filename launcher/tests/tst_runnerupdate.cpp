@@ -201,6 +201,17 @@ QJsonObject giteaRelease(const QString& tag, const QString& asset, const QString
                                                                          {QStringLiteral("type"), QStringLiteral("attachment")}}}}};
 }
 
+// A Gitea release with several assets (name, url) and no digest on any.
+QJsonObject giteaReleaseWith(const QString& tag, const QList<QPair<QString, QString>>& assets)
+{
+    QJsonArray array;
+    for (const auto& [name, url] : assets)
+        array.append(QJsonObject{{QStringLiteral("name"), name}, {QStringLiteral("browser_download_url"), url}, {QStringLiteral("type"), QStringLiteral("attachment")}});
+    QJsonObject release = giteaRelease(tag, QStringLiteral("x"), QString());
+    release.insert(QStringLiteral("assets"), array);
+    return release;
+}
+
 QByteArray giteaCommits(const QStringList& shas)
 {
     QJsonArray array;
@@ -265,6 +276,11 @@ private slots:
     void aSourcePickerListsTagsAndCommits();
     void aReleaseNamedForItsVersionAndCommitIsFollowed();
     void aGiteaForgeIsAskedAtItsOwnApi();
+    void parsesASha256SumsFile();
+    void aForgeReleaseIsVerifiedByItsSha256Sums();
+    void sumsThatDoNotListTheZipLeaveItUnverified();
+    void sumsServedByAMirrorAreNotTrusted();
+    void aMissingSumsFileLeavesItUnverified();
     void aGiteaForgeListsVersions();
     void aRefusingForgeHandsTheCheckToItsMirrors();
     void aRefusingForgeHandsTheVersionListToItsMirrors();
@@ -1524,6 +1540,126 @@ void TestRunnerUpdate::aGiteaForgeIsAskedAtItsOwnApi()
     QVERIFY(!failed.first().at(0).toBool());
     QCOMPARE(updates.quietError(), QStringLiteral("127.0.0.1 answered 500"));
     QCOMPARE(updates.entry(release.id).version(), QStringLiteral("v1.1.0")); // the previous answer is kept
+    QFile::remove(updates.cachePath());
+}
+
+// XSEmu Reloaded: a Forgejo release publishes no digest; its SHA256SUMS.txt lists them.
+void TestRunnerUpdate::parsesASha256SumsFile()
+{
+    const QString big = QString(64, QLatin1Char('A')).replace(0, 4, QStringLiteral("6465"));
+    const QString lower = QStringLiteral("8e0461e4") + QString(56, QLatin1Char('d'));
+    const QByteArray text = (big + QStringLiteral("  larp-v1.3.1-windows-FULL.zip\r\n\r\nbasura\nabc  corto.zip\n") + lower + QStringLiteral(" *larp.exe\n")).toUtf8();
+    const QHash<QString, QString> sums = RunnerUpdate::parseSha256Sums(text);
+    QCOMPARE(sums.size(), 2);
+    QCOMPARE(sums.value(QStringLiteral("larp-v1.3.1-windows-FULL.zip")), big.toLower());
+    QCOMPARE(sums.value(QStringLiteral("larp.exe")), lower);
+    QVERIFY(!sums.contains(QStringLiteral("corto.zip")));
+    QVERIFY(RunnerUpdate::parseSha256Sums(QByteArray()).isEmpty());
+}
+
+namespace {
+RunnerSpec sumsSpec(const QString& forge)
+{
+    RunnerSpec spec;
+    spec.id = QStringLiteral("forge-sums");
+    spec.forge = forge;
+    spec.repo = QStringLiteral("org/larp");
+    spec.install = RunnerSpec::Install::ReleaseAsset;
+    spec.releaseTag = QStringLiteral("v1.3.0");
+    spec.assetName = QStringLiteral("larp-v1.3.0-windows-FULL.zip");
+    spec.requireSha256 = true;
+    return spec;
+}
+}
+
+void TestRunnerUpdate::aForgeReleaseIsVerifiedByItsSha256Sums()
+{
+    freshManager();
+    const RunnerSpec spec = sumsSpec(m_github.base());
+    const QString dl = m_github.base() + QStringLiteral("/dl/");
+    const QString full = QStringLiteral("larp-v1.3.1-windows-FULL.zip");
+    const QString update = QStringLiteral("larp-v1.3.1-windows-UPDATE.zip");
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/org/larp/releases/latest"),
+                           {200, QJsonDocument(giteaReleaseWith(QStringLiteral("v1.3.1"), {{full, dl + full}, {update, dl + update}, {QStringLiteral("SHA256SUMS.txt"), dl + QStringLiteral("SHA256SUMS.txt")}})).toJson()});
+    const QString fullHex = QString(64, QLatin1Char('a'));
+    const QString updateHex = QString(64, QLatin1Char('b'));
+    m_github.routes.insert(QStringLiteral("/dl/SHA256SUMS.txt"),
+                           {200, (fullHex.toUpper() + QStringLiteral("  ") + full + QStringLiteral("\r\n") + updateHex.toUpper() + QStringLiteral("  ") + update + QStringLiteral("\r\n")).toUtf8()});
+    RunnerUpdate updates;
+    QSignalSpy done(&updates, &RunnerUpdate::finished);
+    QVERIFY(updates.check({&spec}));
+    QVERIFY(done.wait(15000));
+    QCOMPARE(done.size(), 1);
+    QVERIFY2(done.first().at(0).toBool(), qPrintable(done.first().at(1).toString()));
+    const RunnerUpdate::Entry entry = updates.entry(spec.id);
+    QCOMPARE(entry.version(), QStringLiteral("v1.3.1"));
+    QVERIFY(entry.verified());
+    QCOMPARE(entry.sha256, fullHex);
+    QCOMPARE(entry.updateAssetName, update);
+    QCOMPARE(entry.updateSha256, updateHex);
+    QVERIFY(!updates.checking());
+    QFile::remove(updates.cachePath());
+}
+
+void TestRunnerUpdate::sumsThatDoNotListTheZipLeaveItUnverified()
+{
+    freshManager();
+    const RunnerSpec spec = sumsSpec(m_github.base());
+    const QString dl = m_github.base() + QStringLiteral("/dl/");
+    const QString full = QStringLiteral("larp-v1.3.1-windows-FULL.zip");
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/org/larp/releases/latest"),
+                           {200, QJsonDocument(giteaReleaseWith(QStringLiteral("v1.3.1"), {{full, dl + full}, {QStringLiteral("SHA256SUMS.txt"), dl + QStringLiteral("SHA256SUMS.txt")}})).toJson()});
+    m_github.routes.insert(QStringLiteral("/dl/SHA256SUMS.txt"), {200, (QString(64, QLatin1Char('c')) + QStringLiteral("  other.zip\n")).toUtf8()});
+    RunnerUpdate updates;
+    QSignalSpy done(&updates, &RunnerUpdate::finished);
+    QVERIFY(updates.check({&spec}));
+    QVERIFY(done.wait(15000));
+    QVERIFY(updates.entry(spec.id).version().isEmpty());
+    QFile::remove(updates.cachePath());
+}
+
+void TestRunnerUpdate::sumsServedByAMirrorAreNotTrusted()
+{
+    freshManager();
+    RunnerSpec spec = sumsSpec(m_github.base());
+    spec.requireSha256 = false;
+    spec.mirrors = {RunnerSpec::Mirror{m_github.base(), QStringLiteral("org/copy"), {}}};
+    const QString dl = m_github.base() + QStringLiteral("/dl/");
+    const QString full = QStringLiteral("larp-v1.3.1-windows-FULL.zip");
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/org/larp/releases/latest"), {503, "{}"});
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/org/copy/releases/latest"),
+                           {200, QJsonDocument(giteaReleaseWith(QStringLiteral("v1.3.1"), {{full, dl + full}, {QStringLiteral("SHA256SUMS.txt"), dl + QStringLiteral("SHA256SUMS.txt")}})).toJson()});
+    m_github.routes.insert(QStringLiteral("/dl/SHA256SUMS.txt"), {200, (QString(64, QLatin1Char('a')) + QStringLiteral("  ") + full + QStringLiteral("\n")).toUtf8()});
+    m_github.asked.clear();
+    RunnerUpdate updates;
+    QSignalSpy done(&updates, &RunnerUpdate::finished);
+    QVERIFY(updates.check({&spec}));
+    QVERIFY(done.wait(15000));
+    const RunnerUpdate::Entry entry = updates.entry(spec.id);
+    QCOMPARE(entry.version(), QStringLiteral("v1.3.1"));
+    QCOMPARE(entry.from, spec.homes().at(1).sourceLabel());
+    QVERIFY(entry.sha256.isEmpty());
+    QVERIFY(!entry.verified());
+    QVERIFY(!m_github.asked.contains(QStringLiteral("/dl/SHA256SUMS.txt")));
+    QFile::remove(updates.cachePath());
+}
+
+void TestRunnerUpdate::aMissingSumsFileLeavesItUnverified()
+{
+    freshManager();
+    const RunnerSpec spec = sumsSpec(m_github.base());
+    const QString dl = m_github.base() + QStringLiteral("/dl/");
+    const QString full = QStringLiteral("larp-v1.3.1-windows-FULL.zip");
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/org/larp/releases/latest"),
+                           {200, QJsonDocument(giteaReleaseWith(QStringLiteral("v1.3.1"), {{full, dl + full}, {QStringLiteral("SHA256SUMS.txt"), dl + QStringLiteral("SHA256SUMS.txt")}})).toJson()});
+    m_github.routes.remove(QStringLiteral("/dl/SHA256SUMS.txt")); // 404
+    RunnerUpdate updates;
+    QSignalSpy done(&updates, &RunnerUpdate::finished);
+    QVERIFY(updates.check({&spec}));
+    QVERIFY(done.wait(15000));
+    QCOMPARE(done.size(), 1);
+    QVERIFY(updates.entry(spec.id).version().isEmpty());
+    QVERIFY(!updates.checking());
     QFile::remove(updates.cachePath());
 }
 
