@@ -80,6 +80,15 @@ class Check(unittest.TestCase):
         self.assertRefused(edited(lambda c: runner(c, "sandbar").update(fileSha256={"victory.exe": "ab"})),
                            "sandbar", "fileSha256")
 
+    def test_an_asset_pattern_must_compile_and_match_the_pinned_asset(self):
+        good = r"larp-v[0-9.]+(-amd)?-windows-amd-FULL\.zip"
+        code, out = run(edited(lambda c: runner(c, "larp-community-amd").update(assetPattern=good)))
+        self.assertEqual(code, 0, out)
+        self.assertRefused(edited(lambda c: runner(c, "larp-community-amd").update(assetPattern="larp-(unclosed")),
+                           "larp-community-amd", "assetPattern")
+        self.assertRefused(edited(lambda c: runner(c, "larp-community-amd").update(assetPattern=r"larp-v[0-9.]+-windows-FULL\.zip")),
+                           "larp-community-amd", "assetPattern")
+
     def test_a_plain_http_url_is_refused(self):
         self.assertRefused(edited(lambda c: runner(c, "larp").update(
             assetUrl="http://files.example.org/larp/{tag}/larp-win64-xsemu.zip")), "larp", "assetUrl")

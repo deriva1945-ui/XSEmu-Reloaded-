@@ -147,6 +147,10 @@ struct RunnerSpec {
     // NVIDIA, v1.2.4-amd for AMD, v1.2.4-linux): only tags matching this regular expression are this
     // runner's versions. With it the update check reads the release list instead of releases/latest.
     QString tagPattern;
+    // XSEmu Reloaded: a regular expression (the whole zip name) for this build's own asset when several
+    // builds share one release tag (larp v1.3.1: the NVIDIA, AMD, Intel Arc and Linux zips). Empty: the
+    // pinned name, renamed for the tag, is looked for as before.
+    QString assetPattern;
     // Its versions are pre-releases (larp's AMD build): the check offers them too.
     bool prereleaseVersions = false;
     bool ownsTag(const QString& tag) const;

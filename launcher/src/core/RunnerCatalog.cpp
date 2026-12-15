@@ -428,6 +428,7 @@ QString readRunner(const QJsonObject& o, RunnerSpec* out)
     s.assetSha256 = r.str("assetSha256", kSha256, QStringLiteral("is not a lowercase SHA-256"));
     s.assetUrl = r.str("assetUrl");
     s.tagPattern = r.str("tagPattern");
+    s.assetPattern = r.str("assetPattern");
     s.requireSha256 = r.flag("requireSha256");
     for (const QJsonValue& v : r.array("channels")) {
         Reader ch(v.toObject(), QStringLiteral("channels[]."));
@@ -443,6 +444,8 @@ QString readRunner(const QJsonObject& o, RunnerSpec* out)
     }
     if (!s.tagPattern.isEmpty() && !QRegularExpression(s.tagPattern).isValid())
         r.failField(QStringLiteral("tagPattern"), QStringLiteral("is not a valid regular expression"));
+    if (!s.assetPattern.isEmpty() && !QRegularExpression(s.assetPattern).isValid())
+        r.failField(QStringLiteral("assetPattern"), QStringLiteral("is not a valid regular expression"));
     s.prereleaseVersions = r.flag("prereleases");
     if (!s.assetUrl.isEmpty() && !isHttps(QString(s.assetUrl).replace(QLatin1String("{tag}"), QStringLiteral("t"))))
         r.failField(QStringLiteral("assetUrl"), QStringLiteral("is not an https URL"));

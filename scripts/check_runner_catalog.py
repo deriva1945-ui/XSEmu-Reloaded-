@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -179,6 +180,15 @@ def problems(path: Path, validator) -> list[str]:
             out.append(f"{runner_id}: a release runner that is not replaced must name a repo or an assetUrl holding {{tag}}, "
                        "or nothing can look for a newer release")
         out += source_problems(runner)
+        pattern, asset = runner.get("assetPattern"), runner.get("assetName")
+        if isinstance(pattern, str) and pattern:
+            try:
+                compiled = re.compile(pattern)
+            except re.error as error:
+                out.append(f"{runner_id}: assetPattern is not a valid regular expression ({error})")
+            else:
+                if isinstance(asset, str) and asset and not compiled.fullmatch(asset):
+                    out.append(f"{runner_id}: assetPattern does not match the pinned assetName {asset!r}")
         listed = lambda value: [item for item in as_list(value) if isinstance(item, dict)]  # noqa: E731
         passing = [(o.get("key"), as_list(o.get("arguments")) + as_list(o.get("offArguments"))) for o in listed(runner.get("options"))]
         passing += [(s.get("key"), as_list(s.get("arguments"))) for s in listed(runner.get("settings"))]

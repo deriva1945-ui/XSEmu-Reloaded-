@@ -168,6 +168,20 @@ QJsonObject pickAsset(const QJsonArray& assets, const RunnerSpec& spec, const QS
         if (const QJsonObject renamed = byName(expected); !renamed.isEmpty())
             return renamed;
     }
+    // XSEmu Reloaded: builds that share one release tag each name their own zip (assetPattern): the one
+    // uploaded asset whose whole name matches. None or several: the steps below decide.
+    if (!spec.assetPattern.isEmpty()) {
+        const QRegularExpression pattern(QRegularExpression::anchoredPattern(spec.assetPattern));
+        if (pattern.isValid()) {
+            QList<QJsonObject> matching;
+            for (const QJsonObject& o : usable) {
+                if (!downloadable(o.value(QLatin1String("browser_download_url"))).isEmpty() && pattern.match(o.value(QLatin1String("name")).toString()).hasMatch())
+                    matching << o;
+            }
+            if (matching.size() == 1)
+                return matching.first();
+        }
+    }
     if (!spec.assetName.isEmpty() && !spec.releaseTag.isEmpty()) {
         const QRegularExpression shape = assetShape(spec.assetName, spec.releaseTag, tag);
         QList<QJsonObject> shaped;
@@ -528,10 +542,15 @@ bool RunnerUpdate::isNewerTag(const QString& candidate, const QString& installed
     const QString b = installed.trimmed();
     if (a.isEmpty() || b.isEmpty())
         return false;
-    const ReleaseVersion va = ReleaseVersion::parse(a);
-    const ReleaseVersion vb = ReleaseVersion::parse(b);
+    // XSEmu Reloaded: a two-part tag (v1.4-rc.1, v1.4) is read as v1.4.0; the launcher's own version
+    // rule (Release.cpp) stays as it was.
+    static const QRegularExpression twoParts(QStringLiteral(R"(\A([vV]?[0-9]+\.[0-9]+)(?=\z|-))"));
+    const QString fa = QString(a).replace(twoParts, QStringLiteral("\\1.0"));
+    const QString fb = QString(b).replace(twoParts, QStringLiteral("\\1.0"));
+    const ReleaseVersion va = ReleaseVersion::parse(fa);
+    const ReleaseVersion vb = ReleaseVersion::parse(fb);
     if (va.valid() && vb.valid())
-        return newerThan(a, b);
+        return newerThan(fa, fb);
     const QList<qint64> pa = numericParts(a);
     const QList<qint64> pb = numericParts(b);
     if (pa.isEmpty() || pb.isEmpty())

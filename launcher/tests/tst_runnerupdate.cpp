@@ -282,6 +282,9 @@ private slots:
     void sumsServedByAMirrorAreNotTrusted();
     void aMissingSumsFileLeavesItUnverified();
     void aFailingSumsDownloadKeepsThePreviousEntry();
+    void aSharedTagPicksEachBuildsOwnZip();
+    void aReleaseCandidateFindsItsZipByPattern();
+    void aTwoPartReleaseCandidateIsNewer();
     void aGiteaForgeListsVersions();
     void aRefusingForgeHandsTheCheckToItsMirrors();
     void aRefusingForgeHandsTheVersionListToItsMirrors();
@@ -2013,6 +2016,99 @@ void TestRunnerUpdate::channelsShaAndTheUpdateArchive()
     manager->updates().setChannel(spec.id, QString());
 }
 
+
+// XSEmu Reloaded: one tag, one zip per graphics card: each build's assetPattern picks its own.
+void TestRunnerUpdate::aSharedTagPicksEachBuildsOwnZip()
+{
+    freshManager();
+    struct Build {
+        QString id, middle, pattern;
+    };
+    const QList<Build> builds = {{QStringLiteral("nv"), QStringLiteral("windows"), QStringLiteral("larp-v[0-9.]+-windows-FULL\\.zip")},
+                                 {QStringLiteral("amd"), QStringLiteral("amd-windows-amd"), QStringLiteral("larp-v[0-9.]+-amd-windows-amd-FULL\\.zip")},
+                                 {QStringLiteral("arc"), QStringLiteral("arc-windows-arc"), QStringLiteral("larp-v[0-9.]+-arc-windows-arc-FULL\\.zip")}};
+    const QString dl = m_github.base() + QStringLiteral("/dl/");
+    const QString sumsName = QStringLiteral("SHA256SUMS.txt");
+    QList<QPair<QString, QString>> assets;
+    QByteArray sums;
+    const auto name = [](const QString& tag, const QString& middle, const QString& kind) {
+        QString n = QStringLiteral("larp-%1-%2-%3.zip").arg(tag, middle, kind);
+        return n;
+    };
+    const QList<QString> middles = {QStringLiteral("windows"), QStringLiteral("amd-windows-amd"), QStringLiteral("arc-windows-arc"), QStringLiteral("linux-linux")};
+    const QString hexDigits = QStringLiteral("0123456789abcdef");
+    int digit = 0;
+    for (const QString& middle : middles) {
+        for (const QString kind : {QStringLiteral("FULL"), QStringLiteral("UPDATE")}) {
+            const QString n = name(QStringLiteral("v1.3.2"), middle, kind);
+            assets << qMakePair(n, dl + n);
+            sums += (QString(64, hexDigits.at(digit++)) + QStringLiteral("  ") + n + QStringLiteral("\n")).toUtf8();
+        }
+    }
+    assets << qMakePair(sumsName, dl + sumsName);
+    m_github.routes.insert(QStringLiteral("/dl/SHA256SUMS.txt"), {200, sums});
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/org/larp/releases/latest"), {200, QJsonDocument(giteaReleaseWith(QStringLiteral("v1.3.2"), assets)).toJson()});
+
+    int index = 0;
+    for (const Build& b : builds) {
+        RunnerSpec spec = sumsSpec(m_github.base());
+        spec.id = QStringLiteral("forge-%1").arg(b.id);
+        spec.releaseTag = QStringLiteral("v1.3.1");
+        spec.assetName = name(QStringLiteral("v1.3.1"), b.middle, QStringLiteral("FULL"));
+        spec.assetPattern = b.pattern;
+        RunnerUpdate updates;
+        QSignalSpy done(&updates, &RunnerUpdate::finished);
+        QVERIFY(updates.check({&spec}));
+        QVERIFY(done.wait(15000));
+        const RunnerUpdate::Entry entry = updates.entry(spec.id);
+        QCOMPARE(entry.version(), QStringLiteral("v1.3.2"));
+        QCOMPARE(entry.assetName, name(QStringLiteral("v1.3.2"), b.middle, QStringLiteral("FULL")));
+        QCOMPARE(entry.sha256, QString(64, hexDigits.at(index * 2)));
+        QCOMPARE(entry.updateAssetName, name(QStringLiteral("v1.3.2"), b.middle, QStringLiteral("UPDATE")));
+        QCOMPARE(entry.updateSha256, QString(64, hexDigits.at(index * 2 + 1)));
+        QFile::remove(updates.cachePath());
+        ++index;
+    }
+}
+
+void TestRunnerUpdate::aReleaseCandidateFindsItsZipByPattern()
+{
+    freshManager();
+    RunnerSpec spec = sumsSpec(m_github.base());
+    spec.id = QStringLiteral("forge-amd-rc");
+    spec.releaseTag = QStringLiteral("v1.3.1");
+    spec.assetName = QStringLiteral("larp-v1.3.1-amd-windows-amd-FULL.zip");
+    spec.tagPattern = QStringLiteral("v\\d+\\.\\d+\\.\\d+");
+    spec.assetPattern = QStringLiteral("larp-v[0-9.]+(-amd)?(-rc\\.\\d+)?-windows-amd-FULL\\.zip");
+    spec.channels = {RunnerSpec::Channel{QStringLiteral("rc"), QStringLiteral("Release candidates"), QStringLiteral("v\\d+\\.\\d+(\\.\\d+)?(-rc\\.\\d+)?"), true}};
+    const QString dl = m_github.base() + QStringLiteral("/dl/");
+    const QString full = QStringLiteral("larp-v1.4-amd-rc.1-windows-amd-FULL.zip");
+    const QString other = QStringLiteral("larp-v1.4-rc.1-windows-FULL.zip");
+    const QString sumsName = QStringLiteral("SHA256SUMS.txt");
+    QJsonObject release = giteaReleaseWith(QStringLiteral("v1.4-rc.1"), {{other, dl + other}, {full, dl + full}, {sumsName, dl + sumsName}});
+    release.insert(QStringLiteral("prerelease"), true);
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/org/larp/releases?limit=30"), {200, QJsonDocument(QJsonArray{release}).toJson()});
+    m_github.routes.insert(QStringLiteral("/dl/SHA256SUMS.txt"),
+                           {200, (QString(64, QLatin1Char('d')) + QStringLiteral("  ") + full + QStringLiteral("\n") + QString(64, QLatin1Char('e')) + QStringLiteral("  ") + other + QStringLiteral("\n")).toUtf8()});
+    RunnerUpdate updates;
+    updates.setChannel(spec.id, QStringLiteral("rc"));
+    QSignalSpy done(&updates, &RunnerUpdate::finished);
+    QVERIFY(updates.check({&spec}));
+    QVERIFY(done.wait(15000));
+    const RunnerUpdate::Entry entry = updates.entry(spec.id);
+    QCOMPARE(entry.version(), QStringLiteral("v1.4-rc.1"));
+    QCOMPARE(entry.assetName, full);
+    QCOMPARE(entry.sha256, QString(64, QLatin1Char('d')));
+    updates.setChannel(spec.id, QString());
+    QFile::remove(updates.cachePath());
+}
+
+void TestRunnerUpdate::aTwoPartReleaseCandidateIsNewer()
+{
+    QVERIFY(RunnerUpdate::isNewerTag(QStringLiteral("v1.4-rc.1"), QStringLiteral("v1.3.1")));
+    QVERIFY(!RunnerUpdate::isNewerTag(QStringLiteral("v1.4-rc.1"), QStringLiteral("v1.4")));
+    QVERIFY(RunnerUpdate::isNewerTag(QStringLiteral("v1.4"), QStringLiteral("v1.4-rc.1")));
+}
 
 QTEST_MAIN(TestRunnerUpdate)
 #include "tst_runnerupdate.moc"
