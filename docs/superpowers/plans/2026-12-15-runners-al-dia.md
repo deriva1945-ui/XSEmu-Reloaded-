@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Nunca abrir GTA VI, el lanzador ni ningún runner para probar. Solo pruebas automáticas con servidores locales falsos (los de `launcher/tests/tst_runnerupdate.cpp`).
+- Nunca abrir el juego, el lanzador ni ningún runner para probar. Solo pruebas automáticas con servidores locales falsos (los de `launcher/tests/tst_runnerupdate.cpp`).
 - No publicar, no crear tags, no hacer push. Commits locales en la rama `bloque1-runners`.
 - Commits en español, autor `DerivARK2019 <deriva1945-ui@users.noreply.github.com>`, terminando en `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 - Compilar a baja prioridad: `cmd /c start /low /wait /b "" "<scratchpad>\build\build-release.cmd"` (Ninja, `CMAKE_BUILD_PARALLEL_LEVEL=4`, `ctest -j 2`). Filtrar pruebas con `CTEST_ARGS=-R <nombre>`.
@@ -25,7 +25,7 @@
 
 1. `SHA256SUMS.txt` con mayúsculas, `*nombre`, CRLF, líneas en blanco o basura: debe leer bien las líneas válidas e ignorar el resto (test en Task 1).
 2. Un `SHA256SUMS.txt` que no lista el zip elegido, o que no se puede descargar: con `requireSha256` la versión no se ofrece ni se instala (Task 1).
-3. Un `SHA256SUMS.txt` servido por el espejo de gtahub nunca cuenta como verificado (Task 1).
+3. Un `SHA256SUMS.txt` servido por el espejo `git.gtahub.st` nunca cuenta como verificado (Task 1).
 4. Sin red al pulsar Instalar: no se queda colgado más de 8 s y se instala el pin (Task 4).
 5. Una etiqueta de prueba (`v1.4-rc.1`) nunca se instala por defecto, ni en instalación nueva ni como actualización, salvo con el canal activado (Tasks 2 y 4).
 

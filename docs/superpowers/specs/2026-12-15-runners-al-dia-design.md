@@ -50,7 +50,7 @@ No se publica ninguna versión hasta que todo el conjunto esté fino.
 
 - **Elegido:** reutilizar el soporte de forge Gitea y espejos que ya tiene `RunnerSpec`, y añadir solo la
   lectura de `SHA256SUMS.txt` y un patrón de nombre de zip.
-- Descartado: descargar desde el espejo de gtahub como origen principal (es una copia de solo lectura; su
+- Descartado: descargar desde el espejo `git.gtahub.st` como origen principal (es una copia de solo lectura; su
   palabra no verifica nada).
 - Descartado: fijar a mano cada versión nueva en el catálogo (es lo que el usuario quiere dejar atrás).
 

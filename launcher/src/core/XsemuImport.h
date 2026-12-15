@@ -42,7 +42,7 @@ QString defaultRoot();
 struct Item {
     enum class Kind { Saves, Files, Tree, PlayTime, GameSettings, RunnerOptions, General };
     Kind kind = Kind::Tree;
-    QString id;       // stable, unique in the plan: "saves/larp/data/7952987A", "play/<game>"
+    QString id;       // stable, unique in the plan: "saves/larp/data/<title id>", "play/<game>"
     QString group;    // for people: the game's name, "Runner larp", or "General"
     QString what;     // for people: "Saves", "Play time"
     QString detail;   // what will happen, in a sentence
