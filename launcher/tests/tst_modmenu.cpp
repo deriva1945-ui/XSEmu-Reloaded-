@@ -196,6 +196,33 @@ private slots:
         QCOMPARE(read(QDir(bin).filePath(QStringLiteral("xinput1_4.dll.bak"))), QByteArray("an older backup of someone else"));
     }
 
+    // XSEmu Reloaded: a record that cannot be written leaves the runner's folder as it was
+    void aRecordThatCannotBeWrittenPutsEverythingBack()
+    {
+        QTemporaryDir tmp;
+        const QString bin = tmp.filePath(QStringLiteral("bin"));
+        write(QDir(bin).filePath(QStringLiteral("xinput1_4.dll")), kOther);
+        QVERIFY(QDir().mkpath(QDir(bin).filePath(ModMenu::recordPath()))); // a folder where the record goes
+        makePackage(tmp.filePath(QStringLiteral("v1")), QStringLiteral("1"), v1Files());
+        ModMenu::Package p;
+        QVERIFY(ModMenu::readPackage(tmp.filePath(QStringLiteral("v1")), &p, nullptr));
+
+        QString error, note;
+        QVERIFY(!ModMenu::install(p, bin, &error, &note));
+        QVERIFY(!error.isEmpty());
+        QVERIFY(note.isEmpty());
+        QCOMPARE(read(QDir(bin).filePath(QStringLiteral("xinput1_4.dll"))), kOther);
+        QVERIFY(!QFileInfo::exists(QDir(bin).filePath(QStringLiteral("xinput1_4.dll.bak"))));
+        QVERIFY(!QFileInfo::exists(QDir(bin).filePath(QStringLiteral("shvi/shvi_core.dll"))));
+        QVERIFY(!QFileInfo::exists(QDir(bin).filePath(QStringLiteral("shvi/plugins/alicuecanov6.asi"))));
+        QVERIFY(!QFileInfo::exists(QDir(bin).filePath(QStringLiteral("licencias/scripthook-vi/LICENSE"))));
+        QDirIterator it(bin, QDir::Files, QDirIterator::Subdirectories);
+        QStringList left;
+        while (it.hasNext())
+            left << QDir(bin).relativeFilePath(it.next());
+        QCOMPARE(left, QStringList{QStringLiteral("xinput1_4.dll")});
+    }
+
     void installedByHand()
     {
         QTemporaryDir tmp;

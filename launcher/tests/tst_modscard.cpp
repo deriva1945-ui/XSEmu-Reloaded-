@@ -8,6 +8,8 @@
 #include "pages/ModsCard.h"
 #include "theme/Theme.h"
 #include "widgets/Text.h"
+#include "widgets/Toggle.h"
+#include "core/Paths.h"
 
 #include <QCryptographicHash>
 #include <QDir>
@@ -64,6 +66,21 @@ class TestModsCard : public QObject {
         card.setGame(game);
         *rowThere = card.findChild<QWidget*>(QStringLiteral("mod-") + ModLibrary::modMenuId()) != nullptr;
         const auto* label = card.findChild<Label*>(QStringLiteral("modUntested-") + ModLibrary::modMenuId());
+        // XSEmu Reloaded: beside the notice, the player's own yes for that runner, off until given
+        auto* yes = card.findChild<Toggle*>(QStringLiteral("modUntestedYes-") + runner);
+        if (label && !yes)
+            return QStringLiteral("no yes beside the notice");
+        if (!label && yes)
+            return QStringLiteral("a yes without the notice");
+        if (yes) {
+            if (yes->isChecked() || ModLibrary(Paths::modsDir()).menuAllowedWith(runner))
+                return QStringLiteral("the yes was on before it was given");
+            yes->click();
+            if (!ModLibrary(Paths::modsDir()).menuAllowedWith(runner))
+                return QStringLiteral("the yes was not kept");
+            if (!ModLibrary(Paths::modsDir()).setMenuAllowedWith(runner, false))
+                return QStringLiteral("could not reset the yes");
+        }
         return label ? label->text() : QString();
     }
 

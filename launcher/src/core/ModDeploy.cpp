@@ -82,6 +82,7 @@ Plan plan(const ModLibrary& library, const QString& game)
         p.mods << mod->id;
         if (mod->preinstalled) {
             p.modMenu = true; // its files go beside the runner's program, not with the plugins
+            p.menuAllowedOn = library.menuAllowedRunners();
             continue;
         }
         if (mod->plugin)
@@ -139,6 +140,7 @@ Applied apply(const RunnerSpec& spec, const Plan& plan, const QString& modsRoot,
     Applied a;
     a.gameFolder = game.folder;
     const QString id = game.titleId();
+    bool menuStuck = false;
     // what any earlier run left, for any game: plugins of another game may sit in this runner's folder
     const QDir applied(QDir(modsRoot).filePath(QStringLiteral("applied")));
     for (const QFileInfo& f : applied.entryInfoList({QStringLiteral("*.json")}, QDir::Files)) {
@@ -147,7 +149,15 @@ Applied apply(const RunnerSpec& spec, const Plan& plan, const QString& modsRoot,
             return a;
         }
         QString why;
-        if (!undo(modsRoot, f.completeBaseName(), &why)) {
+        bool menuOnly = false;
+        if (!undo(modsRoot, f.completeBaseName(), &why, &menuOnly)) {
+            // XSEmu Reloaded: only the earlier run's mod menu is stuck (its xinput1_4.dll in use): the
+            // game still starts, without the menu this time, and the next start takes it away
+            if (menuOnly) {
+                menuStuck = true;
+                a.skipped << XT("The mod menu an earlier run put beside the runner could not be taken away yet, so this run plays without it: %1").arg(why);
+                continue;
+            }
             a.error = XT("The mods an earlier run put in place could not all be taken out: %1").arg(why);
             return a;
         }
@@ -156,20 +166,27 @@ Applied apply(const RunnerSpec& spec, const Plan& plan, const QString& modsRoot,
     const QString programDir = runnerProgram.isEmpty() ? QString() : QFileInfo(runnerProgram).absolutePath();
     ModMenu::Package menuPackage;
     bool menu = false;
-    if (ModMenu::appliesTo(spec.id) && !programDir.isEmpty() && QFileInfo(programDir).isDir()) {
+    // XSEmu Reloaded: on a runner it has not been tried with, the menu needs the player's own yes for it
+    const bool untestedNo = plan.modMenu && ModMenu::untestedOn(spec.id) && !plan.menuAllowedOn.contains(spec.id);
+    if (untestedNo)
+        a.skipped << XT("The mod menu has not been tried with %1, so it plays without it. To use it anyway, turn on \u201CUse it with %1 too\u201D beside the menu on the Mods page.").arg(spec.name);
+    const bool wantMenu = plan.modMenu && !untestedNo;
+    if (menuStuck) {
+        // the earlier run's menu is still there: nothing more is put in place or taken away this time
+    } else if (ModMenu::appliesTo(spec.id) && !programDir.isEmpty() && QFileInfo(programDir).isDir()) {
         const bool haveMenu = ModMenu::readPackage(ModMenu::bundledDir(), &menuPackage, nullptr);
         const ModMenu::Status st = ModMenu::status(programDir, haveMenu ? &menuPackage : nullptr);
         if (st.byHand) {
             if (plan.modMenu)
                 a.skipped << XT("A mod menu installed by hand is in %1's folder and plays as it is; Runners > %1 moves it to the launcher.").arg(spec.name);
-        } else if (plan.modMenu && haveMenu) {
+        } else if (wantMenu && haveMenu) {
             menu = true;
-        } else if (!plan.modMenu && st.state != ModMenu::State::NotInstalled) {
+        } else if (!wantMenu && st.state != ModMenu::State::NotInstalled) {
             // the earlier Install button's copy: off on the Mods page means off
             QString why;
             if (!ModMenu::remove(programDir, haveMenu ? &menuPackage : nullptr, &why))
                 a.skipped << XT("The mod menu is off, but its files beside %1 could not be taken away: %2").arg(spec.name, why);
-        } else if (plan.modMenu) {
+        } else if (wantMenu) {
             a.skipped << XT("This copy of the launcher does not carry the mod menu's package.");
         }
     } else if (plan.modMenu && !ModMenu::appliesTo(spec.id)) {
@@ -303,8 +320,10 @@ Applied apply(const RunnerSpec& spec, const Plan& plan, const QString& modsRoot,
     return a;
 }
 
-bool undo(const QString& modsRoot, const QString& game, QString* error)
+bool undo(const QString& modsRoot, const QString& game, QString* error, bool* menuOnly)
 {
+    if (menuOnly)
+        *menuOnly = false;
     const QString record = journalPath(modsRoot, game);
     if (!QFileInfo::exists(record))
         return true;
@@ -345,10 +364,11 @@ bool undo(const QString& modsRoot, const QString& game, QString* error)
         QDir().rmdir(into);
     // the mod menu, while the launcher's record of it is there (a record of its own install)
     const QString programDir = o.value(QLatin1String("modMenu")).toString();
+    QString menuProblem;
     if (!programDir.isEmpty() && QFileInfo::exists(QDir(programDir).filePath(ModMenu::recordPath()))) {
         QString why;
         if (!ModMenu::remove(programDir, nullptr, &why))
-            problems << XT("the mod menu beside the runner: %1").arg(why);
+            menuProblem = XT("the mod menu beside the runner: %1").arg(why);
     }
     if (problems.isEmpty())
         QDir(backup).removeRecursively();
@@ -361,6 +381,22 @@ bool undo(const QString& modsRoot, const QString& game, QString* error)
         else
             QDir().rmdir(QFileInfo(linked).path());
     }
+    if (problems.isEmpty() && !menuProblem.isEmpty()) {
+        // XSEmu Reloaded: all else is undone; the record keeps only the menu, under a name of its own so
+        // a new run of this game can write its own record, and the next start tries it again
+        const QString menuGame = game.endsWith(QLatin1String(".menu")) ? game : game + QStringLiteral(".menu");
+        if (writeJournal(journalPath(modsRoot, menuGame), QJsonObject{{QStringLiteral("modMenu"), programDir}})) {
+            if (menuGame != game)
+                QFile::remove(record);
+            if (menuOnly)
+                *menuOnly = true;
+        }
+        if (error)
+            *error = menuProblem + QLatin1Char('.');
+        return false;
+    }
+    if (!menuProblem.isEmpty())
+        problems << menuProblem;
     if (!problems.isEmpty()) {
         if (error)
             *error = problems.join(QStringLiteral("; ")) + QLatin1Char('.');

@@ -40,6 +40,9 @@ struct Plan {
     QStringList mods;                       // the enabled mods' ids, in load order
     QStringList pluginMods;                 // those of them that are plugins
     bool modMenu = false;                   // the preinstalled mod menu (ModMenu) is on
+    // XSEmu Reloaded: the runners the menu has not been tried with (ModMenu::untestedOn) that the
+    // player said yes to (ModLibrary::menuAllowedWith); on any other such runner it stays out
+    QStringList menuAllowedOn;
     bool isEmpty() const { return files.isEmpty() && plugins.isEmpty() && !modMenu; }
 };
 
@@ -71,7 +74,10 @@ Applied apply(const RunnerSpec& spec, const Plan& plan, const QString& modsRoot,
 // Undoes what a run put in place for the game (nothing to undo: true). On false the record stays for
 // the next try, and error says what could not be put back; it never touches what another launcher
 // that is still running put in place (ownerRunning).
-bool undo(const QString& modsRoot, const QString& game, QString* error = nullptr);
+// XSEmu Reloaded: menuOnly (when given) is set when the mod menu beside a runner was all that could not
+// be taken away (a locked xinput1_4.dll); everything else was, and the record keeps only the menu, as
+// <game>.menu, so the next start tries it again.
+bool undo(const QString& modsRoot, const QString& game, QString* error = nullptr, bool* menuOnly = nullptr);
 // undo() for every game a run left something for, except what a launcher still running put in place
 // (its game may be playing from it); the games it left.
 QStringList undoAll(const QString& modsRoot);

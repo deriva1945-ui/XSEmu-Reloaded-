@@ -212,6 +212,7 @@ private slots:
         const QString root = m_tmp->filePath(QStringLiteral("runners/vodka/app"));
         write(root + QStringLiteral("/vodka.exe"), "MZ vodka");
         write(root + QStringLiteral("/xinput1_4.dll"), "MZ another program's xinput");
+        QVERIFY(ModLibrary(m_mods).setMenuAllowedWith(QStringLiteral("vodka"), true)); // the player's own yes
         const ModDeploy::Applied a = ModDeploy::apply(larp(QStringLiteral("vodka")), ModDeploy::plan(ModLibrary(m_mods), m_game.titleId()), m_mods, m_game, tokens(),
                                                       root + QStringLiteral("/vodka.exe"));
         QVERIFY2(a.ok(), qPrintable(a.error));
@@ -227,6 +228,7 @@ private slots:
 
     void larpForIntelArcTakesItWithTheNotice()
     {
+        QVERIFY(ModLibrary(m_mods).setMenuAllowedWith(QStringLiteral("larp-arc"), true));
         const ModDeploy::Applied a = play(larp(QStringLiteral("larp-arc")));
         QVERIFY2(a.ok(), qPrintable(a.error));
         QVERIFY(a.modMenu);
@@ -243,12 +245,86 @@ private slots:
     {
         // a file where the menu's folder has to go: the install cannot finish
         write(m_bin + QStringLiteral("/shvi"), "a file, not a folder");
+        QVERIFY(ModLibrary(m_mods).setMenuAllowedWith(QStringLiteral("vodka"), true));
         const ModDeploy::Applied a = play(larp(QStringLiteral("vodka")));
         QVERIFY2(a.ok(), qPrintable(a.error)); // the game still starts
         QVERIFY(!a.modMenu);
         QVERIFY(!a.skipped.isEmpty() || !a.notes.isEmpty());
         QCOMPARE(filesUnder(m_bin), (QStringList{QStringLiteral("larp.exe"), QStringLiteral("shvi")})); // nothing half put in
         QVERIFY(ModDeploy::appliedFor(m_mods, m_game.titleId()).isEmpty());
+    }
+
+    // XSEmu Reloaded: the menu on for every game is not a yes to the runners it has not been tried with
+    void anUntestedRunnerNeedsItsOwnYes()
+    {
+        const ModLibrary lib(m_mods);
+        QVERIFY(lib.preinstalledOn());
+        QVERIFY(!lib.menuAllowedWith(QStringLiteral("vodka")));
+        QVERIFY(!lib.menuAllowedWith(QStringLiteral("larp-arc")));
+        const QString root = m_tmp->filePath(QStringLiteral("runners/vodka/app"));
+        write(root + QStringLiteral("/vodka.exe"), "MZ vodka");
+        const auto vodka = [&] {
+            return ModDeploy::apply(larp(QStringLiteral("vodka")), ModDeploy::plan(ModLibrary(m_mods), m_game.titleId()), m_mods, m_game, tokens(),
+                                    root + QStringLiteral("/vodka.exe"));
+        };
+
+        // no yes: Play goes on, without the menu, and the run's log says why
+        const ModDeploy::Applied a = vodka();
+        QVERIFY2(a.ok(), qPrintable(a.error));
+        QVERIFY(!a.modMenu);
+        QVERIFY(a.skipped.join(QLatin1Char('\n')).contains(QStringLiteral("not been tried with vodka")));
+        QCOMPARE(filesUnder(root), QStringList{QStringLiteral("vodka.exe")});
+        QVERIFY(ModDeploy::undo(m_mods, m_game.titleId()));
+
+        // the yes, kept for that runner only
+        QVERIFY(lib.setMenuAllowedWith(QStringLiteral("vodka"), true));
+        QVERIFY(ModLibrary(m_mods).menuAllowedWith(QStringLiteral("vodka")));
+        QVERIFY(!ModLibrary(m_mods).menuAllowedWith(QStringLiteral("larp-arc")));
+        const ModDeploy::Applied b = vodka();
+        QVERIFY2(b.ok(), qPrintable(b.error));
+        QVERIFY(b.modMenu);
+        QCOMPARE(read(root + QStringLiteral("/xinput1_4.dll")), kProxy);
+        QVERIFY(ModDeploy::undo(m_mods, m_game.titleId()));
+
+        // larp for Intel Arc still asks for its own
+        const ModDeploy::Applied c = play(larp(QStringLiteral("larp-arc")));
+        QVERIFY(c.ok());
+        QVERIFY(!c.modMenu);
+        QVERIFY(ModDeploy::undo(m_mods, m_game.titleId()));
+
+        // larp, which it has been tried with, needs none
+        QVERIFY(lib.setMenuAllowedWith(QStringLiteral("vodka"), false));
+        QVERIFY(!ModLibrary(m_mods).menuAllowedWith(QStringLiteral("vodka")));
+        const ModDeploy::Applied d = play(larp());
+        QVERIFY2(d.ok(), qPrintable(d.error));
+        QVERIFY(d.modMenu);
+        QVERIFY(ModDeploy::undo(m_mods, m_game.titleId()));
+    }
+
+    // XSEmu Reloaded: an earlier run's menu that cannot be taken away (a file in use) never stops Play
+    void aStuckMenuFromAnEarlierRunNeverStopsPlay()
+    {
+        QVERIFY(play(larp()).modMenu);
+        // left behind (a crash), and one of its files cannot go: a folder with something in it stands there
+        QVERIFY(QFile::remove(m_bin + QStringLiteral("/shvi/shvi_core.dll")));
+        write(m_bin + QStringLiteral("/shvi/shvi_core.dll/held"), "in use");
+
+        const ModDeploy::Applied a = play(larp());
+        QVERIFY2(a.ok(), qPrintable(a.error)); // the game still starts
+        QVERIFY(!a.modMenu);
+        QVERIFY(a.skipped.join(QLatin1Char('\n')).contains(QStringLiteral("could not be taken away yet")));
+        QVERIFY(QFileInfo::exists(m_mods + QStringLiteral("/applied/") + m_game.titleId() + QStringLiteral(".menu.json")));
+
+        // once it can go, the next start takes it away and puts a fresh one
+        QVERIFY(QDir(m_bin + QStringLiteral("/shvi/shvi_core.dll")).removeRecursively());
+        QVERIFY(ModDeploy::undo(m_mods, m_game.titleId()));
+        const ModDeploy::Applied b = play(larp());
+        QVERIFY2(b.ok(), qPrintable(b.error));
+        QVERIFY(b.modMenu);
+        QVERIFY(!QFileInfo::exists(m_mods + QStringLiteral("/applied/") + m_game.titleId() + QStringLiteral(".menu.json")));
+        QCOMPARE(read(m_bin + QStringLiteral("/shvi/shvi_core.dll")), read(ModMenu::bundledDir() + QStringLiteral("/shvi/shvi_core.dll")));
+        QVERIFY(ModDeploy::undoAll(m_mods).isEmpty());
+        QCOMPARE(filesUnder(m_bin), QStringList{QStringLiteral("larp.exe")});
     }
 
     void playWithVodkaSetsTheMenusDataVariable()

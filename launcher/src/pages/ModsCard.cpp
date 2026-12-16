@@ -211,6 +211,25 @@ void ModsCard::refresh()
             auto* untested = wrapped(ModMenu::untestedNotice(runner->name), Label::Style::CaptionMedium, Theme::Role::Warning);
             untested->setObjectName(QStringLiteral("modUntested-") + mod->id);
             text->addWidget(untested);
+            // XSEmu Reloaded: the switch alone does not take it there; the player's own yes for this runner
+            // does (ModLibrary::menuAllowedWith), kept for the runner, off until given
+            auto* yesRow = new QHBoxLayout;
+            yesRow->setSpacing(8);
+            auto* yes = new Toggle;
+            yes->setObjectName(QStringLiteral("modUntestedYes-") + runner->id);
+            yes->setChecked(ModLibrary(Paths::modsDir()).menuAllowedWith(runner->id));
+            yes->setToolTip(XT("Without this, %1 plays without the mod menu and the run's log says why.").arg(runner->name));
+            auto* yesText = new Label(XT("Use it with %1 too").arg(runner->name), Label::Style::Caption, Theme::Role::Text2);
+            yesRow->addWidget(yes, 0, Qt::AlignVCenter);
+            yesRow->addWidget(yesText, 0, Qt::AlignVCenter);
+            yesRow->addStretch(1);
+            text->addLayout(yesRow);
+            const QString runnerId = runner->id;
+            connect(yes, &Toggle::toggled, this, [this, id, runnerId](bool checked) {
+                ModLibrary(Paths::modsDir()).setMenuAllowedWith(runnerId, checked);
+                emit changed(id);
+                refreshLater();
+            });
         }
         h->addLayout(text, 1);
 

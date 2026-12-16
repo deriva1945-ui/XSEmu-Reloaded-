@@ -334,7 +334,26 @@ bool install(const Package& package, const QString& programDir, QString* error, 
         staged.removeAll(to + kNew);
     }
 
-    // 3. drop what the swap kept, and the files an older version had that this one does not
+    // 3. the record: the package's list and what was set aside. XSEmu Reloaded: written before what the
+    // swap kept is dropped, so a record that cannot be written puts everything back as it was
+    if (!backupNow.isEmpty())
+        backup = backupNow;
+    QJsonObject record = package.json;
+    if (!backup.isEmpty())
+        record.insert(QLatin1String("copiaXinput"), backup);
+    record.insert(QLatin1String("instaladoPor"), QStringLiteral("XSEmu Reloaded"));
+    dst.mkpath(QFileInfo(recordPath()).path());
+    QSaveFile out(dst.filePath(recordPath()));
+    if (!out.open(QIODevice::WriteOnly) || out.write(QJsonDocument(record).toJson(QJsonDocument::Indented)) < 0 || !out.commit()) {
+        rollBack();
+        for (const QString& d : foldersOf(package.files))
+            dst.rmdir(d); // only the folders the swap made and left empty
+        if (error)
+            *error = XT("The mod menu's record could not be written, so it was not put in place.");
+        return false;
+    }
+
+    // 4. drop what the swap kept, and the files an older version had that this one does not
     for (const Swap& s : std::as_const(done)) {
         if (s.old.endsWith(kOld))
             QFile::remove(s.old);
@@ -348,24 +367,8 @@ bool install(const Package& package, const QString& programDir, QString* error, 
                 QFile::remove(dst.filePath(f.path));
         }
     }
-    if (!backupNow.isEmpty()) {
-        backup = backupNow;
-        if (note)
-            *note = XT("There was another xinput1_4.dll in the runner's folder: it is kept as %1 and comes back when you remove the mod menu.").arg(backup);
-    }
-
-    // 4. the record: the package's list and what was set aside
-    QJsonObject record = package.json;
-    if (!backup.isEmpty())
-        record.insert(QLatin1String("copiaXinput"), backup);
-    record.insert(QLatin1String("instaladoPor"), QStringLiteral("XSEmu Reloaded"));
-    dst.mkpath(QFileInfo(recordPath()).path());
-    QSaveFile out(dst.filePath(recordPath()));
-    if (!out.open(QIODevice::WriteOnly) || out.write(QJsonDocument(record).toJson(QJsonDocument::Indented)) < 0 || !out.commit()) {
-        if (error)
-            *error = XT("The mod menu is in place, but its record could not be written.");
-        return false;
-    }
+    if (!backupNow.isEmpty() && note)
+        *note = XT("There was another xinput1_4.dll in the runner's folder: it is kept as %1 and comes back when you remove the mod menu.").arg(backup);
     return true;
 }
 

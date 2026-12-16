@@ -382,6 +382,42 @@ bool ModLibrary::setPreinstalledOn(bool on) const
     return writeJson(path, QJsonDocument(o));
 }
 
+namespace {
+QString menuRunnersKey() { return ModLibrary::modMenuId() + QStringLiteral(".runners"); }
+}
+
+bool ModLibrary::menuAllowedWith(const QString& runnerId) const
+{
+    return !runnerId.isEmpty() && menuAllowedRunners().contains(runnerId);
+}
+
+bool ModLibrary::setMenuAllowedWith(const QString& runnerId, bool on) const
+{
+    if (runnerId.isEmpty())
+        return false;
+    const QString path = QDir(m_root).filePath(QStringLiteral("preinstalled.json"));
+    QJsonObject o = readJson(path).object();
+    QJsonObject runners = o.value(menuRunnersKey()).toObject();
+    if (on)
+        runners.insert(runnerId, true);
+    else
+        runners.remove(runnerId);
+    o.insert(menuRunnersKey(), runners);
+    QDir().mkpath(m_root);
+    return writeJson(path, QJsonDocument(o));
+}
+
+QStringList ModLibrary::menuAllowedRunners() const
+{
+    QStringList out;
+    const QJsonObject runners = readJson(QDir(m_root).filePath(QStringLiteral("preinstalled.json"))).object().value(menuRunnersKey()).toObject();
+    for (auto it = runners.begin(); it != runners.end(); ++it) {
+        if (it.value().toBool())
+            out << it.key();
+    }
+    return out;
+}
+
 QList<Mod> ModLibrary::modsFor(const QString& game) const
 {
     QList<Mod> out;

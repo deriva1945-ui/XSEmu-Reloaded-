@@ -68,6 +68,12 @@ public:
     // <mods>/preinstalled.json says {"alicuecanov6": true} (the migration of an install that used it).
     bool preinstalledOn() const;
     bool setPreinstalledOn(bool on) const;
+    // XSEmu Reloaded: the player's own yes to the mod menu with a runner it has not been tried with
+    // (ModMenu::untestedOn: VODKA, larp for Intel Arc), one per runner, kept beside preinstalledOn() in
+    // <mods>/preinstalled.json ({"alicuecanov6.runners": {"vodka": true}}). Off until given.
+    bool menuAllowedWith(const QString& runnerId) const;
+    bool setMenuAllowedWith(const QString& runnerId, bool on) const;
+    QStringList menuAllowedRunners() const;
     QList<Mod> modsFor(const QString& game) const; // in load order
     bool setEnabled(const QString& game, const QString& id, bool enabled) const;
     bool move(const QString& game, const QString& id, int to) const; // to: its new index in order()
