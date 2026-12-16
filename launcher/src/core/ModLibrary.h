@@ -69,8 +69,9 @@ public:
     bool preinstalledOn() const;
     bool setPreinstalledOn(bool on) const;
     // XSEmu Reloaded: the player's own yes to the mod menu with a runner it has not been tried with
-    // (ModMenu::untestedOn: VODKA, larp for Intel Arc), one per runner, kept beside preinstalledOn() in
-    // <mods>/preinstalled.json ({"alicuecanov6.runners": {"vodka": true}}). Off until given.
+    // (ModMenu::untestedOn: larp for Intel Arc only), one per runner, kept beside preinstalledOn() in
+    // <mods>/preinstalled.json ({"alicuecanov6.runners": {"larp-arc": true}}). Off until given. A value stored
+    // for any other runner (VODKA's, from before it was confirmed) is ignored and dropped on the next write.
     bool menuAllowedWith(const QString& runnerId) const;
     bool setMenuAllowedWith(const QString& runnerId, bool on) const;
     QStringList menuAllowedRunners() const;

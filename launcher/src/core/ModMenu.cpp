@@ -197,7 +197,7 @@ bool appliesTo(const QString& runnerId)
 
 bool untestedOn(const QString& runnerId)
 {
-    return runnerId == QLatin1String("larp-arc") || runnerId == QLatin1String("vodka");
+    return runnerId == QLatin1String("larp-arc"); // VODKA: confirmed by the player, it behaves as larp
 }
 
 QString untestedNotice(const QString& runnerName)

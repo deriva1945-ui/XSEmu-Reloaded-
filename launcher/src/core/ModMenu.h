@@ -57,13 +57,15 @@ bool readPackage(const QString& dir, Package* out, QString* error);
 bool verifyPackage(const Package& package, QString* error);
 
 // Whether this runner takes the mod menu: larp (NVIDIA), larp-amd, larp-arc (Intel Arc) and VODKA, all
-// builds of larp's family, which are expected to load ScriptHook VI's xinput1_4.dll proxy from beside the
-// program. Only larp (NVIDIA and AMD) is known to. NOT VERIFIED for VODKA and larp-arc: that their program
-// imports xinput1_4.dll so Windows loads the proxy from its folder, that the proxy then works inside it,
-// and that they pass ALICUECANOV6_DATOS on. With VODKA the menu most likely just does not show up, with
-// no error; untestedOn()/untestedNotice() say so wherever the player turns it on.
+// builds of larp's family, which load ScriptHook VI's xinput1_4.dll proxy from beside the program. larp
+// (NVIDIA and AMD) is known to, and the player has confirmed that VODKA loads it too: both follow the mod
+// menu's global switch alone. NOT VERIFIED for larp-arc: that its program imports xinput1_4.dll so
+// Windows loads the proxy from its folder, that the proxy then works inside it, and that it passes
+// ALICUECANOV6_DATOS on. The menu most likely just does not show up there, with no error;
+// untestedOn()/untestedNotice() say so wherever the player turns it on.
 bool appliesTo(const QString& runnerId);
-// Whether the menu has not been tried on this runner yet (VODKA and larp for Intel Arc): its run says so.
+// Whether the menu has not been tried on this runner yet (larp for Intel Arc only): it needs the player's
+// own yes for that runner, and its run says so.
 bool untestedOn(const QString& runnerId);
 // The words for that, with the runner's name.
 QString untestedNotice(const QString& runnerName);
