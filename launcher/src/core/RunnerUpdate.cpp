@@ -567,6 +567,7 @@ QString RunnerUpdate::cachePath() const { return QDir(Paths::launcherDataDir()).
 void RunnerUpdate::load()
 {
     m_entries.clear();
+    m_entryAt.clear();
     m_checkedAt = {};
     m_quietError.clear();
     m_simulated = false;
@@ -584,6 +585,11 @@ void RunnerUpdate::load()
         const Entry entry = entryFromJson(o);
         if (!entry.version().isEmpty())
             m_entries.insert(it.key(), entry);
+        if (o.contains(QLatin1String("checkedAt"))) {
+            const QDateTime at = QDateTime::fromString(o.value(QLatin1String("checkedAt")).toString(), Qt::ISODate);
+            if (at.isValid())
+                m_entryAt.insert(it.key(), at);
+        }
         const QJsonArray versions = o.value(QLatin1String("versions")).toArray();
         if (!versions.isEmpty() || o.contains(QLatin1String("versionsAt"))) {
             QList<Entry> list;
@@ -598,7 +604,7 @@ void RunnerUpdate::load()
     }
 }
 
-bool RunnerUpdate::check(const QList<const RunnerSpec*>& runners)
+bool RunnerUpdate::check(const QList<const RunnerSpec*>& runners, bool partial)
 {
     if (m_outstanding > 0)
         return false;
@@ -617,9 +623,12 @@ bool RunnerUpdate::check(const QList<const RunnerSpec*>& runners)
     if (m_simulated) {
         // a real pass replaces invented screenshot results rather than mixing with them
         m_entries.clear();
+        m_entryAt.clear();
         m_checkedAt = {};
         m_simulated = false;
     }
+    m_partialPass = partial;
+    m_passIds = seen;
     m_anyFailed = false;
     m_firstError.clear();
     m_quietError.clear();
@@ -939,8 +948,15 @@ void RunnerUpdate::finishPass()
     m_quietError = m_anyFailed ? (m_firstError.isEmpty() ? QStringLiteral("the check did not finish") : m_firstError) : QString();
     // The time on the page is the last time every answer came back: a failed pass keeps the previous
     // one so "checked 2 h ago" never reads as if this pass had found nothing new.
-    if (!m_anyFailed)
-        m_checkedAt = QDateTime::currentDateTimeUtc();
+    // A pass over one runner (an install asking for itself) says nothing about the others, so it leaves
+    // the page's time alone and only dates its own runner.
+    if (!m_anyFailed) {
+        const QDateTime now = QDateTime::currentDateTimeUtc();
+        if (!m_partialPass)
+            m_checkedAt = now;
+        for (const QString& id : std::as_const(m_passIds))
+            m_entryAt.insert(id, now);
+    }
     save();
     emit changed();
     emit finished(!m_anyFailed, m_anyFailed ? QStringLiteral("Couldn't check for updates: %1.").arg(m_quietError) : QString());
@@ -962,6 +978,8 @@ void RunnerUpdate::save() const
         const Entry entry = m_entries.value(id);
         if (!entry.version().isEmpty())
             o = entryToJson(entry);
+        if (m_entryAt.contains(id) && !o.isEmpty())
+            o.insert(QStringLiteral("checkedAt"), m_entryAt.value(id).toUTC().toString(Qt::ISODate));
         QJsonArray versions;
         for (const Entry& listed : m_versions.value(id)) {
             if (!listed.version().isEmpty())
@@ -987,6 +1005,9 @@ void RunnerUpdate::simulateForScreenshot(const QHash<QString, Entry>& entries, c
                                          const QHash<QString, QList<Entry>>& versions)
 {
     m_entries = entries;
+    m_entryAt.clear();
+    for (auto it = entries.begin(); it != entries.end(); ++it)
+        m_entryAt.insert(it.key(), checkedAt);
     m_checkedAt = checkedAt;
     m_quietError = quietError;
     m_versions = versions;

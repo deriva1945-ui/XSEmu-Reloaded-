@@ -1,0 +1,12 @@
+#1
+es: XSEmu Reloaded busca primero la última versión estable verificada y la comprueba con su SHA-256 antes de que se ejecute nada. Si no la encuentra a tiempo, instala la versión anclada (%1).
+fr: XSEmu Reloaded cherche d'abord la dernière version stable vérifiée et la contrôle avec son SHA-256 avant que quoi que ce soit ne s'exécute. S'il n'en trouve pas à temps, il installe la version épinglée (%1).
+de: XSEmu Reloaded sucht zuerst die neueste geprüfte stabile Version und prüft sie mit ihrer SHA-256, bevor etwas ausgeführt wird. Findet es rechtzeitig keine, installiert es die festgelegte Version (%1).
+it: XSEmu Reloaded cerca prima l'ultima versione stabile verificata e la controlla con il suo SHA-256 prima che venga eseguito qualsiasi cosa. Se non ne trova una in tempo, installa la versione fissata (%1).
+pt: O XSEmu Reloaded procura primeiro a versão estável verificada mais recente e confere-a com o seu SHA-256 antes de executar qualquer coisa. Se não encontrar nenhuma a tempo, instala a versão fixada (%1).
+pl: XSEmu Reloaded najpierw szuka najnowszej zweryfikowanej wersji stabilnej i sprawdza ją za pomocą jej SHA-256, zanim cokolwiek się uruchomi. Jeśli nie znajdzie jej na czas, zainstaluje przypiętą wersję (%1).
+ru: XSEmu Reloaded сначала ищет последнюю проверенную стабильную версию и сверяет её по SHA-256, прежде чем что-либо запустится. Если не найдёт её вовремя, установит закреплённую версию (%1).
+ja: XSEmu Reloaded はまず検証済みの最新の安定版を探し、何かを実行する前にその SHA-256 を確認します。時間内に見つからない場合は、固定されたバージョン（%1）をインストールします。
+ko: XSEmu Reloaded는 먼저 검증된 최신 안정 버전을 찾고, 무엇이든 실행되기 전에 SHA-256으로 확인합니다. 제때 찾지 못하면 고정된 버전(%1)을 설치합니다.
+zh: XSEmu Reloaded 会先查找经过验证的最新稳定版，并在运行任何内容之前用其 SHA-256 进行校验。如果没能及时找到，则安装固定版本（%1）。
+tw: XSEmu Reloaded 會先尋找經過驗證的最新穩定版，並在執行任何內容之前以其 SHA-256 進行驗證。如果沒能及時找到，則安裝固定版本（%1）。

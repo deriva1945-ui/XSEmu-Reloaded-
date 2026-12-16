@@ -1348,7 +1348,7 @@
  "XSEmu Reloaded downloads the pinned source and builds it on this PC.": "XSEmu Reloaded 會下載固定的原始碼並在這台電腦上建置。",
  "XSEmu Reloaded downloads the newer release and checks it before it replaces the copy you have.": "XSEmu Reloaded 會下載較新的版本，並在取代現有副本前進行驗證。",
  "XSEmu Reloaded downloads the version you have again and checks it before it replaces what is left.": "XSEmu Reloaded 會重新下載你現有的版本，並在取代剩餘部分前進行驗證。",
- "XSEmu Reloaded downloads the newest release and checks it against its SHA-256 before anything runs.": "XSEmu Reloaded 會下載最新版本，並在執行任何內容之前用其 SHA-256 進行驗證。",
+ "XSEmu Reloaded looks for the newest verified stable release first and checks it against its SHA-256 before anything runs. If it cannot find one in time it installs the pinned release (%1).": "XSEmu Reloaded 會先尋找經過驗證的最新穩定版，並在執行任何內容之前以其 SHA-256 進行驗證。如果沒能及時找到，則安裝固定版本（%1）。",
  "XSEmu Reloaded downloads the pinned release and checks it against its SHA-256 before anything runs.": "XSEmu Reloaded 會下載固定版本，並在執行任何內容前通過 SHA-256 驗證。",
  "%1 (mirror)": "%1（鏡像）",
  "New": "新",

@@ -580,10 +580,13 @@ void openInstallConfirm(QWidget* window, Services& s, const QString& runnerId, s
     // what install() will take, also when a failed copy is being repaired: the dialog names it
     const bool newer = !st.updateVersion.isEmpty();
     const bool repair = !newer && !st.repairVersion.isEmpty();
-    // XSEmu Reloaded: nothing installed and a newer verified stable release cached: a fresh install takes it
-    const bool freshNewest = !newer && !repair && st.freshFromUpstream && !st.freshVersion.isEmpty();
-    const bool upstream = st.updateFromUpstream || freshNewest;
-    const QString target = newer ? st.updateVersion : repair ? st.repairVersion : freshNewest ? st.freshVersion : spec->pinnedVersion();
+    // XSEmu Reloaded: nothing installed, from a release zip: the install first looks for the newest verified
+    // stable release (installWithRefresh), so this window promises that and the pin as the fallback, not a
+    // cached version the look-up may overtake
+    const bool lookUp = !newer && !repair && st.executable.isEmpty() && st.installedVersion.isEmpty() && !spec->custom
+                        && spec->install == RunnerSpec::Install::ReleaseAsset && s.settings.runnerChannel(runnerId).isEmpty();
+    const bool upstream = st.updateFromUpstream;
+    const QString target = newer ? st.updateVersion : repair ? st.repairVersion : spec->pinnedVersion();
     auto* d = new Dialog(window, 520);
     d->setIcon(QStringLiteral("download"), int(Theme::Tone::Accent));
     d->setTitle(QStringLiteral("%1 %2?").arg(update ? XT("Update") : XT("Install"), spec->name));
@@ -594,7 +597,7 @@ void openInstallConfirm(QWidget* window, Services& s, const QString& runnerId, s
                                                                              : XT("XSEmu Reloaded downloads the pinned source and builds it on this PC."))
                                                : (newer ? XT("XSEmu Reloaded downloads the newer release and checks it before it replaces the copy you have.")
                                                   : repair ? XT("XSEmu Reloaded downloads the version you have again and checks it before it replaces what is left.")
-                                                           : freshNewest ? XT("XSEmu Reloaded downloads the newest release and checks it against its SHA-256 before anything runs.")
+                                                           : lookUp ? XT("XSEmu Reloaded looks for the newest verified stable release first and checks it against its SHA-256 before anything runs. If it cannot find one in time it installs the pinned release (%1).").arg(spec->pinnedVersion())
                                                                          : XT("XSEmu Reloaded downloads the pinned release and checks it against its SHA-256 before anything runs.")),
                            Label::Style::Small, Theme::Role::Text2);
     lead->setWordWrap(true);
@@ -610,7 +613,7 @@ void openInstallConfirm(QWidget* window, Services& s, const QString& runnerId, s
     const bool fromMirror = upstream && !known.from.isEmpty();
     const QString source = fromMirror ? XT("%1 (mirror)").arg(known.from) : sourceLine(*spec);
     QList<QPair<QString, QString>> rows{{XT("Source"), source},
-                                        {QStringLiteral("%1 %2").arg(newer || freshNewest ? XT("New") : repair ? XT("Installed") : XT("Pinned"),
+                                        {QStringLiteral("%1 %2").arg(newer ? XT("New") : repair ? XT("Installed") : XT("Pinned"),
                                                                      spec->buildsFromArchive() ? QStringLiteral("source") : build ? QStringLiteral("commit") : QStringLiteral("release")),
                                          target},
                                         {XT("Licence"), spec->custom ? XT("See the source repository") : spec->licence}};
@@ -648,7 +651,7 @@ void openInstallConfirm(QWidget* window, Services& s, const QString& runnerId, s
     }
     d->body()->addWidget(table);
     // XSEmu Reloaded: an update from the runner's own releases shows what it changes before the player agrees
-    if (upstream && (newer || freshNewest) && known.kind == RunnerUpdate::Kind::Release) {
+    if (upstream && newer && known.kind == RunnerUpdate::Kind::Release) {
         d->body()->addSpacing(12);
         d->body()->addWidget(ReleaseNotes::make(known.notes, known.pageUrl));
         // what the release says about the shader cache ("Cache: NONE / PARTIAL / FULL")
@@ -708,22 +711,23 @@ void openInstallConfirm(QWidget* window, Services& s, const QString& runnerId, s
     d->addButton(cancel);
     auto* go = new Button(build ? XT("Build and install") : XT("Download and install"), Button::Variant::Primary, Button::Size::Small, QStringLiteral("download"));
     go->setObjectName(QStringLiteral("confirmInstall"));
-    QObject::connect(go, &Button::clicked, d, [d, &s, runnerId, st, lead, go, confirmed = std::move(confirmed)] {
+    QObject::connect(go, &Button::clicked, d, [d, &s, runnerId, st, lead, go, lookUp, confirmed = std::move(confirmed)] {
         // exactly the version this dialog showed: a check that found something else meanwhile refuses,
         // rather than installing a release the person never saw. confirmed() runs as the install starts.
         QString error;
-        if (st.executable.isEmpty() && !st.freshVersion.isEmpty()) {
+        if (lookUp) {
             // XSEmu Reloaded: a fresh install looks for the newest verified release first (a few seconds
-            // at most, never blocking), then takes it or the pin; the confirmation shown names the cached one
-            const std::function<void()> cancelWait = installWithRefresh(s, runnerId, go, [d, lead](bool ok, const QString& why) {
+            // at most, never blocking), then takes it or the pin; the window says so, and names the pin as the fallback
+            const std::function<void()> cancelWait = installWithRefresh(s, runnerId, go, [dialog = QPointer<Dialog>(d), text = QPointer<Label>(lead)](bool ok, const QString& why) {
                 if (ok) {
-                    d->dismiss();
+                    if (dialog)
+                        dialog->dismiss();
                     return;
                 }
-                if (why.isEmpty())
+                if (why.isEmpty() || !text)
                     return; // the window was closed while it looked: nothing was installed
-                lead->setText(why);
-                lead->setRole(Theme::Role::Danger);
+                text->setText(why);
+                text->setRole(Theme::Role::Danger);
             }, confirmed);
             // closing the window (Cancel, Escape) while it looks ends the wait: the install never starts
             QObject::connect(d, &Dialog::closed, d, [cancelWait] { cancelWait(); });

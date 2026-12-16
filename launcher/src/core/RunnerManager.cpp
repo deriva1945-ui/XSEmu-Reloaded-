@@ -714,11 +714,6 @@ RunnerManager::Status RunnerManager::status(const QString& id) const
             s.repairVerified = entry.version().compare(s.installedVersion, Qt::CaseInsensitive) == 0 ? entry.verified() : true;
         }
     } else if (spec->replacedBy.isEmpty() && !spec->shipsWithLauncher()) {
-        // what a fresh install would take now: the confirmation window shows it, and refreshThenInstall()
-        // may change it after a short refresh
-        const Target fresh = target(*spec, QString());
-        s.freshVersion = fresh.version;
-        s.freshFromUpstream = fresh.upstream;
     }
     if (!rec.isEmpty() && !QFileInfo::exists(s.executable)) {
         s.state = State::Failed;
@@ -1076,8 +1071,7 @@ bool RunnerManager::installConfirmed(const QString& id, const Status& confirmed,
     const Status now = status(id);
     if (now.updateVersion != confirmed.updateVersion || now.updateFromUpstream != confirmed.updateFromUpstream
         || now.updateVerified != confirmed.updateVerified || now.repairVersion != confirmed.repairVersion
-        || now.repairVerified != confirmed.repairVerified || now.freshVersion != confirmed.freshVersion
-        || now.freshFromUpstream != confirmed.freshFromUpstream) {
+        || now.repairVerified != confirmed.repairVerified) {
         if (error)
             *error = XT("The update changed since this window opened. Close it and choose Update again to see what will be installed.");
         return false;
@@ -1117,9 +1111,12 @@ std::function<void()> RunnerManager::refreshThenInstall(const QString& id, int t
     };
     auto go = [self, id, finish] { finish(true, self, id); };
     const RunnerSpec* spec = this->spec(id);
-    const QDateTime checked = m_updates->checkedAt();
+    // only a release zip takes the newest release (target()), so only it is worth asking for; the age
+    // is this runner's own, not the page's: a pass over another runner says nothing about it
+    const QDateTime checked = spec ? m_updates->checkedAt(spec->id) : QDateTime();
     const bool stale = !checked.isValid() || checked.secsTo(QDateTime::currentDateTimeUtc()) > 3600;
-    if (!stale || !spec || spec->custom || spec->shipsWithLauncher() || m_updates->checking()) {
+    if (!stale || !spec || spec->install != RunnerSpec::Install::ReleaseAsset || spec->custom || spec->shipsWithLauncher()
+        || m_updates->checking()) {
         // a pass already running is not waited for: what the cache holds is what installs
         go();
         return [] {};
@@ -1127,7 +1124,7 @@ std::function<void()> RunnerManager::refreshThenInstall(const QString& id, int t
     if (m_settings)
         m_updates->setChannel(id, m_settings->runnerChannel(id));
     wait->link = connect(m_updates, &RunnerUpdate::finished, this, go);
-    if (!m_updates->check({spec})) {
+    if (!m_updates->check({spec}, true)) {
         go(); // nothing to ask: no repository on a forge
         return [] {};
     }

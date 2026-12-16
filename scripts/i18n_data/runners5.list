@@ -1,0 +1,1 @@
+XSEmu Reloaded looks for the newest verified stable release first and checks it against its SHA-256 before anything runs. If it cannot find one in time it installs the pinned release (%1).

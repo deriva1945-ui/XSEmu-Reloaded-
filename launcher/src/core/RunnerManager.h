@@ -74,10 +74,6 @@ public:
         bool repairVerified = true;
         // The copy kept from before the last install, for one-click rollback; empty when there is none.
         QString previousVersion;
-        // What a fresh install would take now when nothing is installed: the pin, or a newer verified
-        // stable release the cache knows (freshFromUpstream). Empty when it is installed.
-        QString freshVersion;
-        bool freshFromUpstream = false;
         // An install the player set up before the launcher, adopted (adopt()): the folder its program
         // runs from (empty once the launcher installed its own copy), and the one its saves, settings and
         // caches stay in. The launcher never deletes either.

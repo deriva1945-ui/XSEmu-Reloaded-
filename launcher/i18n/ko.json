@@ -1348,7 +1348,7 @@
  "XSEmu Reloaded downloads the pinned source and builds it on this PC.": "XSEmu Reloaded가 고정된 소스를 받아 이 PC에서 빌드합니다.",
  "XSEmu Reloaded downloads the newer release and checks it before it replaces the copy you have.": "XSEmu Reloaded가 새 릴리스를 받아 지금 사본을 바꾸기 전에 확인합니다.",
  "XSEmu Reloaded downloads the version you have again and checks it before it replaces what is left.": "XSEmu Reloaded가 가진 버전을 다시 받아 남은 것을 바꾸기 전에 확인합니다.",
- "XSEmu Reloaded downloads the newest release and checks it against its SHA-256 before anything runs.": "XSEmu Reloaded는 최신 릴리스를 내려받고, 무엇이든 실행하기 전에 SHA-256으로 확인합니다.",
+ "XSEmu Reloaded looks for the newest verified stable release first and checks it against its SHA-256 before anything runs. If it cannot find one in time it installs the pinned release (%1).": "XSEmu Reloaded는 먼저 검증된 최신 안정 버전을 찾고, 무엇이든 실행되기 전에 SHA-256으로 확인합니다. 제때 찾지 못하면 고정된 버전(%1)을 설치합니다.",
  "XSEmu Reloaded downloads the pinned release and checks it against its SHA-256 before anything runs.": "XSEmu Reloaded가 고정 릴리스를 받아 무엇이든 실행하기 전에 SHA-256으로 확인합니다.",
  "%1 (mirror)": "%1(미러)",
  "New": "새로움",

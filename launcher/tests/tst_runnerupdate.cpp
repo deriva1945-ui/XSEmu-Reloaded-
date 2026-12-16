@@ -267,6 +267,8 @@ private slots:
     void refreshThenInstallGivesUpAfterItsTimeout();
     void refreshThenInstallCallsDoneOnceWithAFreshAnswer();
     void refreshThenInstallCanBeCancelledWhileItWaits();
+    void aPassOverOneRunnerDoesNotFreshenTheOthers();
+    void refreshThenInstallDoesNotWaitForARunnerThatIsNotAReleaseZip();
     void aFailedUpdateKeepsTheWorkingInstall();
     void aSourceUpdateBuildsTheNewCommit();
     void aRebuildInAnotherFolderKeepsTheInstalledVersion();
@@ -663,8 +665,6 @@ void TestRunnerUpdate::aFreshInstallTakesTheNewestVerifiedRelease()
     QVERIFY(manager->updates().check({spec}));
     QVERIFY(checked.wait(15000));
     QCOMPARE(manager->status(installId()).state, RunnerManager::State::NotInstalled);
-    QCOMPARE(manager->status(installId()).freshVersion, QStringLiteral("v0.2.1"));
-    QVERIFY(manager->status(installId()).freshFromUpstream);
 
     QSignalSpy installed(&*manager, &RunnerManager::installFinished);
     QString error;
@@ -680,8 +680,6 @@ namespace {
 // the pin v0.2.0 is what a fresh install must take: its asset is the pinned one
 void expectsThePin(RunnerManager& manager, const RunnerSpec& spec, const QString& installedVersion)
 {
-    QCOMPARE(manager.status(spec.id).freshVersion, QStringLiteral("v0.2.0"));
-    QVERIFY(!manager.status(spec.id).freshFromUpstream);
     QSignalSpy installed(&manager, &RunnerManager::installFinished);
     QString error;
     QVERIFY2(manager.install(spec.id, &error), qPrintable(error));
@@ -798,6 +796,72 @@ void TestRunnerUpdate::refreshThenInstallCanBeCancelledWhileItWaits()
     QTest::qWait(700); // past the time-out: it must not install after all
     QCOMPARE(calls, 1);
     QCOMPARE(manager->status(installId()).state, RunnerManager::State::NotInstalled);
+    qDeleteAll(held);
+    qputenv("XSEMU_GITHUB_API", m_github.base().toUtf8());
+}
+
+// One runner's own pass dates that runner only: the page's "checked" time stays, and another runner
+// installed from scratch within the hour still asks before it takes what the cache holds.
+void TestRunnerUpdate::aPassOverOneRunnerDoesNotFreshenTheOthers()
+{
+    auto manager = freshManager();
+    const RunnerSpec* a = Runners::find(installId());
+    const RunnerSpec* b = Runners::find(keptId());
+    QVERIFY(a && b);
+    QDir(b->installDir()).removeRecursively();
+    QFile::remove(runnerJson(keptId()));
+    m_github.routes.insert(QStringLiteral("/repos/iceboerg00/larp-amd/releases/latest"),
+                           {200, releaseBody(QStringLiteral("v0.2.1"),
+                                             {releaseAsset(QStringLiteral("larp-amd-engine.exe"), QUrl::fromLocalFile(m_engineNew).toString(), sha256(m_engineNew))})});
+    QSignalSpy checked(&manager->updates(), &RunnerUpdate::finished);
+    const QDateTime before = manager->updates().checkedAt();
+    QVERIFY(manager->updates().check({a}, true));
+    QVERIFY(checked.wait(15000));
+    QVERIFY(checked.first().at(0).toBool());
+    QCOMPARE(manager->updates().checkedAt(), before); // the page's time is not moved by a partial pass
+    QVERIFY(manager->updates().checkedAt(installId()).isValid());
+    QVERIFY(!manager->updates().checkedAt(keptId()).isValid());
+
+    // B from scratch asks again: the call waits (a silent server) instead of installing at once
+    QTcpServer silent;
+    QVERIFY(silent.listen(QHostAddress::LocalHost));
+    QList<QTcpSocket*> held;
+    connect(&silent, &QTcpServer::newConnection, &silent, [&] { while (QTcpSocket* s = silent.nextPendingConnection()) held << s; });
+    qputenv("XSEMU_GITHUB_API", QStringLiteral("http://127.0.0.1:%1").arg(silent.serverPort()).toUtf8());
+    int calls = 0;
+    const std::function<void()> cancel = manager->refreshThenInstall(keptId(), 8000, [&](bool, const QString&) { ++calls; });
+    QCOMPARE(calls, 0);
+    cancel();
+    QCOMPARE(calls, 1);
+    QCOMPARE(manager->status(keptId()).state, RunnerManager::State::NotInstalled);
+    qDeleteAll(held);
+    qputenv("XSEMU_GITHUB_API", m_github.base().toUtf8());
+}
+
+// a source build takes its commit from the pin, so nothing is worth waiting for
+void TestRunnerUpdate::refreshThenInstallDoesNotWaitForARunnerThatIsNotAReleaseZip()
+{
+    auto manager = freshManager();
+    const RunnerSpec* spec = Runners::find(sourceId());
+    QVERIFY(spec && spec->install == RunnerSpec::Install::BuildFromSource);
+    QDir(spec->installDir()).removeRecursively();
+    QFile::remove(runnerJson(sourceId()));
+    QTcpServer silent;
+    QVERIFY(silent.listen(QHostAddress::LocalHost));
+    QList<QTcpSocket*> held;
+    connect(&silent, &QTcpServer::newConnection, &silent, [&] { while (QTcpSocket* s = silent.nextPendingConnection()) held << s; });
+    qputenv("XSEMU_GITHUB_API", QStringLiteral("http://127.0.0.1:%1").arg(silent.serverPort()).toUtf8());
+    QSignalSpy installed(&*manager, &RunnerManager::installFinished);
+    int calls = 0;
+    QElapsedTimer clock;
+    clock.start();
+    manager->refreshThenInstall(sourceId(), 8000, [&](bool, const QString&) { ++calls; });
+    QCOMPARE(calls, 1); // at once, whatever the install itself said
+    QVERIFY2(clock.elapsed() < 2000, qPrintable(QString::number(clock.elapsed())));
+    QVERIFY(!manager->updates().checking());
+    manager->cancel();
+    if (installed.isEmpty())
+        QVERIFY(installed.wait(30000));
     qDeleteAll(held);
     qputenv("XSEMU_GITHUB_API", m_github.base().toUtf8());
 }

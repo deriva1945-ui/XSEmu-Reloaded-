@@ -1348,7 +1348,7 @@
  "XSEmu Reloaded downloads the pinned source and builds it on this PC.": "XSEmu Reloaded lädt den festgelegten Quellcode und baut ihn auf diesem PC.",
  "XSEmu Reloaded downloads the newer release and checks it before it replaces the copy you have.": "XSEmu Reloaded lädt das neuere Release und prüft es, bevor es Ihre Kopie ersetzt.",
  "XSEmu Reloaded downloads the version you have again and checks it before it replaces what is left.": "XSEmu Reloaded lädt Ihre Version erneut und prüft sie, bevor sie das Übrige ersetzt.",
- "XSEmu Reloaded downloads the newest release and checks it against its SHA-256 before anything runs.": "XSEmu Reloaded lädt die neueste Version herunter und prüft sie mit ihrem SHA-256, bevor irgendetwas ausgeführt wird.",
+ "XSEmu Reloaded looks for the newest verified stable release first and checks it against its SHA-256 before anything runs. If it cannot find one in time it installs the pinned release (%1).": "XSEmu Reloaded sucht zuerst die neueste geprüfte stabile Version und prüft sie mit ihrer SHA-256, bevor etwas ausgeführt wird. Findet es rechtzeitig keine, installiert es die festgelegte Version (%1).",
  "XSEmu Reloaded downloads the pinned release and checks it against its SHA-256 before anything runs.": "XSEmu Reloaded lädt das festgelegte Release und prüft es per SHA-256, bevor irgendetwas läuft.",
  "%1 (mirror)": "%1 (Spiegel)",
  "New": "Neu",

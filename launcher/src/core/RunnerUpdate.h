@@ -90,12 +90,14 @@ public:
     void load();
     // One pass over these runners, one request each. False when a pass is already running or there is
     // nothing to ask. finished() follows the last answer.
-    bool check(const QList<const RunnerSpec*>& runners);
+    bool check(const QList<const RunnerSpec*>& runners, bool partial = false);
     // XSEmu Reloaded: the update channel each runner is asked on (RunnerSpec::forChannel); "" the default.
     void setChannel(const QString& id, const QString& key) { m_channels.insert(id, key); }
     QString channel(const QString& id) const { return m_channels.value(id); }
     bool checking() const { return m_outstanding > 0; }
-    QDateTime checkedAt() const { return m_checkedAt; } // the last clean pass, not a failed one
+    QDateTime checkedAt() const { return m_checkedAt; } // the last clean pass over everyone, not a failed one
+    // the last clean answer for this one runner, whichever pass asked it (a single-runner pass included)
+    QDateTime checkedAt(const QString& id) const { return m_entryAt.value(id); }
     bool failed() const { return !m_quietError.isEmpty(); } // the last pass could not ask everyone
     QString quietError() const { return m_quietError; }
     Entry entry(const QString& id) const { return m_entries.value(id); }
@@ -169,6 +171,9 @@ private:
     bool m_anyFailed = false;
     QString m_firstError;
     QDateTime m_checkedAt;
+    QHash<QString, QDateTime> m_entryAt;
+    QStringList m_passIds;
+    bool m_partialPass = false;
     QString m_quietError;
     bool m_simulated = false;
 };

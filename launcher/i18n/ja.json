@@ -1348,7 +1348,7 @@
  "XSEmu Reloaded downloads the pinned source and builds it on this PC.": "XSEmu Reloaded は固定されたソースをダウンロードし、この PC でビルドします。",
  "XSEmu Reloaded downloads the newer release and checks it before it replaces the copy you have.": "XSEmu Reloaded は新しいリリースをダウンロードし、今のコピーを置き換える前に確認します。",
  "XSEmu Reloaded downloads the version you have again and checks it before it replaces what is left.": "XSEmu Reloaded は今のバージョンを再ダウンロードし、残りを置き換える前に確認します。",
- "XSEmu Reloaded downloads the newest release and checks it against its SHA-256 before anything runs.": "XSEmu Reloaded は最新のリリースをダウンロードし、何かを実行する前にその SHA-256 で検証します。",
+ "XSEmu Reloaded looks for the newest verified stable release first and checks it against its SHA-256 before anything runs. If it cannot find one in time it installs the pinned release (%1).": "XSEmu Reloaded はまず検証済みの最新の安定版を探し、何かを実行する前にその SHA-256 を確認します。時間内に見つからない場合は、固定されたバージョン（%1）をインストールします。",
  "XSEmu Reloaded downloads the pinned release and checks it against its SHA-256 before anything runs.": "XSEmu Reloaded は固定リリースをダウンロードし、何かを実行する前に SHA-256 で確認します。",
  "%1 (mirror)": "%1（ミラー）",
  "New": "新規",
