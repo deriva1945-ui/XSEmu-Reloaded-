@@ -213,7 +213,7 @@ void TestRunnerCatalog::theRealCatalogHasLarpForNvidiaAmdAndArcOnly()
     QVERIFY(amd.setup.isEmpty());
 }
 
-// XSEmu Reloaded (2026-12-11): VODKA, skuza's larp fork for NVIDIA RTX cards, pinned to its v0.7.5
+// XSEmu Reloaded (2026-12-11): VODKA, skuza's larp fork for NVIDIA RTX cards, pinned to its v0.7.6
 // release with the third-party files its own launcher fetches; marked for NVIDIA after larp, so larp
 // stays the pick, and its driver profile is the launcher's own step, whose list holds vodka.exe.
 void TestRunnerCatalog::theRealCatalogOffersVodkaForNvidiaAfterLarp()
@@ -229,11 +229,11 @@ void TestRunnerCatalog::theRealCatalogOffersVodkaForNvidiaAfterLarp()
     QCOMPARE(vodka.repo, QStringLiteral("skuza-oss/vodka"));
     QVERIFY(vodka.fromGitHub() && vodka.assetUrl.isEmpty());
     QCOMPARE(vodka.licence, QStringLiteral("GPL-3.0-or-later"));
-    QCOMPARE(vodka.releaseTag, QStringLiteral("v0.7.5"));
+    QCOMPARE(vodka.releaseTag, QStringLiteral("v0.7.6"));
     QCOMPARE(vodka.assetName, QStringLiteral("vodka-win64.zip"));
-    QCOMPARE(vodka.assetSha256, QStringLiteral("7470b853d01d175240aa90221274b3f174489d6c28a905cfe10da053b3536607"));
+    QCOMPARE(vodka.assetSha256, QStringLiteral("7424562edf1573cb1d5254295c37c36cba9babbf3b1a753a00c5515a9a706b72"));
     QVERIFY(vodka.requireSha256);
-    QVERIFY(vodka.ownsTag(QStringLiteral("v0.7.5")));
+    QVERIFY(vodka.ownsTag(QStringLiteral("v0.7.6")));
     QCOMPARE(vodka.executable, QStringLiteral("vodka.exe")); // the zip has no top folder; vodka-launcher.exe is not run
     QCOMPARE(vodka.launchArgs, (QStringList{QStringLiteral("run"), QStringLiteral("{gameExe}"), QStringLiteral("--execute"), QStringLiteral("--console"), QStringLiteral("{console}")}));
     QCOMPARE(vodka.recommendFor, RunnerSpec::Vendor::Nvidia);
