@@ -1186,6 +1186,13 @@ void TestRunnerCatalog::theLinuxBlockIsReadAndForLinuxAppliesIt()
     QVERIFY(onLinux.disclaimer.startsWith(community.linuxBuild.note)); // what its players report, on its card too
     const RunnerSpec twice = onLinux.forLinux();
     QCOMPARE(twice.assetName, onLinux.assetName);
+    // XSEmu Reloaded: the Windows zip's assetPattern does not follow a Linux pin there
+    RunnerSpec patterned = community;
+    patterned.assetPattern = QStringLiteral("larp-v[0-9.]+-windows-FULL\\.zip");
+    QVERIFY(patterned.forLinux().assetPattern.isEmpty());
+    RunnerSpec windowsOnly = patterned;
+    windowsOnly.linuxBuild.assetName.clear();
+    QCOMPARE(windowsOnly.forLinux().assetPattern, patterned.assetPattern);
     QCOMPARE(twice.disclaimer, onLinux.disclaimer);
 
     for (const char* id : {"larp", "larp-amd", "larp-gimzzy", "clancy", "vodka", "jaxe", "sandbar", "darner"}) {

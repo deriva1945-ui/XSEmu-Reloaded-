@@ -130,6 +130,9 @@ RunnerSpec RunnerSpec::forLinux() const
         if (!l.executable.isEmpty())
             s.executable = l.executable;
         s.fileSha256 = l.fileSha256;
+        // XSEmu Reloaded: the Windows zip's pattern would pick the Windows zip of a newer release; the
+        // Linux pin's own name, its tag replaced, picks the Linux one (RunnerUpdate::pickAsset)
+        s.assetPattern.clear();
         s.brokenVersions.clear();
         for (Mirror& m : s.mirrors)
             m.assetUrl.clear();
