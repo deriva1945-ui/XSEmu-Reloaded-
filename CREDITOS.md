@@ -23,24 +23,24 @@ su código es trabajo de otras personas, que se reconoce aquí. Las licencias de
   VIctory-NVIDIA (sus autores). Ver [`UPSTREAM.md`](UPSTREAM.md).
 - XSEmu Reloaded **no está afiliado** con el proyecto XSEmu ni con sus autores, ni lo respaldan.
 
-## larp (LarpCity), el único runner
+## larp (LarpCity), el runner principal
 
-- Proyecto: <https://github.com/larpcity/larp>. Licencia: GPL-3.0-or-later.
+- Proyecto: <https://git.larpcity.xyz/larpcity/larp> (el servidor propio de LarpCity; ya no está en GitHub). Licencia: GPL-3.0-or-later.
 - LarpCity es la versión comunitaria de larp, que a su vez es una modificación de
   [VIctory](https://github.com/Marvisak/VIctory) (Marvisak). Su README da las gracias a CNF (código de
-  larp, commit `1c2a608`), VIctory, Darner y XCL. Variantes: Windows NVIDIA y Windows AMD (la de AMD,
-  en pruebas).
-- **XSEmu Reloaded no incluye larp.** El lanzador descarga del GitHub oficial de LarpCity la versión
+  larp, commit `1c2a608`), VIctory, Darner y XCL. Variantes: Windows NVIDIA, Windows AMD y Windows Intel Arc
+  (serie B), todas en la versión estable v1.3.1.
+- **XSEmu Reloaded no incluye larp.** El lanzador descarga del servidor oficial de LarpCity la versión
   que tú elijas, comprueba su SHA-256 y la ejecuta como programa aparte. El paquete de LarpCity trae
   sus propias licencias y archivos de terceros: DLSS y Streamline de NVIDIA, FidelityFX de AMD,
   Agility SDK de Microsoft, SDL3 y el runtime de VC++.
 
-## VODKA (skuza), runner alternativo para NVIDIA RTX
+## VODKA (skuza), runner alternativo, sobre todo para NVIDIA RTX
 
 - Proyecto: <https://github.com/skuza-oss/vodka>. Licencia: GPL-3.0-or-later. Autor: **skuza**.
-- Fork de larp (de VIctory a través de la build de CNF) para Windows x64 y solo tarjetas NVIDIA
-  GeForce RTX. Su README da las gracias a larp (Community), la build de GIMZZY, Darner y otros.
-- **XSEmu Reloaded no incluye VODKA.** El lanzador descarga `vodka-win64.zip` de la release v0.5.4 de
+- Fork de larp (de VIctory a través de la build de CNF) para Windows x64, hecho sobre todo para
+  tarjetas NVIDIA GeForce RTX (AMD Radeon es experimental). Su README da las gracias a larp (Community), la build de GIMZZY, Darner y otros.
+- **XSEmu Reloaded no incluye VODKA.** El lanzador descarga `vodka-win64.zip` de la release v0.7.5 de
   su GitHub, comprueba su SHA-256 y ejecuta `vodka.exe` como programa aparte (no su lanzador
   `vodka-launcher.exe`). Los componentes que el paquete deja a su propio lanzador (Agility SDK de
   Microsoft, SDL3, DLSS y Streamline de NVIDIA, acelerador DLSS INT8 de sdli1995, MFG Unlocker de

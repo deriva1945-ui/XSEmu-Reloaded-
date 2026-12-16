@@ -191,17 +191,21 @@ void TestRunnerCatalog::theRealCatalogHasLarpForNvidiaAndAmdOnly()
     QStringList ids;
     for (const RunnerSpec& r : real.runners)
         ids << r.id;
-    QCOMPARE(ids, (QStringList{QStringLiteral("larp"), QStringLiteral("larp-amd"), QStringLiteral("vodka")}));
+    QCOMPARE(ids, (QStringList{QStringLiteral("larp"), QStringLiteral("larp-amd"), QStringLiteral("larp-arc"), QStringLiteral("vodka")}));
     const RunnerSpec& nvidia = real.runners.at(0);
     const RunnerSpec& amd = real.runners.at(1);
-    // one GitHub repository publishes both: each runner takes only its own tags
-    QVERIFY(nvidia.ownsTag(QStringLiteral("v1.2.3")));
+    const RunnerSpec& arc = real.runners.at(2);
+    // one repository on LarpCity's own server publishes all three: each runner takes only its own tags
+    QVERIFY(nvidia.ownsTag(QStringLiteral("v1.3.1")));
     QVERIFY(!nvidia.ownsTag(QStringLiteral("v1.2.4-amd")));
     QVERIFY(amd.ownsTag(QStringLiteral("v1.2.4-amd")));
     QVERIFY(amd.ownsTag(QStringLiteral("v1.2.4-amd.2")));
-    QVERIFY(!amd.ownsTag(QStringLiteral("v1.2.3")));
+    QVERIFY(!amd.ownsTag(QStringLiteral("v1.3.1-arc")));
+    QVERIFY(arc.ownsTag(QStringLiteral("v1.3.1-arc")));
+    QVERIFY(!arc.ownsTag(QStringLiteral("v1.3.1-amd")));
     QVERIFY(!nvidia.prereleaseVersions);
-    QVERIFY(amd.prereleaseVersions);
+    QVERIFY(!amd.prereleaseVersions); // v1.3.1 is stable: no longer a pre-release
+    QVERIFY(!arc.prereleaseVersions);
     // the NVIDIA profile is the launcher's own step, for NVIDIA cards only; AMD has none
     QCOMPARE(nvidia.setup.size(), 1);
     QCOMPARE(nvidia.setup.at(0).key, QStringLiteral("nvidiaProfile"));
@@ -209,7 +213,7 @@ void TestRunnerCatalog::theRealCatalogHasLarpForNvidiaAndAmdOnly()
     QVERIFY(amd.setup.isEmpty());
 }
 
-// XSEmu Reloaded (2026-12-11): VODKA, skuza's larp fork for NVIDIA RTX cards, pinned to its v0.5.4
+// XSEmu Reloaded (2026-12-11): VODKA, skuza's larp fork for NVIDIA RTX cards, pinned to its v0.7.5
 // release with the third-party files its own launcher fetches; marked for NVIDIA after larp, so larp
 // stays the pick, and its driver profile is the launcher's own step, whose list holds vodka.exe.
 void TestRunnerCatalog::theRealCatalogOffersVodkaForNvidiaAfterLarp()
@@ -225,11 +229,11 @@ void TestRunnerCatalog::theRealCatalogOffersVodkaForNvidiaAfterLarp()
     QCOMPARE(vodka.repo, QStringLiteral("skuza-oss/vodka"));
     QVERIFY(vodka.fromGitHub() && vodka.assetUrl.isEmpty());
     QCOMPARE(vodka.licence, QStringLiteral("GPL-3.0-or-later"));
-    QCOMPARE(vodka.releaseTag, QStringLiteral("v0.5.4"));
+    QCOMPARE(vodka.releaseTag, QStringLiteral("v0.7.5"));
     QCOMPARE(vodka.assetName, QStringLiteral("vodka-win64.zip"));
-    QCOMPARE(vodka.assetSha256, QStringLiteral("390db9da2c6b7a8dfd61b92788b3648462d8c8716c157499d5423fb32dea4381"));
+    QCOMPARE(vodka.assetSha256, QStringLiteral("7470b853d01d175240aa90221274b3f174489d6c28a905cfe10da053b3536607"));
     QVERIFY(vodka.requireSha256);
-    QVERIFY(vodka.ownsTag(QStringLiteral("v0.5.4")));
+    QVERIFY(vodka.ownsTag(QStringLiteral("v0.7.5")));
     QCOMPARE(vodka.executable, QStringLiteral("vodka.exe")); // the zip has no top folder; vodka-launcher.exe is not run
     QCOMPARE(vodka.launchArgs, (QStringList{QStringLiteral("run"), QStringLiteral("{gameExe}"), QStringLiteral("--execute"), QStringLiteral("--console"), QStringLiteral("{console}")}));
     QCOMPARE(vodka.recommendFor, RunnerSpec::Vendor::Nvidia);

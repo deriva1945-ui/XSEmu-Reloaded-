@@ -84,7 +84,7 @@ private:
 
     // an installed larp as the launcher leaves one after a few sessions: the program and the copy kept
     // from before its last update, the install record, and the player's data beside them
-    void installedWithData(const QString& version = QStringLiteral("v1.2.3"))
+    void installedWithData(const QString& version = QStringLiteral("v1.3.1"))
     {
         QDir(runnerDir()).removeRecursively();
         put(QDir(larp().installDir()).filePath(larp().executable), "larp " + version.toUtf8());
@@ -271,20 +271,20 @@ private slots:
         QFile::remove(history);
     }
 
-    // the update the Runners card or the version picker starts over larp v1.2.3, with the release's
+    // the update the Runners card or the version picker starts over larp v1.3.1, with the release's
     // UPDATE archive laid out as `prefix` (Larp/bin/larp.exe, or bin/larp.exe) and its FULL archive
     void anUpdateOverTheInstalledLarpLands_data()
     {
         QTest::addColumn<QString>("prefix");
         QTest::addColumn<bool>("updateUsable");
         QTest::addColumn<QString>("tag");
-        QTest::newRow("update archive with Larp/") << QStringLiteral("Larp/") << true << QStringLiteral("v1.2.4");
-        QTest::newRow("update archive with bin/ at the top") << QString() << true << QStringLiteral("v1.2.4");
-        QTest::newRow("update archive without the program") << QStringLiteral("none") << false << QStringLiteral("v1.2.4");
+        QTest::newRow("update archive with Larp/") << QStringLiteral("Larp/") << true << QStringLiteral("v1.3.2");
+        QTest::newRow("update archive with bin/ at the top") << QString() << true << QStringLiteral("v1.3.2");
+        QTest::newRow("update archive without the program") << QStringLiteral("none") << false << QStringLiteral("v1.3.2");
         // LarpCity's newer releases: the same layout (Larp\ at the top), extracted over the install
-        QTest::newRow("v1.2.5") << QStringLiteral("Larp/") << true << QStringLiteral("v1.2.5");
-        QTest::newRow("v1.2.6-rc.2") << QStringLiteral("Larp/") << true << QStringLiteral("v1.2.6-rc.2");
-        QTest::newRow("v1.3.0-rc.1") << QStringLiteral("Larp/") << true << QStringLiteral("v1.3.0-rc.1");
+        QTest::newRow("v1.3.3") << QStringLiteral("Larp/") << true << QStringLiteral("v1.3.3");
+        QTest::newRow("v1.3.4-rc.2") << QStringLiteral("Larp/") << true << QStringLiteral("v1.3.4-rc.2");
+        QTest::newRow("v1.4-rc.1") << QStringLiteral("Larp/") << true << QStringLiteral("v1.4-rc.1");
     }
 
     void anUpdateOverTheInstalledLarpLands()
@@ -328,7 +328,7 @@ private slots:
         const RunnerManager::Status st = m.status(kId);
         QCOMPARE(st.state, RunnerManager::State::Installed);
         QCOMPARE(st.installedVersion, tag);
-        QCOMPARE(st.previousVersion, QStringLiteral("v1.2.3"));
+        QCOMPARE(st.previousVersion, QStringLiteral("v1.3.1"));
         const QString exe = QDir(larp().installDir()).filePath(larp().executable);
         QCOMPARE(readAll(exe), updateUsable ? QByteArray(QStringLiteral("larp %1 update").arg(tag).toUtf8()) : QByteArray(QStringLiteral("larp %1 full").arg(tag).toUtf8()));
         // the update archive carries only what changed: what it lacks comes from the installed copy

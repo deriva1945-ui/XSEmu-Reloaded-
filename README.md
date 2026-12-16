@@ -13,7 +13,7 @@
 </div>
 
 **XSEmu Reloaded** es un lanzador para Windows que organiza y arranca juegos de Xbox Series con el
-runner **larp** de [LarpCity](https://github.com/larpcity/larp). Es una versión modificada de
+runner **larp** de [LarpCity](https://git.larpcity.xyz/larpcity/larp). Es una versión modificada de
 [XSEmu](https://github.com/zortos293/XSEmu) de **zortos293** y sus colaboradores, centrada en que todo
 funcione a la primera, que no se pierda nada (partidas, ajustes, caché) y que, si algo falla, sepas
 por qué.
@@ -72,7 +72,7 @@ Lo que XSEmu Reloaded añade o cambia respecto a XSEmu (lista completa en
 - Runner principal, bien cuidado: **larp de LarpCity** para NVIDIA y para AMD Radeon (esta última, en
   pruebas), con versión fijada, SHA-256 comprobado, actualizar, volver atrás y desinstalar.
 - Alternativa solo para NVIDIA GeForce RTX: **[VODKA](https://github.com/skuza-oss/vodka)** de skuza
-  (un fork de larp), fijado a v0.5.4. larp sigue siendo el recomendado.
+  (un fork de larp), fijado a v0.7.5. larp sigue siendo el recomendado.
 - **Perfil del driver de NVIDIA** que larp necesita, aplicado con tu confirmación y quitado al
   desinstalar.
 - **NVIDIA Streamline** opcional (generación de fotogramas), descargado del GitHub oficial de NVIDIA
@@ -240,7 +240,7 @@ XSEmu Reloaded existe gracias al trabajo de otras personas. Detalle completo en
 | Proyecto | Qué aporta | Licencia |
 |---|---|---|
 | [XSEmu](https://github.com/zortos293/XSEmu) de **zortos293** y colaboradores | La base: el lanzador completo, su diseño y su código | GPL-3.0-or-later |
-| [larp de LarpCity](https://github.com/larpcity/larp) | El runner que ejecuta los juegos (no se incluye; se descarga de su GitHub) | GPL-3.0-or-later |
+| [larp de LarpCity](https://git.larpcity.xyz/larpcity/larp) | El runner que ejecuta los juegos (no se incluye; se descarga de su GitHub) | GPL-3.0-or-later |
 | [VODKA](https://github.com/skuza-oss/vodka) de **skuza** | Runner alternativo para NVIDIA RTX, fork de larp (no se incluye; se descarga de su GitHub) | GPL-3.0-or-later |
 | [VIctory](https://github.com/Marvisak/VIctory) de **Marvisak**, [Darner](https://github.com/tyr0nsur/Darner) y [XCL](https://github.com/xcl-dev/xcl) | Los proyectos de los que parten larp y XSEmu | Ver cada proyecto |
 | [ScriptHook VI](https://github.com/modpapi/scripthook-vi) de **modpapi** y su NativeDB | El cargador del mod menu | GPL-3.0-or-later; NativeDB CC BY 4.0 |
@@ -279,7 +279,7 @@ logotipo son originales del proyecto.
 ## English
 
 **XSEmu Reloaded** is a Windows launcher that organises and starts Xbox Series games with
-[LarpCity's](https://github.com/larpcity/larp) **larp** runner. It is a modified version of
+[LarpCity's](https://git.larpcity.xyz/larpcity/larp) **larp** runner. It is a modified version of
 [XSEmu](https://github.com/zortos293/XSEmu) by **zortos293** and contributors (GPL-3.0-or-later).
 
 - **Not an emulator, no games included.** larp is a separate program the launcher downloads from its

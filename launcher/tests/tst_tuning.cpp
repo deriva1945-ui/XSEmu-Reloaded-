@@ -282,7 +282,7 @@ private slots:
         QVERIFY(larp->forChannel(QStringLiteral("rc")).ownsTag(QStringLiteral("v1.2.6-rc.1")));
         QVERIFY(!larp->forChannel(QStringLiteral("rc")).ownsTag(QStringLiteral("v1.2.6-amd")));
         const RunnerSpec* amd = Runners::find(QStringLiteral("larp-amd"));
-        QVERIFY(amd && amd->forChannel(QStringLiteral("rc")).ownsTag(QStringLiteral("v1.2.6-rc.1-amd")));
+        QVERIFY(amd && amd->forChannel(QStringLiteral("rc")).ownsTag(QStringLiteral("v1.3.2-amd-rc.1")));
     }
 
     void saveHistoryTagsKeepsAndTheCloudFolder()
