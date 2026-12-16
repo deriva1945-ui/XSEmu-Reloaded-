@@ -40,12 +40,15 @@ Written writeBeforeLaunch(const RunnerSpec& spec, const QString& version, const 
     Written out;
     if (!appliesTo(spec.id) || titleData.isEmpty())
         return out;
-    const auto keys = LarpSettingsMap::forVersion(version);
+    QString mapped;
+    const auto keys = LarpSettingsMap::forVersion(version, &mapped);
     if (!keys) {
         out.notes << XT("larp %1 is not in the launcher's list of its settings files: its settings go as environment variables, as before.")
                          .arg(version.isEmpty() ? XT("(version unknown)") : version);
         return out;
     }
+    if (mapped.compare(version.startsWith(QLatin1Char('v'), Qt::CaseInsensitive) ? version : QLatin1Char('v') + version, Qt::CaseInsensitive) != 0)
+        out.notes << XT("larp %1 is newer than the launcher's list of its settings files: they are written as larp %2 kept them.").arg(version, mapped);
     QList<QPair<QString, QString>> values = tokens;
     values << qMakePair(QStringLiteral("larpLanguage"), RunnerSpec::larpLanguage());
 

@@ -1,4 +1,5 @@
 #include "LarpSettingsMap.h"
+#include "RunnerUpdate.h"
 
 #include <QByteArray>
 #include <QHash>
@@ -46,15 +47,34 @@ const QHash<QString, QList<LarpKey>>& map()
 
 namespace LarpSettingsMap {
 
-std::optional<QList<LarpKey>> forVersion(const QString& version)
+std::optional<QList<LarpKey>> forVersion(const QString& version, QString* mapped)
 {
+    if (mapped)
+        mapped->clear();
     const QString v = bare(version);
     if (v.isEmpty())
         return std::nullopt;
     const auto it = map().constFind(v);
-    if (it == map().constEnd())
+    if (it != map().constEnd()) {
+        if (mapped)
+            *mapped = QLatin1Char('v') + v;
+        return *it;
+    }
+    // the nearest listed version before it: larp keeps its files' keys from one release to the next,
+    // so a newer larp's F10 choices are not overwritten by the environment (it only adds keys)
+    QString best;
+    for (auto k = map().constBegin(); k != map().constEnd(); ++k) {
+        const QString candidate = QLatin1Char('v') + k.key();
+        if (!RunnerUpdate::isNewerTag(QLatin1Char('v') + v, candidate))
+            continue;
+        if (best.isEmpty() || RunnerUpdate::isNewerTag(candidate, best))
+            best = candidate;
+    }
+    if (best.isEmpty())
         return std::nullopt;
-    return *it;
+    if (mapped)
+        *mapped = best;
+    return map().value(bare(best));
 }
 
 std::optional<LarpKey> find(const QList<LarpKey>& keys, const QString& variable)

@@ -19,7 +19,10 @@ struct LarpKey {
 };
 
 namespace LarpSettingsMap {
-// "v1.2.4" or "1.2.4"; nullopt when the version is not in the map
-std::optional<QList<LarpKey>> forVersion(const QString& version);
+// "v1.2.4" or "1.2.4"; nullopt when the version is not in the map. XSEmu Reloaded: a version the map
+// does not list (a release newer than the launcher) takes the nearest listed one before it, whose name
+// goes to *mapped ("v1.3.1"); nullopt only when none is before it, or the version is not one to compare
+// (a build's commit)
+std::optional<QList<LarpKey>> forVersion(const QString& version, QString* mapped = nullptr);
 std::optional<LarpKey> find(const QList<LarpKey>& keys, const QString& variable);
 }

@@ -211,7 +211,38 @@ private slots:
         QVERIFY(!LarpSettingsMap::find(*keys, QStringLiteral("LARP_CACHE_DIR")).has_value());
     }
 
-    void mapUnknownVersion() { QVERIFY(!LarpSettingsMap::forVersion(QStringLiteral("v9.9.9")).has_value()); }
+    // XSEmu Reloaded: larp's own server's releases, v1.3.1 (the pin) among them
+    void mapKnowsVersion131()
+    {
+        QString mapped;
+        const auto keys = LarpSettingsMap::forVersion(QStringLiteral("v1.3.1"), &mapped);
+        QVERIFY(keys.has_value());
+        QCOMPARE(mapped, QStringLiteral("v1.3.1"));
+        const auto fps = LarpSettingsMap::find(*keys, QStringLiteral("LARP_FRAME_RATE"));
+        QVERIFY(fps.has_value());
+        QCOMPARE(fps->key, QStringLiteral("frame_rate"));
+        QVERIFY(LarpSettingsMap::find(*keys, QStringLiteral("LARP_MFG_UNLOCKER")).has_value());
+        const auto hdr = LarpSettingsMap::find(*keys, QStringLiteral("LARP_HDR")); // new in v1.3.1
+        QVERIFY(hdr.has_value());
+        QCOMPARE(hdr->section, QStringLiteral("picture"));
+        QVERIFY(!LarpSettingsMap::find(*LarpSettingsMap::forVersion(QStringLiteral("v1.3.0")), QStringLiteral("LARP_HDR")).has_value());
+    }
+
+    // a version the map does not list takes the nearest one before it; none before it, or no version to
+    // compare (a build's commit), keeps the environment
+    void mapTakesTheNearestEarlierVersion()
+    {
+        QString mapped;
+        QVERIFY(LarpSettingsMap::forVersion(QStringLiteral("v1.3.2"), &mapped).has_value());
+        QCOMPARE(mapped, QStringLiteral("v1.3.1"));
+        QVERIFY(LarpSettingsMap::forVersion(QStringLiteral("v1.3.1-rc.4"), &mapped).has_value());
+        QCOMPARE(mapped, QStringLiteral("v1.3.0"));
+        QVERIFY(LarpSettingsMap::forVersion(QStringLiteral("v9.9.9"), &mapped).has_value());
+        QCOMPARE(mapped, QStringLiteral("v1.4-rc.1"));
+        QVERIFY(!LarpSettingsMap::forVersion(QStringLiteral("v1.1.12"), &mapped).has_value());
+        QVERIFY(mapped.isEmpty());
+        QVERIFY(!LarpSettingsMap::forVersion(QStringLiteral("a1b2c3d"), &mapped).has_value());
+    }
 
     void mapAcceptsNoPrefix()
     {
@@ -367,6 +398,28 @@ private slots:
                  RunnerSpec::larpLanguage());
     }
 
+    // XSEmu Reloaded: larp v1.3.1 (the pin) keeps its F10 choices in its files too: the environment does
+    // not overwrite them; a newer release than the map knows is written as the nearest one before it
+    void syncWritesV131AndNewer()
+    {
+        QTemporaryDir dir;
+        const QString data = titleData(dir);
+        const auto w = LarpSettingsSync::writeBeforeLaunch(larp(), QStringLiteral("v1.3.1"), data, frameRate(QStringLiteral("60")), kOwnLanguage);
+        QVERIFY(w.viaFile.contains(QStringLiteral("LARP_FRAME_RATE")));
+        QVERIFY(!w.notes.join(QLatin1Char('\n')).contains(QStringLiteral("list of its settings files")));
+        QString error;
+        QCOMPARE(LarpIni::load(QDir(data).filePath(QStringLiteral("settings.ini")), &error)->value(QStringLiteral("picture"), QStringLiteral("frame_rate")),
+                 QStringLiteral("60"));
+        const auto tokens = larp().tokens(QStringLiteral("C:/games/x"), {}, QStringLiteral("1234ABCD"), QStringLiteral("lockhart"), 0);
+        QVERIFY(!larp().processEnvironment(tokens, {}, false, frameRate(QStringLiteral("60")), w.viaFile).contains(QStringLiteral("LARP_FRAME_RATE")));
+
+        const auto newer = LarpSettingsSync::writeBeforeLaunch(larp(), QStringLiteral("v1.3.2"), data, frameRate(QStringLiteral("30")), kOwnLanguage);
+        QVERIFY(newer.viaFile.contains(QStringLiteral("LARP_FRAME_RATE")));
+        QVERIFY(newer.notes.join(QLatin1Char('\n')).contains(QStringLiteral("v1.3.1")));
+        QCOMPARE(LarpIni::load(QDir(data).filePath(QStringLiteral("settings.ini")), &error)->value(QStringLiteral("picture"), QStringLiteral("frame_rate")),
+                 QStringLiteral("30"));
+    }
+
     void syncWritesMfgOff()
     {
         QTemporaryDir dir;
@@ -410,7 +463,7 @@ private slots:
         const QString data = titleData(dir);
         const QByteArray settings = readAll(QDir(data).filePath(QStringLiteral("settings.ini")));
         const QByteArray menu = readAll(QDir(data).filePath(QStringLiteral("menu_style.ini")));
-        const auto w = LarpSettingsSync::writeBeforeLaunch(larp(), QStringLiteral("v9.9.9"), data, frameRate(QStringLiteral("60")), {{QStringLiteral("mfgUnlocker"), true}});
+        const auto w = LarpSettingsSync::writeBeforeLaunch(larp(), QStringLiteral("v1.1.12"), data, frameRate(QStringLiteral("60")), {{QStringLiteral("mfgUnlocker"), true}});
         QVERIFY(w.viaFile.isEmpty());
         QVERIFY(!w.notes.isEmpty());
         QCOMPARE(readAll(QDir(data).filePath(QStringLiteral("settings.ini"))), settings);
@@ -476,7 +529,7 @@ private slots:
         QVERIFY(rb.options.value(QStringLiteral("mfgUnlocker")));
         QVERIFY(rb.options.contains(QStringLiteral("mfgUnlocker")));
         QVERIFY(!rb.settings.contains(QStringLiteral("keptMips"))); // no key in larp's files
-        QVERIFY(LarpSettingsSync::readBack(larp(), QStringLiteral("v9.9.9"), data).settings.isEmpty());
+        QVERIFY(LarpSettingsSync::readBack(larp(), QStringLiteral("v1.1.12"), data).settings.isEmpty());
     }
 
     // --- Task 4: at Play, at the session's end and on Game details -----------------------------------
@@ -498,7 +551,7 @@ private slots:
         QVERIFY(f10.contains(QStringLiteral("frameRate")));
         QVERIFY(f10.contains(QStringLiteral("mfgUnlocker")));
         QVERIFY(!f10.contains(QStringLiteral("keptMips")));
-        QVERIFY(LarpSettingsSync::covered(larp(), QStringLiteral("v9.9.9")).isEmpty());
+        QVERIFY(LarpSettingsSync::covered(larp(), QStringLiteral("v1.1.12")).isEmpty());
     }
 
     void adoptKeepsALauncherChange()
@@ -574,7 +627,7 @@ private slots:
         // nor without a known version, or with no file yet (tried again at the next Play, unmarked)
         QTemporaryDir empty;
         AppSettings other(dir.filePath(QStringLiteral("other.ini")));
-        QVERIFY(!LarpSettingsSync::migrateOnce(other, larp(), QStringLiteral("v9.9.9"), id, data).done);
+        QVERIFY(!LarpSettingsSync::migrateOnce(other, larp(), QStringLiteral("v1.1.12"), id, data).done);
         QVERIFY(!LarpSettingsSync::migrateOnce(other, larp(), QStringLiteral("v1.2.4"), id, empty.path()).done);
         QVERIFY(other.larpFileSync(QStringLiteral("larp"), id).isEmpty());
     }
@@ -652,10 +705,10 @@ private slots:
         };
         const QStringList all{QStringLiteral("LARP_DS_TRIGGERS=1"), QStringLiteral("LARP_FRAME_RATE=60"), QStringLiteral("LARP_PROMPTS=auto")};
         QCOMPARE(names(LarpSettingsSync::environmentStillNeeded(settings, larp(), QStringLiteral("v1.2.4"), id, data, {})), all); // not moved yet
-        QCOMPARE(names(LarpSettingsSync::environmentStillNeeded(settings, larp(), QStringLiteral("v9.9.9"), id, data, {})), all);
+        QCOMPARE(names(LarpSettingsSync::environmentStillNeeded(settings, larp(), QStringLiteral("v1.1.12"), id, data, {})), all);
         QVERIFY(LarpSettingsSync::migrateOnce(settings, larp(), QStringLiteral("v1.2.4"), id, data).done);
         QVERIFY(LarpSettingsSync::environmentStillNeeded(settings, larp(), QStringLiteral("v1.2.4"), id, data, {}).isEmpty());
-        QCOMPARE(names(LarpSettingsSync::environmentStillNeeded(settings, larp(), QStringLiteral("v9.9.9"), id, data, {})), all);
+        QCOMPARE(names(LarpSettingsSync::environmentStillNeeded(settings, larp(), QStringLiteral("v1.1.12"), id, data, {})), all);
         QString error;
         QVERIFY(LarpSettingsSync::undoMigration(settings, QStringLiteral("larp"), id, data, &error));
         QCOMPARE(names(LarpSettingsSync::environmentStillNeeded(settings, larp(), QStringLiteral("v1.2.4"), id, data, {})), all);

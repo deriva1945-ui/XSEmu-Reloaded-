@@ -2,8 +2,8 @@
 """Builds runners/larp-settings-map.json: which LARP_* variable is which key of which of larp's
 per-title files, for each larp release the catalog can install.
 
-It reads larp's source text from raw.githubusercontent.com/larpcity/larp/<tag>/ (nothing downloaded is
-run):
+It reads larp's source text from LarpCity's own Forgejo server, git.larpcity.xyz/larpcity/larp/raw/tag/<tag>/
+(github.com/larpcity/larp answers 404 since larp left GitHub; nothing downloaded is run, no zip is fetched):
   - crates/larp-hle/src/settings/extra.rs: each `Start { key, store: Store::Menu, values, first:
     Some("LARP_...") }` is a key of menu_style.ini (no section); `first: Some("--...")` is a
     command-line option and is left out, as are the rows kept in controls.ini (Store::Controls).
@@ -23,9 +23,10 @@ import re
 import sys
 import urllib.request
 
-TAGS = ["v1.2.3", "v1.2.4", "v1.2.5", "v1.2.6-rc.2", "v1.3.0-rc.1"]
-RAW = "https://raw.githubusercontent.com/larpcity/larp/{tag}/{path}"
-TREE = "https://api.github.com/repos/larpcity/larp/git/trees/{tag}?recursive=1"
+TAGS = ["v1.2.3", "v1.2.4", "v1.2.5", "v1.2.6-rc.2", "v1.3.0-rc.1", "v1.3.0", "v1.3.1", "v1.4-rc.1"]
+FORGE = "https://git.larpcity.xyz"
+RAW = FORGE + "/larpcity/larp/raw/tag/{tag}/{path}"
+TREE = FORGE + "/api/v1/repos/larpcity/larp/git/trees/{tag}?recursive=true&per_page=1000&page={page}"
 EXTRA = "crates/larp-hle/src/settings/extra.rs"
 FILE_RS = "crates/larp-hle/src/settings/file.rs"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -182,10 +183,18 @@ def setting_keys(sources, pages):
 
 
 def for_tag(tag):
-    tree = json.loads(fetch(TREE.format(tag=tag)))
+    # Forgejo pages the tree: each page says the total, and truncated while more pages follow
+    paths = []
+    page = 1
+    while True:
+        tree = json.loads(fetch(TREE.format(tag=tag, page=page)))
+        entries = tree.get("tree") or []
+        paths += [t["path"] for t in entries if t.get("type") == "blob"]
+        if not tree.get("truncated") or not entries or page >= 50:
+            break
+        page += 1
     if tree.get("truncated"):
         raise ValueError("the tag's tree was cut short")
-    paths = [t["path"] for t in tree.get("tree", []) if t.get("type") == "blob"]
     if EXTRA not in paths or FILE_RS not in paths:
         raise ValueError("no settings/extra.rs or settings/file.rs")
     candidates = sorted(p for p in paths if p.startswith("crates/") and p.endswith(".rs") and "settings" in p)
@@ -214,7 +223,7 @@ def build():
             versions[tag] = for_tag(tag)
         except Exception as e:  # noqa: BLE001 - a tag left out is reported, the others still made
             problems.append(f"{tag}: {e}")
-    return {"source": "github.com/larpcity/larp (scripts/gen_larp_settings_map.py)", "versions": versions}, problems
+    return {"source": "git.larpcity.xyz/larpcity/larp (scripts/gen_larp_settings_map.py)", "versions": versions}, problems
 
 
 def main():
