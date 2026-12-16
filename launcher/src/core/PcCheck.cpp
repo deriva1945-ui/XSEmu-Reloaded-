@@ -8,6 +8,7 @@
 
 #include <QDir>
 #include <QOperatingSystemVersion>
+#include <QRegularExpression>
 
 #ifdef Q_OS_WIN
 #include <windows.h>
@@ -22,6 +23,33 @@ QString runnerForVendor(quint32 vendorId)
     if (vendorId == 0x1002)
         return QStringLiteral("larp-amd");
     return {};
+}
+
+IntelArc intelArc(quint32 vendorId, const QString& gpuName)
+{
+    if (vendorId != 0x8086 || gpuName.isEmpty())
+        return IntelArc::None;
+    // "Intel(R) Arc(TM) B580 Graphics", "Intel Arc B570"; "Intel(R) Arc(TM) A770 Graphics", "Arc A380"
+    static const QRegularExpression b(QStringLiteral("\\bArc(?:\\(TM\\)|\u2122)?\\s*B\\d|\\bB5[78]0\\b"), QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression a(QStringLiteral("\\bArc(?:\\(TM\\)|\u2122)?\\s*A\\d|\\bA[357]\\d\\d[A-Z]?\\b"), QRegularExpression::CaseInsensitiveOption);
+    if (b.match(gpuName).hasMatch())
+        return IntelArc::BSeries;
+    if (a.match(gpuName).hasMatch())
+        return IntelArc::ASeries;
+    return IntelArc::None;
+}
+
+QString runnerForGpu(quint32 vendorId, const QString& gpuName)
+{
+    if (intelArc(vendorId, gpuName) == IntelArc::BSeries)
+        return QStringLiteral("larp-arc");
+    return runnerForVendor(vendorId);
+}
+
+QString arcASeriesWarning()
+{
+    return XT("An Intel Arc A-series card: larp's Intel Arc build (larp-arc) is made for the B-series and refuses A-series cards when it starts, "
+              "as they lack a shader feature it needs (SV_Barycentrics). Games may not start on this card.");
 }
 
 QList<Item> check(const HardwareInfo& hw, const Input& in)
@@ -40,9 +68,13 @@ QList<Item> check(const HardwareInfo& hw, const Input& in)
                     XT("An older Windows than Windows 10 22H2: larp needs a current Direct3D 12, so update Windows first.")});
     }
 
-    const QString runner = runnerForVendor(hw.gpuVendorId);
+    const QString runner = runnerForGpu(hw.gpuVendorId, hw.gpuName);
     if (hw.gpuName.isEmpty()) {
         out.append({L::Warn, XT("GPU not read"), XT("The launcher could not read the graphics card, so it cannot suggest a runner.")});
+    } else if (runner == QLatin1String("larp-arc")) {
+        out.append({L::Ok, hw.gpuName, XT("An Intel Arc B-series card: larp-arc, larp's Intel Arc build, is the runner for it.")});
+    } else if (intelArc(hw.gpuVendorId, hw.gpuName) == IntelArc::ASeries) {
+        out.append({L::Warn, hw.gpuName, arcASeriesWarning()});
     } else if (runner == QLatin1String("larp")) {
         out.append({L::Ok, hw.gpuName, XT("An NVIDIA card: larp is the runner for it.")});
     } else if (runner == QLatin1String("larp-amd")) {

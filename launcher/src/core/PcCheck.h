@@ -40,4 +40,14 @@ void setGamepadsForTests(int count);
 // The runner the GPU's vendor suits: "larp" (NVIDIA), "larp-amd" (AMD), empty when neither.
 QString runnerForVendor(quint32 vendorId);
 
+// XSEmu Reloaded: Intel Arc. larp's Intel Arc build (larp-arc) is made for the B-series (Battlemage:
+// "Arc B580", B570); it refuses A-series cards (Alchemist: A310 to A770) when it starts, as they lack the
+// SV_Barycentrics shader feature it needs. Read from the GPU's name, for Intel's vendor id only.
+enum class IntelArc { None, BSeries, ASeries };
+IntelArc intelArc(quint32 vendorId, const QString& gpuName);
+// runnerForVendor, and "larp-arc" for an Arc B-series card
+QString runnerForGpu(quint32 vendorId, const QString& gpuName);
+// what the PC check, and larp-arc's install, say about an Arc A-series card
+QString arcASeriesWarning();
+
 }

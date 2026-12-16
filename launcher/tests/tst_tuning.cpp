@@ -442,6 +442,47 @@ private slots:
         QVERIFY(PcCheck::connectedGamepads() >= -1);
     }
 
+    // XSEmu Reloaded: Intel Arc. The B-series has larp's own build (larp-arc); the A-series is refused by it
+    void thePcCheckKnowsIntelArc()
+    {
+        using PcCheck::IntelArc;
+        const quint32 intel = 0x8086;
+        QCOMPARE(PcCheck::intelArc(intel, QStringLiteral("Intel(R) Arc(TM) B580 Graphics")), IntelArc::BSeries);
+        QCOMPARE(PcCheck::intelArc(intel, QStringLiteral("Intel Arc B570")), IntelArc::BSeries);
+        QCOMPARE(PcCheck::intelArc(intel, QStringLiteral("Intel(R) Graphics B580")), IntelArc::BSeries);
+        QCOMPARE(PcCheck::intelArc(intel, QStringLiteral("Intel(R) Arc(TM) A770 Graphics")), IntelArc::ASeries);
+        QCOMPARE(PcCheck::intelArc(intel, QStringLiteral("Intel(R) Arc(TM) A380 Graphics")), IntelArc::ASeries);
+        QCOMPARE(PcCheck::intelArc(intel, QStringLiteral("Intel Arc A580")), IntelArc::ASeries);
+        QCOMPARE(PcCheck::intelArc(intel, QStringLiteral("Intel(R) UHD Graphics 770")), IntelArc::None);
+        QCOMPARE(PcCheck::intelArc(0x10DE, QStringLiteral("NVIDIA RTX A5000")), IntelArc::None); // the name alone is not Intel
+        QCOMPARE(PcCheck::runnerForGpu(intel, QStringLiteral("Intel(R) Arc(TM) B580 Graphics")), QStringLiteral("larp-arc"));
+        QVERIFY(PcCheck::runnerForGpu(intel, QStringLiteral("Intel(R) Arc(TM) A770 Graphics")).isEmpty());
+        QCOMPARE(PcCheck::runnerForGpu(0x10DE, QStringLiteral("NVIDIA GeForce RTX 4070")), QStringLiteral("larp"));
+
+        HardwareInfo hw;
+        hw.gpuVendorId = intel;
+        hw.gpuName = QStringLiteral("Intel(R) Arc(TM) B580 Graphics");
+        PcCheck::Input in;
+        in.windowsMajor = 10;
+        in.windowsBuild = 26100;
+        const QList<PcCheck::Item> b = PcCheck::check(hw, in);
+        QCOMPARE(b[1].title, hw.gpuName);
+        QCOMPARE(b[1].level, PcCheck::Item::Level::Ok);
+        QVERIFY(b[1].detail.contains(QStringLiteral("larp-arc")));
+
+        hw.gpuName = QStringLiteral("Intel(R) Arc(TM) A770 Graphics");
+        const QList<PcCheck::Item> a = PcCheck::check(hw, in);
+        QCOMPARE(a[1].level, PcCheck::Item::Level::Warn);
+        QCOMPARE(a[1].detail, PcCheck::arcASeriesWarning());
+        QVERIFY(a[1].detail.contains(QStringLiteral("A-series")));
+        QVERIFY(a[1].detail.contains(QStringLiteral("SV_Barycentrics")));
+
+        hw.gpuName = QStringLiteral("Intel(R) UHD Graphics 770");
+        const QList<PcCheck::Item> other = PcCheck::check(hw, in);
+        QCOMPARE(other[1].level, PcCheck::Item::Level::Warn);
+        QVERIFY(other[1].detail.contains(QStringLiteral("Neither NVIDIA nor AMD")));
+    }
+
     void theControlsFileIsEditedInPlace()
     {
         QTemporaryDir dir;
