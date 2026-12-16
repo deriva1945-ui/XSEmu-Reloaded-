@@ -175,7 +175,7 @@
  "The mod menu's package has no version or no files.": "모드 메뉴 패키지에 버전이나 파일이 없습니다.",
  "The mod menu's package is missing or unreadable: %1": "모드 메뉴 패키지가 없거나 읽을 수 없습니다: %1",
  "A file of the mod menu's package does not match its SHA-256: %1": "모드 메뉴 패키지의 파일이 SHA-256과 일치하지 않습니다: %1",
- "Not tried with %1 yet: if the mod menu fails, turn it off on the Mods page and tell us.": "%1에서는 아직 시험하지 않았습니다. 모드 메뉴가 작동하지 않으면 Mods 페이지에서 끄고 알려 주세요.",
+ "Not tried with %1 yet: if the menu does not show up or the game fails, turn it off here.": "%1에서는 아직 시험하지 않았습니다. 메뉴가 나타나지 않거나 게임에 문제가 생기면 여기서 끄세요.",
  "The runner's program folder is not there: %1": "러너의 프로그램 폴더가 없습니다: %1",
  "Could not copy %1 into the runner's folder.": "%1을(를) 러너 폴더에 복사할 수 없습니다.",
  "%1 is in use or read-only. Close the game and try again.": "%1이(가) 사용 중이거나 읽기 전용입니다. 게임을 닫고 다시 시도하세요.",

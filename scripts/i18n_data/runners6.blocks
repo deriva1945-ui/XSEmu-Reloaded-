@@ -1,15 +1,15 @@
 #1
-es: Sin probar con %1: si el menú de mods falla, desactívalo en la página Mods y avísanos.
-fr: Pas encore essayé avec %1 : si le menu de mods échoue, désactivez-le dans la page Mods et dites-le-nous.
-de: Mit %1 noch nicht ausprobiert: Wenn das Mod-Menü ausfällt, schalte es auf der Seite Mods aus und sag uns Bescheid.
-it: Non ancora provato con %1: se il menu mod non funziona, disattivalo nella pagina Mod e faccelo sapere.
-pt: Ainda não testado com %1: se o menu de mods falhar, desative-o na página Mods e avise-nos.
-pl: Jeszcze nie sprawdzono z %1: jeśli menu modów zawiedzie, wyłącz je na stronie Mody i daj nam znać.
-ru: Ещё не проверялось с %1: если меню модов не работает, отключите его на странице «Моды» и сообщите нам.
-ja: %1 ではまだ試していません。モッドメニューが動かない場合は、Mods ページでオフにして、お知らせください。
-ko: %1에서는 아직 시험하지 않았습니다. 모드 메뉴가 작동하지 않으면 Mods 페이지에서 끄고 알려 주세요.
-zh: 尚未在 %1 上试过:如果模组菜单出问题,请在“模组”页面中将其关闭,并告诉我们。
-tw: 尚未在 %1 上試過:如果模組選單出問題,請在「模組」頁面中將其關閉,並告訴我們。
+es: Aún sin probar con %1: si el menú no aparece o el juego falla, apágalo aquí.
+fr: Pas encore essayé avec %1 : si le menu n'apparaît pas ou si le jeu plante, désactivez-le ici.
+de: Mit %1 noch nicht ausprobiert: Erscheint das Menü nicht oder stürzt das Spiel ab, schalte es hier aus.
+it: Non ancora provato con %1: se il menu non compare o il gioco si blocca, disattivalo qui.
+pt: Ainda não testado com %1: se o menu não aparecer ou o jogo falhar, desligue-o aqui.
+pl: Jeszcze nie sprawdzono z %1: jeśli menu się nie pojawi lub gra się zawiesi, wyłącz je tutaj.
+ru: Ещё не проверялось с %1: если меню не появляется или игра даёт сбой, отключите его здесь.
+ja: %1 ではまだ試していません。メニューが表示されない、またはゲームが不具合を起こす場合は、ここでオフにしてください。
+ko: %1에서는 아직 시험하지 않았습니다. 메뉴가 나타나지 않거나 게임에 문제가 생기면 여기서 끄세요.
+zh: 尚未在 %1 上试过:如果菜单没有出现或游戏出问题,请在此处将其关闭。
+tw: 尚未在 %1 上試過:如果選單沒有出現或遊戲出問題,請在此處將其關閉。
 #2
 es: No se pudo poner el menú de mods junto a %1, así que se juega sin él: %2
 fr: Impossible de mettre le menu de mods à côté de %1, donc on joue sans lui : %2

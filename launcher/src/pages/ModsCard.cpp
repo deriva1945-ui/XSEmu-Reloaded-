@@ -5,6 +5,7 @@
 #include "core/Format.h"
 #include "core/ModDeploy.h"
 #include "core/ModLibrary.h"
+#include "core/ModMenu.h"
 #include "core/Paths.h"
 #include "widgets/Badge.h"
 #include "widgets/Button.h"
@@ -205,6 +206,12 @@ void ModsCard::refresh()
         auto* detail = wrapped(line.join(QStringLiteral("  ·  ")), Label::Style::Caption, Theme::Role::Text3);
         detail->setToolTip(mod->files.mid(0, 20).join(QLatin1Char('\n')) + (mod->files.size() > 20 ? QStringLiteral("\n…") : QString()));
         text->addWidget(detail);
+        // the menu has not been tried with this game's runner (VODKA, larp for Intel Arc): said beside its switch
+        if (mod->preinstalled && runner && ModMenu::untestedOn(runner->id)) {
+            auto* untested = wrapped(ModMenu::untestedNotice(runner->name), Label::Style::CaptionMedium, Theme::Role::Warning);
+            untested->setObjectName(QStringLiteral("modUntested-") + mod->id);
+            text->addWidget(untested);
+        }
         h->addLayout(text, 1);
 
         auto* up = new Button({}, Button::Variant::Ghost, Button::Size::Tiny, QStringLiteral("chevron-up"));

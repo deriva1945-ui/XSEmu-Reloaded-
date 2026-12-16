@@ -202,7 +202,7 @@ bool untestedOn(const QString& runnerId)
 
 QString untestedNotice(const QString& runnerName)
 {
-    return XT("Not tried with %1 yet: if the mod menu fails, turn it off on the Mods page and tell us.").arg(runnerName);
+    return XT("Not tried with %1 yet: if the menu does not show up or the game fails, turn it off here.").arg(runnerName);
 }
 
 void addEnvironment(const QString& runnerId, const QString& modsRoot, QProcessEnvironment* environment)

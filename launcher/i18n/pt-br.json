@@ -175,7 +175,7 @@
  "The mod menu's package has no version or no files.": "O pacote do mod menu não tem versão ou não tem arquivos.",
  "The mod menu's package is missing or unreadable: %1": "O pacote do mod menu está ausente ou ilegível: %1",
  "A file of the mod menu's package does not match its SHA-256: %1": "Um arquivo do pacote do mod menu não corresponde ao seu SHA-256: %1",
- "Not tried with %1 yet: if the mod menu fails, turn it off on the Mods page and tell us.": "Ainda não testado com %1: se o menu de mods falhar, desative-o na página Mods e avise-nos.",
+ "Not tried with %1 yet: if the menu does not show up or the game fails, turn it off here.": "Ainda não testado com %1: se o menu não aparecer ou o jogo falhar, desligue-o aqui.",
  "The runner's program folder is not there: %1": "A pasta do programa do runner não existe: %1",
  "Could not copy %1 into the runner's folder.": "Não foi possível copiar %1 para a pasta do runner.",
  "%1 is in use or read-only. Close the game and try again.": "%1 está em uso ou é somente leitura. Feche o jogo e tente novamente.",

@@ -175,7 +175,7 @@
  "The mod menu's package has no version or no files.": "模组菜单的包没有版本或没有文件。",
  "The mod menu's package is missing or unreadable: %1": "模组菜单的包不存在或无法读取：%1",
  "A file of the mod menu's package does not match its SHA-256: %1": "模组菜单包中的文件与其 SHA-256 不符：%1",
- "Not tried with %1 yet: if the mod menu fails, turn it off on the Mods page and tell us.": "尚未在 %1 上试过:如果模组菜单出问题,请在“模组”页面中将其关闭,并告诉我们。",
+ "Not tried with %1 yet: if the menu does not show up or the game fails, turn it off here.": "尚未在 %1 上试过:如果菜单没有出现或游戏出问题,请在此处将其关闭。",
  "The runner's program folder is not there: %1": "运行器的程序文件夹不存在：%1",
  "Could not copy %1 into the runner's folder.": "无法将 %1 复制到运行器的文件夹。",
  "%1 is in use or read-only. Close the game and try again.": "%1 正在使用或为只读。请关闭游戏后重试。",

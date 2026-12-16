@@ -175,7 +175,7 @@
  "The mod menu's package has no version or no files.": "У пакета мод-меню нет версии или нет файлов.",
  "The mod menu's package is missing or unreadable: %1": "Пакет мод-меню отсутствует или не читается: %1",
  "A file of the mod menu's package does not match its SHA-256: %1": "Файл пакета мод-меню не совпадает со своим SHA-256: %1",
- "Not tried with %1 yet: if the mod menu fails, turn it off on the Mods page and tell us.": "Ещё не проверялось с %1: если меню модов не работает, отключите его на странице «Моды» и сообщите нам.",
+ "Not tried with %1 yet: if the menu does not show up or the game fails, turn it off here.": "Ещё не проверялось с %1: если меню не появляется или игра даёт сбой, отключите его здесь.",
  "The runner's program folder is not there: %1": "Папки программы раннера нет: %1",
  "Could not copy %1 into the runner's folder.": "Не удалось скопировать %1 в папку раннера.",
  "%1 is in use or read-only. Close the game and try again.": "%1 используется или доступен только для чтения. Закройте игру и попробуйте снова.",
