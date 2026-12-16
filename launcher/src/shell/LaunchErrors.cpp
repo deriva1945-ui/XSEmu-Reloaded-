@@ -715,7 +715,7 @@ void LaunchErrors::showLaunchProblem(QWidget* window, Services& s, const Game& g
                 main->showPage(Page::Runners);
         }, Button::Variant::Secondary));
         d->addButton(actionButton(d, XT("Install %1").arg(runner.name), [&s, window, id = runner.id] {
-            RunnerUi::withTerms(window, s, id, QStringLiteral("install"), [&s, id] { s.runners.install(id); });
+            RunnerUi::withTerms(window, s, id, QStringLiteral("install"), [&s, id] { RunnerUi::installWithRefresh(s, id, nullptr); }); // XSEmu Reloaded: the newest verified release first
         }, Button::Variant::Primary, QStringLiteral("download")));
         d->open();
         return;

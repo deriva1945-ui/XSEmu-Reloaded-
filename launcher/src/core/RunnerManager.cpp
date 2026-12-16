@@ -16,7 +16,9 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QRegularExpression>
 #include <QSaveFile>
+#include <QTimer>
 #include <QThreadPool>
 
 #include <atomic>
@@ -711,6 +713,12 @@ RunnerManager::Status RunnerManager::status(const QString& id) const
             s.repairVersion = s.installedVersion;
             s.repairVerified = entry.version().compare(s.installedVersion, Qt::CaseInsensitive) == 0 ? entry.verified() : true;
         }
+    } else if (spec->replacedBy.isEmpty() && !spec->shipsWithLauncher()) {
+        // what a fresh install would take now: the confirmation window shows it, and refreshThenInstall()
+        // may change it after a short refresh
+        const Target fresh = target(*spec, QString());
+        s.freshVersion = fresh.version;
+        s.freshFromUpstream = fresh.upstream;
     }
     if (!rec.isEmpty() && !QFileInfo::exists(s.executable)) {
         s.state = State::Failed;
@@ -743,6 +751,22 @@ RunnerManager::Target RunnerManager::target(const RunnerSpec& spec, const QStrin
         // a record without a version (an old or hand-edited install), or a version the catalog lists as
         // broken: the pin is what to install
         want.version = pin;
+        // XSEmu Reloaded: a fresh install takes the newest stable release the cache knows when it is
+        // verified (from the runner's own home, with a SHA-256), newer than the pin and not broken; a
+        // release candidate or pre-release is only ever offered through a channel, which keeps its own rules
+        if (installed.isEmpty() && !spec.custom && spec.install == RunnerSpec::Install::ReleaseAsset
+            && (!m_settings || m_settings->runnerChannel(spec.id).isEmpty())) {
+            const RunnerUpdate::Entry entry = m_updates->entry(spec.id);
+            static const QRegularExpression suffixed(QStringLiteral(R"(\A[vV]?\d+(\.\d+)*-)"));
+            const QString upstream = entry.version();
+            if (entry.kind == RunnerUpdate::Kind::Release && !upstream.isEmpty() && (!entry.prerelease || spec.prereleaseVersions)
+                && !suffixed.match(upstream).hasMatch() && !spec.isBrokenVersion(upstream) && RunnerUpdate::isNewerTag(upstream, pin)
+                && entry.verified() && entry.from.isEmpty()) {
+                want.upstream = true;
+                want.version = upstream;
+                want.verified = true;
+            }
+        }
         return want;
     }
     if (spec.custom) {
@@ -1052,12 +1076,63 @@ bool RunnerManager::installConfirmed(const QString& id, const Status& confirmed,
     const Status now = status(id);
     if (now.updateVersion != confirmed.updateVersion || now.updateFromUpstream != confirmed.updateFromUpstream
         || now.updateVerified != confirmed.updateVerified || now.repairVersion != confirmed.repairVersion
-        || now.repairVerified != confirmed.repairVerified) {
+        || now.repairVerified != confirmed.repairVerified || now.freshVersion != confirmed.freshVersion
+        || now.freshFromUpstream != confirmed.freshFromUpstream) {
         if (error)
             *error = XT("The update changed since this window opened. Close it and choose Update again to see what will be installed.");
         return false;
     }
     return install(id, error, std::move(starting));
+}
+
+std::function<void()> RunnerManager::refreshThenInstall(const QString& id, int timeoutMs, std::function<void(bool ok, const QString& error)> done,
+                                                         std::function<void()> starting)
+{
+    // XSEmu Reloaded: a fresh install takes the newest verified stable release, so the answer should be
+    // fresh: asked for first when the cache is older than an hour, but never waited for longer than
+    // timeoutMs, and a failed or late answer installs with what the cache holds (the pin at worst).
+    struct Wait {
+        bool called = false;
+        QMetaObject::Connection link;
+        std::function<void(bool, const QString&)> done;
+        std::function<void()> starting;
+    };
+    auto wait = std::make_shared<Wait>();
+    wait->done = std::move(done);
+    wait->starting = std::move(starting);
+    QPointer<RunnerManager> self(this);
+    // the one place that ends the wait: done runs here, once, whichever of the answer, the time-out or
+    // the caller's cancel gets here first
+    auto finish = [wait](bool install, RunnerManager* manager, const QString& id) {
+        if (wait->called)
+            return;
+        wait->called = true;
+        QObject::disconnect(wait->link);
+        bool ok = false;
+        QString error;
+        if (install && manager)
+            ok = manager->install(id, &error, std::move(wait->starting));
+        if (wait->done)
+            wait->done(ok, error);
+    };
+    auto go = [self, id, finish] { finish(true, self, id); };
+    const RunnerSpec* spec = this->spec(id);
+    const QDateTime checked = m_updates->checkedAt();
+    const bool stale = !checked.isValid() || checked.secsTo(QDateTime::currentDateTimeUtc()) > 3600;
+    if (!stale || !spec || spec->custom || spec->shipsWithLauncher() || m_updates->checking()) {
+        // a pass already running is not waited for: what the cache holds is what installs
+        go();
+        return [] {};
+    }
+    if (m_settings)
+        m_updates->setChannel(id, m_settings->runnerChannel(id));
+    wait->link = connect(m_updates, &RunnerUpdate::finished, this, go);
+    if (!m_updates->check({spec})) {
+        go(); // nothing to ask: no repository on a forge
+        return [] {};
+    }
+    QTimer::singleShot(qMax(0, timeoutMs), this, go);
+    return [self, id, finish] { finish(false, self, id); };
 }
 
 bool RunnerManager::installVersion(const QString& id, const QString& installedVersion, QString* error, std::function<void()> starting)

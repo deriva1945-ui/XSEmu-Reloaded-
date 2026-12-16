@@ -96,6 +96,14 @@ private:
 // before a synchronous failure reports it.
 void confirmInstall(QWidget* window, Services& s, const QString& runnerId, std::function<void()> confirmed = {});
 
+// XSEmu Reloaded: the start of a fresh install: RunnerManager::refreshThenInstall with the wait of
+// kLookUpMs, the button (when given) showing "Looking for the latest version..." and disabled until
+// the install has started; done runs once with install()'s answer (false and no error when cancelled).
+constexpr int kLookUpMs = 8000;
+// Returns what cancels the wait (a no-op once the install has started).
+std::function<void()> installWithRefresh(Services& s, const QString& runnerId, Button* button,
+                                         std::function<void(bool ok, const QString& error)> done = {}, std::function<void()> starting = {});
+
 // "Change where VIctory is kept": where it is now, the folder it moves to (a folder picker) and the
 // free space there with a warning when it is low, Move or Rebuild there for an installed runner, and
 // why it can't move now (installing, building, running). proposed pre-fills the new folder.

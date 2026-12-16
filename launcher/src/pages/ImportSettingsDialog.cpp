@@ -238,9 +238,11 @@ void showPreview(QWidget* window, Services& s, const SettingsProfile::Parsed& pa
                         QObject::connect(install, &Button::clicked, install, [&s, id, install] {
                             const QPointer<Button> button = install;
                             RunnerUi::withTerms(install->window(), s, id, QStringLiteral("install"), [&s, id, button] {
-                                QString error;
-                                if (!s.runners.install(id, &error) && button)
-                                    button->setToolTip(error);
+                                // XSEmu Reloaded: a fresh install looks for the newest verified release first
+                                RunnerUi::installWithRefresh(s, id, button, [button](bool ok, const QString& error) {
+                                    if (!ok && button)
+                                        button->setToolTip(error);
+                                });
                             });
                         });
                         action = install;

@@ -20,6 +20,7 @@
 #include <QApplication>
 #include <QCryptographicHash>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
@@ -259,7 +260,13 @@ private slots:
     void aNewerCommitOffersACommitUpdate();
     void theCacheIsReusedAndAManualCheckRefreshesIt();
     void anInstalledPinIsNeverDowngraded();
-    void aFreshInstallStillTakesTheCompiledPin();
+    void aFreshInstallTakesTheNewestVerifiedRelease();
+    void aFreshInstallKeepsThePinWhenTheNewestIsUnverified();
+    void aFreshInstallKeepsThePinWhenTheNewestIsBroken();
+    void aFreshInstallNeverTakesAReleaseCandidate();
+    void refreshThenInstallGivesUpAfterItsTimeout();
+    void refreshThenInstallCallsDoneOnceWithAFreshAnswer();
+    void refreshThenInstallCanBeCancelledWhileItWaits();
     void aFailedUpdateKeepsTheWorkingInstall();
     void aSourceUpdateBuildsTheNewCommit();
     void aRebuildInAnotherFolderKeepsTheInstalledVersion();
@@ -370,6 +377,7 @@ void TestRunnerUpdate::initTestCase()
                                          {QStringLiteral("asset"), QStringLiteral("larp-amd-engine.exe")},
                                          {QStringLiteral("sha256"), sha256(m_enginePin)},
                                          {QStringLiteral("url"), QUrl::fromLocalFile(m_enginePin).toString()},
+                                         {QStringLiteral("brokenVersions"), QJsonArray{QStringLiteral("v0.2.5")}},
                                          {QStringLiteral("executable"), QStringLiteral("larp-amd-engine.exe")}});
     QJsonObject source{{QStringLiteral("commit"), m_pin},
                        {QStringLiteral("repo"), QStringLiteral("Mars/VIctory")},
@@ -641,34 +649,179 @@ void TestRunnerUpdate::anInstalledPinIsNeverDowngraded()
     QVERIFY(!manager->updates().entry(installId()).isNewerThan(st.installedVersion));
 }
 
-void TestRunnerUpdate::aFreshInstallStillTakesTheCompiledPin()
+// XSEmu Reloaded: nothing installed, an upstream answer cached: which version a fresh install takes.
+void TestRunnerUpdate::aFreshInstallTakesTheNewestVerifiedRelease()
 {
     auto manager = freshManager();
-    QSignalSpy installed(&*manager, &RunnerManager::installFinished);
-    QVERIFY(manager->install(installId()));
-    QVERIFY(installed.wait(30000));
-    QVERIFY(installed.first().at(1).toBool());
+    const RunnerSpec* spec = Runners::find(installId());
+    QDir(spec->installDir()).removeRecursively();
+    QFile::remove(runnerJson(installId()));
     m_github.routes.insert(QStringLiteral("/repos/iceboerg00/larp-amd/releases/latest"),
                            {200, releaseBody(QStringLiteral("v0.2.1"),
-                                             {releaseAsset(QStringLiteral("larp-amd-engine.exe"), QUrl::fromLocalFile(m_engineNew).toString(), QString(64, QLatin1Char('2')))})});
+                                             {releaseAsset(QStringLiteral("larp-amd-engine.exe"), QUrl::fromLocalFile(m_engineNew).toString(), sha256(m_engineNew))})});
     QSignalSpy checked(&manager->updates(), &RunnerUpdate::finished);
-    QVERIFY(manager->checkForUpdates());
+    QVERIFY(manager->updates().check({spec}));
     QVERIFY(checked.wait(15000));
-    QCOMPARE(manager->status(installId()).updateVersion, QStringLiteral("v0.2.1"));
-
-    // the runner is removed; the cached answer for it stays, and a fresh install still takes the pin
-    QSignalSpy gone(&*manager, &RunnerManager::uninstalled);
-    QString error;
-    QVERIFY2(manager->uninstall(installId(), &error), qPrintable(error));
-    QVERIFY(gone.wait(15000));
     QCOMPARE(manager->status(installId()).state, RunnerManager::State::NotInstalled);
-    QSignalSpy again(&*manager, &RunnerManager::installFinished);
+    QCOMPARE(manager->status(installId()).freshVersion, QStringLiteral("v0.2.1"));
+    QVERIFY(manager->status(installId()).freshFromUpstream);
+
+    QSignalSpy installed(&*manager, &RunnerManager::installFinished);
+    QString error;
     QVERIFY2(manager->install(installId(), &error), qPrintable(error));
-    QVERIFY(again.wait(30000));
-    QVERIFY2(again.first().at(1).toBool(), qPrintable(again.first().at(2).toString()));
-    QCOMPARE(manager->status(installId()).installedVersion, QStringLiteral("v0.2.0"));
-    QCOMPARE(manager->status(installId()).state, RunnerManager::State::UpdateAvailable); // the newer release is still offered
-    QCOMPARE(manager->status(installId()).updateVersion, QStringLiteral("v0.2.1"));
+    QVERIFY(installed.wait(30000));
+    QVERIFY2(installed.first().at(1).toBool(), qPrintable(installed.first().at(2).toString()));
+    QCOMPARE(manager->status(installId()).installedVersion, QStringLiteral("v0.2.1"));
+    QCOMPARE(readAll(QDir(spec->installDir()).filePath(spec->executable)), QByteArray("new build\n"));
+    QCOMPARE(manager->status(installId()).state, RunnerManager::State::Installed);
+}
+
+namespace {
+// the pin v0.2.0 is what a fresh install must take: its asset is the pinned one
+void expectsThePin(RunnerManager& manager, const RunnerSpec& spec, const QString& installedVersion)
+{
+    QCOMPARE(manager.status(spec.id).freshVersion, QStringLiteral("v0.2.0"));
+    QVERIFY(!manager.status(spec.id).freshFromUpstream);
+    QSignalSpy installed(&manager, &RunnerManager::installFinished);
+    QString error;
+    QVERIFY2(manager.install(spec.id, &error), qPrintable(error));
+    QVERIFY(installed.wait(30000));
+    QVERIFY2(installed.first().at(1).toBool(), qPrintable(installed.first().at(2).toString()));
+    QCOMPARE(manager.status(spec.id).installedVersion, installedVersion);
+}
+}
+
+void TestRunnerUpdate::aFreshInstallKeepsThePinWhenTheNewestIsUnverified()
+{
+    auto manager = freshManager();
+    const RunnerSpec* spec = Runners::find(installId());
+    QDir(spec->installDir()).removeRecursively();
+    QFile::remove(runnerJson(installId()));
+    // no digest published: it cannot be checked, so it is never taken on a fresh install
+    m_github.routes.insert(QStringLiteral("/repos/iceboerg00/larp-amd/releases/latest"),
+                           {200, releaseBody(QStringLiteral("v0.2.1"), {releaseAsset(QStringLiteral("larp-amd-engine.exe"), QUrl::fromLocalFile(m_engineNew).toString())})});
+    QSignalSpy checked(&manager->updates(), &RunnerUpdate::finished);
+    QVERIFY(manager->updates().check({spec}));
+    QVERIFY(checked.wait(15000));
+    QCOMPARE(manager->updates().entry(installId()).version(), QStringLiteral("v0.2.1"));
+    QVERIFY(!manager->updates().entry(installId()).verified());
+    expectsThePin(*manager, *spec, QStringLiteral("v0.2.0"));
+}
+
+void TestRunnerUpdate::aFreshInstallKeepsThePinWhenTheNewestIsBroken()
+{
+    auto manager = freshManager();
+    const RunnerSpec* spec = Runners::find(installId());
+    QVERIFY(spec->isBrokenVersion(QStringLiteral("v0.2.5")));
+    QDir(spec->installDir()).removeRecursively();
+    QFile::remove(runnerJson(installId()));
+    m_github.routes.insert(QStringLiteral("/repos/iceboerg00/larp-amd/releases/latest"),
+                           {200, releaseBody(QStringLiteral("v0.2.5"),
+                                             {releaseAsset(QStringLiteral("larp-amd-engine.exe"), QUrl::fromLocalFile(m_engineNew).toString(), sha256(m_engineNew))})});
+    QSignalSpy checked(&manager->updates(), &RunnerUpdate::finished);
+    QVERIFY(manager->updates().check({spec}));
+    QVERIFY(checked.wait(15000));
+    QVERIFY(manager->updates().entry(installId()).verified());
+    expectsThePin(*manager, *spec, QStringLiteral("v0.2.0"));
+}
+
+void TestRunnerUpdate::aFreshInstallNeverTakesAReleaseCandidate()
+{
+    auto manager = freshManager();
+    const RunnerSpec* spec = Runners::find(installId());
+    QDir(spec->installDir()).removeRecursively();
+    QFile::remove(runnerJson(installId()));
+    // the newest the forge names is a release candidate, even one not marked as a pre-release
+    m_github.routes.insert(QStringLiteral("/repos/iceboerg00/larp-amd/releases/latest"),
+                           {200, releaseBody(QStringLiteral("v0.3-rc.1"),
+                                             {releaseAsset(QStringLiteral("larp-amd-engine.exe"), QUrl::fromLocalFile(m_engineNew).toString(), sha256(m_engineNew))})});
+    QSignalSpy checked(&manager->updates(), &RunnerUpdate::finished);
+    QVERIFY(manager->updates().check({spec}));
+    QVERIFY(checked.wait(15000));
+    QCOMPARE(manager->updates().entry(installId()).version(), QStringLiteral("v0.3-rc.1"));
+    expectsThePin(*manager, *spec, QStringLiteral("v0.2.0"));
+}
+
+void TestRunnerUpdate::refreshThenInstallGivesUpAfterItsTimeout()
+{
+    auto manager = freshManager();
+    const RunnerSpec* spec = Runners::find(installId());
+    QDir(spec->installDir()).removeRecursively();
+    QFile::remove(runnerJson(installId()));
+    // a server that accepts the request and never answers
+    QTcpServer silent;
+    QVERIFY(silent.listen(QHostAddress::LocalHost));
+    QList<QTcpSocket*> held;
+    connect(&silent, &QTcpServer::newConnection, &silent, [&] { while (QTcpSocket* s = silent.nextPendingConnection()) held << s; });
+    qputenv("XSEMU_GITHUB_API", QStringLiteral("http://127.0.0.1:%1").arg(silent.serverPort()).toUtf8());
+
+    QSignalSpy installed(&*manager, &RunnerManager::installFinished);
+    int calls = 0;
+    bool ok = false;
+    QString why;
+    QElapsedTimer clock;
+    clock.start();
+    manager->refreshThenInstall(installId(), 300, [&](bool o, const QString& e) { ++calls; ok = o; why = e; });
+    QVERIFY(QTest::qWaitFor([&] { return calls > 0; }, 5000));
+    QVERIFY2(clock.elapsed() < 2000, qPrintable(QString::number(clock.elapsed())));
+    QVERIFY2(ok, qPrintable(why));
+    QVERIFY(installed.wait(30000));
+    QVERIFY2(installed.first().at(1).toBool(), qPrintable(installed.first().at(2).toString()));
+    QCOMPARE(manager->status(installId()).installedVersion, QStringLiteral("v0.2.0")); // the pin
+    QTest::qWait(300);
+    QCOMPARE(calls, 1);
+    qDeleteAll(held);
+    qputenv("XSEMU_GITHUB_API", m_github.base().toUtf8());
+}
+
+void TestRunnerUpdate::refreshThenInstallCanBeCancelledWhileItWaits()
+{
+    auto manager = freshManager();
+    const RunnerSpec* spec = Runners::find(installId());
+    QDir(spec->installDir()).removeRecursively();
+    QFile::remove(runnerJson(installId()));
+    QTcpServer silent;
+    QVERIFY(silent.listen(QHostAddress::LocalHost));
+    QList<QTcpSocket*> held;
+    connect(&silent, &QTcpServer::newConnection, &silent, [&] { while (QTcpSocket* s = silent.nextPendingConnection()) held << s; });
+    qputenv("XSEMU_GITHUB_API", QStringLiteral("http://127.0.0.1:%1").arg(silent.serverPort()).toUtf8());
+
+    int calls = 0;
+    bool ok = true;
+    QString why = QStringLiteral("unset");
+    const std::function<void()> cancel = manager->refreshThenInstall(installId(), 300, [&](bool o, const QString& e) { ++calls; ok = o; why = e; });
+    QCOMPARE(calls, 0);
+    cancel();
+    QCOMPARE(calls, 1);
+    QVERIFY(!ok);
+    QVERIFY(why.isEmpty());
+    QTest::qWait(700); // past the time-out: it must not install after all
+    QCOMPARE(calls, 1);
+    QCOMPARE(manager->status(installId()).state, RunnerManager::State::NotInstalled);
+    qDeleteAll(held);
+    qputenv("XSEMU_GITHUB_API", m_github.base().toUtf8());
+}
+
+void TestRunnerUpdate::refreshThenInstallCallsDoneOnceWithAFreshAnswer()
+{
+    auto manager = freshManager();
+    const RunnerSpec* spec = Runners::find(installId());
+    QDir(spec->installDir()).removeRecursively();
+    QFile::remove(runnerJson(installId()));
+    m_github.routes.insert(QStringLiteral("/repos/iceboerg00/larp-amd/releases/latest"),
+                           {200, releaseBody(QStringLiteral("v0.2.1"),
+                                             {releaseAsset(QStringLiteral("larp-amd-engine.exe"), QUrl::fromLocalFile(m_engineNew).toString(), sha256(m_engineNew))})});
+    QSignalSpy installed(&*manager, &RunnerManager::installFinished);
+    int calls = 0;
+    bool ok = false;
+    manager->refreshThenInstall(installId(), 8000, [&](bool o, const QString&) { ++calls; ok = o; });
+    QVERIFY(installed.wait(30000));
+    QVERIFY(installed.first().at(1).toBool());
+    QCOMPARE(calls, 1);
+    QVERIFY(ok);
+    QCOMPARE(manager->status(installId()).installedVersion, QStringLiteral("v0.2.1")); // asked first, then took it
+    QTest::qWait(300);
+    QCOMPARE(calls, 1);
 }
 
 void TestRunnerUpdate::aFailedUpdateKeepsTheWorkingInstall()

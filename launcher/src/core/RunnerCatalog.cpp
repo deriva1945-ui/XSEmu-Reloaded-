@@ -833,6 +833,7 @@ RunnerSpec protocolCore()
 // curated mirrors; "mirrors": [{"forge": "...", "repo": "...", "url": "file:///..."}] names its own.
 // Nor does it keep the curated terms, which are the real package's: "terms": [...] as the catalog
 // writes them names its own.
+// "brokenVersions": ["..."] lists versions never to install.
 // {"keep": true} keeps the curated pin and only lifts the Linux limit. On Linux a runner the feed names
 // keeps its catalog entry as Windows has it (RunnerSpec::forLinux is not applied): a stand-in plays it.
 QStringList applyFeed(QList<RunnerSpec>& list)
@@ -898,6 +899,8 @@ QStringList applyFeed(QList<RunnerSpec>& list)
             r.launchArgs = strings(o.value(QLatin1String("launchArgs")));
         r.cacheDir = o.value(QLatin1String("cacheDir")).toString(r.cacheDir);
         r.fileSha256.clear();
+        if (o.contains(QLatin1String("brokenVersions")))
+            r.brokenVersions = strings(o.value(QLatin1String("brokenVersions")));
         r.copyFiles.clear();
         r.fetches.clear();
         // what the curated package comes under is not what a stand-in program does: a feed names its own

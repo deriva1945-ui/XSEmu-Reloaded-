@@ -74,6 +74,10 @@ public:
         bool repairVerified = true;
         // The copy kept from before the last install, for one-click rollback; empty when there is none.
         QString previousVersion;
+        // What a fresh install would take now when nothing is installed: the pin, or a newer verified
+        // stable release the cache knows (freshFromUpstream). Empty when it is installed.
+        QString freshVersion;
+        bool freshFromUpstream = false;
         // An install the player set up before the launcher, adopted (adopt()): the folder its program
         // runs from (empty once the launcher installed its own copy), and the one its saves, settings and
         // caches stay in. The launcher never deletes either.
@@ -155,6 +159,15 @@ public:
     // release and install another; the caller asks again with the new state.
     bool installConfirmed(const QString& id, const Status& confirmed, QString* error = nullptr,
                           std::function<void()> starting = {});
+    // XSEmu Reloaded: a fresh install of the newest verified stable release. When the cached upstream
+    // answer is older than an hour (or there is none), asks this runner's forge first and waits for the
+    // answer or timeoutMs, whichever comes first (never blocking: the wait is the event loop's); then
+    // install(id) with what the cache holds, so a failed or late answer installs the pin. done runs
+    // exactly once, right after install() returned (ok false and its error when it refused); a late
+    // answer never calls it again. starting is install()'s. The function it returns cancels the wait
+    // while it lasts: nothing is installed and done runs with false and no error (a no-op afterwards).
+    std::function<void()> refreshThenInstall(const QString& id, int timeoutMs, std::function<void(bool ok, const QString& error)> done,
+                                             std::function<void()> starting = {});
     // Install the version a picker listed, exactly as listed: its release asset and digest, or its
     // commit. A deliberate choice, so an older version may be picked; the confirmation says so. The
     // copy installed before it is kept for rollback().

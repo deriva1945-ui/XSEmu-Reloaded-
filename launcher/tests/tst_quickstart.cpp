@@ -100,6 +100,9 @@ void TestQuickStart::initTestCase()
     }).toJson());
     feed.close();
     qputenv("XSEMU_RUNNER_FEED", feed.fileName().toUtf8());
+    // a fresh install asks the runner's forge for its newest release first (refreshThenInstall); here
+    // nothing answers, so it falls back to the pin at once and the test never touches the network
+    qputenv("XSEMU_GITHUB_API", "http://127.0.0.1:9");
 }
 
 void TestQuickStart::installOnlyAfterConfirmationAndSaveOnlyToChosenGame()
@@ -170,7 +173,9 @@ void TestQuickStart::installOnlyAfterConfirmationAndSaveOnlyToChosenGame()
     runner(page, nvidia)->click();
     QVERIFY(click(page, QStringLiteral("Install runner…")));
     QVERIFY(click(page, QStringLiteral("Download and install")));
-    QVERIFY(click(page, QStringLiteral("Cancel install")));
+    // while it looks for the newest release the window can still be closed: nothing is installed
+    QVERIFY(click(page, QStringLiteral("Cancel")));
+    QTest::qWait(500);
     QCOMPARE(s.runners.status(nvidia).state, State::NotInstalled);
     QCOMPARE(s.settings.runnerFor(chosen), global);
     QVERIFY(click(page, QStringLiteral("Install runner…")));
@@ -203,8 +208,8 @@ void TestQuickStart::aFailureInsideTheStartDoesNotStrandTheRunnerStep()
     runner(page, id)->click();
     QVERIFY(click(page, QStringLiteral("Install runner…")));
     QVERIFY(click(page, QStringLiteral("Download and install")));
-    QCOMPARE(s.runners.status(id).state, RunnerManager::State::Failed);
-    QVERIFY2(action(page, QStringLiteral("Try install again…")), "the wizard is still pending after the failure");
+    QTRY_COMPARE(s.runners.status(id).state, RunnerManager::State::Failed); // after the look-up for the newest release gave up
+    QTRY_VERIFY2(action(page, QStringLiteral("Try install again…")), "the wizard is still pending after the failure");
     QVERIFY(action(page, QStringLiteral("Skip for now")));
     QVERIFY(!s.settings.firstLaunchDone());
 }
