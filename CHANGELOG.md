@@ -12,10 +12,14 @@ El mod menu AlicuecanoV6 lleva su propio registro en su paquete (`mods/Alicuecan
 - **Runner nuevo: larp para Intel Arc** (tarjetas de la serie B). larp AMD ya no figura como versión de
   prueba.
 - **VODKA sube a la v0.7.5**.
-- **Instalar pone la última versión estable verificada**, no la fija del catálogo; una versión de
-  prueba nunca se instala por defecto. Sin conexión, tras unos segundos se instala la versión fijada.
+- **Instalar pone la última versión estable verificada**, no la fija del catálogo (salvo VODKA, que se
+  queda en su versión fijada); una versión de prueba nunca se instala por defecto. Sin conexión, tras unos segundos se instala la versión fijada.
 - **Mod menu con VODKA e Intel Arc**: ahora también se ofrece con VODKA y con larp para Intel Arc.
   Sin probar con esos runners todavía.
+- **El mod menu con VODKA o con Intel Arc pide su propio sí**: activarlo para los juegos no basta; marca
+  «Usar también con…» junto al menú en Mods. Sin ese sí, el juego arranca sin el menú.
+- **La revisión del PC reconoce Intel Arc**: recomienda larp para Intel Arc en la serie B y avisa de que
+  las tarjetas de la serie A no sirven.
 
 ## 1.1.0 (11 de diciembre de 2026)
 

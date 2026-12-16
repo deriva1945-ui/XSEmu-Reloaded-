@@ -21,7 +21,7 @@ por qué.
 > [!NOTE]
 > XSEmu Reloaded **no es un emulador ni incluye juegos**. Es el programa que hay alrededor: biblioteca,
 > ajustes, copias de seguridad y diagnóstico. Quien ejecuta el juego es larp, un programa aparte de
-> LarpCity que el lanzador descarga de su GitHub oficial cuando tú lo pides.
+> LarpCity que el lanzador descarga de su propio servidor (`git.larpcity.xyz`) cuando tú lo pides.
 
 <div align="center">
 <img src="docs/readme/como-funciona.svg" alt="Cómo funciona: tu juego, XSEmu Reloaded, el runner larp y tu PC" width="100%">
@@ -71,8 +71,9 @@ Lo que XSEmu Reloaded añade o cambia respecto a XSEmu (lista completa en
 
 - Runner principal, bien cuidado: **larp de LarpCity** para NVIDIA, AMD Radeon e Intel Arc (esta última,
   solo tarjetas de la serie B), con versión fijada, SHA-256 comprobado, actualizar, volver atrás y desinstalar.
-- Alternativa solo para NVIDIA GeForce RTX: **[VODKA](https://github.com/skuza-oss/vodka)** de skuza
-  (un fork de larp), fijado a v0.7.5. larp sigue siendo el recomendado.
+- Alternativa sobre todo para NVIDIA GeForce RTX (con AMD Radeon RDNA 2 o posterior en modo
+  experimental desde la v0.7.0): **[VODKA](https://github.com/skuza-oss/vodka)** de skuza (un fork de
+  larp), fijado a v0.7.5. larp sigue siendo el recomendado.
 - **Perfil del driver de NVIDIA** que larp necesita, aplicado con tu confirmación y quitado al
   desinstalar.
 - **NVIDIA Streamline** opcional (generación de fotogramas), descargado del GitHub oficial de NVIDIA
@@ -176,7 +177,7 @@ python -m unittest discover -s scripts -p "test_*.py"
 <summary><b>¿Es un emulador?</b></summary>
 
 No. Es un lanzador. El que ejecuta el juego es larp, de LarpCity, un programa aparte con su propia
-licencia (GPL-3.0) que el lanzador descarga de su GitHub oficial y comprueba antes de usar.
+licencia (GPL-3.0) que el lanzador descarga de su propio servidor (`git.larpcity.xyz`) y comprueba antes de usar.
 </details>
 
 <details>
@@ -196,8 +197,8 @@ quieres, Ajustes → **Importar desde XSEmu** copia tus ajustes y partidas.
 <summary><b>¿Por qué solo larp (y VODKA)?</b></summary>
 
 Para hacer una cosa bien: un runner con versión fijada, comprobado y con todo el diagnóstico pensado
-para él. VODKA, fork de larp para NVIDIA RTX, se ofrece como alternativa en esas tarjetas. Los demás
-runners siguen en el XSEmu original.
+para él. VODKA, fork de larp pensado sobre todo para NVIDIA RTX (AMD Radeon, en modo experimental), se
+ofrece como alternativa. Los demás runners siguen en el XSEmu original.
 </details>
 
 <details>
@@ -240,8 +241,8 @@ XSEmu Reloaded existe gracias al trabajo de otras personas. Detalle completo en
 | Proyecto | Qué aporta | Licencia |
 |---|---|---|
 | [XSEmu](https://github.com/zortos293/XSEmu) de **zortos293** y colaboradores | La base: el lanzador completo, su diseño y su código | GPL-3.0-or-later |
-| [larp de LarpCity](https://git.larpcity.xyz/larpcity/larp) | El runner que ejecuta los juegos (no se incluye; se descarga de su GitHub) | GPL-3.0-or-later |
-| [VODKA](https://github.com/skuza-oss/vodka) de **skuza** | Runner alternativo para NVIDIA RTX, fork de larp (no se incluye; se descarga de su GitHub) | GPL-3.0-or-later |
+| [larp de LarpCity](https://git.larpcity.xyz/larpcity/larp) | El runner que ejecuta los juegos (no se incluye; se descarga de su propio servidor) | GPL-3.0-or-later |
+| [VODKA](https://github.com/skuza-oss/vodka) de **skuza** | Runner alternativo, sobre todo para NVIDIA RTX (AMD Radeon experimental), fork de larp (no se incluye; se descarga de su GitHub) | GPL-3.0-or-later |
 | [VIctory](https://github.com/Marvisak/VIctory) de **Marvisak**, [Darner](https://github.com/tyr0nsur/Darner) y [XCL](https://github.com/xcl-dev/xcl) | Los proyectos de los que parten larp y XSEmu | Ver cada proyecto |
 | [ScriptHook VI](https://github.com/modpapi/scripthook-vi) de **modpapi** y su NativeDB | El cargador del mod menu | GPL-3.0-or-later; NativeDB CC BY 4.0 |
 | AlicuecanoV6 de **Alicuecano** | El mod menu opcional ([código](mods/fuentes)) | GPL-3.0-or-later |
@@ -283,7 +284,7 @@ logotipo son originales del proyecto.
 [XSEmu](https://github.com/zortos293/XSEmu) by **zortos293** and contributors (GPL-3.0-or-later).
 
 - **Not an emulator, no games included.** larp is a separate program the launcher downloads from its
-  official GitHub, with its SHA-256 checked. No game files, keys or firmware are included or explained.
+  own server (`git.larpcity.xyz`), with its SHA-256 checked. No game files, keys or firmware are included or explained.
 - **What it adds:** save backups before each session, an undo for every change it makes, a "what
   happened" report after a crash, a memory assistant that learns from each session, "Analyze my PC",
   the NVIDIA driver profile larp needs (with your consent), optional NVIDIA Streamline, OneDrive and
