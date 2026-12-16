@@ -40,7 +40,7 @@ su código es trabajo de otras personas, que se reconoce aquí. Las licencias de
 - Proyecto: <https://github.com/skuza-oss/vodka>. Licencia: GPL-3.0-or-later. Autor: **skuza**.
 - Fork de larp (de VIctory a través de la build de CNF) para Windows x64, hecho sobre todo para
   tarjetas NVIDIA GeForce RTX (AMD Radeon es experimental). Su README da las gracias a larp (Community), la build de GIMZZY, Darner y otros.
-- **XSEmu Reloaded no incluye VODKA.** El lanzador descarga `vodka-win64.zip` de la release v0.7.5 de
+- **XSEmu Reloaded no incluye VODKA.** El lanzador descarga `vodka-win64.zip` de la release v0.7.6 de
   su GitHub, comprueba su SHA-256 y ejecuta `vodka.exe` como programa aparte (no su lanzador
   `vodka-launcher.exe`). Los componentes que el paquete deja a su propio lanzador (Agility SDK de
   Microsoft, SDL3, DLSS y Streamline de NVIDIA, acelerador DLSS INT8 de sdli1995, MFG Unlocker de
