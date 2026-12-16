@@ -6,7 +6,16 @@ El mod menu AlicuecanoV6 lleva su propio registro en su paquete (`mods/Alicuecan
 
 ## Sin publicar
 
-- (nada todavía)
+- **larp desde su servidor nuevo**: LarpCity publica ahora en `git.larpcity.xyz` (v1.3.1). El lanzador
+  instala y actualiza desde ahí y comprueba cada zip con el `SHA256SUMS.txt` de la versión; si no puede
+  verificarlo, esa versión no se ofrece.
+- **Runner nuevo: larp para Intel Arc** (tarjetas de la serie B). larp AMD ya no figura como versión de
+  prueba.
+- **VODKA sube a la v0.7.5**.
+- **Instalar pone la última versión estable verificada**, no la fija del catálogo; una versión de
+  prueba nunca se instala por defecto. Sin conexión, tras unos segundos se instala la versión fijada.
+- **Mod menu con VODKA e Intel Arc**: ahora también se ofrece con VODKA y con larp para Intel Arc.
+  Sin probar con esos runners todavía.
 
 ## 1.1.0 (11 de diciembre de 2026)
 

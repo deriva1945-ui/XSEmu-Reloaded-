@@ -69,8 +69,8 @@ Lo que XSEmu Reloaded añade o cambia respecto a XSEmu (lista completa en
 
 **Juego y runner**
 
-- Runner principal, bien cuidado: **larp de LarpCity** para NVIDIA y para AMD Radeon (esta última, en
-  pruebas), con versión fijada, SHA-256 comprobado, actualizar, volver atrás y desinstalar.
+- Runner principal, bien cuidado: **larp de LarpCity** para NVIDIA, AMD Radeon e Intel Arc (esta última,
+  solo tarjetas de la serie B), con versión fijada, SHA-256 comprobado, actualizar, volver atrás y desinstalar.
 - Alternativa solo para NVIDIA GeForce RTX: **[VODKA](https://github.com/skuza-oss/vodka)** de skuza
   (un fork de larp), fijado a v0.7.5. larp sigue siendo el recomendado.
 - **Perfil del driver de NVIDIA** que larp necesita, aplicado con tu confirmación y quitado al
@@ -118,7 +118,7 @@ Lo que XSEmu Reloaded añade o cambia respecto a XSEmu (lista completa en
 ## Requisitos
 
 - **Windows 10 u 11 de 64 bits.**
-- **Gráfica NVIDIA** (larp NVIDIA) o **AMD Radeon** (larp AMD, en pruebas) con DirectX 12 y el driver
+- **Gráfica NVIDIA** (larp NVIDIA) o **AMD Radeon** (larp AMD) o **Intel Arc** serie B (larp Intel Arc) con DirectX 12 y el driver
   al día. Cada versión de larp indica sus requisitos en su tarjeta de la página Runners.
 - Conexión a internet solo para descargar larp y, si quieres, portadas y actualizaciones.
 - Un juego de Xbox Series que tengas derecho a usar. **Este proyecto no incluye juegos, claves ni
@@ -203,8 +203,8 @@ runners siguen en el XSEmu original.
 <details>
 <summary><b>¿Funciona con AMD?</b></summary>
 
-Sí, con la variante AMD de larp, que LarpCity publica como versión de prueba. Los fallos que veas ahí
-ayudan mucho: cuéntalos en un issue.
+Sí, con la variante AMD de larp, que LarpCity publica ya como versión estable junto a la de NVIDIA y la
+de Intel Arc. Los fallos que veas ayudan mucho: cuéntalos en un issue.
 </details>
 
 <details>
