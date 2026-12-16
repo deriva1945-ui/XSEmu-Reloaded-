@@ -1,6 +1,6 @@
 {
     "nombre": "AlicuecanoV6",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "juego": "GTA VI Xbox 1794606036 (v1.0.2.1)",
     "runner": "larp",
     "licencia": "GPL-3.0-or-later",
@@ -43,13 +43,13 @@
         },
         {
             "ruta": "shvi/alicuecanov6/idiomas/de.txt",
-            "bytes": 36076,
-            "sha256": "a3c6d4c178feb6ee9acded17573bd5d2a5f951f31f819f4bc635357b06c8b434"
+            "bytes": 36942,
+            "sha256": "6d3cd36fea39b3161353933baaa0ebe9a350ab185c0b738bf64610be4f6d6f2c"
         },
         {
             "ruta": "shvi/alicuecanov6/idiomas/en.txt",
-            "bytes": 33533,
-            "sha256": "dc837b0c115782d5cced25515aa508922f20eb0b09fc341476471a9f443798ea"
+            "bytes": 34317,
+            "sha256": "298719fad970d1f5a2499ddbe0bced5b577c98ebd933250ab42017ecd4e5486b"
         },
         {
             "ruta": "shvi/alicuecanov6/idiomas/es-mx.txt",
@@ -58,48 +58,48 @@
         },
         {
             "ruta": "shvi/alicuecanov6/idiomas/fr.txt",
-            "bytes": 36454,
-            "sha256": "17d5592c164db45d347fdfd251821d7b95928f2cdd626322c712884abc2721e1"
+            "bytes": 37277,
+            "sha256": "a62ba39a0c0d2ce5ec36bc6e710ed2587026c59f27e5046e8806c2b712d05b5d"
         },
         {
             "ruta": "shvi/alicuecanov6/idiomas/it.txt",
-            "bytes": 35177,
-            "sha256": "3a74c84f5aa94a68aaa02685f4da3afd82f16e2d96d3237fa8e5f608972575e6"
+            "bytes": 35964,
+            "sha256": "94216c823f667548caf72f3be8c1c556a570dd3e201761f92e4abf9d211b14ce"
         },
         {
             "ruta": "shvi/alicuecanov6/idiomas/ja.txt",
-            "bytes": 37898,
-            "sha256": "28b5ee7006dd302692b8f66dcbd1d3bf07ed791c3bae6604ae1510baba6483a5"
+            "bytes": 38845,
+            "sha256": "ab7663a878b6f5ab0e4c8701309ddf4b1e6fb864881faaf7121cf042af01c4ca"
         },
         {
             "ruta": "shvi/alicuecanov6/idiomas/ko.txt",
-            "bytes": 36322,
-            "sha256": "83d1c83d33c073648357cf15f1187326cdd165bae3c84d37e0acf39559228293"
+            "bytes": 37200,
+            "sha256": "97eb38a4122c1131ebcbb33091f86fd98c986e37a7c73298bf5a405dbe7dc54e"
         },
         {
             "ruta": "shvi/alicuecanov6/idiomas/pl.txt",
-            "bytes": 35691,
-            "sha256": "90976487fc3686ffc16679b9b6f9bcbda72ea44904cac7c4d6fe2004cc5e8c48"
+            "bytes": 36499,
+            "sha256": "e1cfca6e1e56e2e53ec841e1fffe6cfa8ced1fcc534d876ddb26b34528e4d3b9"
         },
         {
             "ruta": "shvi/alicuecanov6/idiomas/pt-br.txt",
-            "bytes": 32993,
-            "sha256": "8763eb47681b0bb169f4ac0c99a136705455af0607b07a3d4208a2bf037c200b"
+            "bytes": 33778,
+            "sha256": "920f694e4bea77a8e3e2c86f641c6352bebf86c01bd9fd45de92a0dde04fce68"
         },
         {
             "ruta": "shvi/alicuecanov6/idiomas/ru.txt",
-            "bytes": 46616,
-            "sha256": "ecf012627c221607fc77386fa2464dd70c891abeb1600acad9af1054e09357fe"
+            "bytes": 47682,
+            "sha256": "98f9edf2f6b064fc40c03d1859d323dc289056cadee888aab150d19f5bbb7520"
         },
         {
             "ruta": "shvi/alicuecanov6/idiomas/zh-hans.txt",
-            "bytes": 32793,
-            "sha256": "345ee80dc34b9e7e01af0ae8289762964cd92e17554799e587fc6a018ca6dd2f"
+            "bytes": 33494,
+            "sha256": "8d2d76f0bed51162f9bea3fbab706b52af75939bba9454da00b73ba176d989d1"
         },
         {
             "ruta": "shvi/alicuecanov6/idiomas/zh-hant.txt",
-            "bytes": 32838,
-            "sha256": "efb9e4c99e483c3639feb5b84a05990fb076940a877885d1f30c9e51b8011d62"
+            "bytes": 33545,
+            "sha256": "02c9e0fa756516473a81e6e004301e94ecddc33b47160db79cbef931435043cc"
         },
         {
             "ruta": "shvi/imagenes/LEEME.txt",
@@ -288,8 +288,8 @@
         },
         {
             "ruta": "shvi/plugins/alicuecanov6.asi",
-            "bytes": 885760,
-            "sha256": "fee1d1331b8095071befa1069862bc100f92cdae779417629a02d8e995754d4f"
+            "bytes": 902144,
+            "sha256": "28e29556b5c137540ce9c411c19ebb6920e16fcb67890ab57880051155c977d9"
         }
     ]
 }

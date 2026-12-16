@@ -17,6 +17,9 @@ El mod menu AlicuecanoV6 lleva su propio registro en su paquete (`mods/Alicuecan
 - **Mod menu con VODKA**: funciona igual que con larp, comprobado por el jugador. Va activado de serie y
   solo depende del interruptor general del menú: sin aviso ni sí propio. Si habías marcado «Usar también
   con VODKA», ese valor se ignora.
+- **Mod menu 1.0.1**: hace un solo cambio de personaje a la vez («Espera a que termine el cambio») y
+  rechaza el cambio si el juego no tiene sitio para él, en vez de cerrarse. Tras cambiar de protagonista
+  te deja donde estabas y no en su casa.
 - **Mod menu con larp para Intel Arc**: también se ofrece, pero sin probar con ese runner todavía: pide su
   propio sí. Activarlo para los juegos no basta; marca «Usar también con…» junto al menú en Mods. Sin ese
   sí, el juego arranca sin el menú.
