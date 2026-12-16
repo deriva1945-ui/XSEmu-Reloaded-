@@ -1,0 +1,168 @@
+#1
+es: larp %1 es más nuevo que la lista de sus archivos de ajustes que conoce el launcher: se escriben como los guardaba larp %2.
+fr: larp %1 est plus récent que la liste de ses fichiers de réglages que connaît le lanceur : ils sont écrits comme larp %2 les gardait.
+de: larp %1 ist neuer als die Liste seiner Einstellungsdateien, die der Launcher kennt: Sie werden so geschrieben, wie larp %2 sie führte.
+it: larp %1 è più recente dell'elenco dei suoi file di impostazioni che il launcher conosce: vengono scritti come li teneva larp %2.
+pt: O larp %1 é mais novo que a lista dos seus arquivos de configuração que o launcher conhece: eles são gravados como o larp %2 os mantinha.
+pl: larp %1 jest nowszy niż znana launcherowi lista jego plików ustawień: są zapisywane tak, jak trzymał je larp %2.
+ru: larp %1 новее, чем известный лаунчеру список его файлов настроек: они записываются так, как их хранил larp %2.
+ja: larp %1 はランチャーが知っている設定ファイルの一覧より新しいため、larp %2 の形式で書き込みます。
+ko: larp %1은(는) 런처가 아는 설정 파일 목록보다 새 버전이므로 larp %2의 형식대로 기록합니다.
+zh: larp %1 比启动器所知的设置文件列表更新：按 larp %2 保存它们的方式写入。
+tw: larp %1 比啟動器所知的設定檔清單更新：按 larp %2 保存它們的方式寫入。
+#2
+es: El menú de mods que una partida anterior puso junto al runner aún no se pudo quitar, así que esta partida se juega sin él: %1
+fr: Le menu de mods qu'une partie précédente a mis à côté du runner n'a pas encore pu être retiré, donc cette partie se joue sans lui : %1
+de: Das Mod-Menü, das ein früherer Start neben den Runner gelegt hat, ließ sich noch nicht entfernen, daher wird diesmal ohne es gespielt: %1
+it: Il menu mod che una sessione precedente ha messo accanto al runner non è ancora stato rimosso, quindi questa sessione si gioca senza: %1
+pt: O menu de mods que uma sessão anterior colocou ao lado do runner ainda não pôde ser retirado, então esta sessão roda sem ele: %1
+pl: Menu modów, które poprzednie uruchomienie położyło obok runnera, nie dało się jeszcze usunąć, więc tym razem gra uruchomi się bez niego: %1
+ru: Меню модов, которое прошлый запуск положил рядом с раннером, пока не удалось убрать, поэтому этот запуск пройдёт без него: %1
+ja: 前回の起動でランナーの横に置いたモッドメニューをまだ取り除けないため、今回はメニューなしでプレイします：%1
+ko: 이전 실행에서 러너 옆에 둔 모드 메뉴를 아직 제거할 수 없어 이번에는 메뉴 없이 플레이합니다: %1
+zh: 上一次运行放在运行器旁的模组菜单还无法移除，因此本次运行不带菜单：%1
+tw: 上一次執行放在執行器旁的模組選單還無法移除，因此本次執行不帶選單：%1
+#3
+es: El menú de mods no se ha probado con %1, así que se juega sin él. Para usarlo de todos modos, activa «Usar también con %1» junto al menú en la página Mods.
+fr: Le menu de mods n'a pas été essayé avec %1, donc on joue sans lui. Pour l'utiliser quand même, activez « L'utiliser aussi avec %1 » à côté du menu sur la page Mods.
+de: Das Mod-Menü wurde mit %1 nicht ausprobiert, daher wird ohne es gespielt. Um es trotzdem zu nutzen, schalte „Auch mit %1 verwenden“ neben dem Menü auf der Mods-Seite ein.
+it: Il menu mod non è stato provato con %1, quindi si gioca senza. Per usarlo comunque, attiva «Usalo anche con %1» accanto al menu nella pagina Mod.
+pt: O menu de mods não foi testado com %1, então roda sem ele. Para usá-lo mesmo assim, ligue “Usar também com %1” ao lado do menu na página Mods.
+pl: Menu modów nie było sprawdzane z %1, więc gra uruchomi się bez niego. Aby mimo to go używać, włącz „Używaj także z %1” obok menu na stronie Mody.
+ru: Меню модов не проверялось с %1, поэтому игра запустится без него. Чтобы всё же использовать его, включите «Использовать и с %1» рядом с меню на странице «Моды».
+ja: モッドメニューは %1 で試されていないため、メニューなしでプレイします。それでも使うには、Mod ページのメニューの横にある「%1 でも使う」をオンにしてください。
+ko: 모드 메뉴는 %1에서 시험되지 않았으므로 메뉴 없이 플레이합니다. 그래도 사용하려면 모드 페이지에서 메뉴 옆의 “%1에서도 사용”을 켜세요.
+zh: 模组菜单尚未在 %1 上试过，因此不带菜单运行。若仍要使用，请在模组页面菜单旁打开“也在 %1 上使用”。
+tw: 模組選單尚未在 %1 上試過，因此不帶選單執行。若仍要使用，請在模組頁面選單旁開啟「也在 %1 上使用」。
+#4
+es: No se pudo escribir el registro del menú de mods, así que no se puso en su sitio.
+fr: Le registre du menu de mods n'a pas pu être écrit, il n'a donc pas été mis en place.
+de: Der Eintrag des Mod-Menüs konnte nicht geschrieben werden, daher wurde es nicht eingesetzt.
+it: Non è stato possibile scrivere il registro del menu mod, quindi non è stato messo al suo posto.
+pt: Não foi possível gravar o registro do menu de mods, então ele não foi colocado no lugar.
+pl: Nie udało się zapisać rejestru menu modów, więc nie zostało umieszczone na miejscu.
+ru: Не удалось записать учётный файл меню модов, поэтому оно не было установлено.
+ja: モッドメニューの記録を書き込めなかったため、配置しませんでした。
+ko: 모드 메뉴의 기록을 쓸 수 없어 설치하지 않았습니다.
+zh: 无法写入模组菜单的记录，因此未将其放置到位。
+tw: 無法寫入模組選單的記錄，因此未將其放置到位。
+#5
+es: Una tarjeta Intel Arc de la serie A: la versión de larp para Intel Arc (larp-arc) está hecha para la serie B y rechaza las tarjetas de la serie A al arrancar, porque les falta una función de sombreado que necesita (SV_Barycentrics). Puede que los juegos no arranquen con esta tarjeta.
+fr: Une carte Intel Arc de la série A : la version de larp pour Intel Arc (larp-arc) est faite pour la série B et refuse les cartes de la série A au démarrage, car il leur manque une fonction de shader dont elle a besoin (SV_Barycentrics). Les jeux risquent de ne pas démarrer avec cette carte.
+de: Eine Intel-Arc-Karte der A-Serie: larps Intel-Arc-Build (larp-arc) ist für die B-Serie gemacht und lehnt Karten der A-Serie beim Start ab, da ihnen eine Shader-Funktion fehlt, die er braucht (SV_Barycentrics). Spiele starten mit dieser Karte womöglich nicht.
+it: Una scheda Intel Arc della serie A: la build di larp per Intel Arc (larp-arc) è fatta per la serie B e rifiuta le schede della serie A all'avvio, perché manca loro una funzione shader che le serve (SV_Barycentrics). I giochi potrebbero non avviarsi con questa scheda.
+pt: Uma placa Intel Arc da série A: a versão do larp para Intel Arc (larp-arc) é feita para a série B e recusa placas da série A ao iniciar, pois falta a elas um recurso de shader de que precisa (SV_Barycentrics). Os jogos podem não iniciar nesta placa.
+pl: Karta Intel Arc serii A: wersja larpa dla Intel Arc (larp-arc) jest zrobiona dla serii B i odrzuca karty serii A przy starcie, bo brakuje im potrzebnej funkcji shaderów (SV_Barycentrics). Gry mogą nie uruchomić się na tej karcie.
+ru: Видеокарта Intel Arc серии A: сборка larp для Intel Arc (larp-arc) сделана для серии B и при запуске отказывается работать с картами серии A, так как им не хватает нужной ей функции шейдеров (SV_Barycentrics). Игры на этой карте могут не запуститься.
+ja: Intel Arc A シリーズのカードです。larp の Intel Arc 版 (larp-arc) は B シリーズ向けで、必要なシェーダー機能 (SV_Barycentrics) がないため、起動時に A シリーズのカードを拒否します。このカードではゲームが起動しない場合があります。
+ko: Intel Arc A 시리즈 카드입니다. larp의 Intel Arc 빌드(larp-arc)는 B 시리즈용이며, 필요한 셰이더 기능(SV_Barycentrics)이 없는 A 시리즈 카드는 시작할 때 거부합니다. 이 카드에서는 게임이 시작되지 않을 수 있습니다.
+zh: Intel Arc A 系列显卡：larp 的 Intel Arc 版本 (larp-arc) 是为 B 系列制作的，启动时会拒绝 A 系列显卡，因为它们缺少所需的着色器功能 (SV_Barycentrics)。在这张显卡上游戏可能无法启动。
+tw: Intel Arc A 系列顯示卡：larp 的 Intel Arc 版本 (larp-arc) 是為 B 系列製作的，啟動時會拒絕 A 系列顯示卡，因為它們缺少所需的著色器功能 (SV_Barycentrics)。在這張顯示卡上遊戲可能無法啟動。
+#6
+es: Una tarjeta Intel Arc de la serie B: larp-arc, la versión de larp para Intel Arc, es el runner para ella.
+fr: Une carte Intel Arc de la série B : larp-arc, la version de larp pour Intel Arc, est le runner qui lui convient.
+de: Eine Intel-Arc-Karte der B-Serie: larp-arc, larps Intel-Arc-Build, ist der Runner dafür.
+it: Una scheda Intel Arc della serie B: larp-arc, la build di larp per Intel Arc, è il runner adatto.
+pt: Uma placa Intel Arc da série B: o larp-arc, versão do larp para Intel Arc, é o runner para ela.
+pl: Karta Intel Arc serii B: larp-arc, wersja larpa dla Intel Arc, to runner dla niej.
+ru: Видеокарта Intel Arc серии B: для неё подходит раннер larp-arc, сборка larp для Intel Arc.
+ja: Intel Arc B シリーズのカードです。larp の Intel Arc 版である larp-arc がこのカード用のランナーです。
+ko: Intel Arc B 시리즈 카드입니다. larp의 Intel Arc 빌드인 larp-arc가 이 카드용 러너입니다.
+zh: Intel Arc B 系列显卡：larp 的 Intel Arc 版本 larp-arc 是适合它的运行器。
+tw: Intel Arc B 系列顯示卡：larp 的 Intel Arc 版本 larp-arc 是適合它的執行器。
+#7
+es: %1 %2 no publica ningún SHA-256 desde la propia casa de %1 con el que comprobar su descarga, así que no se instala: %1 solo se instala desde versiones que se pueden comprobar.
+fr: %1 %2 ne publie aucun SHA-256 depuis le propre site de %1 pour vérifier son téléchargement, il n'est donc pas installé : %1 ne s'installe qu'à partir de versions vérifiables.
+de: %1 %2 veröffentlicht auf %1s eigener Seite keinen SHA-256, mit dem sich der Download prüfen ließe, daher wird es nicht installiert: %1 wird nur aus Releases installiert, die sich prüfen lassen.
+it: %1 %2 non pubblica alcuno SHA-256 dalla casa di %1 con cui verificare il download, quindi non viene installato: %1 si installa solo da release verificabili.
+pt: %1 %2 não publica nenhum SHA-256 a partir da própria casa de %1 para conferir o download, então não é instalado: %1 só é instalado a partir de versões que podem ser conferidas.
+pl: %1 %2 nie publikuje na własnej stronie %1 żadnego SHA-256, którym dałoby się sprawdzić pobrany plik, więc nie jest instalowany: %1 instaluje się tylko z wydań, które można sprawdzić.
+ru: %1 %2 не публикует на собственном сайте %1 SHA-256 для проверки загрузки, поэтому не устанавливается: %1 устанавливается только из релизов, которые можно проверить.
+ja: %1 %2 は %1 自身の配布元でダウンロードを確認するための SHA-256 を公開していないため、インストールしません。%1 は確認できるリリースからのみインストールします。
+ko: %1 %2은(는) %1 자체 배포처에서 다운로드를 확인할 SHA-256을 게시하지 않으므로 설치하지 않습니다. %1은(는) 확인할 수 있는 릴리스에서만 설치합니다.
+zh: %1 %2 未在 %1 自己的发布处公布可用于校验下载的 SHA-256，因此不予安装：%1 只从可校验的版本安装。
+tw: %1 %2 未在 %1 自己的發布處公布可用於校驗下載的 SHA-256，因此不予安裝：%1 只從可校驗的版本安裝。
+#8
+es: Sin esto, %1 se juega sin el menú de mods y el registro de la partida dice por qué.
+fr: Sans cela, %1 joue sans le menu de mods et le journal de la partie dit pourquoi.
+de: Ohne dies spielt %1 ohne das Mod-Menü, und das Protokoll des Starts nennt den Grund.
+it: Senza questo, %1 gioca senza il menu mod e il registro della sessione spiega perché.
+pt: Sem isto, %1 roda sem o menu de mods e o registro da sessão diz por quê.
+pl: Bez tego %1 uruchomi grę bez menu modów, a dziennik uruchomienia poda powód.
+ru: Без этого %1 запускает игру без меню модов, а журнал запуска объясняет почему.
+ja: これがオフの場合、%1 はモッドメニューなしでプレイし、その理由を起動ログに記録します。
+ko: 이것이 없으면 %1은(는) 모드 메뉴 없이 플레이하며, 실행 로그에 그 이유가 남습니다.
+zh: 不打开此项时，%1 不带模组菜单运行，本次运行的日志会说明原因。
+tw: 不開啟此項時，%1 不帶模組選單執行，本次執行的日誌會說明原因。
+#9
+es: Usar también con %1
+fr: L'utiliser aussi avec %1
+de: Auch mit %1 verwenden
+it: Usalo anche con %1
+pt: Usar também com %1
+pl: Używaj także z %1
+ru: Использовать и с %1
+ja: %1 でも使う
+ko: %1에서도 사용
+zh: 也在 %1 上使用
+tw: 也在 %1 上使用
+#10
+es: Verificado · la lista de runners fija su SHA-256
+fr: Vérifié · la liste des runners fixe son SHA-256
+de: Verifiziert · die Runner-Liste legt seinen SHA-256 fest
+it: Verificato · l'elenco dei runner ne fissa lo SHA-256
+pt: Verificado · a lista de runners fixa o SHA-256
+pl: Zweryfikowano · lista runnerów ustala jego SHA-256
+ru: Проверено · список раннеров закрепляет его SHA-256
+ja: 確認済み · ランナー一覧が SHA-256 を固定
+ko: 확인됨 · 러너 목록이 SHA-256을 고정
+zh: 已验证 · 运行器列表固定了其 SHA-256
+tw: 已驗證 · 執行器清單固定了其 SHA-256
+#11
+es: Sin verificar · su SHA256SUMS.txt no se pudo leer o no incluye esta descarga
+fr: Non vérifié · son SHA256SUMS.txt n'a pas pu être lu ou ne liste pas ce téléchargement
+de: Nicht verifiziert · seine SHA256SUMS.txt war nicht lesbar oder führt diesen Download nicht auf
+it: Non verificato · il suo SHA256SUMS.txt non è leggibile o non elenca questo download
+pt: Não verificado · o SHA256SUMS.txt não pôde ser lido ou não lista este download
+pl: Niezweryfikowano · jego SHA256SUMS.txt nie dał się odczytać lub nie wymienia tego pliku
+ru: Не проверено · его SHA256SUMS.txt не удалось прочитать или в нём нет этой загрузки
+ja: 未確認 · SHA256SUMS.txt を読めないか、このダウンロードが載っていません
+ko: 확인 안 됨 · SHA256SUMS.txt를 읽을 수 없거나 이 다운로드가 목록에 없음
+zh: 未验证 · 无法读取其 SHA256SUMS.txt，或其中未列出此下载
+tw: 未驗證 · 無法讀取其 SHA256SUMS.txt，或其中未列出此下載
+#12
+es: Encontrado en un espejo: un resumen que publica un espejo es palabra suya, no del autor, así que la descarga no se puede comprobar.
+fr: Trouvé sur un miroir : une empreinte publiée par un miroir n'engage que lui, pas l'éditeur, donc le téléchargement ne peut pas être vérifié.
+de: Auf einem Spiegel gefunden: Eine Prüfsumme, die ein Spiegel veröffentlicht, ist seine eigene Angabe, nicht die des Herausgebers, daher lässt sich der Download nicht prüfen.
+it: Trovato su un mirror: un digest pubblicato da un mirror è parola sua, non dell'autore, quindi il download non può essere verificato.
+pt: Encontrado em um espelho: um resumo publicado por um espelho é palavra dele, não do autor, então o download não pode ser conferido.
+pl: Znaleziono na serwerze lustrzanym: skrót publikowany przez serwer lustrzany to jego słowo, nie wydawcy, więc pobranego pliku nie da się sprawdzić.
+ru: Найдено на зеркале: хеш, опубликованный зеркалом, — это его слово, а не издателя, поэтому загрузку нельзя проверить.
+ja: ミラーで見つかりました。ミラーが公開するダイジェストは発行元ではなくミラー自身の申告なので、ダウンロードを確認できません。
+ko: 미러에서 찾음: 미러가 게시한 해시는 게시자가 아닌 미러 자신의 주장이므로 다운로드를 확인할 수 없습니다.
+zh: 在镜像上找到：镜像公布的摘要只是镜像自己的说法，并非发布者的，因此无法校验下载。
+tw: 在鏡像上找到：鏡像公布的摘要只是鏡像自己的說法，並非發布者的，因此無法校驗下載。
+#13
+es: El SHA256SUMS.txt de la versión no se pudo leer o no incluye esta descarga, así que no se puede comprobar con el hash del autor.
+fr: Le SHA256SUMS.txt de la version n'a pas pu être lu ou ne liste pas ce téléchargement, donc il ne peut pas être vérifié avec le hash de l'éditeur.
+de: Die SHA256SUMS.txt des Releases war nicht lesbar oder führt diesen Download nicht auf, daher lässt er sich nicht mit dem Hash des Herausgebers prüfen.
+it: Il SHA256SUMS.txt della release non è leggibile o non elenca questo download, quindi non può essere verificato con l'hash dell'autore.
+pt: O SHA256SUMS.txt da versão não pôde ser lido ou não lista este download, então ele não pode ser conferido com o hash do autor.
+pl: SHA256SUMS.txt wydania nie dał się odczytać lub nie wymienia tego pliku, więc nie da się go sprawdzić hashem wydawcy.
+ru: SHA256SUMS.txt релиза не удалось прочитать или в нём нет этой загрузки, поэтому её нельзя сверить с хешем издателя.
+ja: リリースの SHA256SUMS.txt を読めないか、このダウンロードが載っていないため、発行元のハッシュで確認できません。
+ko: 릴리스의 SHA256SUMS.txt를 읽을 수 없거나 이 다운로드가 목록에 없어 게시자의 해시로 확인할 수 없습니다.
+zh: 无法读取该版本的 SHA256SUMS.txt，或其中未列出此下载，因此无法用发布者的哈希校验。
+tw: 無法讀取該版本的 SHA256SUMS.txt，或其中未列出此下載，因此無法用發布者的雜湊校驗。
+#14
+es: XSEmu Reloaded conserva tu copia que funciona hasta que la nueva esté descomprimida y se encuentre su programa.
+fr: XSEmu Reloaded garde votre copie qui fonctionne jusqu'à ce que la nouvelle soit décompressée et son programme trouvé.
+de: XSEmu Reloaded behält deine funktionierende Kopie, bis die neue entpackt und ihr Programm gefunden ist.
+it: XSEmu Reloaded conserva la tua copia funzionante finché la nuova non è estratta e il suo programma trovato.
+pt: O XSEmu Reloaded mantém sua cópia que funciona até a nova ser descompactada e seu programa ser encontrado.
+pl: XSEmu Reloaded zachowuje działającą kopię, dopóki nowa nie zostanie rozpakowana i nie znajdzie się jej program.
+ru: XSEmu Reloaded сохраняет вашу рабочую копию, пока новая не будет распакована и её программа не найдена.
+ja: XSEmu Reloaded は、新しいコピーが展開されてプログラムが見つかるまで、動作中のコピーを残します。
+ko: XSEmu Reloaded는 새 사본의 압축이 풀리고 프로그램을 찾을 때까지 작동하는 사본을 유지합니다.
+zh: 在新副本解压并找到其程序之前，XSEmu Reloaded 会保留你可用的副本。
+tw: 在新副本解壓並找到其程式之前，XSEmu Reloaded 會保留你可用的副本。

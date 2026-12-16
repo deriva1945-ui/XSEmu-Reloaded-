@@ -1,0 +1,14 @@
+larp %1 is newer than the launcher's list of its settings files: they are written as larp %2 kept them.
+The mod menu an earlier run put beside the runner could not be taken away yet, so this run plays without it: %1
+The mod menu has not been tried with %1, so it plays without it. To use it anyway, turn on “Use it with %1 too” beside the menu on the Mods page.
+The mod menu's record could not be written, so it was not put in place.
+An Intel Arc A-series card: larp's Intel Arc build (larp-arc) is made for the B-series and refuses A-series cards when it starts, as they lack a shader feature it needs (SV_Barycentrics). Games may not start on this card.
+An Intel Arc B-series card: larp-arc, larp's Intel Arc build, is the runner for it.
+%1 %2 publishes no SHA-256 from %1's own home to check its download against, so it is not installed: %1 is only installed from releases that can be checked.
+Without this, %1 plays without the mod menu and the run's log says why.
+Use it with %1 too
+Verified · the runner list pins its SHA-256
+Unverified · its SHA256SUMS.txt could not be read or does not list this download
+Found on a mirror: a digest a mirror publishes is its own word, not the publisher's, so the download cannot be checked.
+The release's SHA256SUMS.txt could not be read or does not list this download, so it cannot be checked against the publisher's hash.
+XSEmu Reloaded still keeps your working copy until the new one is unpacked and its program is found.
