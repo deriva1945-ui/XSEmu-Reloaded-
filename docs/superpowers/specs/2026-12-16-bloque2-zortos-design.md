@@ -1,7 +1,7 @@
 # Bloque 2: lo nuevo de XSEmu v0.7.4–v0.7.8 en XSEmu Reloaded — diseño
 
-> **⚠️ PENDIENTE DE REVISIÓN DEL USUARIO.** Lo escribí de noche, con permiso para trabajar solo. Las
-> decisiones marcadas con **[decisión mía]** son mías y se pueden cambiar antes de implementar.
+> **✅ APROBADO POR EL USUARIO (2026-12-16).** Lo escribí de noche, con permiso para trabajar solo; el
+> usuario revisó las 9 decisiones marcadas con **[decisión mía]** y las dio por buenas tal cual.
 
 ## Para qué
 
