@@ -18,6 +18,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QProcessEnvironment>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -203,6 +204,62 @@ private slots:
         QVERIFY(QFileInfo::exists(m_bin + QStringLiteral("/shvi/plugins/alicuecanov6.asi")));
         QVERIFY(ModDeploy::undoAll(m_mods).isEmpty());
         QCOMPARE(filesUnder(m_bin), QStringList{QStringLiteral("larp.exe")});
+    }
+
+    void vodkaTakesItBesideVodkaExeAndSaysItIsUntested()
+    {
+        // vodka.exe sits at the root of its folder, with no Larp\\bin
+        const QString root = m_tmp->filePath(QStringLiteral("runners/vodka/app"));
+        write(root + QStringLiteral("/vodka.exe"), "MZ vodka");
+        write(root + QStringLiteral("/xinput1_4.dll"), "MZ another program's xinput");
+        const ModDeploy::Applied a = ModDeploy::apply(larp(QStringLiteral("vodka")), ModDeploy::plan(ModLibrary(m_mods), m_game.titleId()), m_mods, m_game, tokens(),
+                                                      root + QStringLiteral("/vodka.exe"));
+        QVERIFY2(a.ok(), qPrintable(a.error));
+        QVERIFY(a.modMenu);
+        QCOMPARE(read(root + QStringLiteral("/xinput1_4.dll")), kProxy);
+        QCOMPARE(read(root + QStringLiteral("/xinput1_4.dll.bak")), QByteArray("MZ another program's xinput"));
+        QCOMPARE(read(root + QStringLiteral("/shvi/plugins/alicuecanov6.asi")), QByteArray("asi"));
+        QVERIFY(a.notes.join(QLatin1Char('\n')).contains(ModMenu::untestedNotice(QStringLiteral("vodka"))));
+        QVERIFY(ModDeploy::undo(m_mods, m_game.titleId()));
+        QCOMPARE(filesUnder(root), (QStringList{QStringLiteral("vodka.exe"), QStringLiteral("xinput1_4.dll")}));
+        QCOMPARE(read(root + QStringLiteral("/xinput1_4.dll")), QByteArray("MZ another program's xinput"));
+    }
+
+    void larpForIntelArcTakesItWithTheNotice()
+    {
+        const ModDeploy::Applied a = play(larp(QStringLiteral("larp-arc")));
+        QVERIFY2(a.ok(), qPrintable(a.error));
+        QVERIFY(a.modMenu);
+        QVERIFY(a.notes.join(QLatin1Char('\n')).contains(ModMenu::untestedNotice(QStringLiteral("larp-arc"))));
+        // larp itself, which it has been tried with, carries no notice
+        QVERIFY(ModDeploy::undo(m_mods, m_game.titleId()));
+        const ModDeploy::Applied b = play(larp());
+        QVERIFY(b.modMenu);
+        QVERIFY(!b.notes.join(QLatin1Char('\n')).contains(QStringLiteral("not been tried")));
+        QVERIFY(ModDeploy::undo(m_mods, m_game.titleId()));
+    }
+
+    void aMenuThatCannotBePutThereNeverStopsTheGame()
+    {
+        // a file where the menu's folder has to go: the install cannot finish
+        write(m_bin + QStringLiteral("/shvi"), "a file, not a folder");
+        const ModDeploy::Applied a = play(larp(QStringLiteral("vodka")));
+        QVERIFY2(a.ok(), qPrintable(a.error)); // the game still starts
+        QVERIFY(!a.modMenu);
+        QVERIFY(!a.skipped.isEmpty() || !a.notes.isEmpty());
+        QCOMPARE(filesUnder(m_bin), (QStringList{QStringLiteral("larp.exe"), QStringLiteral("shvi")})); // nothing half put in
+        QVERIFY(ModDeploy::appliedFor(m_mods, m_game.titleId()).isEmpty());
+    }
+
+    void playWithVodkaSetsTheMenusDataVariable()
+    {
+        QProcessEnvironment env;
+        ModMenu::addEnvironment(QStringLiteral("vodka"), m_mods, &env);
+        QVERIFY(env.contains(QString::fromLatin1(ModMenu::kDataEnv)));
+        QVERIFY(QFileInfo(env.value(QString::fromLatin1(ModMenu::kDataEnv))).isDir());
+        QProcessEnvironment other;
+        ModMenu::addEnvironment(QStringLiteral("victory"), m_mods, &other);
+        QVERIFY(other.isEmpty());
     }
 
     void otherRunnersPlayWithoutIt()

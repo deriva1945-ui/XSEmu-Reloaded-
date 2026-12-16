@@ -152,7 +152,7 @@ Applied apply(const RunnerSpec& spec, const Plan& plan, const QString& modsRoot,
             return a;
         }
     }
-    // the mod menu: beside the runner's program, for larp and larp-amd
+    // the mod menu: beside the runner's program, for larp, larp-amd, larp-arc and VODKA
     const QString programDir = runnerProgram.isEmpty() ? QString() : QFileInfo(runnerProgram).absolutePath();
     ModMenu::Package menuPackage;
     bool menu = false;
@@ -173,7 +173,7 @@ Applied apply(const RunnerSpec& spec, const Plan& plan, const QString& modsRoot,
             a.skipped << XT("This copy of the launcher does not carry the mod menu's package.");
         }
     } else if (plan.modMenu && !ModMenu::appliesTo(spec.id)) {
-        a.skipped << XT("The mod menu plays only with larp, so %1 plays without it.").arg(spec.name);
+        a.skipped << XT("The mod menu plays only with larp and VODKA, so %1 plays without it.").arg(spec.name);
     }
 
     if (plan.files.isEmpty() && plan.plugins.isEmpty() && !menu)
@@ -284,11 +284,21 @@ Applied apply(const RunnerSpec& spec, const Plan& plan, const QString& modsRoot,
 
     if (menu) {
         QString why, note;
-        if (!ModMenu::install(menuPackage, programDir, &why, &note))
-            return failed(XT("Could not put the mod menu beside %1: %2").arg(spec.name, why));
+        if (!ModMenu::install(menuPackage, programDir, &why, &note)) {
+            // the menu is an extra: if it cannot be put there the game still starts, without it (the plugins and
+            // game files above stay), and the reason goes to the run's log
+            a.skipped << XT("Could not put the mod menu beside %1, so it plays without it: %2").arg(spec.name, why);
+            if (!linkFiles && plugins.isEmpty()) {
+                QString undoError;
+                undo(modsRoot, id, &undoError);
+            }
+            return a;
+        }
         a.modMenu = true;
         if (!note.isEmpty())
             a.notes << note;
+        if (ModMenu::untestedOn(spec.id))
+            a.notes << ModMenu::untestedNotice(spec.name);
     }
     return a;
 }

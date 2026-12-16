@@ -1,0 +1,48 @@
+#1
+es: Sin probar con %1: si el menú de mods falla, desactívalo en la página Mods y avísanos.
+fr: Pas encore essayé avec %1 : si le menu de mods échoue, désactivez-le dans la page Mods et dites-le-nous.
+de: Mit %1 noch nicht ausprobiert: Wenn das Mod-Menü ausfällt, schalte es auf der Seite Mods aus und sag uns Bescheid.
+it: Non ancora provato con %1: se il menu mod non funziona, disattivalo nella pagina Mod e faccelo sapere.
+pt: Ainda não testado com %1: se o menu de mods falhar, desative-o na página Mods e avise-nos.
+pl: Jeszcze nie sprawdzono z %1: jeśli menu modów zawiedzie, wyłącz je na stronie Mody i daj nam znać.
+ru: Ещё не проверялось с %1: если меню модов не работает, отключите его на странице «Моды» и сообщите нам.
+ja: %1 ではまだ試していません。モッドメニューが動かない場合は、Mods ページでオフにして、お知らせください。
+ko: %1에서는 아직 시험하지 않았습니다. 모드 메뉴가 작동하지 않으면 Mods 페이지에서 끄고 알려 주세요.
+zh: 尚未在 %1 上试过:如果模组菜单出问题,请在“模组”页面中将其关闭,并告诉我们。
+tw: 尚未在 %1 上試過:如果模組選單出問題,請在「模組」頁面中將其關閉,並告訴我們。
+#2
+es: No se pudo poner el menú de mods junto a %1, así que se juega sin él: %2
+fr: Impossible de mettre le menu de mods à côté de %1, donc on joue sans lui : %2
+de: Das Mod-Menü konnte nicht neben %1 gelegt werden, daher wird ohne es gespielt: %2
+it: Impossibile mettere il menu mod accanto a %1, quindi si gioca senza: %2
+pt: Não foi possível colocar o menu de mods ao lado de %1, então roda sem ele: %2
+pl: Nie udało się umieścić menu modów obok %1, więc gra uruchomi się bez niego: %2
+ru: Не удалось положить меню модов рядом с %1, поэтому игра запустится без него: %2
+ja: モッドメニューを %1 の横に置けなかったため、メニューなしで実行します:%2
+ko: 모드 메뉴를 %1 옆에 둘 수 없어 메뉴 없이 실행됩니다: %2
+zh: 无法将模组菜单放到 %1 旁,因此将不带它运行:%2
+tw: 無法將模組選單放到 %1 旁,因此將不帶它執行:%2
+#3
+es: El menú de mods solo funciona con larp y VODKA, así que %1 juega sin él.
+fr: Le menu de mods ne fonctionne qu'avec larp et VODKA, donc %1 joue sans.
+de: Das Mod-Menü läuft nur mit larp und VODKA, daher spielt %1 ohne es.
+it: Il menu mod funziona solo con larp e VODKA, quindi %1 gioca senza.
+pt: O menu de mods só funciona com o larp e o VODKA, então %1 roda sem ele.
+pl: Menu modów działa tylko z larp i VODKA, więc %1 gra bez niego.
+ru: Меню модов работает только с larp и VODKA, поэтому %1 запускается без него.
+ja: モッドメニューは larp と VODKA でのみ動作するため、%1 はなしで実行します。
+ko: 모드 메뉴는 larp와 VODKA에서만 작동하므로 %1은(는) 없이 실행됩니다.
+zh: 模组菜单只适用于 larp 和 VODKA,因此 %1 将不带它运行。
+tw: 模組選單只適用於 larp 和 VODKA,因此 %1 將不帶它執行。
+#4
+es: Menú de mods, F4 en el juego; larp y VODKA
+fr: Menu de mods, F4 en jeu ; larp et VODKA
+de: Mod-Menü, F4 im Spiel; larp und VODKA
+it: Menu mod, F4 nel gioco; larp e VODKA
+pt: Menu de mods, F4 no jogo; larp e VODKA
+pl: Menu modów, F4 w grze; larp i VODKA
+ru: Меню модов, F4 в игре; larp и VODKA
+ja: モッドメニュー、ゲーム内で F4、larp と VODKA
+ko: 모드 메뉴, 게임에서 F4, larp와 VODKA
+zh: 模组菜单,游戏中按 F4;适用于 larp 和 VODKA
+tw: 模組選單,遊戲中按 F4;適用於 larp 和 VODKA

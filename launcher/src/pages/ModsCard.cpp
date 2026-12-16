@@ -189,7 +189,7 @@ void ModsCard::refresh()
         text->addLayout(title);
         QStringList line{files(int(mod->files.size())), Format::bytes(mod->bytes)};
         if (mod->preinstalled)
-            line.prepend(XT("Mod menu, F4 in the game; larp only"));
+            line.prepend(XT("Mod menu, F4 in the game; larp and VODKA"));
         if (!slot.enabled) {
             line << XT("Off");
         } else {

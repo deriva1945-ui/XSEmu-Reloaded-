@@ -888,6 +888,12 @@ private:
                                Label::Style::Small, Theme::Role::Text3);
         what->setWordWrap(true);
         text->addWidget(what);
+        if (ModMenu::untestedOn(m_spec.id)) {
+            auto* untested = new Label(ModMenu::untestedNotice(m_spec.name), Label::Style::SmallMedium, Theme::Role::Warning);
+            untested->setObjectName(QStringLiteral("modMenuUntested-") + m_spec.id);
+            untested->setWordWrap(true);
+            text->addWidget(untested);
+        }
         m_modStatus = new Label({}, Label::Style::SmallMedium, Theme::Role::Text2);
         m_modStatus->setObjectName(QStringLiteral("modMenuStatus-") + m_spec.id);
         m_modStatus->setWordWrap(true);

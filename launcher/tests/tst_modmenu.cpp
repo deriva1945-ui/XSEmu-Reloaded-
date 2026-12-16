@@ -228,6 +228,19 @@ private slots:
         QCOMPARE(read(QDir(bin).filePath(QStringLiteral("shvi/trainer_original.asi.bak"))), QByteArray("the player's own backup"));
     }
 
+    void appliesToVodkaAndIntelArc()
+    {
+        QVERIFY(ModMenu::appliesTo(QStringLiteral("vodka")));
+        QVERIFY(ModMenu::appliesTo(QStringLiteral("larp-arc")));
+        QVERIFY(!ModMenu::appliesTo(QStringLiteral("victory")));
+        // the two that have not been tried with the menu say so; the ones that have, do not
+        QVERIFY(ModMenu::untestedOn(QStringLiteral("vodka")));
+        QVERIFY(ModMenu::untestedOn(QStringLiteral("larp-arc")));
+        QVERIFY(!ModMenu::untestedOn(QStringLiteral("larp")));
+        QVERIFY(!ModMenu::untestedOn(QStringLiteral("larp-amd")));
+        QVERIFY(ModMenu::untestedNotice(QStringLiteral("VODKA")).contains(QStringLiteral("VODKA")));
+    }
+
     void onlyLarpTakesIt()
     {
         QVERIFY(ModMenu::appliesTo(QStringLiteral("larp")));

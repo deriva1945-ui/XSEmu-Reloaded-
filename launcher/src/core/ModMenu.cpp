@@ -191,7 +191,27 @@ bool verifyPackage(const Package& package, QString* error)
 
 bool appliesTo(const QString& runnerId)
 {
-    return runnerId == QLatin1String("larp") || runnerId == QLatin1String("larp-amd");
+    return runnerId == QLatin1String("larp") || runnerId == QLatin1String("larp-amd") || runnerId == QLatin1String("larp-arc")
+        || runnerId == QLatin1String("vodka");
+}
+
+bool untestedOn(const QString& runnerId)
+{
+    return runnerId == QLatin1String("larp-arc") || runnerId == QLatin1String("vodka");
+}
+
+QString untestedNotice(const QString& runnerName)
+{
+    return XT("Not tried with %1 yet: if the mod menu fails, turn it off on the Mods page and tell us.").arg(runnerName);
+}
+
+void addEnvironment(const QString& runnerId, const QString& modsRoot, QProcessEnvironment* environment)
+{
+    if (!environment || !appliesTo(runnerId))
+        return;
+    const QString data = dataDir(modsRoot);
+    QDir().mkpath(data);
+    environment->insert(QString::fromLatin1(kDataEnv), QDir::toNativeSeparators(data));
 }
 
 bool isShviProxy(const QString& path)

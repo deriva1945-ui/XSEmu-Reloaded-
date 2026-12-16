@@ -536,11 +536,7 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
     }
 #ifdef Q_OS_WIN
     // the mod menu keeps the player's settings, saved cars and places outside the runner (ModMenu)
-    if (ModMenu::appliesTo(spec.id)) {
-        const QString menuData = ModMenu::dataDir(modsRoot);
-        QDir().mkpath(menuData);
-        environment.insert(QString::fromLatin1(ModMenu::kDataEnv), QDir::toNativeSeparators(menuData));
-    }
+    ModMenu::addEnvironment(spec.id, modsRoot, &environment);
 #endif
     QString start = program;
     QStringList arguments = spec.runArguments(tokens, choices, overrides);

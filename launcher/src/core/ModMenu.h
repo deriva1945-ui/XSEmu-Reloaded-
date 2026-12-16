@@ -22,6 +22,7 @@
 #include <QByteArray>
 #include <QJsonObject>
 #include <QList>
+#include <QProcessEnvironment>
 #include <QString>
 
 namespace ModMenu {
@@ -55,8 +56,15 @@ bool readPackage(const QString& dir, Package* out, QString* error);
 // Every file of the package is there with its size and SHA-256. *error names the first that is not.
 bool verifyPackage(const Package& package, QString* error);
 
-// Whether this runner takes the mod menu (larp, for NVIDIA and AMD).
+// Whether this runner takes the mod menu: larp (NVIDIA), larp-amd, larp-arc (Intel Arc) and VODKA, all
+// builds of larp's family that load ScriptHook VI's xinput1_4.dll proxy from beside the program.
 bool appliesTo(const QString& runnerId);
+// Whether the menu has not been tried on this runner yet (VODKA and larp for Intel Arc): its run says so.
+bool untestedOn(const QString& runnerId);
+// The words for that, with the runner's name.
+QString untestedNotice(const QString& runnerName);
+// Names the menu's data folder in kDataEnv, for a runner that takes the menu (nothing for the others).
+void addEnvironment(const QString& runnerId, const QString& modsRoot, QProcessEnvironment* environment);
 
 enum class State {
     NotInstalled,  // no record and no proxy of ours
