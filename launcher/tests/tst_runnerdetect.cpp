@@ -213,13 +213,13 @@ private slots:
 
     void init() { reset(); }
 
-    // The built-in list is XSEmu Reloaded's: LarpCity's larp for NVIDIA and for AMD.
+    // The built-in list is XSEmu Reloaded's: LarpCity's larp for NVIDIA, AMD and Intel Arc.
     void theListIsLarpCitys()
     {
         QStringList ids;
         for (const RunnerSpec* s : specs())
             ids << s->id;
-        QVERIFY2(ids.contains(u"larp"_s) && ids.contains(u"larp-amd"_s), qPrintable(ids.join(u' ')));
+        QVERIFY2(ids.contains(u"larp"_s) && ids.contains(u"larp-amd"_s) && ids.contains(u"larp-arc"_s), qPrintable(ids.join(u' ')));
     }
 
     // Linux (docs/launcher-linux.md): installs inside Wine prefixes (Steam's compatdata, the launcher's
@@ -367,6 +367,26 @@ private slots:
         const auto amd = RunnerDetect::identify(plain + u"/bin/larp.exe"_s, m_pc.places, specs());
         QVERIFY(amd);
         QCOMPARE(amd->runnerId, u"larp-amd"_s);
+    }
+
+    // LarpCity's Intel Arc package (BUILD.txt: "Windows Intel Arc") is larp-arc, never larp, even though
+    // it carries controls.example.ini and no "AMD"; the NVIDIA and AMD packages stay what they were.
+    void anArcPackageIsNotLarp()
+    {
+        const QString arc = m_temp.filePath(u"arc/Larp"_s);
+        put(arc + u"/bin/larp.exe"_s, "arc stand-in");
+        put(arc + u"/controls.example.ini"_s, "");
+        put(arc + u"/BUILD.txt"_s, "LarpCity v1.3.1 - Windows Intel Arc (FULL)\nBranch: release/arc-v1.3.1\n");
+        const auto found = RunnerDetect::identify(arc + u"/bin/larp.exe"_s, m_pc.places, specs());
+        QVERIFY(found);
+        QCOMPARE(found->runnerId, u"larp-arc"_s);
+        for (const auto& [text, id] : {std::pair{"LarpCity v1.3.1 - Windows NVIDIA (FULL)\n", u"larp"_s},
+                                       std::pair{"LarpCity v1.3.1 - Windows AMD (FULL)\n", u"larp-amd"_s}}) {
+            put(arc + u"/BUILD.txt"_s, text);
+            const auto other = RunnerDetect::identify(arc + u"/bin/larp.exe"_s, m_pc.places, specs());
+            QVERIFY(other);
+            QCOMPARE(other->runnerId, id);
+        }
     }
 
     // A program whose SHA-256 is the catalog's is the pinned version, and the hash wins over every mark.

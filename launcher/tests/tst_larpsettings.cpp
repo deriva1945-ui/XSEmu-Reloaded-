@@ -344,6 +344,7 @@ private slots:
     {
         QVERIFY(LarpSettingsSync::appliesTo(QStringLiteral("larp")));
         QVERIFY(LarpSettingsSync::appliesTo(QStringLiteral("larp-amd")));
+        QVERIFY(LarpSettingsSync::appliesTo(QStringLiteral("larp-arc")));
         QVERIFY(!LarpSettingsSync::appliesTo(QStringLiteral("sandbar")));
     }
 

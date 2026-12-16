@@ -113,7 +113,7 @@ private slots:
     void initTestCase();
     void init();
     void theBuiltInCatalogIsTheRepositoryFileWhole();
-    void theRealCatalogHasLarpForNvidiaAndAmdOnly();
+    void theRealCatalogHasLarpForNvidiaAmdAndArcOnly();
     void theRealCatalogOffersVodkaForNvidiaAfterLarp();
     void aDocumentOfAnotherSchemaVersionOrNotJsonIsNotUsed();
     void anEntryThatBreaksARuleIsLeftOutByName();
@@ -181,7 +181,7 @@ void TestRunnerCatalog::theBuiltInCatalogIsTheRepositoryFileWhole()
 
 // XSEmu Reloaded: the tests build in upstream XSEmu's list (above); the launcher builds in
 // runners/catalog.json, which has to parse whole and hold LarpCity's two builds first, then VODKA
-void TestRunnerCatalog::theRealCatalogHasLarpForNvidiaAndAmdOnly()
+void TestRunnerCatalog::theRealCatalogHasLarpForNvidiaAmdAndArcOnly()
 {
     const QByteArray file = readFile(QStringLiteral(XSEMU_REAL_RUNNER_CATALOG_FILE));
     QVERIFY(!file.isEmpty());

@@ -97,15 +97,19 @@ QString readSetting(const QString& file, const QString& key)
 
 // What a runner's package carries beside its program, by catalog id: how two builds with the same
 // program name (bin\larp.exe) are told apart when the program is not the pinned one.
-// XSEmu Reloaded: "larp" and "larp-amd" are LarpCity's NVIDIA and AMD packages (BUILD.txt names the
-// build: "Windows NVIDIA" or "Windows AMD"; older ones say "Community"). The other runners' marks went
+// XSEmu Reloaded: "larp", "larp-amd" and "larp-arc" are LarpCity's NVIDIA, AMD and Intel Arc packages
+// (BUILD.txt names the build: "Windows NVIDIA", "Windows AMD" or "Windows Intel Arc", as v1.3.1's
+// Arc package's does; older ones say "Community"). Arc is tested first and kept out of larp's branch,
+// which takes any package without "AMD" that has controls.example.ini. The other runners' marks went
 // with them (upstream XSEmu's RunnerDetect.cpp at 78213461 has them).
 bool marked(const QString& id, const QString& pkg)
 {
+    if (id == QLatin1String("larp-arc"))
+        return says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("Intel Arc"));
     if (id == QLatin1String("larp-amd"))
         return says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("AMD"));
     if (id == QLatin1String("larp"))
-        return !says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("AMD"))
+        return !says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("AMD")) && !says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("Intel Arc"))
             && (has(pkg, QStringLiteral("controls.example.ini")) || says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("Community"))
                 || says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("NVIDIA")));
     return false;

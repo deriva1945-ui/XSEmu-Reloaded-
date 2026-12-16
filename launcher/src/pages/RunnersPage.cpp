@@ -397,7 +397,8 @@ public:
             body()->addWidget(row);
         }
 
-        // XSEmu Reloaded: the runner's open issues about this PC's graphics card, searched only on the click
+        // XSEmu Reloaded: the runner's open issues about this PC's graphics card, searched only on the click.
+        // Hidden for a runner on its own forge (larp since v1.3.1): KnownIssues searches GitHub, where that repository is gone.
         if (spec.id.startsWith(QLatin1String("larp")) && !spec.repo.isEmpty() && spec.forge.isEmpty()) {
             body()->addWidget(Panel::rule());
             auto* row = new QWidget;

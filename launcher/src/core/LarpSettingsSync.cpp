@@ -28,7 +28,11 @@ struct Want {
 
 }
 
-bool appliesTo(const QString& runnerId) { return runnerId == QLatin1String("larp") || runnerId == QLatin1String("larp-amd"); }
+// larp-arc (Intel Arc, v1.3.1) shares the other builds' settings.ini
+bool appliesTo(const QString& runnerId)
+{
+    return runnerId == QLatin1String("larp") || runnerId == QLatin1String("larp-amd") || runnerId == QLatin1String("larp-arc");
+}
 
 Written writeBeforeLaunch(const RunnerSpec& spec, const QString& version, const QString& titleData, const QVariantMap& overrides,
                           const QHash<QString, bool>& choices, const QList<QPair<QString, QString>>& tokens)

@@ -3,6 +3,7 @@
 #include "core/CustomRunner.h"
 #include "core/DevFixtures.h"
 #include "core/Paths.h"
+#include "core/RunnerCatalog.h"
 #include "core/RunnerInstall.h"
 #include "pages/FirstLaunchPage.h"
 #include "pages/GameDetailsPage.h"
@@ -198,6 +199,7 @@ private slots:
     void rebuildWarmStepUsesFullArguments();
     void rebuildPrecacheRunsEveryStep();
     void releaseRunnerFetchesD3d12Runtime();
+    void aRunnerOnItsOwnForgeShowsNoKnownProblemsRow(); // last: it puts the real catalog in place
 };
 
 void TestCustomRunner::onlyAcceptsGitHubRepositoryUrls()
@@ -455,6 +457,35 @@ void TestCustomRunner::rejectsNonWindowsBuildOutput()
     bytes[68] = 0;
     QVERIFY(write());
     QVERIFY(!CustomRunner::isWindowsExecutable(path));
+}
+
+// larp is on LarpCity's own forge since v1.3.1 and the known-problems search reads GitHub's issues, where
+// that repository is gone: its card has no such row (the update channel row proves the card is built)
+void TestCustomRunner::aRunnerOnItsOwnForgeShowsNoKnownProblemsRow()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QStandardPaths::setTestModeEnabled(true);
+    qputenv("XSEMU_LAUNCHER_DATA", dir.filePath(QStringLiteral("launcher")).toUtf8());
+    qputenv("XSEMU_RUNNERS_DIR", dir.filePath(QStringLiteral("runners")).toUtf8());
+    qputenv("XCL_DATA_ROOT", dir.filePath(QStringLiteral("core")).toUtf8());
+    qputenv("XCL_DXIL_CACHE", dir.filePath(QStringLiteral("cache")).toUtf8());
+    Theme::instance().install(*qApp);
+    // the tests build in upstream XSEmu's list; the launcher's own is runners/catalog.json
+    QFile real(QStringLiteral(XSEMU_REAL_RUNNER_CATALOG_FILE));
+    QVERIFY(real.open(QIODevice::ReadOnly));
+    const RunnerCatalog catalog = RunnerCatalog::parse(real.readAll());
+    QVERIFY2(catalog.usable(), qPrintable(catalog.error));
+    Runners::useCatalog(catalog, RunnerCatalog::Source::BuiltIn, QDateTime::currentDateTimeUtc());
+    Services services;
+    RunnersPage page(services);
+    page.resize(1280, 720);
+    page.show();
+    const RunnerSpec* larp = Runners::find(QStringLiteral("larp"));
+    QVERIFY(larp && !larp->forge.isEmpty());
+    QVERIFY(page.findChild<QWidget*>(QStringLiteral("channelRow-larp")));
+    QVERIFY(!page.findChild<QWidget*>(QStringLiteral("knownIssuesRow-larp")));
+    QVERIFY(!page.findChild<QWidget*>(QStringLiteral("knownIssuesRow-larp-arc")));
 }
 
 void TestCustomRunner::opensImportAndChecksInputWithoutStartingBuild()
