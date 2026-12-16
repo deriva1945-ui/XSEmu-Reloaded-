@@ -713,7 +713,6 @@ RunnerManager::Status RunnerManager::status(const QString& id) const
             s.repairVersion = s.installedVersion;
             s.repairVerified = entry.version().compare(s.installedVersion, Qt::CaseInsensitive) == 0 ? entry.verified() : true;
         }
-    } else if (spec->replacedBy.isEmpty() && !spec->shipsWithLauncher()) {
     }
     if (!rec.isEmpty() && !QFileInfo::exists(s.executable)) {
         s.state = State::Failed;
@@ -736,6 +735,12 @@ RunnerManager::Status RunnerManager::status(const QString& id) const
     return s;
 }
 
+QString RunnerManager::freshInstallVersion(const QString& id) const
+{
+    const RunnerSpec* found = spec(id);
+    return found ? target(*found, QString()).version : QString();
+}
+
 RunnerManager::Target RunnerManager::target(const RunnerSpec& spec, const QString& installed) const
 {
     Target want;
@@ -748,8 +753,10 @@ RunnerManager::Target RunnerManager::target(const RunnerSpec& spec, const QStrin
         want.version = pin;
         // XSEmu Reloaded: a fresh install takes the newest stable release the cache knows when it is
         // verified (from the runner's own home, with a SHA-256), newer than the pin and not broken; a
-        // release candidate or pre-release is only ever offered through a channel, which keeps its own rules
-        if (installed.isEmpty() && !spec.custom && spec.install == RunnerSpec::Install::ReleaseAsset
+        // release candidate or pre-release is only ever offered through a channel, which keeps its own rules.
+        // A runner whose package is completed with files fetched from elsewhere (fetches, which are
+        // pinned to its release: VODKA's Agility SDK) stays on its pin: a newer release may need others
+        if (installed.isEmpty() && !spec.custom && spec.install == RunnerSpec::Install::ReleaseAsset && spec.fetches.isEmpty()
             && (!m_settings || m_settings->runnerChannel(spec.id).isEmpty())) {
             const RunnerUpdate::Entry entry = m_updates->entry(spec.id);
             static const QRegularExpression suffixed(QStringLiteral(R"(\A[vV]?\d+(\.\d+)*-)"));
@@ -1200,16 +1207,43 @@ bool RunnerManager::installChosen(const QString& id, const RunnerUpdate::Entry& 
     }
     if (version.version().isEmpty())
         return refuse(XT("That version of %1 cannot be installed from here.").arg(spec->name));
+    if (const QString why = unverifiedRefusal(*spec, version); !why.isEmpty())
+        return refuse(why);
     return startInstall(id, specForEntry(*spec, version), error);
 }
 
-RunnerSpec RunnerManager::specForEntry(const RunnerSpec& spec, const RunnerUpdate::Entry& version) const
+bool RunnerManager::isPinnedRelease(const RunnerSpec& spec, const RunnerUpdate::Entry& version)
+{
+    return version.kind == RunnerUpdate::Kind::Release && !spec.custom && spec.install == RunnerSpec::Install::ReleaseAsset
+           && !spec.releaseTag.isEmpty() && version.tag.compare(spec.releaseTag, Qt::CaseInsensitive) == 0;
+}
+
+QString RunnerManager::unverifiedRefusal(const RunnerSpec& spec, const RunnerUpdate::Entry& version)
+{
+    if (!spec.requireSha256 || version.kind != RunnerUpdate::Kind::Release || version.verified() || isPinnedRelease(spec, version))
+        return {};
+    return XT("%1 %2 publishes no SHA-256 from %1's own home to check its download against, so it is not installed: %1 is only installed from releases that can be checked.")
+        .arg(spec.name, version.tag);
+}
+
+RunnerSpec RunnerManager::specForEntry(const RunnerSpec& spec, const RunnerUpdate::Entry& version)
 {
     RunnerSpec chosen = spec;
     if (version.kind == RunnerUpdate::Kind::Commit) {
         chosen.commit = version.commit;
         // the tree of a commit upstream has moved to is not pinned here; the commit id itself is checked
         chosen.tree.clear();
+        return chosen;
+    }
+    if (isPinnedRelease(spec, version)) {
+        // XSEmu Reloaded: the pinned release installs as the catalog pins it (its asset, digest, per-file
+        // hashes and mirrors), whatever the listing said; only a verified update archive from the
+        // runner's own home is added
+        if (version.from.isEmpty() && version.updateSha256.size() == 64 && !version.updateAssetName.isEmpty()) {
+            chosen.updateAssetName = version.updateAssetName;
+            chosen.updateAssetUrl = version.updateAssetUrl;
+            chosen.updateAssetSha256 = version.updateSha256;
+        }
         return chosen;
     }
     chosen.releaseTag = version.tag;

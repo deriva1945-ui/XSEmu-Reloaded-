@@ -295,6 +295,7 @@ private slots:
     void aReleaseCandidateFindsItsZipByPattern();
     void aTwoPartReleaseCandidateIsNewer();
     void aGiteaForgeListsVersions();
+    void aForgeVersionListIsCheckedByEachReleasesSums();
     void aRefusingForgeHandsTheCheckToItsMirrors();
     void aRefusingForgeHandsTheVersionListToItsMirrors();
     void theCardNamesTheMirrorACopyCameFrom();
@@ -1960,6 +1961,80 @@ void TestRunnerUpdate::aGiteaForgeListsVersions()
     QCOMPARE(commits.at(1).commit, source.commit);
     for (const QString& path : std::as_const(m_github.asked))
         QVERIFY2(path.startsWith(QLatin1String("/api/v1/repos/github/")), qPrintable(path));
+    QFile::remove(updates.cachePath());
+}
+
+// XSEmu Reloaded: a forge lists its releases with no digest; each one's SHA256SUMS.txt, from the
+// runner's own home, is what verifies it. No sums file, one that does not list the zip, or sums served
+// by a mirror leave the version unverified.
+void TestRunnerUpdate::aForgeVersionListIsCheckedByEachReleasesSums()
+{
+    freshManager();
+    const RunnerSpec spec = sumsSpec(m_github.base());
+    const QString dl = m_github.base() + QStringLiteral("/dl/");
+    const auto full = [](const QString& tag) { return QStringLiteral("larp-%1-windows-FULL.zip").arg(tag); };
+    const auto update = [](const QString& tag) { return QStringLiteral("larp-%1-windows-UPDATE.zip").arg(tag); };
+    const auto sums = [&dl](const QString& tag) { return dl + tag + QStringLiteral("/SHA256SUMS.txt"); };
+    const QString fullHex = QString(64, QLatin1Char('a'));
+    const QString updateHex = QString(64, QLatin1Char('b'));
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/org/larp/releases?limit=20"),
+                           {200, releasesBody({giteaReleaseWith(QStringLiteral("v1.3.2"), {{full(QStringLiteral("v1.3.2")), dl + full(QStringLiteral("v1.3.2"))},
+                                                                                           {update(QStringLiteral("v1.3.2")), dl + update(QStringLiteral("v1.3.2"))},
+                                                                                           {QStringLiteral("SHA256SUMS.txt"), sums(QStringLiteral("v1.3.2"))}}),
+                                               giteaReleaseWith(QStringLiteral("v1.3.1"), {{full(QStringLiteral("v1.3.1")), dl + full(QStringLiteral("v1.3.1"))},
+                                                                                           {QStringLiteral("SHA256SUMS.txt"), sums(QStringLiteral("v1.3.1"))}}),
+                                               giteaReleaseWith(QStringLiteral("v1.2.9"), {{full(QStringLiteral("v1.2.9")), dl + full(QStringLiteral("v1.2.9"))},
+                                                                                           {QStringLiteral("SHA256SUMS.txt"), sums(QStringLiteral("v1.2.9"))}}),
+                                               giteaReleaseWith(QStringLiteral("v1.2.8"), {{full(QStringLiteral("v1.2.8")), dl + full(QStringLiteral("v1.2.8"))}})})});
+    m_github.routes.insert(QStringLiteral("/dl/v1.3.2/SHA256SUMS.txt"),
+                           {200, (fullHex.toUpper() + QStringLiteral("  ") + full(QStringLiteral("v1.3.2")) + QStringLiteral("\r\n") + updateHex + QStringLiteral(" *")
+                                  + update(QStringLiteral("v1.3.2")) + QStringLiteral("\n")).toUtf8()});
+    // v1.3.1's sums file is gone (404); v1.2.9's lists another zip; v1.2.8 publishes none
+    m_github.routes.insert(QStringLiteral("/dl/v1.2.9/SHA256SUMS.txt"), {200, (QString(64, QLatin1Char('c')) + QStringLiteral("  other.zip\n")).toUtf8()});
+
+    RunnerUpdate updates;
+    QVERIFY(updates.fetchVersions(spec));
+    QTRY_VERIFY_WITH_TIMEOUT(!updates.versionsFetching(spec.id), 15000);
+    QVERIFY2(updates.versionsError(spec.id).isEmpty(), qPrintable(updates.versionsError(spec.id)));
+    QList<RunnerUpdate::Entry> releases = updates.versions(spec.id);
+    QCOMPARE(releases.size(), 4);
+    QCOMPARE(releases.at(0).tag, QStringLiteral("v1.3.2"));
+    QVERIFY(releases.at(0).verified());
+    QCOMPARE(releases.at(0).sha256, fullHex);
+    QCOMPARE(releases.at(0).updateAssetName, update(QStringLiteral("v1.3.2")));
+    QCOMPARE(releases.at(0).updateSha256, updateHex);
+    for (int i = 1; i < 4; ++i) {
+        QVERIFY2(!releases.at(i).verified(), qPrintable(releases.at(i).tag));
+        QVERIFY(releases.at(i).sha256.isEmpty());
+    }
+    QVERIFY(m_github.asked.contains(QStringLiteral("/dl/v1.3.2/SHA256SUMS.txt")));
+    // the sums file is remembered, so the picker can say why a version is unverified
+    QCOMPARE(releases.at(1).sumsUrl, sums(QStringLiteral("v1.3.1")));
+    QVERIFY(releases.at(3).sumsUrl.isEmpty());
+
+    // the runner's own home refuses: a mirror's list is used, and its sums file is never asked for
+    RunnerSpec mirrored = spec;
+    mirrored.id = QStringLiteral("forge-sums-mirrored");
+    mirrored.mirrors = {RunnerSpec::Mirror{m_github.base(), QStringLiteral("org/copy"), {}}};
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/org/larp/releases?limit=20"), {503, "{}"});
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/org/copy/releases?limit=20"),
+                           {200, releasesBody({giteaReleaseWith(QStringLiteral("v1.3.2"), {{full(QStringLiteral("v1.3.2")), dl + full(QStringLiteral("v1.3.2"))},
+                                                                                           {update(QStringLiteral("v1.3.2")), dl + update(QStringLiteral("v1.3.2"))},
+                                                                                           {QStringLiteral("SHA256SUMS.txt"), dl + QStringLiteral("copy/SHA256SUMS.txt")}})})});
+    m_github.routes.insert(QStringLiteral("/dl/copy/SHA256SUMS.txt"), {200, (fullHex + QStringLiteral("  ") + full(QStringLiteral("v1.3.2")) + QStringLiteral("\n")).toUtf8()});
+    m_github.asked.clear();
+    QVERIFY(updates.fetchVersions(mirrored));
+    QTRY_VERIFY_WITH_TIMEOUT(!updates.versionsFetching(mirrored.id), 15000);
+    releases = updates.versions(mirrored.id);
+    QCOMPARE(releases.size(), 1);
+    QVERIFY(!releases.at(0).from.isEmpty());
+    QVERIFY(!releases.at(0).verified());
+    QVERIFY(releases.at(0).updateAssetName.isEmpty());
+    QVERIFY(!m_github.asked.contains(QStringLiteral("/dl/copy/SHA256SUMS.txt")));
+    // a digest the mirror's entry carries is still the mirror's word
+    RunnerUpdate::Entry withDigest = releases.at(0);
+    withDigest.sha256 = fullHex;
+    QVERIFY(!withDigest.verified());
     QFile::remove(updates.cachePath());
 }
 

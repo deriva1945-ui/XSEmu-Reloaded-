@@ -116,6 +116,9 @@ public:
     // Installed or installable now: what the recommendation may pick.
     bool isInstallable(const QString& id) const;
     QString busyId() const; // the runner being installed, or empty
+    // XSEmu Reloaded: the version a first install of this runner takes now (the pin, or the newest
+    // verified release the update cache knows when the runner may take it); empty: nothing to install.
+    QString freshInstallVersion(const QString& id) const;
     // Why the runner's files can't be moved or deleted now (installing or building, being moved or
     // uninstalled, running a game or a pre-cache), or empty.
     QString busyReason(const QString& id) const;
@@ -168,6 +171,14 @@ public:
     // commit. A deliberate choice, so an older version may be picked; the confirmation says so. The
     // copy installed before it is kept for rollback().
     bool installChosen(const QString& id, const RunnerUpdate::Entry& version, QString* error = nullptr);
+    // The spec that installs one listed version: its asset, digest and tag, or its commit. XSEmu
+    // Reloaded: the catalog's pinned release keeps the catalog's digest, per-file hashes and mirrors.
+    static RunnerSpec specForEntry(const RunnerSpec& spec, const RunnerUpdate::Entry& version);
+    // XSEmu Reloaded: the release a picker lists is the one the catalog pins (its tag).
+    static bool isPinnedRelease(const RunnerSpec& spec, const RunnerUpdate::Entry& version);
+    // XSEmu Reloaded: why installChosen() refuses this version of a runner that requires a SHA-256
+    // (nothing checks its download: no digest from its own home), empty when it does not.
+    static QString unverifiedRefusal(const RunnerSpec& spec, const RunnerUpdate::Entry& version);
     // Put the copy kept from before the last install back (the last two versions swap places), so a
     // bad update or a version picked by mistake is one click away from working again.
     bool rollback(const QString& id, QString* error = nullptr);
@@ -276,8 +287,6 @@ private:
     // The spec that installs this exact version again (a repair and a rebuild keep what is installed,
     // even when it is newer than the pin): false when this launcher cannot make it again.
     bool specForVersion(const RunnerSpec& spec, const QString& version, RunnerSpec* out) const;
-    // The spec that installs one listed version: its asset, digest and tag, or its commit.
-    RunnerSpec specForEntry(const RunnerSpec& spec, const RunnerUpdate::Entry& version) const;
     // The busy checks and RunnerInstall wiring shared by every install path.
     bool startInstall(const QString& id, const RunnerSpec& chosen, QString* error,
                       std::function<void()> starting = {});

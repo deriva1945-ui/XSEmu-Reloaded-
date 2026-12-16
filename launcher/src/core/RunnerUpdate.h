@@ -142,6 +142,7 @@ private:
         bool answeredEmpty = false; // a home listed no releases, so a later failure is not the answer
         int outstanding = 0;
         bool failed = false;
+        bool sumsAsked = false; // XSEmu Reloaded: the home's SHA256SUMS.txt of each listed release was asked for
         QString error;
         QList<Entry> releases;
         QList<Entry> tags;
@@ -159,6 +160,10 @@ private:
     void askList(const RunnerSpec& at, const QString& id, ListKind kind);
     void answerList(QNetworkReply* reply, const QString& id, ListKind kind);
     void finishList(const QString& id);
+    // XSEmu Reloaded: a forge release publishes no digest, its SHA256SUMS.txt does: asked for each listed
+    // release from the runner's own home; false when none needs it.
+    bool askListSums(const QString& id);
+    void answerListSums(QNetworkReply* reply, const QString& id, int index);
     void save() const;
 
     QNetworkAccessManager* m_net = nullptr;

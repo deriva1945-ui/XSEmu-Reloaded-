@@ -320,6 +320,8 @@ QJsonObject entryToJson(const RunnerUpdate::Entry& entry)
             o.insert(QStringLiteral("page"), entry.pageUrl);
         if (!entry.updateAssetName.isEmpty())
             o.insert(QStringLiteral("update"), QJsonObject{{QStringLiteral("asset"), entry.updateAssetName}, {QStringLiteral("url"), entry.updateAssetUrl}, {QStringLiteral("sha256"), entry.updateSha256}});
+        if (!entry.sumsUrl.isEmpty())
+            o.insert(QStringLiteral("sums"), entry.sumsUrl);
     } else {
         o.insert(QStringLiteral("commit"), entry.commit);
         o.insert(QStringLiteral("tag"), entry.tag);
@@ -348,6 +350,7 @@ RunnerUpdate::Entry entryFromJson(const QJsonObject& o)
         entry.updateAssetName = update.value(QLatin1String("asset")).toString();
         entry.updateAssetUrl = update.value(QLatin1String("url")).toString();
         entry.updateSha256 = update.value(QLatin1String("sha256")).toString();
+        entry.sumsUrl = o.value(QLatin1String("sums")).toString();
     } else if (kind == QLatin1String("commit")) {
         entry.kind = RunnerUpdate::Kind::Commit;
         entry.commit = o.value(QLatin1String("commit")).toString();
@@ -500,7 +503,8 @@ bool RunnerUpdate::Entry::verified() const
 {
     if (kind == Kind::Commit)
         return commit.size() == 40 && from.isEmpty(); // a mirror could list a commit its source never had
-    return kind == Kind::Release && sha256.size() == 64;
+    // XSEmu Reloaded: a digest a mirror published is the mirror's word, never the project's
+    return kind == Kind::Release && sha256.size() == 64 && from.isEmpty();
 }
 
 bool RunnerUpdate::Entry::isNewerThan(const QString& installed) const
@@ -871,8 +875,61 @@ void RunnerUpdate::answerList(QNetworkReply* reply, const QString& id, ListKind 
         emit versionsChanged(id);
 }
 
+bool RunnerUpdate::askListSums(const QString& id)
+{
+    ListFetch& fetch = m_fetches[id];
+    fetch.sumsAsked = true;
+    // a mirror's sums file is the mirror's word, not the project's: only the runner's own home is asked
+    if (fetch.home != 0 || fetch.failed || fetch.spec.install != RunnerSpec::Install::ReleaseAsset)
+        return false;
+    const RunnerSpec at = fetch.spec.homes().at(fetch.home);
+    for (int i = 0; i < fetch.releases.size(); ++i) {
+        const Entry& entry = fetch.releases.at(i);
+        if (entry.sumsUrl.isEmpty() || !(entry.sha256.isEmpty() || (!entry.updateAssetName.isEmpty() && entry.updateSha256.isEmpty())))
+            continue;
+        QNetworkReply* reply = m_net->get(requestFor(QUrl(entry.sumsUrl), at.forge.isEmpty()));
+        ++fetch.outstanding;
+        connect(reply, &QNetworkReply::finished, this, [this, reply, id, i] { answerListSums(reply, id, i); });
+    }
+    return fetch.outstanding > 0;
+}
+
+void RunnerUpdate::answerListSums(QNetworkReply* reply, const QString& id, int index)
+{
+    reply->deleteLater();
+    auto it = m_fetches.find(id);
+    if (it == m_fetches.end())
+        return;
+    const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+    const QByteArray body = reply->readAll();
+    if (index >= 0 && index < it->releases.size()) {
+        Entry& entry = it->releases[index];
+        // a 404, a refusal or a sums file that does not list the zip leaves the version unverified
+        if (reply->error() == QNetworkReply::NoError && status >= 200 && status < 300) {
+            const QHash<QString, QString> sums = parseSha256Sums(body);
+            if (entry.sha256.isEmpty())
+                entry.sha256 = sums.value(entry.assetName);
+            if (!entry.updateAssetName.isEmpty() && entry.updateSha256.isEmpty())
+                entry.updateSha256 = sums.value(entry.updateAssetName);
+        }
+        if (!entry.updateAssetName.isEmpty() && entry.updateSha256.isEmpty()) {
+            // an update archive is only taken when it can be checked
+            entry.updateAssetName.clear();
+            entry.updateAssetUrl.clear();
+        }
+    }
+    if (--it->outstanding == 0)
+        finishList(id);
+    else
+        emit versionsChanged(id);
+}
+
 void RunnerUpdate::finishList(const QString& id)
 {
+    if (!m_fetches[id].sumsAsked && askListSums(id)) {
+        emit versionsChanged(id);
+        return;
+    }
     ListFetch& asking = m_fetches[id];
     const bool empty = !asking.failed && asking.spec.install == RunnerSpec::Install::ReleaseAsset && asking.releases.isEmpty();
     asking.answeredEmpty = asking.answeredEmpty || empty;
@@ -908,6 +965,11 @@ void RunnerUpdate::finishList(const QString& id)
             for (Entry& entry : *list) {
                 entry.from = from;
                 entry.sha256.clear();
+                // XSEmu Reloaded: its sums file and its update archive's digest are the mirror's word too
+                entry.sumsUrl.clear();
+                entry.updateSha256.clear();
+                entry.updateAssetName.clear();
+                entry.updateAssetUrl.clear();
             }
         }
     }

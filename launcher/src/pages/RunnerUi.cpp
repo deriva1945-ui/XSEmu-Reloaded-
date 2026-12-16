@@ -8,6 +8,7 @@
 #include "core/SessionLearning.h"
 #include "core/HardwareInfo.h"
 #include "core/Paths.h"
+#include "core/PcCheck.h"
 #include "widgets/ChoiceCard.h"
 #include "widgets/Badge.h"
 #include "widgets/Button.h"
@@ -583,8 +584,10 @@ void openInstallConfirm(QWidget* window, Services& s, const QString& runnerId, s
     // XSEmu Reloaded: nothing installed, from a release zip: the install first looks for the newest verified
     // stable release (installWithRefresh), so this window promises that and the pin as the fallback, not a
     // cached version the look-up may overtake
+    // XSEmu Reloaded: a runner whose files are completed from elsewhere (fetches, pinned to its release)
+    // installs its pin the first time: a newer release may need other ones
     const bool lookUp = !newer && !repair && st.executable.isEmpty() && st.installedVersion.isEmpty() && !spec->custom
-                        && spec->install == RunnerSpec::Install::ReleaseAsset && s.settings.runnerChannel(runnerId).isEmpty();
+                        && spec->install == RunnerSpec::Install::ReleaseAsset && s.settings.runnerChannel(runnerId).isEmpty() && spec->fetches.isEmpty();
     const bool upstream = st.updateFromUpstream;
     const QString target = newer ? st.updateVersion : repair ? st.repairVersion : spec->pinnedVersion();
     auto* d = new Dialog(window, 520);
@@ -691,6 +694,13 @@ void openInstallConfirm(QWidget* window, Services& s, const QString& runnerId, s
                                                  : XT("This runner is tuned for %1 GPUs, and this PC has %2.").arg(vendor, hw.gpuNameOrUnknown()),
                                           Theme::Tone::Warning, QStringLiteral("warning")));
     }
+    // XSEmu Reloaded: larp's Intel Arc build on an Arc A-series card, which it refuses when it starts
+    if (spec->id == QLatin1String("larp-arc") && PcCheck::intelArc(hw.gpuVendorId, hw.gpuName) == PcCheck::IntelArc::ASeries) {
+        d->body()->addSpacing(12);
+        auto* arc = new InfoNote(PcCheck::arcASeriesWarning(), Theme::Tone::Warning, QStringLiteral("warning"));
+        arc->setObjectName(QStringLiteral("arcASeries"));
+        d->body()->addWidget(arc);
+    }
     if (!spec->disclaimer.isEmpty()) {
         d->body()->addSpacing(10);
         auto* disclaimer = new InfoNote(spec->disclaimer, Theme::Tone::Warning, QStringLiteral("warning"));
@@ -746,6 +756,32 @@ void openInstallConfirm(QWidget* window, Services& s, const QString& runnerId, s
 
 // One version in the picker: what it is, when it was published, what the launcher knows about it, and
 // the button that installs exactly it.
+// XSEmu Reloaded: how a listed version's download is checked, in a few words for the confirmation
+QString integrityOf(const RunnerSpec& spec, const RunnerUpdate::Entry& version)
+{
+    if (RunnerManager::isPinnedRelease(spec, version))
+        return XT("Verified \u00B7 the runner list pins its SHA-256");
+    if (!version.from.isEmpty() && !version.verified())
+        return XT("Unverified \u00B7 found on a mirror, which cannot set a pin");
+    if (version.kind == RunnerUpdate::Kind::Commit)
+        return XT("The commit id is its own check");
+    if (version.verified())
+        return XT("Verified \u00B7 the release publishes its SHA-256");
+    if (!version.sumsUrl.isEmpty())
+        return XT("Unverified \u00B7 its SHA256SUMS.txt could not be read or does not list this download");
+    return XT("Unverified \u00B7 no SHA-256 published");
+}
+
+// XSEmu Reloaded: why a listed release cannot be checked, for its badge and its confirmation
+QString unverifiedWhy(const RunnerUpdate::Entry& version)
+{
+    if (!version.from.isEmpty())
+        return XT("Found on a mirror: a digest a mirror publishes is its own word, not the publisher's, so the download cannot be checked.");
+    if (!version.sumsUrl.isEmpty())
+        return XT("The release's SHA256SUMS.txt could not be read or does not list this download, so it cannot be checked against the publisher's hash.");
+    return XT("This release publishes no SHA-256, so the download cannot be checked against the publisher's hash.");
+}
+
 QWidget* versionRow(Services& s, const RunnerSpec& spec, const RunnerUpdate::Entry& version,
                     const RunnerManager::Status& st, QWidget* window, std::function<void()> starting)
 {
@@ -779,9 +815,9 @@ QWidget* versionRow(Services& s, const RunnerSpec& spec, const RunnerUpdate::Ent
         auto* b = new Badge(XT("Pre-release"), Theme::Tone::Neutral, Badge::Kind::Outline);
         title->addWidget(b);
     }
-    if (!pinned && !version.verified()) {
+    if (!pinned && !version.verified() && !RunnerManager::isPinnedRelease(spec, version)) {
         auto* b = new Badge(XT("Unverified"), Theme::Tone::Warning, Badge::Kind::Outline);
-        b->setToolTip(XT("This release publishes no SHA-256, so the download cannot be checked against the publisher's hash."));
+        b->setToolTip(unverifiedWhy(version));
         title->addWidget(b);
     }
     title->addStretch(1);
@@ -800,7 +836,12 @@ QWidget* versionRow(Services& s, const RunnerSpec& spec, const RunnerUpdate::Ent
     auto* go = new Button(installed ? XT("Reinstall") : XT("Install"), Button::Variant::Secondary, Button::Size::Small);
     go->setObjectName(QStringLiteral("versionInstall-%1-%2").arg(spec.id, label));
     const QString busy = s.runners.busyId();
-    if (!busy.isEmpty()) {
+    // XSEmu Reloaded: a runner that requires a SHA-256 never installs a version nothing can check
+    const QString refused = RunnerManager::unverifiedRefusal(spec, version);
+    if (!refused.isEmpty()) {
+        go->setEnabled(false);
+        go->setToolTip(refused);
+    } else if (!busy.isEmpty()) {
         go->setEnabled(false);
         go->setToolTip(XT("Wait for the install that is running."));
     }
@@ -936,10 +977,7 @@ void confirmVersion(QWidget* window, Services& s, const QString& runnerId, const
     g->setVerticalSpacing(8);
     const QList<QPair<QString, QString>> rows{{XT("Source"), version.from.isEmpty() ? sourceLine(spec) : XT("%1 (mirror)").arg(version.from)},
                                               {XT("Version"), label},
-                                              {XT("Integrity"), !version.from.isEmpty() && !version.verified() ? XT("Unverified \u00B7 found on a mirror, which cannot set a pin")
-                                                                            : build                                      ? XT("The commit id is its own check")
-                                                                            : version.verified()                         ? XT("Verified \u00B7 the release publishes its SHA-256")
-                                                                                                                         : XT("Unverified \u00B7 no SHA-256 published")},
+                                              {XT("Integrity"), build && version.from.isEmpty() ? XT("The commit id is its own check") : integrityOf(spec, version)},
                                               {XT("Installed now"), have.isEmpty() ? XT("Nothing yet") : have},
                                               {XT("Licence"), spec.custom ? XT("See the source repository") : spec.licence},
                                               {XT("Installs to"), QDir::toNativeSeparators(spec.dataDir())}};
@@ -961,10 +999,14 @@ void confirmVersion(QWidget* window, Services& s, const QString& runnerId, const
                                               .arg(label, have),
                                           Theme::Tone::Warning, QStringLiteral("warning")));
     }
-    if (release && !version.verified()) {
+    const QString refused = RunnerManager::unverifiedRefusal(spec, version);
+    if (!refused.isEmpty()) {
         d->body()->addSpacing(10);
-        d->body()->addWidget(new InfoNote(XT("This release publishes no SHA-256, so the download cannot be checked against the publisher's hash. "
-                                                         "XSEmu Reloaded still keeps your working copy until the new one is unpacked and its program is found."),
+        d->body()->addWidget(new InfoNote(refused, Theme::Tone::Danger, QStringLiteral("warning")));
+    } else if (release && !version.verified() && !RunnerManager::isPinnedRelease(spec, version)) {
+        d->body()->addSpacing(10);
+        d->body()->addWidget(new InfoNote(unverifiedWhy(version) + QLatin1Char(' ')
+                                              + XT("XSEmu Reloaded still keeps your working copy until the new one is unpacked and its program is found."),
                                           Theme::Tone::Warning, QStringLiteral("warning")));
     }
 
@@ -973,6 +1015,7 @@ void confirmVersion(QWidget* window, Services& s, const QString& runnerId, const
     d->addButton(cancel);
     auto* go = new Button(build ? XT("Build and install") : XT("Download and install"), Button::Variant::Primary, Button::Size::Small, QStringLiteral("download"));
     go->setObjectName(QStringLiteral("confirmVersionInstall"));
+    go->setEnabled(refused.isEmpty());
     QObject::connect(go, &Button::clicked, d, [d, &s, runnerId, version, lead, starting = std::move(starting)] {
         // exactly the version these rows showed: the entry carries its own asset, digest and commit
         QString error;

@@ -340,6 +340,92 @@ private slots:
         QCOMPARE(readAll(QDir(larp().installDir()).filePath(QStringLiteral("Larp/bin/streamline/sl.interposer.dll"))), QByteArray("streamline"));
     }
 
+    // XSEmu Reloaded: larp requires a SHA-256. A version the picker lists without one (or with only a
+    // mirror's) is refused before anything is downloaded; the pinned release installs with the catalog's
+    // own digest and mirrors, whatever the listing carried.
+    void aChosenVersionWithoutASha256IsRefused()
+    {
+        installedWithData();
+        RunnerManager m;
+        QVERIFY(m.acceptTerms(kId, m.spec(kId)->termsKey()));
+        RunnerUpdate::Entry entry;
+        entry.kind = RunnerUpdate::Kind::Release;
+        entry.tag = QStringLiteral("v1.3.3");
+        entry.assetName = QStringLiteral("larp-v1.3.3-windows-FULL.zip");
+        entry.assetUrl = QUrl::fromLocalFile(m_dir.filePath(QStringLiteral("nowhere/larp-v1.3.3-windows-FULL.zip"))).toString();
+        entry.sumsUrl = QStringLiteral("https://git.larpcity.xyz/larpcity/larp/releases/download/v1.3.3/SHA256SUMS.txt");
+        QVERIFY(!entry.verified());
+        QString why;
+        QVERIFY(!m.installChosen(kId, entry, &why));
+        QVERIFY2(why.contains(QStringLiteral("v1.3.3")), qPrintable(why));
+        QVERIFY(m.busyId().isEmpty());
+        QCOMPARE(m.status(kId).installedVersion, QStringLiteral("v1.3.1"));
+        // a mirror's digest does not count
+        entry.sha256 = QString(64, QLatin1Char('a'));
+        entry.from = QStringLiteral("git.gtahub.st");
+        QVERIFY(!m.installChosen(kId, entry, &why));
+        QVERIFY(m.busyId().isEmpty());
+
+        // the pinned tag, listed with no digest: the catalog's digest, per-file hashes and mirrors
+        RunnerUpdate::Entry pinned;
+        pinned.kind = RunnerUpdate::Kind::Release;
+        pinned.tag = larp().releaseTag;
+        pinned.assetName = larp().assetName;
+        pinned.assetUrl = QStringLiteral("https://example.invalid/") + larp().assetName;
+        QVERIFY(!pinned.verified());
+        QVERIFY(RunnerManager::unverifiedRefusal(larp(), pinned).isEmpty());
+        const RunnerSpec chosen = RunnerManager::specForEntry(larp(), pinned);
+        QCOMPARE(chosen.assetSha256, larp().assetSha256);
+        QCOMPARE(chosen.assetSha256.size(), 64);
+        QCOMPARE(chosen.assetUrl, larp().assetUrl);
+        QCOMPARE(chosen.mirrors.size(), larp().mirrors.size());
+        QVERIFY(!chosen.mirrors.isEmpty());
+        // a verified version other than the pin installs as listed
+        RunnerUpdate::Entry other = entry;
+        other.from.clear();
+        QVERIFY(RunnerManager::unverifiedRefusal(larp(), other).isEmpty());
+        QCOMPARE(RunnerManager::specForEntry(larp(), other).assetSha256, other.sha256);
+    }
+
+    // XSEmu Reloaded: VODKA's package is completed with files fetched for its pinned release (the Agility
+    // SDK): a first install stays on the pin even when a newer verified release is known; an update of
+    // an installed copy is still offered. larp, with nothing fetched, takes the newest.
+    void aFreshVodkaInstallStaysOnItsPin()
+    {
+        const RunnerSpec* vodka = Runners::find(QStringLiteral("vodka"));
+        QVERIFY(vodka && !vodka->fetches.isEmpty());
+        QVERIFY(larp().fetches.isEmpty());
+        const auto release = [](const QString& tag, const QString& asset) {
+            return QJsonObject{{QStringLiteral("kind"), QStringLiteral("release")},
+                               {QStringLiteral("tag"), tag},
+                               {QStringLiteral("asset"), asset},
+                               {QStringLiteral("url"), QStringLiteral("https://example.invalid/") + asset},
+                               {QStringLiteral("sha256"), QString(64, QLatin1Char('a'))}};
+        };
+        const QString cache = QDir(Paths::launcherDataDir()).filePath(QStringLiteral("runner-updates.json"));
+        put(cache, QJsonDocument(QJsonObject{{QStringLiteral("runners"),
+                                              QJsonObject{{QStringLiteral("vodka"), release(QStringLiteral("v0.9.0"), vodka->assetName)},
+                                                          {kId, release(QStringLiteral("v1.3.9"), QStringLiteral("larp-v1.3.9-windows-FULL.zip"))}}}})
+                       .toJson());
+        QDir(Paths::runnerDir(vodka->id)).removeRecursively();
+        {
+            RunnerManager m;
+            QVERIFY(m.updates().entry(vodka->id).verified());
+            QCOMPARE(m.freshInstallVersion(vodka->id), vodka->pinnedVersion());
+            QCOMPARE(m.freshInstallVersion(kId), QStringLiteral("v1.3.9"));
+        }
+        // installed at its pin: the newer release is offered as a deliberate update
+        put(QDir(vodka->installDir()).filePath(vodka->executable), "vodka");
+        put(QDir(Paths::runnerDir(vodka->id)).filePath(QStringLiteral("runner.json")),
+            QJsonDocument(QJsonObject{{QStringLiteral("id"), vodka->id}, {QStringLiteral("version"), vodka->pinnedVersion()}, {QStringLiteral("executable"), vodka->executable}}).toJson());
+        {
+            RunnerManager m;
+            QCOMPARE(m.status(vodka->id).updateVersion, QStringLiteral("v0.9.0"));
+        }
+        QDir(Paths::runnerDir(vodka->id)).removeRecursively();
+        QFile::remove(cache);
+    }
+
     // LarpCity's releases after v1.2.4: their order, and that a prerelease is offered only on a channel
     // the player picked (the real catalog's larp entry)
     void newerLarpVersionsAndChannels()
