@@ -71,6 +71,7 @@ private slots:
     void withNothingStoredTheInstalledAndTheRecommendedStartOpen();
     void aCopyToRepairShowsRepairInTheStrip();
     void everyCatalogRunnerHasAVisibleCardOnAnyGpu();
+    void theMainRunnerGoesFirstIsMarkedAndCanBeTakenOff();
 
 private:
     QTemporaryDir m_dir;
@@ -373,6 +374,63 @@ void TestRunnersPage::everyCatalogRunnerHasAVisibleCardOnAnyGpu()
     }
     qputenv("XSEMU_GPU", "10de:NVIDIA fixture");
     }
+}
+
+// XSEmu Reloaded: "Set as main" puts one installed runner first and marks it; Play uses it for games without
+// their own choice; only one at a time; the same button takes it off.
+void TestRunnersPage::theMainRunnerGoesFirstIsMarkedAndCanBeTakenOff()
+{
+    Services s;
+    QStringList ids;
+    for (const RunnerSpec* spec : s.runners.specs())
+        if (!spec->shipsWithLauncher() && spec->id != kAvailable)
+            ids << spec->id;
+    QVERIFY(ids.size() >= 2);
+    for (const QString& id : ids)
+        s.runners.simulateForScreenshot(id, installed(id));
+    s.settings.setDefaultRunner({});
+    RunnersPage page(s);
+    page.resize(1000, 800);
+    page.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&page));
+    const auto firstOf = [&] {
+        QString best;
+        int y = 1 << 30;
+        for (const QString& id : ids) {
+            const int top = card(page, id)->mapTo(&page, QPoint(0, 0)).y();
+            if (top < y) { y = top; best = id; }
+        }
+        return best;
+    };
+    const auto mark = [&](const QString& id) {
+        for (const Badge* b : card(page, id)->header()->findChildren<Badge*>())
+            if (b->isVisibleTo(card(page, id)->header()) && b->text() == QStringLiteral("Main"))
+                return true;
+        return false;
+    };
+    const QString last = ids.last();
+    QVERIFY(firstOf() != last);
+    auto* button = part<QAbstractButton>(page, QStringLiteral("default-"), last);
+    QCOMPARE(button->text(), QStringLiteral("Set as main"));
+    button->click();
+    QTest::qWait(50);
+    QCOMPARE(s.settings.defaultRunner(), last);
+    QCOMPARE(s.runners.defaultRunner(s.settings), last); // what Play uses
+    QCOMPARE(firstOf(), last);
+    QVERIFY(mark(last));
+    // one at a time
+    const QString other = ids.first();
+    part<QAbstractButton>(page, QStringLiteral("default-"), other)->click();
+    QTest::qWait(50);
+    QCOMPARE(s.settings.defaultRunner(), other);
+    QCOMPARE(firstOf(), other);
+    QVERIFY(mark(other) && !mark(last));
+    QCOMPARE(part<QAbstractButton>(page, QStringLiteral("default-"), other)->text(), QStringLiteral("Remove as main"));
+    // taken off: no main, no mark
+    part<QAbstractButton>(page, QStringLiteral("default-"), other)->click();
+    QTest::qWait(50);
+    QVERIFY(s.settings.defaultRunner().isEmpty());
+    QVERIFY(!mark(other) && !mark(last));
 }
 
 QTEST_MAIN(TestRunnersPage)

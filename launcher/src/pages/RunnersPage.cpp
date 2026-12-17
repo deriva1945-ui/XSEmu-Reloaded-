@@ -157,7 +157,7 @@ public:
         m_verify = new Badge({}, Theme::Tone::Neutral, Badge::Kind::Chip);
         m_verify->setObjectName(QStringLiteral("runnerUpdateVerify"));
         m_verify->setDotVisible(false);
-        m_default = new Badge(XT("Default"), Theme::Tone::Neutral, Badge::Kind::Chip);
+        m_default = new Badge(XT("Main"), Theme::Tone::Neutral, Badge::Kind::Chip);
         m_default->setDotVisible(false);
         addHeaderWidget(m_recommended);
         addHeaderWidget(m_default);
@@ -214,9 +214,9 @@ public:
         auto* actions = new QHBoxLayout;
         actions->setSpacing(8);
         actions->addStretch(1);
-        m_makeDefault = new Button(XT("Make default"), Button::Variant::Ghost, Button::Size::Small);
+        m_makeDefault = new Button(XT("Set as main"), Button::Variant::Ghost, Button::Size::Small);
         m_makeDefault->setObjectName(QStringLiteral("default-") + spec.id);
-        m_makeDefault->setToolTip(XT("Games without their own choice run with the default runner"));
+        m_makeDefault->setToolTip(XT("The main runner goes first in the list and is the one Play uses for games without their own choice"));
         m_rollback = new Button(XT("Roll back"), Button::Variant::Ghost, Button::Size::Small, QStringLiteral("refresh"));
         m_rollback->setObjectName(QStringLiteral("rollback-") + spec.id);
         m_uninstall = new Button(XT("Uninstall"), Button::Variant::Ghost, Button::Size::Small);
@@ -690,7 +690,11 @@ public:
         });
         connect(m_log, &Button::clicked, this, [this] { QDesktopServices::openUrl(QUrl::fromLocalFile(m_s.runners.installLogPath(m_spec.id))); });
         connect(m_uninstall, &Button::clicked, this, [this] { confirmUninstall(); });
-        connect(m_makeDefault, &Button::clicked, this, [this] { m_s.settings.setDefaultRunner(m_spec.id); });
+        // one main runner at a time: setting another one replaces it, and clicking again on the main one takes it off
+        connect(m_makeDefault, &Button::clicked, this, [this] {
+            const bool isMain = m_s.settings.defaultRunner() == m_spec.id;
+            m_s.settings.setDefaultRunner(isMain ? QString() : m_spec.id);
+        });
         refresh();
     }
 
@@ -824,7 +828,9 @@ public:
         }
         RunnerUi::updatePrecacheBadge(m_precache, m_spec, m_s.settings.xsemuWarmup());
         refreshSetup();
-        m_default->setVisible(m_s.runners.defaultRunner(m_s.settings) == m_spec.id);
+        const bool isMain = m_s.settings.defaultRunner() == m_spec.id && m_s.runners.isRunnable(m_spec.id);
+        m_default->setVisible(isMain);
+        m_makeDefault->setText(isMain ? XT("Remove as main") : XT("Set as main"));
         const Runners::Recommendation rec = RunnerUi::recommendation(m_s);
         m_recommended->setText(RunnerUi::recommendedBadge(rec));
         m_recommended->setVisible(!m_spec.shipsWithLauncher() && rec.runnerId == m_spec.id);
@@ -842,7 +848,7 @@ public:
         const QString busy = m_s.runners.busyReason(m_spec.id);
         m_uninstall->setEnabled(busy.isEmpty());
         m_uninstall->setToolTip(busy);
-        m_makeDefault->setVisible(m_s.runners.isRunnable(m_spec.id) && m_s.runners.defaultRunner(m_s.settings) != m_spec.id);
+        m_makeDefault->setVisible(m_s.runners.isRunnable(m_spec.id));
         m_cancel->setVisible(st.state == S::Installing);
         m_location->setVisible(!m_spec.shipsWithLauncher() && !missing
                                && (st.state == S::NotInstalled || st.state == S::Failed || st.state == S::Installed || st.state == S::UpdateAvailable));
@@ -1861,6 +1867,8 @@ RunnersPage::RunnersPage(Services& services, QWidget* parent)
     connect(&m_s.emulator, &EmulatorController::stateChanged, this, refreshCards);
     connect(&m_s.warmup, &WarmupController::stateChanged, this, refreshCards);
     connect(&m_s.settings, &AppSettings::changed, this, [this] {
+        if (m_s.settings.defaultRunner() != m_main)
+            reorder(); // the main runner changed: it goes first
         for (RunnerCard* c : std::as_const(m_cards))
             c->refresh();
         refreshExpandAll();
@@ -1988,6 +1996,7 @@ void RunnersPage::reorder()
 {
     m_busy = installingId();
     m_onPc = onPc();
+    m_main = m_s.settings.defaultRunner();
     for (RunnerCard* c : std::as_const(m_cards))
         m_list->removeWidget(c);
     m_list->removeWidget(m_installedHead);

@@ -48,6 +48,7 @@ private:
     Label* m_availableCount;
     Button* m_expandAll;
     QString m_busy;
+    QString m_main; // the main runner the list was last ordered for
     QSet<QString> m_onPc;
     QWidget* m_toolRow = nullptr;
     InfoNote* m_toolNote = nullptr;

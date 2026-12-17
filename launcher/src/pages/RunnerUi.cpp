@@ -284,15 +284,19 @@ QString recommendedBadge(const Runners::Recommendation& rec)
 QList<const RunnerSpec*> displayOrder(Services& s, const QString& first)
 {
     const QString recommended = recommendation(s).runnerId;
+    // XSEmu Reloaded: the main runner the player chose goes first once it can run
+    const QString main = s.settings.defaultRunner();
     QList<const RunnerSpec*> order = s.runners.specs();
     auto rank = [&](const RunnerSpec* r) {
         if (!first.isEmpty() && r->id == first)
             return 0;
-        if (r->shipsWithLauncher())
+        if (!main.isEmpty() && r->id == main && s.runners.isRunnable(r->id))
             return 1;
-        if (r->id == recommended)
+        if (r->shipsWithLauncher())
             return 2;
-        return s.runners.isRunnable(r->id) ? 3 : 4;
+        if (r->id == recommended)
+            return 3;
+        return s.runners.isRunnable(r->id) ? 4 : 5;
     };
     std::stable_sort(order.begin(), order.end(), [&](const RunnerSpec* a, const RunnerSpec* b) { return rank(a) < rank(b); });
     return order;
