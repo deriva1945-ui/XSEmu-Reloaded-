@@ -124,6 +124,8 @@ private slots:
     void parsers();
     void installsReleaseAsset();
     void aReleaseFetchesItsFilesIntoThePackage();
+    void anArchiveWithTwoMembersIsHashedOnce();
+    void cancelBetweenFetchesFinishesOnce();
     void unzipsBackslashWarningAloneIsNoFailure();
     void aZipMadeOnWindowsUnpacksIntoItsFolders();
     void installsStandaloneExecutable();
@@ -2193,6 +2195,112 @@ void TestRunners::aReleaseFetchesItsFilesIntoThePackage()
     QVERIFY(!done.at(0).toBool());
     QVERIFY2(done.at(1).toString().contains(QStringLiteral("does not match the pinned SHA-256")), qPrintable(done.at(1).toString()));
     QVERIFY(!QFileInfo::exists(app.filePath(QStringLiteral("licenses/OTHER.txt"))));
+}
+
+namespace {
+
+// A release whose two fetches are members of one zip, that zip already in the install's download cache,
+// as a run that stopped after fetching it leaves it
+RunnerSpec twoMemberFetches(const QString& id, const QString& zip, const QString& archive)
+{
+    RunnerSpec spec;
+    spec.id = id;
+    spec.name = id;
+    spec.install = RunnerSpec::Install::ReleaseAsset;
+    spec.releaseTag = QStringLiteral("v1.0");
+    spec.assetName = QStringLiteral("fake-1.0.zip");
+    spec.assetUrl = QUrl::fromLocalFile(zip).toString();
+    spec.assetSha256 = sha256(zip);
+    spec.executable = QStringLiteral("native/engine");
+    const QString url = QStringLiteral("https://example.invalid/two-members.zip"); // never asked: the cache has it
+    spec.fetches = {{url, QString::fromLatin1(QCryptographicHash::hash("first member", QCryptographicHash::Sha256).toHex()),
+                     QStringLiteral("bin/first.txt"), QStringLiteral("first.txt"), sha256(archive)},
+                    {url, QString::fromLatin1(QCryptographicHash::hash("second member", QCryptographicHash::Sha256).toHex()),
+                     QStringLiteral("bin/second.txt"), QStringLiteral("second.txt"), sha256(archive)}};
+    const QString cached = QDir(Paths::runnerDir(id)).filePath(QStringLiteral("download/fetches/") + spec.fetches.first().archiveSha256);
+    QDir().mkpath(QFileInfo(cached).absolutePath());
+    QFile::copy(archive, cached);
+    return spec;
+}
+
+QString twoMemberZip(const QDir& dir)
+{
+    const QString path = dir.filePath(QStringLiteral("two-members.zip"));
+    QFile f(path);
+    if (f.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        f.write(windowsZip({{QStringLiteral("first.txt"), "first member"}, {QStringLiteral("second.txt"), "second member"}}));
+    return path;
+}
+
+int occurrences(const QString& path, const QString& line)
+{
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()).count(line) : -1;
+}
+
+// Cancels an install the moment its next queued step is about to run, once the first fetched file is in
+class CancelAfterFirstFetch : public QObject
+{
+public:
+    CancelAfterFirstFetch(RunnerInstall* installer, const QString& log) : m_installer(installer), m_log(log) {}
+    bool cancelled = false;
+
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override
+    {
+        if (!cancelled && watched == m_installer && event->type() == QEvent::MetaCall
+            && occurrences(m_log, QStringLiteral("bin/first.txt taken from")) == 1) {
+            cancelled = true;
+            m_installer->cancel();
+        }
+        return false;
+    }
+
+private:
+    RunnerInstall* m_installer;
+    QString m_log;
+};
+
+} // namespace
+
+// An archive two fetches take members from is held to its SHA-256 once per run, not once per member
+void TestRunners::anArchiveWithTwoMembersIsHashedOnce()
+{
+    if (!QFileInfo::exists(m_zip))
+        QSKIP("no zip tool on this machine");
+    const QString archive = twoMemberZip(QDir(m_dir.path()));
+    const RunnerSpec spec = twoMemberFetches(QStringLiteral("fixture-two-members"), m_zip, archive);
+    RunnerInstall installer(spec);
+    QSignalSpy finished(&installer, &RunnerInstall::finished);
+    installer.start();
+    QVERIFY(!finished.isEmpty() || finished.wait(30000));
+    QVERIFY2(finished.first().at(0).toBool(), qPrintable(finished.first().at(1).toString()));
+    const QString log = RunnerInstall::logPath(spec.id);
+    QCOMPARE(occurrences(log, QStringLiteral("two-members.zip matches its pinned SHA-256")), 1);
+    QCOMPARE(occurrences(log, QStringLiteral("GET https://example.invalid")), 0);
+    QVERIFY(QFileInfo::exists(QDir(spec.installDir()).filePath(QStringLiteral("fake-1.0/bin/second.txt"))));
+}
+
+// Each fetch is the event loop's next turn: a cancel after the first lands before the second, the run
+// finishes once, as cancelled, and nothing is installed
+void TestRunners::cancelBetweenFetchesFinishesOnce()
+{
+    if (!QFileInfo::exists(m_zip))
+        QSKIP("no zip tool on this machine");
+    const QString archive = twoMemberZip(QDir(m_dir.path()));
+    const RunnerSpec spec = twoMemberFetches(QStringLiteral("fixture-cancel-fetches"), m_zip, archive);
+    RunnerInstall installer(spec);
+    CancelAfterFirstFetch canceller(&installer, RunnerInstall::logPath(spec.id));
+    installer.installEventFilter(&canceller);
+    QSignalSpy finished(&installer, &RunnerInstall::finished);
+    installer.start();
+    QVERIFY(!finished.isEmpty() || finished.wait(30000));
+    QTest::qWait(200); // a step queued before the cancel runs now, and must not finish the run again
+    QVERIFY2(canceller.cancelled, "the install was cancelled between its two fetches");
+    QCOMPARE(finished.count(), 1);
+    QVERIFY(!finished.first().at(0).toBool());
+    QCOMPARE(finished.first().at(1).toString(), QStringLiteral("Cancelled."));
+    QVERIFY(!QFileInfo::exists(spec.installDir()));
 }
 
 // Info-ZIP's unzip exits 1 on a zip made on Windows with backslashes between folders, having unpacked

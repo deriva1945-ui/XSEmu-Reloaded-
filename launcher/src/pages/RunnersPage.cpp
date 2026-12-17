@@ -807,7 +807,10 @@ public:
         // what to install, and this button waits for it
         m_install->setEnabled(m_s.runners.busyId().isEmpty() && m_blockedBy.isEmpty());
         m_install->setToolTip(m_blockedBy.isEmpty() ? QString() : m_blockedBy);
-        m_install->setText(st.state == S::UpdateAvailable ? XT("Update")
+        // a copy at its own version that lacks a file is offered that version again: a repair
+        const bool repair = st.state == S::UpdateAvailable && st.updateVersion.compare(st.installedVersion, Qt::CaseInsensitive) == 0;
+        m_install->setText(repair                          ? XT("Repair")
+                           : st.state == S::UpdateAvailable ? XT("Update")
                            : leftOver                      ? XT("Reinstall")
                            : st.state == S::Failed         ? XT("Try again")
                                                            : XT("Install"));

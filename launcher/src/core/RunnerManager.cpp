@@ -27,6 +27,24 @@
 
 namespace {
 
+// True when a release copy lacks a file the catalog fetches into it: an entry that gained fetches at the
+// same pin (a runtime its new options read) gets that pin offered again to copies installed before, and
+// the update copies the rest from the installed copy, so only the missing files are downloaded.
+bool lacksFetchedFile(const RunnerSpec& spec, const QJsonObject& record)
+{
+    if (spec.install != RunnerSpec::Install::ReleaseAsset || spec.fetches.isEmpty())
+        return false;
+    const QString executable = record.value(QLatin1String("executable")).toString();
+    if (spec.executable.isEmpty() || !executable.endsWith(spec.executable))
+        return false;
+    const QDir root(QDir(spec.installDir()).filePath(executable.chopped(spec.executable.size())));
+    for (const RunnerSpec::Fetch& fetch : spec.fetches) {
+        if (!QFileInfo::exists(root.filePath(fetch.to)))
+            return true;
+    }
+    return false;
+}
+
 QJsonObject readJson(const QString& path)
 {
     QFile f(path);
@@ -707,6 +725,9 @@ RunnerManager::Status RunnerManager::status(const QString& id) const
         s.updateFromUpstream = want.upstream;
         s.updateVerified = want.verified;
         s.mustUpdate = spec->isBrokenVersion(s.installedVersion);
+        if (want.version.isEmpty() && s.installedVersion.compare(spec->pinnedVersion(), Qt::CaseInsensitive) == 0
+            && s.adoptedProgram.isEmpty() && lacksFetchedFile(*spec, rec))
+            s.updateVersion = spec->pinnedVersion();
         const RunnerUpdate::Entry entry = m_updates->entry(spec->id);
         if (want.version.isEmpty() && !s.installedVersion.isEmpty()
             && s.installedVersion.compare(spec->pinnedVersion(), Qt::CaseInsensitive) != 0 && isKnownVersion(*spec, s.installedVersion)) {
