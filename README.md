@@ -73,7 +73,7 @@ Lo que XSEmu Reloaded añade o cambia respecto a XSEmu (lista completa en
   solo tarjetas de la serie B), con versión fijada, SHA-256 comprobado, actualizar, volver atrás y desinstalar.
 - Alternativa sobre todo para NVIDIA GeForce RTX (con AMD Radeon RDNA 2 o posterior en modo
   experimental desde la v0.7.0): **[VODKA](https://github.com/skuza-oss/vodka)** de skuza (un fork de
-  larp), fijado a v0.7.5. larp sigue siendo el recomendado.
+  larp), fijado a v0.7.6. larp sigue siendo el recomendado.
 - **Perfil del driver de NVIDIA** que larp necesita, aplicado con tu confirmación y quitado al
   desinstalar.
 - **NVIDIA Streamline** opcional (generación de fotogramas), descargado del GitHub oficial de NVIDIA

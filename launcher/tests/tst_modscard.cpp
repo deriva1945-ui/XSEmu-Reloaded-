@@ -1,6 +1,6 @@
 // XSEmu Reloaded: where the player turns the mod menu on (a game's Mods card), the untested notice shows
-// beside its switch for the runners the menu has not been tried with (VODKA, larp for Intel Arc), and
-// not for larp. Every package, runner and game here is made up.
+// beside its switch for the one runner the menu has not been tried with (larp for Intel Arc), and
+// not for larp or VODKA. Every package, runner and game here is made up.
 #include "core/DevFixtures.h"
 #include "ModLibrary.h"
 #include "ModMenu.h"
@@ -98,14 +98,22 @@ private slots:
         QVERIFY(DevFixtures::materialize(QStringLiteral(XSEMU_FIXTURES_DIR "/games"), m_dir.filePath(QStringLiteral("games"))));
     }
 
-    void saysItIsUntestedWithVodka()
+    void saysNothingWithVodkaEither()
     {
         bool row = false;
         const QString text = noticeWith(QStringLiteral("vodka"), &row);
         QVERIFY(row);
+        QVERIFY2(text.isEmpty(), qPrintable(text)); // no notice and no switch of its own
+    }
+
+    void saysItIsUntestedWithLarpForIntelArc()
+    {
+        bool row = false;
+        const QString text = noticeWith(QStringLiteral("larp-arc"), &row);
+        QVERIFY(row);
         QVERIFY2(!text.isEmpty(), "no notice beside the menu's switch");
-        QVERIFY(text.contains(QStringLiteral("VODKA")));
-        QCOMPARE(text, ModMenu::untestedNotice(QStringLiteral("VODKA (skuza)")));
+        QVERIFY(text.contains(QStringLiteral("larp")));
+        QCOMPARE(text, ModMenu::untestedNotice(QStringLiteral("larp (LarpCity) \u00B7 Intel Arc")));
     }
 
     void saysNothingWithLarp()

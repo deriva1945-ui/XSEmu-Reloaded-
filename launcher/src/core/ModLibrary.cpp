@@ -398,7 +398,13 @@ bool ModLibrary::setMenuAllowedWith(const QString& runnerId, bool on) const
     const QString path = QDir(m_root).filePath(QStringLiteral("preinstalled.json"));
     QJsonObject o = readJson(path).object();
     QJsonObject runners = o.value(menuRunnersKey()).toObject();
-    if (on)
+    // XSEmu Reloaded: only a runner the menu has not been tried with keeps a yes (a VODKA one, from before
+    // it was confirmed, goes the next time any is written)
+    for (const QString& key : runners.keys()) {
+        if (!ModMenu::untestedOn(key))
+            runners.remove(key);
+    }
+    if (on && ModMenu::untestedOn(runnerId))
         runners.insert(runnerId, true);
     else
         runners.remove(runnerId);
@@ -412,7 +418,7 @@ QStringList ModLibrary::menuAllowedRunners() const
     QStringList out;
     const QJsonObject runners = readJson(QDir(m_root).filePath(QStringLiteral("preinstalled.json"))).object().value(menuRunnersKey()).toObject();
     for (auto it = runners.begin(); it != runners.end(); ++it) {
-        if (it.value().toBool())
+        if (it.value().toBool() && ModMenu::untestedOn(it.key()))
             out << it.key();
     }
     return out;
