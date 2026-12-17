@@ -68,6 +68,7 @@ target_link_libraries(tst_savespage PRIVATE xsemu_ui)
 # the Runners page's cards shut to one strip each, opened by a click or the keyboard and remembered
 xsemu_test(tst_runnerspage)
 target_link_libraries(tst_runnerspage PRIVATE xsemu_ui)
+target_compile_definitions(tst_runnerspage PRIVATE XSEMU_REAL_RUNNER_CATALOG_FILE="${XSEMU_RUNNER_CATALOG}")
 
 # a DexNom-shaped source build read back through every runner surface, then after a restart
 # (cargo is a small program here, so the build step starts the same way on every OS)

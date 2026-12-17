@@ -51,6 +51,7 @@
 #include <QUrl>
 #include <algorithm>
 #include <QGridLayout>
+#include <QFontMetrics>
 #include <QHBoxLayout>
 #include <QPainter>
 #include <QVBoxLayout>
@@ -144,7 +145,8 @@ public:
         connect(m_chevron, &Button::clicked, this, [this] { setRunnerOpen(m_s, m_spec.id, !m_expanded); });
         header()->setCursor(Qt::PointingHandCursor);
         header()->installEventFilter(this);
-        addHeaderAfterTitle(new Label(RunnerUi::owner(spec), Label::Style::Small, Theme::Role::Text3));
+        m_owner = new Label(RunnerUi::owner(spec), Label::Style::Small, Theme::Role::Text3);
+        addHeaderAfterTitle(m_owner);
         m_attention = new Badge({}, Theme::Tone::Warning, Badge::Kind::Pill);
         m_attention->setObjectName(QStringLiteral("runnerAttention-") + spec.id);
         m_attention->setIcon(QStringLiteral("warning"));
@@ -1015,6 +1017,54 @@ private:
         m_attention->setTone(tone);
         m_attention->setToolTip(attentionTip);
         m_attention->setVisible(!attention.isEmpty());
+        fitStrip();
+    }
+
+    // XSEmu Reloaded: the name is what tells one runner from another (the three larp builds differ only at
+    // its end), so the strip gives it all its width and the lesser chips and the version give way, the
+    // least important first, instead of the name being cut to "larp (La...".
+    void fitStrip()
+    {
+        for (QWidget* w : std::as_const(m_squeezed))
+            w->setVisible(true);
+        m_squeezed.clear();
+        ElidedLabel* name = titleLabel();
+        const int need = QFontMetrics(name->font()).horizontalAdvance(name->fullText()) + 2;
+        const QList<QWidget*> giveWay{m_owner, m_version, m_verify, m_default, m_recommended, m_attention};
+        const auto room = [this, name] {
+            int taken = 0;
+            int shown = 0;
+            const QBoxLayout* row = static_cast<const QBoxLayout*>(header()->layout());
+            for (int i = 0; i < row->count(); ++i) {
+                QWidget* w = row->itemAt(i)->widget();
+                if (!w || w == name || w->isHidden())
+                    continue;
+                taken += w->sizeHint().width();
+                ++shown;
+            }
+            const QMargins m = row->contentsMargins();
+            return width() - 2 - m.left() - m.right() - taken - row->spacing() * shown;
+        };
+        if (width() <= 2)
+            return;
+        for (QWidget* w : giveWay) {
+            if (room() >= need)
+                break;
+            if (w->isHidden())
+                continue;
+            w->hide();
+            m_squeezed << w;
+        }
+    }
+
+    void resizeEvent(QResizeEvent* e) override
+    {
+        Shell::resizeEvent(e);
+        if (!m_fitting) {
+            m_fitting = true;
+            fitStrip();
+            m_fitting = false;
+        }
     }
 
     // the mod menu's row: a preinstalled mod on the Mods page; here, a link there and what an install by
@@ -1490,6 +1540,9 @@ private:
     RunnerSpec m_spec;
     Button* m_chevron;
     Badge* m_attention;
+    QWidget* m_owner = nullptr;
+    QList<QWidget*> m_squeezed; // strip parts fitStrip() hid to give the name its width
+    bool m_fitting = false;
     Label* m_version;
     Button* m_rowAction;
     bool m_expanded = true; // the panel as built; refresh() closes it unless it is kept open

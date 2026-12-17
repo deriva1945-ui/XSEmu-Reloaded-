@@ -50,6 +50,7 @@ public:
     void setHeaderVisible(bool on);
     QWidget* iconView() const;
     QWidget* header() const { return m_header; }
+    ElidedLabel* titleLabel() const { return m_title; }
 
     Panel* panel() const { return m_panel; }
     QVBoxLayout* body() const;

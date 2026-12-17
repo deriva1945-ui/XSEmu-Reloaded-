@@ -5,6 +5,7 @@
 #include "AppSettings.h"
 #include "Paths.h"
 #include "Runner.h"
+#include "RunnerCatalog.h"
 #include "RunnerManager.h"
 #include "app/Services.h"
 #include "pages/RunnerUi.h"
@@ -13,10 +14,12 @@
 #include "widgets/Badge.h"
 #include "widgets/Button.h"
 #include "widgets/Shell.h"
+#include "widgets/Text.h"
 
 #include <QAbstractButton>
 #include <QApplication>
 #include <QCoreApplication>
+#include <QFile>
 #include <QLabel>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -67,6 +70,7 @@ private slots:
     void whatNeedsThePlayerIsNamedOnAShutCard();
     void withNothingStoredTheInstalledAndTheRecommendedStartOpen();
     void aCopyToRepairShowsRepairInTheStrip();
+    void everyCatalogRunnerHasAVisibleCardOnAnyGpu();
 
 private:
     QTemporaryDir m_dir;
@@ -333,6 +337,42 @@ void TestRunnersPage::aCopyToRepairShowsRepairInTheStrip()
     auto* action = part<QAbstractButton>(page, QStringLiteral("rowAction-"), kAvailable);
     QVERIFY(shownInStrip(page, action, kAvailable));
     QCOMPARE(action->text(), QStringLiteral("Repair"));
+}
+
+// XSEmu Reloaded: no card may be left out for the graphics card (larp-amd went missing from an NVIDIA PC's
+// list): every runner of the real catalogue has a visible strip, with its Install, whatever the GPU is.
+void TestRunnersPage::everyCatalogRunnerHasAVisibleCardOnAnyGpu()
+{
+    QFile file(QStringLiteral(XSEMU_REAL_RUNNER_CATALOG_FILE));
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    const RunnerCatalog real = RunnerCatalog::parse(file.readAll());
+    QVERIFY(real.usable());
+    Services s;
+    RunnersPage page(s);
+    page.resize(1000, 800);
+    page.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&page));
+    // the fetch of the list lands on a page that is already on screen
+    const QStringList ids = Runners::useCatalog(real, RunnerCatalog::Source::Fetched, QDateTime::currentDateTimeUtc());
+    for (const QString& id : ids)
+        emit s.runners.catalogChanged(id);
+    QTest::qWait(50);
+    for (const int width : {1000, 700}) {
+    page.resize(width, 800);
+    QTest::qWait(50);
+    for (const char* gpu : {"10de:NVIDIA fixture", "1002:AMD fixture", "8086:Intel fixture"}) {
+        qputenv("XSEMU_GPU", gpu);
+        for (const QString id : {QStringLiteral("larp"), QStringLiteral("larp-amd"), QStringLiteral("larp-arc"), QStringLiteral("vodka")}) {
+            QVERIFY2(card(page, id), qPrintable(id + QStringLiteral(" has no card with ") + QString::fromLatin1(gpu)));
+            QVERIFY2(card(page, id)->isVisible(), qPrintable(id + QStringLiteral(" is hidden")));
+            QVERIFY2(card(page, id)->height() > 20, qPrintable(id + QStringLiteral(" has no height")));
+            // and its name whole, so the three larp builds can be told apart
+            auto* name = card(page, id)->titleLabel();
+            QVERIFY2(name->text() == name->fullText(), qPrintable(id + QStringLiteral(" cut to ") + name->text() + QStringLiteral(" w=%1 card=%2 need=%3").arg(name->width()).arg(card(page, id)->width()).arg(QFontMetrics(name->font()).horizontalAdvance(name->fullText()))));
+        }
+    }
+    qputenv("XSEMU_GPU", "10de:NVIDIA fixture");
+    }
 }
 
 QTEST_MAIN(TestRunnersPage)
