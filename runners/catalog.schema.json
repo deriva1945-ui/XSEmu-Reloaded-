@@ -15,6 +15,10 @@
     "runners": {"type": "array", "items": {"$ref": "#/$defs/runner"}}
   },
   "$defs": {
+    "category": {
+      "enum": ["graphics", "performance", "display", "controls", "gameplay", "console", "other"],
+      "description": "Where a switch or a choice shows on Game settings: its category in the rail. Launchers older than this field ignore it, and a launcher shows a category it does not know under Other."
+    },
     "setupCommand": {
       "type": "object",
       "additionalProperties": false,
@@ -209,6 +213,13 @@
           "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
           "description": "Files inside the unpacked asset that must hash to these."
         },
+        "fetchLists": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$))[0-9A-Za-z._+/-]+$"},
+          "description": "fileSha256 paths of files in the asset that list what fetches brings in (the runner's own download script, its list of files to download). scripts/pin_runners.py moves the pin only to a release in which each hashes the same; a release that changes one is left for a person, who moves fetches with the pin. The launcher ignores it."
+        },
         "copyFiles": {
           "type": "array",
           "items": {
@@ -311,6 +322,7 @@
             "properties": {
               "key": {"type": "string", "minLength": 1},
               "label": {"type": "string", "minLength": 1},
+              "category": {"$ref": "#/$defs/category"},
               "description": {"type": "string"},
               "on": {"type": "boolean"},
               "advanced": {"type": "boolean", "description": "Shown under the runner's advanced variables on Game details, after its other rows."},
@@ -333,6 +345,7 @@
             "properties": {
               "key": {"type": "string", "minLength": 1},
               "label": {"type": "string", "minLength": 1},
+              "category": {"$ref": "#/$defs/category"},
               "description": {"type": "string"},
               "variable": {"type": "string"},
               "advanced": {"type": "boolean", "description": "Shown under the runner's advanced variables on Game details, after its other rows."},
@@ -428,6 +441,7 @@
         "precacheNote": {"type": "string"},
         "cacheDir": {"type": "string", "pattern": "^\\{(runnerDir|installDir)\\}/(?![/\\\\])(?![A-Za-z]:)(?!(.*[/\\\\])?\\.\\.([/\\\\]|$))[^{]+$", "description": "Inside {runnerDir}/ or {installDir}/."},
         "brokenVersions": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true, "description": "Versions that cannot run games as meant: a copy at one is offered the pin, and Play and Warm-up refuse it until it is updated. Never the pin."},
+        "supersededVersions": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true, "description": "Versions older than the pin whose tags sort above it by version order, as when a repository changes its tag scheme: a copy at one is offered the pin as its update, and still plays. Never the pin."},
         "clearOnVersionChange": {"type": "array", "items": {"type": "string", "pattern": "^\\{(runnerDir|installDir)\\}(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)+$"}, "uniqueItems": true, "description": "Folders inside {runnerDir}/ or {installDir}/, each name letters, digits, _ - and inner dots, holding what one installed version made: emptied before a run or pre-cache when the installed version is not the one that last ran."},
         "configFile": {"type": "string", "pattern": "^\\{(runnerDir|installDir)\\}/(?![/\\\\])(?![A-Za-z]:)(?!(.*[/\\\\])?\\.\\.([/\\\\]|$))[^{]+$", "description": "Inside {runnerDir}/ or {installDir}/."},
         "configPaths": {

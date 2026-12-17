@@ -124,6 +124,7 @@ private slots:
     void aRefusedOrFailedFetchKeepsTheList();
     void aPinMovedInTheCatalogIsOfferedWithoutALauncherRelease();
     void aBrokenInstalledVersionIsOfferedThePinAndNeverRepaired();
+    void aSupersededInstalledVersionIsOfferedThePinAndStillPlays();
     void aVersionChangeEmptiesOnlyTheDeclaredFoldersAndNeverFollowsALink();
     void aFetchedListThatLeavesRunnersOutKeepsThem();
     void aRedirectIsHeldToTheSameRule();
@@ -140,7 +141,11 @@ private slots:
     void termsAreReadAndABrokenOneLeavesTheEntryOut();
     void everyBuiltInRunnerListsTheTermsItsFilesComeUnder();
     void vodkaIsItsAuthorsGitHubPackageWithTheFilesItsLauncherFetches();
+    void vodkaRdnaIsItsAuthorsGitHubPackageWithEveryFileItsLauncherFetches();
     void jaxeIsItsAuthorsPackageFromTheCommunityMirrorWithItsLicencesAndXess();
+    void categoriesAreReadAndOneMissingOrUnknownIsOther();
+    void everyBuiltInSwitchAndChoiceNamesAKnownCategory();
+    void categoryLabelsAreTheEnglishKeys();
 
 private:
     QTemporaryDir m_dir;
@@ -322,6 +327,9 @@ void TestRunnerCatalog::anEntryThatBreaksARuleIsLeftOutByName()
         {with(releaseRunner(QStringLiteral("cache-out")), QStringLiteral("cacheDir"), QStringLiteral("{gameDir}/cache")), QStringLiteral("cacheDir")},
         {with(releaseRunner(QStringLiteral("broken-pin")), QStringLiteral("brokenVersions"), QJsonArray{QStringLiteral("V1.0.0")}), QStringLiteral("brokenVersions names the pinned")},
         {with(releaseRunner(QStringLiteral("broken-empty")), QStringLiteral("brokenVersions"), QJsonArray{QString()}), QStringLiteral("brokenVersions")},
+        {with(releaseRunner(QStringLiteral("superseded-pin")), QStringLiteral("supersededVersions"), QJsonArray{QStringLiteral("V1.0.0")}),
+         QStringLiteral("supersededVersions names the pinned")},
+        {with(releaseRunner(QStringLiteral("superseded-empty")), QStringLiteral("supersededVersions"), QJsonArray{QString()}), QStringLiteral("supersededVersions")},
         {with(releaseRunner(QStringLiteral("clear-out")), QStringLiteral("clearOnVersionChange"), QJsonArray{QStringLiteral("{runnerDir}/../NVIDIA/DXCache")}),
          QStringLiteral("clearOnVersionChange")},
         {with(releaseRunner(QStringLiteral("clear-abs")), QStringLiteral("clearOnVersionChange"), QJsonArray{QStringLiteral("C:/Users/x/AppData/Local/larp")}),
@@ -669,6 +677,72 @@ void TestRunnerCatalog::aBrokenInstalledVersionIsOfferedThePinAndNeverRepaired()
     QCOMPARE(offered.state, RunnerManager::State::UpdateAvailable);
     QCOMPARE(offered.updateVersion, QStringLiteral("v1.3.0"));
     QVERIFY(offered.updateFromUpstream);
+}
+
+// A repository that changes its tag scheme (v2026.12.06-amd-4.5.1, then amd-4.6.1) leaves its old tags
+// sorting above the new pin: supersededVersions lists them, so a copy at one is offered the pin as an
+// update, while it still plays; a version newer than the pin that is not listed is kept.
+void TestRunnerCatalog::aSupersededInstalledVersionIsOfferedThePinAndStillPlays()
+{
+    AppSettings settings(m_dir.filePath(QStringLiteral("superseded.ini")));
+    settings.setRunnerCatalogUrl(m_server.url().toString());
+    RunnerManager manager;
+    manager.setSettings(&settings);
+    m_server.body = document({with(releaseRunner(QStringLiteral("renamed"), QStringLiteral("amd-4.6.1")), QStringLiteral("supersededVersions"),
+                                   QJsonArray{QStringLiteral("v2026.12.06-amd-4.5.1")})});
+    QSignalSpy done(&manager.catalogFetch(), &RunnerCatalogFetch::finished);
+    QVERIFY(manager.refreshCatalog());
+    QVERIFY(done.wait(10000));
+    const RunnerSpec* spec = manager.spec(QStringLiteral("renamed"));
+    QVERIFY(spec);
+    QCOMPARE(spec->supersededVersions, QStringList{QStringLiteral("v2026.12.06-amd-4.5.1")});
+    writeFile(QDir(spec->installDir()).filePath(spec->executable), "installed build\n");
+    const auto record = [&](const QString& version) {
+        writeFile(QDir(Paths::runnerDir(spec->id)).filePath(QStringLiteral("runner.json")),
+                  QJsonDocument(QJsonObject{{QStringLiteral("id"), spec->id}, {QStringLiteral("version"), version}, {QStringLiteral("executable"), spec->executable}})
+                      .toJson());
+        return manager.status(spec->id);
+    };
+    QVERIFY(RunnerUpdate::isNewerTag(QStringLiteral("v2026.12.06-amd-4.5.1"), QStringLiteral("amd-4.6.1")));
+    const RunnerManager::Status old = record(QStringLiteral("V2026.12.06-AMD-4.5.1"));
+    QCOMPARE(old.state, RunnerManager::State::UpdateAvailable);
+    QCOMPARE(old.updateVersion, QStringLiteral("amd-4.6.1"));
+    QVERIFY(!old.updateFromUpstream);
+    QVERIFY(!old.mustUpdate);
+    const RunnerManager::Status pinned = record(QStringLiteral("amd-4.6.1"));
+    QCOMPARE(pinned.state, RunnerManager::State::Installed);
+    const RunnerManager::Status unlisted = record(QStringLiteral("v2026.12.07-amd-9"));
+    QCOMPARE(unlisted.state, RunnerManager::State::Installed);
+    QVERIFY(unlisted.updateVersion.isEmpty());
+
+    // an upstream answer cached before the new tag scheme names the superseded tag: it is never offered
+    // over the pin, and a copy at it is updated to the pin, never repaired at its own version
+    FakeServer github;
+    const QByteArray api = qgetenv("XSEMU_GITHUB_API");
+    qputenv("XSEMU_GITHUB_API", github.url().adjusted(QUrl::RemovePath).toString().toUtf8());
+    const auto restore = qScopeGuard([api] { api.isEmpty() ? qunsetenv("XSEMU_GITHUB_API") : qputenv("XSEMU_GITHUB_API", api); });
+    const QString stale = QStringLiteral("v2026.12.06-amd-4.5.1");
+    github.body = QJsonDocument(QJsonObject{{QStringLiteral("tag_name"), stale},
+                                            {QStringLiteral("published_at"), QStringLiteral("2026-12-06T22:13:37Z")},
+                                            {QStringLiteral("assets"), QJsonArray{QJsonObject{{QStringLiteral("name"), QStringLiteral("renamed.zip")},
+                                                                                              {QStringLiteral("browser_download_url"), QStringLiteral("https://example.com/renamed.zip")},
+                                                                                              {QStringLiteral("state"), QStringLiteral("uploaded")},
+                                                                                              {QStringLiteral("digest"), QStringLiteral("sha256:") + QString(64, QLatin1Char('b'))}}}}})
+                      .toJson();
+    record(QStringLiteral("amd-4.6.1"));
+    QSignalSpy checked(&manager.updates(), &RunnerUpdate::finished);
+    QVERIFY(manager.checkForUpdates());
+    QVERIFY(checked.wait(10000));
+    QCOMPARE(manager.updates().entry(spec->id).version(), stale);
+    const RunnerManager::Status current = record(QStringLiteral("amd-4.6.1"));
+    QCOMPARE(current.state, RunnerManager::State::Installed);
+    QVERIFY(current.updateVersion.isEmpty());
+    QVERIFY(current.repairVersion.isEmpty());
+    const RunnerManager::Status cached = record(stale);
+    QCOMPARE(cached.state, RunnerManager::State::UpdateAvailable);
+    QCOMPARE(cached.updateVersion, QStringLiteral("amd-4.6.1"));
+    QVERIFY(!cached.updateFromUpstream);
+    QVERIFY(cached.repairVersion.isEmpty());
 }
 
 // clearOnVersionChange is emptied once per installed version, before its first run, and only what it
@@ -1143,8 +1217,9 @@ void TestRunnerCatalog::eachBuiltInRunnerSaysWhereItComesFromAndNeverNamesTheDow
     QVERIFY(byId.contains(QStringLiteral("larp")) && byId.contains(QStringLiteral("larp-gimzzy")));
     QCOMPARE(byId.value(QStringLiteral("larp"))->source.kind, Kind::Fluxer);
     QVERIFY(byId.value(QStringLiteral("larp"))->source.url.startsWith(QLatin1String("https://fluxer.com/channels/")));
-    QCOMPARE(byId.value(QStringLiteral("larp-gimzzy"))->source.kind, Kind::Fluxer);
-    QVERIFY(byId.value(QStringLiteral("larp-gimzzy"))->source.url.startsWith(QLatin1String("https://fluxer.com/channels/")));
+    // GIMZZY publishes on a forge of the community mirror, while XSEmu hosts the package it installs
+    QCOMPARE(byId.value(QStringLiteral("larp-gimzzy"))->source.kind, Kind::Website);
+    QCOMPARE(byId.value(QStringLiteral("larp-gimzzy"))->source.url, QStringLiteral("https://git.gtahub.st/gimzzy/GimzzyLarp"));
     QVERIFY(byId.contains(QStringLiteral("larp-community")));
     QCOMPARE(byId.value(QStringLiteral("larp-community"))->source.url, QStringLiteral("https://github.com/larpcity/larp"));
     QVERIFY(byId.contains(QStringLiteral("darner")));
@@ -1195,7 +1270,7 @@ void TestRunnerCatalog::theLinuxBlockIsReadAndForLinuxAppliesIt()
     QCOMPARE(windowsOnly.forLinux().assetPattern, patterned.assetPattern);
     QCOMPARE(twice.disclaimer, onLinux.disclaimer);
 
-    for (const char* id : {"larp", "larp-amd", "larp-gimzzy", "clancy", "vodka", "jaxe", "sandbar", "darner"}) {
+    for (const char* id : {"larp", "larp-amd", "larp-gimzzy", "clancy", "vodka", "vodka-rdna", "jaxe", "sandbar", "darner"}) {
         const RunnerSpec r = byId(id);
         QCOMPARE(r.linuxBuild.support, S::Experimental);
         const RunnerSpec l = r.forLinux();
@@ -1392,7 +1467,7 @@ void TestRunnerCatalog::setupStepsKeysAndRunnerArgumentsAreReadAndABrokenStepLea
 }
 
 // Clancy's release zip leaves the third-party DLLs to its own launcher; the catalog fetches the same
-// pinned files into the package with each licence beside them, and names no add-on switch.
+// pinned files into the package with each licence beside them, and claims no add-on.
 void TestRunnerCatalog::clancyIsItsAuthorsGitHubPackageWithTheFilesItsLauncherFetches()
 {
     const RunnerCatalog c = RunnerCatalog::parse(RunnerCatalog::builtIn());
@@ -1417,10 +1492,11 @@ void TestRunnerCatalog::clancyIsItsAuthorsGitHubPackageWithTheFilesItsLauncherFe
     }
     for (const char* dll : {"bin/D3D12/D3D12Core.dll", "bin/D3D12/d3d12SDKLayers.dll", "bin/fsr/amd_fidelityfx_loader_dx12.dll",
                             "bin/fsr/amd_fidelityfx_upscaler_dx12.dll", "bin/fsr/amd_fidelityfx_framegeneration_dx12.dll", "bin/dlss/nvngx_dlss.dll",
-                            "bin/dlss/nvngx_dlssg.dll", "bin/xess/libxess_fg.dll", "bin/xess/libxell.dll"})
+                            "bin/dlss/nvngx_dlssg.dll", "bin/dlss/nvngx_dlssd.dll", "bin/xess/libxess_fg.dll", "bin/xess/libxell.dll",
+                            "bin/streamline/sl.interposer.dll", "bin/sdl/SDL3.dll"})
         QVERIFY2(places.contains(QString::fromLatin1(dll)), dll);
     // a licence beside every folder of third-party files
-    for (const char* folder : {"bin/D3D12/", "bin/fsr/", "bin/dlss/", "bin/xess/"}) {
+    for (const char* folder : {"bin/D3D12/", "bin/fsr/", "bin/dlss/", "bin/xess/", "bin/streamline/", "bin/sdl/"}) {
         QVERIFY2(std::any_of(places.cbegin(), places.cend(), [folder](const QString& to) {
                      return to.startsWith(QLatin1String(folder)) && to.contains(QLatin1String("icense"), Qt::CaseInsensitive);
                  }),
@@ -1436,8 +1512,15 @@ void TestRunnerCatalog::clancyIsItsAuthorsGitHubPackageWithTheFilesItsLauncherFe
         QVERIFY2(name.startsWith(QLatin1String("CLANCY_")), qPrintable(name));
         QVERIFY2(!set.contains(name), qPrintable(name));
     }
-    // its store answers own no add-on whatever the environment says: there is no switch to set
-    QVERIFY(!(set + clancy.clearEnvironment).join(QLatin1Char(' ')).contains(QLatin1String("OWNED")));
+    // its store holds an add-on owned only when CLANCY_OWNED (or a clancy.toml) lists it: cleared, and nothing sets it
+    QVERIFY(clancy.clearEnvironment.contains(QStringLiteral("CLANCY_OWNED")));
+    QVERIFY(!set.join(QLatin1Char(' ')).contains(QLatin1String("OWNED")));
+    for (const RunnerSpec::Option& o : clancy.options) {
+        for (const auto& [name, value] : o.environment)
+            QVERIFY2(!name.contains(QLatin1String("OWNED")), qPrintable(o.key));
+    }
+    for (const RunnerSpec::Setting& s : clancy.settings)
+        QVERIFY2(!s.variable.contains(QLatin1String("OWNED")), qPrintable(s.key));
     QCOMPARE(clancy.setup.size(), 1);
     QCOMPARE(clancy.setup.first().apply.args, (QStringList{QStringLiteral("nv-profile"), QStringLiteral("--mb"), QStringLiteral("2048")}));
     QCOMPARE(clancy.mods.pluginsInto, QStringLiteral("{installDir}/mods"));
@@ -1543,10 +1626,10 @@ void TestRunnerCatalog::vodkaIsItsAuthorsGitHubPackageWithTheFilesItsLauncherFet
                             "dlss-int8/dlssg_sm86/runtime/nvngx_dlssg.dll", "streamline/sl.interposer.dll", "streamline/sl.common.dll",
                             "streamline/sl.dlss_g.dll", "streamline/sl.reflex.dll", "streamline/sl.pcl.dll", "streamline/nvngx_dlssg.dll",
                             "mfg/MFGUnlocker.dll", "fsr/amd_fidelityfx_loader_dx12.dll", "fsr/amd_fidelityfx_upscaler_dx12.dll",
-                            "fsr/amd_fidelityfx_framegeneration_dx12.dll"})
+                            "fsr/amd_fidelityfx_framegeneration_dx12.dll", "xess/libxess.dll", "xess/libxess_fg.dll", "xess/libxell.dll"})
         QVERIFY2(places.contains(QString::fromLatin1(dll)), dll);
     // a licence beside every folder of third-party files, and SDL3's beside its DLL
-    for (const char* folder : {"D3D12/", "dlss/", "dlss-int8/", "streamline/", "mfg/", "fsr/", "sdl3-"}) {
+    for (const char* folder : {"D3D12/", "dlss/", "dlss-int8/", "streamline/", "mfg/", "fsr/", "xess/", "sdl3-"}) {
         QVERIFY2(std::any_of(places.cbegin(), places.cend(), [folder](const QString& to) {
                      return to.startsWith(QLatin1String(folder)) && to.contains(QLatin1String("icense"), Qt::CaseInsensitive);
                  }),
@@ -1562,7 +1645,7 @@ void TestRunnerCatalog::vodkaIsItsAuthorsGitHubPackageWithTheFilesItsLauncherFet
     }
     for (const RunnerSpec::Setting& s : vodka.settings)
         set << s.variable;
-    for (const char* name : {"LARP_CACHE_DIR", "LARP_DATA_DIR", "LARP_DLSS_PATH", "LARP_FSR_PATH", "LARP_STREAMLINE_DIR", "LARP_DLSS_INT8_DIR"})
+    for (const char* name : {"LARP_CACHE_DIR", "LARP_DATA_DIR", "LARP_DLSS_PATH", "LARP_FSR_PATH", "LARP_XESS_PATH", "LARP_STREAMLINE_DIR", "LARP_DLSS_INT8_DIR"})
         QVERIFY2(set.contains(QString::fromLatin1(name)), name);
     QVERIFY(!set.join(QLatin1Char(' ')).contains(QLatin1String("OWNED")));
     QVERIFY(vodka.clearEnvironment.contains(QStringLiteral("LARP_OWNED")));
@@ -1571,6 +1654,81 @@ void TestRunnerCatalog::vodkaIsItsAuthorsGitHubPackageWithTheFilesItsLauncherFet
     QCOMPARE(vodka.setup.size(), 1);
     QCOMPARE(vodka.setup.first().apply.args, QStringList{QStringLiteral("nvprofile")});
     QCOMPARE(vodka.mods.pluginsInto, QStringLiteral("{installDir}/mods"));
+}
+
+// vodka-rdna's release zip carries neither VODKA's replacement shaders nor any third-party DLL: the catalog
+// fetches what its launcher and get-runtimes.ps1 download, the shaders out of VODKA's own release zip and the
+// runtimes from their publishers, each licence beside its files. Its pin moves only while the files inside its
+// zip that list those fetches stay the same, and it is AMD's without being recommended for any card.
+void TestRunnerCatalog::vodkaRdnaIsItsAuthorsGitHubPackageWithEveryFileItsLauncherFetches()
+{
+    const RunnerCatalog c = RunnerCatalog::parse(RunnerCatalog::builtIn());
+    const auto it = std::find_if(c.runners.begin(), c.runners.end(), [](const RunnerSpec& r) { return r.id == QLatin1String("vodka-rdna"); });
+    QVERIFY(it != c.runners.end());
+    const RunnerSpec& rdna = *it;
+    QCOMPARE(rdna.repo, QStringLiteral("VGLALALA/vodka-rdna"));
+    QVERIFY(rdna.fromGitHub() && rdna.assetUrl.isEmpty());
+    QCOMPARE(rdna.source.url, QStringLiteral("https://github.com/VGLALALA/vodka-rdna"));
+    QCOMPARE(rdna.licence, QStringLiteral("GPL-3.0-or-later"));
+    QCOMPARE(rdna.assetName, QStringLiteral("vodka-rdna-win64.zip"));
+    QCOMPARE(rdna.badge, QStringLiteral("AMD Radeon"));
+    QVERIFY(rdna.summary.contains(QStringLiteral("VODKA")) && rdna.summary.contains(QStringLiteral("AMD Radeon")));
+    QCOMPARE(rdna.recommendFor, RunnerSpec::Vendor::Any);
+    QCOMPARE(rdna.executable, QStringLiteral("vodka.exe"));
+    QVERIFY(std::any_of(rdna.fileSha256.cbegin(), rdna.fileSha256.cend(), [&rdna](const auto& file) { return file.first == rdna.executable; }));
+    for (const char* list : {"scripts/shader-pack.sha256", "scripts/get-runtimes.ps1"})
+        QVERIFY2(std::any_of(rdna.fileSha256.cbegin(), rdna.fileSha256.cend(), [list](const auto& file) { return file.first == QLatin1String(list); }), list);
+
+    QSet<QString> places;
+    int shaders = 0;
+    for (const RunnerSpec::Fetch& f : rdna.fetches) {
+        QVERIFY2(f.url.startsWith(QLatin1String("https://")), qPrintable(f.url));
+        QVERIFY2(!places.contains(f.to), qPrintable(f.to));
+        places.insert(f.to);
+        QCOMPARE(f.member.isEmpty(), f.archiveSha256.isEmpty());
+        if (f.to.startsWith(QLatin1String("shader-replace/"))) {
+            ++shaders;
+            QVERIFY2(f.url.startsWith(QLatin1String("https://github.com/skuza-oss/vodka/releases/download/")), qPrintable(f.url));
+            QCOMPARE(f.member, f.to);
+        }
+    }
+    QVERIFY(shaders > 0);
+    // what runtimes.rs installs, in the folders process.rs points vodka.exe at
+    for (const char* dll : {"D3D12/D3D12Core.dll", "SDL3.dll", "fsr/amd_fidelityfx_loader_dx12.dll", "fsr/amd_fidelityfx_upscaler_dx12.dll",
+                            "fsr/amd_fidelityfx_framegeneration_dx12.dll", "xess/libxess.dll", "xess/libxess_fg.dll", "xess/libxell.dll",
+                            "dlss/nvngx_dlss.dll", "dlss/nvngx_dlssd.dll", "dlss-int8/dlssg_sm86.dll", "streamline/sl.interposer.dll",
+                            "mfg/MFGUnlocker.dll"})
+        QVERIFY2(places.contains(QString::fromLatin1(dll)), dll);
+    for (const char* folder : {"D3D12/", "fsr/", "xess/", "dlss/", "dlss-int8/", "streamline/", "mfg/", "sdl3-", "licenses/libdeflate", "licenses/opus"}) {
+        QVERIFY2(std::any_of(places.cbegin(), places.cend(), [folder](const QString& to) {
+                     return to.startsWith(QLatin1String(folder)) && (to.contains(QLatin1String("icense"), Qt::CaseInsensitive) || to.contains(QLatin1String("COPYING")));
+                 }),
+                 folder);
+    }
+    QVERIFY(!rdna.terms.isEmpty());
+    QCOMPARE(rdna.terms.first().name, QStringLiteral("vodka-rdna"));
+    QVERIFY(std::any_of(rdna.terms.cbegin(), rdna.terms.cend(), [](const RunnerSpec::Term& t) {
+        return t.from == RunnerSpec::Term::From::Fetch && t.name.contains(QStringLiteral("shaders")) && t.unknown();
+    }));
+
+    QStringList set;
+    for (const auto& [name, value] : rdna.environment)
+        set << name;
+    for (const RunnerSpec::Option& o : rdna.options) {
+        for (const auto& [name, value] : o.environment)
+            set << name;
+    }
+    for (const RunnerSpec::Setting& s : rdna.settings)
+        set << s.variable;
+    for (const char* name : {"LARP_CACHE_DIR", "LARP_DATA_DIR", "LARP_FSR_PATH", "LARP_XESS_PATH", "LARP_ANTI_LAG"})
+        QVERIFY2(set.contains(QString::fromLatin1(name)), name);
+    QVERIFY(!set.join(QLatin1Char(' ')).contains(QLatin1String("OWNED")));
+    QVERIFY(rdna.clearEnvironment.contains(QStringLiteral("LARP_OWNED")));
+    for (const QString& name : rdna.clearEnvironment)
+        QVERIFY2(name.startsWith(QLatin1String("LARP_")), qPrintable(name));
+    QCOMPARE(rdna.setup.size(), 1);
+    QCOMPARE(rdna.setup.first().apply.args, QStringList{QStringLiteral("nvprofile")});
+    QCOMPARE(rdna.mods.pluginsInto, QStringLiteral("{installDir}/mods"));
 }
 
 // jaxe's package carries its third-party DLLs but not their licences, and leaves XeSS to its own
@@ -1628,6 +1786,67 @@ void TestRunnerCatalog::jaxeIsItsAuthorsPackageFromTheCommunityMirrorWithItsLice
     QCOMPARE(jaxe.setup.size(), 1);
     QCOMPARE(jaxe.setup.first().apply.args, (QStringList{QStringLiteral("nv-profile"), QStringLiteral("--mb"), QStringLiteral("2048")}));
     QCOMPARE(jaxe.mods.pluginsInto, QStringLiteral("{installDir}/mods"));
+}
+
+// A switch's and a choice's category places it on Game settings. A catalog from before the field, or
+// with a category a later launcher added, still loads: the row goes under Other.
+void TestRunnerCatalog::categoriesAreReadAndOneMissingOrUnknownIsOther()
+{
+    QJsonObject entry = releaseRunner(QStringLiteral("sorted"));
+    entry.insert(QStringLiteral("options"),
+                 QJsonArray{QJsonObject{{QStringLiteral("key"), QStringLiteral("hdr")}, {QStringLiteral("label"), QStringLiteral("HDR10")},
+                                        {QStringLiteral("category"), QStringLiteral("graphics")}, {QStringLiteral("on"), false}},
+                            QJsonObject{{QStringLiteral("key"), QStringLiteral("old")}, {QStringLiteral("label"), QStringLiteral("Old")}, {QStringLiteral("on"), false}}});
+    const QJsonArray choices{QJsonObject{{QStringLiteral("label"), QStringLiteral("Default")}, {QStringLiteral("value"), QString()}},
+                             QJsonObject{{QStringLiteral("label"), QStringLiteral("60")}, {QStringLiteral("value"), QStringLiteral("60")}}};
+    entry.insert(QStringLiteral("settings"),
+                 QJsonArray{QJsonObject{{QStringLiteral("key"), QStringLiteral("fps")}, {QStringLiteral("label"), QStringLiteral("Frame rate")},
+                                        {QStringLiteral("category"), QStringLiteral("performance")}, {QStringLiteral("choices"), choices}},
+                            QJsonObject{{QStringLiteral("key"), QStringLiteral("rumble")}, {QStringLiteral("label"), QStringLiteral("Rumble")},
+                                        {QStringLiteral("category"), QStringLiteral("haptics")}, {QStringLiteral("choices"), choices}}});
+    const RunnerCatalog c = RunnerCatalog::parse(document({entry}));
+    QVERIFY2(c.skipped.isEmpty(), qPrintable(c.skipped.join(QLatin1Char('|'))));
+    QCOMPARE(c.runners.size(), 1);
+    const RunnerSpec& r = c.runners.first();
+    QCOMPARE(r.options.at(0).category, SettingCategory::Graphics);
+    QCOMPARE(r.options.at(1).category, SettingCategory::Other);
+    QCOMPARE(r.settings.at(0).category, SettingCategory::Performance);
+    QCOMPARE(r.settings.at(1).category, SettingCategory::Other);
+}
+
+// The catalog names a category from the list for every row (scripts/check_runner_catalog.py holds
+// main to it), so nothing the launcher ships falls to Other by a typo.
+void TestRunnerCatalog::everyBuiltInSwitchAndChoiceNamesAKnownCategory()
+{
+    const QSet<QString> known{QStringLiteral("graphics"), QStringLiteral("performance"), QStringLiteral("display"), QStringLiteral("controls"),
+                              QStringLiteral("gameplay"), QStringLiteral("console"), QStringLiteral("other")};
+    const QJsonArray runners = QJsonDocument::fromJson(RunnerCatalog::builtIn()).object().value(QStringLiteral("runners")).toArray();
+    QVERIFY(!runners.isEmpty());
+    int rows = 0;
+    for (const QJsonValue& runner : runners) {
+        for (const char* field : {"options", "settings"}) {
+            for (const QJsonValue& row : runner.toObject().value(QLatin1String(field)).toArray()) {
+                const QString category = row.toObject().value(QStringLiteral("category")).toString();
+                QVERIFY2(known.contains(category), qPrintable(QStringLiteral("%1 %2 %3: \"%4\"")
+                                                                  .arg(runner.toObject().value(QStringLiteral("id")).toString(), QLatin1String(field),
+                                                                       row.toObject().value(QStringLiteral("key")).toString(), category)));
+                ++rows;
+            }
+        }
+    }
+    QVERIFY(rows > 0);
+}
+
+// XSEmu Reloaded: a category's label goes through XT() like every visible text, so with no translator
+// installed it is its English name (the key launcher/i18n translates), and an unknown name is Other.
+void TestRunnerCatalog::categoryLabelsAreTheEnglishKeys()
+{
+    QCOMPARE(SettingCategories::label(SettingCategory::Graphics), QStringLiteral("Graphics"));
+    QCOMPARE(SettingCategories::label(SettingCategory::Console), QStringLiteral("Console"));
+    QCOMPARE(SettingCategories::label(SettingCategory::Other), QStringLiteral("Other"));
+    QCOMPARE(SettingCategories::fromName(QStringLiteral("nope")), SettingCategory::Other);
+    QCOMPARE(SettingCategories::fromName(QString()), SettingCategory::Other);
+    QCOMPARE(SettingCategories::fromName(QStringLiteral("display")), SettingCategory::Display);
 }
 
 QTEST_GUILESS_MAIN(TestRunnerCatalog)

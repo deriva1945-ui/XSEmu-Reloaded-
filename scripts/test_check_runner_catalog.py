@@ -36,7 +36,7 @@ def run(text: str) -> tuple[int, str]:
 
 
 # XSEmu Reloaded keeps only LarpCity's larp in its catalog. The rules are tried on upstream XSEmu's
-# catalog at 78213461, which has a runner of every kind (release, source build, mirrors, a hosted
+# catalog at v0.7.8, which has a runner of every kind (release, source build, mirrors, a hosted
 # download, Discord and Fluxer sources); the real catalog is checked whole by test_the_real_catalog_passes.
 UPSTREAM = Path(__file__).resolve().parent / "test_data" / "upstream_catalog.json"
 
@@ -110,9 +110,14 @@ class Check(unittest.TestCase):
         self.assertRefused(edited(lambda c: runner(c, "larp-amd").update(replacedBy="nobody")), "larp-amd", "nobody")
 
     def test_carry_settings_may_name_a_runner_that_left_the_list(self):
-        code, out = run(edited(lambda c: runner(c, "darner")["carrySettings"][0].update(fromRunner="gone-runner")))
+        def carry(from_runner):
+            return edited(lambda c: runner(c, "sandbar").update(carrySettings=[
+                {"fromRunner": from_runner, "fromFile": "victory-settings.txt", "toFile": "sandbar-settings.txt",
+                 "oldPrefix": "VICTORY_", "newPrefix": "VICTORY_"}]))
+
+        code, out = run(carry("gone-runner"))
         self.assertEqual(code, 0, out)
-        self.assertRefused(edited(lambda c: runner(c, "darner")["carrySettings"][0].update(fromRunner="Not An Id")), "darner", "fromRunner")
+        self.assertRefused(carry("Not An Id"), "sandbar", "fromRunner")
 
     def test_a_path_the_launcher_writes_outside_the_runners_folders_is_refused(self):
         self.assertRefused(edited(lambda c: runner(c, "victory-lite").update(configFile="{runnerDir}/../../Startup/x.cmd")), "victory-lite", "configFile")
@@ -149,32 +154,50 @@ class Check(unittest.TestCase):
         self.assertRefused(first_fetch(to="../../Startup/x.dll"), "clancy", "fetches/0/to")
         self.assertRefused(first_fetch(url="http://example.org/x.nupkg"), "clancy", "fetches/0/url")
 
+    def test_fetch_lists_name_pinned_files_of_a_runner_with_fetches(self):
+        def lists(*paths):
+            return edited(lambda c: runner(c, "vodka-rdna").update(fetchLists=list(paths)))
+
+        code, out = run(lists("scripts/get-runtimes.ps1"))
+        self.assertEqual(code, 0, out)
+        self.assertRefused(lists("scripts/other.txt"), "vodka-rdna", "fileSha256 does not pin")
+        self.assertRefused(lists(), "vodka-rdna", "fetchLists")
+
+        def no_fetches(c):
+            r = runner(c, "vodka-rdna")
+            del r["fetches"]
+            r["terms"] = [t for t in r["terms"] if t["from"] != "fetch"]
+            del r["linux"]["wine"]["prefixFiles"]
+        self.assertRefused(edited(no_fetches), "vodka-rdna", "fetches nothing")
+
     def test_every_runner_lists_the_terms_it_comes_under(self):
         def terms(runner_id, change):
             return edited(lambda c: change(runner(c, runner_id)["terms"]))
 
-        self.assertRefused(edited(lambda c: runner(c, "darner").pop("terms")), "darner", "'terms' is a required property")
-        self.assertRefused(terms("darner", lambda t: t.clear()), "darner", "terms")
-        self.assertRefused(terms("darner", lambda t: t[1].pop("url")), "darner", "terms/1")
-        self.assertRefused(terms("darner", lambda t: t[1].update(url="http://example.org/LICENSE")), "darner", "terms/1/url")
-        self.assertRefused(terms("darner", lambda t: t[1].update(**{"from": "somewhere"})), "darner", "terms/1/from")
+        self.assertRefused(edited(lambda c: runner(c, "sandbar").pop("terms")), "sandbar", "'terms' is a required property")
+        self.assertRefused(terms("sandbar", lambda t: t.clear()), "sandbar", "terms")
+        self.assertRefused(terms("sandbar", lambda t: t[1].pop("url")), "sandbar", "terms/1")
+        self.assertRefused(terms("sandbar", lambda t: t[1].update(url="http://example.org/LICENSE")), "sandbar", "terms/1/url")
+        self.assertRefused(terms("sandbar", lambda t: t[1].update(**{"from": "somewhere"})), "sandbar", "terms/1/from")
         # an unknown licence has no text to link to
         self.assertRefused(terms("larp-gimzzy", lambda t: next(x for x in t if x["licence"] == "unknown").update(url="https://example.org/")),
                            "larp-gimzzy", "terms/")
-        self.assertRefused(terms("darner", lambda t: t.reverse()), "darner", "own licence")
-        self.assertRefused(terms("darner", lambda t: t.append(dict(t[0]))), "darner", "own licence")
-        self.assertRefused(terms("darner", lambda t: t[0].update(licence="MIT")), "darner", "does not start with its licence 'GPL-3.0'")
-        self.assertRefused(terms("darner", lambda t: t.append(dict(t[1]))), "darner", "more than once")
+        self.assertRefused(terms("sandbar", lambda t: t.reverse()), "sandbar", "own licence")
+        self.assertRefused(terms("sandbar", lambda t: t.append(dict(t[0]))), "sandbar", "own licence")
+        self.assertRefused(terms("sandbar", lambda t: t[0].update(licence="MIT")), "sandbar", "does not start with its licence 'GPL-3.0-or-later'")
+        self.assertRefused(terms("sandbar", lambda t: t.append(dict(t[1]))), "sandbar", "more than once")
         self.assertRefused(terms("clancy", lambda t: [x.update(**{"from": "package"}) for x in t if x["from"] == "fetch"]),
                            "clancy", "fetches files for it")
-        self.assertRefused(terms("darner", lambda t: t[1].update(**{"from": "fetch"})), "darner", "fetches nothing for it")
-        self.assertRefused(terms("darner", lambda t: t[1].update(**{"from": "build"})), "darner", "not built from source")
+        self.assertRefused(terms("sandbar", lambda t: t[1].update(**{"from": "fetch"})), "sandbar", "fetches nothing for it")
+        self.assertRefused(terms("sandbar", lambda t: t[1].update(**{"from": "build"})), "sandbar", "not built from source")
         # a Linux prefix file is fetched too
         self.assertRefused(terms("larp", lambda t: [x.update(**{"from": "package"}) for x in t if x["from"] == "fetch"]),
                            "larp", "fetches files for it")
 
     def test_broken_versions_never_name_the_pin_and_caches_to_clear_stay_in_the_runners_folders(self):
         self.assertRefused(edited(lambda c: runner(c, "larp")["brokenVersions"].append(runner(c, "larp")["releaseTag"])), "larp", "pinned version")
+        self.assertRefused(edited(lambda c: runner(c, "larp-amd")["supersededVersions"].append(runner(c, "larp-amd")["releaseTag"].upper())),
+                           "larp-amd", "supersededVersions names the pinned version")
         self.assertRefused(edited(lambda c: runner(c, "larp").update(brokenVersions=[""])), "larp", "brokenVersions")
         self.assertRefused(edited(lambda c: runner(c, "larp")["clearOnVersionChange"].append("{runnerDir}/../NVIDIA/DXCache")),
                            "larp", "clearOnVersionChange")
@@ -237,7 +260,8 @@ class Check(unittest.TestCase):
                            "darner", "only a runner whose repo is on GitHub")
         self.assertRefused(edited(lambda c: runner(c, "sandbar")["source"].update(label="Github")), "sandbar", "'GitHub'")
         self.assertRefused(edited(lambda c: runner(c, "larp")["source"].update(label="the larp server")), "larp", "'Fluxer'")
-        self.assertRefused(edited(lambda c: runner(c, "larp-gimzzy")["source"].update(label="GIMZZY's server")), "larp-gimzzy", "'Fluxer'")
+        self.assertRefused(edited(lambda c: runner(c, "larp-gimzzy").update(source={"kind": "fluxer", "label": "GIMZZY's server"})),
+                           "larp-gimzzy", "'Fluxer'")
         self.assertRefused(edited(lambda c: runner(c, "larp-gimzzy").update(source={"kind": "discord", "label": "GIMZZY's server"})),
                            "larp-gimzzy", "'Discord'")
         self.assertRefused(edited(lambda c: runner(c, "larp-gimzzy").update(source={"kind": "github", "label": "GitHub"})),
@@ -272,7 +296,7 @@ class Check(unittest.TestCase):
 
     def test_arguments_after_a_switch_that_passes_the_separator_are_refused(self):
         def after(catalog):
-            runner(catalog, "larp")["options"].append({"key": "late", "label": "Late", "on": False, "arguments": ["--late"]})
+            runner(catalog, "larp")["options"].append({"key": "late", "label": "Late", "category": "other", "on": False, "arguments": ["--late"]})
         self.assertRefused(edited(after), "larp", "passes \"--\"")
         def setting(catalog):
             runner(catalog, "larp")["settings"][0]["arguments"] = ["--fps", "{value}"]
@@ -283,6 +307,17 @@ class Check(unittest.TestCase):
         code, out = run(edited(malformed))
         self.assertEqual(code, 1, out)
         self.assertNotIn("Traceback", out)
+
+    @unittest.skip("XSEmu Reloaded: category is required once our own catalog names one on every row (bloque 2, task 3)")
+    def test_every_switch_and_choice_names_a_category_from_the_list(self):
+        for field in ("options", "settings"):
+            def missing(catalog, field=field):
+                del runner(catalog, "larp-gimzzy")[field][0]["category"]
+            self.assertRefused(edited(missing), "larp-gimzzy", "'category' is a required property")
+
+            def unknown(catalog, field=field):
+                runner(catalog, "larp-gimzzy")[field][0]["category"] = "audio"
+            self.assertRefused(edited(unknown), "larp-gimzzy", "'audio' is not one of")
 
     def test_a_mirror_is_checked_like_the_runners_own_home(self):
         def mirror(value):

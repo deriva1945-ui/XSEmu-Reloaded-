@@ -536,6 +536,7 @@ QString readRunner(const QJsonObject& o, RunnerSpec* out)
         option.arguments = op.list("arguments");
         option.offArguments = op.list("offArguments");
         option.advanced = op.flag("advanced");
+        option.category = SettingCategories::fromName(op.str("category"));
         r.fail(op.problem());
         s.options << option;
     }
@@ -549,6 +550,7 @@ QString readRunner(const QJsonObject& o, RunnerSpec* out)
         setting.arguments = st.list("arguments");
         setting.runnerArguments = st.list("runnerArguments");
         setting.advanced = st.flag("advanced");
+        setting.category = SettingCategories::fromName(st.str("category"));
         const QJsonArray choices = st.array("choices");
         if (choices.size() < 2)
             st.failField(QStringLiteral("choices"), QStringLiteral("needs the default and at least one more"));
@@ -663,6 +665,11 @@ QString readRunner(const QJsonObject& o, RunnerSpec* out)
         r.failField(QStringLiteral("brokenVersions"), QStringLiteral("names the pinned version"));
     else if (!s.brokenVersions.isEmpty() && !s.replacedBy.isEmpty())
         r.failField(QStringLiteral("brokenVersions"), QStringLiteral("is set on a replaced runner, which has no update to offer"));
+    s.supersededVersions = r.list("supersededVersions");
+    if (s.supersededVersions.contains(QString()))
+        r.failField(QStringLiteral("supersededVersions"), QStringLiteral("has an empty version"));
+    else if (s.isSupersededVersion(s.pinnedVersion()))
+        r.failField(QStringLiteral("supersededVersions"), QStringLiteral("names the pinned version"));
     s.clearOnVersionChange = r.list("clearOnVersionChange");
     for (const QString& folder : s.clearOnVersionChange) {
         // a folder below the runner's own or its install, every name plain (RunnerSpec::isPlainFolder):

@@ -85,6 +85,20 @@ private:
     // switch or choice of its own, a pre-cache, and a line that says its window is up (fake-xsemu
     // plays it as kelvaroq, by its program's name)
     inline static const QString kStandIn = QStringLiteral("stand-in");
+    // Darner's frame cap as the test catalog has it: its key, and the label and value of its 60 choice
+    struct DarnerCap {
+        QString key, label, value;
+    };
+    static DarnerCap darnerCap()
+    {
+        const RunnerSpec* darner = Runners::find(QStringLiteral("darner"));
+        for (const RunnerSpec::Setting& s : darner ? darner->settings : QList<RunnerSpec::Setting>{}) {
+            const int at = s.labels.indexOf(QStringLiteral("60"));
+            if (at > 0)
+                return {s.key, s.labels.at(at), s.values.at(at)};
+        }
+        return {};
+    }
     QAbstractButton* button(const char* name) const;
     void click(const char* name);
     Game fixtureGame(const QString& title) const;
@@ -828,8 +842,10 @@ void TestInGame::shippedDesignSurfaces()
 
     // the runner's own per-game choices are rows of Per-game overrides on Game details (#85)
     m_s->settings.setGameOverride(garden.titleId(), QStringLiteral("runner"), QStringLiteral("darner"));
-    QTRY_VERIFY_WITH_TIMEOUT(m_w->gameDetailsPage()->findChild<SegmentedControl*>(QStringLiteral("runnerSetting-fps")), 5000);
-    QVERIFY(m_w->gameDetailsPage()->findChild<SegmentedControl*>(QStringLiteral("runnerSetting-fps"))->isVisibleTo(m_w->gameDetailsPage()));
+    const QString capRow = QStringLiteral("runnerSetting-") + darnerCap().key;
+    QVERIFY(!darnerCap().key.isEmpty());
+    QTRY_VERIFY_WITH_TIMEOUT(m_w->gameDetailsPage()->findChild<SegmentedControl*>(capRow), 5000);
+    QVERIFY(m_w->gameDetailsPage()->findChild<SegmentedControl*>(capRow)->isVisibleTo(m_w->gameDetailsPage()));
 }
 
 void TestInGame::qualityPresetsShowAndApply()
@@ -927,29 +943,32 @@ void TestInGame::runnerChoicesArePerGame()
     QApplication::processEvents();
     const QString id = garden.titleId();
     GameDetailsPage* page = m_w->gameDetailsPage();
-    QVERIFY2(!page->findChild<SegmentedControl*>(QStringLiteral("runnerSetting-fps")), "Core takes no runner choices");
+    const DarnerCap cap = darnerCap(); // read from the test catalog, which moves with upstream
+    QVERIFY(!cap.key.isEmpty());
+    const QString capRow = QStringLiteral("runnerSetting-") + cap.key;
+    QVERIFY2(!page->findChild<SegmentedControl*>(capRow), "Core takes no runner choices");
 
     // Darner takes a frame cap for one game, and nothing is chosen until the player chooses
     m_s->settings.setGameOverride(id, QStringLiteral("runner"), QStringLiteral("darner"));
-    QTRY_VERIFY_WITH_TIMEOUT(page->findChild<SegmentedControl*>(QStringLiteral("runnerSetting-fps")), 5000);
-    SegmentedControl* fps = page->findChild<SegmentedControl*>(QStringLiteral("runnerSetting-fps"));
+    QTRY_VERIFY_WITH_TIMEOUT(page->findChild<SegmentedControl*>(capRow), 5000);
+    SegmentedControl* fps = page->findChild<SegmentedControl*>(capRow);
     QVERIFY2(fps->isVisibleTo(page), "the runner's card is shown with its row");
     QCOMPARE(fps->currentIndex(), 0);
     QVERIFY2(fps->items().first().startsWith(QStringLiteral("Default")), qPrintable(fps->items().join(QLatin1Char('|'))));
-    const int sixty = fps->items().indexOf(QStringLiteral("60"));
+    const int sixty = fps->items().indexOf(cap.label);
     QVERIFY(sixty > 0);
     fps->setCurrentIndex(sixty);
-    QTRY_COMPARE(m_s->settings.gameOverrides(id).value(QStringLiteral("fps")).toString(), QStringLiteral("16667"));
+    QTRY_COMPARE(m_s->settings.gameOverrides(id).value(cap.key).toString(), cap.value);
     QTRY_COMPARE(fps->currentIndex(), sixty);
 
     // its Default takes the choice out of the game's overrides
     fps->setCurrentIndex(0);
-    QTRY_VERIFY(!m_s->settings.gameOverrides(id).contains(QStringLiteral("fps")));
+    QTRY_VERIFY(!m_s->settings.gameOverrides(id).contains(cap.key));
 
     // a runner whose pin offers no switch of its own leaves the card empty again
     m_s->settings.setGameOverride(id, QStringLiteral("runner"), kStandIn);
-    QTRY_VERIFY_WITH_TIMEOUT(!page->findChild<SegmentedControl*>(QStringLiteral("runnerSetting-fps")), 5000);
-    QVERIFY2(!m_s->settings.gameOverrides(id).contains(QStringLiteral("fps")), "another runner's choice is left as it was");
+    QTRY_VERIFY_WITH_TIMEOUT(!page->findChild<SegmentedControl*>(capRow), 5000);
+    QVERIFY2(!m_s->settings.gameOverrides(id).contains(cap.key), "another runner's choice is left as it was");
 }
 
 // A long display name must not impose its whole width on the Library hero: its actions sit in the

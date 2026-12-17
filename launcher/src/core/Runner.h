@@ -14,6 +14,14 @@
 
 class QUrl;
 
+// Where a runner's switch or choice shows on Game settings: its category in the rail, in this order
+// ("category" in the catalog). A row without one, or with one this launcher does not know, is Other.
+enum class SettingCategory { Graphics, Performance, Display, Controls, Gameplay, Console, Other };
+namespace SettingCategories {
+SettingCategory fromName(const QString& name);
+QString label(SettingCategory category); // XT("Graphics"): the English name is the translation key
+}
+
 // A runner is a program that can run a game for the launcher: a third-party port that
 // we start as a separate program (we never link or copy their code). The list is curated in
 // runners/catalog.json (RunnerCatalog: fetched from main, cached, built in as the fallback): every
@@ -244,6 +252,7 @@ struct RunnerSpec {
         QStringList arguments;
         QStringList offArguments;
         bool advanced = false; // XSEmu Reloaded: listed under the runner's advanced variables
+        SettingCategory category = SettingCategory::Other; // where Game settings shows it
     };
     QList<Option> options;
     // A choice one title needs and the runner reads for that game's runs only, offered on Game
@@ -262,6 +271,7 @@ struct RunnerSpec {
         // whatever the order; {value} becomes the value. Launchers older than this field ignore it.
         QStringList runnerArguments;
         bool advanced = false; // XSEmu Reloaded: listed under the runner's advanced variables
+        SettingCategory category = SettingCategory::Other; // where Game settings shows it
     };
     QList<Setting> settings;
     // Something the runner needs on this PC before a game plays as meant, which its own program or
@@ -330,6 +340,9 @@ struct RunnerSpec {
     // Versions known not to run games as meant (a package that shipped without its files): a copy at one
     // is offered the pin as an update, and Play and Warm-up refuse it until it is updated.
     QStringList brokenVersions;
+    // Versions older than the pin whose tags sort above it, as when a repository changes its tag scheme:
+    // a copy at one is offered the pin as an update, and unlike a broken version it still plays.
+    QStringList supersededVersions;
     // Folders holding what one installed version made, inside {runnerDir}/ or {installDir}/: emptied
     // before a run or pre-cache when the installed version is not the one that last ran.
     QStringList clearOnVersionChange;
@@ -426,6 +439,7 @@ struct RunnerSpec {
     // the Linux note (experimental or supported) put first in its disclaimer. Applying it twice changes nothing more.
     RunnerSpec forLinux() const;
     bool isBrokenVersion(const QString& version) const { return !version.isEmpty() && brokenVersions.contains(version, Qt::CaseInsensitive); }
+    bool isSupersededVersion(const QString& version) const { return !version.isEmpty() && supersededVersions.contains(version, Qt::CaseInsensitive); }
     QString repoUrl() const;     // the repository's web page: https://github.com/<repo>, or <forge>/<repo>
     QString forgeName() const;   // who answers for the repository, for people: "GitHub", a named forge's name, or the forge's host
     QString downloadUrl() const; // the asset or source archive: assetUrl, else the forge's release download URL

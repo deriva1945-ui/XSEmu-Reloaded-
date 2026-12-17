@@ -181,10 +181,10 @@ void TestControllers::initTestCase()
     RunnerSpec recordedOnly = copyOf(QStringLiteral("victory-lite"), kRecordedOnly);
     recordedOnly.precache = {recorded};
 
-    // darner's frame cap, a --set after the run line, on a run fake-xsemu plays as VIctory
+    // SandBar's frame cap, a --set after the run line, on a run fake-xsemu plays as VIctory
     RunnerSpec frameCap = copyOf(QStringLiteral("victory-lite"), kFrameCap);
     frameCap.settings.clear();
-    for (const RunnerSpec::Setting& setting : entry(QStringLiteral("darner")).settings) {
+    for (const RunnerSpec::Setting& setting : entry(QStringLiteral("sandbar")).settings) {
         if (setting.key == QLatin1String("fps"))
             frameCap.settings << setting;
     }
@@ -690,7 +690,7 @@ void TestControllers::eachRunnerTakesItsOwnGameSettings()
     QVERIFY(!got.value(QStringLiteral("env")).toObject().contains(QStringLiteral("VICTORY_MOUSE_SENS")));
     m_settings->setGameOverride(game.titleId(), QStringLiteral("mouseSens"), QStringLiteral("1.5"));
 
-    // a choice taken as arguments (darner's frame cap, here on a run fake-xsemu plays) goes after the
+    // a choice taken as arguments (SandBar's frame cap, here on a run fake-xsemu plays) goes after the
     // runner's own line; another runner's choice for the game is not passed on
     const RunnerSpec& capped = *Runners::find(kFrameCap);
     const RunnerSpec::Setting* fps = setting(capped, QStringLiteral("fps"));
@@ -705,7 +705,7 @@ void TestControllers::eachRunnerTakesItsOwnGameSettings()
     for (const QJsonValue& a : got.value(QStringLiteral("args")).toArray())
         args << a.toString();
     QCOMPARE(args, (QStringList{QStringLiteral("run"), QDir::toNativeSeparators(QDir(game.folder).filePath(game.exe)), QStringLiteral("--console"),
-                                QStringLiteral("series-s"), QStringLiteral("--execute"), QStringLiteral("--set"), QStringLiteral("DARNER_FRAME_INTERVAL_US=16667")}));
+                                QStringLiteral("series-s"), QStringLiteral("--execute"), QStringLiteral("--set"), QStringLiteral("VICTORY_FRAME_INTERVAL_US=16667")}));
     QVERIFY(!got.value(QStringLiteral("env")).toObject().contains(QStringLiteral("VICTORY_MOUSE_SENS")));
     m_settings->clearGameOverride(game.titleId(), QStringLiteral("mouseSens"));
     qunsetenv("FAKE_XSEMU_RECORD");

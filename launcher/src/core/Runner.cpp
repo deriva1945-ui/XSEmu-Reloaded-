@@ -134,6 +134,7 @@ RunnerSpec RunnerSpec::forLinux() const
         // Linux pin's own name, its tag replaced, picks the Linux one (RunnerUpdate::pickAsset)
         s.assetPattern.clear();
         s.brokenVersions.clear();
+        s.supersededVersions.clear();
         for (Mirror& m : s.mirrors)
             m.assetUrl.clear();
         s.mirrors.erase(std::remove_if(s.mirrors.begin(), s.mirrors.end(), [](const Mirror& m) { return m.repo.isEmpty(); }), s.mirrors.end());
@@ -340,6 +341,31 @@ QString RunnerSpec::resolvedCacheDir() const
         return {};
     const QString d = QDir::cleanPath(QDir::fromNativeSeparators(expand(adoptedValue(cacheDir), {{QStringLiteral("runnerDir"), homeDir()}, {QStringLiteral("installDir"), installDir()}})));
     return QDir::isAbsolutePath(d) ? d : QDir(Paths::localAppDataDir()).filePath(d);
+}
+
+SettingCategory SettingCategories::fromName(const QString& name)
+{
+    static const QHash<QString, SettingCategory> names{
+        {QStringLiteral("graphics"), SettingCategory::Graphics}, {QStringLiteral("performance"), SettingCategory::Performance},
+        {QStringLiteral("display"), SettingCategory::Display},   {QStringLiteral("controls"), SettingCategory::Controls},
+        {QStringLiteral("gameplay"), SettingCategory::Gameplay}, {QStringLiteral("console"), SettingCategory::Console},
+    };
+    return names.value(name, SettingCategory::Other);
+}
+
+QString SettingCategories::label(SettingCategory category)
+{
+    // XSEmu Reloaded: translated like every visible text (the English name is the key in launcher/i18n)
+    switch (category) {
+    case SettingCategory::Graphics: return XT("Graphics");
+    case SettingCategory::Performance: return XT("Performance");
+    case SettingCategory::Display: return XT("Display");
+    case SettingCategory::Controls: return XT("Controls");
+    case SettingCategory::Gameplay: return XT("Gameplay");
+    case SettingCategory::Console: return XT("Console");
+    case SettingCategory::Other: break;
+    }
+    return XT("Other");
 }
 
 QString RunnerSpec::settingValue(const Setting& setting, const QVariantMap& overrides)

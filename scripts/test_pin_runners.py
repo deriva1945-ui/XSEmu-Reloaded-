@@ -162,6 +162,13 @@ class Decide(unittest.TestCase):
         older = dict(RELEASE, tag_name="v2026.11.27.09")
         self.assertIsNone(pin_runners.decide(self.pin, same))
         self.assertIsNone(pin_runners.decide(self.pin, older))
+        self.assertIsNone(pin_runners.refusal(self.pin, same))
+
+    def test_a_newest_release_that_sorts_below_the_pin_is_reported_not_called_current(self):
+        renamed = dict(RELEASE, tag_name="amd-4.6.1")
+        self.assertIsNone(pin_runners.decide(self.pin, renamed))
+        self.assertIn("does not sort above the pin", pin_runners.refusal(self.pin, renamed))
+        self.assertIsNone(pin_runners.refusal(self.pin, dict(renamed, prerelease=True)))
 
 
 class Order(unittest.TestCase):
@@ -935,7 +942,8 @@ class Clancy(unittest.TestCase):
 
 
 class Vodka(unittest.TestCase):
-    """The catalog's own VODKA pin: its zip keeps one name in every release, and its fetches are no pin."""
+    """The catalog's own VODKA pin: its zip keeps one name in every release, its fetches are no pin, and the
+    runtime list in its zip (fetchLists) holds the pin when a release changes it."""
 
     def setUp(self):
         self.catalog = runner_catalog.load(UPSTREAM)
@@ -978,15 +986,99 @@ class Vodka(unittest.TestCase):
         self.assertEqual(hashes, {"vodka.exe": hashlib.sha256(b"program").hexdigest(),
                                   "shader-replace/a.dxil": hashlib.sha256(b"shader").hexdigest()})
 
+    def test_it_moves_only_while_its_runtime_list_stays_the_same(self):
+        self.assertEqual(self.pin.fetch_lists, ("scripts/get-runtimes.ps1",))
+        same = dict(self.pin.inner_files, **{"vodka.exe": "ef" * 32})
+        self.assertEqual(pin_runners.changed_fetch_lists(self.pin, same), [])
+        changed = dict(same, **{"scripts/get-runtimes.ps1": "12" * 32})
+        self.assertEqual(pin_runners.changed_fetch_lists(self.pin, changed), ["scripts/get-runtimes.ps1"])
+
     def test_a_change_to_its_fetches_is_not_a_pin_change(self):
         after = copy.deepcopy(self.catalog)
         entry(after, "vodka")["fetches"][0]["url"] = "https://example.org/other.nupkg"
         self.assertFalse(pin_runners.change_is_pins(text(self.catalog), text(after)))
 
 
+class VodkaRdna(unittest.TestCase):
+    """The catalog's own vodka-rdna pin: its zip keeps one name in every release, and the files in it
+    that list its fetches (fetchLists) hold the pin when a release changes them."""
+
+    def setUp(self):
+        self.catalog = runner_catalog.load(UPSTREAM)  # XSEmu Reloaded: vodka-rdna is only in upstream's list
+        self.pin = next(p for p in pin_runners.read_pins(self.catalog) if p.runner_id == "vodka-rdna")
+        number = self.pin.tag[1:].split(".")
+        self.next_tag = "v" + ".".join(number[:-1] + [str(int(number[-1]) + 1)])
+
+    def release(self, tag: str, **extra) -> dict:
+        return dict({"tag_name": tag, "draft": False, "prerelease": False,
+                     "assets": [{"name": "vodka-rdna-win64.zip", "digest": "sha256:" + "ab" * 32},
+                                {"name": "SHA256SUMS.txt", "digest": "sha256:" + "cd" * 32}]}, **extra)
+
+    def test_the_next_release_moves_the_pin_and_keeps_its_zip_name(self):
+        self.assertEqual((self.pin.forge, self.pin.repo, self.pin.mirrors), ("", "VGLALALA/vodka-rdna", ()))
+        self.assertEqual(self.pin.asset, "vodka-rdna-win64.zip")
+        self.assertEqual(self.pin.executable, "vodka.exe")
+        moved = pin_runners.decide(self.pin, self.release(self.next_tag))
+        self.assertIsNotNone(moved)
+        self.assertEqual(moved[:2], (self.next_tag, "ab" * 32))
+        self.assertEqual(pin_runners.matching_asset(self.pin, self.release(self.next_tag))["name"], "vodka-rdna-win64.zip")
+
+    def test_a_pre_release_is_never_its_pin(self):
+        self.assertIsNone(pin_runners.decide(self.pin, self.release(self.next_tag, prerelease=True)))
+        self.assertIsNone(pin_runners.decide(self.pin, self.release(self.next_tag + "-rc.1")))
+        self.assertIsNone(pin_runners.decide(self.pin, self.release(self.next_tag, draft=True)))
+
+    def test_it_moves_only_while_the_files_listing_its_fetches_stay_the_same(self):
+        self.assertTrue(self.pin.fetch_lists)
+        self.assertTrue(set(self.pin.fetch_lists) < set(self.pin.inner_files))
+        same = dict(self.pin.inner_files, **{"vodka.exe": "ef" * 32})
+        self.assertEqual(pin_runners.changed_fetch_lists(self.pin, same), [])
+        for path in self.pin.fetch_lists:
+            self.assertEqual(pin_runners.changed_fetch_lists(self.pin, dict(same, **{path: "12" * 32})), [path])
+            self.assertEqual(pin_runners.changed_fetch_lists(self.pin, {k: v for k, v in same.items() if k != path}), [path])
+
+    def test_a_malformed_fetch_list_holds_the_pin(self):
+        for value in (1, "scripts/get-runtimes.ps1", [1], ["../x"]):
+            broken = copy.deepcopy(self.catalog)
+            entry(broken, "vodka-rdna")["fetchLists"] = value
+            pin = next(p for p in pin_runners.read_pins(broken) if p.runner_id == "vodka-rdna")
+            self.assertTrue(pin_runners.changed_fetch_lists(pin, dict(pin.inner_files)), value)
+            moved = pin_runners.rewrite(broken, [(pin, self.next_tag, "ab" * 32, pin.asset, {"vodka.exe": "ef" * 32})])
+            if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
+                self.assertFalse(pin_runners.change_is_pins(text(broken), text(moved)), value)
+
+    def test_a_rewrite_changes_its_program_but_never_a_file_listing_its_fetches(self):
+        program = pin_runners.rewrite(self.catalog, [(self.pin, self.next_tag, "ab" * 32, self.pin.asset, {"vodka.exe": "ef" * 32})])
+        self.assertTrue(pin_runners.change_is_pins(text(self.catalog), text(program)))
+        for path in self.pin.fetch_lists:
+            listed = pin_runners.rewrite(self.catalog, [(self.pin, self.next_tag, "ab" * 32, self.pin.asset, {path: "12" * 32})])
+            self.assertFalse(pin_runners.change_is_pins(text(self.catalog), text(listed)), path)
+
+    def test_a_newer_release_that_changes_its_fetch_lists_is_left(self):
+        changed = dict(self.pin.inner_files, **{self.pin.fetch_lists[0]: "12" * 32})
+        release = dict(self.release(self.next_tag), assets=[{"name": "vodka-rdna-win64.zip", "digest": "sha256:" + "ab" * 32,
+                                                             "browser_download_url": "https://example.org/vodka-rdna-win64.zip"}])
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(pin_runners, "latest_release", return_value=release), \
+                mock.patch.object(pin_runners, "moved_inner_files", return_value=changed), \
+                mock.patch.object(pin_runners, "checksum_disagrees", return_value=None):
+            path = write_catalog(d, self.catalog)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(pin_runners.main(["--file", str(path), "--only", "vodka-rdna", "--write"]), 0)
+            self.assertEqual(path.read_text(encoding="utf-8"), text(self.catalog))
+        self.assertIn(f"skip vodka-rdna: {self.next_tag} is newer, but it changes {self.pin.fetch_lists[0]}", out.getvalue())
+
+    def test_a_change_to_its_fetches_is_not_a_pin_change(self):
+        after = copy.deepcopy(self.catalog)
+        entry(after, "vodka-rdna")["fetches"][0]["url"] = "https://example.org/other.zip"
+        self.assertFalse(pin_runners.change_is_pins(text(self.catalog), text(after)))
+
+
 class Jaxe(unittest.TestCase):
     """The catalog's own jaxe pin: on the community mirror, which publishes no digest and jaxe no
-    checksum file, so its own forge's zip is hashed as downloaded; the zip is named by its tag."""
+    checksum file, so its own forge's zip is hashed as downloaded; the zip is named by its tag. Its
+    GitHub mirror, where its own launcher looks for updates, is asked only when the forge fails."""
 
     def setUp(self):
         self.catalog = runner_catalog.load(UPSTREAM)
@@ -1004,9 +1096,9 @@ class Jaxe(unittest.TestCase):
         asked = []
         return pin_runners.with_download_digest(self.pin, release, lambda url, size: asked.append((url, size)) or "ab" * 32), asked
 
-    def test_its_pin_is_on_its_forge_with_no_mirror(self):
+    def test_its_pin_is_on_its_forge_with_the_github_mirror_its_launcher_updates_from(self):
         self.assertEqual((self.pin.forge, self.pin.repo), ("https://git.gtahub.st", "MrEikka/jaxe"))
-        self.assertEqual(self.pin.mirrors, ())
+        self.assertEqual(self.pin.mirrors, (("", "JaxeMaster/Jaxe"),))
         self.assertEqual(self.pin.asset, f"jaxe-{self.pin.tag}.zip")
         self.assertEqual(self.pin.executable, "bin/jaxe.exe")
 
