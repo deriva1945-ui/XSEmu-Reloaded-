@@ -272,6 +272,9 @@ struct RunnerSpec {
         QStringList runnerArguments;
         bool advanced = false; // XSEmu Reloaded: listed under the runner's advanced variables
         SettingCategory category = SettingCategory::Other; // where Game settings shows it
+        // XSEmu Reloaded: what Default comes to, in the player's language, from the catalog's own first
+        // choice ("Default (60)" gives "60", "Off" gives "Off"); empty for an unnamed "Default"
+        QString defaultText;
     };
     QList<Setting> settings;
     // Something the runner needs on this PC before a game plays as meant, which its own program or

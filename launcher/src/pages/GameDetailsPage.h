@@ -22,6 +22,7 @@ class InfoCard;
 class Label;
 class ModsCard;
 class ElidedLabel;
+class InfoNote;
 class QScrollArea;
 class RunProfileEditor;
 class RunsWithSelector;
@@ -31,10 +32,11 @@ class Services;
 class Toggle;
 
 // Game details (Game details page): the hero band with cover, title (or the game's logo) and play
-// record; the action bar (Play / Warm up, shader state, Open folder, more); and five cards: the game's
-// facts, the shader cache as far as the launcher can tell, the last run, its artwork (ArtworkCard),
-// per-game overrides for what the game's runner takes (GameOverrides: the console, a runner's switches
-// and choices, or the XSEmu Core's settings), and the game's own run profile when it has one.
+// record; the action bar (Play / Warm up, shader state, Open folder, more); and its cards: the game's
+// facts, the shader cache as far as the launcher can tell, the last run, its mods, its artwork
+// (ArtworkCard), Game settings (how many of the runner's settings this game changed, which opens
+// GameSettingsPage; XSEmu Reloaded: with the memory assistant, larp's files, Streamline and This PC
+// under it), and the game's own run profile when it has one.
 // Reached from a cover tile; Back returns.
 class GameDetailsPage : public QWidget {
     Q_OBJECT
@@ -50,13 +52,14 @@ signals:
     void warmupRequested(const Game& game);
     void manageRunners();
     void manageMods(const QString& titleId);
+    void openSettings(const Game& game);
 
 protected:
     void resizeEvent(QResizeEvent* event) override;
 
 private:
     void refresh();
-    void refreshOverrides();
+    void refreshSettingsSummary();
     void refreshCrashes();
     void addSessionReport(const QJsonObject& report);
     void addDeepDiagnosis(const QJsonObject& report); // XSEmu Reloaded, plan 6
@@ -73,7 +76,6 @@ private:
     TuningRules::Inputs tuningInputs(const RunnerSpec* runner) const;
     TuningLog::Log& tuningLog();
     QString remedyText(const QList<GameTuning::Change>& changes) const;
-    void chooseOverride(int index, const QVariant& value);
     void refreshRunProfile();
     void requestPlay();
     void addToSteam();
@@ -99,23 +101,21 @@ private:
     ArtworkCard* m_artCard;
     ModsCard* m_mods;
     InfoCard* m_overrides;
-    Label* m_overridesNote;
+    Label* m_overridesNote; // what the card could not do, said under it
+    Label* m_settingsSummary;
+    Label* m_settingsChanged;
+    InfoNote* m_settingsNotice; // what a Runs with change did to the changed settings
+    QString m_summaryRunnerId;  // the runner the card was last shown for
     InfoCard* m_profileCard;
     Toggle* m_ownProfile;
     RunProfileEditor* m_profileEditor;
     Label* m_profileNote;
-    QList<GameOverrides::Row> m_overrideRows; // the card's rows as last refreshed
-    QList<QWidget*> m_overrideControls;       // each row's control (SegmentedControl, or QLineEdit for a number)
-    QString m_overrideError;                  // the last choice the card could not store, said in its note
-    Label* m_presetNote = nullptr;           // what the active quality preset sets
-    Label* m_consoleNote = nullptr;          // why the console row is pinned, when the runner has one preset
+    QString m_overrideError; // what the card could not do (undo a larp sync), said in its note
     QWidget* m_bar = nullptr;
     QSpacerItem* m_gapAfterActions = nullptr;
     QSpacerItem* m_gapBeforeFolder = nullptr;
     int m_barStage = 0; // 0: every label; each step above trades a label for its icon
     void applyBarStage(int stage);
-    Label* m_overrideCount = nullptr;
-    Button* m_overrideReset = nullptr;
     QString m_runLog; // the log the Last run card links to; empty when none
     ElidedLabel* m_folderPath = nullptr; // the Game card's folder row
 

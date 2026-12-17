@@ -97,8 +97,11 @@ settings and every change to them (from its F3 overlay or the launcher); the lau
 changed value per game in `%LOCALAPPDATA%\XCL\<title>\core-settings.toml` and starts the next run with
 `--settings` pointing at it.
 
-Game details' **Per-game overrides** card (`src/core/GameOverrides`) shows what the game's runner
-takes, each row labelled, with Default meaning "don't override". Every runner gets the console. A
+**Game settings** (`src/pages/GameSettingsPage`, opened from Game details' Game settings card, which
+sums up how many settings the game changed) shows what the game's runner takes (`src/core/GameOverrides`),
+by category with a search over names and launch variables and a Modified only view with Reset all;
+each row is labelled, with Default meaning "don't override". A runner's advanced variables wait for
+Show advanced, and a choice larp's F10 menu changes too says so. Every runner gets the console. A
 runner from the catalog adds its switches (`options`; Default is the switch as set on the Runners
 page, which stays the default for every game; a game's own choice is kept in its overrides under
 `option/<runner>/<key>`) and its per-game `settings`. The protocol Core adds the overlay at start, the

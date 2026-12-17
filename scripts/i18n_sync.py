@@ -92,6 +92,13 @@ def collect() -> list[str]:
                     label = choice.get("label", "")
                     if " " in label:
                         add(label, raw=True)
+                # XSEmu Reloaded: what Default comes to, as Game settings shows it (RunnerCatalog's
+                # defaultChoiceText): "Default (off)" gives "off" when it is words
+                first = (item.get("choices") or [{}])[0].get("label", "")
+                if first.startswith("Default (") and first.endswith(")"):
+                    first = first[len("Default ("):-1]
+                if first != "Default" and re.search(r"[A-Za-z]{2}|'", first):
+                    add(first, raw=True)
         for channel in runner.get("channels", []):
             add(channel.get("label", ""), raw=True)
     # XSEmu Reloaded, plan 5: what Analyze my PC proposes, and why

@@ -48,6 +48,13 @@ void SearchBox::applyTheme()
     update();
 }
 
+void SearchBox::setHint(const QString& hint)
+{
+    m_hint = hint;
+    relayout();
+    update();
+}
+
 QRect SearchBox::clearRect() const
 {
     return QRect(width() - 8 - 16, (height() - 16) / 2, 16, 16);
@@ -61,7 +68,7 @@ void SearchBox::resizeEvent(QResizeEvent*)
 void SearchBox::relayout()
 {
     const int left = 10 + 14 + 8;
-    const int right = 8 + (m_edit->text().isEmpty() ? QFontMetrics(Theme::mono(11)).horizontalAdvance(XT("Ctrl K")) : 16) + 8;
+    const int right = 8 + (m_edit->text().isEmpty() ? QFontMetrics(Theme::mono(11)).horizontalAdvance(m_hint.isEmpty() ? XT("Ctrl K") : m_hint) : 16) + 8;
     m_edit->setGeometry(left, 0, width() - left - right, height());
 }
 
@@ -110,7 +117,7 @@ void SearchBox::paintEvent(QPaintEvent*)
     if (m_edit->text().isEmpty()) {
         p.setFont(Theme::mono(11));
         p.setPen(c.text3);
-        p.drawText(QRect(0, 0, width() - 8, height()), Qt::AlignVCenter | Qt::AlignRight, XT("Ctrl K"));
+        p.drawText(QRect(0, 0, width() - 8, height()), Qt::AlignVCenter | Qt::AlignRight, m_hint.isEmpty() ? XT("Ctrl K") : m_hint);
     } else {
         Icon::paint(p, clearRect(), QStringLiteral("close"), c.text3, 12);
     }

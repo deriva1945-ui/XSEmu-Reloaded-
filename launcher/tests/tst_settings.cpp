@@ -418,7 +418,7 @@ void TestSettings::titleConfigAtLaunch()
     QCOMPARE(after.value(QStringLiteral("log_level")).toString(), QStringLiteral("debug"));
     QVERIFY(QFileInfo(LaunchConfig::crashDumpDir(id)).isDir());
 
-    // a per-game choice made on Game details (the overrides store) survives the launch rewrite;
+    // a per-game choice made on Game settings (the overrides store) survives the launch rewrite;
     // launcher-only choices stay out of xcl.toml
     s.setGameOverride(id, QStringLiteral("device_type"), QStringLiteral("anaconda"));
     s.setGameOverride(id, QStringLiteral("log_level"), QStringLiteral("trace"));
@@ -428,7 +428,7 @@ void TestSettings::titleConfigAtLaunch()
     QCOMPARE(chosen.value(QStringLiteral("device_type")).toString(), QStringLiteral("anaconda"));
     QCOMPARE(chosen.value(QStringLiteral("log_level")).toString(), QStringLiteral("trace"));
     QVERIFY(!chosen.contains(QStringLiteral("runner")));
-    // Use defaults clears the store; the next launch writes the defaults back
+    // Reset all clears the store; the next launch writes the defaults back
     for (const char* key : {"device_type", "log_level", "runner"})
         s.clearGameOverride(id, QLatin1String(key));
     QVERIFY(LaunchConfig::prepareTitle(s, id));
@@ -436,7 +436,7 @@ void TestSettings::titleConfigAtLaunch()
     QCOMPARE(cfg.values().value(QStringLiteral("log_level")).toString(), QStringLiteral("debug"));
 
     // a runner gets the console from the same store: a Series X override with no xcl.toml at all,
-    // and after Use defaults the default, whatever a stale xcl.toml still says
+    // and after Reset all the default, whatever a stale xcl.toml still says
     const QString other = QStringLiteral("Runner.Only");
     QVERIFY(!QFileInfo::exists(Paths::xclToml(other)));
     s.setGameOverride(other, QStringLiteral("device_type"), QStringLiteral("anaconda"));

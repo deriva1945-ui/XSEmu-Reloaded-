@@ -62,6 +62,25 @@ bool isHttps(const QString& url)
     return u.isValid() && u.scheme() == QLatin1String("https") && !u.host().isEmpty();
 }
 
+// XSEmu Reloaded: what a setting's first choice says Default comes to, from its catalog (English) label:
+// "Default (60)" gives "60", "Default (off)" "Off" in the player's language, "Off" itself, and an
+// unnamed "Default" nothing. A fragment that is words (two letters in a row, or an apostrophe) is
+// translated; i18n_sync.py collects those with the same rule. Never read back out of a translated label.
+QString defaultChoiceText(const QString& label)
+{
+    static const QRegularExpression wordy(QStringLiteral("[A-Za-z]{2}|'"));
+    QString text = label;
+    if (label == QLatin1String("Default"))
+        return {};
+    if (label.startsWith(QLatin1String("Default (")) && label.endsWith(QLatin1Char(')')))
+        text = label.mid(9, label.size() - 10);
+    if (text.contains(wordy))
+        text = XTs(text);
+    if (!text.isEmpty())
+        text[0] = text[0].toUpper();
+    return text;
+}
+
 // A path inside an install or a checkout: relative, and never out of it.
 bool isInside(const QString& path)
 {
@@ -563,6 +582,8 @@ QString readRunner(const QJsonObject& o, RunnerSpec* out)
                 ch.failField(QStringLiteral("value"), QStringLiteral("is missing"));
             setting.values << ch.str("value");
             st.fail(ch.problem());
+            if (setting.labels.size() == 1)
+                setting.defaultText = defaultChoiceText(label);
         }
         r.fail(st.problem());
         s.settings << setting;

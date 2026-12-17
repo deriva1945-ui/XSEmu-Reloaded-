@@ -340,6 +340,7 @@ void Sidebar::setCurrent(Page page)
     switch (page) {
     case Page::Library:
     case Page::GameDetails:
+    case Page::GameSettings:
         m_library->setChecked(true);
         break;
     case Page::Runners:

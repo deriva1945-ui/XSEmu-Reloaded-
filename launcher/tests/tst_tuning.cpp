@@ -234,23 +234,23 @@ private slots:
         QVERIFY(!cacheCostText(CacheCost::Full).isEmpty());
     }
 
-    void larpsAdvancedVariablesComeLast()
+    // Game settings: larp's advanced variables are rows marked advanced, which wait for Show advanced
+    void larpsAdvancedVariablesAreMarked()
     {
         const RunnerSpec* larp = Runners::find(QStringLiteral("larp"));
         QVERIFY(larp);
         QTemporaryDir dir;
         AppSettings settings(dir.filePath(QStringLiteral("settings.ini")));
         const QList<GameOverrides::Row> rows = GameOverrides::rows(settings, kTitle, larp);
-        int firstAdvanced = -1;
+        int advanced = 0;
         QStringList keys;
-        for (int i = 0; i < rows.size(); ++i) {
-            keys << rows[i].key;
-            if (rows[i].group.contains(QStringLiteral("advanced")) && firstAdvanced < 0)
-                firstAdvanced = i;
-            if (firstAdvanced >= 0)
-                QVERIFY2(rows[i].group.contains(QStringLiteral("advanced")), qPrintable(rows[i].key));
+        for (const GameOverrides::Row& row : rows) {
+            keys << row.key;
+            advanced += row.advanced ? 1 : 0;
+            QCOMPARE(row.group.contains(QStringLiteral("advanced")), false); // no group of their own
+            QCOMPARE(GameOverrides::listed(row, false, false), !row.advanced);
         }
-        QVERIFY(firstAdvanced > 0);
+        QVERIFY(advanced > 0 && advanced < rows.size());
         QVERIFY(keys.contains(QStringLiteral("keptMips")));
         QVERIFY(keys.contains(QStringLiteral("controls")));
         QVERIFY(keys.contains(AppSettings::gameOptionKey(QStringLiteral("larp"), QStringLiteral("preload"))));

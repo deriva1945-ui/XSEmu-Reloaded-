@@ -10,6 +10,8 @@
 #include "TitleConfig.h"
 
 #include <QJsonObject>
+#include <QLocale>
+#include <QRegularExpression>
 
 #include <algorithm>
 #include <cmath>
@@ -28,7 +30,8 @@ bool sameValue(const QVariant& a, const QVariant& b)
     return std::abs(a.toDouble() - b.toDouble()) < 1e-6;
 }
 
-QString onOff(bool on) { return on ? QStringLiteral("On") : QStringLiteral("Off"); }
+// On or Off, for the player to read
+QString onOffText(bool on) { return on ? XT("On") : XT("Off"); }
 
 QString numberText(double value, bool integer)
 {
@@ -55,9 +58,58 @@ void pick(Row& row, const QVariant& stored)
 Row onOffRow(Kind kind, const QString& key, const QString& label, const QString& help, bool byDefault)
 {
     Row row{kind, key, {}, label, help};
-    row.labels = {XT("Default (%1)").arg(onOff(byDefault)), QStringLiteral("On"), QStringLiteral("Off")};
+    row.labels = {XT("Default (%1)").arg(onOffText(byDefault)), QStringLiteral("On"), QStringLiteral("Off")};
     row.values = {QVariant(), true, false};
+    row.switchDefault = byDefault;
+    row.defaultText = onOffText(byDefault);
     return row;
+}
+
+// The variables an option sets, else the arguments it passes ("--" only splits the runner's from the game's)
+QString optionLaunch(const RunnerSpec::Option& option)
+{
+    QStringList names;
+    for (const auto& [name, value] : option.environment)
+        names << name;
+    if (!names.isEmpty())
+        return names.join(QStringLiteral(", "));
+    QStringList args = option.arguments.isEmpty() ? option.offArguments : option.arguments;
+    args.removeAll(QStringLiteral("--"));
+    return args.join(QLatin1Char(' '));
+}
+
+QString settingLaunch(const RunnerSpec::Setting& setting)
+{
+    if (!setting.variable.isEmpty())
+        return setting.variable;
+    return (setting.runnerArguments + setting.arguments).join(QLatin1Char(' '));
+}
+
+// The Core groups its settings by subsystem; the rail groups them by what a player looks for
+SettingCategory coreCategory(const QString& group)
+{
+    if (group == QLatin1String("GPU"))
+        return SettingCategory::Graphics;
+    if (group == QLatin1String("Present") || group == QLatin1String("Window") || group == QLatin1String("Overlay"))
+        return SettingCategory::Display;
+    if (group == QLatin1String("Input"))
+        return SettingCategory::Controls;
+    if (group == QLatin1String("System"))
+        return SettingCategory::Console;
+    return SettingCategory::Other;
+}
+
+bool sameRow(const Row& a, const Row& b)
+{
+    return a.kind == b.kind && a.key == b.key;
+}
+
+// "A", "A and B", "A, B and C", "A, B and 3 more", in the player's language
+QString listedText(const QStringList& items)
+{
+    if (items.size() <= 3)
+        return QLocale().createSeparatedList(items);
+    return QLocale().createSeparatedList({items.at(0), items.at(1), XT("%1 more").arg(items.size() - 2)});
 }
 
 // A Core setting as a row, or nothing for a type the card has no control for.
@@ -66,13 +118,19 @@ std::optional<Row> coreRow(const Protocol::SettingDef& def, const QVariant& stor
     using T = Protocol::SettingType;
     Row row{Kind::Core, def.id, def.group, def.label.isEmpty() ? def.id : def.label, {}};
     row.help = def.help.isEmpty() ? def.id : QStringLiteral("%1 (%2)").arg(def.help, def.id);
+    row.category = coreCategory(def.group);
+    row.launch = def.id;
+    row.defaultFrom = DefaultFrom::Core;
     switch (def.type) {
     case T::Bool:
-        row.labels = {XT("Default (%1)").arg(onOff(def.defaultValue.toBool())), QStringLiteral("On"), QStringLiteral("Off")};
+        row.labels = {XT("Default (%1)").arg(onOffText(def.defaultValue.toBool())), QStringLiteral("On"), QStringLiteral("Off")};
         row.values = {QVariant(), true, false};
+        row.switchDefault = def.defaultValue.toBool();
+        row.defaultText = onOffText(row.switchDefault);
         pick(row, stored);
         return row;
     case T::Choice:
+        row.defaultText = def.defaultValue.toString();
         row.labels = {XT("Default (%1)").arg(def.defaultValue.toString())};
         row.values = {QVariant()};
         for (const QString& option : def.options) {
@@ -88,6 +146,7 @@ std::optional<Row> coreRow(const Protocol::SettingDef& def, const QVariant& stor
         row.min = def.min.value_or(0);
         row.max = def.max.value_or(row.integer ? 2147483647.0 : 1e9);
         const QString unit = def.unit.isEmpty() ? QString() : QLatin1Char(' ') + def.unit;
+        row.defaultText = numberText(def.defaultValue.toDouble(), row.integer) + unit;
         row.numberDefault = XT("Default (%1%2)").arg(numberText(def.defaultValue.toDouble(), row.integer), unit);
         if (stored.isValid() && stored.canConvert<double>() && stored.typeId() != QMetaType::QString && stored.typeId() != QMetaType::Bool)
             row.number = stored;
@@ -101,7 +160,7 @@ std::optional<Row> coreRow(const Protocol::SettingDef& def, const QVariant& stor
 
 }
 
-QList<Row> rows(const AppSettings& settings, const QString& titleId, const RunnerSpec* runner)
+QList<Row> rows(const AppSettings& settings, const QString& titleId, const RunnerSpec* runner, const QSet<QString>& f10)
 {
     const QVariantMap chosen = settings.gameOverrides(titleId);
     QList<Row> out;
@@ -111,6 +170,9 @@ QList<Row> rows(const AppSettings& settings, const QString& titleId, const Runne
     console.labels = {deviceDefault == QLatin1String("anaconda") ? QStringLiteral("Default (X)") : QStringLiteral("Default (S)"), QStringLiteral("Series S"),
                       XT("Series X")};
     console.values = {QVariant(), QStringLiteral("lockhart"), QStringLiteral("anaconda")};
+    console.category = SettingCategory::Console;
+    console.defaultFrom = DefaultFrom::Settings;
+    console.defaultText = deviceDefault == QLatin1String("anaconda") ? XT("Series X") : QStringLiteral("Series S");
     const QVariant device = chosen.value(console.key);
     pick(console, device.isValid() && !sameValue(device, deviceDefault) ? device : QVariant());
     out << console;
@@ -119,31 +181,35 @@ QList<Row> rows(const AppSettings& settings, const QString& titleId, const Runne
 
     if (!runner->speaksCoreProtocol()) {
         const QHash<QString, bool> runnerWide = settings.runnerOptions(runner->id);
-        // XSEmu Reloaded: the runner's advanced variables come last, under their own heading
-        for (const bool advanced : {false, true}) {
-            const QString group = advanced ? XT("%1: advanced variables").arg(runner->name) : runner->name;
-            for (const RunnerSpec::Option& option : runner->options) {
-                if (option.advanced != advanced)
-                    continue;
-                // XSEmu Reloaded: a switch that can close the game at its start says so (GameTuning)
-                const QString risk = GameTuning::riskyOptionWhy(runner->id, option.key);
-                Row row = onOffRow(Kind::RunnerOption, AppSettings::gameOptionKey(runner->id, option.key), option.label,
-                                   risk.isEmpty() ? option.description : option.description + QLatin1Char(' ') + risk,
-                                   RunnerSpec::optionOn(option, runnerWide));
-                row.group = group;
-                pick(row, chosen.value(row.key));
-                out << row;
-            }
-            for (const RunnerSpec::Setting& setting : runner->settings) {
-                if (setting.advanced != advanced)
-                    continue;
-                Row row{Kind::RunnerSetting, setting.key, group, setting.label, setting.description, setting.labels};
-                for (const QString& value : setting.values)
-                    row.values << (value.isEmpty() ? QVariant() : QVariant(value));
-                const QString value = RunnerSpec::settingValue(setting, chosen);
-                row.current = value.isEmpty() ? 0 : int(setting.values.indexOf(value));
-                out << row;
-            }
+        // XSEmu Reloaded: the runner's advanced variables are rows like the others, marked advanced
+        // (Game settings lists them once Show advanced is on), in the catalog's order
+        for (const RunnerSpec::Option& option : runner->options) {
+            // XSEmu Reloaded: a switch that can close the game at its start says so (GameTuning)
+            const QString risk = GameTuning::riskyOptionWhy(runner->id, option.key);
+            Row row = onOffRow(Kind::RunnerOption, AppSettings::gameOptionKey(runner->id, option.key), option.label,
+                               risk.isEmpty() ? option.description : option.description + QLatin1Char(' ') + risk,
+                               RunnerSpec::optionOn(option, runnerWide));
+            row.group = runner->name;
+            row.category = option.category;
+            row.f10 = f10.contains(option.key);
+            row.launch = row.f10 ? QStringLiteral("settings.ini") : optionLaunch(option);
+            row.defaultFrom = DefaultFrom::RunnersPage;
+            row.advanced = option.advanced;
+            pick(row, chosen.value(row.key));
+            out << row;
+        }
+        for (const RunnerSpec::Setting& setting : runner->settings) {
+            Row row{Kind::RunnerSetting, setting.key, runner->name, setting.label, setting.description, setting.labels};
+            row.category = setting.category;
+            row.f10 = f10.contains(setting.key);
+            row.launch = row.f10 ? QStringLiteral("settings.ini") : settingLaunch(setting);
+            row.defaultText = setting.defaultText;
+            row.advanced = setting.advanced;
+            for (const QString& value : setting.values)
+                row.values << (value.isEmpty() ? QVariant() : QVariant(value));
+            const QString value = RunnerSpec::settingValue(setting, chosen);
+            row.current = value.isEmpty() ? 0 : int(setting.values.indexOf(value));
+            out << row;
         }
         return out;
     }
@@ -151,6 +217,9 @@ QList<Row> rows(const AppSettings& settings, const QString& titleId, const Runne
     if (runner->canOverlay) {
         Row overlay = onOffRow(Kind::Launcher, QStringLiteral("overlay"), XT("Overlay at start"),
                                XT("Opens the F3 overlay when the game starts"), settings.overlayDefault());
+        overlay.category = SettingCategory::Display;
+        overlay.launch = overlay.key;
+        overlay.defaultFrom = DefaultFrom::Settings;
         pick(overlay, chosen.value(overlay.key));
         out << overlay;
     }
@@ -159,6 +228,10 @@ QList<Row> rows(const AppSettings& settings, const QString& titleId, const Runne
         preset.labels << p.label;
         preset.values << p.key;
     }
+    preset.category = SettingCategory::Graphics;
+    preset.launch = QStringLiteral("XCL_UPSCALER, XCL_DLSS_MODE");
+    preset.defaultFrom = DefaultFrom::Core;
+    preset.defaultText = QStringLiteral("Blit");
     preset.enabled = GraphicsPreset::supported();
     if (preset.enabled)
         pick(preset, chosen.value(preset.key));
@@ -214,6 +287,91 @@ bool choose(AppSettings& settings, const QString& titleId, const Row& row, const
     else
         settings.clearGameOverride(titleId, row.key);
     return true;
+}
+
+bool Row::isSwitch() const
+{
+    return !isNumber && values.size() == 3 && !values[0].isValid() && values[1].typeId() == QMetaType::Bool && values[1].toBool()
+           && values[2].typeId() == QMetaType::Bool && !values[2].toBool();
+}
+
+QString valueText(const Row& row)
+{
+    if (row.isNumber)
+        return row.number.isValid() ? numberText(row.number.toDouble(), row.integer) : row.defaultText;
+    if (row.isSwitch())
+        return onOffText(row.switchOn());
+    if (row.current > 0)
+        return row.labels.value(row.current);
+    return row.defaultText.isEmpty() ? row.labels.value(0) : row.defaultText;
+}
+
+bool matches(const Row& row, const QString& query)
+{
+    const QString haystack = row.label + QLatin1Char(' ') + row.launch + QLatin1Char(' ') + row.key;
+    const QStringList words = query.split(QRegularExpression(QStringLiteral("\\s+")), Qt::SkipEmptyParts);
+    return std::all_of(words.begin(), words.end(), [&](const QString& word) { return haystack.contains(word, Qt::CaseInsensitive); });
+}
+
+bool listed(const Row& row, bool modifiedOnly, bool showAdvanced)
+{
+    if (modifiedOnly && !row.overridden())
+        return false;
+    return !row.advanced || showAdvanced || modifiedOnly;
+}
+
+QList<Category> categories(const QList<Row>& rows, const QString& query, bool modifiedOnly, bool showAdvanced)
+{
+    QList<Category> out;
+    for (int c = int(SettingCategory::Graphics); c <= int(SettingCategory::Other); ++c) {
+        Category category{SettingCategory(c)};
+        for (const Row& row : rows) {
+            if (row.category != category.category || !matches(row, query) || !listed(row, modifiedOnly, showAdvanced))
+                continue;
+            ++category.rows;
+            category.modified += row.overridden() ? 1 : 0;
+        }
+        if (category.rows > 0)
+            out << category;
+    }
+    return out;
+}
+
+RunnerSwitch runnerSwitch(const AppSettings& settings, const QString& titleId, const RunnerSpec* from, const RunnerSpec* to)
+{
+    RunnerSwitch out;
+    if (!from || !to || from->id == to->id)
+        return out;
+    QList<Row> before = rows(settings, titleId, from);
+    const QList<Row> after = rows(settings, titleId, to);
+    const auto changed = [](const Row& row) { return row.overridden() && row.kind != Kind::Console; };
+    before.removeIf([&](const Row& row) { return !changed(row); });
+    for (const Row& row : after) {
+        if (changed(row) && std::any_of(before.begin(), before.end(), [&](const Row& b) { return sameRow(b, row); }))
+            out.kept << row;
+    }
+    for (const Row& row : before) {
+        if (std::none_of(out.kept.begin(), out.kept.end(), [&](const Row& k) { return sameRow(k, row); }))
+            out.left << row;
+    }
+    return out;
+}
+
+QString switchNotice(const RunnerSwitch& change, const QString& fromName, const QString& toName)
+{
+    QStringList kept;
+    for (const Row& row : change.kept)
+        kept << QStringLiteral("%1 (%2)").arg(row.label, valueText(row));
+    QStringList left;
+    for (const Row& row : change.left)
+        left << row.label;
+    QStringList out;
+    if (!kept.isEmpty())
+        out << XT("%1 kept %2.").arg(toName, listedText(kept));
+    if (!left.isEmpty())
+        out << (left.size() == 1 ? XT("%1 is saved for %2 and won't apply here.") : XT("%1 are saved for %2 and won't apply here."))
+                   .arg(listedText(left), fromName);
+    return out.join(QLatin1Char(' '));
 }
 
 QJsonArray fallbackCoreSchema()

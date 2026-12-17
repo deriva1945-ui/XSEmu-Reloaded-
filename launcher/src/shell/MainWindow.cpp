@@ -14,6 +14,7 @@
 #include "core/DiscordPresence.h"
 #include "pages/FirstLaunchPage.h"
 #include "pages/GameDetailsPage.h"
+#include "pages/GameSettingsPage.h"
 #include "pages/ImportSettingsDialog.h"
 #include "pages/LibraryPage.h"
 #include "pages/SettingsPage.h"
@@ -63,6 +64,7 @@ MainWindow::MainWindow(Services& services, QWidget* parent)
     , m_floating(new FloatingBar(services))
     , m_settings(new SettingsPage(services))
     , m_details(new GameDetailsPage(services))
+    , m_gameSettings(new GameSettingsPage(services))
     , m_firstLaunch(new FirstLaunchPage(services))
     , m_inGame(new InGameView(services))
     , m_tv(new TvMode(services))
@@ -92,6 +94,7 @@ MainWindow::MainWindow(Services& services, QWidget* parent)
     m_pages->addWidget(m_mods);
     m_pages->addWidget(m_settings);
     m_pages->addWidget(m_details);
+    m_pages->addWidget(m_gameSettings);
 
     m_modes->insertWidget(SetupMode, m_firstLaunch);
     m_modes->insertWidget(ShellMode, m_shell);
@@ -143,6 +146,9 @@ MainWindow::MainWindow(Services& services, QWidget* parent)
     connect(m_library, &LibraryPage::warmupRequested, this, warmUp);
     connect(m_details, &GameDetailsPage::warmupRequested, this, warmUp);
     connect(m_details, &GameDetailsPage::manageRunners, this, [this] { showPage(Page::Runners); });
+    connect(m_details, &GameDetailsPage::openSettings, this, &MainWindow::showGameSettings);
+    connect(m_gameSettings, &GameSettingsPage::back, this, [this] { showGameDetails(m_gameSettings->game()); });
+    connect(m_gameSettings, &GameSettingsPage::manageRunners, this, [this] { showPage(Page::Runners); });
     connect(m_runners, &RunnersPage::manageMods, this, [this] { showPage(Page::Mods); });
     connect(m_details, &GameDetailsPage::manageMods, this, [this](const QString& titleId) {
         m_mods->showGame(titleId);
@@ -200,7 +206,12 @@ MainWindow::MainWindow(Services& services, QWidget* parent)
     });
 
     SettingsImport::install(
-        this, m_s, [this] { return m_pages->currentWidget() == m_details ? m_details->game().titleId() : QString(); },
+        this, m_s,
+        [this] {
+            if (m_pages->currentWidget() == m_gameSettings)
+                return m_gameSettings->game().titleId();
+            return m_pages->currentWidget() == m_details ? m_details->game().titleId() : QString();
+        },
         [this] { return !m_inGameMode && m_s.settings.firstLaunchDone(); });
 
 #ifndef Q_OS_WIN
@@ -233,6 +244,7 @@ void MainWindow::showPage(Page page)
     case Page::Mods: Motion::switchTo(m_pages, m_mods); break;
     case Page::Settings: Motion::switchTo(m_pages, m_settings); break;
     case Page::GameDetails: Motion::switchTo(m_pages, m_details); break;
+    case Page::GameSettings: Motion::switchTo(m_pages, m_gameSettings); break;
     }
     m_sidebar->setCurrent(page);
     if (m_inGameMode)
@@ -244,7 +256,14 @@ void MainWindow::showPage(Page page)
 void MainWindow::showGameDetails(const Game& game)
 {
     m_details->setGame(game);
+    m_gameSettings->setGame(game); // so it follows the game's runner from here on, for its Runs with note
     showPage(Page::GameDetails);
+}
+
+void MainWindow::showGameSettings(const Game& game)
+{
+    m_gameSettings->setGame(game);
+    showPage(Page::GameSettings);
 }
 
 void MainWindow::play(const Game& game)
