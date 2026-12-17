@@ -20,6 +20,20 @@ El mod menu AlicuecanoV6 lleva su propio registro en su paquete (`mods/Alicuecan
   «Usar también con…» junto al menú en Mods. Sin ese sí, el juego arranca sin el menú.
 - **La revisión del PC reconoce Intel Arc**: recomienda larp para Intel Arc en la serie B y avisa de que
   las tarjetas de la serie A no sirven.
+- **Opciones nuevas de VODKA v0.7.5**: idioma del juego, tearing, cola de cómputo asíncrono, VSync,
+  ocultar la barra de compilación, arreglos del clima y de la lluvia y mandos de PlayStation por SDL,
+  cada una con su valor por defecto como en el launcher de VODKA.
+- **Instalar va más rápido** y, si a un runner le faltan sus runtimes, la página Runners ofrece
+  «Reparar».
+- **Runners en una línea**: cada runner ocupa una fila que se despliega para ver sus detalles, con
+  «Desplegar todo» / «Plegar todo». Las listas se desplazan también con el dedo en pantallas táctiles.
+- **Ajustes del juego, en su propia página**: se abre desde los detalles del juego, por categorías, con
+  búsqueda por nombre o variable de lanzamiento, «Solo cambiados» y «Restablecer todo». Las variables
+  avanzadas esperan a «Mostrar avanzadas», y lo que también cambia el menú F10 lo dice. Al cambiar de
+  runner, se avisa de qué ajustes se mantienen y cuáles quedan guardados para el anterior.
+- **Partidas de vodka-rdna**: la detección las encuentra para importarlas (se copian, nunca se mueven).
+
+Parte de este bloque viene de XSEmu upstream (v0.7.4–v0.7.8), portado cambio a cambio.
 
 ## 1.1.0 (11 de diciembre de 2026)
 

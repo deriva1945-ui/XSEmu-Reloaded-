@@ -1108,6 +1108,6 @@ void GameSettingsPage::resetShown()
             failed << row.label;
     }
     m_error = failed.isEmpty() ? QString()
-                               : XT("Could not reset %1 in %2.").arg(failed.join(XT(", ")), QDir::toNativeSeparators(Paths::coreSettingsToml(m_game.titleId())));
+                               : XT("Could not reset %1 in %2.").arg(QLocale().createSeparatedList(failed), QDir::toNativeSeparators(Paths::coreSettingsToml(m_game.titleId())));
     refreshSoon();
 }

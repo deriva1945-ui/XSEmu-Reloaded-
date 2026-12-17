@@ -1,0 +1,97 @@
+%1 more
+%1 kept %2.
+%1 is saved for %2 and won't apply here.
+%1 are saved for %2 and won't apply here.
+Performance
+Gameplay
+Other
+Open game settings
+Switched to %1. %2
+No changes
+%1 changed
+%1 · Runs with %2
+%1 · No runner picked
+Every setting is at its default for this game.
+Runners page: %1
+Uses the Runners page setting
+Settings: %1
+Uses the Settings page setting
+Core default
+Default: %1
+Runner default
+Runners page
+Settings page
+The runner's own
+Modified only
+Search by setting or launch variable
+Ctrl F
+Show advanced
+Categories
+Setting
+Other games and global runner settings will stay the same.
+Saved
+Switched to %1
+Changes apply to %1 at next launch.
+ Pick a runner for this game to start it.
+ The XSEmu Core reads them from %1, where changes made in F3 land too.
+No match
+%1 modified
+No setting matches “%1”.
+1 modified setting
+%1 modified settings
+Reset all %1
+Reset %1 for %2?
+this setting
+these %1 settings
+Reset 1 setting
+Reset %1 settings
+Nothing is changed for %1: every setting is at its default.
+No changed setting matches “%1”.
+ Reset restores the default.
+Every game gets these switches as set here. A game's own Game settings, opened from its details page, can set them for that game alone.
+Repair
+Hide %1's details
+Show %1's details
+The installed version
+The version Install gets
+Setup failed
+Setup needed
+Needs %1
+Collapse all
+Expand all
+auto
+off
+Hide the compile progress bar
+LARP_HIDE_PIPELINE_BANNER=1: hides the bar that shows pipelines compiling; they go on compiling in the background. Off by default, as in VODKA's own launcher.
+VSync
+LARP_VSYNC=1: each frame waits for the display's refresh: no tearing, but more input delay. Off by default, as in VODKA's own launcher.
+Weather fix
+LARP_WEATHER_FIX=1: sov87's fix for weather that stays stuck and seasons that do not move on, built into vodka.exe. Experimental, and off by default, as in VODKA's own launcher.
+Rain fix
+LARP_RAIN_FIX=1: brings back rain that is missing in free roam, on the game build VODKA supports; missions and cutscenes keep their own weather, and F10's Rain Fix override takes over while playing. Experimental, and off by default, as in VODKA's own launcher.
+PlayStation pads through SDL
+LARP_DS_SDL=1: a DualSense or DualShock 4 is read through SDL3 instead of VODKA's own reader; try it when the pad does not respond. The adaptive trigger settings act only through VODKA's own reader. Off by default (VODKA's launcher's Auto).
+F10's
+the game's
+the card's
+Tearing
+LARP_NO_TEARING: by default frames show as soon as they are ready, tearing allowed, for less input delay; Off presents them without tearing, for when horizontal tear lines show. Default: allowed, as in VODKA's own launcher.
+Default (allowed)
+allowed
+Async compute queue
+LARP_ASYNC_COMPUTE: compute work runs on a queue of its own beside the drawing, which can make frames smoother; turn it off if the graphics driver crashes. Default: on, as in VODKA's own launcher.
+Default (on)
+on
+Game language
+LARP_GAME_LANGUAGE: the language the console tells the game to use. Default: Windows' own language.
+Default (Windows')
+Spanish (Spain)
+Spanish (Latin America)
+Portuguese (Brazil)
+Portuguese (Portugal)
+Chinese (Simplified)
+Chinese (Traditional)
+Windows'
+on with a DualSense
+strong
+on over USB
