@@ -337,35 +337,40 @@
           "label": "F10 menu in the launcher's language",
           "description": "LARP_LANGUAGE: larp's F10 menu starts in XSEmu Reloaded's language (English where larp has none yet: Japanese and Korean). Off, larp keeps the language chosen in its own menu.",
           "on": true,
-          "environment": ["LARP_LANGUAGE={larpLanguage}"]
+          "environment": ["LARP_LANGUAGE={larpLanguage}"],
+          "category": "display"
         },
         {
           "key": "streamBudget",
           "label": "Lower stream budget (2000 MB)",
           "description": "--stream-budget 2000: the title's budget for streamed textures and geometry, for a card whose memory fills (the VRAM row of the F9 panel). The title's own is 6236 MB as a Series X and 3977 MB as a Series S; it drops texture detail to fit. Off, this fork lowers it by itself on cards with less than 10 GB.",
           "on": false,
-          "arguments": ["--stream-budget", "2000"]
+          "arguments": ["--stream-budget", "2000"],
+          "category": "performance"
         },
         {
           "key": "hdr",
           "label": "HDR10",
           "description": "LARP_HDR=1: HDR10 output while Windows HDR is on (the package's launch script has it commented out).",
           "on": false,
-          "environment": ["LARP_HDR=1"]
+          "environment": ["LARP_HDR=1"],
+          "category": "graphics"
         },
         {
           "key": "mfgUnlocker",
           "label": "Multi frame generation unlocker",
           "description": "LARP_MFG_UNLOCKER=1: larp's own unlocker for DLSS multi frame generation (2x to 6x on RTX 40 and 50 cards). Kept in larp's own menu_style.ini for this game (mfg_unlocker), so the MFG Unlocker toggle in the F10 menu shows the same value, and a change there shows here. The F10 menu also loads an unlocker DLL from an mfg\\ folder when one is there.",
           "on": false,
-          "environment": ["LARP_MFG_UNLOCKER=1"]
+          "environment": ["LARP_MFG_UNLOCKER=1"],
+          "category": "graphics"
         },
         {
           "key": "skipIntro",
           "label": "Skip intro videos",
           "description": "Starts at the title's first interactive screen (its own -skipToIIS argument), as the package's launch script does unless asked to keep the intro.",
           "on": true,
-          "arguments": ["--", "-skipToIIS"]
+          "arguments": ["--", "-skipToIIS"],
+          "category": "gameplay"
         },
         {
           "key": "preload",
@@ -373,7 +378,8 @@
           "description": "LARP_PRELOAD=1: larp reads the title's data ahead at start, for fewer hitches while playing, at the cost of a longer start and more memory.",
           "on": false,
           "environment": ["LARP_PRELOAD=1"],
-          "advanced": true
+          "advanced": true,
+          "category": "performance"
         },
         {
           "key": "keepPipelines",
@@ -381,7 +387,8 @@
           "description": "LARP_KEEP_GRAPHICS_PIPELINES=1: larp never frees a graphics pipeline it built. Only for PCs with 64 GB of memory or more.",
           "on": false,
           "environment": ["LARP_KEEP_GRAPHICS_PIPELINES=1"],
-          "advanced": true
+          "advanced": true,
+          "category": "performance"
         }
       ],
       "settings": [
@@ -395,7 +402,8 @@
             {"label": "40", "value": "40"},
             {"label": "60", "value": "60"}
           ],
-          "variable": "LARP_FRAME_RATE"
+          "variable": "LARP_FRAME_RATE",
+          "category": "performance"
         },
         {
           "key": "resolution",
@@ -409,7 +417,8 @@
             {"label": "1664x936", "value": "1664x936"},
             {"label": "1280x720", "value": "1280x720"}
           ],
-          "variable": "LARP_RESOLUTION"
+          "variable": "LARP_RESOLUTION",
+          "category": "graphics"
         },
         {
           "key": "keptMips",
@@ -422,7 +431,8 @@
             {"label": "512", "value": "512"},
             {"label": "1024", "value": "1024"}
           ],
-          "variable": "LARP_KEPT_MIPS_MB"
+          "variable": "LARP_KEPT_MIPS_MB",
+          "category": "performance"
         },
         {
           "key": "controls",
@@ -435,7 +445,8 @@
             {"label": "mnk", "value": "mnk"},
             {"label": "pad", "value": "pad"}
           ],
-          "variable": "LARP_CONTROLS"
+          "variable": "LARP_CONTROLS",
+          "category": "controls"
         },
         {
           "key": "controlsFile",
@@ -445,7 +456,8 @@
             {"label": "Shared by all games", "value": ""},
             {"label": "This game's own", "value": "{runnerDir}/controls-{titleId}.ini"}
           ],
-          "variable": "LARP_CONTROLS_INI"
+          "variable": "LARP_CONTROLS_INI",
+          "category": "controls"
         },
         {
           "key": "mouseCamera",
@@ -457,7 +469,8 @@
             {"label": "stick", "value": "stick"},
             {"label": "off", "value": "off"}
           ],
-          "variable": "LARP_MOUSE_CAMERA"
+          "variable": "LARP_MOUSE_CAMERA",
+          "category": "controls"
         },
         {
           "key": "prompts",
@@ -470,7 +483,8 @@
             {"label": "PlayStation", "value": "playstation"},
             {"label": "keys", "value": "keys"}
           ],
-          "variable": "LARP_PROMPTS"
+          "variable": "LARP_PROMPTS",
+          "category": "controls"
         },
         {
           "key": "fgBackend",
@@ -478,7 +492,8 @@
           "description": "LARP_FG_BACKEND: streamline uses NVIDIA Streamline for frame generation.",
           "advanced": true,
           "choices": [{"label": "Default", "value": ""}, {"label": "streamline", "value": "streamline"}],
-          "variable": "LARP_FG_BACKEND"
+          "variable": "LARP_FG_BACKEND",
+          "category": "graphics"
         },
         {
           "key": "frameGeneration",
@@ -491,7 +506,8 @@
             {"label": "3x", "value": "3x"},
             {"label": "4x", "value": "4x"}
           ],
-          "variable": "LARP_FRAME_GENERATION"
+          "variable": "LARP_FRAME_GENERATION",
+          "category": "graphics"
         },
         {
           "key": "frameGenerator",
@@ -502,7 +518,8 @@
             {"label": "DLSS", "value": "dlss"},
             {"label": "FSR", "value": "fsr"}
           ],
-          "variable": "LARP_FRAME_GENERATOR"
+          "variable": "LARP_FRAME_GENERATOR",
+          "category": "graphics"
         },
         {
           "key": "reflex",
@@ -514,7 +531,8 @@
             {"label": "On", "value": "on"},
             {"label": "On + boost", "value": "boost"}
           ],
-          "variable": "LARP_REFLEX"
+          "variable": "LARP_REFLEX",
+          "category": "performance"
         }
       ],
       "setup": [
@@ -868,28 +886,32 @@
           "label": "F10 menu in the launcher's language",
           "description": "LARP_LANGUAGE: larp's F10 menu starts in XSEmu Reloaded's language (English where larp has none yet: Japanese and Korean). Off, larp keeps the language chosen in its own menu.",
           "on": true,
-          "environment": ["LARP_LANGUAGE={larpLanguage}"]
+          "environment": ["LARP_LANGUAGE={larpLanguage}"],
+          "category": "display"
         },
         {
           "key": "streamBudget",
           "label": "Lower stream budget (2000 MB)",
           "description": "--stream-budget 2000: the title's budget for streamed textures and geometry, for a card whose memory fills (the VRAM row of the F9 panel). The title's own is 6236 MB as a Series X and 3977 MB as a Series S; it drops texture detail to fit. Off, this fork lowers it by itself on cards with less than 10 GB.",
           "on": false,
-          "arguments": ["--stream-budget", "2000"]
+          "arguments": ["--stream-budget", "2000"],
+          "category": "performance"
         },
         {
           "key": "hdr",
           "label": "HDR10",
           "description": "LARP_HDR=1: HDR10 output while Windows HDR is on (the package's launch script has it commented out).",
           "on": false,
-          "environment": ["LARP_HDR=1"]
+          "environment": ["LARP_HDR=1"],
+          "category": "graphics"
         },
         {
           "key": "antiLag2",
           "label": "AMD Anti-Lag 2",
           "description": "LARP_ANTILAG2=1: AMD's Anti-Lag 2, an opt-in setting of LarpCity's AMD build.",
           "on": false,
-          "environment": ["LARP_ANTILAG2=1"]
+          "environment": ["LARP_ANTILAG2=1"],
+          "category": "performance"
         },
         {
           "key": "compilerGuard",
@@ -897,14 +919,16 @@
           "description": "LARP_COMPILER_GUARD=1: an opt-in guard of LarpCity's AMD build against shader compiler crashes in the AMD driver.",
           "on": false,
           "environment": ["LARP_COMPILER_GUARD=1"],
-          "advanced": true
+          "advanced": true,
+          "category": "graphics"
         },
         {
           "key": "skipIntro",
           "label": "Skip intro videos",
           "description": "Starts at the title's first interactive screen (its own -skipToIIS argument), as the package's launch script does unless asked to keep the intro.",
           "on": true,
-          "arguments": ["--", "-skipToIIS"]
+          "arguments": ["--", "-skipToIIS"],
+          "category": "gameplay"
         },
         {
           "key": "preload",
@@ -912,7 +936,8 @@
           "description": "LARP_PRELOAD=1: larp reads the title's data ahead at start, for fewer hitches while playing, at the cost of a longer start and more memory.",
           "on": false,
           "environment": ["LARP_PRELOAD=1"],
-          "advanced": true
+          "advanced": true,
+          "category": "performance"
         },
         {
           "key": "keepPipelines",
@@ -920,7 +945,8 @@
           "description": "LARP_KEEP_GRAPHICS_PIPELINES=1: larp never frees a graphics pipeline it built. Only for PCs with 64 GB of memory or more.",
           "on": false,
           "environment": ["LARP_KEEP_GRAPHICS_PIPELINES=1"],
-          "advanced": true
+          "advanced": true,
+          "category": "performance"
         },
         {
           "key": "heapFirstLane",
@@ -928,7 +954,8 @@
           "description": "LARP_HEAP_FIRST_LANE=1: a workaround of LarpCity's AMD build for shader heap faults on some Radeon drivers.",
           "on": false,
           "environment": ["LARP_HEAP_FIRST_LANE=1"],
-          "advanced": true
+          "advanced": true,
+          "category": "graphics"
         },
         {
           "key": "noLiveQuads",
@@ -936,7 +963,8 @@
           "description": "LARP_NO_LIVE_QUADS=1: a workaround of LarpCity's AMD build for rainbow-coloured glass on RDNA 4 cards.",
           "on": false,
           "environment": ["LARP_NO_LIVE_QUADS=1"],
-          "advanced": true
+          "advanced": true,
+          "category": "graphics"
         }
       ],
       "settings": [
@@ -950,7 +978,8 @@
             {"label": "40", "value": "40"},
             {"label": "60", "value": "60"}
           ],
-          "variable": "LARP_FRAME_RATE"
+          "variable": "LARP_FRAME_RATE",
+          "category": "performance"
         },
         {
           "key": "resolution",
@@ -964,7 +993,8 @@
             {"label": "1664x936", "value": "1664x936"},
             {"label": "1280x720", "value": "1280x720"}
           ],
-          "variable": "LARP_RESOLUTION"
+          "variable": "LARP_RESOLUTION",
+          "category": "graphics"
         },
         {
           "key": "keptMips",
@@ -977,7 +1007,8 @@
             {"label": "512", "value": "512"},
             {"label": "1024", "value": "1024"}
           ],
-          "variable": "LARP_KEPT_MIPS_MB"
+          "variable": "LARP_KEPT_MIPS_MB",
+          "category": "performance"
         },
         {
           "key": "controls",
@@ -990,7 +1021,8 @@
             {"label": "mnk", "value": "mnk"},
             {"label": "pad", "value": "pad"}
           ],
-          "variable": "LARP_CONTROLS"
+          "variable": "LARP_CONTROLS",
+          "category": "controls"
         },
         {
           "key": "controlsFile",
@@ -1000,7 +1032,8 @@
             {"label": "Shared by all games", "value": ""},
             {"label": "This game's own", "value": "{runnerDir}/controls-{titleId}.ini"}
           ],
-          "variable": "LARP_CONTROLS_INI"
+          "variable": "LARP_CONTROLS_INI",
+          "category": "controls"
         },
         {
           "key": "mouseCamera",
@@ -1012,7 +1045,8 @@
             {"label": "stick", "value": "stick"},
             {"label": "off", "value": "off"}
           ],
-          "variable": "LARP_MOUSE_CAMERA"
+          "variable": "LARP_MOUSE_CAMERA",
+          "category": "controls"
         },
         {
           "key": "prompts",
@@ -1025,7 +1059,8 @@
             {"label": "PlayStation", "value": "playstation"},
             {"label": "keys", "value": "keys"}
           ],
-          "variable": "LARP_PROMPTS"
+          "variable": "LARP_PROMPTS",
+          "category": "controls"
         }
       ],
       "cacheDir": "{runnerDir}/cache",
@@ -1340,28 +1375,32 @@
           "label": "F10 menu in the launcher's language",
           "description": "LARP_LANGUAGE: larp's F10 menu starts in XSEmu Reloaded's language (English where larp has none yet: Japanese and Korean). Off, larp keeps the language chosen in its own menu.",
           "on": true,
-          "environment": ["LARP_LANGUAGE={larpLanguage}"]
+          "environment": ["LARP_LANGUAGE={larpLanguage}"],
+          "category": "display"
         },
         {
           "key": "streamBudget",
           "label": "Lower stream budget (2000 MB)",
           "description": "--stream-budget 2000: the title's budget for streamed textures and geometry, for a card whose memory fills (the VRAM row of the F9 panel). The title's own is 6236 MB as a Series X and 3977 MB as a Series S; it drops texture detail to fit. Off, this fork lowers it by itself on cards with less than 10 GB.",
           "on": false,
-          "arguments": ["--stream-budget", "2000"]
+          "arguments": ["--stream-budget", "2000"],
+          "category": "performance"
         },
         {
           "key": "hdr",
           "label": "HDR10",
           "description": "LARP_HDR=1: HDR10 output while Windows HDR is on (the package's launch script has it commented out).",
           "on": false,
-          "environment": ["LARP_HDR=1"]
+          "environment": ["LARP_HDR=1"],
+          "category": "graphics"
         },
         {
           "key": "skipIntro",
           "label": "Skip intro videos",
           "description": "Starts at the title's first interactive screen (its own -skipToIIS argument), as the package's launch script does unless asked to keep the intro.",
           "on": true,
-          "arguments": ["--", "-skipToIIS"]
+          "arguments": ["--", "-skipToIIS"],
+          "category": "gameplay"
         },
         {
           "key": "preload",
@@ -1369,7 +1408,8 @@
           "description": "LARP_PRELOAD=1: larp reads the title's data ahead at start, for fewer hitches while playing, at the cost of a longer start and more memory.",
           "on": false,
           "environment": ["LARP_PRELOAD=1"],
-          "advanced": true
+          "advanced": true,
+          "category": "performance"
         },
         {
           "key": "keepPipelines",
@@ -1377,7 +1417,8 @@
           "description": "LARP_KEEP_GRAPHICS_PIPELINES=1: larp never frees a graphics pipeline it built. Only for PCs with 64 GB of memory or more.",
           "on": false,
           "environment": ["LARP_KEEP_GRAPHICS_PIPELINES=1"],
-          "advanced": true
+          "advanced": true,
+          "category": "performance"
         }
       ],
       "settings": [
@@ -1391,7 +1432,8 @@
             {"label": "40", "value": "40"},
             {"label": "60", "value": "60"}
           ],
-          "variable": "LARP_FRAME_RATE"
+          "variable": "LARP_FRAME_RATE",
+          "category": "performance"
         },
         {
           "key": "resolution",
@@ -1405,7 +1447,8 @@
             {"label": "1664x936", "value": "1664x936"},
             {"label": "1280x720", "value": "1280x720"}
           ],
-          "variable": "LARP_RESOLUTION"
+          "variable": "LARP_RESOLUTION",
+          "category": "graphics"
         },
         {
           "key": "keptMips",
@@ -1418,7 +1461,8 @@
             {"label": "512", "value": "512"},
             {"label": "1024", "value": "1024"}
           ],
-          "variable": "LARP_KEPT_MIPS_MB"
+          "variable": "LARP_KEPT_MIPS_MB",
+          "category": "performance"
         },
         {
           "key": "controls",
@@ -1431,7 +1475,8 @@
             {"label": "mnk", "value": "mnk"},
             {"label": "pad", "value": "pad"}
           ],
-          "variable": "LARP_CONTROLS"
+          "variable": "LARP_CONTROLS",
+          "category": "controls"
         },
         {
           "key": "controlsFile",
@@ -1441,7 +1486,8 @@
             {"label": "Shared by all games", "value": ""},
             {"label": "This game's own", "value": "{runnerDir}/controls-{titleId}.ini"}
           ],
-          "variable": "LARP_CONTROLS_INI"
+          "variable": "LARP_CONTROLS_INI",
+          "category": "controls"
         },
         {
           "key": "mouseCamera",
@@ -1453,7 +1499,8 @@
             {"label": "stick", "value": "stick"},
             {"label": "off", "value": "off"}
           ],
-          "variable": "LARP_MOUSE_CAMERA"
+          "variable": "LARP_MOUSE_CAMERA",
+          "category": "controls"
         },
         {
           "key": "prompts",
@@ -1466,7 +1513,8 @@
             {"label": "PlayStation", "value": "playstation"},
             {"label": "keys", "value": "keys"}
           ],
-          "variable": "LARP_PROMPTS"
+          "variable": "LARP_PROMPTS",
+          "category": "controls"
         }
       ],
       "cacheDir": "{runnerDir}/cache",
@@ -1502,11 +1550,12 @@
         "XSEmu Reloaded (2026-12-15): VODKA (github.com/skuza-oss/vodka) is skuza's GPL-3.0-or-later fork of larp (VIctory, then larp's CNF build), for Windows x64. It is built and tested mainly on NVIDIA GeForce RTX cards, which is why it stays recommended for them; since v0.7.0 it also runs on AMD Radeon cards (RDNA 2 or newer) as an experimental feature (the v0.7.5 notes: it may crash, show missing textures or not start, so start with FSR and frame generation off). vodka.exe reads larp's LARP_* variables and keeps larp's save layout. Started from upstream XSEmu's VODKA entry (v0.4.15, scripts/test_data/upstream_catalog.json) and checked again against the v0.5.4 and v0.7.5 tags. mirrors names the community mirror that VODKA's own updater uses; it is only a reserve (at the time of writing it stops at v0.7.3, so v0.7.5 comes from GitHub).",
         "the pin is v0.7.5 (2026-12-15, not a pre-release, the latest at the time of writing): vodka-win64.zip, 20,217,387 bytes, sha256 7470b853...6607, the digest GitHub publishes for the asset and the one in the release's SHA256SUMS.txt. It was not downloaded here, so no fileSha256: the zip's layout is the one scripts/build-release.ps1 at the tag makes, with no top folder: vodka.exe, vodka-launcher.exe (the author's Tauri launcher, not run here), shader-replace\\, licenses\\ (D3D12MA's licence and notices, the ultrawide mod's credits), scripts\\get-runtimes.ps1, LICENSE, README.md and CHANGELOG.md (its rootFiles and entry list name vodka.exe at the root).",
         "fetches: the zip carries no third-party DLL (build-release.ps1 copies none). The author's launcher (launcher/src-tauri/src/runtimes.rs at v0.7.5) and scripts\\get-runtimes.ps1 download them by SHA-256; re-read against v0.7.5, the pins of the Agility SDK 1.620.2 D3D12Core.dll into D3D12\\ (vodka.exe's D3D12SDKPath; without it no device), SDL3 3.4.20 beside vodka.exe, DLSS 310.9.16 and its ray reconstruction into dlss\\, the DLSS INT8 accelerator 0.4.3-bugfix2 into dlss-int8\\, Streamline 2.14.16 into streamline\\, MFG Unlocker 1.7.3 into mfg\\, FidelityFX SDK 2.4.0 into fsr\\ and Intel XeSS SDK 3.0.2 into xess\\ are all unchanged from v0.5.4, so the list below stands. v0.7.5's launcher adds three runtimes that are not fetched here yet (block 3): NVIDIA Reflex 2 Frame Warp 310.7 (dlss-latewarp, nvngx_latewarp.dll) and the experimental DLSS 5 packages (dlss-nr and dlss-nr-compat). About 620 MB the first time, only when the player installs VODKA after accepting its terms.",
-        "the launch is the one its launcher starts (launcher/src-tauri/src/process/ at v0.7.5, split into environment.rs, plan.rs and runner.rs since v0.5.4): vodka.exe run <game exe> --execute --console series-s|series-x [--stream-budget n] [--card-budget n] -- [-skipToIIS], working folder beside vodka.exe, every LARP_* name it reads cleared first, then the runner's own cache, data and bindings.ini, and the fetched folders (LARP_DLSS_PATH, LARP_FSR_PATH, LARP_XESS_PATH, LARP_STREAMLINE_DIR, LARP_DLSS_INT8_DIR) and LARP_SHADER_REPLACE (shader-replace\\ beside vodka.exe, as its launcher sets it). vodka.exe started alone keeps data and cache in %LOCALAPPDATA%\\larp. settings.ini and the F10 menu keep upscaler, frame generation, Reflex, HDR and display mode; they are not set from here.",
+        "the launch is the one its launcher starts (launcher/src-tauri/src/process/ at v0.7.5, split into environment.rs, plan.rs and runner.rs since v0.5.4): vodka.exe run <game exe> --execute --console series-s|series-x [--stream-budget n] [--card-budget n] -- [-skipToIIS], working folder beside vodka.exe, every LARP_* name it reads cleared first, then the runner's own cache, data and bindings.ini, and the fetched folders (LARP_DLSS_PATH, LARP_FSR_PATH, LARP_XESS_PATH, LARP_STREAMLINE_DIR, LARP_DLSS_INT8_DIR). LARP_SHADER_REPLACE is cleared and not set: unset, vodka.exe takes shader-replace\\ beside itself as its bundled folder (crates/larp-gpu/src/shader_replace.rs), as upstream XSEmu's entry has it since its v0.7.8. vodka.exe started alone keeps data and cache in %LOCALAPPDATA%\\larp. settings.ini and the F10 menu keep upscaler, frame generation, Reflex, HDR and display mode; they are not set from here.",
         "add-ons: LARP_OWNED names the add-ons whose licences the store answers as valid. It is cleared with every other LARP_* name and never set, so no add-on is claimed.",
         "NVIDIA profile: vodka.exe nvprofile puts bit 0x40000000 of setting 0x001ABC0F in the driver's profile for vodka.exe. Here the launcher's own step writes it instead (NvidiaProfile.cpp, whose executables() include vodka.exe), as for larp: checked before every Play, read only, and applied after the player agrees.",
         "recommendFor nvidia, after larp and larp-amd in the list: larp stays the NVIDIA pick wherever it can be installed, and VODKA is marked for NVIDIA cards (the install dialog warns on any other).",
-        "mods: vodka.exe loads every .dll and .asi in mods\\ beside it before the game starts (LARP_NO_MODS=1 turns it off), so plugins go flat into {installDir}/mods; game-file mods play from the linked folder."
+        "mods: vodka.exe loads every .dll and .asi in mods\\ beside it before the game starts (LARP_NO_MODS=1 turns it off), so plugins go flat into {installDir}/mods; game-file mods play from the linked folder.",
+        "XSEmu Reloaded (2026-12-16): merged with upstream XSEmu's VODKA entry at its v0.7.8 (VODKA v0.7.5), keeping our name, badge, recommendation, SHA-256 rule, tag pattern, mirrors, note, summary, linux, setup and terms notes. Added its switches hidePipelineBanner, vsync, weatherFix, rainFix and dsSdl and its choices tearing, asyncCompute and gameLanguage, with its labels, variables and categories, its whole resolution and frame rate lists, and its clearEnvironment (our extra names kept). Each of their variables is read by vodka.exe at v0.7.6 too (crates/ at that tag). rtOff stays: v0.7.6 still reads LARP_RT (crates/larp-gpu/src/rt.rs, off or hardware). fileSha256 pins only scripts\\get-runtimes.ps1, the same file at v0.7.5 and v0.7.6, so fetchLists can name it; vodka.exe stays unpinned, as the pin comment says, so the pin can move to another release without an old hash left behind."
       ],
       "summary": "skuza's fork of larp for NVIDIA GeForce RTX cards (AMD Radeon is experimental), tuned for frame rate and video memory: DLSS with frame generation (MFG Unlocker, and an INT8 accelerator for RTX 20 and 30), Streamline and Reflex, FSR and XeSS, DualSense triggers and haptics, built-in ultrawide, mouse and keyboard with an in-game controls editor (F10).",
       "badge": "NVIDIA RTX",
@@ -1973,64 +2022,104 @@
         "LARP_FSR_PATH={installDir}\\fsr",
         "LARP_XESS_PATH={installDir}\\xess",
         "LARP_STREAMLINE_DIR={installDir}\\streamline",
-        "LARP_DLSS_INT8_DIR={installDir}\\dlss-int8",
-        "LARP_SHADER_REPLACE={installDir}\\shader-replace"
+        "LARP_DLSS_INT8_DIR={installDir}\\dlss-int8"
       ],
       "clearEnvironment": [
+        "LARP_ABI_WIDE_LOADS",
+        "LARP_ADAPTIVE_MIP_LIMITS",
+        "LARP_ADA_FEEDBACK",
         "LARP_AFTERMATH",
         "LARP_AFTERMATH_PATH",
         "LARP_AIM_VIGNETTE",
         "LARP_ALIAS_DIRECT",
+        "LARP_ALIAS_LET_GO",
         "LARP_ALIAS_OVERLAP_LIMIT",
+        "LARP_ALIAS_OWN",
         "LARP_ALIAS_POOL_DUMP",
         "LARP_ALIAS_SHARE",
+        "LARP_ALIAS_SHARE_MIN",
+        "LARP_ALIAS_TILED",
+        "LARP_ALIAS_WHOLE",
+        "LARP_AMD_FAST_FP",
+        "LARP_AMD_GLASS_PREPASS",
         "LARP_ARENA_KEEP",
+        "LARP_ARRAY_VIEWS",
         "LARP_ASK_WHY",
         "LARP_ASYNC_COMPUTE",
+        "LARP_ASYNC_RESIDENT",
         "LARP_AUDIO_ASYNC",
         "LARP_AUDIO_BUFFER_MS",
+        "LARP_AUDIO_LOGICAL_CAP",
         "LARP_AUDIO_PRIORITY",
+        "LARP_AUDIO_TIMING",
         "LARP_AUDIT_DIR",
         "LARP_AUDIT_MAX_WAVE",
         "LARP_AUDIT_OUT",
+        "LARP_BARRIER_MERGE",
         "LARP_BCPACK_OLD_BC7",
+        "LARP_BG_ECORES",
+        "LARP_BINDLESS_WIDE",
         "LARP_BORDERLESS_COMPOSED",
         "LARP_BORDERLESS_EXACT",
         "LARP_BORDERLESS_STRETCH",
+        "LARP_BOUNDED_ROOT_BYTES",
+        "LARP_BUNDLE_RUNS",
+        "LARP_BUNDLE_SUBRANGES",
+        "LARP_BUNDLE_TABLE_SRVS",
         "LARP_BURY_LAG",
+        "LARP_BVH_FENCES",
         "LARP_CAPTURE",
+        "LARP_CAPTUREX",
         "LARP_CAPTURE_FRAMES",
         "LARP_CAPTURE_FULLRES",
         "LARP_CAPTURE_SCENE",
+        "LARP_CAPTURE_UNKNOWN",
         "LARP_CAPTURE_WORLD",
         "LARP_CAPTURE_WORLD_EVERY",
+        "LARP_CAPTURE_WORLD_UNKNOWN",
+        "LARP_CARD_HEAP_MB",
         "LARP_CARD_TIMES",
         "LARP_CARD_WAIT",
         "LARP_CARD_WAIT_BOUND_S",
         "LARP_CLASSIFIER_UINT",
         "LARP_CLZERO_STATS",
+        "LARP_COALESCE_LIST_BARRIERS",
         "LARP_COALESCE_SENDS",
+        "LARP_COHERENT_VIEWS",
         "LARP_COLD_SKIP",
+        "LARP_COMPACT_TEXTURES",
+        "LARP_COMPACT_TIMING",
+        "LARP_COMPILER_GUARD",
         "LARP_CONTROLS",
+        "LARP_COPY_SLAB",
         "LARP_CORES",
+        "LARP_CROWD_DENSITY",
         "LARP_CULL_FIRST",
+        "LARP_CUT_PSO_PRELOAD",
         "LARP_D3D12_DEBUG",
         "LARP_D3D12_DRED",
         "LARP_D3D12_GBV",
         "LARP_DARK_EDGES",
+        "LARP_DEFER_LISTS",
         "LARP_DEFLATE_SRC",
         "LARP_DENORMALS",
         "LARP_DEPTH_OF_FIELD",
         "LARP_DIRTY_4K",
+        "LARP_DISABLE_ECOQOS",
         "LARP_DISPLAY_MODE",
+        "LARP_DLSS_BIAS_MASK",
         "LARP_DLSS_INT8",
         "LARP_DLSS_INT8_FG",
         "LARP_DLSS_JITTER",
+        "LARP_DLSS_KEEP_SR",
         "LARP_DLSS_LOG",
         "LARP_DLSS_PRESET",
+        "LARP_DRAW_SCALE",
         "LARP_DRIVER_CACHE_TRIM",
+        "LARP_DROP_UNBUILT_RT",
         "LARP_DSTORAGE_CACHE_CHECK",
         "LARP_DSTORAGE_CACHE_GB",
+        "LARP_DSTORAGE_PRIORITY",
         "LARP_DSTORAGE_WORKERS",
         "LARP_DS_HAPTICS",
         "LARP_DS_LIGHTBAR",
@@ -2039,22 +2128,44 @@
         "LARP_DS_TRIGGERS",
         "LARP_DS_TRIGGER_RUMBLE",
         "LARP_DS_TRIGGER_STRENGTH",
+        "LARP_DS_UNKNOWN",
         "LARP_DUALSENSE",
         "LARP_DUMP_DRAW_BYTES",
         "LARP_DUMP_TARGETS",
         "LARP_DXIL",
+        "LARP_EARLY_DEPTH_RECOVER",
         "LARP_EMIT_DUMP",
         "LARP_EPOCH_SHIFT",
+        "LARP_EXACT_VIEW_ID",
+        "LARP_EXEC_CLEANUP",
+        "LARP_EXEC_EDGES",
         "LARP_F16_NATIVE",
         "LARP_FILLED_LEVELS",
         "LARP_FIRST_PERSON",
+        "LARP_FORWARD_RAW_LANES",
         "LARP_FRAME_GENERATION",
         "LARP_FRAME_GENERATOR",
         "LARP_FRAME_RATE",
+        "LARP_FRAME_RATE_UNKNOWN",
+        "LARP_FRAME_WARP",
+        "LARP_FRAME_WARP_EDGE_PAD",
+        "LARP_FRAME_WARP_FG_FIELD",
+        "LARP_FRAME_WARP_INPUT_DELAY_MS",
+        "LARP_FRAME_WARP_MAX_DEG",
+        "LARP_FRAME_WARP_ORBIT",
+        "LARP_FRAME_WARP_PITCH",
+        "LARP_FRAME_WARP_TRACE",
+        "LARP_FRAME_WARP_WITH_FG",
+        "LARP_FSR_PATH_EXTRA",
         "LARP_GAME_DIR",
+        "LARP_GAME_EXE",
         "LARP_GAME_LANGUAGE",
+        "LARP_GFX_REG_OPT",
+        "LARP_GPU_DETILE",
         "LARP_GPU_TIMING",
         "LARP_GUARD_HOT",
+        "LARP_GUARD_RT_DISPATCH",
+        "LARP_HALF_INDEX",
         "LARP_HAPTICS_GAIN_DB",
         "LARP_HAPTICS_LOG",
         "LARP_HDR",
@@ -2062,54 +2173,138 @@
         "LARP_HDR_PAPER_WHITE",
         "LARP_HEAP_CHECK",
         "LARP_HEAP_COALESCE",
+        "LARP_HEAP_DIRECT",
+        "LARP_HEAP_FIRST_LANE",
+        "LARP_HEAP_GAP",
+        "LARP_HEAP_GROW_ONE",
+        "LARP_HEAP_NONUNIFORM",
         "LARP_HEAP_SCATTER",
         "LARP_HEAT_HAZE",
+        "LARP_HIDE_PAD_CURSOR",
         "LARP_HIDE_PIPELINE_BANNER",
+        "LARP_HITCH_MS",
         "LARP_HOST_FLOAT",
         "LARP_HOST_MAX_WAVE",
         "LARP_HOST_NVIDIA",
+        "LARP_HOST_RAM_FLOOR_MB",
         "LARP_INFLATE",
+        "LARP_INFLATE_CACHE_MB",
+        "LARP_INFLATE_STATS",
+        "LARP_INPUT_CASTS",
         "LARP_INPUT_SCRIPT",
+        "LARP_INPUT_SCRIPT_2",
         "LARP_INTERP_HIGH_HALF",
+        "LARP_IN_WORLD_PIPELINE_WORKERS",
+        "LARP_JOINED_TABLES",
+        "LARP_KEEP_DRAWN_PIPELINES",
+        "LARP_KEEP_GRAPHICS_PIPELINES",
+        "LARP_KEEP_MIN_FREE_MB",
+        "LARP_KEEP_WORLD_LOAD",
         "LARP_KEPT_CHECK",
         "LARP_KEPT_MIPS_MB",
+        "LARP_KILLS_GO_ON",
+        "LARP_LATEWARP_PATH",
+        "LARP_LAZY_DRAWN_REPLAY",
         "LARP_LAZY_PIPELINES",
         "LARP_LEAVE_OUT",
+        "LARP_LIGHTING_3WAY_SYNC",
+        "LARP_LIGHTING_BOOST",
+        "LARP_LIGHTING_GATES",
+        "LARP_LIGHTING_PROF",
+        "LARP_LIGHTING_SPLIT",
+        "LARP_LIGHTING_SPLIT_3WAY",
+        "LARP_LIGHTING_SPLIT_4WAY",
         "LARP_LIGHT_REFRESH",
+        "LARP_LINUX_CACHE",
+        "LARP_LINUX_DATA",
+        "LARP_LOCAL_INPUTS",
+        "LARP_LOCAL_LANE_READS",
         "LARP_LOG",
+        "LARP_LOG_FENCE_WAITS",
+        "LARP_LOG_FILE",
+        "LARP_LOG_STREAM_PRESSURE",
+        "LARP_LOG_TICKS",
+        "LARP_LOOP_LIGHTING_GATES",
         "LARP_LOOP_REPORT",
+        "LARP_LOOP_SHAPE",
+        "LARP_LOOP_SHAPE_DEMOTE",
+        "LARP_LOOP_SHAPE_OFF",
+        "LARP_LPT_DYNAMIC_POP",
+        "LARP_LPT_HOIST_DEP",
+        "LARP_MATERIAL_READS",
         "LARP_MEM_LOG",
+        "LARP_MEM_LOG_UNKNOWN",
         "LARP_MESH_EDGE_FLAGS",
         "LARP_MESH_EXACT",
+        "LARP_MESH_THREAD_BOUNDS",
         "LARP_MFG_STREAMLINE_MOST",
         "LARP_MFG_UNLOCKER",
+        "LARP_MIPS_READ_POOL",
         "LARP_MIP_BIAS",
+        "LARP_MIXER_CADENCE",
+        "LARP_MIXER_CADENCE_UNKNOWN",
+        "LARP_MMCSS_RELAY",
         "LARP_MNK",
         "LARP_MODS_DIR",
         "LARP_MOUSE_RAW_THREAD",
         "LARP_NAME_OBJECTS",
+        "LARP_NEXTGEN_CODEGEN",
         "LARP_NOTE_BUFFERS",
+        "LARP_NO_LIVE_QUADS",
         "LARP_NO_MODS",
         "LARP_NO_TEARING",
+        "LARP_NV_COMPILER_PRIO",
+        "LARP_OBJECT_DIRECT",
         "LARP_ONE_QUEUE",
         "LARP_OPT_FEED_UNLOCKED",
+        "LARP_OPT_FENCE_WAIT",
         "LARP_OPT_RELEASE_HELD",
         "LARP_OPT_VIEW_MIRROR",
         "LARP_OPUS",
         "LARP_OPUS_SRC",
         "LARP_OVERLAY_THEME",
         "LARP_OWNED",
+        "LARP_P11_SPLIT",
+        "LARP_PACKED_SHIFTS",
         "LARP_PAD_EFFECTS_LOG",
         "LARP_PAD_SECONDS",
+        "LARP_PAIRED_SHADOWS",
+        "LARP_PANEL_SCALE",
+        "LARP_PARACHUTE_GUARD",
         "LARP_PATCH_CLZERO",
         "LARP_PERF_OVERLAY",
+        "LARP_PINGPONG_EXCHANGE",
+        "LARP_PIPELINE_BANNER",
+        "LARP_PIPELINE_BLOBS",
+        "LARP_PIPELINE_BLOBS_MEMORY_MB",
+        "LARP_PIPELINE_HOLD_PRIORITY",
+        "LARP_PIPELINE_RECOVERY",
+        "LARP_PIPELINE_RECOVERY_UNKNOWN",
+        "LARP_PIPELINE_WAIT_MS",
         "LARP_PIPELINE_WORKERS",
         "LARP_PIX",
+        "LARP_PIXEL_WAVE_SKIP",
         "LARP_PLACE_MOVE",
+        "LARP_PLAIN_INTS",
+        "LARP_PLANE_RANGES",
+        "LARP_PRELOAD",
+        "LARP_PRELOADX",
         "LARP_PRELOAD_CPU",
+        "LARP_PRELOAD_FLUSH_S",
+        "LARP_PRELOAD_NO_DEPTH",
         "LARP_PRELOAD_THREADS",
         "LARP_PRIORITY_BOOST",
+        "LARP_PROMOTED_STAGE_CACHE",
+        "LARP_PROMOTE_BINDINGS",
+        "LARP_PROMOTE_CBVS",
+        "LARP_PROMOTE_SAMPLERS",
+        "LARP_PROMOTE_SRVS",
+        "LARP_PROMOTE_TABLE_SRVS",
+        "LARP_PROMOTE_TABLE_UAVS",
         "LARP_PROMPTS",
+        "LARP_PSO_BIND_TRACE_US",
+        "LARP_PSO_PREBIND",
+        "LARP_QUAD_PREWARM",
         "LARP_QUAD_VARIANT_WAIT",
         "LARP_RAIN_FIX",
         "LARP_RECORD",
@@ -2122,50 +2317,115 @@
         "LARP_RECORD_FIRST",
         "LARP_RECORD_FLASH",
         "LARP_RECORD_POOL_MB",
+        "LARP_RECORD_PRIORITY",
         "LARP_RECORD_RING_MB",
         "LARP_RECORD_TOGGLE_GB",
         "LARP_REFLEX",
         "LARP_REFLEX_WITH_XEFG",
         "LARP_RELAUNCHED_FROM",
+        "LARP_REMATERIALIZE",
+        "LARP_REPLAY_AFTER",
+        "LARP_REPLAY_CAPTURE",
+        "LARP_REPLAY_LIVE",
+        "LARP_REPLAY_UNKNOWN",
+        "LARP_REPLAY_UNPACED",
         "LARP_RESIDENCY_ALIAS_POOL",
         "LARP_RESOLUTION",
+        "LARP_ROOT_BUDGET_GUARD",
         "LARP_RR",
         "LARP_RR_CAMERA",
+        "LARP_RR_FRESH_FRAMES",
         "LARP_RR_GBUFFER",
         "LARP_RR_HIT",
         "LARP_RR_PRESET",
+        "LARP_RR_PREWARM_SR",
         "LARP_RR_PROBE",
         "LARP_RR_PROBE_DIR",
         "LARP_RR_TRANSLATION",
         "LARP_RT",
         "LARP_RT_FAST_TRACE",
+        "LARP_RT_PHASE_BOOST",
         "LARP_RT_POSITIONS_MB",
         "LARP_RT_WHOLE",
+        "LARP_SCHED_LOADS",
         "LARP_SDL_PATH",
         "LARP_SEND_AS_PREPARED",
+        "LARP_SEND_AS_PREPARED_MIN_WEIGHT",
         "LARP_SEND_AS_PREPARED_PARTS",
         "LARP_SHADER_LOOP_LIMIT",
         "LARP_SHADER_NAMES",
         "LARP_SHADER_OPT",
+        "LARP_SHADER_PROFILES",
+        "LARP_SHADER_REPLACE",
         "LARP_SHADER_SAVE",
+        "LARP_SHADOW_CS_RELIEF",
+        "LARP_SHADOW_PAD_ELIDE",
+        "LARP_SHADOW_SLABS",
         "LARP_SHARPENER",
         "LARP_SHARPENING",
+        "LARP_SHARPEN_RCAS_TILE",
+        "LARP_SHED_DXIL",
         "LARP_SKIP_PIPELINES",
         "LARP_SLFG_NO_CAMERA",
         "LARP_SL_BUFFERS",
         "LARP_STACKS",
+        "LARP_STACKS_AT_KILL",
+        "LARP_STAGE_WEIGHTS",
         "LARP_STALL_S",
         "LARP_STREAMED_FINAL_CHECK",
+        "LARP_STRIPED_SWEEP",
+        "LARP_SUBMIT_AHEAD",
+        "LARP_SUBRENDER_A2_FIRST",
+        "LARP_SUBRENDER_BOOST_PRIORITY",
+        "LARP_SUBRENDER_FAST_POP",
+        "LARP_SUBRENDER_LPT",
         "LARP_SUBRENDER_WORKERS",
+        "LARP_SUN_TILE_PACK",
         "LARP_SWEEP",
+        "LARP_TABLE_REPLAY_AFTER",
+        "LARP_TABLE_REPLAY_CAPTURE",
+        "LARP_TABLE_REPLAY_UNKNOWN",
+        "LARP_TEST",
+        "LARP_TEST_BRACKET_STEPS",
+        "LARP_TEST_COMPUTE_CONTAINER",
+        "LARP_TEST_CONTROLLER_FEEDBACK",
+        "LARP_TEST_DSTORAGE_COLD_BCPACK",
         "LARP_TEST_HEATHAZE_DIR",
+        "LARP_TEST_PANEL_SCALE",
+        "LARP_TEST_REBIND_ESCAPE",
+        "LARP_TEST_REFLECTION_RESTART",
+        "LARP_TEXEVENT_THREADS",
+        "LARP_TEXHEAP_FAST_SEARCH",
+        "LARP_TEXTURE_ALLOC_INFO_CACHE",
+        "LARP_TEXTURE_AT_CACHE",
         "LARP_TEXTURE_DETAIL",
         "LARP_TEX_BLOCK_MB",
+        "LARP_THIN_CORES",
+        "LARP_THIN_EARLY_PRIORITY",
+        "LARP_THIN_LARGEST_FIRST",
+        "LARP_THIN_PRIORITY",
+        "LARP_THIN_THREADS",
+        "LARP_THIN_TRACE_MS",
+        "LARP_THROTTLE_NV_COMPILER",
+        "LARP_TILES_AFTER_COPIES",
         "LARP_TITLE_DENOISERS",
+        "LARP_TITLE_PRIORITY_MAX",
+        "LARP_TITLE_WATCHDOG",
+        "LARP_TRACE_FOV",
         "LARP_TRACY_FINE",
         "LARP_TRACY_WAIT",
+        "LARP_TRAFFIC_DENSITY",
+        "LARP_TRANSITION_RUNS",
         "LARP_TURN_LIMIT",
+        "LARP_TWIN_STRIPS",
+        "LARP_TWIN_VERSIONING",
         "LARP_ULTRAWIDE",
+        "LARP_UNCAPPED_VIEWS",
+        "LARP_UNIFIED_ABI_PLANNER",
+        "LARP_UPLOAD_ARENA_AHEAD",
+        "LARP_UPLOAD_ARENA_SHARED",
+        "LARP_UPLOAD_HEAP_RETAIN",
+        "LARP_UPLOAD_TAILS",
         "LARP_UPSCALER",
         "LARP_UPSCALER_SCALE",
         "LARP_VIEW_LIMIT",
@@ -2175,14 +2435,26 @@
         "LARP_VIGNETTE",
         "LARP_VSYNC",
         "LARP_WAIT_PIPELINES",
+        "LARP_WARM_MANIFEST",
+        "LARP_WARM_SIBLINGS",
         "LARP_WARP",
         "LARP_WATCH_PICKS",
+        "LARP_WATER_TAPS",
+        "LARP_WAVE32_INTRINSICS",
+        "LARP_WAVE_FAST_SKIP",
+        "LARP_WAVE_UNIFORM_OPT",
         "LARP_WCHEAP_FINAL_CHECK",
         "LARP_WEATHER_FIX",
+        "LARP_WINE_NO_SPARSE",
+        "LARP_WORKER_STACK_MB",
         "LARP_WRITERS",
+        "LARP_X",
+        "LARP_X1",
         "LARP_XESS_FG",
+        "LARP_XESS_JITTER",
         "LARP_XMA_HOLD_MS",
-        "LARP_XMA_REFILL"
+        "LARP_XMA_REFILL",
+        "LARP_XMA_SIMD"
       ],
       "options": [
         {
@@ -2190,42 +2462,88 @@
           "label": "Skip the intro movies",
           "description": "-skipToIIS, the game's own argument: it starts at its first interactive screen. On by default, as in VODKA's own launcher.",
           "on": true,
-          "arguments": ["--", "-skipToIIS"]
+          "arguments": ["--", "-skipToIIS"],
+          "category": "gameplay"
         },
         {
           "key": "mfgUnlocker",
           "label": "MFG Unlocker",
           "description": "LARP_MFG_UNLOCKER: loads MFG Unlocker (by dashdogy, in mfg\\) for DLSS frame generation through Streamline on GeForce RTX 20, 30 and 40 cards. VODKA's own launcher turns it on by default and closes the unlocker's own first-start menu; here it is off by default, and that menu opens over the game once. With DLSS INT8 on, the INT8 package does frame generation and the unlocker is not loaded.",
           "on": false,
-          "environment": ["LARP_MFG_UNLOCKER={installDir}\\mfg\\MFGUnlocker.dll"]
+          "environment": ["LARP_MFG_UNLOCKER={installDir}\\mfg\\MFGUnlocker.dll"],
+          "category": "graphics"
         },
         {
           "key": "ultrawide",
           "label": "Ultrawide",
           "description": "LARP_ULTRAWIDE=1: the ultrawide mod by outcome built into vodka.exe draws at the monitor's own shape (21:9, 32:9) with the HUD and menus fitted to it; its options are in ultrawide\\uw-options.ini in the install, made at its first start. Off by default.",
           "on": false,
-          "environment": ["LARP_ULTRAWIDE=1"]
+          "environment": ["LARP_ULTRAWIDE=1"],
+          "category": "display"
         },
         {
           "key": "perfOverlay",
           "label": "Performance panel at the start",
           "description": "LARP_PERF_OVERLAY=1: the F9 panel (frame rate, frame time, video memory) is open from the start; F9 opens and closes it either way.",
           "on": false,
-          "environment": ["LARP_PERF_OVERLAY=1"]
+          "environment": ["LARP_PERF_OVERLAY=1"],
+          "category": "display"
+        },
+        {
+          "key": "hidePipelineBanner",
+          "label": "Hide the compile progress bar",
+          "category": "display",
+          "description": "LARP_HIDE_PIPELINE_BANNER=1: hides the bar that shows pipelines compiling; they go on compiling in the background. Off by default, as in VODKA's own launcher.",
+          "on": false,
+          "environment": ["LARP_HIDE_PIPELINE_BANNER=1"]
+        },
+        {
+          "key": "vsync",
+          "label": "VSync",
+          "category": "display",
+          "description": "LARP_VSYNC=1: each frame waits for the display's refresh: no tearing, but more input delay. Off by default, as in VODKA's own launcher.",
+          "on": false,
+          "environment": ["LARP_VSYNC=1"]
+        },
+        {
+          "key": "weatherFix",
+          "label": "Weather fix",
+          "category": "gameplay",
+          "description": "LARP_WEATHER_FIX=1: sov87's fix for weather that stays stuck and seasons that do not move on, built into vodka.exe. Experimental, and off by default, as in VODKA's own launcher.",
+          "on": false,
+          "environment": ["LARP_WEATHER_FIX=1"]
+        },
+        {
+          "key": "rainFix",
+          "label": "Rain fix",
+          "category": "gameplay",
+          "description": "LARP_RAIN_FIX=1: brings back rain that is missing in free roam, on the game build VODKA supports; missions and cutscenes keep their own weather, and F10's Rain Fix override takes over while playing. Experimental, and off by default, as in VODKA's own launcher.",
+          "on": false,
+          "environment": ["LARP_RAIN_FIX=1"]
+        },
+        {
+          "key": "dsSdl",
+          "label": "PlayStation pads through SDL",
+          "category": "controls",
+          "description": "LARP_DS_SDL=1: a DualSense or DualShock 4 is read through SDL3 instead of VODKA's own reader; try it when the pad does not respond. The adaptive trigger settings act only through VODKA's own reader. Off by default (VODKA's launcher's Auto).",
+          "on": false,
+          "environment": ["LARP_DS_SDL=1"]
         },
         {
           "key": "rtOff",
           "label": "Ray tracing off",
           "description": "LARP_RT=off: rays trace against an empty scene, only for a card without DXR. The game lights its world with ray tracing, so its lighting breaks and bloom washes out. Off by default (hardware ray tracing).",
           "on": false,
-          "environment": ["LARP_RT=off"]
+          "environment": ["LARP_RT=off"],
+          "category": "graphics"
         },
         {
           "key": "gpuDebug",
           "label": "GPU crash data",
           "description": "LARP_D3D12_DRED=1: Direct3D's device-removed data, so a crash names the command it stopped at in VODKA's log. Small CPU cost.",
           "on": false,
-          "environment": ["LARP_D3D12_DRED=1"]
+          "environment": ["LARP_D3D12_DRED=1"],
+          "category": "other"
         }
       ],
       "settings": [
@@ -2235,13 +2553,20 @@
           "description": "LARP_RESOLUTION: the size the game makes its window and back buffers at, once at the start. Default: the game's settings file (F10).",
           "choices": [
             {"label": "Default (F10's)", "value": ""},
+            {"label": "3840x2400", "value": "3840x2400"},
             {"label": "3840x2160", "value": "3840x2160"},
+            {"label": "3440x1440", "value": "3440x1440"},
+            {"label": "2560x1600", "value": "2560x1600"},
             {"label": "2560x1440", "value": "2560x1440"},
+            {"label": "1920x1200", "value": "1920x1200"},
             {"label": "1920x1080", "value": "1920x1080"},
+            {"label": "1680x1050", "value": "1680x1050"},
             {"label": "1664x936", "value": "1664x936"},
+            {"label": "1280x800", "value": "1280x800"},
             {"label": "1280x720", "value": "1280x720"}
           ],
-          "variable": "LARP_RESOLUTION"
+          "variable": "LARP_RESOLUTION",
+          "category": "graphics"
         },
         {
           "key": "frameRate",
@@ -2249,11 +2574,13 @@
           "description": "LARP_FRAME_RATE: the frame rate the game aims for, over the game's settings file. Default: the settings file's (F10).",
           "choices": [
             {"label": "Default (F10's)", "value": ""},
+            {"label": "20", "value": "20"},
             {"label": "30", "value": "30"},
             {"label": "40", "value": "40"},
             {"label": "60", "value": "60"}
           ],
-          "variable": "LARP_FRAME_RATE"
+          "variable": "LARP_FRAME_RATE",
+          "category": "performance"
         },
         {
           "key": "dlssPreset",
@@ -2271,7 +2598,8 @@
             {"label": "B", "value": "B"},
             {"label": "A", "value": "A"}
           ],
-          "variable": "LARP_DLSS_PRESET"
+          "variable": "LARP_DLSS_PRESET",
+          "category": "graphics"
         },
         {
           "key": "dlssInt8",
@@ -2286,7 +2614,8 @@
             {"label": "Preset L, precision", "value": "l-int8"},
             {"label": "Preset L, performance", "value": "l-perf"}
           ],
-          "variable": "LARP_DLSS_INT8"
+          "variable": "LARP_DLSS_INT8",
+          "category": "graphics"
         },
         {
           "key": "streamBudget",
@@ -2299,7 +2628,8 @@
             {"label": "3000 MB", "value": "3000"},
             {"label": "4000 MB", "value": "4000"}
           ],
-          "runnerArguments": ["--stream-budget", "{value}"]
+          "runnerArguments": ["--stream-budget", "{value}"],
+          "category": "performance"
         },
         {
           "key": "cardBudget",
@@ -2313,14 +2643,55 @@
             {"label": "10 GB", "value": "10240"},
             {"label": "12 GB", "value": "12288"}
           ],
-          "runnerArguments": ["--card-budget", "{value}"]
+          "runnerArguments": ["--card-budget", "{value}"],
+          "category": "performance"
+        },
+        {
+          "key": "tearing",
+          "label": "Tearing",
+          "category": "display",
+          "description": "LARP_NO_TEARING: by default frames show as soon as they are ready, tearing allowed, for less input delay; Off presents them without tearing, for when horizontal tear lines show. Default: allowed, as in VODKA's own launcher.",
+          "choices": [{"label": "Default (allowed)", "value": ""}, {"label": "Off", "value": "1"}],
+          "variable": "LARP_NO_TEARING"
+        },
+        {
+          "key": "asyncCompute",
+          "label": "Async compute queue",
+          "category": "performance",
+          "description": "LARP_ASYNC_COMPUTE: compute work runs on a queue of its own beside the drawing, which can make frames smoother; turn it off if the graphics driver crashes. Default: on, as in VODKA's own launcher.",
+          "choices": [{"label": "Default (on)", "value": ""}, {"label": "Off", "value": "0"}],
+          "variable": "LARP_ASYNC_COMPUTE"
+        },
+        {
+          "key": "gameLanguage",
+          "label": "Game language",
+          "category": "gameplay",
+          "description": "LARP_GAME_LANGUAGE: the language the console tells the game to use. Default: Windows' own language.",
+          "choices": [
+            {"label": "Default (Windows')", "value": ""},
+            {"label": "English", "value": "en-US"},
+            {"label": "French", "value": "fr-FR"},
+            {"label": "German", "value": "de-DE"},
+            {"label": "Italian", "value": "it-IT"},
+            {"label": "Spanish (Spain)", "value": "es-ES"},
+            {"label": "Spanish (Latin America)", "value": "es-MX"},
+            {"label": "Portuguese (Brazil)", "value": "pt-BR"},
+            {"label": "Portuguese (Portugal)", "value": "pt-PT"},
+            {"label": "Russian", "value": "ru-RU"},
+            {"label": "Polish", "value": "pl-PL"},
+            {"label": "Korean", "value": "ko-KR"},
+            {"label": "Chinese (Simplified)", "value": "zh-CN"},
+            {"label": "Chinese (Traditional)", "value": "zh-TW"}
+          ],
+          "variable": "LARP_GAME_LANGUAGE"
         },
         {
           "key": "dsTriggers",
           "label": "DualSense adaptive triggers",
           "description": "LARP_DS_TRIGGERS: the game's own trigger effects on a DualSense's L2 and R2, with its rumble and light bar. By default on while a DualSense is connected.",
           "choices": [{"label": "Default (on with a DualSense)", "value": ""}, {"label": "Off", "value": "0"}],
-          "variable": "LARP_DS_TRIGGERS"
+          "variable": "LARP_DS_TRIGGERS",
+          "category": "controls"
         },
         {
           "key": "dsTriggerStrength",
@@ -2332,14 +2703,16 @@
             {"label": "Weak", "value": "weak"},
             {"label": "Off", "value": "off"}
           ],
-          "variable": "LARP_DS_TRIGGER_STRENGTH"
+          "variable": "LARP_DS_TRIGGER_STRENGTH",
+          "category": "controls"
         },
         {
           "key": "dsHaptics",
           "label": "DualSense haptics",
           "description": "LARP_DS_HAPTICS: the game's own haptic effects on a DualSense's actuators, over USB only. By default on while a DualSense is connected by cable.",
           "choices": [{"label": "Default (on over USB)", "value": ""}, {"label": "Off", "value": "0"}],
-          "variable": "LARP_DS_HAPTICS"
+          "variable": "LARP_DS_HAPTICS",
+          "category": "controls"
         }
       ],
       "setup": [
@@ -2380,7 +2753,9 @@
       "stopGraceMs": 10000,
       "embed": "docked",
       "tagPattern": "v\\d+\\.\\d+\\.\\d+",
-      "requireSha256": true
+      "requireSha256": true,
+      "fileSha256": {"scripts/get-runtimes.ps1": "ba11ad8e0df025809f53a8430f3a46ba0d16d83bb72892432857b888b22389d2"},
+      "fetchLists": ["scripts/get-runtimes.ps1"]
     }
   ]
 }

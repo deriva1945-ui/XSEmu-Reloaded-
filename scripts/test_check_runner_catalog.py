@@ -308,7 +308,6 @@ class Check(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertNotIn("Traceback", out)
 
-    @unittest.skip("XSEmu Reloaded: category is required once our own catalog names one on every row (bloque 2, task 3)")
     def test_every_switch_and_choice_names_a_category_from_the_list(self):
         for field in ("options", "settings"):
             def missing(catalog, field=field):
@@ -318,6 +317,27 @@ class Check(unittest.TestCase):
             def unknown(catalog, field=field):
                 runner(catalog, "larp-gimzzy")[field][0]["category"] = "audio"
             self.assertRefused(edited(unknown), "larp-gimzzy", "'audio' is not one of")
+
+    def test_our_catalog_requires_a_category(self):
+        # XSEmu Reloaded: our own catalog is held to the same rule, row by row
+        for runner_id in ("larp", "larp-amd", "larp-arc", "vodka"):
+            catalog = runner_catalog.load()
+            del runner(catalog, runner_id)["options"][0]["category"]
+            self.assertRefused(runner_catalog.dumps(catalog), runner_id, "'category' is a required property")
+
+    def test_our_larp_amd_is_larpcity(self):
+        # XSEmu Reloaded: upstream's larp-amd (iceboerg00) pins and supersededVersions never reach our catalog
+        ours = runner(runner_catalog.load(), "larp-amd")
+        self.assertNotIn("supersededVersions", ours)
+        self.assertFalse(ours["releaseTag"].startswith("amd-"), ours["releaseTag"])
+
+    def test_our_vodka_lists_its_runtimes_script(self):
+        # XSEmu Reloaded: get-runtimes.ps1 is pinned (the same file at v0.7.5 and v0.7.6); vodka.exe is
+        # not, so the pin can move to another release without a hash of the old one left behind
+        vodka = runner(runner_catalog.load(), "vodka")
+        self.assertEqual(vodka.get("fetchLists"), ["scripts/get-runtimes.ps1"])
+        self.assertIn("scripts/get-runtimes.ps1", vodka.get("fileSha256", {}))
+        self.assertNotIn("vodka.exe", vodka.get("fileSha256", {}))
 
     def test_a_mirror_is_checked_like_the_runners_own_home(self):
         def mirror(value):

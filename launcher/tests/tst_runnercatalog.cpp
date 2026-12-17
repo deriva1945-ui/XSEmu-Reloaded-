@@ -146,6 +146,9 @@ private slots:
     void categoriesAreReadAndOneMissingOrUnknownIsOther();
     void everyBuiltInSwitchAndChoiceNamesAKnownCategory();
     void categoryLabelsAreTheEnglishKeys();
+    void termsKeyIgnoresTheNote();
+    void theRealVodkaCarriesItsV075Switches();
+    void everyRealSwitchAndChoiceHasACategory();
 
 private:
     QTemporaryDir m_dir;
@@ -257,8 +260,10 @@ void TestRunnerCatalog::theRealCatalogOffersVodkaForNvidiaAfterLarp()
     QHash<QString, QString> env;
     for (const auto& [name, value] : vodka.environment)
         env.insert(name, value);
-    for (const char* name : {"LARP_CACHE_DIR", "LARP_DATA_DIR", "LARP_DLSS_PATH", "LARP_FSR_PATH", "LARP_XESS_PATH", "LARP_STREAMLINE_DIR", "LARP_SHADER_REPLACE"})
+    for (const char* name : {"LARP_CACHE_DIR", "LARP_DATA_DIR", "LARP_DLSS_PATH", "LARP_FSR_PATH", "LARP_XESS_PATH", "LARP_STREAMLINE_DIR"})
         QVERIFY2(env.contains(QString::fromLatin1(name)), name);
+    // XSEmu Reloaded (bloque 2): LARP_SHADER_REPLACE is cleared, not set; VODKA reads shader-replace beside vodka.exe
+    QVERIFY(!env.contains(QStringLiteral("LARP_SHADER_REPLACE")));
     QVERIFY(!env.contains(QStringLiteral("LARP_OWNED"))); // no add-on is claimed
     QVERIFY(vodka.clearEnvironment.contains(QStringLiteral("LARP_OWNED")));
     for (const QString& name : vodka.clearEnvironment)
@@ -1790,6 +1795,88 @@ void TestRunnerCatalog::jaxeIsItsAuthorsPackageFromTheCommunityMirrorWithItsLice
 
 // A switch's and a choice's category places it on Game settings. A catalog from before the field, or
 // with a category a later launcher added, still loads: the row goes under Other.
+// Accepting a runner's terms is asked again when a name or licence changes, never for our own note
+void TestRunnerCatalog::termsKeyIgnoresTheNote()
+{
+    RunnerSpec a;
+    a.terms = {RunnerSpec::Term{QStringLiteral("VODKA"), QStringLiteral("GPL-3.0-or-later"), QStringLiteral("https://example.invalid/LICENSE"),
+                                RunnerSpec::Term::From::Runner, QStringLiteral("one note")}};
+    RunnerSpec b = a;
+    b.terms[0].note = QStringLiteral("another note");
+    QVERIFY(!a.termsKey().isEmpty());
+    QCOMPARE(a.termsKey(), b.termsKey());
+    b.terms[0].licence = QStringLiteral("MIT");
+    QVERIFY(a.termsKey() != b.termsKey());
+}
+
+// Our VODKA entry carries every switch and choice of upstream's (catalog v0.7.8, VODKA v0.7.5, all read
+// by v0.7.6 too), keeps rtOff (v0.7.6 still reads LARP_RT), no longer sets LARP_SHADER_REPLACE and
+// clears every LARP_* name upstream's does
+void TestRunnerCatalog::theRealVodkaCarriesItsV075Switches()
+{
+    const RunnerCatalog real = RunnerCatalog::parse(readFile(QStringLiteral(XSEMU_REAL_RUNNER_CATALOG_FILE)));
+    QVERIFY2(real.usable(), qPrintable(real.error));
+    const RunnerCatalog upstream = RunnerCatalog::parse(readFile(QStringLiteral(XSEMU_RUNNER_CATALOG_FILE)));
+    QVERIFY2(upstream.usable(), qPrintable(upstream.error));
+    const auto vodkaOf = [](const RunnerCatalog& c) -> const RunnerSpec* {
+        for (const RunnerSpec& r : c.runners)
+            if (r.id == QLatin1String("vodka"))
+                return &r;
+        return nullptr;
+    };
+    const RunnerSpec* vodka = vodkaOf(real);
+    const RunnerSpec* theirs = vodkaOf(upstream);
+    QVERIFY(vodka && theirs);
+    QStringList options, settings;
+    for (const RunnerSpec::Option& o : vodka->options)
+        options << o.key;
+    for (const RunnerSpec::Setting& s : vodka->settings)
+        settings << s.key;
+    for (const char* key : {"hidePipelineBanner", "vsync", "weatherFix", "rainFix", "dsSdl", "rtOff"})
+        QVERIFY2(options.contains(QLatin1String(key)), key);
+    for (const char* key : {"tearing", "asyncCompute", "gameLanguage"})
+        QVERIFY2(settings.contains(QLatin1String(key)), key);
+    const auto setting = [vodka](const char* key) {
+        for (const RunnerSpec::Setting& s : vodka->settings)
+            if (s.key == QLatin1String(key))
+                return s;
+        return RunnerSpec::Setting{};
+    };
+    for (const char* size : {"3840x2400", "3440x1440", "2560x1600", "1920x1200", "1680x1050", "1280x800"})
+        QVERIFY2(setting("resolution").values.contains(QLatin1String(size)), size);
+    QVERIFY(setting("frameRate").values.contains(QStringLiteral("20")));
+    for (const RunnerSpec::Option& o : vodka->options) {
+        if (o.key == QLatin1String("rtOff"))
+            QCOMPARE(o.category, SettingCategory::Graphics);
+    }
+    // get-runtimes.ps1 is the same file at v0.7.5 and v0.7.6, so its pin holds across the pin move
+    bool runtimesScript = false;
+    for (const auto& [file, sha] : vodka->fileSha256) {
+        if (file == QLatin1String("scripts/get-runtimes.ps1"))
+            runtimesScript = sha == QLatin1String("ba11ad8e0df025809f53a8430f3a46ba0d16d83bb72892432857b888b22389d2");
+    }
+    QVERIFY(runtimesScript);
+    for (const auto& [name, value] : vodka->environment)
+        QVERIFY2(name != QLatin1String("LARP_SHADER_REPLACE"), qPrintable(value));
+    QVERIFY(vodka->clearEnvironment.contains(QStringLiteral("LARP_SHADER_REPLACE")));
+    for (const QString& name : theirs->clearEnvironment)
+        QVERIFY2(vodka->clearEnvironment.contains(name), qPrintable(name));
+}
+
+// Every switch and choice of our four runners sorts into a category of its own; only the D3D12 debug
+// switch is Other
+void TestRunnerCatalog::everyRealSwitchAndChoiceHasACategory()
+{
+    const RunnerCatalog real = RunnerCatalog::parse(readFile(QStringLiteral(XSEMU_REAL_RUNNER_CATALOG_FILE)));
+    QVERIFY2(real.usable(), qPrintable(real.error));
+    for (const RunnerSpec& r : real.runners) {
+        for (const RunnerSpec::Option& o : r.options)
+            QVERIFY2(o.category != SettingCategory::Other || o.key == QLatin1String("gpuDebug"), qPrintable(r.id + QLatin1Char('/') + o.key));
+        for (const RunnerSpec::Setting& s : r.settings)
+            QVERIFY2(s.category != SettingCategory::Other, qPrintable(r.id + QLatin1Char('/') + s.key));
+    }
+}
+
 void TestRunnerCatalog::categoriesAreReadAndOneMissingOrUnknownIsOther()
 {
     QJsonObject entry = releaseRunner(QStringLiteral("sorted"));
