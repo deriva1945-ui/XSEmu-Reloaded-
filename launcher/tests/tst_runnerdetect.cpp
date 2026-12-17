@@ -354,6 +354,24 @@ private slots:
         QCOMPARE(data.size(), 4);
     }
 
+    // vodka-rdna keeps its saves under its own app folder: they are found to import (copied, never
+    // moved), but vodka-rdna itself is no runner this launcher lists.
+    void findsVodkaRdnaSaves()
+    {
+        QTemporaryDir own;
+        QVERIFY(own.isValid());
+        const Pc pc = buildPc(own);
+        const QString data = pc.appData + u"/app.vglalala.vodka-rdna/data"_s;
+        QVERIFY(save(data, slot(u"slot_5"_s, "rdna")));
+        const auto found = RunnerDetect::scan(pc.places, specs());
+        const QString label = u"vodka-rdna in %1"_s.arg(QDir::toNativeSeparators(pc.appData + u"/app.vglalala.vodka-rdna"_s));
+        bool seen = false;
+        for (const auto& home : found.saves)
+            seen = seen || (home.data == data && home.label == label && home.saves > 0);
+        QVERIFY(seen);
+        QVERIFY(!byId(found, u"vodka-rdna"_s));
+    }
+
     // A package whose BUILD.txt names neither build is larp when it carries LarpCity's controls file.
     void tellsThePackagesApart()
     {

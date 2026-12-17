@@ -524,6 +524,9 @@ RunnerDetect::Result RunnerDetect::scan(const Places& places, const QList<const 
                  QDir(places.appData).filePath(QStringLiteral("GimzzyLarp/data")));
         addSaves(r, seenSaves, QStringLiteral("VODKA in %1").arg(QDir::toNativeSeparators(QDir(places.appData).filePath(QStringLiteral("app.skuza.vodka")))),
                  QDir(places.appData).filePath(QStringLiteral("app.skuza.vodka/data")));
+        // vodka-rdna (VODKA's AMD build, from upstream 7199faa6): only its saves, to import
+        addSaves(r, seenSaves, QStringLiteral("vodka-rdna in %1").arg(QDir::toNativeSeparators(QDir(places.appData).filePath(QStringLiteral("app.vglalala.vodka-rdna")))),
+                 QDir(places.appData).filePath(QStringLiteral("app.vglalala.vodka-rdna/data")));
     }
     // before %LOCALAPPDATA%'s larp\, which on Linux is this same folder
     if (!places.larpLinuxHome.isEmpty())
@@ -542,6 +545,8 @@ RunnerDetect::Result RunnerDetect::scan(const Places& places, const QList<const 
                  QDir(prefix.appData).filePath(QStringLiteral("GimzzyLarp/data")));
         addSaves(r, seenSaves, QStringLiteral("VODKA in %1").arg(QDir(prefix.appData).filePath(QStringLiteral("app.skuza.vodka"))),
                  QDir(prefix.appData).filePath(QStringLiteral("app.skuza.vodka/data")));
+        addSaves(r, seenSaves, QStringLiteral("vodka-rdna in %1").arg(QDir(prefix.appData).filePath(QStringLiteral("app.vglalala.vodka-rdna"))),
+                 QDir(prefix.appData).filePath(QStringLiteral("app.vglalala.vodka-rdna/data")));
         for (const QString& folder : {QStringLiteral("victory"), QStringLiteral("darner"), QStringLiteral("clancy"), QStringLiteral("larp"), QStringLiteral("jaxe")}) {
             const QString home = QDir(prefix.localAppData).filePath(folder);
             addSaves(r, seenSaves, QStringLiteral("A runner's saves in %1").arg(home), QDir(home).filePath(QStringLiteral("data")));
