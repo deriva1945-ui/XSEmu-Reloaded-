@@ -22,6 +22,7 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QScrollArea>
+#include <QScrollBar>
 #include <QStyle>
 #include <QTimer>
 #include <QVBoxLayout>
@@ -229,7 +230,7 @@ private:
         const QRect anchor(m_anchor->mapTo(parentWidget(), QPoint()), m_anchor->size());
         const QLayout* layout = m_card->layout();
         const auto insets = layout->contentsMargins();
-        const int gutter = m_list->style()->pixelMetric(QStyle::PM_ScrollBarExtent, nullptr, m_list);
+        const int gutter = m_list->style()->pixelMetric(QStyle::PM_ScrollBarExtent, nullptr, m_list->verticalScrollBar());
         const int padding = insets.left() + insets.right() + gutter;
         const int cardWidth = qMin(bounds.width(), qMax(460, m_list->widget()->minimumSizeHint().width() + padding));
         const int listHeight = m_list->widget()->heightForWidth(cardWidth - padding);
