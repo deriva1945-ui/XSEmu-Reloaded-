@@ -475,6 +475,7 @@ void TestRunnerState::changeLocationWaitsForItsRuns()
     const Game g = game();
     Services s;
     s.settings.setGameOverride(g.titleId(), QStringLiteral("runner"), kId);
+    s.settings.setRunnerExpanded(kId, true); // the card open: Change... is inside it
     MainWindow w(s);
     w.resize(1280, 800);
     w.show();

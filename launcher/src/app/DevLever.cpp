@@ -63,6 +63,7 @@
 #include <QTimer>
 
 #include <memory>
+#include <tuple>
 
 namespace {
 
@@ -642,7 +643,8 @@ QStringList DevLever::states()
         QStringLiteral("in-game-paused"), QStringLiteral("in-game-fitted"), QStringLiteral("in-game-fullscreen-hint"),
         QStringLiteral("in-game-fullscreen"), QStringLiteral("in-game-crashed"), QStringLiteral("in-game-device-removed"),
         QStringLiteral("in-game-boot-error"), QStringLiteral("in-game-back-to-library"),
-        QStringLiteral("runners"), QStringLiteral("runners-install-confirm"),
+        QStringLiteral("runners"), QStringLiteral("runners-expanded"), QStringLiteral("runners-expanded-all"), QStringLiteral("runners-attention"),
+        QStringLiteral("runners-install-confirm"), QStringLiteral("runners-building"),
         QStringLiteral("runners-options"), QStringLiteral("runners-larp"), QStringLiteral("runners-larp-amd"),
         QStringLiteral("runners-larp-terms"), QStringLiteral("runners-larp-setup"), QStringLiteral("runners-mirror"),
         QStringLiteral("runners-terms-changed"),
@@ -1208,6 +1210,60 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
         }
     } else if (st.startsWith(QLatin1String("runners"))) {
         w.showPage(Page::Runners);
+        // the cards a state is about, open; every other card shut to its strip
+        QStringList open;
+        const QString vodka = QStringLiteral("vodka");
+        if (st == QLatin1String("runners-expanded"))
+            open << QStringLiteral("larp-amd");
+        else if (st == QLatin1String("runners-expanded-all")) {
+            for (const RunnerSpec* spec : s.runners.specs())
+                open << spec->id;
+        } else if (st == QLatin1String("runners-larp") || st == QLatin1String("runners-larp-amd"))
+            open << st.mid(QStringLiteral("runners-").size());
+        else if (st == QLatin1String("runners-larp-terms") || st == QLatin1String("runners-larp-setup") || st == QLatin1String("runners-mirror")
+                 || st == QLatin1String("runners-options") || st == QLatin1String("runners-install-error") || st == QLatin1String("runners-rollback")
+                 || st == QLatin1String("runners-versions"))
+            open << QStringLiteral("larp");
+        else if (st == QLatin1String("runners-update-available"))
+            open << QStringLiteral("larp") << QStringLiteral("larp-amd");
+        else if (st == QLatin1String("runners-building"))
+            open << vodka;
+        else if (st == QLatin1String("runners-custom-not-found") || st == QLatin1String("runners-custom-remove-confirm")) {
+            for (const RunnerSpec* spec : s.runners.specs())
+                if (spec->custom)
+                    open << spec->id;
+        }
+        s.settings.setExpandedRunners(open);
+        if (st == QLatin1String("runners-attention")) {
+            // what needs the player, on shut cards: an update, a setup step that failed, an install that failed
+            RunnerManager::Status larp;
+            larp.state = RunnerManager::State::Installed;
+            larp.pinnedVersion = larp.installedVersion = Runners::find(QStringLiteral("larp"))->pinnedVersion();
+            larp.executable = QCoreApplication::applicationFilePath();
+            s.runners.simulateForScreenshot(QStringLiteral("larp"), larp);
+            s.settings.setRunnerSetup(QStringLiteral("larp"), QStringLiteral("nvidiaProfile"),
+                                      {{QStringLiteral("outcome"), QStringLiteral("failed")},
+                                       {QStringLiteral("at"), QStringLiteral("2026-12-06T18:20:00Z")},
+                                       {QStringLiteral("line"), QStringLiteral("NVIDIA driver profile: the driver refused the setting (NvAPI_DRS_SaveSettings: status -1)")}});
+            RunnerManager::Status f;
+            f.state = RunnerManager::State::Failed;
+            f.pinnedVersion = Runners::find(vodka)->pinnedVersion();
+            f.error = QStringLiteral("The download stopped: the connection was reset after 96 MB of 214 MB. Nothing was installed.");
+            s.runners.simulateForScreenshot(vodka, f);
+        }
+        if (st == QLatin1String("runners-building")) {
+            // XSEmu Reloaded: none of our runners builds from source, so this is an install on its way
+            RunnerManager::Status b;
+            b.state = RunnerManager::State::Installing;
+            b.pinnedVersion = Runners::find(vodka)->pinnedVersion();
+            b.progress.step = QStringLiteral("Downloading");
+            b.progress.phase = 0;
+            b.progress.bytes = true;
+            b.progress.done = 96LL * 1024 * 1024;
+            b.progress.total = 214LL * 1024 * 1024;
+            b.progress.startedAt = QDateTime::currentDateTime().addSecs(-41);
+            s.runners.simulateForScreenshot(vodka, b);
+        }
         if (st.startsWith(QLatin1String("runners-toolchains-"))) {
             // what the probe would find on four kinds of PC: the notice and the cards follow the result
             ToolchainReport r;
@@ -1321,7 +1377,7 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
             f.pinnedVersion = Runners::find(QStringLiteral("larp"))->pinnedVersion();
             f.error = QStringLiteral("The download stopped: the connection was reset after 412 MB of 1.3 GB. Nothing was installed.");
             s.runners.simulateForScreenshot(QStringLiteral("larp"), f);
-        } else if (st == QLatin1String("runners-update-available")) {
+        } else if (st == QLatin1String("runners-update-available") || st == QLatin1String("runners-attention")) {
             // a newer release whose digest is published, and one that publishes none (unverified)
             RunnerUpdate::Entry verified;
             verified.kind = RunnerUpdate::Kind::Release;

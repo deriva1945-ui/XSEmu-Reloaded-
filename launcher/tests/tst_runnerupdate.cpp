@@ -1057,6 +1057,8 @@ void TestRunnerUpdate::eachCardSaysWhereItsRunnerComesFromAndOnlyAForgeIsAskedFo
 
     Services s;
     s.settings.setFirstLaunchDone(true);
+    for (const RunnerSpec* runner : s.runners.specs())
+        s.settings.setRunnerExpanded(runner->id, true); // the cards open: what is checked is inside them
     MainWindow w(s);
     w.resize(1280, 800);
     w.show();
@@ -1141,6 +1143,8 @@ void TestRunnerUpdate::theRunnersPageOffersUpdatesAndChecksOnAClick()
 
     Services s;
     s.settings.setFirstLaunchDone(true);
+    for (const RunnerSpec* runner : s.runners.specs())
+        s.settings.setRunnerExpanded(runner->id, true); // the cards open: what is checked is inside them
     MainWindow w(s);
     w.resize(1280, 800);
     w.show();
@@ -1276,6 +1280,8 @@ void TestRunnerUpdate::theCardPicksAVersionAndRollsBack()
 
     Services s;
     s.settings.setFirstLaunchDone(true);
+    for (const RunnerSpec* runner : s.runners.specs())
+        s.settings.setRunnerExpanded(runner->id, true); // the cards open: what is checked is inside them
     MainWindow w(s);
     w.resize(1280, 800);
     w.show();
@@ -1384,6 +1390,8 @@ void TestRunnerUpdate::theConfirmationInstallsOnlyTheVersionItShowed()
 
     Services s;
     s.settings.setFirstLaunchDone(true);
+    for (const RunnerSpec* runner : s.runners.specs())
+        s.settings.setRunnerExpanded(runner->id, true); // the cards open: what is checked is inside them
     MainWindow w(s);
     w.resize(1280, 800);
     w.show();
@@ -1436,6 +1444,8 @@ void TestRunnerUpdate::aReinstallShowsTheTargetItWillInstall()
 
     Services s;
     s.settings.setFirstLaunchDone(true);
+    for (const RunnerSpec* runner : s.runners.specs())
+        s.settings.setRunnerExpanded(runner->id, true); // the cards open: what is checked is inside them
     MainWindow w(s);
     w.resize(1280, 800);
     w.show();
@@ -1710,6 +1720,8 @@ void TestRunnerUpdate::aRepairKeepsTheInstalledRelease()
 
     Services s;
     s.settings.setFirstLaunchDone(true);
+    for (const RunnerSpec* runner : s.runners.specs())
+        s.settings.setRunnerExpanded(runner->id, true); // the cards open: what is checked is inside them
     MainWindow w(s);
     w.resize(1280, 800);
     w.show();
@@ -2309,6 +2321,8 @@ void TestRunnerUpdate::theCardNamesTheMirrorACopyCameFrom()
     // a record an older launcher wrote names the mirror by its host; the card names it as people know it
     recordFrom(QStringLiteral("git.gtahub.st/github/owner--larp-amd"));
     QCOMPARE(s.runners.status(installId()).installedFrom, QStringLiteral("community mirror: github/owner--larp-amd"));
+    for (const RunnerSpec* runner : s.runners.specs())
+        s.settings.setRunnerExpanded(runner->id, true); // the cards open: what is checked is inside them
     MainWindow w(s);
     w.resize(1280, 800);
     w.show();

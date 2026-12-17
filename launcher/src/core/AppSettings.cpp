@@ -792,6 +792,42 @@ void AppSettings::setAnnouncedUpdate(const QString& version) { write(Key::Announ
 QString AppSettings::librarySort() const { return read(Key::LibrarySort, QStringLiteral("recent")).toString(); }
 void AppSettings::setLibrarySort(const QString& sort) { write(Key::LibrarySort, sort); }
 
+QStringList AppSettings::expandedRunners() const { return read(Key::RunnersExpanded).toStringList(); }
+void AppSettings::setExpandedRunners(const QStringList& ids)
+{
+    // an empty list is stored as one too, so it is told apart from no list at all
+    const QString k = QLatin1String(Key::RunnersExpanded);
+    if (m_settings->contains(k) && expandedRunners() == ids)
+        return;
+    m_settings->setValue(k, ids);
+    m_settings->sync();
+    emit changed(k);
+}
+
+void AppSettings::setRunnerExpanded(const QString& id, bool expanded)
+{
+    QStringList ids = expandedRunners();
+    if (hasExpandedRunners() && ids.contains(id) == expanded)
+        return;
+    if (expanded && !ids.contains(id))
+        ids << id;
+    else if (!expanded)
+        ids.removeAll(id);
+    setExpandedRunners(ids);
+}
+
+bool AppSettings::hasExpandedRunners() const { return m_settings->contains(QLatin1String(Key::RunnersExpanded)); }
+
+void AppSettings::forgetExpandedRunners()
+{
+    const QString k = QLatin1String(Key::RunnersExpanded);
+    if (!m_settings->contains(k))
+        return;
+    m_settings->remove(k);
+    m_settings->sync();
+    emit changed(k);
+}
+
 void AppSettings::addPlayTime(const QString& titleId, qint64 seconds, const QDateTime& endedAt)
 {
     QVariantMap all = readMap(Key::PlayStats);

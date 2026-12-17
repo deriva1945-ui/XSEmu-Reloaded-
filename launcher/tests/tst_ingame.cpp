@@ -804,6 +804,7 @@ void TestInGame::shippedDesignSurfaces()
     const Game garden = fixtureGame(QStringLiteral("Signal Garden"));
     QTRY_VERIFY_WITH_TIMEOUT(m_s->library.game(garden.titleId()).isValid(), 10000);
     m_s->settings.setGameOverride(garden.titleId(), QStringLiteral("runner"), QStringLiteral("victory-lite"));
+    m_s->settings.setRunnerExpanded(QStringLiteral("victory-lite"), true); // the card open: the pin is inside it
     m_w->showPage(Page::Runners);
     QApplication::processEvents();
 

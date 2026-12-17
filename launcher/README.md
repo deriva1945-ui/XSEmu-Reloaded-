@@ -36,6 +36,13 @@ rebuilt in `core/`. The launcher still speaks its protocol (`docs/launcher-proto
 "XSEmu Core (development)", embedded in the launcher's window. That is how the launcher's tests run
 `fake-xsemu`, and how a Core in development is tried; players never see it.
 
+Each runner on the Runners page is one line until opened: its name, chips, version and main action
+(Install, Update, Repair, Try again, or Cancel while it installs), plus a chip for a setup step that did
+not take or a build tool that is missing. A click on the line or its chevron (Space on the chevron) opens
+the full card, and an install that starts opens its card. **Expand all** / **Collapse all** opens or
+shuts every card; the open ones are kept in the settings (`runners/expanded`). Before the player has
+chosen, the installed runners and the one recommended for the GPU start open.
+
 Runners set up before the launcher are found and taken as they are: **Find existing installs** on the
 Runners page (and Quick Start's Runner step, on its own) looks in Downloads, Desktop, Documents, the
 `Games` folders and the top two levels of each fixed drive, in the background and cancellable, never a

@@ -131,6 +131,7 @@ public:
         static constexpr const char* WarmupInFlight = "warmup/inFlight";
         static constexpr const char* PlayStats = "games/play";
         static constexpr const char* LibrarySort = "library/sort";
+        static constexpr const char* RunnersExpanded = "runners/expanded";
         static constexpr const char* RunProfile = "emulator/runProfile";
         static constexpr const char* XsemuWarmup = "warmup/xsemu";
         static constexpr const char* SaveSync = "saves/autoSync";
@@ -437,6 +438,14 @@ public:
     // The library's sort: "recent" (default), "name" or "size".
     QString librarySort() const;
     void setLibrarySort(const QString& sort);
+    // The runners whose cards are open on the Runners page; every other card shows as its one-line row.
+    // An empty list is kept too: the player shut them all. XSEmu Reloaded: with no list stored yet the
+    // page opens the installed runners and the recommended one (hasExpandedRunners() says which).
+    QStringList expandedRunners() const;
+    void setExpandedRunners(const QStringList& ids);
+    void setRunnerExpanded(const QString& id, bool expanded);
+    bool hasExpandedRunners() const;
+    void forgetExpandedRunners();
 
 signals:
     void changed(const QString& key);
