@@ -9,6 +9,7 @@
 #include "core/HardwareInfo.h"
 #include "core/Paths.h"
 #include "core/PcCheck.h"
+#include "core/VodkaVersions.h"
 #include "widgets/ChoiceCard.h"
 #include "widgets/Badge.h"
 #include "widgets/Button.h"
@@ -1002,6 +1003,17 @@ void confirmVersion(QWidget* window, Services& s, const QString& runnerId, const
         d->body()->addWidget(new InfoNote(XT("%1 is older than %2, which is installed now. Installing it is allowed, and Roll back on the runner's card returns to %2.")
                                               .arg(label, have),
                                           Theme::Tone::Warning, QStringLiteral("warning")));
+    }
+    // XSEmu Reloaded: VODKA's shader cache works across the versions between two rebuild points
+    if (runnerId == QLatin1String("vodka") && release && !st.installedVersion.isEmpty()) {
+        const VodkaVersions::Cache cache = VodkaVersions::cache(st.installedVersion, version.tag);
+        if (cache != VodkaVersions::Cache::Unknown) {
+            d->body()->addSpacing(10);
+            d->body()->addWidget(new InfoNote(cache == VodkaVersions::Cache::Same
+                                                  ? XT("The shader cache you have works with this version, so nothing is compiled again. Your settings and key bindings are copied before the change.")
+                                                  : XT("This version builds the shader cache again the first time you play (a few minutes). Your settings and key bindings are copied before the change."),
+                                              cache == VodkaVersions::Cache::Same ? Theme::Tone::Accent : Theme::Tone::Warning, QStringLiteral("info")));
+        }
     }
     const QString refused = RunnerManager::unverifiedRefusal(spec, version);
     if (!refused.isEmpty()) {

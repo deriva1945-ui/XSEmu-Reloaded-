@@ -184,6 +184,9 @@ struct RunnerSpec {
     // The launcher's language as larp's LARP_LANGUAGE names it, the {larpLanguage} token.
     static QString larpLanguage();
     QList<QPair<QString, QString>> fileSha256; // files inside the unpacked asset that must match
+    // XSEmu Reloaded: the fileSha256 paths of the files that list what fetches brings in; another version
+    // of the runner is held to their hashes, so it never gets a list of runtimes meant for the pin
+    QStringList fetchLists;
     QList<QPair<QString, QString>> copyFiles;  // {from, to} inside the unpacked asset
     QString commit;          // BuildFromSource from Git: the pinned commit SHA
     QString tree;            //   its tree id, checked after the checkout; empty: the commit alone is checked

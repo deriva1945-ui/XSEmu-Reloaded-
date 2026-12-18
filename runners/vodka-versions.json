@@ -1,0 +1,81 @@
+{
+  "source": "runners/catalog.json (scripts/gen_vodka_versions.py)",
+  "minVersion": "0.4.15",
+  "cacheEpochs": [
+    "0.5.0",
+    "0.5.5",
+    "0.7.0",
+    "0.7.1",
+    "0.7.2"
+  ],
+  "settingsSince": "0.7.2",
+  "settings": [
+    {
+      "variable": "LARP_FRAME_RATE",
+      "file": "settings.ini",
+      "section": "picture",
+      "key": "frame_rate",
+      "values": [
+        "20",
+        "30",
+        "40",
+        "60"
+      ]
+    }
+  ],
+  "versions": {
+    "v0.7.6": {
+      "asset": {
+        "name": "vodka-win64.zip",
+        "sha256": "7424562edf1573cb1d5254295c37c36cba9babbf3b1a753a00c5515a9a706b72"
+      },
+      "fetchLists": {
+        "scripts/get-runtimes.ps1": "ba11ad8e0df025809f53a8430f3a46ba0d16d83bb72892432857b888b22389d2"
+      },
+      "fetchSha256": [
+        "01e1167d54a096d123cf6dfbbeb19587278845c6481d2d66d545669846079551",
+        "1b98a185873edefbfac0fbc2874b1da85289b84c963d340f87c7cc5e7eaff7b3",
+        "1c040b8271b37e5076359f8fd54240e371114112924d2df81ef87c7d6a1dfdfd",
+        "251659dd84a3e84de67c886a4186e01f3eca49b00641906fe38bb6b807e5d5b7",
+        "2e73ff16db16cf75bd9aecfdbe918520c112db4595572602bab0be311e472fdb",
+        "3027f23ca5a46dd9cb8183fbd522983a86f64d7daac5982912bf9f214671f294",
+        "32357259b965d6a8001e9e508ba60eda6034027c5923a7d226ffbaff813c2bfb",
+        "38eea3b4209afc455636ea372b5933d65fcc13becec6c84d101dcfc4d8648f75",
+        "3ed9538df724993bea8a050195a6a78b9c8c8a566d5b05ade477aab3c390e90f",
+        "433da96087fd9b91afd44c6350ca92da53167c9636a0a71e428f71036d8c372f",
+        "443577e869352436ff7ec8f4d9c90418d3e95368436ce219261e0f4f07a38122",
+        "4963071aad4988b4b2323a35eb36ae0fbb23faba3d50be03cf0d85313f5206b9",
+        "4ad69099cb4374836fd27583d9991e2838cd86b6e4666ab26b2d32582c91e73a",
+        "5698c38e722318681f215c9fe68e45b9bedd51378acc699d8eee26e961e57770",
+        "5e62fd8b80e448996c61db08e8cfaa623b2152c39172056fede57556ecb6ec8f",
+        "66450c1e516c8341323adb95eb4b872b8165ee6bec0edc0c7919368c94d4cc7a",
+        "66844f10251cc1c10619ed5d8e4e3224f564900ee6d69ba87d63de782addae40",
+        "70a6d47d335b4a15180544c01a35b84474522a369dc582d85fe057313a3aeaa0",
+        "7537220f50c6430d953eda8bff01f0817014e604cb3607f3b62c786d070d8570",
+        "784be42c39a4a4d03cf85d88e15e59d75828fca773ce45b8dbfffbd7eaf208df",
+        "7b6f23e7d6f3ad6292f9308d2b42cdc3d82ae4e9b2abb55f230279d83bedd43d",
+        "858ccff96360c3098db9264cd6f13d04a027e09b6ce7ad5bbc297570e824b4f2",
+        "898190fe1521027cd6b3a2a881a2558a993be7dbf9c94ec90c6128e36f634a56",
+        "8be37e0da7a04852a84e45315f7d231ca59a3c3c71f6b4ea9680e883966b3cbf",
+        "8d59d49b36410dd6b62fef2503a5871d347415bd85d943fa0848563a95dd50c7",
+        "903df5512f7d02609fed0c780a9b704f5a3eeb6e4d84ebe42a29845c81899a3c",
+        "aad4fccccb29084a655f9a4f9f613bd22c8c03fb4a0f8840148cc6543b4ccace",
+        "ae31d1d40ad47c017e7a61c94b40ee828475ebc544bf4a84711c70b7fa46db7c",
+        "b1d7395aebd7b9722841d64dcf7433680020b6a8e421f851c16d5ba0c2182edf",
+        "b49435ae346f227feafe7bbe937d88277ea0ee7323975ec06488f377fdb46cee",
+        "c30b054818f141f016901bbb6260069bed3bdb0ee30bbad52f389258ec1a50af",
+        "cadee1aa6db3907babdc3285da2aebc4553d92b89c38ba3eae8abd8bba1bea72",
+        "cb251639994465f31d2178c16acedf1ff4f9cef1c370a09782ed36d4c86c1dca",
+        "d00b5b0ab29c3ca101b70c3a5ecb3a01b7ef33766a3383a28a18623083e6123e",
+        "d2030dcd694fda8f2ec7e044b13e6db8f0b56d4ba9113a5efad334e3f3ded8c7",
+        "d4216e39ebef5f9b50a6712ebb37beeb5379862a67733a9999c651f21592aaf0",
+        "da77fb2ee39137145545511b68a179c85942b32615ddc615dcc4807a9c48801c",
+        "e2191d3c0828be45eb8affd4e3ec0378f2293adc345b772a7170edcf3b021ecb",
+        "e6843252f58b0341a0d80f6a20bc0d840643ee95bc48c22cac08745344577bb6",
+        "e8d8899dbfc4de0e8ca25560be9358e03c1405d7c956d20a1838c3c709b9b51c",
+        "ebf83c07fb3b2939908c3795d887afde3161c89a28ba391724efc784ce1bdabe",
+        "ec5e0c65e075570c6ede72618bb666d0be0c2e10b2ea9762c0fe8cb8e375ab27"
+      ]
+    }
+  }
+}

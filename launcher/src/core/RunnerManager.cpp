@@ -4,6 +4,7 @@
 #include "AppSettings.h"
 #include "CustomRunner.h"
 #include "Paths.h"
+#include "VodkaVersions.h"
 #include "RunnerInstall.h"
 #include "RunnerUpdate.h"
 #include "SaveSnapshots.h"
@@ -1292,7 +1293,16 @@ RunnerSpec RunnerManager::specForEntry(const RunnerSpec& spec, const RunnerUpdat
     if (chosen.assetSha256.isEmpty())
         chosen.mirrors.clear();
     // the pinned release's per-file hashes belong to that release, not to another one
-    chosen.fileSha256.clear();
+    // (XSEmu Reloaded: except the files that list what the runner fetches: a release whose list differs
+    // from the pin's would get the pin's runtimes, so it is refused instead)
+    QList<QPair<QString, QString>> lists;
+    if (!chosen.fetches.isEmpty()) {
+        for (const auto& pair : std::as_const(chosen.fileSha256)) {
+            if (chosen.fetchLists.contains(pair.first))
+                lists << pair;
+        }
+    }
+    chosen.fileSha256 = lists;
     // XSEmu Reloaded: the small update archive, tried first over the installed copy (RunnerInstall)
     chosen.updateAssetName = version.updateAssetName;
     chosen.updateAssetUrl = version.updateAssetUrl;
@@ -1326,6 +1336,13 @@ bool RunnerManager::startInstall(const QString& id, const RunnerSpec& chosen, QS
         return refuse(busyReason(m_copy ? m_copy->id : id));
     m_errors.remove(id);
     m_taskId = id;
+    // XSEmu Reloaded: before VODKA changes version its settings.ini and bindings.ini are copied beside
+    // themselves (settings.ini.v<version>.bak, the last five kept), so going back never loses a choice
+    if (id == QLatin1String("vodka")) {
+        const QString was = status(id).installedVersion;
+        if (!was.isEmpty() && was.compare(chosen.releaseTag, Qt::CaseInsensitive) != 0)
+            VodkaVersions::keepSettings(Paths::runnerDir(id), was);
+    }
     // the launcher's own copy, never into the folder of an install it adopted
     RunnerSpec own = chosen;
     own.launcherCopy = true;

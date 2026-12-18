@@ -473,6 +473,7 @@ QString readRunner(const QJsonObject& o, RunnerSpec* out)
         if (!isInside(file) || !matches(kSha256, sha))
             r.failField(QStringLiteral("fileSha256"), QStringLiteral("must map paths inside the asset to lowercase SHA-256s"));
     }
+    s.fetchLists = r.list("fetchLists");
     s.copyFiles = r.fromTo("copyFiles");
     s.commit = r.str("commit", kCommit, QStringLiteral("is not a full commit id"));
     s.tree = r.str("tree", kCommit, QStringLiteral("is not a full tree id"));

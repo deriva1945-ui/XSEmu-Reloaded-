@@ -4,6 +4,7 @@
 
 #include "LarpIni.h"
 #include "LarpSettingsMap.h"
+#include "VodkaVersions.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -26,12 +27,27 @@ struct Want {
     QString value;
 };
 
+// XSEmu Reloaded: VODKA keeps its settings in the same kind of settings.ini, and its keys are listed by
+// VodkaVersions; larp's by LarpSettingsMap
+bool isVodka(const QString& runnerId) { return runnerId == QLatin1String("vodka"); }
+
+std::optional<QList<LarpKey>> keysFor(const QString& runnerId, const QString& version, QString* mapped = nullptr)
+{
+    return isVodka(runnerId) ? VodkaVersions::settingsFor(version, mapped) : LarpSettingsMap::forVersion(version, mapped);
+}
+
+// the variables larp's catalog entry used to set for every run: VODKA's never set any
+QList<QPair<QString, QString>> retiredFor(const QString& runnerId)
+{
+    return isVodka(runnerId) ? QList<QPair<QString, QString>>() : retiredEnvironment();
+}
+
 }
 
 // larp-arc (Intel Arc, v1.3.1) shares the other builds' settings.ini
 bool appliesTo(const QString& runnerId)
 {
-    return runnerId == QLatin1String("larp") || runnerId == QLatin1String("larp-amd") || runnerId == QLatin1String("larp-arc");
+    return runnerId == QLatin1String("vodka") || runnerId == QLatin1String("larp") || runnerId == QLatin1String("larp-amd") || runnerId == QLatin1String("larp-arc");
 }
 
 Written writeBeforeLaunch(const RunnerSpec& spec, const QString& version, const QString& titleData, const QVariantMap& overrides,
@@ -41,13 +57,13 @@ Written writeBeforeLaunch(const RunnerSpec& spec, const QString& version, const 
     if (!appliesTo(spec.id) || titleData.isEmpty())
         return out;
     QString mapped;
-    const auto keys = LarpSettingsMap::forVersion(version, &mapped);
+    const auto keys = keysFor(spec.id, version, &mapped);
     if (!keys) {
         out.notes << XT("larp %1 is not in the launcher's list of its settings files: its settings go as environment variables, as before.")
                          .arg(version.isEmpty() ? XT("(version unknown)") : version);
         return out;
     }
-    if (mapped.compare(version.startsWith(QLatin1Char('v'), Qt::CaseInsensitive) ? version : QLatin1Char('v') + version, Qt::CaseInsensitive) != 0)
+    if (!isVodka(spec.id) && mapped.compare(version.startsWith(QLatin1Char('v'), Qt::CaseInsensitive) ? version : QLatin1Char('v') + version, Qt::CaseInsensitive) != 0)
         out.notes << XT("larp %1 is newer than the launcher's list of its settings files: they are written as larp %2 kept them.").arg(version, mapped);
     QList<QPair<QString, QString>> values = tokens;
     values << qMakePair(QStringLiteral("larpLanguage"), RunnerSpec::larpLanguage());
@@ -134,7 +150,7 @@ ReadBack readBack(const RunnerSpec& spec, const QString& version, const QString&
     ReadBack out;
     if (!appliesTo(spec.id) || titleData.isEmpty())
         return out;
-    const auto keys = LarpSettingsMap::forVersion(version);
+    const auto keys = keysFor(spec.id, version);
     if (!keys)
         return out;
     QHash<QString, std::optional<LarpIni>> files;
@@ -234,7 +250,7 @@ QStringList adopt(AppSettings& settings, const RunnerSpec& spec, const QString& 
 QSet<QString> covered(const RunnerSpec& spec, const QString& version)
 {
     QSet<QString> out;
-    const auto keys = LarpSettingsMap::forVersion(version);
+    const auto keys = keysFor(spec.id, version);
     if (!appliesTo(spec.id) || !keys)
         return out;
     for (const RunnerSpec::Setting& s : spec.settings) {
@@ -275,7 +291,7 @@ Migration migrateOnce(AppSettings& settings, const RunnerSpec& spec, const QStri
     Migration m;
     if (!appliesTo(spec.id) || titleData.isEmpty() || !settings.larpFileSync(spec.id, titleId).isEmpty())
         return m;
-    const auto keys = LarpSettingsMap::forVersion(version);
+    const auto keys = keysFor(spec.id, version);
     if (!keys)
         return m;
     QStringList there;
@@ -296,7 +312,7 @@ Migration migrateOnce(AppSettings& settings, const RunnerSpec& spec, const QStri
     // the retired base environment won over the file: a setting that offers the value takes it as the
     // game's choice; one the launcher has no setting for (or none with that value) goes into the file now
     QList<QPair<LarpKey, QString>> direct;
-    for (const auto& [name, value] : retiredEnvironment()) {
+    for (const auto& [name, value] : retiredFor(spec.id)) {
         const auto key = LarpSettingsMap::find(*keys, name);
         if (!key)
             continue;
@@ -424,7 +440,7 @@ void reactivate(AppSettings& settings, const QString& runnerId, const QString& t
 bool inEffect(const AppSettings& settings, const RunnerSpec& spec, const QString& version, const QString& titleId)
 {
     const QVariantMap state = settings.larpFileSync(spec.id, titleId);
-    return appliesTo(spec.id) && !state.isEmpty() && !state.value(QStringLiteral("declined")).toBool() && LarpSettingsMap::forVersion(version);
+    return appliesTo(spec.id) && !state.isEmpty() && !state.value(QStringLiteral("declined")).toBool() && keysFor(spec.id, version);
 }
 
 QList<QPair<QString, QString>> environmentStillNeeded(const AppSettings& settings, const RunnerSpec& spec, const QString& version,
@@ -434,8 +450,8 @@ QList<QPair<QString, QString>> environmentStillNeeded(const AppSettings& setting
     if (!appliesTo(spec.id))
         return out;
     const bool synced = inEffect(settings, spec, version, titleId) && !titleData.isEmpty();
-    const auto keys = LarpSettingsMap::forVersion(version);
-    for (const auto& pair : retiredEnvironment()) {
+    const auto keys = keysFor(spec.id, version);
+    for (const auto& pair : retiredFor(spec.id)) {
         if (viaFile.contains(pair.first))
             continue;
         const auto key = keys ? LarpSettingsMap::find(*keys, pair.first) : std::nullopt;

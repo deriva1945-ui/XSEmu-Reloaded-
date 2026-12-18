@@ -1461,6 +1461,8 @@
  "Installed now": "Instalada ahora",
  "Nothing yet": "Nada todavía",
  "%1 is older than %2, which is installed now. Installing it is allowed, and Roll back on the runner's card returns to %2.": "%1 es anterior a %2, que es la instalada ahora. Se permite instalarla, y Volver atrás en la tarjeta del runner regresa a %2.",
+ "The shader cache you have works with this version, so nothing is compiled again. Your settings and key bindings are copied before the change.": "La caché de sombreadores que tienes sirve con esta versión, así que no se vuelve a compilar nada. Tus ajustes y atajos se copian antes del cambio.",
+ "This version builds the shader cache again the first time you play (a few minutes). Your settings and key bindings are copied before the change.": "Esta versión vuelve a crear la caché de sombreadores la primera vez que juegas (unos minutos). Tus ajustes y atajos se copian antes del cambio.",
  "XSEmu Reloaded still keeps your working copy until the new one is unpacked and its program is found.": "XSEmu Reloaded conserva tu copia que funciona hasta que la nueva esté descomprimida y se encuentre su programa.",
  "Change where %1 is kept": "Cambiar dónde se guarda %1",
  "Its source checkout, build folder, program, data and shader cache go into a %1 folder in the place you pick. The Rust toolchain stays in the Runners folder.": "Su copia del código, carpeta de compilación, programa, datos y caché de shaders van a una carpeta %1 en el lugar que elijas. El toolchain de Rust se queda en la carpeta Runners.",

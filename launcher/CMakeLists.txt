@@ -105,6 +105,16 @@ add_custom_command(OUTPUT "${XSEMU_LARP_SETTINGS_MAP_CPP}"
     COMMENT "Building in runners/larp-settings-map.json"
     VERBATIM)
 set_source_files_properties("${XSEMU_LARP_SETTINGS_MAP_CPP}" PROPERTIES SKIP_AUTOMOC ON SKIP_AUTOUIC ON)
+# XSEmu Reloaded: runners/vodka-versions.json, built in for VodkaVersions (VODKA's settings.ini keys the
+# launcher shares with its F10 menu, and where its shader cache is rebuilt)
+set(XSEMU_VODKA_VERSIONS "${CMAKE_CURRENT_SOURCE_DIR}/../runners/vodka-versions.json")
+set(XSEMU_VODKA_VERSIONS_CPP "${CMAKE_CURRENT_BINARY_DIR}/VodkaVersionsBuiltIn.cpp")
+add_custom_command(OUTPUT "${XSEMU_VODKA_VERSIONS_CPP}"
+    COMMAND "${CMAKE_COMMAND}" "-DIN=${XSEMU_VODKA_VERSIONS}" "-DOUT=${XSEMU_VODKA_VERSIONS_CPP}" "-DFUNC=vodkaVersionsBuiltIn" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedFile.cmake"
+    DEPENDS "${XSEMU_VODKA_VERSIONS}" "${CMAKE_CURRENT_SOURCE_DIR}/cmake/EmbedFile.cmake"
+    COMMENT "Building in runners/vodka-versions.json"
+    VERBATIM)
+set_source_files_properties("${XSEMU_VODKA_VERSIONS_CPP}" PROPERTIES SKIP_AUTOMOC ON SKIP_AUTOUIC ON)
 # XSEmu Reloaded: runners/diagnosis-rules.json, built in for Diagnosis (the session classifier's rules)
 set(XSEMU_DIAGNOSIS_RULES "${CMAKE_CURRENT_SOURCE_DIR}/../runners/diagnosis-rules.json")
 set(XSEMU_DIAGNOSIS_RULES_CPP "${CMAKE_CURRENT_BINARY_DIR}/DiagnosisRulesBuiltIn.cpp")
@@ -180,6 +190,7 @@ add_library(xsemu_core STATIC
     src/core/LaunchConfig.cpp src/core/LaunchConfig.h
     src/core/ModDeploy.cpp src/core/ModDeploy.h
     src/core/LarpSettingsMap.cpp src/core/LarpSettingsMap.h src/core/LarpIni.cpp src/core/LarpIni.h src/core/LarpSettingsSync.cpp src/core/LarpSettingsSync.h "${XSEMU_LARP_SETTINGS_MAP_CPP}"
+    src/core/VodkaVersions.cpp src/core/VodkaVersions.h "${XSEMU_VODKA_VERSIONS_CPP}"
     src/core/ModLibrary.cpp src/core/ModLibrary.h
     src/core/ModMenu.cpp src/core/ModMenu.h
     src/core/ModMenuUpdate.cpp src/core/ModMenuUpdate.h

@@ -1904,7 +1904,8 @@ void GameDetailsPage::addStreamlineOffer(const RunnerSpec* runner)
 
 void GameDetailsPage::addLarpSyncNotice(const RunnerSpec* runner)
 {
-    if (!runner || !LarpSettingsSync::appliesTo(runner->id))
+    // XSEmu Reloaded: the card is worded for larp; VODKA's settings.ini sync changes no file the first time
+    if (!runner || runner->id == QLatin1String("vodka") || !LarpSettingsSync::appliesTo(runner->id))
         return;
     const QString id = m_game.titleId();
     const QString runnerId = runner->id;

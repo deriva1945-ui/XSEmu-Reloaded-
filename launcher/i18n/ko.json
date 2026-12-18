@@ -1461,6 +1461,8 @@
  "Installed now": "현재 설치됨",
  "Nothing yet": "아직 없음",
  "%1 is older than %2, which is installed now. Installing it is allowed, and Roll back on the runner's card returns to %2.": "%1은(는) 현재 설치된 %2보다 오래되었습니다. 설치는 가능하며, 러너 카드의 롤백으로 %2(으)로 돌아갈 수 있습니다.",
+ "The shader cache you have works with this version, so nothing is compiled again. Your settings and key bindings are copied before the change.": "가지고 있는 셰이더 캐시를 이 버전에서도 쓸 수 있어서 다시 컴파일하지 않습니다. 변경 전에 설정과 키 설정이 복사됩니다.",
+ "This version builds the shader cache again the first time you play (a few minutes). Your settings and key bindings are copied before the change.": "이 버전은 처음 플레이할 때 셰이더 캐시를 다시 만듭니다(몇 분). 변경 전에 설정과 키 설정이 복사됩니다.",
  "XSEmu Reloaded still keeps your working copy until the new one is unpacked and its program is found.": "XSEmu Reloaded는 새 사본의 압축이 풀리고 프로그램을 찾을 때까지 작동하는 사본을 유지합니다.",
  "Change where %1 is kept": "%1 보관 위치 변경",
  "Its source checkout, build folder, program, data and shader cache go into a %1 folder in the place you pick. The Rust toolchain stays in the Runners folder.": "소스 체크아웃, 빌드 폴더, 프로그램, 데이터, 셰이더 캐시는 고른 위치의 %1 폴더로 갑니다. Rust 툴체인은 Runners 폴더에 남습니다.",

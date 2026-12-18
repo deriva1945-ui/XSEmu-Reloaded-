@@ -141,6 +141,7 @@ xsemu_test(tst_tuning xsemu_catalog_real)
 xsemu_test(tst_block3 xsemu_catalog_real)
 xsemu_test(tst_runnerfix xsemu_catalog_real)
 xsemu_test(tst_larpsettings xsemu_catalog_real)
+xsemu_test(tst_vodka xsemu_catalog_real)
 
 # larp's settings files at Play and at the session's end, with a copy of fake-xsemu as larp.exe
 if(XSEMU_FAKE_EMULATOR)

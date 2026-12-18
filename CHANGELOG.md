@@ -6,6 +6,12 @@ El mod menu AlicuecanoV6 lleva su propio registro en su paquete (`mods/Alicuecan
 
 ## Sin publicar
 
+- **VODKA a fondo (parte 1)**: el límite de FPS de VODKA vive en su `settings.ini` (`frame_rate`), igual que en larp:
+  lo que cambias en el lanzador o en el F10 se ve en los dos sitios y ya no lo pisa una variable de entorno. Antes
+  de cambiar de versión se copian `settings.ini` y `bindings.ini` (se guardan las 5 últimas). Al elegir otra
+  versión, el diálogo dice si la caché de sombreadores sirve o se recompila. Una versión distinta de la fijada solo
+  se instala si su lista de runtimes (`scripts/get-runtimes.ps1`) es idéntica a la de la fijada. Nuevo
+  `scripts/gen_vodka_versions.py` (`runners/vodka-versions.json`, sin descargar nada).
 - **larp AMD ya se lee en la lista de runners**: la tira de cada runner recortaba el nombre hasta dejar las tres
   versiones de larp idénticas; ahora la tira cede antes sus etiquetas que el nombre, y todo runner del catálogo
   tiene siempre su tarjeta visible e instalable.

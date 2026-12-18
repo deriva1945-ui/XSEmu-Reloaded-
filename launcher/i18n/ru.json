@@ -1461,6 +1461,8 @@
  "Installed now": "Установлена сейчас",
  "Nothing yet": "Пока ничего",
  "%1 is older than %2, which is installed now. Installing it is allowed, and Roll back on the runner's card returns to %2.": "%1 старше %2, установленной сейчас. Установка разрешена, а «Откатить» на карточке раннера вернёт %2.",
+ "The shader cache you have works with this version, so nothing is compiled again. Your settings and key bindings are copied before the change.": "Имеющийся кэш шейдеров подходит для этой версии, поэтому ничего не будет компилироваться заново. Настройки и привязки клавиш копируются перед сменой.",
+ "This version builds the shader cache again the first time you play (a few minutes). Your settings and key bindings are copied before the change.": "Эта версия заново создаст кэш шейдеров при первой игре (несколько минут). Настройки и привязки клавиш копируются перед сменой.",
  "XSEmu Reloaded still keeps your working copy until the new one is unpacked and its program is found.": "XSEmu Reloaded сохраняет вашу рабочую копию, пока новая не будет распакована и её программа не найдена.",
  "Change where %1 is kept": "Изменить место хранения %1",
  "Its source checkout, build folder, program, data and shader cache go into a %1 folder in the place you pick. The Rust toolchain stays in the Runners folder.": "Копия исходников, папка сборки, программа, данные и кэш шейдеров переносятся в папку %1 в выбранном месте. Тулчейн Rust остаётся в папке Runners.",

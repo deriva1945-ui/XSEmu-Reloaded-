@@ -1461,6 +1461,8 @@
  "Installed now": "当前已安装",
  "Nothing yet": "暂无",
  "%1 is older than %2, which is installed now. Installing it is allowed, and Roll back on the runner's card returns to %2.": "%1 比当前安装的 %2 更旧。允许安装，运行器卡片上的“回滚”可回到 %2。",
+ "The shader cache you have works with this version, so nothing is compiled again. Your settings and key bindings are copied before the change.": "您现有的着色器缓存可用于此版本，因此不会重新编译。更改前会先复制您的设置和按键绑定。",
+ "This version builds the shader cache again the first time you play (a few minutes). Your settings and key bindings are copied before the change.": "此版本会在首次游玩时重新生成着色器缓存（几分钟）。更改前会先复制您的设置和按键绑定。",
  "XSEmu Reloaded still keeps your working copy until the new one is unpacked and its program is found.": "在新副本解压并找到其程序之前，XSEmu Reloaded 会保留你可用的副本。",
  "Change where %1 is kept": "更改 %1 的存放位置",
  "Its source checkout, build folder, program, data and shader cache go into a %1 folder in the place you pick. The Rust toolchain stays in the Runners folder.": "其源码检出、构建文件夹、程序、数据和着色器缓存会放入所选位置的 %1 文件夹。Rust 工具链仍留在 Runners 文件夹中。",
