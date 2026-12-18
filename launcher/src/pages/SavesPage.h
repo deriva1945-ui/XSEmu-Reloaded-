@@ -45,6 +45,7 @@ private:
     void tagSnapshot(const SaveSnapshots::Snapshot& snap); // XSEmu Reloaded
     void render(const QList<Inventory>& inventory);
     void exportZip(const SaveTransfer::Title& title, const SaveTransfer::Target& source, const SaveStore::Entry& entry);
+    void exportAll();
     void chooseImportSource();
     void importSaves(bool folder);
     void chooseTarget(const SaveTransfer::Title& game, const QString& title, const QString& description, const QString& excludedRunner,
@@ -61,6 +62,7 @@ private:
     QWidget* m_inventory;
     Button* m_rescan;
     Button* m_import;
+    Button* m_exportAll;
     Label* m_idleNote;
     ProgressBlock* m_progress;
     bool m_scanning = false;

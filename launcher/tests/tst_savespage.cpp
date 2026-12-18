@@ -233,6 +233,9 @@ void TestSavesPage::theSavesShownAreThoseOfThePickedGame()
     auto* picker = w.findChild<QComboBox*>(QStringLiteral("savesGame"));
     QVERIFY(import && picker);
     QVERIFY(!import->isEnabled());
+    auto* exportAll = w.findChild<QWidget*>(QStringLiteral("exportAllSaves"));
+    QVERIFY(exportAll);
+    QVERIFY(!exportAll->isEnabled()); // no game: nothing to export
     QVERIFY(!picker->isVisible());
 
     const SaveTransfer::Title first = addGame(s, roots.path(), QStringLiteral("ContosoStudios.SaveFixture"), QStringLiteral("1A2B3C4D"));

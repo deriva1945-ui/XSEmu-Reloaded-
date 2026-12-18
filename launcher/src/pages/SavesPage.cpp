@@ -12,6 +12,8 @@
 #include <QFileInfo>
 #include "core/SaveArchive.h"
 #include "core/SaveImport.h"
+#include "core/SavePartidas.h"
+#include <QTemporaryDir>
 #include "core/SaveSync.h"
 #include "pages/settings/SettingsKit.h"
 #include "widgets/Badge.h"
@@ -150,11 +152,13 @@ SavesPage::SavesPage(Services& services, QWidget* parent)
     , m_inventory(new QWidget)
     , m_rescan(new Button(XT("Refresh"), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("refresh")))
     , m_import(new Button(XT("Import saves…"), Button::Variant::Primary, Button::Size::Small))
+    , m_exportAll(new Button(XT("Export all saves…"), Button::Variant::Secondary, Button::Size::Small))
     , m_idleNote(wrapped({}, Label::Style::Small))
     , m_progress(new ProgressBlock)
 {
     setObjectName(QStringLiteral("savesPage"));
     m_import->setObjectName(QStringLiteral("importSaves"));
+    m_exportAll->setObjectName(QStringLiteral("exportAllSaves"));
     m_progress->setObjectName(QStringLiteral("saveOperation"));
     m_progress->setActionText({});
     auto page = makePageScaffold(this, XT("Saves"));
@@ -176,6 +180,7 @@ SavesPage::SavesPage(Services& services, QWidget* parent)
         refresh();
     });
     page.header->addAction(m_rescan);
+    page.header->addAction(m_exportAll);
     page.header->addAction(m_import);
     page.content->addWidget(new InfoNote(XT("Saves are grouped by runner. Export a slot to share a ZIP or transfer it to another runner. "
                                                        "A matching target slot is backed up first. The launcher can’t read mission, completion or playtime from these saves.")));
@@ -191,6 +196,7 @@ SavesPage::SavesPage(Services& services, QWidget* parent)
 
     connect(m_rescan, &Button::clicked, this, &SavesPage::refresh);
     connect(m_import, &Button::clicked, this, &SavesPage::chooseImportSource);
+    connect(m_exportAll, &Button::clicked, this, &SavesPage::exportAll);
     connect(&m_s.settings, &AppSettings::changed, this, [this](const QString& key) {
         if (isVisible() && (key == QLatin1String(AppSettings::Key::GameOverrides) || key == QLatin1String(AppSettings::Key::RunProfile)
                             || key == QLatin1String(AppSettings::Key::RunnerLocations) || key == QLatin1String(AppSettings::Key::RunnersFolder)))
@@ -236,6 +242,7 @@ void SavesPage::syncTitles()
     }
     m_game->setVisible(m_titles.size() > 1);
     m_import->setEnabled(m_title.has_value() && !m_busy);
+    m_exportAll->setEnabled(m_title.has_value() && !m_busy);
     m_header->setSubtitle(m_title && m_titles.size() == 1 ? m_title->name : XT("Saves for each runner, with backups and transfers"));
 }
 
@@ -627,6 +634,57 @@ void SavesPage::exportZip(const SaveTransfer::Title& title, const SaveTransfer::
     });
 }
 
+void SavesPage::exportAll()
+{
+    if (!m_title)
+        return;
+    const SaveTransfer::Title title = *m_title;
+    auto* dialog = new Dialog(window(), 460);
+    dialog->setTitle(XT("Export all saves"));
+    dialog->body()->addWidget(wrapped(XT("One file with the saves of every runner. Share it only with people you trust: it holds the saves as they are. Nothing is uploaded and the saves stay where they are.")));
+    auto* row = new QHBoxLayout;
+    auto* settings = new Toggle;
+    settings->setObjectName(QStringLiteral("exportWithSettings"));
+    row->addWidget(settings);
+    row->addWidget(wrapped(XT("Also include the runner's settings (kept apart from the saves)")), 1);
+    dialog->body()->addLayout(row);
+    auto* cancel = new Button(XT("Cancel"), Button::Variant::Secondary);
+    auto* ok = new Button(XT("Export…"), Button::Variant::Primary);
+    dialog->addButton(cancel);
+    dialog->addButton(ok);
+    connect(cancel, &Button::clicked, dialog, &Dialog::dismiss);
+    connect(ok, &Button::clicked, this, [this, dialog, settings, title] {
+        const bool withSettings = settings->isChecked();
+        dialog->dismiss();
+        QString path = QFileDialog::getSaveFileName(window(), XT("Export all saves"),
+                                                    QDir::home().filePath(SavePartidas::suggestedName(title.name, QDateTime::currentDateTime())),
+                                                    QStringLiteral("Saves (*.xsemu-partidas)"));
+        if (path.isEmpty())
+            return;
+        if (!path.endsWith(QLatin1String(SavePartidas::kExtension), Qt::CaseInsensitive))
+            path += QLatin1String(SavePartidas::kExtension);
+        QList<SavePartidas::Source> sources;
+        QStringList involved;
+        for (const auto& target : SaveTransfer::targets(title, m_s.settings, m_s.runners.specs())) {
+            const QString saves = SaveSnapshots::savesFolder(target.root);
+            if (!target.format || saves.isEmpty())
+                continue;
+            sources.append({target.runner, runnerName(target.runner),
+                            *target.format == SaveStore::Format::Core ? QStringLiteral("core") : QStringLiteral("victory"),
+                            QFileInfo(saves).absolutePath()});
+            involved << target.runner;
+        }
+        const SavePartidas::Game game{title.package, title.id, title.name};
+        runJob(XT("Exporting all saves"), XT("File saved. Share it only with people you trust."), involved,
+               [game, sources, path, withSettings](const Saves::Progress&) {
+            QString error;
+            SavePartidas::write(path, game, QStringLiteral(XSEMU_VERSION), sources, withSettings, &error);
+            return error;
+        });
+    });
+    dialog->open();
+}
+
 void SavesPage::chooseImportSource()
 {
     auto* dialog = new Dialog(window(), 480);
@@ -653,7 +711,7 @@ void SavesPage::chooseImportSource()
 void SavesPage::importSaves(bool folder)
 {
     const QString path = folder ? QFileDialog::getExistingDirectory(window(), XT("Choose a save folder"))
-                                : QFileDialog::getOpenFileName(window(), XT("Choose a save ZIP"), {}, QStringLiteral("ZIP archives (*.zip)"));
+                                : QFileDialog::getOpenFileName(window(), XT("Choose a save ZIP"), {}, QStringLiteral("Saves (*.zip *.xsemu-partidas)"));
     if (path.isEmpty())
         return;
     if (!m_title)
@@ -662,10 +720,30 @@ void SavesPage::importSaves(bool folder)
                  [this, path](SaveTransfer::Target target) {
         const QString appData = Paths::launcherDataDir();
         runJob(XT("Reading saves"), XT("Imported to %1.").arg(this->runnerName(target.runner)),
-               {target.runner}, [target, path, appData](const Saves::Progress& progress) {
+               {target.runner}, [target, path, appData, title = *m_title](const Saves::Progress& progress) {
             QString error;
-            const auto saves = SaveImport::read(path, progress, &error);
+            // a saves file of this launcher (.xsemu-partidas): checked whole, then the saves of the runner chosen
+            // (or the first one in it) are read from the unpacked copy; its settings files are never applied
+            QTemporaryDir unpacked;
+            QString source = path;
+            if (path.endsWith(QLatin1String(SavePartidas::kExtension), Qt::CaseInsensitive)) {
+                SavePartidas::Opened opened;
+                if (!unpacked.isValid())
+                    return XT("Could not make a scratch folder.");
+                if (!SavePartidas::open(path, unpacked.filePath(QStringLiteral("x")), &opened, &error))
+                    return error;
+                source = opened.runners.first().saves;
+                for (const auto& r : opened.runners)
+                    if (r.runner == target.runner)
+                        source = r.saves;
+            }
+            const auto saves = SaveImport::read(source, progress, &error);
             if (!saves)
+                return error;
+            // the saves as they are now go to the history first; if that fails, nothing is imported
+            const QString folder = SaveSnapshots::savesFolder(target.root);
+            if (!folder.isEmpty() && !SaveSnapshots::take(appData, title.package, target.runner, folder, QStringLiteral("import"), &error,
+                                                          nullptr, SaveSnapshots::kKeep, {}, title.name))
                 return error;
             qsizetype imported = 0;
             for (const auto& save : *saves) {
@@ -751,6 +829,7 @@ void SavesPage::runJob(const QString& title, const QString& success, const QStri
     m_inventory->setEnabled(false);
     m_rescan->setEnabled(false);
     m_import->setEnabled(false);
+    m_exportAll->setEnabled(false);
     m_progress->setState(ProgressBlock::State::Running);
     m_progress->setSubtitle(XT("Preparing local save files"));
     m_progress->setFraction(-1);
@@ -771,6 +850,7 @@ void SavesPage::runJob(const QString& title, const QString& success, const QStri
             self->m_s.gate.release(ProcessGate::Owner::Saves);
             self->m_inventory->setEnabled(true);
             self->m_import->setEnabled(self->m_title.has_value());
+            self->m_exportAll->setEnabled(self->m_title.has_value());
             self->m_progress->setState(error.isEmpty() ? ProgressBlock::State::Finished : ProgressBlock::State::Failed);
             self->m_progress->setSubtitle(error.isEmpty() ? success : error);
             self->m_progress->setFraction(error.isEmpty() ? 1 : -1);
