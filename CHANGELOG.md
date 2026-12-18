@@ -6,6 +6,14 @@ El mod menu AlicuecanoV6 lleva su propio registro en su paquete (`mods/Alicuecan
 
 ## Sin publicar
 
+- **larp AMD ya se lee en la lista de runners**: la tira de cada runner recortaba el nombre hasta dejar las tres
+  versiones de larp idénticas; ahora la tira cede antes sus etiquetas que el nombre, y todo runner del catálogo
+  tiene siempre su tarjeta visible e instalable.
+- **Poner como principal**: cada runner instalado puede ser el principal; va primero en la lista, lo usa Jugar
+  en los juegos sin elección propia, se guarda en los ajustes, solo hay uno y se puede quitar.
+- **Estética «Trama + Carril»**: títulos en Bahnschrift, esquinas de 4 px y, en la ficha del juego, el carril
+  «Antes de jugar» con Runner y Shaders como nodos sobre una línea de celdas.
+- **Textos nuevos traducidos** a los 13 idiomas.
 - **larp desde su servidor nuevo**: LarpCity publica ahora en `git.larpcity.xyz` (v1.3.1). El lanzador
   instala y actualiza desde ahí y comprueba cada zip con el `SHA256SUMS.txt` de la versión; si no puede
   verificarlo, esa versión no se ofrece.
