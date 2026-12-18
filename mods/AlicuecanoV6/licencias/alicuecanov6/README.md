@@ -60,6 +60,11 @@ No dejes a la vez el `trainer.asi` original en `plugins\`: los dos se abren con 
 - Si Retroceso también te saca del taller de tuneo del juego (larp lo usa como botón B), cambia la tecla para volver
   en Ajustes > Teclas > *Tecla para volver*. El **0 del teclado numérico** vuelve siempre.
 - En los números con `$` puedes escribir con **0-9**; **Supr** borra la última cifra.
+- Solo teclado y ratón: el menú no lee nunca el mando, así que no interfiere con él.
+- **Re Pág / Av Pág** saltan una página, **Inicio / Fin** van al principio y al final de la lista.
+- **Tab** abre la búsqueda en la página: escribe (sin tildes ni mayúsculas) y salta a la primera opción que coincide;
+  **↑ / ↓** pasan entre resultados, **Retroceso** borra una letra, **Intro** cierra la búsqueda.
+- El menú recuerda por dónde ibas y se abre en el mismo sitio la próxima vez (`posicion` en `ajustes.ini`).
 
 ### Dinero
 
@@ -81,7 +86,9 @@ vez se copian ahí los de `shvi\alicuecanov6\`. `idiomas\` e `imagenes\` siguen 
 - `idiomas\<código>.txt`: una línea por texto, `texto en español = traducción`. Lo que falte sale en español.
 - `garaje.txt`: tus coches guardados.
 - `lugares.txt`: sitios para teletransportarte (`nombre;x;y;z`).
-- `imagenes\`: fotos propias de coches y armas (ver `imagenes\LEEME.txt`).
+- `imagenes\`: fotos propias de coches y armas (ver `imagenes\LEEME.txt`). Las fotos por modelo
+  (`coches\<nombre>.jpg`, `armas\<nombre>.jpg`) no van en el paquete: se buscan primero en `imagenes\` de la carpeta de
+  datos (`ALICUECANOV6_DATOS`), luego en `shvi\imagenes\`, y solo si el modelo no tiene foto se usa el icono de su grupo.
 
 ## Compilar
 
