@@ -136,7 +136,8 @@ void Badge::paintEvent(QPaintEvent*)
         p.fillPath(bg, Theme::color(Theme::Role::Sunken));
         x = 8;
     } else if (m_kind == Kind::Outline) {
-        p.setPen(QPen(Theme::color(Theme::Role::Border), 1));
+        // a toned outline is the mock-up's "pred" chip: the tone's ring and text (Main on a runner)
+        p.setPen(QPen(m_tone == Theme::Tone::Neutral ? Theme::color(Theme::Role::Border) : strong, 1));
         p.setBrush(Qt::NoBrush);
         p.drawRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), 3.5, 3.5);
         x = 8;
@@ -154,7 +155,8 @@ void Badge::paintEvent(QPaintEvent*)
     if (m_kind == Kind::Outline) {
         const int head = m_text.indexOf(QStringLiteral(" \u00B7 "));
         const QString first = head < 0 ? m_text : m_text.left(head);
-        p.setPen(Theme::color(Theme::Role::Text));
+        p.setPen(m_tone == Theme::Tone::Neutral ? Theme::color(Theme::Role::Text)
+                 : m_tone == Theme::Tone::Accent ? Theme::color(Theme::Role::AccentText) : strong);
         p.drawText(QRect(x, 0, width() - x, height()), Qt::AlignVCenter | Qt::AlignLeft, first);
         if (head >= 0) {
             x += qCeil(QFontMetricsF(p.font()).horizontalAdvance(first));

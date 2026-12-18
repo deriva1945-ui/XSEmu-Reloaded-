@@ -26,6 +26,12 @@ public:
     {
         setFixedSize(kMark, kMark);
     }
+    void set(State state, double fraction)
+    {
+        m_state = state;
+        m_fraction = fraction;
+        update();
+    }
 
 protected:
     void paintEvent(QPaintEvent*) override
@@ -165,6 +171,21 @@ bool PlayRail::eventFilter(QObject* watched, QEvent* event)
 
 void PlayRail::setNodes(const QList<Node>& nodes)
 {
+    // the same steps with new states or words: the widgets stay, so a refresh (a shader scan, a runner
+    // that changed) neither flickers nor drops the keyboard focus or the layout
+    if (nodes.size() == m_marks.size()) {
+        for (int i = 0; i < nodes.size(); ++i) {
+            const Node& n = nodes.at(i);
+            static_cast<Mark*>(m_marks.at(i))->set(n.state, n.fraction);
+            m_marks.at(i)->setAccessibleName(n.title);
+            m_titles.at(i)->setText(n.title);
+            m_details.at(i)->setText(n.detail);
+            m_details.at(i)->setToolTip(n.detail);
+        }
+        m_nodes = nodes;
+        update();
+        return;
+    }
     for (QWidget* w : std::as_const(m_marks))
         delete w;
     for (Label* l : std::as_const(m_titles))

@@ -93,6 +93,7 @@ private slots:
     void theMainRunnerGoesFirstIsMarkedAndCanBeTakenOff();
     void theRailBeforePlayShowsTheRunnerAndShadersAndNeverOverlaps();
     void theLibraryListShowsTheChosenGamesCardAndNeverOverlaps();
+    void theRunnerStripsAndTheHeaderNeverOverlap();
     void screenshotsOfTheMockUpScreens();
 
 private:
@@ -587,8 +588,11 @@ void TestRunnersPage::theRailBeforePlayShowsTheRunnerAndShadersAndNeverOverlaps(
         Language::install(*qApp, lang);
         window.resize(960, 600);
         window.showPage(Page::Library);
-        QTest::qWait(60);
-        const QList<CoverTile*> tiles = window.libraryPage()->findChildren<CoverTile*>();
+        for (int settle = 0; settle < 6; ++settle) { QApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest); QTest::qWait(25); }
+        for (int pass = 0; pass < 4; ++pass)
+            QApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
+        QList<CoverTile*> tiles = window.libraryPage()->findChildren<CoverTile*>();
+        tiles.removeIf([](CoverTile* t) { return !t->isVisible(); });
         QVERIFY(tiles.size() >= 2);
         for (int a = 0; a < tiles.size(); ++a) {
             for (int b = a + 1; b < tiles.size(); ++b) {
@@ -688,14 +692,28 @@ void TestRunnersPage::theLibraryListShowsTheChosenGamesCardAndNeverOverlaps()
         for (const QSize size : {QSize(960, 600), QSize(1000, 700), QSize(1280, 900)}) {
             window.resize(size);
             window.showPage(Page::Library);
-            QTest::qWait(60);
+            for (int settle = 0; settle < 6; ++settle) { QApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest); QTest::qWait(25); }
             const QString where = QStringLiteral("%1 %2x%3").arg(lang).arg(size.width()).arg(size.height());
-            const QList<LibraryRow*> now = page.findChildren<LibraryRow*>();
-            for (int a = 0; a < now.size(); ++a) {
-                QVERIFY2(!inWindow(now.at(a), window).intersects(inWindow(card, window)), qPrintable(where));
-                for (int b = a + 1; b < now.size(); ++b)
-                    QVERIFY2(!inWindow(now.at(a), window).intersects(inWindow(now.at(b), window)), qPrintable(where));
-            }
+            // the rows a language change rebuilds are laid out on the next turns of the event loop
+            const auto overlaps = [&page, &window, card] {
+                QStringList out;
+                QList<LibraryRow*> now = page.findChildren<LibraryRow*>();
+                now.removeIf([](LibraryRow* r) { return !r->isVisible(); });
+                for (int a = 0; a < now.size(); ++a) {
+                    const QRect ra = inWindow(now.at(a), window);
+                    if (ra.intersects(inWindow(card, window)))
+                        out << QStringLiteral("row %1,%2 %3x%4 on the card").arg(ra.x()).arg(ra.y()).arg(ra.width()).arg(ra.height());
+                    for (int b = a + 1; b < now.size(); ++b)
+                        if (ra.intersects(inWindow(now.at(b), window)))
+                            out << QStringLiteral("rows %1 and %2").arg(a).arg(b);
+                }
+                return out.join(QStringLiteral("; "));
+            };
+            QTRY_VERIFY2(overlaps().isEmpty(), qPrintable(where + QStringLiteral(" ") + overlaps()));
+            // a shader scan or a runner can refresh the card at any moment: what it changed is laid out
+            // before it is measured
+            for (int pass = 0; pass < 4; ++pass)
+                QApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
             // the card: the title has its room, Play and Details clear of the rail and of each other
             Label* title = card->title();
             QVERIFY2(title->height() >= title->heightForWidth(title->width()), qPrintable(where));
@@ -707,7 +725,9 @@ void TestRunnersPage::theLibraryListShowsTheChosenGamesCardAndNeverOverlaps()
             PlayRail* r = card->rail();
             for (int i = 0; i < r->nodeCount(); ++i) {
                 const QString node = where + QStringLiteral(" node %1").arg(i);
-                QVERIFY2(r->marks().at(i)->geometry().bottom() < r->titles().at(i)->geometry().top(), qPrintable(node));
+                const auto box = [](QWidget* w) { return QStringLiteral("%1,%2 %3x%4").arg(w->x()).arg(w->y()).arg(w->width()).arg(w->height()); };
+                QVERIFY2(r->marks().at(i)->geometry().bottom() < r->titles().at(i)->geometry().top(),
+                         qPrintable(node + QStringLiteral(" mark ") + box(r->marks().at(i)) + QStringLiteral(" title ") + box(r->titles().at(i)) + QStringLiteral(" rail ") + box(r)));
                 QVERIFY2(r->titles().at(i)->geometry().bottom() < r->details().at(i)->geometry().top(), qPrintable(node));
                 for (Label* l : {r->titles().at(i), r->details().at(i)})
                     QVERIFY2(l->height() >= l->heightForWidth(l->width()), qPrintable(node));
@@ -732,6 +752,68 @@ void TestRunnersPage::theLibraryListShowsTheChosenGamesCardAndNeverOverlaps()
     QTest::qWait(30);
     QCOMPARE(s.settings.libraryView(), QStringLiteral("list"));
     QVERIFY(list->isVisible());
+}
+
+// "Trama + Carril": every runner on one line (its emblem, its whole name, its chips, its version, its
+// button), the header's buttons whole and the GPU in the line under the title, in the smallest window
+// and the long languages; nothing overlaps.
+void TestRunnersPage::theRunnerStripsAndTheHeaderNeverOverlap()
+{
+    Services s;
+    // the tests before this one change the runner list: one of the runners it has now is installed and main
+    QVERIFY(!s.runners.specs().isEmpty());
+    const QString main = Runners::find(kInstalled) ? kInstalled : s.runners.specs().first()->id;
+    s.runners.simulateForScreenshot(main, installed(main));
+    for (const QString& lang : {QStringLiteral("en"), QStringLiteral("de"), QStringLiteral("ru"), QStringLiteral("fr"), QStringLiteral("es")}) {
+        Language::install(*qApp, lang);
+        RunnersPage page(s);
+        s.settings.setDefaultRunner(main); // its Main chip in the strip too
+        for (const int width : {712, 1032}) {
+            page.resize(width, 600);
+            page.show();
+            QVERIFY(QTest::qWaitForWindowExposed(&page));
+            QTest::qWait(30);
+            const QString where = QStringLiteral("%1 %2").arg(lang).arg(width);
+            auto* gpu = page.findChild<Label*>(QStringLiteral("detectedGpu"));
+            QVERIFY2(gpu && gpu->isVisible() && gpu->text().contains(s.hardware.gpuLabel()), qPrintable(where));
+            QVERIFY2(gpu->height() >= gpu->heightForWidth(gpu->width()), qPrintable(where));
+            QList<QWidget*> actions;
+            for (const char* name : {"findExistingInstalls", "xsemuImportButton", "addCustomRunner", "checkRunnerUpdates"})
+                if (auto* b = page.findChild<QWidget*>(QString::fromLatin1(name)); b && b->isVisible())
+                    actions << b;
+            QVERIFY(actions.size() >= 3);
+            for (int a = 0; a < actions.size(); ++a) {
+                const QRect ra(actions.at(a)->mapTo(&page, QPoint()), actions.at(a)->size());
+                QVERIFY2(actions.at(a)->width() >= actions.at(a)->sizeHint().width(), qPrintable(where + QStringLiteral(" ") + actions.at(a)->objectName()));
+                QVERIFY2(page.rect().contains(ra), qPrintable(where + QStringLiteral(" ") + actions.at(a)->objectName()));
+                QVERIFY2(!ra.intersects(QRect(gpu->mapTo(&page, QPoint()), gpu->size())), qPrintable(where));
+                for (int b = a + 1; b < actions.size(); ++b)
+                    QVERIFY2(!ra.intersects(QRect(actions.at(b)->mapTo(&page, QPoint()), actions.at(b)->size())), qPrintable(where));
+            }
+            for (const RunnerSpec* spec : s.runners.specs()) {
+                Shell* c = card(page, spec->id);
+                if (!c || !c->isVisible())
+                    continue;
+                const QString who = where + QStringLiteral(" ") + spec->id;
+                QVERIFY2(c->header()->height() <= 52, qPrintable(who));
+                // the name whole
+                ElidedLabel* name = c->titleLabel();
+                QVERIFY2(QFontMetrics(name->font()).horizontalAdvance(name->fullText()) <= name->width() + 2, qPrintable(who));
+                QList<QWidget*> parts;
+                for (QObject* o : c->header()->children())
+                    if (auto* w = qobject_cast<QWidget*>(o); w && w->isVisibleTo(c->header()))
+                        parts << w;
+                for (int a = 0; a < parts.size(); ++a) {
+                    QVERIFY2(c->header()->rect().contains(parts.at(a)->geometry()), qPrintable(who + QStringLiteral(" ") + parts.at(a)->objectName()));
+                    for (int b = a + 1; b < parts.size(); ++b)
+                        QVERIFY2(!parts.at(a)->geometry().intersects(parts.at(b)->geometry()),
+                                 qPrintable(who + QStringLiteral(" ") + parts.at(a)->objectName() + QStringLiteral(" / ") + parts.at(b)->objectName()));
+                }
+            }
+        }
+    }
+    s.settings.setDefaultRunner({});
+    Language::install(*qApp, QStringLiteral("en"));
 }
 
 // The four screens of the mock-up, dark, for comparing by eye: set XSEMU_SHOTS_DIR to get them.

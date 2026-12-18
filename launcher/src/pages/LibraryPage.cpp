@@ -631,6 +631,7 @@ void LibraryPage::rebuild()
     }
     for (LibraryRow* row : std::as_const(m_rows))
         row->setChecked(row->titleId() == m_selected);
+    layoutList(); // new rows start wide: in a narrow window they are their covers only, like the ones they replace
 
     m_columns = 0;
     layoutGrid();

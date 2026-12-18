@@ -35,6 +35,7 @@
 #include "widgets/Text.h"
 #include "widgets/SegmentedControl.h"
 #include "widgets/Toggle.h"
+#include "widgets/Trama.h"
 
 #include <QDateTime>
 #include <QDesktopServices>
@@ -54,6 +55,7 @@
 #include <QFontMetrics>
 #include <QHBoxLayout>
 #include <QPainter>
+#include <QPainterPath>
 #include <QVBoxLayout>
 
 namespace {
@@ -126,6 +128,41 @@ void setRunnerOpen(Services& s, const QString& id, bool open)
 // the strip alone, which then also carries the version and the main action, and a chip for what needs
 // the player (a setup step that did not take, a build tool that is missing). A click on the strip or its
 // chevron opens or closes it; which cards are open is kept in AppSettings::expandedRunners.
+// "Trama + Carril": a runner's emblem, the mock-up's: its name as a field of cells in two tones on a
+// dark tile with 4 px corners (the launcher's own runner keeps its mark on the tile).
+class RunnerEmblem : public QWidget {
+public:
+    RunnerEmblem(const QString& name, bool brand)
+        : m_name(name)
+        , m_brand(brand ? new BrandMark(18, this) : nullptr)
+    {
+        setFixedSize(32, 32);
+        setAttribute(Qt::WA_TransparentForMouseEvents);
+        if (m_brand)
+            m_brand->move(7, 7);
+        connect(&Theme::instance(), &Theme::changed, this, qOverload<>(&QWidget::update));
+    }
+    QSize sizeHint() const override { return {32, 32}; } // the strip counts it when it makes room for the name
+
+protected:
+    void paintEvent(QPaintEvent*) override
+    {
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing);
+        QPainterPath tile;
+        tile.addRoundedRect(QRectF(rect()), 4, 4);
+        p.fillPath(tile, Theme::instance().isDark() ? QColor(0x10, 0x10, 0x10) : Theme::color(Theme::Role::Sunken));
+        if (m_brand)
+            return;
+        p.setClipPath(tile);
+        Trama::paint(p, QRectF(rect()).adjusted(2, 2, -2, -2), Trama::coverField(m_name));
+    }
+
+private:
+    QString m_name;
+    BrandMark* m_brand;
+};
+
 class RunnerCard : public Shell {
 public:
     std::function<void()> openMods; // the mod menu's Open Mods
@@ -137,7 +174,8 @@ public:
     {
         setObjectName(QStringLiteral("runner-") + spec.id);
         // the strip: the runner, who makes it and its state
-        addHeaderLeading(spec.shipsWithLauncher() ? static_cast<QWidget*>(new BrandMark(16)) : new IconView(QStringLiteral("runner-bold"), Theme::Role::Text2, 16));
+        addHeaderLeading(new RunnerEmblem(spec.name, spec.shipsWithLauncher()));
+        header()->setFixedHeight(52); // the mock-up's runner row: the emblem, the name, the chips
         m_chevron = new Button({}, Button::Variant::Ghost, Button::Size::Tiny, QStringLiteral("chevron-right"));
         m_chevron->setObjectName(QStringLiteral("runnerToggle-") + spec.id);
         m_chevron->setFocusPolicy(Qt::StrongFocus);
@@ -150,14 +188,14 @@ public:
         m_attention = new Badge({}, Theme::Tone::Warning, Badge::Kind::Pill);
         m_attention->setObjectName(QStringLiteral("runnerAttention-") + spec.id);
         m_attention->setIcon(QStringLiteral("warning"));
-        m_recommended = new Badge(XT("Recommended for your GPU"), Theme::Tone::Accent, Badge::Kind::Chip);
+        m_recommended = new Badge(XT("Recommended for your GPU"), Theme::Tone::Success, Badge::Kind::Pill);
         m_recommended->setIcon(QStringLiteral("tick-circle-bold"));
         m_status = new Badge({}, Theme::Tone::Neutral, Badge::Kind::Chip);
         m_status->setObjectName(QStringLiteral("runnerStatus-") + spec.id);
         m_verify = new Badge({}, Theme::Tone::Neutral, Badge::Kind::Chip);
         m_verify->setObjectName(QStringLiteral("runnerUpdateVerify"));
         m_verify->setDotVisible(false);
-        m_default = new Badge(XT("Main"), Theme::Tone::Neutral, Badge::Kind::Chip);
+        m_default = new Badge(XT("Main"), Theme::Tone::Accent, Badge::Kind::Outline);
         m_default->setDotVisible(false);
         addHeaderWidget(m_recommended);
         addHeaderWidget(m_default);
@@ -1036,7 +1074,7 @@ private:
         m_squeezed.clear();
         ElidedLabel* name = titleLabel();
         const int need = QFontMetrics(name->font()).horizontalAdvance(name->fullText()) + 2;
-        const QList<QWidget*> giveWay{m_owner, m_version, m_verify, m_recommended, m_default, m_attention};
+        const QList<QWidget*> giveWay{m_owner, m_version, m_verify, m_recommended, m_default, m_attention, m_status};
         const auto room = [this, name] {
             int taken = 0;
             int shown = 0;
@@ -1622,7 +1660,6 @@ RunnersPage::RunnersPage(Services& services, QWidget* parent)
     , m_s(services)
 {
     const PageScaffold page = makePageScaffold(this, XT("Runners"));
-    page.header->setSubtitle(XT("Programs that can run your games"));
     auto* find = new Button(XT("Find existing installs"), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("search"));
     find->setObjectName(QStringLiteral("findExistingInstalls"));
     find->setToolTip(XT("Looks for runners you set up before XSEmu Reloaded, and the games and saves that go with them."));
@@ -1646,16 +1683,10 @@ RunnersPage::RunnersPage(Services& services, QWidget* parent)
     check->setToolTip(XT("Asks each installed runner's own repository, on GitHub or the forge it is on, for its newest release or commit. "
                                      "A runner shared on Fluxer, Discord or a website gets its new versions with the runner list. Nothing is installed without a click."));
     page.header->addAction(check);
-    auto* gpu = new Card(Card::Kind::Surface, Metrics::RadiusLg);
-    gpu->setObjectName(QStringLiteral("detectedGpu"));
-    auto* gl = new QHBoxLayout(gpu);
-    gl->setContentsMargins(12, 7, 14, 7);
-    gl->setSpacing(8);
-    gl->addWidget(new IconView(QStringLiteral("chip"), Theme::Role::Text3, 14));
-    gl->addWidget(new Label(XT("Detected GPU"), Label::Style::Small, Theme::Role::Text2));
-    auto* gpuName = new Label(m_s.hardware.gpuLabel(), Label::Style::SmallStrong);
-    gl->addWidget(gpuName);
-    page.header->addAction(gpu);
+    // the mock-up's header: the GPU said in the line under the title, not in a box among the buttons
+    // (that box cut the buttons short at 1280 px in Spanish)
+    page.header->setSubtitle(XT("Programs that can run your games. Your GPU: %1.").arg(m_s.hardware.gpuLabel()));
+    page.header->subtitleLabel()->setObjectName(QStringLiteral("detectedGpu"));
 
     // where the runner list came from, with its Refresh, on the left; how old the cached update answers
     // are on the right; both small, above the cards
@@ -1873,8 +1904,8 @@ RunnersPage::RunnersPage(Services& services, QWidget* parent)
             c->refresh();
         refreshExpandAll();
     });
-    connect(&m_s.hardware, &HardwareMonitor::changed, this, [this, gpuName, why] {
-        gpuName->setText(m_s.hardware.gpuLabel());
+    connect(&m_s.hardware, &HardwareMonitor::changed, this, [this, header = page.header, why] {
+        header->setSubtitle(XT("Programs that can run your games. Your GPU: %1.").arg(m_s.hardware.gpuLabel()));
         why->setText(RunnerUi::recommendation(m_s).reason);
         reorder();
         for (RunnerCard* c : std::as_const(m_cards))

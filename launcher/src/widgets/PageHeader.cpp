@@ -1,5 +1,6 @@
 #include "PageHeader.h"
 
+#include "FlowLayout.h"
 #include "Text.h"
 #include "theme/Theme.h"
 
@@ -12,7 +13,7 @@ PageHeader::PageHeader(const QString& title, QWidget* parent)
     , m_leading(new QVBoxLayout)
     , m_row(new QHBoxLayout)
     , m_actions(new QWidget)
-    , m_actionsRow(new QHBoxLayout(m_actions))
+    , m_actionsRow(new FlowLayout(8, 8))
     , m_title(new Label(title, Label::Style::PageTitle))
     , m_subtitle(new Label({}, Label::Style::Body, Theme::Role::Text2))
 {
@@ -30,7 +31,6 @@ PageHeader::PageHeader(const QString& title, QWidget* parent)
     titles->addWidget(m_subtitle);
     m_row->addLayout(titles, 1);
     m_actionsRow->setContentsMargins(0, 0, 0, 0);
-    m_actionsRow->setSpacing(8);
     m_actions->setLayout(m_actionsRow);
     m_row->addWidget(m_actions, 0, Qt::AlignVCenter);
     m_outer->addLayout(m_row);
@@ -47,7 +47,7 @@ void PageHeader::setSubtitle(const QString& subtitle)
 
 void PageHeader::addAction(QWidget* w)
 {
-    m_actionsRow->addWidget(w, 0, Qt::AlignVCenter);
+    m_actionsRow->addWidget(w);
 }
 
 void PageHeader::resizeEvent(QResizeEvent* event)

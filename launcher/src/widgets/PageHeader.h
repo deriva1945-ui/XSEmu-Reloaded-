@@ -3,6 +3,7 @@
 #include <QWidget>
 
 class Label;
+class FlowLayout;
 class QHBoxLayout;
 class QVBoxLayout;
 
@@ -17,6 +18,7 @@ public:
     explicit PageHeader(const QString& title, QWidget* parent = nullptr);
     void setTitle(const QString& title);
     void setSubtitle(const QString& subtitle);
+    Label* subtitleLabel() const { return m_subtitle; }
     void addAction(QWidget* w);
     void addLeading(QWidget* w); // above the title (a back link)
     void setBottomSpacing(int px);
@@ -29,7 +31,7 @@ private:
     QVBoxLayout* m_leading;
     QHBoxLayout* m_row;
     QWidget* m_actions;
-    QHBoxLayout* m_actionsRow;
+    FlowLayout* m_actionsRow; // one line; under the title they wrap rather than run off a narrow page
     Label* m_title;
     Label* m_subtitle;
     bool m_stacked = false;
