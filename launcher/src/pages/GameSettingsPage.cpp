@@ -1,6 +1,7 @@
 #include "GameSettingsPage.h"
 
 #include "RunsWithPicker.h"
+#include "VodkaSettingsPanel.h"
 #include "settings/SettingsKit.h"
 
 #include "app/Services.h"
@@ -13,6 +14,7 @@
 #include "core/Paths.h"
 #include "core/Runner.h"
 #include "core/RunnerManager.h"
+#include "core/RunnerReports.h"
 #include "theme/Theme.h"
 #include "widgets/Button.h"
 #include "widgets/Card.h"
@@ -773,6 +775,9 @@ GameSettingsPage::GameSettingsPage(Services& services, QWidget* parent)
     mv->addWidget(m_modifiedEmpty);
     m_modifiedView->hide();
     col->addWidget(m_modifiedView);
+    m_vodka = new VodkaSettingsPanel;
+    m_vodka->hide();
+    col->addWidget(m_vodka);
     col->addStretch(1);
     m_scroll->setWidget(inner);
 
@@ -905,6 +910,17 @@ void GameSettingsPage::refresh()
     m_runnerId = runnerId;
     m_runsWith->update();
     m_runsWith->updateGeometry();
+
+    // XSEmu Reloaded: VODKA's own settings.ini, with a strip while the game is open
+    if (runner && runnerId == QLatin1String("vodka")) {
+        const QString data = QDir(runner->homeDir()).filePath(QStringLiteral("data"));
+        const QString ini = QDir(RunnerReports::titleDataDir(data, m_game.xboxTitleId)).filePath(QStringLiteral("settings.ini"));
+        m_vodka->setTarget(ini, m_s.emulator.isActive() && m_s.emulator.game().titleId() == id);
+        m_vodka->show();
+    } else {
+        m_vodka->setTarget(QString(), false);
+        m_vodka->hide();
+    }
 
     // XSEmu Reloaded: the choices larp's settings files hold, which its F10 menu changes too
     QSet<QString> f10;

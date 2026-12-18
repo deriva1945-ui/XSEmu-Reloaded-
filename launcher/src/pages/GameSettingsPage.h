@@ -15,6 +15,7 @@ class QButtonGroup;
 class QScrollArea;
 class QVBoxLayout;
 class RunsWithSelector;
+class VodkaSettingsPanel;
 class SearchBox;
 class Services;
 class SettingNotice;
@@ -101,6 +102,7 @@ private:
     QVBoxLayout* m_cardRows;
     Label* m_empty;
     QWidget* m_modifiedView;
+    VodkaSettingsPanel* m_vodka = nullptr; // XSEmu Reloaded: VODKA's own settings.ini, only for that runner
     Label* m_modifiedTitle;
     Button* m_resetAll;
     Card* m_table;

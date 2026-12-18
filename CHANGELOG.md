@@ -6,6 +6,7 @@ El mod menu AlicuecanoV6 lleva su propio registro en su paquete (`mods/Alicuecan
 
 ## Sin publicar
 
+- **Página de ajustes de VODKA (parte 2)**: en los ajustes de un juego con VODKA salen las claves de su `settings.ini` que él mismo describe (solo las de imagen llevan nombre; el resto va en una sección plegada «Experimental», sin descripciones). Cada cambio se escribe al archivo al momento, como su menú F10; si el archivo cambia por fuera, la página lo relee. Si el archivo no existe no se crea.
 - **VODKA a fondo (parte 1)**: el límite de FPS de VODKA vive en su `settings.ini` (`frame_rate`), igual que en larp:
   lo que cambias en el lanzador o en el F10 se ve en los dos sitios y ya no lo pisa una variable de entorno. Antes
   de cambiar de versión se copian `settings.ini` y `bindings.ini` (se guardan las 5 últimas). Al elegir otra
