@@ -132,4 +132,24 @@ QStringList keepSettings(const QString& runnerDir, const QString& version, int k
     return made;
 }
 
+const QList<Key>& keys()
+{
+    static const QList<Key> parsed = [] {
+        QList<Key> out;
+        for (const QJsonValue& value : doc().value(QLatin1String("keys")).toArray()) {
+            const QJsonObject o = value.toObject();
+            Key k;
+            k.key = o.value(QLatin1String("key")).toString();
+            k.section = o.value(QLatin1String("section")).toString();
+            k.label = o.value(QLatin1String("label")).toString();
+            for (const QJsonValue& x : o.value(QLatin1String("values")).toArray())
+                k.values << x.toString();
+            if (!k.key.isEmpty() && !k.section.isEmpty())
+                out << k;
+        }
+        return out;
+    }();
+    return parsed;
+}
+
 }

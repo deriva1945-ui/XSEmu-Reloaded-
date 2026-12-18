@@ -8,10 +8,12 @@
 #include "Runner.h"
 #include "RunnerManager.h"
 #include "RunnerUpdate.h"
+#include "VodkaSettingsFile.h"
 #include "VodkaVersions.h"
 
 #include <QDir>
 #include <QFile>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -158,6 +160,81 @@ private slots:
         write(dir.filePath(kIni), kTemplate);
         const auto still = LarpSettingsSync::environmentStillNeeded(settings, vodka(), QStringLiteral("v0.7.6"), QStringLiteral("T1"), dir.path(), {});
         QVERIFY(still.isEmpty());
+    }
+
+    void keysComeFromVodkasOwnFile()
+    {
+        const auto& keys = VodkaVersions::keys();
+        QVERIFY(keys.size() > 100);
+        int picture = 0, untested = 0;
+        for (const auto& k : keys) {
+            (k.section == QLatin1String("picture") ? picture : untested) += 1;
+            if (k.section == QLatin1String("picture"))
+                QVERIFY2(!k.label.isEmpty(), qPrintable(k.key));
+            else
+                QVERIFY2(k.label.isEmpty(), qPrintable(k.key)); // nothing is made up for the experimental ones
+            if (!k.values.isEmpty())
+                QCOMPARE(k.values.first(), QStringLiteral("default"));
+        }
+        QVERIFY(picture >= 25);
+        QVERIFY(untested >= 70);
+    }
+
+    void setChangesOneKeyAndKeepsTheRest()
+    {
+        QTemporaryDir dir;
+        write(dir.filePath(kIni), kTemplate);
+        QString error;
+        QVERIFY(VodkaSettingsFile::set(dir.filePath(kIni), QStringLiteral("picture"), QStringLiteral("hdr"), QStringLiteral("on"), &error));
+        QCOMPARE(read(dir.filePath(kIni)), QByteArray(kTemplate).replace("hdr = default", "hdr = on"));
+        QCOMPARE(VodkaSettingsFile::value(dir.filePath(kIni), QStringLiteral("hdr")), QStringLiteral("on"));
+        // a key the file lacks goes at the end of its section
+        QVERIFY(VodkaSettingsFile::set(dir.filePath(kIni), QStringLiteral("picture"), QStringLiteral("gamma"), QStringLiteral("20"), &error));
+        QCOMPARE(VodkaSettingsFile::value(dir.filePath(kIni), QStringLiteral("gamma")), QStringLiteral("20"));
+        QCOMPARE(VodkaSettingsFile::value(dir.filePath(kIni), QStringLiteral("hdr")), QStringLiteral("on"));
+    }
+
+    void setNeverMakesTheFile()
+    {
+        QTemporaryDir dir;
+        QString error;
+        QVERIFY(!VodkaSettingsFile::set(dir.filePath(kIni), QStringLiteral("picture"), QStringLiteral("hdr"), QStringLiteral("on"), &error));
+        QVERIFY(!error.isEmpty());
+        QVERIFY(!QFile::exists(dir.filePath(kIni)));
+    }
+
+    void whatAnotherWriterChangedSurvivesOurWrite()
+    {
+        // the F10 menu changes frame_rate between our two writes: both keys are in the file at the end
+        QTemporaryDir dir;
+        write(dir.filePath(kIni), kTemplate);
+        QString error;
+        QVERIFY(VodkaSettingsFile::set(dir.filePath(kIni), QStringLiteral("picture"), QStringLiteral("hdr"), QStringLiteral("on"), &error));
+        write(dir.filePath(kIni), read(dir.filePath(kIni)).replace("frame_rate = default", "frame_rate = 30"));
+        QVERIFY(VodkaSettingsFile::set(dir.filePath(kIni), QStringLiteral("picture"), QStringLiteral("hdr"), QStringLiteral("off"), &error));
+        QCOMPARE(VodkaSettingsFile::value(dir.filePath(kIni), QStringLiteral("frame_rate")), QStringLiteral("30"));
+        QCOMPARE(VodkaSettingsFile::value(dir.filePath(kIni), QStringLiteral("hdr")), QStringLiteral("off"));
+    }
+
+    void watcherSeesAnAtomicReplaceOnceAndKeepsWatching()
+    {
+        QTemporaryDir dir;
+        write(dir.filePath(kIni), kTemplate);
+        VodkaSettingsWatcher watcher;
+        watcher.watch(dir.filePath(kIni));
+        QVERIFY(watcher.watching(dir.filePath(kIni)));
+        QSignalSpy spy(&watcher, &VodkaSettingsWatcher::changed);
+        QString error;
+        // two writes in a burst are one signal
+        QVERIFY(VodkaSettingsFile::set(dir.filePath(kIni), QStringLiteral("picture"), QStringLiteral("hdr"), QStringLiteral("on"), &error));
+        QVERIFY(VodkaSettingsFile::set(dir.filePath(kIni), QStringLiteral("picture"), QStringLiteral("gamma"), QStringLiteral("5"), &error));
+        QVERIFY(spy.wait(3000));
+        QTest::qWait(500);
+        QCOMPARE(spy.size(), 1);
+        // the rename ended the watch on the file: it is added again, so the next change is seen too
+        QVERIFY(watcher.watching(dir.filePath(kIni)));
+        QVERIFY(VodkaSettingsFile::set(dir.filePath(kIni), QStringLiteral("picture"), QStringLiteral("hdr"), QStringLiteral("off"), &error));
+        QVERIFY(spy.wait(3000));
     }
 
     void anotherVersionIsHeldToTheRuntimesList()

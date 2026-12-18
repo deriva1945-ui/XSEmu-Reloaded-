@@ -29,6 +29,7 @@ SRC = ROOT / "launcher" / "src"
 I18N = ROOT / "launcher" / "i18n"
 CATALOG = ROOT / "runners" / "catalog.json"
 TUNING_RULES = ROOT / "runners" / "tuning-rules.json"
+VODKA_VERSIONS = ROOT / "runners" / "vodka-versions.json"
 CODES = ["es", "es-mx", "en", "fr", "de", "it", "pt-br", "pl", "ru", "ja", "ko", "zh-hans", "zh-hant"]
 
 STRING = r'"((?:[^"\\]|\\.)*)"'
@@ -106,6 +107,10 @@ def collect() -> list[str]:
         for rule in json.loads(TUNING_RULES.read_text(encoding="utf-8")).get("rules", []):
             for key in ("label", "why"):
                 add(rule.get(key, ""), raw=True)
+    # XSEmu Reloaded, block 3: the labels VODKA gives its own settings (VodkaVersions::keys)
+    if VODKA_VERSIONS.exists():
+        for key in json.loads(VODKA_VERSIONS.read_text(encoding="utf-8")).get("keys", []):
+            add(key.get("label", ""), raw=True)
     return list(found)
 
 

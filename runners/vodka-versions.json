@@ -23,6 +23,1269 @@
       ]
     }
   ],
+  "keys": [
+    {
+      "key": "display_mode",
+      "section": "picture",
+      "values": [
+        "default",
+        "borderless",
+        "windowed"
+      ],
+      "label": "Window mode"
+    },
+    {
+      "key": "hdr",
+      "section": "picture",
+      "values": [
+        "default",
+        "off",
+        "on"
+      ],
+      "label": "HDR10"
+    },
+    {
+      "key": "frame_rate",
+      "section": "picture",
+      "values": [
+        "default",
+        "20",
+        "30",
+        "40",
+        "60"
+      ],
+      "label": "Frame-rate cap"
+    },
+    {
+      "key": "upscaler",
+      "section": "picture",
+      "values": [
+        "default",
+        "off",
+        "dlss",
+        "fsr",
+        "xess"
+      ],
+      "label": "Upscaler"
+    },
+    {
+      "key": "upscaler_mode",
+      "section": "picture",
+      "values": [
+        "default",
+        "native",
+        "ultra quality",
+        "quality",
+        "balanced",
+        "performance",
+        "ultra performance"
+      ],
+      "label": "Upscaler mode"
+    },
+    {
+      "key": "upscaler_sharpening",
+      "section": "picture",
+      "values": [
+        "default",
+        "off",
+        "0.1",
+        "0.2",
+        "0.3",
+        "0.4",
+        "0.5",
+        "0.6",
+        "0.7",
+        "0.8",
+        "0.9",
+        "1"
+      ],
+      "label": "Upscaler sharpening"
+    },
+    {
+      "key": "upscaler_sharpener",
+      "section": "picture",
+      "values": [
+        "default",
+        "rcas",
+        "cas"
+      ],
+      "label": "DLSS sharpener"
+    },
+    {
+      "key": "ray_reconstruction",
+      "section": "picture",
+      "values": [
+        "default",
+        "off",
+        "on"
+      ],
+      "label": "Ray Reconstruction"
+    },
+    {
+      "key": "frame_generation",
+      "section": "picture",
+      "values": [
+        "default",
+        "off",
+        "2x",
+        "3x",
+        "4x"
+      ],
+      "label": "Frame generation"
+    },
+    {
+      "key": "frame_generator",
+      "section": "picture",
+      "values": [
+        "default",
+        "dlss",
+        "fsr",
+        "xess"
+      ],
+      "label": "Frame generator"
+    },
+    {
+      "key": "reflex",
+      "section": "picture",
+      "values": [
+        "default",
+        "off",
+        "on",
+        "boost"
+      ],
+      "label": "NVIDIA Reflex"
+    },
+    {
+      "key": "texture_detail",
+      "section": "picture",
+      "values": [
+        "default",
+        "full",
+        "1 level down",
+        "2 levels down"
+      ],
+      "label": "Texture detail"
+    },
+    {
+      "key": "depth_of_field",
+      "section": "picture",
+      "values": [
+        "default",
+        "off",
+        "on"
+      ],
+      "label": "Depth of field"
+    },
+    {
+      "key": "first_person",
+      "section": "picture",
+      "values": [
+        "default",
+        "off",
+        "on"
+      ],
+      "label": "First-person view"
+    },
+    {
+      "key": "vignette",
+      "section": "picture",
+      "values": [
+        "default",
+        "off",
+        "on"
+      ],
+      "label": "Vignette"
+    },
+    {
+      "key": "aim_vignette",
+      "section": "picture",
+      "values": [
+        "default",
+        "off",
+        "on"
+      ],
+      "label": "Aim and speed vignette"
+    },
+    {
+      "key": "dark_edges",
+      "section": "picture",
+      "values": [
+        "default",
+        "off",
+        "on"
+      ],
+      "label": "Dark screen edges"
+    },
+    {
+      "key": "heat_haze",
+      "section": "picture",
+      "values": [
+        "default",
+        "off",
+        "on"
+      ],
+      "label": "Heat haze"
+    },
+    {
+      "key": "draw_scale",
+      "section": "picture",
+      "values": [
+        "default",
+        "20%",
+        "30%",
+        "40%",
+        "50%",
+        "60%",
+        "70%",
+        "80%",
+        "90%",
+        "100%",
+        "125%",
+        "150%"
+      ],
+      "label": "Draw distance scale"
+    },
+    {
+      "key": "crowd_density",
+      "section": "picture",
+      "values": [
+        "default",
+        "0%",
+        "10%",
+        "25%",
+        "40%",
+        "50%",
+        "65%",
+        "75%",
+        "85%",
+        "100%",
+        "125%",
+        "150%"
+      ],
+      "label": "Crowd density"
+    },
+    {
+      "key": "traffic_density",
+      "section": "picture",
+      "values": [
+        "default",
+        "0%",
+        "10%",
+        "25%",
+        "40%",
+        "50%",
+        "65%",
+        "75%",
+        "85%",
+        "100%",
+        "125%",
+        "150%"
+      ],
+      "label": "Traffic density"
+    },
+    {
+      "key": "scaling_mode",
+      "section": "picture",
+      "values": [
+        "default",
+        "1/1",
+        "1/2",
+        "2/3",
+        "3/4",
+        "4/5",
+        "5/6",
+        "7/8",
+        "9/10",
+        "11/12",
+        "14/15",
+        "29/30"
+      ],
+      "label": "Render scale (title's)"
+    },
+    {
+      "key": "taa",
+      "section": "picture",
+      "values": [
+        "default",
+        "0",
+        "1",
+        "2"
+      ],
+      "label": "Temporal anti-aliasing"
+    },
+    {
+      "key": "motion_blur",
+      "section": "picture",
+      "values": [
+        "default",
+        "off",
+        "on"
+      ],
+      "label": "Motion blur"
+    },
+    {
+      "key": "motion_blur_limit",
+      "section": "picture",
+      "values": [
+        "default",
+        "4",
+        "8",
+        "12",
+        "16",
+        "24",
+        "32"
+      ],
+      "label": "Motion blur limit"
+    },
+    {
+      "key": "motion_blur_scale",
+      "section": "picture",
+      "values": [
+        "default",
+        "0.25",
+        "0.5",
+        "0.75",
+        "1",
+        "1.5",
+        "2"
+      ],
+      "label": "Motion blur scale"
+    },
+    {
+      "key": "gamma",
+      "section": "picture",
+      "values": [],
+      "label": "Gamma"
+    },
+    {
+      "key": "sync_interval",
+      "section": "picture",
+      "values": [
+        "default",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "label": "Sync interval"
+    },
+    {
+      "key": "desired_fps",
+      "section": "untested",
+      "values": [
+        "default",
+        "30",
+        "40",
+        "60"
+      ]
+    },
+    {
+      "key": "directional_shadow_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "global_illumination_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "graphics_quality_preset",
+      "section": "untested",
+      "values": [
+        "default",
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "key": "lighting_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "local_shadow_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "mirror_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "particle_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "reflection_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "subsurface_scatter_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "tessellation",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "texture_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "volumetrics_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "water_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "async_compute_enabled",
+      "section": "untested",
+      "values": [
+        "default",
+        "off",
+        "on"
+      ]
+    },
+    {
+      "key": "alpha_transmission",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "bvh_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "damage_models_enabled",
+      "section": "untested",
+      "values": [
+        "default",
+        "off",
+        "on"
+      ]
+    },
+    {
+      "key": "decal_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "decoration_resolution_shift",
+      "section": "untested",
+      "values": [
+        "default",
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "key": "deepsurface_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "directional_screen_space_shadow_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "key": "fur_display_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "grass_lod",
+      "section": "untested",
+      "values": [
+        "default",
+        "0.25",
+        "0.5",
+        "0.75",
+        "1",
+        "1.5",
+        "2",
+        "4"
+      ]
+    },
+    {
+      "key": "hair_gpu_memory_budget",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "hair_simulation_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "lod_scale",
+      "section": "untested",
+      "values": [
+        "default",
+        "0.25",
+        "0.5",
+        "0.75",
+        "1",
+        "1.5",
+        "2",
+        "4"
+      ]
+    },
+    {
+      "key": "tex_lod_scale_global",
+      "section": "untested",
+      "values": [
+        "default",
+        "0.25",
+        "0.5",
+        "0.75",
+        "1",
+        "1.5",
+        "2",
+        "4"
+      ]
+    },
+    {
+      "key": "tex_lod_scale_mat_high",
+      "section": "untested",
+      "values": [
+        "default",
+        "0.0625",
+        "0.125",
+        "0.1875",
+        "0.25",
+        "0.375",
+        "0.5",
+        "1"
+      ]
+    },
+    {
+      "key": "tex_lod_scale_mat_med",
+      "section": "untested",
+      "values": [
+        "default",
+        "0.125",
+        "0.25",
+        "0.375",
+        "0.5",
+        "0.75",
+        "1",
+        "2"
+      ]
+    },
+    {
+      "key": "tex_lod_scale_mat_low",
+      "section": "untested",
+      "values": [
+        "default",
+        "0.25",
+        "0.5",
+        "0.75",
+        "1",
+        "1.5",
+        "2",
+        "4"
+      ]
+    },
+    {
+      "key": "tex_lod_scale_buildings",
+      "section": "untested",
+      "values": [
+        "default",
+        "0.25",
+        "0.5",
+        "0.75",
+        "1",
+        "1.5",
+        "2",
+        "4"
+      ]
+    },
+    {
+      "key": "tex_lod_scale_objects",
+      "section": "untested",
+      "values": [
+        "default",
+        "0.25",
+        "0.5",
+        "0.75",
+        "1",
+        "1.5",
+        "2",
+        "4"
+      ]
+    },
+    {
+      "key": "tex_lod_scale_hd",
+      "section": "untested",
+      "values": [
+        "default",
+        "0.25",
+        "0.5",
+        "0.75",
+        "1",
+        "1.5",
+        "2",
+        "4"
+      ]
+    },
+    {
+      "key": "tex_lod_scale_orphan_hd",
+      "section": "untested",
+      "values": [
+        "default",
+        "0.25",
+        "0.5",
+        "0.75",
+        "1",
+        "1.5",
+        "2",
+        "4"
+      ]
+    },
+    {
+      "key": "tex_lod_scale_lod",
+      "section": "untested",
+      "values": [
+        "default",
+        "0.5",
+        "1",
+        "1.5",
+        "2",
+        "3",
+        "4",
+        "8"
+      ]
+    },
+    {
+      "key": "tex_lod_scale_slod1",
+      "section": "untested",
+      "values": [
+        "default",
+        "1",
+        "2",
+        "3",
+        "4",
+        "6",
+        "8",
+        "16"
+      ]
+    },
+    {
+      "key": "tex_lod_scale_slod2",
+      "section": "untested",
+      "values": [
+        "default",
+        "2",
+        "4",
+        "6",
+        "8",
+        "12",
+        "16",
+        "32"
+      ]
+    },
+    {
+      "key": "tex_lod_scale_slod3",
+      "section": "untested",
+      "values": [
+        "default",
+        "4",
+        "8",
+        "12",
+        "16",
+        "24",
+        "32",
+        "64"
+      ]
+    },
+    {
+      "key": "tex_lod_scale_slod4",
+      "section": "untested",
+      "values": [
+        "default",
+        "8",
+        "16",
+        "24",
+        "32",
+        "48",
+        "64",
+        "128"
+      ]
+    },
+    {
+      "key": "small_cull_threshold",
+      "section": "untested",
+      "values": [
+        "default",
+        "0",
+        "0.5",
+        "1",
+        "2",
+        "4"
+      ]
+    },
+    {
+      "key": "max_tex_upgrades_per_frame",
+      "section": "untested",
+      "values": [
+        "default",
+        "1",
+        "2",
+        "5",
+        "10",
+        "20",
+        "40"
+      ]
+    },
+    {
+      "key": "texture_streaming_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "lens_flares_screen_res_div_exponent",
+      "section": "untested",
+      "values": []
+    },
+    {
+      "key": "ped_max_texture_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "ped_prop_max_texture_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "pom_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "rt_directional_shadows",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "rt_local_shadows",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "rt_lod_light_shadows",
+      "section": "untested",
+      "values": [
+        "default",
+        "off",
+        "on"
+      ]
+    },
+    {
+      "key": "rt_dynamic_shadows",
+      "section": "untested",
+      "values": [
+        "default",
+        "off",
+        "on"
+      ]
+    },
+    {
+      "key": "shadow_alpha_shadow_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "shadow_alpha_tinted_shadows",
+      "section": "untested",
+      "values": [
+        "default",
+        "off",
+        "on"
+      ]
+    },
+    {
+      "key": "shadow_grass_shadows",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "shadow_long_shadows",
+      "section": "untested",
+      "values": [
+        "default",
+        "off",
+        "on"
+      ]
+    },
+    {
+      "key": "shadow_particle_shadows",
+      "section": "untested",
+      "values": [
+        "default",
+        "off",
+        "on"
+      ]
+    },
+    {
+      "key": "shadow_soft_shadows",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "sharpen_intensity",
+      "section": "untested",
+      "values": [
+        "default",
+        "0",
+        "0.25",
+        "0.5",
+        "0.75",
+        "1",
+        "1.25",
+        "1.5",
+        "2"
+      ]
+    },
+    {
+      "key": "ssro_sample_count",
+      "section": "untested",
+      "values": [
+        "default",
+        "1",
+        "2",
+        "4",
+        "8"
+      ]
+    },
+    {
+      "key": "transfer_queues_enabled",
+      "section": "untested",
+      "values": [
+        "default",
+        "off",
+        "on"
+      ]
+    },
+    {
+      "key": "tree_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "tree_tessellation_enabled",
+      "section": "untested",
+      "values": [
+        "default",
+        "off",
+        "on"
+      ]
+    },
+    {
+      "key": "imposter_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "vehicle_lod_bias",
+      "section": "untested",
+      "values": [
+        "default",
+        "-1",
+        "-0.5",
+        "0",
+        "0.5",
+        "1"
+      ]
+    },
+    {
+      "key": "vehicle_max_texture_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "vehicle_hd_count",
+      "section": "untested",
+      "values": [
+        "default",
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "6",
+        "8"
+      ]
+    },
+    {
+      "key": "volumetrics_lighting_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "volumetrics_raymarch_resolution_unclamped",
+      "section": "untested",
+      "values": [
+        "default",
+        "off",
+        "on"
+      ]
+    },
+    {
+      "key": "water_lighting_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "water_reflection_res_x",
+      "section": "untested",
+      "values": [
+        "default",
+        "256",
+        "512",
+        "1024",
+        "2048"
+      ]
+    },
+    {
+      "key": "water_reflection_res_y",
+      "section": "untested",
+      "values": [
+        "default",
+        "128",
+        "256",
+        "512",
+        "1024"
+      ]
+    },
+    {
+      "key": "water_reflection_ssr",
+      "section": "untested",
+      "values": [
+        "default",
+        "off",
+        "on"
+      ]
+    },
+    {
+      "key": "water_simulation_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "water_surface_wave_sim_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "water_tessellation_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "weapon_max_texture_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "world_height_shadow_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "key": "map_msaa",
+      "section": "untested",
+      "values": [
+        "default",
+        "off",
+        "on"
+      ]
+    },
+    {
+      "key": "vrs_enabled",
+      "section": "untested",
+      "values": [
+        "default",
+        "off",
+        "on"
+      ]
+    },
+    {
+      "key": "timecycle_quality",
+      "section": "untested",
+      "values": [
+        "default",
+        "low",
+        "medium",
+        "high",
+        "ultra"
+      ]
+    },
+    {
+      "key": "manual_mip_bias",
+      "section": "untested",
+      "values": [
+        "default",
+        "-2",
+        "-1",
+        "-0.5",
+        "0",
+        "0.5",
+        "1"
+      ]
+    }
+  ],
   "versions": {
     "v0.7.6": {
       "asset": {

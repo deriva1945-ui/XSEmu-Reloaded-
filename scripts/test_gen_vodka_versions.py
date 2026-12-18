@@ -27,10 +27,28 @@ class VodkaVersions(unittest.TestCase):
         self.assertEqual(parts, sorted(parts))
 
     def test_the_file_in_the_repository_is_up_to_date(self):
-        with open(g.CATALOG, encoding="utf-8") as f:
-            want = json.dumps(g.build(json.load(f)), indent=2, ensure_ascii=False) + "\n"
+        with open(g.CATALOG, encoding="utf-8") as f, open(g.TEMPLATE, encoding="utf-8") as t:
+            want = json.dumps(g.build(json.load(f), t.read()), indent=2, ensure_ascii=False) + "\n"
         with open(g.OUT, encoding="utf-8") as f:
             self.assertEqual(f.read(), want)
+
+    def test_template_keys(self):
+        text = ("[picture]\n\n; Frame-rate cap. Frames a second.\n; Values: default, 20, 30. Takes effect at once.\n"
+                "frame_rate = default\nframe_warp = default\n\n[untested]\n\n; Range. Something.\n"
+                "; Values: default, 1 to 9. Takes effect at once.\nr = default\n"
+                "; Q. Quality.\n; Values: default, low, high. Takes effect at once.\nq = default\n")
+        keys = g.parse_template(text)
+        self.assertEqual(keys[0], {"key": "frame_rate", "section": "picture", "values": ["default", "20", "30"], "label": "Frame-rate cap"})
+        self.assertEqual([k["key"] for k in keys], ["frame_rate", "r", "q"])  # a key with no comment is left out
+        self.assertEqual(keys[1]["values"], [])  # a range is not a list
+        self.assertNotIn("label", keys[2])  # only [picture] keys carry a label
+
+    def test_real_template_has_both_sections(self):
+        with open(g.TEMPLATE, encoding="utf-8") as t:
+            keys = g.parse_template(t.read())
+        self.assertGreaterEqual(len([k for k in keys if k["section"] == "picture"]), 25)
+        self.assertGreaterEqual(len([k for k in keys if k["section"] == "untested"]), 70)
+        self.assertTrue(all(k["values"][0] == "default" for k in keys if k["values"]))
 
     def test_no_vodka_entry_is_an_error(self):
         with self.assertRaises(SystemExit):

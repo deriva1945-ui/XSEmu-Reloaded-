@@ -32,4 +32,15 @@ Cache cache(const QString& from, const QString& to);
 // as <name>.v<version>.bak beside them, the newest `keep` of each kept. Returns the copies made.
 QStringList keepSettings(const QString& runnerDir, const QString& version, int keep = 5);
 
+// Every key of VODKA's settings.ini the launcher can show, in the file's order (runners/vodka-versions.json:
+// what VODKA's own commented file lists). label: VODKA's name for a [picture] key, empty for the others;
+// values: what it takes, "default" first; empty for a range, which is shown and not edited.
+struct Key {
+    QString key;
+    QString section; // "picture" or "untested"
+    QString label;
+    QStringList values;
+};
+const QList<Key>& keys();
+
 }
