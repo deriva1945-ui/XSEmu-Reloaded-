@@ -19,6 +19,14 @@ public:
         setFocusPolicy(Qt::NoFocus);
         connect(&Theme::instance(), &Theme::changed, this, qOverload<>(&QWidget::update));
     }
+    void setHover(bool on)
+    {
+        if (m_hover == on)
+            return;
+        m_hover = on;
+        update();
+    }
+    bool hovered() const { return m_hover; }
     void setIconName(const QString& icon)
     {
         m_icon = icon;
@@ -106,3 +114,8 @@ void WindowButtons::syncMaximised()
     m_max->setIconName(max ? QStringLiteral("win-restore") : QStringLiteral("win-max"));
     m_max->setAccessibleName(max ? XT("Restore") : XT("Maximise"));
 }
+
+QWidget* WindowButtons::maximiseButton() const { return m_max; }
+QList<QWidget*> WindowButtons::otherButtons() const { return {m_min, m_close}; }
+void WindowButtons::setMaximiseHover(bool on) { m_max->setHover(on); }
+void WindowButtons::clickMaximise() { m_max->click(); }

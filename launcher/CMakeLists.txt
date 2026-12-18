@@ -256,7 +256,7 @@ if(XSEMU_DEV_BUSY_MARKER)
 endif()
 target_link_libraries(xsemu_core PUBLIC Qt6::Core Qt6::Network PRIVATE xsemu_miniz)
 if(WIN32)
-    target_link_libraries(xsemu_core PUBLIC dxgi psapi user32 shell32 ole32 bcrypt pdh powrprof advapi32 netapi32 wintrust crypt32)
+    target_link_libraries(xsemu_core PUBLIC dxgi psapi user32 shell32 ole32 bcrypt pdh powrprof advapi32 netapi32 wintrust crypt32 dwmapi)
 elseif(UNIX AND NOT APPLE)
     # other processes' windows (NativeWindow) on X11
     find_package(PkgConfig QUIET)

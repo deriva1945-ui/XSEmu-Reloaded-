@@ -36,7 +36,8 @@ TitleBar::TitleBar(QWidget* parent)
     h->addWidget(m_mark);
     h->addWidget(m_caption);
     h->addStretch(1);
-    h->addWidget(new WindowButtons(Metrics::TitleBar));
+    m_buttons = new WindowButtons(Metrics::TitleBar);
+    h->addWidget(m_buttons);
     setCaption({});
     connect(&Theme::instance(), &Theme::changed, this, qOverload<>(&QWidget::update));
 }
@@ -57,6 +58,21 @@ void TitleBar::paintEvent(QPaintEvent*)
     if (m_caption->isHidden())
         p.fillRect(QRect(Metrics::Sidebar - 1, 0, 1, height()), Theme::color(Theme::Role::Divider));
 }
+
+static QRect rectIn(const QWidget* w, const QWidget* ref) { return QRect(w->mapTo(ref, QPoint()), w->size()); }
+
+QRect TitleBar::maximiseRect(const QWidget* ref) const { return rectIn(m_buttons->maximiseButton(), ref); }
+
+QList<QRect> TitleBar::buttonRects(const QWidget* ref) const
+{
+    QList<QRect> out;
+    for (QWidget* b : m_buttons->otherButtons())
+        out << rectIn(b, ref);
+    return out;
+}
+
+void TitleBar::setMaximiseHover(bool on) { m_buttons->setMaximiseHover(on); }
+void TitleBar::clickMaximise() { m_buttons->clickMaximise(); }
 
 void TitleBar::mousePressEvent(QMouseEvent* e) { WindowDrag::press(this, e); }
 void TitleBar::mouseDoubleClickEvent(QMouseEvent* e) { WindowDrag::doubleClick(this, e); }

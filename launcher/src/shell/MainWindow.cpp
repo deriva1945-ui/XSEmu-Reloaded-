@@ -9,6 +9,7 @@
 #include "TvMode.h"
 #include "Sidebar.h"
 #include "TitleBar.h"
+#include "WinFrame.h"
 #include "app/Services.h"
 #include "core/NativeWindow.h"
 #include "core/DiscordPresence.h"
@@ -31,10 +32,12 @@
 #include <QFileDialog>
 #include <QHBoxLayout>
 #include <QMouseEvent>
+#include <QScreen>
 #include <QPainter>
 #include <QShortcut>
 #include <QGuiApplication>
 #include <QStackedWidget>
+#include <QTimer>
 #include <QVBoxLayout>
 #include <QWindow>
 
@@ -398,9 +401,157 @@ void MainWindow::paintEvent(QPaintEvent*)
 }
 
 #ifdef Q_OS_WIN
+void MainWindow::applyFrame()
+{
+    if (!WinFrame::enabled() || isFullScreen() || isMinimized())
+        return;
+    WinFrame::apply(reinterpret_cast<void*>(winId()));
+}
+
+void MainWindow::showEvent(QShowEvent* e)
+{
+    QWidget::showEvent(e);
+    applyFrame();
+    if (!m_keepTimer) {
+        m_keepTimer = new QTimer(this);
+        m_keepTimer->setSingleShot(true);
+        m_keepTimer->setInterval(150);
+        connect(m_keepTimer, &QTimer::timeout, this, &MainWindow::keepOnScreen);
+        // a monitor unplugged or a resolution change must never leave the window out of reach
+        connect(qApp, &QGuiApplication::screenRemoved, this, [this] { scheduleKeepOnScreen(); });
+        connect(qApp, &QGuiApplication::primaryScreenChanged, this, [this] { scheduleKeepOnScreen(); });
+    }
+    scheduleKeepOnScreen();
+}
+
+void MainWindow::changeEvent(QEvent* e)
+{
+    QWidget::changeEvent(e);
+    // leaving full screen (TV mode, F11) puts the frame styles back; Qt dropped them for the full screen
+    if (e->type() == QEvent::WindowStateChange && isVisible())
+        applyFrame();
+}
+
+void MainWindow::scheduleKeepOnScreen()
+{
+    if (m_keepTimer)
+        m_keepTimer->start();
+}
+
+void MainWindow::keepOnScreen()
+{
+    if (!WinFrame::enabled() || isMaximized() || isFullScreen() || isMinimized())
+        return;
+    QList<QRect> screens;
+    for (QScreen* s : QGuiApplication::screens())
+        screens << s->availableGeometry();
+    const QRect now = geometry();
+    const QRect safe = WinFrame::rescueRect(now, screens, Metrics::TitleBar);
+    if (safe != now)
+        setGeometry(safe);
+}
+
+// The mouse over the maximise button belongs to Windows (HTMAXBUTTON: that is what opens the snap
+// layouts), so its hover and click arrive as non-client messages
+bool MainWindow::ncMessage(void* message, qintptr* result)
+{
+    MSG* msg = static_cast<MSG*>(message);
+    const bool onMax = msg->wParam == HTMAXBUTTON;
+    switch (msg->message) {
+    case WM_NCMOUSEMOVE:
+        m_titleBar->setMaximiseHover(onMax);
+        if (onMax) {
+            TRACKMOUSEEVENT t = {sizeof(t), TME_LEAVE | TME_NONCLIENT, msg->hwnd, 0};
+            TrackMouseEvent(&t);
+            *result = 0;
+            return true;
+        }
+        return false;
+    case WM_NCMOUSELEAVE:
+    case WM_MOUSEMOVE:
+        m_titleBar->setMaximiseHover(false);
+        m_ncMaxPressed = false;
+        return false;
+    case WM_NCLBUTTONDOWN:
+    case WM_NCLBUTTONDBLCLK:
+        if (onMax) {
+            m_ncMaxPressed = true; // not to DefWindowProc: it would paint its own classic button
+            *result = 0;
+            return true;
+        }
+        return false;
+    case WM_NCLBUTTONUP:
+        if (onMax) {
+            const bool click = m_ncMaxPressed;
+            m_ncMaxPressed = false;
+            if (click)
+                m_titleBar->clickMaximise();
+            *result = 0;
+            return true;
+        }
+        m_ncMaxPressed = false;
+        return false;
+    default:
+        return false;
+    }
+}
+
 bool MainWindow::nativeEvent(const QByteArray& eventType, void* message, qintptr* result)
 {
     MSG* msg = static_cast<MSG*>(message);
+    if (WinFrame::enabled()) {
+        switch (msg->message) {
+        case WM_NCCALCSIZE:
+            if (WinFrame::calcSize(msg->hwnd, msg->wParam, msg->lParam, result))
+                return true;
+            break;
+        case WM_NCHITTEST: {
+            const qreal dpr = devicePixelRatioF();
+            POINT origin = {0, 0};
+            ClientToScreen(msg->hwnd, &origin);
+            RECT client;
+            GetClientRect(msg->hwnd, &client);
+            WinFrame::HitInput in;
+            in.point = QPoint(GET_X_LPARAM(msg->lParam) - origin.x, GET_Y_LPARAM(msg->lParam) - origin.y);
+            in.windowSize = QSize(client.right, client.bottom);
+            in.border = qRound(kResizeBorder * dpr);
+            in.maximized = isMaximized();
+            in.fullScreen = isFullScreen();
+            if (m_titleBar->isVisible()) {
+                in.titleBar = WinFrame::scaled(QRect(m_titleBar->mapTo(this, QPoint()), m_titleBar->size()), dpr);
+                in.maxButton = WinFrame::scaled(m_titleBar->maximiseRect(this), dpr);
+                for (const QRect& r : m_titleBar->buttonRects(this))
+                    in.interactive << WinFrame::scaled(r, dpr);
+            }
+            if (m_modes->currentIndex() == InGameMode)
+                in.gameArea = WinFrame::scaled(QRect(m_inGame->mapTo(this, QPoint()), m_inGame->size()), dpr);
+            using H = WinFrame::Hit;
+            switch (WinFrame::hitTest(in)) {
+            case H::Caption: *result = HTCAPTION; return true;
+            case H::MaxButton: *result = HTMAXBUTTON; return true;
+            case H::Left: *result = HTLEFT; return true;
+            case H::Right: *result = HTRIGHT; return true;
+            case H::Top: *result = HTTOP; return true;
+            case H::Bottom: *result = HTBOTTOM; return true;
+            case H::TopLeft: *result = HTTOPLEFT; return true;
+            case H::TopRight: *result = HTTOPRIGHT; return true;
+            case H::BottomLeft: *result = HTBOTTOMLEFT; return true;
+            case H::BottomRight: *result = HTBOTTOMRIGHT; return true;
+            case H::Client: *result = HTCLIENT; return true;
+            }
+            break;
+        }
+        case WM_EXITSIZEMOVE:
+        case WM_DISPLAYCHANGE:
+        case WM_DPICHANGED:
+            scheduleKeepOnScreen();
+            break;
+        default:
+            if (ncMessage(message, result))
+                return true;
+        }
+        return QWidget::nativeEvent(eventType, message, result);
+    }
     if (msg->message == WM_NCHITTEST && !isMaximized() && !isFullScreen()) {
         RECT r;
         GetWindowRect(msg->hwnd, &r);

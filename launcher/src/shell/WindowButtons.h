@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QList>
 #include <QWidget>
 
 class WindowButton;
@@ -10,6 +11,13 @@ class WindowButtons : public QWidget {
     Q_OBJECT
 public:
     explicit WindowButtons(int height, QWidget* parent = nullptr);
+
+    // For the Windows snap layouts: Windows owns the mouse over the maximise button (HTMAXBUTTON), so the
+    // hover and the click reach the button from the window's non-client messages instead
+    QWidget* maximiseButton() const;
+    QList<QWidget*> otherButtons() const; // minimise and close
+    void setMaximiseHover(bool on);
+    void clickMaximise();
 
 protected:
     void showEvent(QShowEvent*) override;

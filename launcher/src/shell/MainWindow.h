@@ -60,11 +60,21 @@ protected:
     void paintEvent(QPaintEvent*) override;
 #ifdef Q_OS_WIN
     bool nativeEvent(const QByteArray& eventType, void* message, qintptr* result) override;
+    void showEvent(QShowEvent*) override;
+    void changeEvent(QEvent*) override;
 #else
     bool eventFilter(QObject* o, QEvent* e) override;
 #endif
 
 private:
+#ifdef Q_OS_WIN
+    void applyFrame();        // the Windows frame: snapping and the snap layouts (WinFrame)
+    void scheduleKeepOnScreen();
+    void keepOnScreen();      // brings the window back if its title bar can no longer be reached
+    bool ncMessage(void* msg, qintptr* result);
+    bool m_ncMaxPressed = false;
+    class QTimer* m_keepTimer = nullptr;
+#endif
     // play() once its checks, the runner's setup steps and the save sync are through: starts the run
     void start(const Game& game);
     void syncMode();

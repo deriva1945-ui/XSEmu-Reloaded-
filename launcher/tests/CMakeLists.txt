@@ -44,6 +44,8 @@ xsemu_test(tst_settingsprofile)
 # block 6: Settings reordered; nothing lost, the search and the advanced view
 xsemu_test(tst_settingspage)
 target_link_libraries(tst_settingspage PRIVATE xsemu_ui)
+xsemu_test(tst_winframe)
+target_link_libraries(tst_winframe PRIVATE xsemu_ui)
 xsemu_test(tst_quickstart)
 target_link_libraries(tst_quickstart PRIVATE xsemu_ui)
 xsemu_test(tst_runnerterms)
