@@ -368,6 +368,31 @@ private slots:
         QCOMPARE(SaveSnapshots::readFile(before, QStringLiteral("extra/settings.ini")), QByteArray("[picture]\nframe_rate = 30\n"));
     }
 
+    void restoreSavesOnlyLeavesSettingsAsTheyAre()
+    {
+        QTemporaryDir dir;
+        const QString data = dir.filePath(QStringLiteral("launcher"));
+        const QString title = dir.filePath(QStringLiteral("runners/larp/data/1234ABCD"));
+        const QString saves = title + QStringLiteral("/saves");
+        put(saves + QStringLiteral("/slot1.sav"), "save");
+        put(title + QStringLiteral("/settings.ini"), "[picture]\nframe_rate = 60\n");
+        QString error;
+        QVERIFY(SaveSnapshots::take(data, QStringLiteral("Game.Pkg"), QStringLiteral("larp"), saves, QStringLiteral("session"), &error, nullptr,
+                                    SaveSnapshots::kKeep, {title + QStringLiteral("/settings.ini")}));
+        put(saves + QStringLiteral("/slot1.sav"), "spoiled");
+        put(title + QStringLiteral("/settings.ini"), "[picture]\nframe_rate = 30\n");
+        error.clear();
+        QVERIFY2(SaveSnapshots::restore(data, SaveSnapshots::list(data, QStringLiteral("Game.Pkg")).first(), &error, false), qPrintable(error));
+        QCOMPARE(slurp(saves + QStringLiteral("/slot1.sav")), QByteArray("save"));
+        QCOMPARE(slurp(title + QStringLiteral("/settings.ini")), QByteArray("[picture]\nframe_rate = 30\n"));
+        // the copy of the settings is still in the history: nothing was lost
+        const auto all = SaveSnapshots::list(data, QStringLiteral("Game.Pkg"));
+        bool kept = false;
+        for (const auto& s : all)
+            kept = kept || SaveSnapshots::readFile(s, QStringLiteral("extra/settings.ini")) == QByteArray("[picture]\nframe_rate = 60\n");
+        QVERIFY(kept);
+    }
+
     void oldSnapshotsStillRestore()
     {
         QTemporaryDir dir;

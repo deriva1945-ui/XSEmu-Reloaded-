@@ -101,6 +101,8 @@ bool isCopy(const Snapshot& snapshot, const QString& path);
 // Puts the snapshot's copy back where it came from, after a "restore" snapshot of what is there now
 // (with the same extra files). A copy of one save replaces only that save. Its extra files go back
 // beside the saves; one that cannot is named in *error, and the saves are restored all the same (true).
-bool restore(const QString& launcherData, const Snapshot& snapshot, QString* error);
+// withSettings false: the saves only. The files kept with them stay as they are now (the "restore" copy
+// taken first still keeps them); the Saves page restores like this unless the player asks for them.
+bool restore(const QString& launcherData, const Snapshot& snapshot, QString* error, bool withSettings = true);
 
 }

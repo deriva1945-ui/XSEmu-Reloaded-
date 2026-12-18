@@ -569,12 +569,39 @@ void SavesPage::render(const QList<Inventory>& inventory)
             layout->addWidget(row);
             connect(tag, &Button::clicked, this, [this, snap] { tagSnapshot(snap); });
             connect(restore, &Button::clicked, this, [this, snap, appData] {
-                runJob(XT("Restoring the saves"), XT("The saves are as they were %1. What was there is kept as a copy too.").arg(when(snap.at)),
-                       {snap.runner}, [snap, appData](const Saves::Progress&) {
-                    QString error;
-                    SaveSnapshots::restore(appData, snap, &error);
-                    return error;
+                const auto go = [this, snap, appData](bool withSettings) {
+                    runJob(XT("Restoring the saves"), XT("The saves are as they were %1. What was there is kept as a copy too.").arg(when(snap.at)),
+                           {snap.runner}, [snap, appData, withSettings](const Saves::Progress&) {
+                        QString error;
+                        SaveSnapshots::restore(appData, snap, &error, withSettings);
+                        return error;
+                    });
+                };
+                if (snap.extra.isEmpty()) {
+                    go(false);
+                    return;
+                }
+                // the saves and the runner's settings are separate: the settings come back only when asked for
+                auto* dialog = new Dialog(window(), 440);
+                dialog->setTitle(XT("Restore the saves"));
+                dialog->body()->addWidget(wrapped(XT("Only the saves go back. What is there now is copied first, so the restore can be undone.")));
+                auto* row = new QHBoxLayout;
+                auto* alsoSettings = new Toggle;
+                alsoSettings->setObjectName(QStringLiteral("restoreWithSettings"));
+                row->addWidget(alsoSettings);
+                row->addWidget(wrapped(XT("Also restore the runner's settings from that day")), 1);
+                dialog->body()->addLayout(row);
+                auto* cancel = new Button(XT("Cancel"), Button::Variant::Secondary);
+                auto* ok = new Button(XT("Restore"), Button::Variant::Primary);
+                dialog->addButton(cancel);
+                dialog->addButton(ok);
+                connect(cancel, &Button::clicked, dialog, &Dialog::dismiss);
+                connect(ok, &Button::clicked, this, [dialog, alsoSettings, go] {
+                    const bool with = alsoSettings->isChecked();
+                    dialog->dismiss();
+                    go(with);
                 });
+                dialog->open();
             });
         }
         m_rows->addWidget(card);

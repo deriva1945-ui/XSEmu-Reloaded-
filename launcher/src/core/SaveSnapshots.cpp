@@ -457,7 +457,7 @@ bool isCopy(const Snapshot& snapshot, const QString& path)
         && readJson(sidecarOf(snapshot.path)).value(QLatin1String("legacyFolder")).toString() == QFileInfo(QDir::cleanPath(path)).fileName();
 }
 
-bool restore(const QString& launcherData, const Snapshot& snapshot, QString* error)
+bool restore(const QString& launcherData, const Snapshot& snapshot, QString* error, bool withSettings)
 {
     if (snapshot.saves.isEmpty() || !safePart(snapshot.part)) {
         if (error)
@@ -534,7 +534,7 @@ bool restore(const QString& launcherData, const Snapshot& snapshot, QString* err
     QDir(outgoing).removeRecursively(); // its copy is the "restore" snapshot just taken
     // the files kept with the saves go back too; one that cannot is said, the saves are back all the same
     QStringList failed;
-    for (const QString& name : snapshot.extra) {
+    for (const QString& name : withSettings ? snapshot.extra : QStringList()) {
         const QString file = QDir(extraDir).filePath(name);
         const QString to = QDir(beside).filePath(name);
         if (!safeName(name) || !QFileInfo::exists(file))
