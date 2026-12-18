@@ -2844,6 +2844,25 @@ void TestRunners::moveCopiesAcrossDrives()
     // a missing source fails and leaves nothing half-copied behind
     QVERIFY(!RunnerManager::moveFolder(dir.filePath(QStringLiteral("nothing")), dir.filePath(QStringLiteral("D/x")), QStringLiteral("bin/victory.exe"), &error, &note, {}, false));
     QVERIFY(!QFileInfo::exists(dir.filePath(QStringLiteral("D/x"))));
+
+    // a destination that already holds the player's files is refused and left exactly as it was
+    const QString busy = dir.filePath(QStringLiteral("E/busy"));
+    QVERIFY(QDir().mkpath(busy));
+    QFile mine(QDir(busy).filePath(QStringLiteral("mine.txt")));
+    QVERIFY(mine.open(QIODevice::WriteOnly));
+    mine.write("keep me");
+    mine.close();
+    const QString again = dir.filePath(QStringLiteral("F/victory"));
+    QVERIFY(QDir().mkpath(QDir(again).filePath(QStringLiteral("bin"))));
+    QFile exe(QDir(again).filePath(QStringLiteral("bin/victory.exe")));
+    QVERIFY(exe.open(QIODevice::WriteOnly));
+    exe.write(QByteArray(16, 'x'));
+    exe.close();
+    error.clear();
+    QVERIFY(!RunnerManager::moveFolder(again, busy, QStringLiteral("bin/victory.exe"), &error, &note, {}, false));
+    QVERIFY(!error.isEmpty());
+    QVERIFY(QFileInfo::exists(QDir(busy).filePath(QStringLiteral("mine.txt"))));
+    QVERIFY(QFileInfo::exists(QDir(again).filePath(QStringLiteral("bin/victory.exe"))));
 }
 
 void TestRunners::rebuildThere()

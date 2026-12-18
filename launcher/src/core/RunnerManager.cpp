@@ -561,11 +561,22 @@ void RunnerManager::finishMove(bool ok, const QString& message)
 bool RunnerManager::moveFolder(const QString& from, const QString& to, const QString& exeRel, QString* error, QString* note,
                                const std::function<void(qint64, qint64)>& progress, bool allowRename)
 {
-    auto failed = [error, to](const QString& why) {
-        QDir(to).removeRecursively();
+    // Only a folder this move made, or one that was empty, may be deleted when the move fails:
+    // a destination that already held files is never touched.
+    const auto isEmptyDir = [](const QString& dir) {
+        return QDir(dir).isEmpty(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System);
+    };
+    const bool destinationHadFiles = QDir(to).exists() && !isEmptyDir(to);
+    auto failed = [error, to, destinationHadFiles](const QString& why) {
+        if (!destinationHadFiles)
+            QDir(to).removeRecursively();
         *error = why;
         return false;
     };
+    if (destinationHadFiles) {
+        *error = XT("%1 already has files in it. Choose an empty folder; nothing was moved.").arg(QDir::toNativeSeparators(to));
+        return false;
+    }
     QDir().mkpath(QFileInfo(to).absolutePath());
     if (allowRename && QDir(to).exists() && QDir(to).isEmpty(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System))
         QDir().rmdir(to);
