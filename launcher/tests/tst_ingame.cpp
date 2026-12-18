@@ -1476,7 +1476,10 @@ void TestInGame::gameSettingsFitsTheSmallestWindow()
     };
     for (int c = int(SettingCategory::Graphics); c <= int(SettingCategory::Other); ++c) {
         page->showCategory(SettingCategory(c));
-        QApplication::processEvents();
+        for (int settle = 0; settle < 4; ++settle) { // let the card's rows and then the column lay out again
+            QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
+            QApplication::processEvents();
+        }
         QVERIFY2(outside().isEmpty(), qPrintable(outside().join(QLatin1Char('\n'))));
     }
     page->setModifiedOnly(true);

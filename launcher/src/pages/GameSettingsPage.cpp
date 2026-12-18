@@ -588,7 +588,7 @@ GameSettingsPage::GameSettingsPage(Services& services, QWidget* parent)
     , m_notice(new SettingNotice)
     , m_rail(new QButtonGroup(this))
     , m_card(new Card(Card::Kind::Surface))
-    , m_cardTitle(new Label({}, Label::Style::PageTitle))
+    , m_cardTitle(new Label({}, Label::Style::CardTitle)) // the mock-up's card heading: Bahnschrift 18
     , m_cardModified(new Label({}, Label::Style::SmallMedium, Theme::Role::AccentText))
     , m_empty(new Label({}, Label::Style::Small, Theme::Role::Text3))
     , m_modifiedTitle(new Label({}, Label::Style::SectionTitle))

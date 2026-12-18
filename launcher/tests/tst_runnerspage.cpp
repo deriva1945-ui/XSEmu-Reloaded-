@@ -32,6 +32,7 @@
 #include "widgets/Shell.h"
 #include "widgets/Text.h"
 
+#include <QScopeGuard>
 #include <QAbstractButton>
 #include <QApplication>
 #include <QCoreApplication>
@@ -584,6 +585,7 @@ void TestRunnersPage::theRailBeforePlayShowsTheRunnerAndShadersAndNeverOverlaps(
     }
     // the library's covers (6 px corners, a 20 px gap): no two tiles touch, in the smallest window and in the long languages
     s.settings.setLibraryView(QStringLiteral("grid"));
+    const auto backToList = qScopeGuard([&s] { s.settings.setLibraryView(QStringLiteral("list")); }); // the next test starts from the default
     for (const QString& lang : {QStringLiteral("de"), QStringLiteral("ru")}) {
         Language::install(*qApp, lang);
         window.resize(960, 600);
@@ -591,9 +593,15 @@ void TestRunnersPage::theRailBeforePlayShowsTheRunnerAndShadersAndNeverOverlaps(
         for (int settle = 0; settle < 6; ++settle) { QApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest); QTest::qWait(25); }
         for (int pass = 0; pass < 4; ++pass)
             QApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
-        QList<CoverTile*> tiles = window.libraryPage()->findChildren<CoverTile*>();
-        tiles.removeIf([](CoverTile* t) { return !t->isVisible(); });
-        QVERIFY(tiles.size() >= 2);
+        QList<CoverTile*> tiles;
+        const auto visibleTiles = [&] {
+            tiles = window.libraryPage()->findChildren<CoverTile*>();
+            tiles.removeIf([](CoverTile* t) { return !t->isVisible(); });
+            return tiles.size() >= 2;
+        };
+        QTRY_VERIFY_WITH_TIMEOUT(visibleTiles(), 3000);
+        for (int pass = 0; pass < 4; ++pass)
+            QApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
         for (int a = 0; a < tiles.size(); ++a) {
             for (int b = a + 1; b < tiles.size(); ++b) {
                 const QRect ra(tiles.at(a)->mapTo(&window, QPoint(0, 0)), tiles.at(a)->size());
@@ -772,7 +780,10 @@ void TestRunnersPage::theRunnerStripsAndTheHeaderNeverOverlap()
             page.resize(width, 600);
             page.show();
             QVERIFY(QTest::qWaitForWindowExposed(&page));
-            QTest::qWait(30);
+            for (int settle = 0; settle < 6; ++settle) { // the strips fit after their layouts have run
+                QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
+                QTest::qWait(25);
+            }
             const QString where = QStringLiteral("%1 %2").arg(lang).arg(width);
             auto* gpu = page.findChild<Label*>(QStringLiteral("detectedGpu"));
             QVERIFY2(gpu && gpu->isVisible() && gpu->text().contains(s.hardware.gpuLabel()), qPrintable(where));
@@ -798,7 +809,8 @@ void TestRunnersPage::theRunnerStripsAndTheHeaderNeverOverlap()
                 QVERIFY2(c->header()->height() <= 52, qPrintable(who));
                 // the name whole
                 ElidedLabel* name = c->titleLabel();
-                QVERIFY2(QFontMetrics(name->font()).horizontalAdvance(name->fullText()) <= name->width() + 2, qPrintable(who));
+                QTRY_VERIFY2_WITH_TIMEOUT(QFontMetrics(name->font()).horizontalAdvance(name->fullText()) <= name->width() + 2,
+                                          qPrintable(who + QStringLiteral(" name %1 of %2").arg(name->width()).arg(QFontMetrics(name->font()).horizontalAdvance(name->fullText()))), 2000);
                 QList<QWidget*> parts;
                 for (QObject* o : c->header()->children())
                     if (auto* w = qobject_cast<QWidget*>(o); w && w->isVisibleTo(c->header()))
