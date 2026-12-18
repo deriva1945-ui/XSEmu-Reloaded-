@@ -101,6 +101,8 @@ public:
         static constexpr const char* TextScale = "app/textScale";                // XSEmu Reloaded
         static constexpr const char* ReduceMotion = "app/reduceMotion";          // XSEmu Reloaded
         static constexpr const char* HighContrast = "app/highContrast";          // XSEmu Reloaded
+        static constexpr const char* SettingsAdvanced = "ui/settingsAdvanced";   // XSEmu Reloaded, block 6: a view choice, not shared
+        static constexpr const char* SettingsSection = "ui/settingsSection";     // XSEmu Reloaded, block 6: SettingsIndex::sectionIds()
         static constexpr const char* TrustedPresetKeys = "presets/trustedKeys";  // XSEmu Reloaded
         static constexpr const char* LinuxTool = "linux/tool";
         static constexpr const char* LinuxUmuRun = "linux/umuRun";
@@ -250,6 +252,12 @@ public:
     void setTvModeAtStart(bool on);
     int textScale() const;
     void setTextScale(int percent);
+    // Block 6: Settings shows the advanced rows (off by default; a view choice, so never shared) and
+    // reopens on the section last open (its id, not its place in the list).
+    bool settingsAdvanced() const;
+    void setSettingsAdvanced(bool on);
+    QString settingsSection() const;
+    void setSettingsSection(const QString& id);
     bool reduceMotion() const;
     void setReduceMotion(bool on);
     bool highContrast() const;

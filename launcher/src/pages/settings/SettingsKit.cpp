@@ -35,6 +35,7 @@ Row::Row(const QString& label, const QString& help, QWidget* parent)
     auto* text = new QVBoxLayout;
     text->setSpacing(3);
     // XSEmu Reloaded: every row's words go through the language in use (Language.h)
+    m_source = label;
     m_title = XTs(label);
     auto* title = new Label(m_title, Label::Style::BodyMedium);
     title->setWordWrap(true);
@@ -70,6 +71,7 @@ void Row::setUnavailable(const QString& why)
         if (QWidget* w = m_row->itemAt(i)->widget())
             w->setEnabled(false);
     }
+    m_unavailable = true;
     m_why->setText(why);
     m_why->show();
 }
@@ -80,6 +82,7 @@ void Row::setAvailable()
         if (QWidget* w = m_row->itemAt(i)->widget())
             w->setEnabled(true);
     }
+    m_unavailable = false;
     m_why->hide();
 }
 

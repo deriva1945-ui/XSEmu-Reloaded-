@@ -1,15 +1,24 @@
 #include "SettingsPage.h"
 
 #include "app/Services.h"
+#include "core/AppSettings.h"
 #include "core/Language.h"
+#include "core/SettingsIndex.h"
 #include "settings/Sections.h"
 #include "settings/SettingsKit.h"
 #include "widgets/Icon.h"
 #include "widgets/Motion.h"
 #include "widgets/NavItem.h"
+#include "widgets/SearchBox.h"
+#include "widgets/Toggle.h"
 #include "widgets/Text.h"
 
 #include <QAbstractButton>
+#include <QEvent>
+#include <QFontMetrics>
+#include <QKeyEvent>
+#include <QPushButton>
+#include <QShortcut>
 #include <QButtonGroup>
 #include <QHBoxLayout>
 #include <QPainter>
@@ -40,6 +49,7 @@ protected:
 
 SettingsPage::SettingsPage(Services& services, QWidget* parent)
     : QWidget(parent)
+    , m_app(services.settings)
     , m_stack(new QStackedWidget)
 {
     auto* row = new QHBoxLayout(this);
@@ -52,6 +62,22 @@ SettingsPage::SettingsPage(Services& services, QWidget* parent)
     auto* navTitle = new Label(XT("Settings"), Label::Style::Title);
     navTitle->setContentsMargins(8, 0, 0, 10);
     nv->addWidget(navTitle);
+    // block 6: the search over every setting, and the switch for the advanced ones
+    m_search = new SearchBox(XT("Search settings"));
+    m_search->setObjectName(QStringLiteral("settingsSearch"));
+    m_search->setHint(XT("Ctrl F"));
+    m_search->setMinimumWidth(0);
+    m_search->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+    nv->addWidget(m_search);
+    auto* advancedRow = new QHBoxLayout;
+    advancedRow->setContentsMargins(8, 8, 0, 6);
+    m_advancedToggle = new Toggle;
+    m_advancedToggle->setObjectName(QStringLiteral("settingsAdvancedToggle"));
+    m_advancedToggle->setAccessibleName(XT("Show advanced"));
+    m_advancedToggle->setChecked(m_app.settingsAdvanced());
+    advancedRow->addWidget(m_advancedToggle);
+    advancedRow->addWidget(new Label(XT("Show advanced"), Label::Style::SmallMedium, Theme::Role::Text2), 1);
+    nv->addLayout(advancedRow);
     auto* group = new QButtonGroup(this);
     // the sections in Section order, then how the column groups them
     QStringList names = {XT("Console"), XT("Network"), XT("Shaders"), XT("Run profile"),
@@ -69,22 +95,43 @@ SettingsPage::SettingsPage(Services& services, QWidget* parent)
         m_names << names[i];
         connect(item, &QAbstractButton::clicked, this, [this, i] { showSection(Section(i)); });
     }
-    const QList<QPair<QString, QList<Section>>> groups = {
-        {XT("Play"), {Section::Console, Section::Graphics, Section::Input, Section::Overlay, Section::Session}},
-#ifdef Q_OS_LINUX
-        {XT("Emulation"), {Section::Shaders, Section::RunProfile, Section::Network, Section::Linux}},
-#else
-        {XT("Emulation"), {Section::Shaders, Section::RunProfile, Section::Network}},
-#endif
-        {XT("Launcher"), {Section::Language, Section::Accessibility, Section::GameFolders, Section::Saves, Section::Logs, Section::Updates, Section::About}},
+    // the groups of core/SettingsIndex.h; a section this build has no page for (Linux elsewhere) is left out
+    const QStringList ids = SettingsIndex::sectionIds();
+    const QHash<QString, QString> groupTitles = {
+        {QStringLiteral("play"), XT("Play")},
+        {QStringLiteral("library"), XT("Library & saves")},
+        {QStringLiteral("emulation"), XT("Emulation")},
+        {QStringLiteral("connection"), XT("Connection & privacy")},
+        {QStringLiteral("appearance"), XT("Appearance")},
+        {QStringLiteral("launcher"), XT("Launcher")},
     };
-    for (const auto& [caption, sections] : groups) {
-        auto* label = new Label(caption, Label::Style::Caption, Theme::Role::Text3);
-        label->setContentsMargins(8, nv->count() > 1 ? 14 : 0, 0, 4);
+    bool firstGroup = true;
+    for (const SettingsIndex::Group& g : SettingsIndex::groups()) {
+        QList<int> inGroup;
+        for (const QString& id : g.sections) {
+            const int at = int(ids.indexOf(id));
+            if (at >= 0 && at < m_nav.size())
+                inGroup << at;
+        }
+        if (inGroup.isEmpty())
+            continue;
+        auto* label = new Label(groupTitles.value(g.id), Label::Style::Caption, Theme::Role::Text3);
+        label->setContentsMargins(8, firstGroup ? 4 : 14, 0, 4);
+        firstGroup = false;
         nv->addWidget(label);
-        for (Section sec : sections)
-            nv->addWidget(m_nav[int(sec)]);
+        m_navParts << label;
+        for (int at : inGroup) {
+            nv->addWidget(m_nav[at]);
+            m_navParts << m_nav[at];
+        }
     }
+    m_results = new QWidget;
+    m_results->setObjectName(QStringLiteral("settingsResults"));
+    m_resultsLayout = new QVBoxLayout(m_results);
+    m_resultsLayout->setContentsMargins(0, 0, 0, 0);
+    m_resultsLayout->setSpacing(2);
+    m_results->hide();
+    nv->addWidget(m_results);
     new NavHighlight(group, nav);
     nv->addStretch(1);
     auto* footer = new Label(XT("Changes save as you make them. Console and graphics changes apply on the next launch."),
@@ -114,12 +161,156 @@ SettingsPage::SettingsPage(Services& services, QWidget* parent)
         m_stack->addWidget(scroll);
     }
     row->addWidget(m_stack, 1);
-    showSection(Section::Console);
+
+    connect(m_search, &SearchBox::textChanged, this, [this] { rebuildResults(); });
+    connect(m_advancedToggle, &Toggle::toggled, this, [this](bool on) {
+        m_app.setSettingsAdvanced(on);
+        applyLevel();
+        rebuildResults();
+    });
+    m_search->lineEdit()->installEventFilter(this);
+    auto* find = new QShortcut(QKeySequence::Find, this);
+    find->setContext(Qt::WidgetWithChildrenShortcut);
+    connect(find, &QShortcut::activated, this, [this] { m_search->lineEdit()->setFocus(); m_search->lineEdit()->selectAll(); });
+
+    // the section last open, by its id (reordering the list never moves it)
+    const int remembered = int(ids.indexOf(m_app.settingsSection()));
+    showSection(Section(remembered >= 0 && remembered < m_nav.size() ? remembered : int(Section::Console)));
+}
+
+bool SettingsPage::eventFilter(QObject* watched, QEvent* event)
+{
+    if (watched == m_search->lineEdit() && event->type() == QEvent::KeyPress && static_cast<QKeyEvent*>(event)->key() == Qt::Key_Escape
+        && !m_search->text().isEmpty()) {
+        m_search->setText({});
+        return true;
+    }
+    return QWidget::eventFilter(watched, event);
+}
+
+QString SettingsPage::currentSectionId() const
+{
+    return SettingsIndex::sectionIds().value(m_current);
+}
+
+bool SettingsPage::showAdvanced() const
+{
+    return m_advancedToggle->isChecked();
+}
+
+void SettingsPage::setShowAdvanced(bool on)
+{
+    m_advancedToggle->setChecked(on);
+}
+
+void SettingsPage::setSearch(const QString& text)
+{
+    m_search->setText(text);
+}
+
+// The basic view leaves out the advanced rows and the ones XSEmu Core cannot do yet; "Show advanced"
+// brings them back (switched off, as before). Only rows the index names are touched.
+void SettingsPage::applyLevel()
+{
+    const bool advanced = m_advancedToggle->isChecked();
+    const QStringList ids = SettingsIndex::sectionIds();
+    for (int i = 0; i < m_stack->count() && i < ids.size(); ++i) {
+        for (auto* row : sectionPage(Section(i))->findChildren<SettingsKit::Row*>()) {
+            const SettingsIndex::Entry* entry = SettingsIndex::find(ids[i], row->sourceTitle());
+            const bool hide = !advanced && entry && ((entry->advanced && !entry->ownToggle) || (entry->notBuilt && row->isUnavailable()));
+            if (hide) {
+                row->hide();
+                if (!m_levelHidden.contains(row))
+                    m_levelHidden << row;
+            } else if (m_levelHidden.removeOne(row)) {
+                row->show();
+            }
+        }
+    }
+}
+
+QString SettingsPage::sectionTitles(int index) const
+{
+    return m_names.value(index) + QLatin1Char(' ') + XTs(m_names.value(index));
+}
+
+void SettingsPage::rebuildResults()
+{
+    while (QLayoutItem* item = m_resultsLayout->takeAt(0)) {
+        if (QWidget* w = item->widget())
+            w->deleteLater();
+        delete item;
+    }
+    const QString query = m_search->text().trimmed();
+    const bool searching = !query.isEmpty();
+    for (QWidget* w : m_navParts)
+        w->setVisible(!searching);
+    m_results->setVisible(searching);
+    if (!searching)
+        return;
+    const QStringList ids = SettingsIndex::sectionIds();
+    int found = 0;
+    for (int i = 0; i < ids.size() && i < m_nav.size(); ++i) {
+        QList<SettingsIndex::Entry> hits;
+        for (const SettingsIndex::Entry& entry : SettingsIndex::entriesOf(ids[i])) {
+            if (SettingsIndex::matches(entry, query, XTs(entry.title), sectionTitles(i)))
+                hits << entry;
+        }
+        if (hits.isEmpty())
+            continue;
+        auto* caption = new Label(XTs(m_names.value(i)), Label::Style::Caption, Theme::Role::Text3);
+        caption->setContentsMargins(8, found ? 10 : 0, 0, 2);
+        m_resultsLayout->addWidget(caption);
+        for (const SettingsIndex::Entry& entry : hits) {
+            ++found;
+            QString text = XTs(entry.title);
+            if (entry.advanced)
+                text += QStringLiteral(" \u00B7 ") + XT("Advanced");
+            auto* button = new QPushButton;
+            button->setObjectName(QStringLiteral("settingsResult"));
+            button->setFlat(true);
+            button->setCursor(Qt::PointingHandCursor);
+            button->setToolTip(text);
+            button->setAccessibleName(XTs(m_names.value(i)) + QStringLiteral(": ") + text);
+            button->setText(QFontMetrics(button->font()).elidedText(text, Qt::ElideRight, 170));
+            button->setStyleSheet(QStringLiteral("text-align: left; padding: 4px 8px;"));
+            connect(button, &QPushButton::clicked, this, [this, id = ids[i], title = entry.title] { openResult(id, title); });
+            m_resultsLayout->addWidget(button);
+        }
+    }
+    if (!found) {
+        auto* none = new Label(XT("No setting matches \u201C%1\u201D.").arg(query), Label::Style::Caption, Theme::Role::Text3);
+        none->setWordWrap(true);
+        none->setContentsMargins(8, 4, 8, 0);
+        m_resultsLayout->addWidget(none);
+    }
+}
+
+// Opens the section; an advanced result turns "Show advanced" on so the row is there to see.
+void SettingsPage::openResult(const QString& sectionId, const QString& title)
+{
+    const int at = int(SettingsIndex::sectionIds().indexOf(sectionId));
+    if (at < 0 || at >= m_nav.size())
+        return;
+    const SettingsIndex::Entry* entry = SettingsIndex::find(sectionId, title);
+    if (entry && entry->advanced && !entry->ownToggle && !m_advancedToggle->isChecked())
+        m_advancedToggle->setChecked(true);
+    showSection(Section(at));
+    for (auto* row : sectionPage(Section(at))->findChildren<SettingsKit::Row*>()) {
+        if (row->sourceTitle() == title) {
+            if (auto* scroll = qobject_cast<QScrollArea*>(m_stack->widget(at)))
+                scroll->ensureWidgetVisible(row);
+            break;
+        }
+    }
 }
 
 void SettingsPage::showSection(Section section)
 {
+    m_current = int(section);
+    m_app.setSettingsSection(SettingsIndex::sectionIds().value(m_current));
     m_nav[int(section)]->setChecked(true);
+    applyLevel();
     Motion::switchTo(m_stack, m_stack->widget(int(section)));
 }
 

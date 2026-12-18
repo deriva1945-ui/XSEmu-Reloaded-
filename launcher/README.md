@@ -294,6 +294,8 @@ data root and the shader cache there. It reads and writes nothing else on the ma
 
 ## Settings
 
+The sub-navigation groups the sections as `core/SettingsIndex` says (Play; Library & saves; Emulation; Connection & privacy; Appearance; Launcher), has a search over every setting and a Show advanced switch (`ui/settingsAdvanced`, off by default, never shared). The index lists every setting with its key, so a setting cannot drop out of the page unnoticed (`tst_settingspage`). The table below is by section.
+
 Every control is backed by an `xcl.toml` key, an `XCL_*` variable or a launcher setting. Controls
 XSEmu Core can't honour yet are shown disabled with the reason. The `xcl.toml` keys are launcher defaults
 (`AppSettings::xclDefault`, under `xcl/`): `LaunchConfig::prepareTitle` writes them into the title's

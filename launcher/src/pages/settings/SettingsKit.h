@@ -29,6 +29,9 @@ public:
     void setAvailable(); // undoes setUnavailable
     void setBorder(bool on);
     Label* helpLabel() const { return m_help; }
+    // Block 6: the title the row was made with (before translation), and whether it is switched off for lack of the feature.
+    const QString& sourceTitle() const { return m_source; }
+    bool isUnavailable() const { return m_unavailable; }
 
 protected:
     void paintEvent(QPaintEvent*) override;
@@ -36,9 +39,11 @@ protected:
 private:
     QHBoxLayout* m_row;
     QString m_title;
+    QString m_source;
     Label* m_help;
     Label* m_why;
     bool m_border = true;
+    bool m_unavailable = false;
 };
 
 // A Settings section: a column of shells, one per group. caps() starts a group (a shell titled with

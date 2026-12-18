@@ -299,6 +299,10 @@ int AppSettings::textScale() const
     return v == 125 || v == 150 ? v : 100;
 }
 void AppSettings::setTextScale(int percent) { write(Key::TextScale, percent == 125 || percent == 150 ? percent : 100); }
+bool AppSettings::settingsAdvanced() const { return read(Key::SettingsAdvanced, false).toBool(); }
+void AppSettings::setSettingsAdvanced(bool on) { write(Key::SettingsAdvanced, on); }
+QString AppSettings::settingsSection() const { return read(Key::SettingsSection).toString(); }
+void AppSettings::setSettingsSection(const QString& id) { write(Key::SettingsSection, id); }
 bool AppSettings::reduceMotion() const { return read(Key::ReduceMotion, false).toBool(); }
 void AppSettings::setReduceMotion(bool on) { write(Key::ReduceMotion, on); }
 bool AppSettings::highContrast() const { return read(Key::HighContrast, false).toBool(); }
