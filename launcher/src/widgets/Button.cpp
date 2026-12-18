@@ -157,7 +157,7 @@ void Button::paintEvent(QPaintEvent*)
     if (!isEnabled() && !quietPrimary)
         p.setOpacity(Metrics::DisabledOpacity);
 
-    const qreal radius = m_size == Size::Tiny ? 7 : 8;
+    const qreal radius = m_size == Size::Tiny ? 3 : 4;
     QRectF r = QRectF(rect()).adjusted(1, 1, -1, -1);
     if (m_attachment == Attachment::Left)
         r.setRight(rect().right());

@@ -127,18 +127,18 @@ void Badge::paintEvent(QPaintEvent*)
     int x = 0;
     if (m_kind == Kind::Pill) {
         QPainterPath bg;
-        bg.addRoundedRect(QRectF(rect()), 7, 7);
+        bg.addRoundedRect(QRectF(rect()), 4, 4);
         p.fillPath(bg, Theme::toneSoft(m_tone));
         x = 8;
     } else if (m_kind == Kind::Chip) {
         QPainterPath bg;
-        bg.addRoundedRect(QRectF(rect()), 7, 7);
+        bg.addRoundedRect(QRectF(rect()), 4, 4);
         p.fillPath(bg, Theme::color(Theme::Role::Sunken));
         x = 8;
     } else if (m_kind == Kind::Outline) {
         p.setPen(QPen(Theme::color(Theme::Role::Border), 1));
         p.setBrush(Qt::NoBrush);
-        p.drawRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), 6, 6);
+        p.drawRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), 3.5, 3.5);
         x = 8;
     }
     if (!m_icon.isEmpty()) {

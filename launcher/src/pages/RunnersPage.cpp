@@ -1036,7 +1036,7 @@ private:
         m_squeezed.clear();
         ElidedLabel* name = titleLabel();
         const int need = QFontMetrics(name->font()).horizontalAdvance(name->fullText()) + 2;
-        const QList<QWidget*> giveWay{m_owner, m_version, m_verify, m_default, m_recommended, m_attention};
+        const QList<QWidget*> giveWay{m_owner, m_version, m_verify, m_recommended, m_default, m_attention};
         const auto room = [this, name] {
             int taken = 0;
             int shown = 0;

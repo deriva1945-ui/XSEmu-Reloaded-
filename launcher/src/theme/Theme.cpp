@@ -304,6 +304,15 @@ QString Theme::monoFamily()
     return family;
 }
 
+QString Theme::displayFamily()
+{
+    static const QString family = [] {
+        const QString f = firstInstalled({QStringLiteral("Bahnschrift"), QStringLiteral("Segoe UI Variable Display")});
+        return f.isEmpty() ? sansFamily() : f;
+    }();
+    return family;
+}
+
 namespace {
 double g_textScale = 1.0;
 int scaled(int px) { return g_textScale == 1.0 ? px : int(px * g_textScale + 0.5); }
@@ -322,6 +331,13 @@ QFont Theme::font(int px, int weight, double letterSpacingEm)
     f.setStyleStrategy(QFont::PreferAntialias);
     if (letterSpacingEm != 0.0)
         f.setLetterSpacing(QFont::AbsoluteSpacing, letterSpacingEm * px);
+    return f;
+}
+
+QFont Theme::display(int px, int weight, double letterSpacingEm)
+{
+    QFont f = font(px, weight, letterSpacingEm);
+    f.setFamily(displayFamily());
     return f;
 }
 

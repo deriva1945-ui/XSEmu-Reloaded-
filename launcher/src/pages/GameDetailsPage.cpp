@@ -41,6 +41,7 @@
 #include "widgets/Motion.h"
 #include "widgets/OfferLine.h"
 #include "widgets/PixelBar.h"
+#include "widgets/PlayRail.h"
 #include "widgets/Shell.h"
 #include "widgets/CoverThumb.h"
 #include "widgets/Dialog.h"
@@ -580,6 +581,14 @@ GameDetailsPage::GameDetailsPage(Services& services, QWidget* parent)
     m_more->setToolTip(XT("More"));
     bh->addWidget(m_more);
     col->addWidget(bar);
+    // "Trama + Carril": the steps between this game and Play, as square nodes on a line
+    m_railTitle = new Label(XT("Before you play"), Label::Style::SectionTitle, Theme::Role::Text);
+    m_railTitle->setObjectName(QStringLiteral("railTitle"));
+    m_rail = new PlayRail;
+    col->addWidget(m_railTitle);
+    col->addSpacing(8);
+    col->addWidget(m_rail);
+    col->addSpacing(20);
 
     auto* cols = new TwoColumns;
     cols->setObjectName(QStringLiteral("detailsColumns"));
@@ -959,6 +968,23 @@ void GameDetailsPage::refresh()
             cacheState = XT("Built while the game runs");
         }
         break;
+    }
+    {
+        using N = PlayRail::Node;
+        using St = PlayRail::State;
+        QList<N> nodes;
+        const bool runs = runner && m_s.runners.isRunnable(runner->id);
+        nodes << N{XT("Runner"), runner ? runner->name : XT("No runner"), runs ? St::Done : St::Pending, 0};
+        St shaders = St::Pending;
+        double part = 0;
+        switch (state) {
+        case TitleShaderState::Ready: shaders = St::Done; break;
+        case TitleShaderState::LastRunIncomplete: shaders = St::Partial; part = 0.5; break;
+        case TitleShaderState::Unknown: shaders = m_s.settings.xsemuWarmup() ? St::Pending : St::Done; break;
+        default: break;
+        }
+        nodes << N{XT("Shaders"), cacheState, shaders, part};
+        m_rail->setNodes(nodes);
     }
     if (!runner) {
         stateText = XT("No runner");

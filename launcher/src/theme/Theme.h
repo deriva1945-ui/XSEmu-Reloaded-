@@ -26,7 +26,7 @@ constexpr int NavItem = 32;
 constexpr int Sidebar = 248;    // --container-sidebar
 constexpr int PageColumn = 840; // the centred page column
 constexpr int PageColumnWide = 1120; // the library grid
-constexpr int ShellRadius = 14; // a shell's frame; its panel sits 1 px in (13)
+constexpr int ShellRadius = 8;  // a shell's frame; its panel sits 1 px in (13)
 constexpr int ShellStrip = 40;  // a shell's title strip and footer
 constexpr int BadgeHeight = 22;
 constexpr int ScrollBar = 16;          // a scroll bar's thickness: a finger's grip
@@ -115,12 +115,16 @@ public:
     static QFont font(int px, int weight = 400, double letterSpacingEm = 0.0);
     // Geist Mono if installed, else Cascadia Mono / Consolas / the system fixed font.
     static QFont mono(int px, int weight = 400);
+    // XSEmu Reloaded (the "Trama + Carril" look): titles in Bahnschrift, a narrow DIN-style face that ships
+    // with Windows, so a long title in any language takes less width; the text face where it is missing.
+    static QFont display(int px, int weight = 600, double letterSpacingEm = 0.0);
     // XSEmu Reloaded: every font() and mono() size times this (Settings → Accessibility: 1, 1.25, 1.5);
     // set at start, before any widget exists.
     static void setTextScale(double scale);
     static double textScale();
     static QString sansFamily();
     static QString monoFamily();
+    static QString displayFamily();
 
     QString styleSheet() const;
 

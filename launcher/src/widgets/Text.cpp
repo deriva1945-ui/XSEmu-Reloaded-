@@ -14,10 +14,10 @@ Label::Label(const QString& text, Style style, Theme::Role role, QWidget* parent
 QFont Label::fontFor(Style style)
 {
     switch (style) {
-    case Style::Display: return Theme::font(28, 600, -0.02);
-    case Style::PageTitle: return Theme::font(20, 600, -0.015);
-    case Style::SectionTitle: return Theme::font(18, 600, -0.012);
-    case Style::HeroTitle: return Theme::font(28, 600, -0.02);
+    case Style::Display: return Theme::display(28, 600, -0.02);
+    case Style::PageTitle: return Theme::display(20, 600, -0.015);
+    case Style::SectionTitle: return Theme::display(18, 600, -0.012);
+    case Style::HeroTitle: return Theme::display(28, 600, -0.02);
     case Style::Title: return Theme::font(14, 600);
     case Style::Body: return Theme::font(14, 400);
     case Style::BodyMedium: return Theme::font(14, 500);

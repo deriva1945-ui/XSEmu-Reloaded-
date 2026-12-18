@@ -20,6 +20,7 @@ class Button;
 class DetailsHero;
 class InfoCard;
 class Label;
+class PlayRail;
 class ModsCard;
 class ElidedLabel;
 class InfoNote;
@@ -112,6 +113,8 @@ private:
     Label* m_profileNote;
     QString m_overrideError; // what the card could not do (undo a larp sync), said in its note
     QWidget* m_bar = nullptr;
+    Label* m_railTitle = nullptr;
+    PlayRail* m_rail = nullptr;
     QSpacerItem* m_gapAfterActions = nullptr;
     QSpacerItem* m_gapBeforeFolder = nullptr;
     int m_barStage = 0; // 0: every label; each step above trades a label for its icon

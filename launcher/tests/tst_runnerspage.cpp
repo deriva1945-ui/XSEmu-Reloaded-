@@ -8,7 +8,13 @@
 #include "RunnerCatalog.h"
 #include "RunnerManager.h"
 #include "app/Services.h"
+#include "DevFixtures.h"
+#include "Game.h"
+#include "Library.h"
+#include "pages/GameDetailsPage.h"
+#include "shell/MainWindow.h"
 #include "pages/RunnerUi.h"
+#include "widgets/PlayRail.h"
 #include "pages/RunnersPage.h"
 #include "theme/Theme.h"
 #include "widgets/Badge.h"
@@ -19,6 +25,7 @@
 #include <QAbstractButton>
 #include <QApplication>
 #include <QCoreApplication>
+#include <QDir>
 #include <QFile>
 #include <QLabel>
 #include <QStandardPaths>
@@ -72,6 +79,7 @@ private slots:
     void aCopyToRepairShowsRepairInTheStrip();
     void everyCatalogRunnerHasAVisibleCardOnAnyGpu();
     void theMainRunnerGoesFirstIsMarkedAndCanBeTakenOff();
+    void theRailBeforePlayShowsTheRunnerAndShadersAndNeverOverlaps();
 
 private:
     QTemporaryDir m_dir;
@@ -424,13 +432,69 @@ void TestRunnersPage::theMainRunnerGoesFirstIsMarkedAndCanBeTakenOff()
     QTest::qWait(50);
     QCOMPARE(s.settings.defaultRunner(), other);
     QCOMPARE(firstOf(), other);
-    QVERIFY(mark(other) && !mark(last));
+    QVERIFY2(mark(other), "other not marked");
+    QVERIFY2(!mark(last), "last still marked");
     QCOMPARE(part<QAbstractButton>(page, QStringLiteral("default-"), other)->text(), QStringLiteral("Remove as main"));
     // taken off: no main, no mark
     part<QAbstractButton>(page, QStringLiteral("default-"), other)->click();
     QTest::qWait(50);
     QVERIFY(s.settings.defaultRunner().isEmpty());
     QVERIFY(!mark(other) && !mark(last));
+}
+
+// XSEmu Reloaded ("Trama + Carril"): Game details shows the steps before Play as square nodes; their text
+// wraps under each square, so nothing overlaps at any width.
+void TestRunnersPage::theRailBeforePlayShowsTheRunnerAndShadersAndNeverOverlaps()
+{
+    Services s;
+    QStringList ids; // the catalog is the real one by now, so ask it which runners there are
+    for (const RunnerSpec* spec : s.runners.specs())
+        if (!spec->shipsWithLauncher())
+            ids << spec->id;
+    QVERIFY(ids.size() >= 2);
+    const QString kInstalled = ids.first();
+    const QString kAvailable = ids.last();
+    s.runners.simulateForScreenshot(kInstalled, installed(kInstalled));
+    s.settings.setFirstLaunchDone(true);
+    QVERIFY(DevFixtures::materialize(QStringLiteral(XSEMU_FIXTURES_DIR "/games"), m_dir.filePath(QStringLiteral("games"))));
+    s.settings.setGameFolders({m_dir.filePath(QStringLiteral("games"))});
+    s.library.rescanNow();
+    QVERIFY(!s.library.games().isEmpty());
+    const Game game = s.library.games().first();
+    s.settings.setGameOverride(game.titleId(), QStringLiteral("runner"), kInstalled);
+    MainWindow window(s);
+    window.resize(1280, 900);
+    window.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&window));
+    window.showGameDetails(game);
+    QApplication::processEvents();
+    GameDetailsPage& page = *window.gameDetailsPage();
+    auto* rail = page.findChild<PlayRail*>(QStringLiteral("playRail"));
+    QVERIFY(rail);
+    QCOMPARE(rail->nodeCount(), 2);
+    QCOMPARE(rail->titles().at(0)->text(), QStringLiteral("Runner"));
+    QCOMPARE(rail->state(0), PlayRail::State::Done);
+    QVERIFY(!rail->details().at(0)->text().isEmpty());
+    QCOMPARE(rail->titles().at(1)->text(), QStringLiteral("Shaders"));
+    // not installed: the first node is open, not done
+    s.settings.setGameOverride(game.titleId(), QStringLiteral("runner"), kAvailable);
+    window.showGameDetails(game);
+    QTest::qWait(30);
+    QCOMPARE(rail->state(0), PlayRail::State::Pending);
+    for (const int width : {1280, 1000, 760}) {
+        window.resize(width, 900);
+        QTest::qWait(30);
+        for (int i = 0; i < rail->nodeCount(); ++i) {
+            const QRect mark = rail->marks().at(i)->geometry();
+            const QRect title = rail->titles().at(i)->geometry();
+            const QRect detail = rail->details().at(i)->geometry();
+            QVERIFY(mark.bottom() < title.top());
+            QVERIFY(title.bottom() < detail.top());
+            QVERIFY(rail->rect().contains(detail));
+            if (i > 0)
+                QVERIFY(detail.left() > rail->details().at(i - 1)->geometry().right());
+        }
+    }
 }
 
 QTEST_MAIN(TestRunnersPage)

@@ -131,7 +131,7 @@ void SegmentedControl::paintEvent(QPaintEvent*)
     if (!isEnabled())
         p.setOpacity(Metrics::DisabledOpacity);
     QPainterPath track;
-    track.addRoundedRect(QRectF(rect()), 7, 7);
+    track.addRoundedRect(QRectF(rect()), 4, 4);
     p.fillPath(track, c.sunken);
     const QList<QRect> rects = segmentRects();
     if (m_current >= 0 && m_current < rects.size()) {
@@ -140,13 +140,13 @@ void SegmentedControl::paintEvent(QPaintEvent*)
         const QRectF from = m_from.isNull() ? to : m_from;
         const QRectF r(from.x() + (to.x() - from.x()) * t, to.y(), from.width() + (to.width() - from.width()) * t, to.height());
         QPainterPath sh;
-        sh.addRoundedRect(r.translated(0, 1), 5, 5);
+        sh.addRoundedRect(r.translated(0, 1), 2, 2);
         p.fillPath(sh, QColor(0, 0, 0, 0x0F));
         QPainterPath seg;
-        seg.addRoundedRect(r, 5, 5);
+        seg.addRoundedRect(r, 2, 2);
         p.fillPath(seg, c.surface);
         p.setPen(QPen(c.border, 1));
-        p.drawRoundedRect(r.adjusted(0.5, 0.5, -0.5, -0.5), 4.5, 4.5);
+        p.drawRoundedRect(r.adjusted(0.5, 0.5, -0.5, -0.5), 1.5, 1.5);
     }
     for (int i = 0; i < rects.size(); ++i) {
         QRectF r = rects[i];
@@ -161,7 +161,7 @@ void SegmentedControl::paintEvent(QPaintEvent*)
     if (hasFocus() && m_keyboardFocus) {
         p.setPen(Theme::focusPen());
         p.setBrush(Qt::NoBrush);
-        p.drawRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), 7, 7);
+        p.drawRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), 4, 4);
     }
 }
 

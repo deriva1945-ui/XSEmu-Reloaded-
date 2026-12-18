@@ -60,17 +60,17 @@ void Toggle::paintEvent(QPaintEvent*)
     const QColor off = Motion::mix(c.borderStrong, c.text3, m_hover->value() * 0.35);
     p.setPen(Qt::NoPen);
     p.setBrush(Motion::mix(off, c.accent, t));
-    p.drawRoundedRect(QRectF(0, 0, 36, 20), 10, 10);
+    p.drawRoundedRect(QRectF(0, 0, 36, 20), 4, 4);
     const qreal stretch = 4 * m_press->value();
     const qreal w = 16 + stretch;
     const qreal x = 2 + pos * (16 - stretch);
     p.setBrush(QColor(0, 0, 0, 0x33));
-    p.drawRoundedRect(QRectF(x, 3, w, 16), 8, 8);
+    p.drawRoundedRect(QRectF(x, 3, w, 16), 2, 2);
     p.setBrush(Qt::white);
-    p.drawRoundedRect(QRectF(x, 2, w, 16), 8, 8);
+    p.drawRoundedRect(QRectF(x, 2, w, 16), 2, 2);
     if (hasFocus() && m_keyboardFocus) {
         p.setBrush(Qt::NoBrush);
         p.setPen(Theme::focusPen());
-        p.drawRoundedRect(QRectF(1, 1, 34, 18), 9, 9);
+        p.drawRoundedRect(QRectF(1, 1, 34, 18), 3.5, 3.5);
     }
 }
