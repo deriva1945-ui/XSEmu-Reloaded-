@@ -39,7 +39,7 @@
 
 namespace {
 
-constexpr int kTileGap = 24 - 2 * CoverTile::Ring; // 24 px between the art
+constexpr int kTileGap = 20 - 2 * CoverTile::Ring; // 20 px between the art (the mock-up's grid gap)
 constexpr int kInset = CoverTile::Ring;            // the grid's tiles carry their ring; everything else is inset by it
 
 struct TileStatus {

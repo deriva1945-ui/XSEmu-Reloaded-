@@ -16,12 +16,15 @@
 #include "Library.h"
 #include "pages/GameDetailsPage.h"
 #include "shell/MainWindow.h"
+#include "shell/Page.h"
+#include "pages/LibraryPage.h"
 #include "pages/RunnerUi.h"
 #include "widgets/PlayRail.h"
 #include "pages/RunnersPage.h"
 #include "theme/Theme.h"
 #include "widgets/Badge.h"
 #include "widgets/Button.h"
+#include "widgets/CoverTile.h"
 #include "widgets/Shell.h"
 #include "widgets/Text.h"
 
@@ -556,6 +559,22 @@ void TestRunnersPage::theRailBeforePlayShowsTheRunnerAndShadersAndNeverOverlaps(
                 QVERIFY2(note.top() > rail->details().at(0)->geometry().bottom(), qPrintable(lang));
                 QVERIFY2(rail->rect().contains(note), qPrintable(lang));
                 QVERIFY2(rail->noteText()->geometry().right() < rail->noteAction()->geometry().left() || !rail->noteAction()->isVisible(), qPrintable(lang));
+            }
+        }
+    }
+    // the library's covers (6 px corners, a 20 px gap): no two tiles touch, in the smallest window and in the long languages
+    for (const QString& lang : {QStringLiteral("de"), QStringLiteral("ru")}) {
+        Language::install(*qApp, lang);
+        window.resize(960, 600);
+        window.showPage(Page::Library);
+        QTest::qWait(60);
+        const QList<CoverTile*> tiles = window.libraryPage()->findChildren<CoverTile*>();
+        QVERIFY(tiles.size() >= 2);
+        for (int a = 0; a < tiles.size(); ++a) {
+            for (int b = a + 1; b < tiles.size(); ++b) {
+                const QRect ra(tiles.at(a)->mapTo(&window, QPoint(0, 0)), tiles.at(a)->size());
+                const QRect rb(tiles.at(b)->mapTo(&window, QPoint(0, 0)), tiles.at(b)->size());
+                QVERIFY2(!ra.intersects(rb), qPrintable(lang));
             }
         }
     }

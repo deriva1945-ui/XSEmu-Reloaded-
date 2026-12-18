@@ -161,7 +161,7 @@ void CoverTile::paintEvent(QPaintEvent*)
     const qreal hover = m_hoverT->value();
     // the art lifts 3 px towards the pointer; the caption stays put
     const QRectF a = artRect().translated(0, m_kind == Kind::AddGames ? 0 : -3 * hover);
-    const qreal radius = 10;
+    const qreal radius = Metrics::RadiusMd; // the mock-up's 6 px cover corner; the selection ring keeps 2 px of air around it
 
     if (m_kind == Kind::AddGames) {
         QPen pen(Motion::mix(c.borderStrong, c.text3, hover), 1.5, Qt::DashLine);
