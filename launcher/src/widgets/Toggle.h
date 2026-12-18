@@ -10,7 +10,7 @@ class Toggle : public QAbstractButton {
     Q_OBJECT
 public:
     explicit Toggle(QWidget* parent = nullptr);
-    QSize sizeHint() const override { return {36, 20}; }
+    QSize sizeHint() const override { return {46, 24}; }
 
 protected:
     void paintEvent(QPaintEvent*) override;

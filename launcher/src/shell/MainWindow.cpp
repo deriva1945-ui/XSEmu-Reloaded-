@@ -161,6 +161,16 @@ MainWindow::MainWindow(Services& services, QWidget* parent)
         m_mods->showGame(titleId);
         showPage(Page::Mods);
     });
+    // XSEmu Reloaded: the library card's rail goes where the details page's does
+    connect(m_library, &LibraryPage::manageRunners, this, [this] { showPage(Page::Runners); });
+    connect(m_library, &LibraryPage::manageSaves, this, [this](const QString& titleId) {
+        m_saves->showGame(titleId);
+        showPage(Page::Saves);
+    });
+    connect(m_library, &LibraryPage::manageMods, this, [this](const QString& titleId) {
+        m_mods->showGame(titleId);
+        showPage(Page::Mods);
+    });
     // a third-party runner's own window: the floating bar over it brings the launcher back
     connect(this, &QObject::destroyed, m_floating, &QObject::deleteLater);
     connect(m_floating, &FloatingBar::showLauncher, this, [this] {

@@ -15,7 +15,7 @@ QFont Label::fontFor(Style style)
 {
     switch (style) {
     case Style::Display: return Theme::display(28, 600, -0.02);
-    case Style::PageTitle: return Theme::display(20, 600, -0.015);
+    case Style::PageTitle: return Theme::display(28, 600, -0.01); // the mock-up's page title (Bahnschrift 28-30)
     case Style::SectionTitle: return Theme::display(18, 600, -0.012);
     case Style::HeroTitle: return Theme::display(28, 600, -0.02);
     case Style::Title: return Theme::font(14, 600);
@@ -29,6 +29,8 @@ QFont Label::fontFor(Style style)
     case Style::Caps: return Theme::font(12, 600, 0.06);
     case Style::CapsMedium: return Theme::font(12, 500, 0.06);
     case Style::Mono: return Theme::mono(11);
+    case Style::Poster: return Theme::display(36, 700, -0.01);
+    case Style::RailTitle: return Theme::display(16, 600);
     case Style::Number: {
         QFont f = Theme::font(13, 500);
 #if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)

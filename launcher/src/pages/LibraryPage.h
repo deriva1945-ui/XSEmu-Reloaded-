@@ -1,6 +1,9 @@
 #pragma once
 
 #include "core/Game.h"
+#include "PlayReadiness.h"
+
+#include <QHash>
 
 #include <QWidget>
 
@@ -12,14 +15,19 @@ class CoverThumb;
 class CoverTile;
 class JumpBackHero;
 class Label;
+class LibraryCard;
+class LibraryRow;
 class PageHeader;
 class QGridLayout;
 class QVBoxLayout;
 class SearchBox;
+class SegmentedControl;
 class Services;
 class SortButton;
 
-// Library (Library page): the "Jump back in" hero for the game played last, or the banner while a
+// Library (Library page). XSEmu Reloaded: two views, kept in Settings (library/view): the list (the
+// default, "Trama + Carril") with the chosen game's card and its rail "Before you play" beside it, and
+// the grid with the "Jump back in" hero for the game played last, or the banner while a
 // game holds the process; the cover grid sorted by the user's choice with an "Add games" tile; search
 // (Ctrl K) over titles, publishers and folder names; the empty and no-results states. Tiles of
 // other games are locked while any XSEmu process runs. A folder dropped on the page is added.
@@ -42,6 +50,10 @@ signals:
     void addGamesRequested();
     void nowPlayingRequested();
     void tvModeRequested(); // XSEmu Reloaded: the gamepad offer's "Open TV mode"
+    // XSEmu Reloaded: the card's rail nodes, as on the game's details page
+    void manageRunners();
+    void manageSaves(const QString& titleId);
+    void manageMods(const QString& titleId);
 
 protected:
     void resizeEvent(QResizeEvent*) override;
@@ -56,6 +68,12 @@ private:
     void refreshState();
     void layoutGrid();
     GameList sorted(const GameList& games) const;
+    bool listView() const;
+    void openSortMenu(QWidget* anchor);
+    void selectGame(const QString& titleId);
+    void refreshReadiness(); // the rows' cells and the card's rail (reads saves and mods from disk)
+    void refreshCard();
+    void layoutList();
 
     Services& m_s;
     PageHeader* m_header;
@@ -84,4 +102,15 @@ private:
     QWidget* m_dropOverlay;
     Game m_heroGame;
     int m_columns = 0;
+    // XSEmu Reloaded: the list view
+    SegmentedControl* m_view;
+    QWidget* m_list;
+    QWidget* m_listColumn;
+    QVBoxLayout* m_listRows;
+    Label* m_listCount;
+    SortButton* m_listSort;
+    LibraryCard* m_card;
+    QList<LibraryRow*> m_rows;
+    QString m_selected;
+    QHash<QString, PlayReadiness::Result> m_ready;
 };

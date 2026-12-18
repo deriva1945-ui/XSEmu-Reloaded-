@@ -134,6 +134,7 @@ public:
         static constexpr const char* WarmupInFlight = "warmup/inFlight";
         static constexpr const char* PlayStats = "games/play";
         static constexpr const char* LibrarySort = "library/sort";
+        static constexpr const char* LibraryView = "library/view";
         static constexpr const char* RunnersExpanded = "runners/expanded";
         static constexpr const char* RunProfile = "emulator/runProfile";
         static constexpr const char* XsemuWarmup = "warmup/xsemu";
@@ -451,6 +452,9 @@ public:
     // The library's sort: "recent" (default), "name" or "size".
     QString librarySort() const;
     void setLibrarySort(const QString& sort);
+    // XSEmu Reloaded: the library's view, "list" (the list with the game's card, the default) or "grid".
+    QString libraryView() const;
+    void setLibraryView(const QString& view);
     // The runners whose cards are open on the Runners page; every other card shows as its one-line row.
     // An empty list is kept too: the player shut them all. XSEmu Reloaded: with no list stored yet the
     // page opens the installed runners and the recommended one (hasExpandedRunners() says which).

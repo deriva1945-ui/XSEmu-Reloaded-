@@ -797,6 +797,12 @@ void AppSettings::setAnnouncedUpdate(const QString& version) { write(Key::Announ
 
 QString AppSettings::librarySort() const { return read(Key::LibrarySort, QStringLiteral("recent")).toString(); }
 void AppSettings::setLibrarySort(const QString& sort) { write(Key::LibrarySort, sort); }
+QString AppSettings::libraryView() const
+{
+    const QString v = read(Key::LibraryView, QStringLiteral("list")).toString();
+    return v == QLatin1String("grid") ? v : QStringLiteral("list");
+}
+void AppSettings::setLibraryView(const QString& view) { write(Key::LibraryView, view); }
 
 QStringList AppSettings::expandedRunners() const { return read(Key::RunnersExpanded).toStringList(); }
 void AppSettings::setExpandedRunners(const QStringList& ids)

@@ -2,6 +2,7 @@
 #include "widgets/QuietGate.h"
 #include "core/Language.h"
 
+#include "LibraryList.h"
 #include "PageScaffold.h"
 #include "app/Services.h"
 #include "core/Format.h"
@@ -20,6 +21,7 @@
 #include "widgets/Icon.h"
 #include "widgets/PageHeader.h"
 #include "widgets/SearchBox.h"
+#include "widgets/SegmentedControl.h"
 #include "widgets/Text.h"
 
 #include <QAbstractButton>
@@ -33,6 +35,7 @@
 #include <QMimeData>
 #include <QPainter>
 #include <QPainterPath>
+#include <QSignalBlocker>
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -272,10 +275,23 @@ LibraryPage::LibraryPage(Services& services, QWidget* parent)
     , m_empty(new QWidget)
     , m_noResults(new QWidget)
     , m_noResultsTitle(new Label({}, Label::Style::SectionTitle))
+    , m_view(new SegmentedControl({XT("List"), XT("Grid")}))
+    , m_list(new QWidget)
+    , m_listColumn(new QWidget)
+    , m_listRows(new QVBoxLayout(m_listColumn))
+    , m_listCount(new Label({}, Label::Style::Small, Theme::Role::Text2))
+    , m_listSort(new SortButton)
+    , m_card(new LibraryCard)
 {
     setAcceptDrops(true);
     const PageScaffold page = makePageScaffold(this, XT("Library"), Metrics::PageColumnWide);
     m_header = page.header;
+    // XSEmu Reloaded: list (with the game's card) or grid, kept in Settings
+    m_view->setObjectName(QStringLiteral("libraryView"));
+    m_view->setAccessibleName(XT("Library view"));
+    m_view->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+    m_view->setCurrentIndex(listView() ? 0 : 1);
+    m_header->addAction(m_view);
     m_header->addAction(m_search);
     m_header->addAction(m_addGames);
 
@@ -297,6 +313,29 @@ LibraryPage::LibraryPage(Services& services, QWidget* parent)
     offers->setContentsMargins(0, 0, 0, 0);
     m_offers->hide();
     page.content->addWidget(m_offers);
+
+    // XSEmu Reloaded, "Trama + Carril": the list with the chosen game's card beside it
+    m_list->setObjectName(QStringLiteral("libraryList"));
+    m_listColumn->setObjectName(QStringLiteral("libraryListColumn"));
+    auto* lv = new QVBoxLayout(m_list);
+    lv->setContentsMargins(0, 0, 0, 0);
+    lv->setSpacing(0);
+    auto* listTop = new QHBoxLayout;
+    listTop->setContentsMargins(4, 0, 0, 6);
+    listTop->setSpacing(8);
+    listTop->addWidget(m_listCount, 1);
+    listTop->addWidget(m_listSort);
+    lv->addLayout(listTop);
+    auto* two = new QHBoxLayout;
+    two->setContentsMargins(0, 0, 0, 0);
+    two->setSpacing(24);
+    m_listRows->setContentsMargins(0, 0, 0, 0);
+    m_listRows->setSpacing(4);
+    two->addWidget(m_listColumn, 0, Qt::AlignTop);
+    two->addWidget(m_card, 1, Qt::AlignTop);
+    lv->addLayout(two);
+    m_list->installEventFilter(this);
+    page.content->addWidget(m_list);
 
     // All games / Results for "...": the grid in a shell, the sort menu in its strip
     m_games->addHeaderWidget(m_sectionHint);
@@ -385,36 +424,68 @@ LibraryPage::LibraryPage(Services& services, QWidget* parent)
         emit nowPlayingRequested();
     });
     connect(m_stop, &Button::clicked, &m_s.gate, &ProcessGate::stopOwner);
-    connect(m_sort, &QAbstractButton::clicked, this, [this] {
-        QMenu menu(this);
-        const QList<QPair<QString, QString>> options = {
-            {QStringLiteral("recent"), XT("Recently played")},
-            {QStringLiteral("name"), XT("Name")},
-            {QStringLiteral("size"), XT("Install size")},
-        };
-        for (const auto& o : options) {
-            QAction* a = menu.addAction(o.second);
-            a->setCheckable(true);
-            a->setChecked(m_s.settings.librarySort() == o.first);
-            a->setData(o.first);
+    connect(m_sort, &QAbstractButton::clicked, this, [this] { openSortMenu(m_sort); });
+    connect(m_listSort, &QAbstractButton::clicked, this, [this] { openSortMenu(m_listSort); });
+    connect(m_view, &SegmentedControl::currentChanged, this, [this](int index) {
+        m_s.settings.setLibraryView(index == 1 ? QStringLiteral("grid") : QStringLiteral("list"));
+    });
+    // the card: Play (or back to the game it runs), Details, and the rail's nodes as on the details page
+    const auto selectedGame = [this] {
+        for (const Game& g : std::as_const(m_shown)) {
+            if (g.titleId() == m_selected)
+                return g;
         }
-        if (QAction* chosen = menu.exec(m_sort->mapToGlobal(QPoint(0, m_sort->height() + 4))))
-            m_s.settings.setLibrarySort(chosen->data().toString());
+        return Game();
+    };
+    connect(m_card->play(), &Button::clicked, this, [this, selectedGame] {
+        const Game g = selectedGame();
+        if (m_s.emulator.state() != EmulatorController::State::Idle && m_s.emulator.game().titleId() == g.titleId())
+            emit nowPlayingRequested();
+        else
+            requestPlay(g);
+    });
+    connect(m_card->details(), &Button::clicked, this, [this, selectedGame] {
+        if (const Game g = selectedGame(); g.isValid())
+            emit detailsRequested(g);
+    });
+    connect(m_card->rail(), &PlayRail::nodeActivated, this, [this, selectedGame](int node) {
+        const Game g = selectedGame();
+        if (!g.isValid())
+            return;
+        switch (node) {
+        case PlayReadiness::Runner:
+        case PlayReadiness::Gamepad: emit manageRunners(); break;
+        case PlayReadiness::Shaders: emit warmupRequested(g); break;
+        case PlayReadiness::Saves: emit manageSaves(g.titleId()); break;
+        case PlayReadiness::Mods: emit manageMods(g.titleId()); break;
+        default: break;
+        }
+    });
+    connect(m_card->rail(), &PlayRail::noteActionClicked, this, [this, selectedGame] {
+        if (const Game g = selectedGame(); g.isValid())
+            emit warmupRequested(g);
     });
     connect(&m_s.library, &Library::gamesChanged, this, &LibraryPage::rebuild);
     connect(&m_s.covers, &CoverArtService::artChanged, this, &LibraryPage::rebuild);
     connect(&m_s.gate, &ProcessGate::changed, this, &LibraryPage::refreshState);
-    connect(&m_s.shaderCache, &ShaderCacheMonitor::changed, this, &LibraryPage::refreshState);
+    connect(&m_s.shaderCache, &ShaderCacheMonitor::changed, this, &LibraryPage::refreshReadiness);
+    connect(&m_s.runners, &RunnerManager::stateChanged, this, &LibraryPage::refreshReadiness);
     connect(&m_s.emulator, &EmulatorController::stateChanged, this, &LibraryPage::refreshState);
     // held while the player is in the game and the launcher steps aside (QuietMode); caught up after
     auto* statsGate = new QuietGate(this, [this] { refreshState(); });
     connect(&m_s.emulator, &EmulatorController::statsChanged, statsGate, &QuietGate::request);
     connect(&m_s.settings, &AppSettings::changed, this, [this](const QString& key) {
-        if (key == QLatin1String(AppSettings::Key::LibrarySort) || key == QLatin1String(AppSettings::Key::PlayStats))
+        if (key == QLatin1String(AppSettings::Key::LibraryView)) {
+            const QSignalBlocker quiet(m_view);
+            m_view->setCurrentIndex(listView() ? 0 : 1);
             rebuild();
-        else if (key == QLatin1String(AppSettings::Key::RecentWarmups) || key == QLatin1String(AppSettings::Key::RunProfile)
-                 || key == QLatin1String(AppSettings::Key::GameOverrides))
-            refreshState();
+        } else if (key == QLatin1String(AppSettings::Key::LibrarySort) || key == QLatin1String(AppSettings::Key::PlayStats)) {
+            rebuild();
+        } else if (key == QLatin1String(AppSettings::Key::RecentWarmups) || key == QLatin1String(AppSettings::Key::RunProfile)
+                   || key == QLatin1String(AppSettings::Key::GameOverrides) || key == QLatin1String(AppSettings::Key::DefaultRunner)
+                   || key == QLatin1String(AppSettings::Key::XsemuWarmup)) {
+            refreshReadiness();
+        }
     });
     rebuild();
 }
@@ -424,6 +495,29 @@ void LibraryPage::requestPlay(const Game& game)
     if (!game.isValid())
         return;
     LaunchErrors::confirmPlay(window(), m_s, game, [this, game] { emit playRequested(game); }, [this, game] { emit warmupRequested(game); });
+}
+
+bool LibraryPage::listView() const
+{
+    return m_s.settings.libraryView() != QLatin1String("grid");
+}
+
+void LibraryPage::openSortMenu(QWidget* anchor)
+{
+    QMenu menu(this);
+    const QList<QPair<QString, QString>> options = {
+        {QStringLiteral("recent"), XT("Recently played")},
+        {QStringLiteral("name"), XT("Name")},
+        {QStringLiteral("size"), XT("Install size")},
+    };
+    for (const auto& o : options) {
+        QAction* a = menu.addAction(o.second);
+        a->setCheckable(true);
+        a->setChecked(m_s.settings.librarySort() == o.first);
+        a->setData(o.first);
+    }
+    if (QAction* chosen = menu.exec(anchor->mapToGlobal(QPoint(0, anchor->height() + 4))))
+        m_s.settings.setLibrarySort(chosen->data().toString());
 }
 
 GameList LibraryPage::sorted(const GameList& games) const
@@ -489,13 +583,20 @@ void LibraryPage::rebuild()
     m_empty->setVisible(noGames);
     m_noResults->setVisible(noMatches);
     m_noResultsTitle->setText(XT("No games match \u201C%1\u201D").arg(needle));
-    m_games->setVisible(!noGames && !noMatches);
+    const bool list = listView();
+    m_games->setVisible(!list && !noGames && !noMatches);
+    m_list->setVisible(list && !noGames && !noMatches);
+    m_view->setVisible(!noGames);
+    m_listCount->setText(searching ? XT("Results for \u201C%1\u201D").arg(needle) : XT("All games"));
+    m_listSort->setVisible(!searching);
     m_games->setTitle(searching ? XT("Results for \u201C%1\u201D").arg(needle) : XT("All games"));
     m_sectionHint->setVisible(searching);
     m_sort->setVisible(!searching);
     const QString sort = m_s.settings.librarySort();
-    m_sort->setText(sort == QLatin1String("name") ? QStringLiteral("Name") : sort == QLatin1String("size") ? QStringLiteral("Install size") : QStringLiteral("Recently played"));
+    m_sort->setText(sort == QLatin1String("name") ? XT("Name") : sort == QLatin1String("size") ? XT("Install size") : XT("Recently played"));
     m_sort->updateGeometry();
+    m_listSort->setText(m_sort->text());
+    m_listSort->updateGeometry();
     m_addTile->setVisible(!searching);
 
     // the game played last
@@ -508,9 +609,88 @@ void LibraryPage::rebuild()
             m_heroGame = g;
         }
     }
+
+    // XSEmu Reloaded: the list's rows; the chosen game stays chosen, else the game played last, else the first
+    qDeleteAll(m_rows);
+    m_rows.clear();
+    bool kept = false;
+    for (const Game& g : std::as_const(m_shown)) {
+        auto* row = new LibraryRow(g.titleId(), m_listColumn);
+        row->setTitle(g.title());
+        row->setArt(m_s.art(g.titleId(), CoverCache::Kind::Grid));
+        const QString id = g.titleId();
+        connect(row, &QAbstractButton::clicked, this, [this, id] { selectGame(id); });
+        connect(row, &LibraryRow::doubleClicked, this, [this, g] { requestPlay(g); });
+        m_listRows->addWidget(row);
+        m_rows << row;
+        kept = kept || id == m_selected;
+    }
+    if (!kept) {
+        const bool heroShown = m_heroGame.isValid() && std::any_of(m_shown.cbegin(), m_shown.cend(), [this](const Game& g) { return g.titleId() == m_heroGame.titleId(); });
+        m_selected = heroShown ? m_heroGame.titleId() : m_shown.isEmpty() ? QString() : m_shown.first().titleId();
+    }
+    for (LibraryRow* row : std::as_const(m_rows))
+        row->setChecked(row->titleId() == m_selected);
+
     m_columns = 0;
     layoutGrid();
+    layoutList();
+    refreshReadiness(); // and refreshState
+    refreshCard();
+}
+
+void LibraryPage::selectGame(const QString& titleId)
+{
+    m_selected = titleId;
+    for (LibraryRow* row : std::as_const(m_rows))
+        row->setChecked(row->titleId() == titleId);
+    refreshCard();
     refreshState();
+}
+
+void LibraryPage::refreshReadiness()
+{
+    m_ready.clear();
+    if (listView()) {
+        for (const Game& g : std::as_const(m_shown))
+            m_ready.insert(g.titleId(), PlayReadiness::compute(m_s, g));
+    }
+    refreshState();
+}
+
+void LibraryPage::refreshCard()
+{
+    Game g;
+    for (const Game& shown : std::as_const(m_shown)) {
+        if (shown.titleId() == m_selected)
+            g = shown;
+    }
+    m_card->setVisible(g.isValid());
+    if (!g.isValid())
+        return;
+    const QString id = g.titleId();
+    QStringList meta;
+    if (!g.publisher.isEmpty())
+        meta << g.publisher;
+    const qint64 played = m_s.settings.playSeconds(id);
+    if (played > 0) {
+        meta << XT("%1 played").arg(Format::playTime(played));
+        meta << XT("last played %1").arg(sentenceCase(Format::ago(m_s.settings.lastPlayed(id))));
+    } else {
+        meta << XT("Not played");
+    }
+    m_card->setGame(g.title(), meta.join(QStringLiteral(" \u00B7 ")), m_s.art(id, CoverCache::Kind::Hero), m_s.art(id, CoverCache::Kind::Grid));
+}
+
+void LibraryPage::layoutList()
+{
+    // the rows keep 300 px while the card keeps room for its five nodes and Play beside them; narrower,
+    // the rows are their covers only
+    const int avail = m_list->width() > 0 ? m_list->width() : width() - 2 * Metrics::PagePadding;
+    const bool compact = avail < 300 + 24 + 520;
+    m_listColumn->setFixedWidth(compact ? LibraryRow::CompactWidth : 300);
+    for (LibraryRow* row : std::as_const(m_rows))
+        row->setCompact(compact);
 }
 
 // XSEmu Reloaded: TV mode offered once, the first time the library opens with a gamepad connected and
@@ -595,12 +775,51 @@ void LibraryPage::refreshState()
         tile->setLocked(locked, locked ? reason : QString());
     }
 
+    // XSEmu Reloaded: the list's rows say the rail in a word, or what the game is doing; the card's
+    // Play goes back to a running game and waits while another holds the emulator
+    for (LibraryRow* row : std::as_const(m_rows)) {
+        const QString id = row->titleId();
+        const PlayReadiness::Result ready = m_ready.value(id);
+        QList<PlayRail::State> cells;
+        for (const PlayRail::Node& n : ready.nodes)
+            cells << n.state;
+        QString word = PlayReadiness::summary(ready);
+        Theme::Tone tone = Theme::Tone::Neutral;
+        for (const Game& g : std::as_const(m_shown)) {
+            if (g.titleId() == id && !g.exeExists) {
+                word = XT("Game files missing");
+                tone = Theme::Tone::Danger;
+            }
+        }
+        if (!playingId.isEmpty() && id == playingId) {
+            switch (st) {
+            case EmulatorController::State::Booting: word = XT("Starting"); tone = Theme::Tone::Accent; break;
+            case EmulatorController::State::Running: word = XT("Running"); tone = Theme::Tone::Success; break;
+            case EmulatorController::State::Paused: word = XT("Paused"); tone = Theme::Tone::Warning; break;
+            case EmulatorController::State::Stopping: word = XT("Stopping"); tone = Theme::Tone::Neutral; break;
+            case EmulatorController::State::Idle: break;
+            }
+        }
+        row->setReadiness(cells, word, tone);
+    }
+    if (!m_selected.isEmpty()) {
+        const bool playingSelected = !playingId.isEmpty() && m_selected == playingId;
+        const bool locked = !blockedBy.isEmpty() && !playingSelected;
+        m_card->play()->setText(playingSelected ? XT("Back to game") : XT("Play"));
+        m_card->play()->setEnabled(!locked);
+        m_card->play()->setToolTip(!locked ? QString()
+                                   : m_s.gate.owner() == ProcessGate::Owner::Warmup ? XT("Wait for the warm-up")
+                                                                                     : XT("Stop %1 to play").arg(blockedBy));
+        const PlayReadiness::Result ready = m_ready.value(m_selected);
+        m_card->setReadiness(ready);
+    }
+
     const bool active = st != EmulatorController::State::Idle;
     if (m_discordOffer && !active)
         m_discordOffer->hide(); // the offer goes with the run
     const bool searching = !m_search->text().trimmed().isEmpty();
     Motion::reveal(m_banner, active && !searching);
-    Motion::reveal(m_hero, !active && !searching && m_heroGame.isValid());
+    Motion::reveal(m_hero, !listView() && !active && !searching && m_heroGame.isValid());
     if (m_heroGame.isValid()) {
         QStringList meta;
         if (!m_heroGame.publisher.isEmpty())
@@ -655,12 +874,15 @@ void LibraryPage::resizeEvent(QResizeEvent* e)
     QWidget::resizeEvent(e);
     m_dropOverlay->setGeometry(rect());
     layoutGrid();
+    layoutList();
 }
 
 bool LibraryPage::eventFilter(QObject* o, QEvent* e)
 {
     if (o == m_gridHost && e->type() == QEvent::Resize)
         layoutGrid();
+    if (o == m_list && e->type() == QEvent::Resize)
+        layoutList();
     return QWidget::eventFilter(o, e);
 }
 

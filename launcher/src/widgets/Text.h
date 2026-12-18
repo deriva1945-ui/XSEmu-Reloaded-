@@ -13,7 +13,7 @@ class Label : public QLabel {
 public:
     enum class Style {
         Display,       // 28 semibold, -0.02em (Components heading)
-        PageTitle,     // 18 semibold, -0.01em (page header)
+        PageTitle,     // 28 semibold Bahnschrift (page header, the mock-up's)
         SectionTitle,  // 20 semibold, -0.01em (settings section, dialog title)
         HeroTitle,     // 28 semibold, -0.02em, on art
         Title,         // 14 semibold
@@ -28,6 +28,8 @@ public:
         CapsMedium,    // 12 medium, uppercase, 0.06em ("NOW PLAYING", "NO COVER ART")
         Mono,          // 11 Geist Mono (key hints)
         Number,        // 13 medium, tabular figures
+        Poster,        // 36 bold Bahnschrift (a game's name on its card, the mock-up's)
+        RailTitle,     // 16 semibold Bahnschrift ("Before you play")
     };
 
     explicit Label(const QString& text = {}, Style style = Style::Body, Theme::Role role = Theme::Role::Text, QWidget* parent = nullptr);

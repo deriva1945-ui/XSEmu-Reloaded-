@@ -2,11 +2,13 @@
 
 #include "Icon.h"
 #include "Motion.h"
+#include "Trama.h"
 
 #include <QButtonGroup>
 #include <QEvent>
 #include <QFile>
 #include <QPainter>
+#include <QPainterPath>
 #include <QPropertyAnimation>
 
 namespace {
@@ -104,7 +106,8 @@ void NavItem::paintEvent(QPaintEvent*)
     const QColor rest = Motion::mix(c.text2, c.text, 0.55);
     const QColor fg = Motion::mix(Motion::mix(rest, c.text, m_hover->value() * 0.6), Theme::instance().isDark() ? QColor(Qt::white) : c.text, on);
     const QColor iconColor = Motion::mix(Motion::mix(c.text2, rest, m_hover->value()), fg, on);
-    qreal x = 8;
+    // "Trama": the selected row makes room for the column of red cells its highlight paints at the left
+    qreal x = 8 + 12 * on;
     if (!m_icon.isEmpty()) {
         Icon::paint(p, QRectF(x, 0, 17, r.height()), on > 0.5 ? filled(m_icon) : m_icon, iconColor, 17);
         x += 17 + 10;
@@ -196,5 +199,10 @@ void NavHighlight::paintEvent(QPaintEvent*)
     p.setRenderHint(QPainter::Antialiasing);
     p.setPen(Qt::NoPen);
     p.setBrush(Theme::color(Theme::Role::Raised));
-    p.drawRoundedRect(QRectF(rect()), Metrics::RadiusLg, Metrics::RadiusLg);
+    QPainterPath shape;
+    shape.addRoundedRect(QRectF(rect()), Metrics::RadiusLg, Metrics::RadiusLg);
+    p.drawPath(shape);
+    // "Trama": a column of red cells, 11 px wide, marks the selected row
+    p.setClipPath(shape);
+    Trama::paint(p, QRectF(0, 0, 11, height()), Trama::Mode::Fill, Theme::color(Theme::Role::Accent));
 }

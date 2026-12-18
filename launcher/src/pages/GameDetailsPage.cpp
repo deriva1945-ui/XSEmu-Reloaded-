@@ -8,6 +8,7 @@
 
 #include "ArtworkCard.h"
 #include "ModsCard.h"
+#include "PlayReadiness.h"
 #include "ImportSettingsDialog.h"
 #include "RunProfileEditor.h"
 #include "RunsWithPicker.h"
@@ -984,40 +985,10 @@ void GameDetailsPage::refresh()
         break;
     }
     {
-        using N = PlayRail::Node;
-        using St = PlayRail::State;
-        QList<N> nodes;
-        const bool runs = runner && m_s.runners.isRunnable(runner->id);
-        nodes << N{XT("Runner"), runner ? runner->name : XT("No runner"), runs ? St::Done : St::Pending, 0};
-        St shaders = St::Pending;
-        double part = 0;
-        switch (state) {
-        case TitleShaderState::Ready: shaders = St::Done; break;
-        case TitleShaderState::LastRunIncomplete: shaders = St::Partial; part = 0.5; break;
-        case TitleShaderState::Unknown: shaders = m_s.settings.xsemuWarmup() ? St::Pending : St::Done; break;
-        default: break;
-        }
-        // the gamepad: XInput's own count, read now (a pad plugged in later shows at the next refresh)
-        const int pads = PcCheck::connectedGamepads();
-        nodes << N{XT("Gamepad"), pads > 0 ? XT("Gamepad connected") : XT("Keyboard and mouse"), pads > 0 ? St::Done : St::Pending, 0};
-        nodes << N{XT("Shaders"), cacheState, shaders, part};
-        // the saves: when the last copy of them was taken (SaveSnapshots, the history on the Saves page)
-        const QList<SaveSnapshots::Snapshot> copies = SaveSnapshots::list(Paths::launcherDataDir(), id);
-        QDateTime lastCopy;
-        for (const SaveSnapshots::Snapshot& c : copies)
-            lastCopy = qMax(lastCopy, c.at);
-        nodes << N{XT("Saves"), lastCopy.isValid() ? XT("Last copy %1").arg(lowerFirst(Format::ago(lastCopy))) : XT("No copy yet"),
-                   lastCopy.isValid() ? St::Done : St::Pending, 0};
-        // the mods: how many are on for this game (the mod menu counts when it is on)
-        int modsOn = 0;
-        for (const ModSlot& slot : ModLibrary(Paths::modsDir()).order(id))
-            modsOn += slot.enabled ? 1 : 0;
-        nodes << N{XT("Mods"), modsOn > 0 ? XT("Active: %1").arg(modsOn) : XT("None active"), modsOn > 0 ? St::Done : St::Pending, 0};
-        m_rail->setNodes(nodes);
-        // the amber note: the game can be played, only the shaders are short
-        const bool shortOfShaders = shaders != St::Done && runs;
-        m_rail->setNote(shortOfShaders ? XT("You can play now. The shaders still missing are compiled while you play, so there may be stutter the first few times.") : QString(),
-                        m_s.settings.xsemuWarmup() ? XT("Warm up now") : QString());
+        // the rail "Before you play" (PlayReadiness, shared with the library's card)
+        const PlayReadiness::Result ready = PlayReadiness::compute(m_s, g);
+        m_rail->setNodes(ready.nodes);
+        m_rail->setNote(ready.note, ready.noteAction);
     }
     if (!runner) {
         stateText = XT("No runner");

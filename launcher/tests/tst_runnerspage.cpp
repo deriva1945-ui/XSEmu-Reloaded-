@@ -18,6 +18,10 @@
 #include "shell/MainWindow.h"
 #include "shell/Page.h"
 #include "pages/LibraryPage.h"
+#include "pages/LibraryList.h"
+#include "pages/SettingsPage.h"
+#include "widgets/SegmentedControl.h"
+#include "widgets/SearchBox.h"
 #include "pages/RunnerUi.h"
 #include "widgets/PlayRail.h"
 #include "pages/RunnersPage.h"
@@ -33,6 +37,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QFontDatabase>
 #include <QLabel>
 #include <QSignalSpy>
 #include <QStandardPaths>
@@ -87,6 +92,8 @@ private slots:
     void everyCatalogRunnerHasAVisibleCardOnAnyGpu();
     void theMainRunnerGoesFirstIsMarkedAndCanBeTakenOff();
     void theRailBeforePlayShowsTheRunnerAndShadersAndNeverOverlaps();
+    void theLibraryListShowsTheChosenGamesCardAndNeverOverlaps();
+    void screenshotsOfTheMockUpScreens();
 
 private:
     QTemporaryDir m_dir;
@@ -101,6 +108,10 @@ void TestRunnersPage::initTestCase()
     qputenv("XCL_DXIL_CACHE", m_dir.filePath(QStringLiteral("dxil")).toUtf8());
     qputenv("XSEMU_GPU", "10de:NVIDIA fixture");
     qputenv("XSEMU_REDUCED_MOTION", "1");
+    // the offscreen platform sees only the fonts it is given: Bahnschrift, the mock-up's titles
+    for (const QString& font : {QStringLiteral("C:/Windows/Fonts/bahnschrift.ttf")})
+        if (QFile::exists(font))
+            QFontDatabase::addApplicationFont(font);
     Theme::instance().install(*qApp);
     QVERIFY(Runners::find(kAvailable) && Runners::find(kInstalled));
 }
@@ -563,6 +574,7 @@ void TestRunnersPage::theRailBeforePlayShowsTheRunnerAndShadersAndNeverOverlaps(
         }
     }
     // the library's covers (6 px corners, a 20 px gap): no two tiles touch, in the smallest window and in the long languages
+    s.settings.setLibraryView(QStringLiteral("grid"));
     for (const QString& lang : {QStringLiteral("de"), QStringLiteral("ru")}) {
         Language::install(*qApp, lang);
         window.resize(960, 600);
@@ -580,6 +592,169 @@ void TestRunnersPage::theRailBeforePlayShowsTheRunnerAndShadersAndNeverOverlaps(
     }
     Language::install(*qApp, QStringLiteral("en"));
     PcCheck::setGamepadsForTests(-1);
+    s.settings.setLibraryView(QStringLiteral("list"));
+}
+
+namespace {
+
+QRect inWindow(QWidget* w, QWidget& window) { return QRect(w->mapTo(&window, QPoint(0, 0)), w->size()); }
+
+// The library with the fixture games and the first catalog runner installed, as the tests below need it.
+struct LibraryRig {
+    Services s;
+    Game game;
+    QString runner;
+    explicit LibraryRig(const QTemporaryDir& dir)
+    {
+        for (const RunnerSpec* spec : s.runners.specs())
+            if (!spec->shipsWithLauncher() && runner.isEmpty())
+                runner = spec->id;
+        s.runners.simulateForScreenshot(runner, installed(runner));
+        s.settings.setFirstLaunchDone(true);
+        DevFixtures::materialize(QStringLiteral(XSEMU_FIXTURES_DIR "/games"), dir.filePath(QStringLiteral("games")));
+        s.settings.setGameFolders({dir.filePath(QStringLiteral("games"))});
+        s.library.rescanNow();
+        if (!s.library.games().isEmpty())
+            game = s.library.games().first();
+        s.settings.setGameOverride(game.titleId(), QStringLiteral("runner"), runner);
+    }
+};
+
+}
+
+void TestRunnersPage::theLibraryListShowsTheChosenGamesCardAndNeverOverlaps()
+{
+    LibraryRig rig(m_dir);
+    Services& s = rig.s;
+    QVERIFY(rig.game.isValid());
+    QCOMPARE(s.settings.libraryView(), QStringLiteral("list")); // the mock-up's view is the default
+    MainWindow window(s);
+    window.resize(1280, 900);
+    window.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&window));
+    window.showPage(Page::Library);
+    QApplication::processEvents();
+    LibraryPage& page = *window.libraryPage();
+    auto* list = page.findChild<QWidget*>(QStringLiteral("libraryList"));
+    auto* view = page.findChild<SegmentedControl*>(QStringLiteral("libraryView"));
+    auto* card = page.findChild<LibraryCard*>(QStringLiteral("libraryCard"));
+    QVERIFY(list && view && card);
+    QVERIFY(list->isVisible());
+    QCOMPARE(view->currentIndex(), 0);
+    const QList<LibraryRow*> rows = page.findChildren<LibraryRow*>();
+    QCOMPARE(rows.size(), s.library.games().size());
+    QVERIFY(rows.size() >= 2);
+    // one row is chosen and the card is its game; a click on another chooses it
+    int checked = 0;
+    for (LibraryRow* row : rows)
+        checked += row->isChecked() ? 1 : 0;
+    QCOMPARE(checked, 1);
+    LibraryRow* other = nullptr;
+    for (LibraryRow* row : rows)
+        if (!row->isChecked())
+            other = row;
+    QVERIFY(other);
+    QTest::mouseClick(other, Qt::LeftButton);
+    QVERIFY(other->isChecked());
+    QCOMPARE(card->title()->text(), other->text());
+    QCOMPARE(card->rail()->nodeCount(), 5);
+    QVERIFY(!other->summary().isEmpty());
+    // the card's rail goes where the details page's does
+    QSignalSpy runners(&page, &LibraryPage::manageRunners);
+    QSignalSpy warm(&page, &LibraryPage::warmupRequested);
+    QSignalSpy saves(&page, &LibraryPage::manageSaves);
+    QSignalSpy mods(&page, &LibraryPage::manageMods);
+    QSignalSpy details(&page, &LibraryPage::detailsRequested);
+    for (int i = 0; i < 5; ++i)
+        emit card->rail()->nodeActivated(i);
+    QCOMPARE(runners.size(), 2);
+    QCOMPARE(warm.size(), 1);
+    QCOMPARE(saves.size(), 1);
+    QCOMPARE(mods.size(), 1);
+    QCOMPARE(saves.first().first().toString(), other->titleId());
+    QTest::mouseClick(card->details(), Qt::LeftButton);
+    QCOMPARE(details.size(), 1);
+    // nothing overlaps, in the smallest window, in the longest languages and at wider ones
+    for (const QString& lang : {QStringLiteral("en"), QStringLiteral("de"), QStringLiteral("ru"), QStringLiteral("fr")}) {
+        Language::install(*qApp, lang);
+        for (const QSize size : {QSize(960, 600), QSize(1000, 700), QSize(1280, 900)}) {
+            window.resize(size);
+            window.showPage(Page::Library);
+            QTest::qWait(60);
+            const QString where = QStringLiteral("%1 %2x%3").arg(lang).arg(size.width()).arg(size.height());
+            const QList<LibraryRow*> now = page.findChildren<LibraryRow*>();
+            for (int a = 0; a < now.size(); ++a) {
+                QVERIFY2(!inWindow(now.at(a), window).intersects(inWindow(card, window)), qPrintable(where));
+                for (int b = a + 1; b < now.size(); ++b)
+                    QVERIFY2(!inWindow(now.at(a), window).intersects(inWindow(now.at(b), window)), qPrintable(where));
+            }
+            // the card: the title has its room, Play and Details clear of the rail and of each other
+            Label* title = card->title();
+            QVERIFY2(title->height() >= title->heightForWidth(title->width()), qPrintable(where));
+            const QRect play = inWindow(card->play(), window);
+            const QRect more = inWindow(card->details(), window);
+            const QRect rail = inWindow(card->rail(), window);
+            QVERIFY2(!play.intersects(rail) && !more.intersects(rail) && !play.intersects(more), qPrintable(where));
+            QVERIFY2(inWindow(card, window).contains(play) && inWindow(card, window).contains(more), qPrintable(where));
+            PlayRail* r = card->rail();
+            for (int i = 0; i < r->nodeCount(); ++i) {
+                const QString node = where + QStringLiteral(" node %1").arg(i);
+                QVERIFY2(r->marks().at(i)->geometry().bottom() < r->titles().at(i)->geometry().top(), qPrintable(node));
+                QVERIFY2(r->titles().at(i)->geometry().bottom() < r->details().at(i)->geometry().top(), qPrintable(node));
+                for (Label* l : {r->titles().at(i), r->details().at(i)})
+                    QVERIFY2(l->height() >= l->heightForWidth(l->width()), qPrintable(node));
+                if (i > 0)
+                    QVERIFY2(r->details().at(i)->geometry().left() > r->details().at(i - 1)->geometry().right(), qPrintable(node));
+            }
+            // the header: the view switch, the search and Add games side by side, never on each other
+            QList<QWidget*> actions{view, page.searchBox()};
+            for (int a = 0; a < actions.size(); ++a)
+                QVERIFY2(actions.at(a)->isVisible(), qPrintable(where));
+            QVERIFY2(!inWindow(view, window).intersects(inWindow(page.searchBox(), window)), qPrintable(where));
+        }
+    }
+    Language::install(*qApp, QStringLiteral("en"));
+    // the switch: grid, kept in the settings, and back
+    view->setCurrentIndex(1);
+    QTest::qWait(30);
+    QCOMPARE(s.settings.libraryView(), QStringLiteral("grid"));
+    QVERIFY(!list->isVisible());
+    QVERIFY(!page.findChildren<CoverTile*>().isEmpty());
+    view->setCurrentIndex(0);
+    QTest::qWait(30);
+    QCOMPARE(s.settings.libraryView(), QStringLiteral("list"));
+    QVERIFY(list->isVisible());
+}
+
+// The four screens of the mock-up, dark, for comparing by eye: set XSEMU_SHOTS_DIR to get them.
+void TestRunnersPage::screenshotsOfTheMockUpScreens()
+{
+    const QString dir = qEnvironmentVariable("XSEMU_SHOTS_DIR");
+    if (dir.isEmpty())
+        QSKIP("XSEMU_SHOTS_DIR is not set");
+    QDir().mkpath(dir);
+    Theme::instance().setMode(Theme::Mode::Dark);
+    LibraryRig rig(m_dir);
+    rig.s.settings.setLanguage(QStringLiteral("es"));
+    Language::install(*qApp, QStringLiteral("es"));
+    MainWindow window(rig.s);
+    window.resize(1280, 800);
+    window.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&window));
+    const auto shot = [&](Page p, const QString& name) {
+        window.showPage(p);
+        QTest::qWait(150);
+        QVERIFY(window.grab().save(QDir(dir).filePath(name)));
+    };
+    shot(Page::Library, QStringLiteral("1 Biblioteca.png"));
+    window.showGameDetails(rig.game);
+    QTest::qWait(150);
+    QVERIFY(window.grab().save(QDir(dir).filePath(QStringLiteral("2 Ficha del juego.png"))));
+    shot(Page::Settings, QStringLiteral("3 Ajustes.png"));
+    shot(Page::Runners, QStringLiteral("4 Runners.png"));
+    window.resize(960, 600);
+    shot(Page::Library, QStringLiteral("5 Biblioteca 960x600.png"));
+    Language::install(*qApp, QStringLiteral("en"));
 }
 
 QTEST_MAIN(TestRunnersPage)

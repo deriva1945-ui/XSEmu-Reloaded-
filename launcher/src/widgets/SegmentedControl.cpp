@@ -1,6 +1,7 @@
 #include "SegmentedControl.h"
 
 #include "Motion.h"
+#include "Trama.h"
 #include "theme/Theme.h"
 
 #include <QAccessible>
@@ -130,23 +131,26 @@ void SegmentedControl::paintEvent(QPaintEvent*)
     p.setRenderHint(QPainter::Antialiasing);
     if (!isEnabled())
         p.setOpacity(Metrics::DisabledOpacity);
+    // "Trama": a sunken track with a hairline; the chosen segment is a dark red block with a strip of
+    // red cells along its foot
     QPainterPath track;
-    track.addRoundedRect(QRectF(rect()), 4, 4);
+    track.addRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), 4, 4);
     p.fillPath(track, c.sunken);
+    p.setPen(QPen(c.border, 1));
+    p.drawPath(track);
     const QList<QRect> rects = segmentRects();
     if (m_current >= 0 && m_current < rects.size()) {
         const QRectF to = rects[m_current];
         const qreal t = m_slide->value();
         const QRectF from = m_from.isNull() ? to : m_from;
         const QRectF r(from.x() + (to.x() - from.x()) * t, to.y(), from.width() + (to.width() - from.width()) * t, to.height());
-        QPainterPath sh;
-        sh.addRoundedRect(r.translated(0, 1), 2, 2);
-        p.fillPath(sh, QColor(0, 0, 0, 0x0F));
         QPainterPath seg;
         seg.addRoundedRect(r, 2, 2);
-        p.fillPath(seg, c.surface);
-        p.setPen(QPen(c.border, 1));
-        p.drawRoundedRect(r.adjusted(0.5, 0.5, -0.5, -0.5), 1.5, 1.5);
+        p.fillPath(seg, Motion::mix(c.bg, c.accent, Theme::instance().isDark() ? 0.14 : 0.12));
+        p.save();
+        p.setClipPath(seg);
+        Trama::paint(p, QRectF(r.x(), r.bottom() - 3, r.width(), 3), Trama::Mode::Fill, c.accent);
+        p.restore();
     }
     for (int i = 0; i < rects.size(); ++i) {
         QRectF r = rects[i];
