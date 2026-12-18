@@ -40,6 +40,7 @@
 #include "widgets/Badge.h"
 #include "widgets/Button.h"
 #include "widgets/InfoNote.h"
+#include "widgets/Trama.h"
 #include "widgets/Motion.h"
 #include "widgets/OfferLine.h"
 #include "widgets/PixelBar.h"
@@ -226,13 +227,16 @@ protected:
         const bool logoLeads = art && !m_logo.isNull();
         const qreal x = logoLeads ? 28 : 24 + 96 + 20;
         const qreal textW = r.width() - x - 24;
-        const QRectF titleRect(x, height() - 24 - 4 - 16 - 6 - 34, textW, 34);
+        const QRectF titleRect(x, height() - 24 - 4 - 16 - 6 - 44, textW, 44);
         if (logoLeads) {
             const QRectF box(x, titleRect.bottom() - 116, qMin<qreal>(textW, 420), 116);
             const QSizeF fit = QSizeF(m_logo.size()).scaled(box.size(), Qt::KeepAspectRatio);
             p.drawPixmap(QRectF(box.left(), box.bottom() - fit.height(), fit.width(), fit.height()), m_logo, QRectF(m_logo.rect()));
         } else {
-            const QFont tf = Theme::font(26, 600, -0.02);
+            // the mock-up's card title (Bahnschrift 36); a long name steps down to 28 before it is cut short
+            QFont tf = Theme::display(36, 700, -0.01);
+            if (QFontMetrics(tf).horizontalAdvance(m_title) > textW)
+                tf = Theme::display(28, 700, -0.01);
             p.setFont(tf);
             p.setPen(art ? QColor(Qt::white) : c.text);
             p.drawText(titleRect, Qt::AlignLeft | Qt::AlignVCenter, QFontMetrics(tf).elidedText(m_title, Qt::ElideRight, int(textW)));
@@ -274,9 +278,22 @@ private:
             p.fillRect(r, up);
         } else {
             p.fillRect(r, c.surface);
+            const qreal w = qMin<qreal>(r.width() * 0.5, 460);
             if (!m_coverImage.isNull()) {
-                const qreal w = qMin<qreal>(r.width() * 0.5, 460);
                 Dither::paint(p, QRectF(r.right() - w, r.top(), w, r.height()), m_coverImage, 0.6);
+            } else if (!m_title.isEmpty()) {
+                // no art at all: the mock-up's band, a sun of cells in the title's two tones
+                // under the Find art row, faint and fading into the surface where the title runs
+                Trama::Field sun = Trama::coverField(m_title);
+                sun.mode = Trama::Mode::Sun;
+                const QRectF band(r.right() - w, r.top() + 56, w, r.height() - 56);
+                p.setOpacity(0.45);
+                Trama::paint(p, band, sun);
+                p.setOpacity(1);
+                QLinearGradient fade(band.topLeft(), QPointF(band.left() + band.width() * 0.6, band.top()));
+                fade.setColorAt(0, c.surface);
+                fade.setColorAt(1, Theme::withAlpha(c.surface, 0));
+                p.fillRect(band, fade);
             }
         }
         return out;
@@ -584,7 +601,7 @@ GameDetailsPage::GameDetailsPage(Services& services, QWidget* parent)
     bh->addWidget(m_more);
     col->addWidget(bar);
     // "Trama + Carril": the steps between this game and Play, as square nodes on a line
-    m_railTitle = new Label(XT("Before you play"), Label::Style::SectionTitle, Theme::Role::Text);
+    m_railTitle = new Label(XT("Before you play"), Label::Style::RailTitle, Theme::Role::Text);
     m_railTitle->setObjectName(QStringLiteral("railTitle"));
     m_rail = new PlayRail;
     connect(m_rail, &PlayRail::nodeActivated, this, [this](int index) {
@@ -601,7 +618,11 @@ GameDetailsPage::GameDetailsPage(Services& services, QWidget* parent)
     });
     connect(m_rail, &PlayRail::noteActionClicked, this, [this] { emit warmupRequested(m_game); });
     col->addWidget(m_railTitle);
-    col->addSpacing(8);
+    col->addSpacing(6);
+    auto* railStrip = new TramaStrip;
+    railStrip->setObjectName(QStringLiteral("railStrip"));
+    col->addWidget(railStrip);
+    col->addSpacing(14);
     col->addWidget(m_rail);
     col->addSpacing(20);
 

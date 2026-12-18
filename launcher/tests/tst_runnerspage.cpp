@@ -548,6 +548,14 @@ void TestRunnersPage::theRailBeforePlayShowsTheRunnerAndShadersAndNeverOverlaps(
             window.resize(size);
             window.showGameDetails(game);
             QTest::qWait(40);
+            // "Before you play", its strip of cells and the rail, one under the other
+            auto* railTitle = page.findChild<Label*>(QStringLiteral("railTitle"));
+            auto* railStrip = page.findChild<QWidget*>(QStringLiteral("railStrip"));
+            QVERIFY(railTitle && railStrip);
+            QVERIFY2(railTitle->geometry().bottom() < railStrip->geometry().top(), qPrintable(lang));
+            QVERIFY2(railStrip->geometry().bottom() < rail->geometry().top(), qPrintable(lang));
+            QCOMPARE(railStrip->height(), 7);
+            QVERIFY2(railTitle->height() >= railTitle->heightForWidth(railTitle->width()), qPrintable(lang));
             QRect previous;
             for (int i = 0; i < rail->nodeCount(); ++i) {
                 const QString where = QStringLiteral("%1 %2x%3 node %4").arg(lang).arg(size.width()).arg(size.height()).arg(i);
