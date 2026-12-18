@@ -53,6 +53,7 @@ signals:
     void warmupRequested(const Game& game);
     void manageRunners();
     void manageMods(const QString& titleId);
+    void manageSaves(const QString& titleId);
     void openSettings(const Game& game);
 
 protected:

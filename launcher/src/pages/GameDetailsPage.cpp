@@ -30,6 +30,7 @@
 #include "core/LaunchConfig.h"
 #include "core/Paths.h"
 #include "core/PcCheck.h"
+#include "core/SaveSnapshots.h"
 #include "core/PcScan.h"
 #include "core/RunnerReports.h"
 #include "core/ShaderCacheInfo.h"
@@ -585,6 +586,19 @@ GameDetailsPage::GameDetailsPage(Services& services, QWidget* parent)
     m_railTitle = new Label(XT("Before you play"), Label::Style::SectionTitle, Theme::Role::Text);
     m_railTitle->setObjectName(QStringLiteral("railTitle"));
     m_rail = new PlayRail;
+    connect(m_rail, &PlayRail::nodeActivated, this, [this](int index) {
+        // the rail's order: Runner, Gamepad, Shaders, Saves, Mods; each opens the page that sets it right
+        const QString id = m_game.titleId();
+        switch (index) {
+        case 0:
+        case 1: emit manageRunners(); break; // the controls editor is on the runner's card
+        case 2: emit warmupRequested(m_game); break;
+        case 3: emit manageSaves(id); break;
+        case 4: emit manageMods(id); break;
+        default: break;
+        }
+    });
+    connect(m_rail, &PlayRail::noteActionClicked, this, [this] { emit warmupRequested(m_game); });
     col->addWidget(m_railTitle);
     col->addSpacing(8);
     col->addWidget(m_rail);
@@ -983,8 +997,27 @@ void GameDetailsPage::refresh()
         case TitleShaderState::Unknown: shaders = m_s.settings.xsemuWarmup() ? St::Pending : St::Done; break;
         default: break;
         }
+        // the gamepad: XInput's own count, read now (a pad plugged in later shows at the next refresh)
+        const int pads = PcCheck::connectedGamepads();
+        nodes << N{XT("Gamepad"), pads > 0 ? XT("Gamepad connected") : XT("Keyboard and mouse"), pads > 0 ? St::Done : St::Pending, 0};
         nodes << N{XT("Shaders"), cacheState, shaders, part};
+        // the saves: when the last copy of them was taken (SaveSnapshots, the history on the Saves page)
+        const QList<SaveSnapshots::Snapshot> copies = SaveSnapshots::list(Paths::launcherDataDir(), id);
+        QDateTime lastCopy;
+        for (const SaveSnapshots::Snapshot& c : copies)
+            lastCopy = qMax(lastCopy, c.at);
+        nodes << N{XT("Saves"), lastCopy.isValid() ? XT("Last copy %1").arg(lowerFirst(Format::ago(lastCopy))) : XT("No copy yet"),
+                   lastCopy.isValid() ? St::Done : St::Pending, 0};
+        // the mods: how many are on for this game (the mod menu counts when it is on)
+        int modsOn = 0;
+        for (const ModSlot& slot : ModLibrary(Paths::modsDir()).order(id))
+            modsOn += slot.enabled ? 1 : 0;
+        nodes << N{XT("Mods"), modsOn > 0 ? XT("Active: %1").arg(modsOn) : XT("None active"), modsOn > 0 ? St::Done : St::Pending, 0};
         m_rail->setNodes(nodes);
+        // the amber note: the game can be played, only the shaders are short
+        const bool shortOfShaders = shaders != St::Done && runs;
+        m_rail->setNote(shortOfShaders ? XT("You can play now. The shaders still missing are compiled while you play, so there may be stutter the first few times.") : QString(),
+                        m_s.settings.xsemuWarmup() ? XT("Warm up now") : QString());
     }
     if (!runner) {
         stateText = XT("No runner");

@@ -5,6 +5,7 @@
 #include <QList>
 #include <QWidget>
 
+class Button;
 class Label;
 class QGridLayout;
 
@@ -32,15 +33,29 @@ public:
     QList<Label*> titles() const { return m_titles; }
     QList<Label*> details() const { return m_details; }
     QList<QWidget*> marks() const { return m_marks; }
+    // The amber note under the line ("You can play now..."): its text and one action; empty text hides it.
+    void setNote(const QString& text, const QString& action = {});
+    Label* noteText() const { return m_noteText; }
+    Button* noteAction() const { return m_noteAction; }
+    bool noteVisible() const;
+
+signals:
+    void nodeActivated(int index); // a click (or Enter/Space) on a node's square or text
+    void noteActionClicked();
 
 protected:
     void paintEvent(QPaintEvent*) override;
+    bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
     class Mark;
+    class Note;
     QList<Node> m_nodes;
     QGridLayout* m_grid;
     QList<QWidget*> m_marks;
     QList<Label*> m_titles;
     QList<Label*> m_details;
+    Note* m_note;
+    Label* m_noteText;
+    Button* m_noteAction;
 };

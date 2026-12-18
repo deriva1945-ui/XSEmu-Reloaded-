@@ -24,6 +24,8 @@ class SavesPage : public QWidget {
 public:
     explicit SavesPage(Services& services, QWidget* parent = nullptr);
     void showArchiveProgressForScreenshot();
+    // Picks a game (its Game::titleId()), as the game page's "Saves" node asks; nothing when it has no saves entry.
+    void showGame(const QString& titleId);
 
 protected:
     void showEvent(QShowEvent* event) override;

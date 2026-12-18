@@ -246,6 +246,16 @@ void SavesPage::syncTitles()
     m_header->setSubtitle(m_title && m_titles.size() == 1 ? m_title->name : XT("Saves for each runner, with backups and transfers"));
 }
 
+void SavesPage::showGame(const QString& titleId)
+{
+    for (qsizetype i = 0; i < m_titles.size(); ++i) {
+        if (m_titles.at(i).package == titleId) {
+            m_game->setCurrentIndex(int(i));
+            return;
+        }
+    }
+}
+
 void SavesPage::showEvent(QShowEvent* event)
 {
     QWidget::showEvent(event);

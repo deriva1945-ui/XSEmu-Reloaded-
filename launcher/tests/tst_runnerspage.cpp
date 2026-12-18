@@ -10,6 +10,9 @@
 #include "app/Services.h"
 #include "DevFixtures.h"
 #include "Game.h"
+#include "Language.h"
+#include "PcCheck.h"
+#include "SaveSnapshots.h"
 #include "Library.h"
 #include "pages/GameDetailsPage.h"
 #include "shell/MainWindow.h"
@@ -28,6 +31,7 @@
 #include <QDir>
 #include <QFile>
 #include <QLabel>
+#include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
@@ -471,30 +475,92 @@ void TestRunnersPage::theRailBeforePlayShowsTheRunnerAndShadersAndNeverOverlaps(
     GameDetailsPage& page = *window.gameDetailsPage();
     auto* rail = page.findChild<PlayRail*>(QStringLiteral("playRail"));
     QVERIFY(rail);
-    QCOMPARE(rail->nodeCount(), 2);
-    QCOMPARE(rail->titles().at(0)->text(), QStringLiteral("Runner"));
+    QCOMPARE(rail->nodeCount(), 5);
+    const QStringList order = {QStringLiteral("Runner"), QStringLiteral("Gamepad"), QStringLiteral("Shaders"), QStringLiteral("Saves"), QStringLiteral("Mods")};
+    for (int i = 0; i < order.size(); ++i)
+        QCOMPARE(rail->titles().at(i)->text(), order.at(i));
     QCOMPARE(rail->state(0), PlayRail::State::Done);
     QVERIFY(!rail->details().at(0)->text().isEmpty());
-    QCOMPARE(rail->titles().at(1)->text(), QStringLiteral("Shaders"));
+    // the gamepad: a pad found is done, none leaves the square open and says keyboard and mouse
+    PcCheck::setGamepadsForTests(1);
+    window.showGameDetails(game);
+    QTest::qWait(30);
+    QCOMPARE(rail->state(1), PlayRail::State::Done);
+    PcCheck::setGamepadsForTests(0);
+    window.showGameDetails(game);
+    QTest::qWait(30);
+    QCOMPARE(rail->state(1), PlayRail::State::Pending);
+    // the saves: no copy yet is open; with a copy it is done and says when
+    QVERIFY(SaveSnapshots::list(Paths::launcherDataDir(), game.titleId()).isEmpty());
+    QCOMPARE(rail->state(3), PlayRail::State::Pending);
+    {
+        QTemporaryDir saves;
+        QVERIFY(saves.isValid());
+        QVERIFY(QFile(saves.filePath(QStringLiteral("a.sav"))).open(QIODevice::WriteOnly));
+        QString error;
+        QVERIFY2(SaveSnapshots::take(Paths::launcherDataDir(), game.titleId(), kInstalled, saves.path(), QStringLiteral("manual"), &error), qPrintable(error));
+        window.showGameDetails(game);
+        QTest::qWait(30);
+        QCOMPARE(rail->state(3), PlayRail::State::Done);
+        QVERIFY(rail->details().at(3)->text().contains(QStringLiteral("copy")));
+    }
+    // a click on a node asks for its page
+    QSignalSpy runners(&page, &GameDetailsPage::manageRunners);
+    QSignalSpy warm(&page, &GameDetailsPage::warmupRequested);
+    QSignalSpy savesPage(&page, &GameDetailsPage::manageSaves);
+    QSignalSpy modsPage(&page, &GameDetailsPage::manageMods);
+    emit rail->nodeActivated(0);
+    emit rail->nodeActivated(1);
+    emit rail->nodeActivated(2);
+    emit rail->nodeActivated(3);
+    emit rail->nodeActivated(4);
+    QCOMPARE(runners.size(), 2);
+    QCOMPARE(warm.size(), 1);
+    QCOMPARE(savesPage.size(), 1);
+    QCOMPARE(savesPage.first().first().toString(), game.titleId());
+    QCOMPARE(modsPage.size(), 1);
+    QTest::mouseClick(rail->marks().at(3), Qt::LeftButton);
+    QCOMPARE(savesPage.size(), 2);
     // not installed: the first node is open, not done
     s.settings.setGameOverride(game.titleId(), QStringLiteral("runner"), kAvailable);
     window.showGameDetails(game);
     QTest::qWait(30);
     QCOMPARE(rail->state(0), PlayRail::State::Pending);
-    for (const int width : {1280, 1000, 760}) {
-        window.resize(width, 900);
-        QTest::qWait(30);
-        for (int i = 0; i < rail->nodeCount(); ++i) {
-            const QRect mark = rail->marks().at(i)->geometry();
-            const QRect title = rail->titles().at(i)->geometry();
-            const QRect detail = rail->details().at(i)->geometry();
-            QVERIFY(mark.bottom() < title.top());
-            QVERIFY(title.bottom() < detail.top());
-            QVERIFY(rail->rect().contains(detail));
-            if (i > 0)
-                QVERIFY(detail.left() > rail->details().at(i - 1)->geometry().right());
+    s.settings.setGameOverride(game.titleId(), QStringLiteral("runner"), kInstalled);
+    // nothing overlaps, in the smallest window, in the longest languages and at wider ones
+    for (const QString& lang : {QStringLiteral("en"), QStringLiteral("de"), QStringLiteral("ru"), QStringLiteral("fr")}) {
+        Language::install(*qApp, lang);
+        for (const QSize size : {QSize(960, 600), QSize(1280, 900), QSize(1000, 700)}) {
+            window.resize(size);
+            window.showGameDetails(game);
+            QTest::qWait(40);
+            QRect previous;
+            for (int i = 0; i < rail->nodeCount(); ++i) {
+                const QString where = QStringLiteral("%1 %2x%3 node %4").arg(lang).arg(size.width()).arg(size.height()).arg(i);
+                const QRect mark = rail->marks().at(i)->geometry();
+                const QRect title = rail->titles().at(i)->geometry();
+                const QRect detail = rail->details().at(i)->geometry();
+                QVERIFY2(mark.bottom() < title.top(), qPrintable(where));
+                QVERIFY2(title.bottom() < detail.top(), qPrintable(where));
+                QVERIFY2(rail->rect().contains(detail) && rail->rect().contains(title), qPrintable(where));
+                // the text has the room it needs: wrapped, never cut off
+                for (Label* l : {rail->titles().at(i), rail->details().at(i)})
+                    QVERIFY2(l->height() >= l->heightForWidth(l->width()), qPrintable(where));
+                if (i > 0) {
+                    QVERIFY2(detail.left() > rail->details().at(i - 1)->geometry().right(), qPrintable(where));
+                    QVERIFY2(title.left() > rail->titles().at(i - 1)->geometry().right(), qPrintable(where));
+                }
+            }
+            if (rail->noteVisible()) {
+                const QRect note = rail->noteText()->parentWidget()->geometry();
+                QVERIFY2(note.top() > rail->details().at(0)->geometry().bottom(), qPrintable(lang));
+                QVERIFY2(rail->rect().contains(note), qPrintable(lang));
+                QVERIFY2(rail->noteText()->geometry().right() < rail->noteAction()->geometry().left() || !rail->noteAction()->isVisible(), qPrintable(lang));
+            }
         }
     }
+    Language::install(*qApp, QStringLiteral("en"));
+    PcCheck::setGamepadsForTests(-1);
 }
 
 QTEST_MAIN(TestRunnersPage)

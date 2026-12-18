@@ -153,6 +153,10 @@ MainWindow::MainWindow(Services& services, QWidget* parent)
     connect(m_gameSettings, &GameSettingsPage::back, this, [this] { showGameDetails(m_gameSettings->game()); });
     connect(m_gameSettings, &GameSettingsPage::manageRunners, this, [this] { showPage(Page::Runners); });
     connect(m_runners, &RunnersPage::manageMods, this, [this] { showPage(Page::Mods); });
+    connect(m_details, &GameDetailsPage::manageSaves, this, [this](const QString& titleId) {
+        m_saves->showGame(titleId);
+        showPage(Page::Saves);
+    });
     connect(m_details, &GameDetailsPage::manageMods, this, [this](const QString& titleId) {
         m_mods->showGame(titleId);
         showPage(Page::Mods);
