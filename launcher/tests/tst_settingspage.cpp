@@ -38,7 +38,7 @@ const QList<QPair<QString, QString>>& storedKeys()
         {"saves/autoSync", "saves"}, {"saves/historyKeep", "saves"}, {"saves/cloudFolder", "saves"},
         {"ui/language", "language"},
         {"play/keepAwake", "session"}, {"play/discordPresence", "session"}, {"play/discordClientId", "session"},
-        {"play/discordCoverAsset", "session"}, {"play/gamepadMenu", "session"}, {"play/gamePause", "session"},
+        {"play/discordCoverAsset", "session"}, {"play/discordStatusText", "session"}, {"play/gamepadMenu", "session"}, {"play/gamePause", "session"},
         {"play/gamePauseLimitMinutes", "session"}, {"play/adaptiveMemory", "session"}, {"play/scriptStart", "session"},
         {"play/scriptEnd", "session"},
         {"app/textScale", "accessibility"}, {"app/reduceMotion", "accessibility"}, {"app/highContrast", "accessibility"},

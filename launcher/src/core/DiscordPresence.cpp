@@ -134,15 +134,24 @@ QString DiscordPresence::imageKey(const QString& value)
     return {};
 }
 
-QJsonObject DiscordPresence::setActivity(qint64 pid, const QString& title, const QDateTime& start, const QString& nonce, const Art& art)
+DiscordPresence::Shape DiscordPresence::shapeFor(const QString& stored)
+{
+    return stored.trimmed().toLower() == QLatin1String("app") ? Shape::AppName : Shape::Title;
+}
+
+QJsonObject DiscordPresence::setActivity(qint64 pid, const QString& title, const QDateTime& start, const QString& nonce, const Art& art, Shape shape)
 {
     QJsonObject args{{QStringLiteral("pid"), pid}};
     if (title.isEmpty()) {
         args.insert(QStringLiteral("activity"), QJsonValue::Null);
     } else {
-        // the same shape discord-rpc (the library RPCS3 uses) sends: details, timestamps (seconds), assets
-        // and instance false; nothing newer such as status_display_type
+        // details, timestamps (seconds), assets and instance false (what discord-rpc sends); on top of that,
+        // unless Discord refused it, type 0 (Playing) and status_display_type: 2 shows the title next to the name
         QJsonObject activity{{QStringLiteral("details"), title.left(128)}, {QStringLiteral("instance"), false}};
+        if (shape != Shape::Classic) {
+            activity.insert(QStringLiteral("type"), 0);
+            activity.insert(QStringLiteral("status_display_type"), shape == Shape::Title ? 2 : 0);
+        }
         if (start.isValid())
             activity.insert(QStringLiteral("timestamps"), QJsonObject{{QStringLiteral("start"), start.toSecsSinceEpoch()}});
         QJsonObject assets;
@@ -227,7 +236,7 @@ bool DiscordPresence::validClientId(const QString& clientId)
 
 bool DiscordPresence::connected() const { return m_socket && m_socket->state() == QLocalSocket::ConnectedState && m_handshook; }
 
-void DiscordPresence::start(const QString& clientId, const QString& title, const QDateTime& since, const Art& art)
+void DiscordPresence::start(const QString& clientId, const QString& title, const QDateTime& since, const Art& art, Shape shape)
 {
     stop();
     if (!validClientId(clientId) || title.isEmpty())
@@ -236,6 +245,8 @@ void DiscordPresence::start(const QString& clientId, const QString& title, const
     m_title = title;
     m_since = since;
     m_art = art;
+    m_shape = shape;
+    m_activityNonce.clear();
     m_active = true;
     m_retry.start();
     m_pipe = 0;
@@ -307,8 +318,20 @@ void DiscordPresence::onReadyRead()
         // the first frame Discord sends is READY, the answer to the handshake
         if (!m_handshook && body.value(QStringLiteral("evt")).toString() == QLatin1String("READY")) {
             m_handshook = true;
-            send(Frame, setActivity(QCoreApplication::applicationPid(), m_title, m_since, QString::number(++m_nonce), m_art));
+            m_activityNonce = QString::number(++m_nonce);
+            send(Frame, setActivity(QCoreApplication::applicationPid(), m_title, m_since, m_activityNonce, m_art, m_shape));
             emit ready();
+            continue;
+        }
+        // Discord refused the fuller activity (an older or stricter one): once per session, send today's classic
+        // shape instead. An error for any other nonce (the clearing, say) is none of this.
+        if (m_handshook && m_shape != Shape::Classic && !m_activityNonce.isEmpty()
+            && body.value(QStringLiteral("evt")).toString() == QLatin1String("ERROR")
+            && body.value(QStringLiteral("nonce")).toString() == m_activityNonce) {
+            qInfo("Discord no aceptó la actividad completa; se usa la clásica");
+            m_shape = Shape::Classic;
+            m_activityNonce = QString::number(++m_nonce);
+            send(Frame, setActivity(QCoreApplication::applicationPid(), m_title, m_since, m_activityNonce, m_art, m_shape));
         }
     }
 }

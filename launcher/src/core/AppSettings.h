@@ -89,6 +89,7 @@ public:
         static constexpr const char* DiscordPresence = "play/discordPresence";   // XSEmu Reloaded
         static constexpr const char* DiscordClientId = "play/discordClientId";   // XSEmu Reloaded
         static constexpr const char* DiscordCoverAsset = "play/discordCoverAsset"; // XSEmu Reloaded
+        static constexpr const char* DiscordStatusText = "play/discordStatusText"; // XSEmu Reloaded
         static constexpr const char* DiscordOffered = "play/discordOffered";     // XSEmu Reloaded
         static constexpr const char* PerfLogOffered = "diagnosis/perfLogOffered"; // XSEmu Reloaded, plan 6
         static constexpr const char* ScriptStart = "play/scriptStart";           // XSEmu Reloaded
@@ -218,6 +219,10 @@ public:
     // public address. Empty: no picture then.
     QString discordCoverAsset() const;
     void setDiscordCoverAsset(const QString& name);
+    // Advanced: what shows next to the player's name, "title" (the game's, the default) or "app" (the
+    // application's own name); read through DiscordPresence::shapeFor.
+    QString discordStatusText() const;
+    void setDiscordStatusText(const QString& mode);
     // Whether the one-time offer at Play was shown (DiscordPresence::takeOffer): never asked again.
     // XSEmu Reloaded: a feature offered once in its own line (OfferLine), by name ("tvMode", "saveCloud"):
     // never offered again once it was shown

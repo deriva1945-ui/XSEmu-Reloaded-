@@ -747,6 +747,78 @@ private slots:
         QVERIFY(!presence.connected());
     }
 
+    void discordActivityPlaysAndShowsTheTitle()
+    {
+        const QJsonObject a = DiscordPresence::setActivity(42, QStringLiteral("A Game"), {}, QStringLiteral("1")).value(QStringLiteral("args")).toObject().value(QStringLiteral("activity")).toObject();
+        QCOMPARE(a.value(QStringLiteral("type")).toInt(-1), 0);
+        QCOMPARE(a.value(QStringLiteral("status_display_type")).toInt(-1), 2);
+        QCOMPARE(a.value(QStringLiteral("details")).toString(), QStringLiteral("A Game"));
+    }
+
+    void discordActivityCanShowTheAppName()
+    {
+        const QJsonObject a = DiscordPresence::setActivity(42, QStringLiteral("A Game"), {}, QStringLiteral("1"), {}, DiscordPresence::Shape::AppName)
+                                  .value(QStringLiteral("args")).toObject().value(QStringLiteral("activity")).toObject();
+        QCOMPARE(a.value(QStringLiteral("status_display_type")).toInt(-1), 0);
+        QCOMPARE(a.value(QStringLiteral("type")).toInt(-1), 0);
+        const QJsonObject c = DiscordPresence::setActivity(42, QStringLiteral("A Game"), {}, QStringLiteral("1"), {}, DiscordPresence::Shape::Classic)
+                                  .value(QStringLiteral("args")).toObject().value(QStringLiteral("activity")).toObject();
+        QCOMPARE(c.keys(), (QStringList{QStringLiteral("details"), QStringLiteral("instance")})); // today's shape
+    }
+
+    void discordTextModeIsStoredAndOffByDefault()
+    {
+        QTemporaryDir dir;
+        AppSettings settings(dir.filePath(QStringLiteral("settings.ini")));
+        QVERIFY(!settings.discordPresence()); // the rule that does not change: off by default
+        QCOMPARE(settings.discordStatusText(), QStringLiteral("title"));
+        settings.setDiscordStatusText(QStringLiteral("app"));
+        QCOMPARE(settings.discordStatusText(), QStringLiteral("app"));
+        QCOMPARE(DiscordPresence::shapeFor(settings.discordStatusText()), DiscordPresence::Shape::AppName);
+        settings.setDiscordStatusText(QStringLiteral("nonsense"));
+        QCOMPARE(DiscordPresence::shapeFor(settings.discordStatusText()), DiscordPresence::Shape::Title);
+    }
+
+    void discordFallsBackToTheClassicShapeOnError()
+    {
+        const QString name = QStringLiteral("xsemu-test-discord-") + QUuid::createUuid().toString(QUuid::Id128);
+        QLocalServer server;
+        QVERIFY(server.listen(name));
+        DiscordPresence presence;
+        presence.setPipeNames({name});
+        presence.start(QStringLiteral("123456789012345678"), QStringLiteral("A Game"), QDateTime::fromSecsSinceEpoch(1700000000));
+        QTRY_VERIFY_WITH_TIMEOUT(server.hasPendingConnections(), 5000);
+        QLocalSocket* client = server.nextPendingConnection();
+        QByteArray in;
+        quint32 op = 9;
+        QJsonObject body;
+        QVERIFY(nextFrame(client, in, &op, &body));
+        client->write(DiscordPresence::frame(DiscordPresence::Frame, QJsonObject{{QStringLiteral("cmd"), QStringLiteral("DISPATCH")}, {QStringLiteral("evt"), QStringLiteral("READY")}}));
+        client->flush();
+        QVERIFY(nextFrame(client, in, &op, &body));
+        const QString nonce = body.value(QStringLiteral("nonce")).toString();
+        QVERIFY(body.value(QStringLiteral("args")).toObject().value(QStringLiteral("activity")).toObject().contains(QStringLiteral("status_display_type")));
+        // an error for another nonce changes nothing
+        client->write(DiscordPresence::frame(DiscordPresence::Frame, QJsonObject{{QStringLiteral("cmd"), QStringLiteral("SET_ACTIVITY")}, {QStringLiteral("evt"), QStringLiteral("ERROR")}, {QStringLiteral("nonce"), QStringLiteral("999")}}));
+        client->flush();
+        QTest::qWait(150);
+        QCOMPARE(presence.shape(), DiscordPresence::Shape::Title);
+        // the error for the activity itself: the classic shape follows, once
+        client->write(DiscordPresence::frame(DiscordPresence::Frame, QJsonObject{{QStringLiteral("cmd"), QStringLiteral("SET_ACTIVITY")}, {QStringLiteral("evt"), QStringLiteral("ERROR")}, {QStringLiteral("nonce"), nonce}}));
+        client->flush();
+        QVERIFY(nextFrame(client, in, &op, &body));
+        const QJsonObject classic = body.value(QStringLiteral("args")).toObject().value(QStringLiteral("activity")).toObject();
+        QCOMPARE(classic.value(QStringLiteral("details")).toString(), QStringLiteral("A Game"));
+        QVERIFY(!classic.contains(QStringLiteral("status_display_type")));
+        QVERIFY(!classic.contains(QStringLiteral("type")));
+        QCOMPARE(presence.shape(), DiscordPresence::Shape::Classic);
+        client->write(DiscordPresence::frame(DiscordPresence::Frame, QJsonObject{{QStringLiteral("evt"), QStringLiteral("ERROR")}, {QStringLiteral("nonce"), body.value(QStringLiteral("nonce"))}}));
+        client->flush();
+        QTest::qWait(200);
+        QVERIFY(!client->bytesAvailable()); // no second try
+        presence.stop();
+    }
+
     void discordPicturesAreOnlyNamesOrPublicAddresses()
     {
         QCOMPARE(DiscordPresence::imageKey(QStringLiteral(" Cover ")), QStringLiteral("cover"));
@@ -785,8 +857,9 @@ private slots:
         const DiscordPresence::Art art = DiscordPresence::artFor(QStringLiteral("A Game"), QStringLiteral("https://cdn2.steamgriddb.com/grid/abc.png"), QStringLiteral("cover"));
         const QJsonObject body = DiscordPresence::setActivity(42, QStringLiteral("A Game"), QDateTime::fromSecsSinceEpoch(1700000000), QStringLiteral("1"), art);
         const QJsonObject activity = body.value(QStringLiteral("args")).toObject().value(QStringLiteral("activity")).toObject();
-        // the shape discord-rpc (RPCS3's library) sends: no status_display_type, instance false
-        QCOMPARE(activity.keys(), (QStringList{QStringLiteral("assets"), QStringLiteral("details"), QStringLiteral("instance"), QStringLiteral("timestamps")}));
+        // Playing, the title as the status text, instance false: no state, no buttons
+        QCOMPARE(activity.keys(), (QStringList{QStringLiteral("assets"), QStringLiteral("details"), QStringLiteral("instance"), QStringLiteral("status_display_type"),
+                                               QStringLiteral("timestamps"), QStringLiteral("type")}));
         QCOMPARE(activity.value(QStringLiteral("instance")), QJsonValue(false));
         QCOMPARE(activity.value(QStringLiteral("timestamps")).toObject().value(QStringLiteral("start")).toInteger(), 1700000000); // seconds
         QCOMPARE(activity.value(QStringLiteral("assets")).toObject().keys(), (QStringList{QStringLiteral("large_image"), QStringLiteral("large_text")}));

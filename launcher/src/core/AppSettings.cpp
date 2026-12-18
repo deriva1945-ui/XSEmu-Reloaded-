@@ -271,6 +271,8 @@ bool AppSettings::discordPresence() const { return read(Key::DiscordPresence, fa
 void AppSettings::setDiscordPresence(bool on) { write(Key::DiscordPresence, on); }
 QString AppSettings::discordCoverAsset() const { return read(Key::DiscordCoverAsset).toString(); }
 void AppSettings::setDiscordCoverAsset(const QString& name) { write(Key::DiscordCoverAsset, name.trimmed()); }
+QString AppSettings::discordStatusText() const { return read(Key::DiscordStatusText, QStringLiteral("title")).toString() == QLatin1String("app") ? QStringLiteral("app") : QStringLiteral("title"); }
+void AppSettings::setDiscordStatusText(const QString& mode) { write(Key::DiscordStatusText, mode == QLatin1String("app") ? QStringLiteral("app") : QStringLiteral("title")); }
 bool AppSettings::offered(const QString& name) const { return read(QStringLiteral("offers/%1").arg(name).toUtf8().constData(), false).toBool(); }
 void AppSettings::setOffered(const QString& name) { write(QStringLiteral("offers/%1").arg(name).toUtf8().constData(), true); }
 bool AppSettings::discordOffered() const { return read(Key::DiscordOffered, false).toBool(); }

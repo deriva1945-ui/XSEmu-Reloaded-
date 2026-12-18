@@ -669,7 +669,7 @@ void EmulatorController::syncDiscord(bool on)
         // the game's name and its cover only: nothing about the launcher
         const DiscordPresence::Art art = DiscordPresence::artFor(m_game.title(), m_coverUrl ? m_coverUrl(m_game.titleId()) : QString(),
                                                                  m_settings.discordCoverAsset());
-        m_discord->start(discordId, m_game.title(), QDateTime::currentDateTime(), art);
+        m_discord->start(discordId, m_game.title(), QDateTime::currentDateTime(), art, DiscordPresence::shapeFor(m_settings.discordStatusText()));
     } else if (!on && m_discord) {
         m_discord->stop();
     }

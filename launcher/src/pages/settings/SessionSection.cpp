@@ -86,6 +86,18 @@ QWidget* SettingsSections::session(Services& s)
         s.settings.setDiscordCoverAsset(key);
         cover->setText(key);
     });
+    // what Discord shows next to the player's name: the game's title, or only the application's name
+    auto* statusText = new SegmentedControl({XT("Game title"), XT("Application name")});
+    statusText->setObjectName(QStringLiteral("discordStatusText"));
+    statusText->setAccessibleName(XT("Text next to your name"));
+    statusText->setCurrentIndex(DiscordPresence::shapeFor(s.settings.discordStatusText()) == DiscordPresence::Shape::AppName ? 1 : 0);
+    QObject::connect(statusText, &SegmentedControl::currentChanged, &s.settings, [&s](int index) {
+        s.settings.setDiscordStatusText(index == 1 ? QStringLiteral("app") : QStringLiteral("title"));
+    });
+    SettingsKit::Row* textRow = sec.row(XT("Text next to your name"),
+                                        XT("Game title: friends read \"Playing\" and the game's title next to your name, also in public servers. Application name: only the application's name; the title stays on your profile. The small icon is the application's, and Discord decides it. Takes effect at the next game."),
+                                        statusText);
+    advanced << textRow;
     for (QWidget* w : advanced)
         w->hide();
     QObject::connect(more, &Button::clicked, more, [more, advanced] {

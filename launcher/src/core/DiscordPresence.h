@@ -7,7 +7,7 @@
 //
 // Off by default. It speaks for the Discord application built into this launcher (kBuiltInClientId),
 // whose name is what friends see as "Playing ...", or for one of the player's own set under Advanced in
-// Settings. It says only the game's name and since when, with the game's cover: the public address of
+// Settings. It says only the game's name (as "Playing ...", or just the application's name) and since when, with the game's cover: the public address of
 // the SteamGridDB image the launcher shows, or else an art asset named under Advanced. No small picture,
 // no buttons, no word about the launcher or the runner, no paths, no account. Nothing goes anywhere but
 // to the Discord app on this PC; when Discord is not running, nothing happens.
@@ -62,9 +62,16 @@ public:
     static Art artFor(const QString& title, const QString& coverUrl, const QString& coverAsset);
     // Only an asset name (letters, digits, '_' and '-') or an https address passes; anything else is dropped.
     static QString imageKey(const QString& value);
-    // SET_ACTIVITY for pid: details the game's name from start (seconds) and instance false, the same shape
-    // discord-rpc (the library RPCS3 uses) sends, with no newer fields; an empty title clears it.
-    static QJsonObject setActivity(qint64 pid, const QString& title, const QDateTime& start, const QString& nonce, const Art& art = {});
+    // What Discord shows next to the player's name in the member list: the game's title ("Playing <title>",
+    // status_display_type 2) or the application's own name (what the application was called in the portal).
+    // Classic is the shape discord-rpc sends, with no newer fields: the way back when Discord refuses the others.
+    enum class Shape { Title, AppName, Classic };
+    // "title" (the default) or "app", as stored in play/discordStatusText; anything else is the title.
+    static Shape shapeFor(const QString& stored);
+    // SET_ACTIVITY for pid: type 0 (Playing), details the game's name, from start (seconds), instance false and
+    // status_display_type per shape; an empty title clears it.
+    static QJsonObject setActivity(qint64 pid, const QString& title, const QDateTime& start, const QString& nonce, const Art& art = {},
+                                   Shape shape = Shape::Title);
     // An application ID is a Discord snowflake: 17 to 20 digits.
     static bool validClientId(const QString& clientId);
 
@@ -82,10 +89,11 @@ public:
     static constexpr int kRetryMs = 45000;
     void setRetryInterval(int ms) { m_retry.setInterval(ms); }
 
-    void start(const QString& clientId, const QString& title, const QDateTime& since, const Art& art = {});
+    void start(const QString& clientId, const QString& title, const QDateTime& since, const Art& art = {}, Shape shape = Shape::Title);
     void stop();
     bool connected() const;
     bool active() const { return m_active; } // between start and stop, connected or still trying
+    Shape shape() const { return m_shape; } // Classic once Discord refused the fuller one this session
 
 signals:
     void ready(); // Discord answered the handshake and the activity was sent
@@ -104,6 +112,8 @@ private:
     QString m_title;
     QDateTime m_since;
     Art m_art;
+    Shape m_shape = Shape::Title;
+    QString m_activityNonce; // the nonce of the SET_ACTIVITY whose answer is awaited
     QByteArray m_buffer;
     bool m_handshook = false;
     bool m_active = false;

@@ -1,0 +1,48 @@
+#1
+es: Texto junto a tu nombre
+fr: Texte à côté de votre nom
+de: Text neben deinem Namen
+it: Testo accanto al tuo nome
+pt: Texto ao lado do seu nome
+pl: Tekst obok Twojej nazwy
+ru: Текст рядом с вашим именем
+ja: 名前の横に表示するテキスト
+ko: 이름 옆에 표시할 텍스트
+zh: 名称旁显示的文字
+tw: 名稱旁顯示的文字
+#2
+es: Título del juego
+fr: Titre du jeu
+de: Spieltitel
+it: Titolo del gioco
+pt: Título do jogo
+pl: Tytuł gry
+ru: Название игры
+ja: ゲームのタイトル
+ko: 게임 제목
+zh: 游戏标题
+tw: 遊戲標題
+#3
+es: Nombre de la aplicación
+fr: Nom de l'application
+de: Name der Anwendung
+it: Nome dell'applicazione
+pt: Nome do aplicativo
+pl: Nazwa aplikacji
+ru: Название приложения
+ja: アプリケーション名
+ko: 애플리케이션 이름
+zh: 应用程序名称
+tw: 應用程式名稱
+#4
+es: Título del juego: tus amigos leen «Jugando a» y el título del juego junto a tu nombre, también en servidores públicos. Nombre de la aplicación: solo el nombre de la aplicación; el título queda en tu perfil. El icono pequeño es el de la aplicación y lo decide Discord. Se aplica en la próxima partida.
+fr: Titre du jeu : vos amis lisent « Joue à » et le titre du jeu à côté de votre nom, y compris sur les serveurs publics. Nom de l'application : seulement le nom de l'application ; le titre reste sur votre profil. La petite icône est celle de l'application et c'est Discord qui la choisit. Pris en compte à la prochaine partie.
+de: Spieltitel: Freunde lesen „Spielt“ und den Titel des Spiels neben deinem Namen, auch auf öffentlichen Servern. Name der Anwendung: nur der Name der Anwendung; der Titel bleibt in deinem Profil. Das kleine Symbol gehört zur Anwendung und wird von Discord bestimmt. Gilt ab dem nächsten Spiel.
+it: Titolo del gioco: gli amici leggono «Sta giocando a» e il titolo del gioco accanto al tuo nome, anche nei server pubblici. Nome dell'applicazione: solo il nome dell'applicazione; il titolo resta nel tuo profilo. L'icona piccola è quella dell'applicazione e la decide Discord. Vale dalla prossima partita.
+pt: Título do jogo: os amigos leem «Jogando» e o título do jogo ao lado do seu nome, também em servidores públicos. Nome do aplicativo: só o nome do aplicativo; o título fica no seu perfil. O ícone pequeno é o do aplicativo e quem decide é o Discord. Vale a partir da próxima partida.
+pl: Tytuł gry: znajomi widzą obok Twojej nazwy „Gra w” i tytuł gry, także na serwerach publicznych. Nazwa aplikacji: tylko nazwa aplikacji; tytuł zostaje w Twoim profilu. Mała ikona należy do aplikacji, a decyduje o niej Discord. Działa od następnej gry.
+ru: Название игры: друзья видят рядом с вашим именем «Играет в» и название игры, в том числе на публичных серверах. Название приложения: только название приложения; название игры остаётся в профиле. Маленький значок принадлежит приложению, и его выбирает Discord. Действует со следующей игры.
+ja: ゲームのタイトル: 「プレイ中」とゲームのタイトルが名前の横に表示されます（公開サーバーでも同様）。アプリケーション名: アプリケーションの名前だけが表示され、タイトルはプロフィールに残ります。小さなアイコンはアプリケーションのもので、Discord が決めます。次のゲームから反映されます。
+ko: 게임 제목: 친구에게 이름 옆에 '플레이 중'과 게임 제목이 보이며, 공개 서버에서도 마찬가지입니다. 애플리케이션 이름: 애플리케이션 이름만 보이고 제목은 프로필에 남습니다. 작은 아이콘은 애플리케이션의 것이며 Discord가 정합니다. 다음 게임부터 적용됩니다.
+zh: 游戏标题：好友会在你的名称旁看到“正在玩”和游戏标题，公开服务器中也一样。应用程序名称：只显示应用程序的名称；标题保留在你的个人资料中。小图标属于应用程序，由 Discord 决定。下一局游戏起生效。
+tw: 遊戲標題：好友會在你的名稱旁看到「正在玩」和遊戲標題，公開伺服器中也一樣。應用程式名稱：只顯示應用程式的名稱；標題保留在你的個人資料中。小圖示屬於應用程式，由 Discord 決定。下一局遊戲起生效。

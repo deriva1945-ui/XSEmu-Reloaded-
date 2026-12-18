@@ -118,6 +118,7 @@ const QList<Entry>& entries()
             e("session", "Show what you play on Discord", "play/discordPresence"),
             e("session", "Discord application ID", "play/discordClientId", true, true),
             e("session", "Cover picture", "play/discordCoverAsset", true, true),
+            e("session", "Text next to your name", "play/discordStatusText", true, true),
             e("session", "Game menu on the gamepad", "play/gamepadMenu"),
             e("session", "Pause the game", "play/gamePause"),
             e("session", "Longest pause (Advanced)", "play/gamePauseLimitMinutes", true, true),
