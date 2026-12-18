@@ -35,9 +35,12 @@ public:
 
 protected:
     void paintEvent(QPaintEvent*) override;
+    void resizeEvent(QResizeEvent*) override;
 
 private:
+    void fit(int width);
     QHBoxLayout* m_row;
+    QHBoxLayout* m_controls; // the controls, beside the words or, when the words would get too narrow, under them
     QString m_title;
     QString m_source;
     Label* m_help;

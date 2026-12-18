@@ -2,6 +2,7 @@
 
 #include "Icon.h"
 #include "Text.h"
+#include "Trama.h"
 
 #include <QHBoxLayout>
 #include <QPainter>
@@ -44,8 +45,16 @@ QWidget* Panel::rule()
     return new Rule;
 }
 
+void Panel::setPlain(bool on)
+{
+    m_plain = on;
+    update();
+}
+
 void Panel::paintEvent(QPaintEvent*)
 {
+    if (m_plain)
+        return;
     QPainter p(this);
     p.setRenderHint(QPainter::Antialiasing);
     const QRectF r = QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5);
@@ -118,7 +127,32 @@ void Shell::addHeaderAfterTitle(QWidget* w)
 void Shell::setHeaderVisible(bool on)
 {
     m_header->setVisible(on);
+    if (m_strip)
+        m_strip->setVisible(on && m_card);
     layout()->setContentsMargins(1, on ? 0 : 1, 1, 1);
+}
+
+void Shell::setCard(bool on)
+{
+    if (m_card == on)
+        return;
+    m_card = on;
+    auto* v = static_cast<QVBoxLayout*>(layout());
+    if (on && !m_strip) {
+        auto* strip = new QWidget;
+        auto* sl = new QHBoxLayout(strip);
+        sl->setContentsMargins(22, 2, 22, 6);
+        sl->addWidget(new TramaStrip);
+        v->insertWidget(v->indexOf(m_header) + 1, strip);
+        m_strip = strip;
+    }
+    if (m_strip)
+        m_strip->setVisible(on && !m_header->isHidden());
+    m_title->setStyle(on ? Label::Style::CardTitle : Label::Style::BodyMedium);
+    m_header->setFixedHeight(on ? 46 : Metrics::ShellStrip);
+    m_headerRow->setContentsMargins(on ? 22 : 15, on ? 12 : 0, 11, 0);
+    m_panel->setPlain(on);
+    update();
 }
 
 QVBoxLayout* Shell::body() const { return m_panel->body(); }
@@ -142,6 +176,7 @@ void Shell::paintEvent(QPaintEvent*)
     QPainter p(this);
     p.setRenderHint(QPainter::Antialiasing);
     QPainterPath frame;
-    frame.addRoundedRect(QRectF(rect()), Metrics::ShellRadius, Metrics::ShellRadius);
+    const qreal radius = m_card ? 8 : Metrics::ShellRadius;
+    frame.addRoundedRect(QRectF(rect()), radius, radius);
     p.fillPath(frame, Theme::color(Theme::Role::Surface));
 }

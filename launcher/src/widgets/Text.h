@@ -30,6 +30,7 @@ public:
         Number,        // 13 medium, tabular figures
         Poster,        // 36 bold Bahnschrift (a game's name on its card, the mock-up's)
         RailTitle,     // 16 semibold Bahnschrift ("Before you play")
+        CardTitle,     // 18 semibold Bahnschrift (a settings card's title, the mock-up's h4)
     };
 
     explicit Label(const QString& text = {}, Style style = Style::Body, Theme::Role role = Theme::Role::Text, QWidget* parent = nullptr);

@@ -9,8 +9,13 @@
 #include "pages/SettingsPage.h"
 #include "pages/settings/SettingsKit.h"
 #include "theme/Theme.h"
+#include "Language.h"
+#include "widgets/Text.h"
 
 #include <QAbstractButton>
+#include <QApplication>
+
+#include <algorithm>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QStandardPaths>
@@ -75,6 +80,7 @@ private slots:
     void noMatchSaysSo();
     void lastSectionIsRememberedById();
     void settingsFitsTheSmallestWindow();
+    void theRailAndTheCardsNeverOverlap();
 
 private:
     QTemporaryDir m_dir;
@@ -268,6 +274,64 @@ void TestSettingsPage::settingsFitsTheSmallestWindow()
         const QRect r = b->rect().translated(b->mapTo(&page, QPoint(0, 0)));
         QVERIFY2(r.right() <= 220, qPrintable(b->text()));
     }
+    page.setSearch({});
+}
+
+// "Trama + Carril": the settings rail and the cards. At the smallest window and in the longest
+// languages no section, caption, switch or search overlaps another, and every row's text has its room.
+void TestSettingsPage::theRailAndTheCardsNeverOverlap()
+{
+    for (const QString& lang : {QStringLiteral("en"), QStringLiteral("de"), QStringLiteral("ru"), QStringLiteral("fr")}) {
+        Language::install(*qApp, lang);
+        Services s;
+        SettingsPage page(s);
+        page.resize(960, 600);
+        page.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&page));
+        const auto inPage = [&page](QWidget* w) { return QRect(w->mapTo(&page, QPoint(0, 0)), w->size()); };
+        auto* scroll = page.findChild<QWidget*>(QStringLiteral("settingsRailScroll"));
+        QVERIFY(scroll);
+        QList<QWidget*> column{page.findChild<QWidget*>(QStringLiteral("settingsSearch")), page.findChild<QWidget*>(QStringLiteral("settingsAdvancedToggle"))};
+        for (QWidget* w : column)
+            QVERIFY2(w && inPage(w).bottom() < inPage(scroll).top(), qPrintable(lang));
+        // the rail's own parts, in the order they come, one under the other
+        const QList<QAbstractButton*> items = page.findChildren<QAbstractButton*>(QStringLiteral("settingsRailItem"));
+        QVERIFY(items.size() >= 15);
+        QList<QWidget*> parts;
+        for (QObject* o : scroll->findChild<QWidget*>(QStringLiteral("scrollContents"))->children())
+            if (auto* w = qobject_cast<QWidget*>(o); w && w->isVisibleTo(page.window()) && w->objectName() != QLatin1String("settingsResults"))
+                parts << w;
+        std::sort(parts.begin(), parts.end(), [](QWidget* a, QWidget* b) { return a->y() < b->y(); });
+        for (int i = 1; i < parts.size(); ++i)
+            QVERIFY2(parts.at(i)->geometry().top() >= parts.at(i - 1)->geometry().bottom(), qPrintable(lang + QStringLiteral(" rail part %1").arg(i)));
+        for (auto* l : scroll->findChildren<Label*>())
+            QVERIFY2(l->height() >= l->heightForWidth(l->width()), qPrintable(lang + l->text()));
+        // every section: rows one under the other, their words with the room they need
+        for (int i = 0; i < items.size(); ++i) {
+            items.at(i)->click();
+            QTest::qWait(40);
+            for (auto* row : page.findChildren<SettingsKit::Row*>()) {
+                if (!row->isVisible())
+                    continue;
+                QVERIFY2(row->height() >= 60, qPrintable(lang + row->sourceTitle()));
+                // its controls inside it and clear of its words
+                for (QObject* o : row->children()) {
+                    auto* control = qobject_cast<QWidget*>(o);
+                    if (!control || !control->isVisible() || qobject_cast<Label*>(control))
+                        continue;
+                    QVERIFY2(row->rect().contains(control->geometry()), qPrintable(lang + QStringLiteral(" ") + row->sourceTitle()));
+                    for (auto* l : row->findChildren<Label*>(Qt::FindDirectChildrenOnly))
+                        if (l->isVisible())
+                            QVERIFY2(!l->geometry().intersects(control->geometry()), qPrintable(lang + QStringLiteral(" ") + row->sourceTitle()));
+                }
+                for (auto* l : row->findChildren<Label*>())
+                    if (l->isVisible() && l->wordWrap())
+                        QVERIFY2(l->height() >= l->heightForWidth(l->width()),
+                                 qPrintable(QStringLiteral("%1 %2: %3 high, needs %4 at %5 (%6)").arg(lang, row->sourceTitle()).arg(l->height()).arg(l->heightForWidth(l->width())).arg(l->width()).arg(l->text().left(40))));
+            }
+        }
+    }
+    Language::install(*qApp, QStringLiteral("en"));
 }
 
 QTEST_MAIN(TestSettingsPage)

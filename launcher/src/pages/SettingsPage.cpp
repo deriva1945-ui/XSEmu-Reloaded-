@@ -28,6 +28,92 @@
 
 namespace {
 
+// "Trama + Carril": a section of the settings rail (the mock-up's vrail): a 10 px square on the line,
+// the name beside it; the open one is a red square ringed in red, its name bright and semibold.
+class RailItem : public QAbstractButton {
+public:
+    static constexpr int LineX = 14; // the line's centre, the marks sit on it
+    explicit RailItem(const QString& text)
+    {
+        setText(text);
+        setAccessibleName(text);
+        setCheckable(true);
+        setCursor(Qt::PointingHandCursor);
+        setFocusPolicy(Qt::TabFocus);
+        setAttribute(Qt::WA_Hover);
+        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        connect(&Theme::instance(), &Theme::changed, this, qOverload<>(&QWidget::update));
+    }
+    QSize sizeHint() const override { return {180, 32}; }
+    QSize minimumSizeHint() const override { return {60, 32}; }
+
+protected:
+    void paintEvent(QPaintEvent*) override
+    {
+        const Palette& c = Theme::instance().palette();
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing);
+        const bool on = isChecked();
+        const bool hover = underMouse();
+        const QPointF mid(LineX, height() / 2.0);
+        if (on) {
+            p.setPen(QPen(c.accent, 2));
+            p.setBrush(c.bg);
+            p.drawRoundedRect(QRectF(mid.x() - 9, mid.y() - 9, 18, 18), 2, 2);
+            p.setPen(Qt::NoPen);
+            p.setBrush(c.accent);
+            p.drawRoundedRect(QRectF(mid.x() - 4, mid.y() - 4, 8, 8), 1, 1);
+        } else {
+            p.setPen(QPen(hover ? c.text3 : Motion::mix(c.borderStrong, c.text3, 0.45), 1));
+            p.setBrush(c.bg);
+            p.drawRoundedRect(QRectF(mid.x() - 4.5, mid.y() - 4.5, 9, 9), 1, 1);
+        }
+        p.setFont(Theme::font(13, on ? 600 : 400));
+        p.setPen(on || hover ? c.text : c.text2);
+        const QRect text = rect().adjusted(LineX + 18, 0, -4, 0);
+        p.drawText(text, Qt::AlignVCenter | Qt::AlignLeft, QFontMetrics(p.font()).elidedText(this->text(), Qt::ElideRight, text.width()));
+        if (hasFocus() && focusPolicy() != Qt::NoFocus) {
+            p.setPen(Theme::focusPen());
+            p.setBrush(Qt::NoBrush);
+            p.drawRoundedRect(QRectF(rect()).adjusted(1, 1, -1, -1), 4, 4);
+        }
+    }
+    void keyPressEvent(QKeyEvent* e) override
+    {
+        if (e->key() == Qt::Key_Down || e->key() == Qt::Key_Up) {
+            focusNextPrevChild(e->key() == Qt::Key_Down);
+            return;
+        }
+        QAbstractButton::keyPressEvent(e);
+    }
+};
+
+// The column the rail runs down: a 2 px line from the first mark to the last.
+class RailColumn : public QWidget {
+public:
+    RailColumn() { connect(&Theme::instance(), &Theme::changed, this, qOverload<>(&QWidget::update)); }
+    QList<QWidget*> items;
+
+protected:
+    void paintEvent(QPaintEvent*) override
+    {
+        int top = -1;
+        int bottom = -1;
+        for (QWidget* w : std::as_const(items)) {
+            if (!w->isVisible())
+                continue;
+            const int y = w->geometry().center().y();
+            top = top < 0 ? y : qMin(top, y);
+            bottom = qMax(bottom, y);
+        }
+        if (top < 0)
+            return;
+        QPainter p(this);
+        const Palette& c = Theme::instance().palette();
+        p.fillRect(QRect(RailItem::LineX - 1, top, 2, bottom - top), Theme::instance().isDark() ? QColor(0x2A, 0x2A, 0x2A) : c.borderStrong);
+    }
+};
+
 // The sub-navigation column with its hairline on the right.
 class SubNav : public QWidget {
 public:
@@ -59,7 +145,7 @@ SettingsPage::SettingsPage(Services& services, QWidget* parent)
     auto* nv = new QVBoxLayout(nav);
     nv->setContentsMargins(12, Metrics::S12 - 4, 13, 16);
     nv->setSpacing(2);
-    auto* navTitle = new Label(XT("Settings"), Label::Style::Title);
+    auto* navTitle = new Label(XT("Settings"), Label::Style::SectionTitle);
     navTitle->setContentsMargins(8, 0, 0, 10);
     nv->addWidget(navTitle);
     // block 6: the search over every setting, and the switch for the advanced ones
@@ -87,10 +173,26 @@ SettingsPage::SettingsPage(Services& services, QWidget* parent)
 #ifdef Q_OS_LINUX
     names << XT("Linux");
 #endif
+    // the sections, their group captions and the search results scroll in the column, so a short
+    // window never squeezes one onto another
+    auto* rail = new RailColumn;
+    rail->setObjectName(QStringLiteral("settingsRail"));
+    auto* rv = new QVBoxLayout(rail);
+    rv->setContentsMargins(0, 0, 0, 8);
+    rv->setSpacing(0);
+    auto* railScroll = new QScrollArea;
+    railScroll->setObjectName(QStringLiteral("settingsRailScroll"));
+    railScroll->setFrameShape(QFrame::NoFrame);
+    railScroll->setWidgetResizable(true);
+    railScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    railScroll->setWidget(rail);
+    rail->setObjectName(QStringLiteral("scrollContents"));
+    group->setExclusive(true);
     for (int i = 0; i < names.size(); ++i) {
-        auto* item = new NavItem(XTs(names[i]), SettingsKit::sectionIcon(names[i]));
-        item->setTextSize(13);
+        auto* item = new RailItem(XTs(names[i]));
+        item->setObjectName(QStringLiteral("settingsRailItem"));
         group->addButton(item, i);
+        rail->items << item;
         m_nav << item;
         m_names << names[i];
         connect(item, &QAbstractButton::clicked, this, [this, i] { showSection(Section(i)); });
@@ -115,13 +217,14 @@ SettingsPage::SettingsPage(Services& services, QWidget* parent)
         }
         if (inGroup.isEmpty())
             continue;
-        auto* label = new Label(groupTitles.value(g.id), Label::Style::Caption, Theme::Role::Text3);
-        label->setContentsMargins(8, firstGroup ? 4 : 14, 0, 4);
+        auto* label = new Label(groupTitles.value(g.id), Label::Style::CaptionMedium, Theme::Role::Text3);
+        label->setContentsMargins(RailItem::LineX + 18, firstGroup ? 4 : 12, 0, 2);
+        label->setWordWrap(true);
         firstGroup = false;
-        nv->addWidget(label);
+        rv->addWidget(label);
         m_navParts << label;
         for (int at : inGroup) {
-            nv->addWidget(m_nav[at]);
+            rv->addWidget(m_nav[at]);
             m_navParts << m_nav[at];
         }
     }
@@ -131,9 +234,9 @@ SettingsPage::SettingsPage(Services& services, QWidget* parent)
     m_resultsLayout->setContentsMargins(0, 0, 0, 0);
     m_resultsLayout->setSpacing(2);
     m_results->hide();
-    nv->addWidget(m_results);
-    new NavHighlight(group, nav);
-    nv->addStretch(1);
+    rv->addWidget(m_results);
+    rv->addStretch(1);
+    nv->addWidget(railScroll, 1);
     auto* footer = new Label(XT("Changes save as you make them. Console and graphics changes apply on the next launch."),
                              Label::Style::Caption, Theme::Role::Text3);
     footer->setWordWrap(true);

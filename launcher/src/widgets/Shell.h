@@ -22,6 +22,7 @@ public:
     // A 1 px divider for between rows (the --row hairline).
     static QWidget* rule();
     int radius() const { return m_radius; }
+    void setPlain(bool on); // no well and no ring: the rows sit on the card itself (Shell::setCard)
 
 protected:
     void paintEvent(QPaintEvent*) override;
@@ -29,6 +30,7 @@ protected:
 private:
     QVBoxLayout* m_body;
     int m_radius;
+    bool m_plain = false;
 };
 
 // A titled frame (the design's "shell"): the lighter frame with a 40 px title strip (icon, title and
@@ -48,6 +50,10 @@ public:
     void addHeaderLeading(QWidget* w); // in place of the icon (a spinner)
     void addHeaderAfterTitle(QWidget* w); // right after the title ("by DexNom")
     void setHeaderVisible(bool on);
+    // "Trama + Carril": the mock-up's card (c-card): the surface at 8 px corners, the title in
+    // Bahnschrift 18 with the red strip of cells under it, and the rows on the card with no well.
+    void setCard(bool on);
+    bool isCard() const { return m_card; }
     QWidget* iconView() const;
     QWidget* header() const { return m_header; }
     ElidedLabel* titleLabel() const { return m_title; }
@@ -73,4 +79,6 @@ private:
     IconView* m_footerIcon;
     Label* m_footerText;
     int m_footerWidgets = 0;
+    bool m_card = false;
+    QWidget* m_strip = nullptr;
 };

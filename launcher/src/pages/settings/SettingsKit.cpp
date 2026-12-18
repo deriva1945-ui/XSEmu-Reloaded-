@@ -15,6 +15,7 @@
 #include <QHBoxLayout>
 #include <QPainter>
 #include <QPainterPath>
+#include <QResizeEvent>
 #include <QVBoxLayout>
 
 namespace SettingsKit {
@@ -30,14 +31,15 @@ Row::Row(const QString& label, const QString& help, QWidget* parent)
     , m_help(new Label(XTs(help), Label::Style::Small, Theme::Role::Text2))
     , m_why(new Label({}, Label::Style::Caption, Theme::Role::Text3))
 {
-    m_row->setContentsMargins(20, 14, 20, 14);
+    m_row->setContentsMargins(22, 12, 22, 12);
     m_row->setSpacing(24);
+    m_row->addStrut(36); // 60 high at least with the margins, the mock-up's row (fila)
     auto* text = new QVBoxLayout;
     text->setSpacing(3);
     // XSEmu Reloaded: every row's words go through the language in use (Language.h)
     m_source = label;
     m_title = XTs(label);
-    auto* title = new Label(m_title, Label::Style::BodyMedium);
+    auto* title = new Label(m_title, Label::Style::Title);
     title->setWordWrap(true);
     text->addWidget(title);
     m_help->setWordWrap(true);
@@ -47,6 +49,35 @@ Row::Row(const QString& label, const QString& help, QWidget* parent)
     m_why->hide();
     text->addWidget(m_why);
     m_row->addLayout(text, 1);
+    m_controls = new QHBoxLayout;
+    m_controls->setContentsMargins(0, 0, 0, 0);
+    m_controls->setSpacing(12);
+    m_row->addLayout(m_controls);
+}
+
+// The words keep at least 260 px beside the controls; narrower (a long language at the smallest
+// window), the controls go under them, so no text is squeezed into a tall column or cut short.
+void Row::fit(int width)
+{
+    const int controls = m_controls->sizeHint().width();
+    const QMargins m = m_row->contentsMargins();
+    // 32 px of slack before they come back beside: a scroll bar that comes and goes with the row's
+    // height must not flip it back and forth
+    const int words = width - m.left() - m.right() - controls - 24;
+    const bool under = m_controls->count() > 0 && words < (m_row->direction() == QBoxLayout::TopToBottom ? 292 : 260);
+    const QBoxLayout::Direction want = under ? QBoxLayout::TopToBottom : QBoxLayout::LeftToRight;
+    if (m_row->direction() == want)
+        return;
+    m_row->setDirection(want);
+    m_row->setSpacing(under ? 10 : 24);
+    m_row->setAlignment(m_controls, under ? Qt::AlignLeft : Qt::Alignment());
+    updateGeometry();
+}
+
+void Row::resizeEvent(QResizeEvent* e)
+{
+    QWidget::resizeEvent(e);
+    fit(width());
 }
 
 void Row::addControl(QWidget* w)
@@ -56,7 +87,9 @@ void Row::addControl(QWidget* w)
         w->setAccessibleName(m_title);
     if (w->accessibleDescription().isEmpty() && !m_help->text().isEmpty())
         w->setAccessibleDescription(m_help->text());
-    m_row->addWidget(w, 0, Qt::AlignVCenter);
+    m_controls->addWidget(w, 0, Qt::AlignVCenter);
+    if (width() > 0)
+        fit(width());
 }
 
 void Row::setHelp(const QString& help)
@@ -67,8 +100,8 @@ void Row::setHelp(const QString& help)
 
 void Row::setUnavailable(const QString& why)
 {
-    for (int i = 1; i < m_row->count(); ++i) {
-        if (QWidget* w = m_row->itemAt(i)->widget())
+    for (int i = 0; i < m_controls->count(); ++i) {
+        if (QWidget* w = m_controls->itemAt(i)->widget())
             w->setEnabled(false);
     }
     m_unavailable = true;
@@ -78,8 +111,8 @@ void Row::setUnavailable(const QString& why)
 
 void Row::setAvailable()
 {
-    for (int i = 1; i < m_row->count(); ++i) {
-        if (QWidget* w = m_row->itemAt(i)->widget())
+    for (int i = 0; i < m_controls->count(); ++i) {
+        if (QWidget* w = m_controls->itemAt(i)->widget())
             w->setEnabled(true);
     }
     m_unavailable = false;
@@ -131,6 +164,7 @@ protected:
 void Section::caps(const QString& text) const
 {
     auto* shell = new Shell(XTs(text));
+    shell->setCard(true);
     body->addWidget(shell);
     *group = shell->body();
 }
@@ -139,6 +173,7 @@ QVBoxLayout* Section::panel() const
 {
     if (!*group) {
         auto* shell = new Shell;
+        shell->setCard(true);
         shell->setHeaderVisible(false);
         body->addWidget(shell);
         *group = shell->body();
@@ -207,7 +242,7 @@ protected:
         p.setRenderHint(QPainter::Antialiasing);
         p.setPen(QPen(c.borderStrong, 1));
         p.setBrush(c.raised);
-        p.drawRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), 11, 11);
+        p.drawRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), 4, 4);
         Icon::paint(p, QRectF(rect()), m_icon, c.text, 20);
     }
 
@@ -242,7 +277,7 @@ Section makeSection(const QString& title, const QString& description)
         head->addWidget(new HeadingTile(icon), 0, Qt::AlignTop);
     auto* text = new QVBoxLayout;
     text->setSpacing(4);
-    text->addWidget(new Label(XTs(title), Label::Style::SectionTitle));
+    text->addWidget(new Label(XTs(title), Label::Style::PageTitle)); // Bahnschrift, the mock-up's heading
     auto* d = new Label(XTs(description), Label::Style::Small, Theme::Role::Text2);
     d->setWordWrap(true);
     text->addWidget(d);
@@ -262,7 +297,7 @@ void Dropdown::paintEvent(QPaintEvent*)
     const QRectF r = QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5);
     p.setPen(QPen(hasFocus() ? Theme::withAlpha(c.accent, 0.8) : hover ? Motion::mix(c.borderStrong, c.text3, 0.35) : c.borderStrong, 1));
     p.setBrush(hover ? c.raised : c.well);
-    p.drawRoundedRect(r, Metrics::RadiusLg, Metrics::RadiusLg);
+    p.drawRoundedRect(r, 4, 4); // the mock-up's selector
     p.setFont(Theme::font(13));
     p.setPen(c.text);
     QRect text = rect().adjusted(12, 0, -30, 0);
@@ -289,7 +324,7 @@ QComboBox* dropdown(const QList<QPair<QString, QVariant>>& items, const QVariant
         c->addItem(it.first, it.second);
     const int i = c->findData(current);
     c->setCurrentIndex(i >= 0 ? i : 0);
-    c->setFixedSize(width, 32);
+    c->setFixedSize(width, 34);
     c->setCursor(Qt::PointingHandCursor);
     // Long option labels (two same-named runners tell apart by their
     // description) ellipsize in the popup instead of running past it.

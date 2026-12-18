@@ -31,6 +31,7 @@ QFont Label::fontFor(Style style)
     case Style::Mono: return Theme::mono(11);
     case Style::Poster: return Theme::display(36, 700, -0.01);
     case Style::RailTitle: return Theme::display(16, 600);
+    case Style::CardTitle: return Theme::display(18, 600);
     case Style::Number: {
         QFont f = Theme::font(13, 500);
 #if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
