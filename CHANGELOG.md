@@ -6,6 +6,7 @@ El mod menu AlicuecanoV6 lleva su propio registro en su paquete (`mods/Alicuecan
 
 ## Sin publicar
 
+- **Copia de la caché de VODKA al cruzar de época (parte 3)**: antes de pasar a una versión que reconstruye la caché de shaders, se copia la caché a la carpeta de datos del launcher (en segundo plano, con progreso, comprobada archivo a archivo, con espacio libre comprobado antes); se conservan las dos últimas copias. Si la copia falla, no se cambia de versión y la caché no se toca.
 - **Página de ajustes de VODKA (parte 2)**: en los ajustes de un juego con VODKA salen las claves de su `settings.ini` que él mismo describe (solo las de imagen llevan nombre; el resto va en una sección plegada «Experimental», sin descripciones). Cada cambio se escribe al archivo al momento, como su menú F10; si el archivo cambia por fuera, la página lo relee. Si el archivo no existe no se crea.
 - **VODKA a fondo (parte 1)**: el límite de FPS de VODKA vive en su `settings.ini` (`frame_rate`), igual que en larp:
   lo que cambias en el lanzador o en el F10 se ve en los dos sitios y ya no lo pisa una variable de entorno. Antes

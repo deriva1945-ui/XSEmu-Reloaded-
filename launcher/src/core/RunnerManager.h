@@ -288,6 +288,8 @@ private:
     // even when it is newer than the pin): false when this launcher cannot make it again.
     bool specForVersion(const RunnerSpec& spec, const QString& version, RunnerSpec* out) const;
     // The busy checks and RunnerInstall wiring shared by every install path.
+    void keepVodkaCache(const QString& id, const QString& was, const RunnerSpec& chosen, std::function<void()> starting);
+    QSet<QString> m_cacheKept; // VODKA: the cache is copied already, the install that follows must not copy it again
     bool startInstall(const QString& id, const RunnerSpec& chosen, QString* error,
                       std::function<void()> starting = {});
     // install(), resolved against installedVersion rather than the record where it now lives.

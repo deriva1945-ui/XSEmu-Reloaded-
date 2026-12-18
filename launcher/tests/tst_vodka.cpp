@@ -237,6 +237,52 @@ private slots:
         QVERIFY(spy.wait(3000));
     }
 
+    void cacheIsCopiedWholeBeforeAnEpochAndTheTwoNewestStay()
+    {
+        QTemporaryDir dir;
+        const QString runner = dir.filePath(QStringLiteral("runner"));
+        const QString data = dir.filePath(QStringLiteral("launcher"));
+        QVERIFY(!VodkaVersions::hasCache(runner));
+        QString error;
+        QVERIFY(VodkaVersions::keepCache(runner, data, QStringLiteral("v0.5.5"), {}, nullptr, &error)); // no cache: nothing to copy
+        QVERIFY(!QDir(data).exists(QStringLiteral("cache-backups")));
+        QDir().mkpath(runner + QStringLiteral("/cache/sub"));
+        write(runner + QStringLiteral("/cache/a.bin"), "AAAA");
+        write(runner + QStringLiteral("/cache/sub/b.bin"), "BB");
+        QVERIFY(VodkaVersions::hasCache(runner));
+        qint64 seen = 0;
+        for (const char* v : {"v0.5.5", "v0.7.0", "v0.7.1"}) {
+            QVERIFY2(VodkaVersions::keepCache(runner, data, QString::fromLatin1(v), [&](qint64 done, qint64) { seen = std::max(seen, done); }, nullptr, &error, 0),
+                     qPrintable(error));
+            QTest::qWait(1100); // the folders are told apart by their time
+        }
+        QVERIFY(seen > 0);
+        const QString root = data + QStringLiteral("/cache-backups/vodka-epochs/");
+        QVERIFY(!QDir(root + QStringLiteral("v0.5.5")).exists()); // the oldest went
+        QCOMPARE(read(root + QStringLiteral("v0.7.1/cache/sub/b.bin")), QByteArray("BB"));
+        QVERIFY(QDir(root + QStringLiteral("v0.7.0")).exists());
+        QCOMPARE(read(runner + QStringLiteral("/cache/a.bin")), QByteArray("AAAA")); // the cache itself is untouched
+        QVERIFY(QDir(root).entryList({QStringLiteral("*.new")}, QDir::Dirs).isEmpty());
+    }
+
+    void cacheCopyThatCannotBeWholeLeavesNothing()
+    {
+        QTemporaryDir dir;
+        const QString runner = dir.filePath(QStringLiteral("runner"));
+        const QString data = dir.filePath(QStringLiteral("launcher"));
+        QDir().mkpath(runner + QStringLiteral("/cache"));
+        write(runner + QStringLiteral("/cache/a.bin"), "AAAA");
+        QString error;
+        // not enough disk: asked for more spare room than any disk has
+        QVERIFY(!VodkaVersions::keepCache(runner, data, QStringLiteral("v0.5.5"), {}, nullptr, &error, Q_INT64_C(1) << 60));
+        QVERIFY(error.contains(QStringLiteral("disk")));
+        // cancelled
+        std::atomic_bool stop(true);
+        QVERIFY(!VodkaVersions::keepCache(runner, data, QStringLiteral("v0.5.5"), {}, &stop, &error, 0));
+        QVERIFY(QDir(data + QStringLiteral("/cache-backups/vodka-epochs")).entryList(QDir::Dirs | QDir::NoDotAndDotDot).isEmpty());
+        QCOMPARE(read(runner + QStringLiteral("/cache/a.bin")), QByteArray("AAAA"));
+    }
+
     void anotherVersionIsHeldToTheRuntimesList()
     {
         const RunnerSpec& spec = vodka();

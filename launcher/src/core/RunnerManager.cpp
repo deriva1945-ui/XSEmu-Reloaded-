@@ -2,6 +2,7 @@
 #include "core/Language.h"
 
 #include "AppSettings.h"
+#include "CopyVerify.h"
 #include "CustomRunner.h"
 #include "Paths.h"
 #include "VodkaVersions.h"
@@ -1310,6 +1311,46 @@ RunnerSpec RunnerManager::specForEntry(const RunnerSpec& spec, const RunnerUpdat
     return chosen;
 }
 
+// XSEmu Reloaded: the cache copy before a VODKA version that builds it again, then the install itself
+void RunnerManager::keepVodkaCache(const QString& id, const QString& was, const RunnerSpec& chosen, std::function<void()> starting)
+{
+    m_errors.remove(id);
+    const auto stop = std::make_shared<std::atomic_bool>(false);
+    const QString runnerDir = Paths::runnerDir(id);
+    m_copy = Copy{id, 0, -1, QDateTime::currentDateTime(), QDir::toNativeSeparators(QDir(runnerDir).filePath(QStringLiteral("cache"))), stop};
+    emit changed(id);
+    emit stateChanged(id);
+    const QPointer<RunnerManager> self = this;
+    QThreadPool::globalInstance()->start([self, id, was, chosen, starting = std::move(starting), stop, runnerDir]() mutable {
+        const qint64 total = CopyVerify::treeBytes(QDir(runnerDir).filePath(QStringLiteral("cache")));
+        QString why;
+        const bool ok = VodkaVersions::keepCache(runnerDir, Paths::launcherDataDir(), was, [self, id, total](qint64 done, qint64) {
+            QMetaObject::invokeMethod(qApp, [self, id, done, total] {
+                if (!self || !self->m_copy || self->m_copy->id != id)
+                    return;
+                self->m_copy->done = done;
+                self->m_copy->total = total;
+                emit self->changed(id);
+            });
+        }, stop.get(), &why);
+        QMetaObject::invokeMethod(qApp, [self, id, ok, why, chosen, starting = std::move(starting), stop]() mutable {
+            if (!self)
+                return;
+            self->m_copy.reset();
+            if (ok && !stop->load()) {
+                self->m_cacheKept.insert(id);
+                QString error;
+                if (!self->startInstall(id, chosen, &error, std::move(starting)))
+                    self->m_errors.insert(id, error);
+            } else if (!stop->load()) {
+                self->m_errors.insert(id, XT("The shader cache could not be copied first, so nothing was changed: %1").arg(why));
+            }
+            emit self->changed(id);
+            emit self->stateChanged(id);
+        });
+    });
+}
+
 bool RunnerManager::startInstall(const QString& id, const RunnerSpec& chosen, QString* error, std::function<void()> starting)
 {
     auto refuse = [error](const QString& why) {
@@ -1334,15 +1375,23 @@ bool RunnerManager::startInstall(const QString& id, const RunnerSpec& chosen, QS
     }
     if (m_move || m_copy || m_removing.contains(id))
         return refuse(busyReason(m_copy ? m_copy->id : id));
-    m_errors.remove(id);
-    m_taskId = id;
     // XSEmu Reloaded: before VODKA changes version its settings.ini and bindings.ini are copied beside
-    // themselves (settings.ini.v<version>.bak, the last five kept), so going back never loses a choice
+    // themselves (settings.ini.v<version>.bak, the last five kept), so going back never loses a choice; and when
+    // the version builds the shader cache again, the cache is copied first (a few GB: in the background,
+    // with progress, and the install follows once the copy is whole; if it fails the install does not start)
     if (id == QLatin1String("vodka")) {
         const QString was = status(id).installedVersion;
-        if (!was.isEmpty() && was.compare(chosen.releaseTag, Qt::CaseInsensitive) != 0)
+        if (!was.isEmpty() && was.compare(chosen.releaseTag, Qt::CaseInsensitive) != 0) {
+            if (!m_cacheKept.remove(id) && VodkaVersions::cache(was, chosen.releaseTag) == VodkaVersions::Cache::Rebuilds
+                && VodkaVersions::hasCache(Paths::runnerDir(id))) {
+                keepVodkaCache(id, was, chosen, std::move(starting));
+                return true;
+            }
             VodkaVersions::keepSettings(Paths::runnerDir(id), was);
+        }
     }
+    m_errors.remove(id);
+    m_taskId = id;
     // the launcher's own copy, never into the folder of an install it adopted
     RunnerSpec own = chosen;
     own.launcherCopy = true;

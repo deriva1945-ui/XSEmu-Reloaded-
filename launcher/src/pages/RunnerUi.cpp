@@ -1011,7 +1011,7 @@ void confirmVersion(QWidget* window, Services& s, const QString& runnerId, const
             d->body()->addSpacing(10);
             d->body()->addWidget(new InfoNote(cache == VodkaVersions::Cache::Same
                                                   ? XT("The shader cache you have works with this version, so nothing is compiled again. Your settings and key bindings are copied before the change.")
-                                                  : XT("This version builds the shader cache again the first time you play (a few minutes). Your settings and key bindings are copied before the change."),
+                                                  : XT("This version builds the shader cache again the first time you play (a few minutes). Your settings and key bindings are copied before the change, and so is the shader cache (it can take a while and needs free disk space)."),
                                               cache == VodkaVersions::Cache::Same ? Theme::Tone::Accent : Theme::Tone::Warning, QStringLiteral("info")));
         }
     }

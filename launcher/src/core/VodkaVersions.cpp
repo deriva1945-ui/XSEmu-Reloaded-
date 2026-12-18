@@ -1,4 +1,6 @@
 #include "VodkaVersions.h"
+#include "CopyVerify.h"
+#include "DiskSpace.h"
 #include "RunnerUpdate.h"
 
 #include <QByteArray>
@@ -150,6 +152,58 @@ const QList<Key>& keys()
         return out;
     }();
     return parsed;
+}
+
+bool hasCache(const QString& runnerDir)
+{
+    const QDir cache(QDir(runnerDir).filePath(QStringLiteral("cache")));
+    return cache.exists() && !cache.isEmpty(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden);
+}
+
+bool keepCache(const QString& runnerDir, const QString& launcherData, const QString& version,
+               const std::function<void(qint64, qint64)>& progress, const std::atomic_bool* cancel, QString* error, qint64 spareBytes)
+{
+    if (!hasCache(runnerDir))
+        return true;
+    const QString v = sanitized(version);
+    if (v.isEmpty() || launcherData.isEmpty()) {
+        if (error)
+            *error = QStringLiteral("no version to name the copy");
+        return false;
+    }
+    const QString from = QDir(runnerDir).filePath(QStringLiteral("cache"));
+    const QString root = QDir(launcherData).filePath(QStringLiteral("cache-backups/vodka-epochs"));
+    const QString made = QDir(root).filePath(QStringLiteral("v") + v);
+    const QString beside = made + QStringLiteral(".new");
+    const qint64 need = CopyVerify::treeBytes(from);
+    QDir().mkpath(root);
+    const qint64 free = DiskSpace::freeBytes(root);
+    if (free >= 0 && free < need + spareBytes) {
+        if (error)
+            *error = QStringLiteral("the copy needs %1 MB and the disk has %2 MB free").arg(need / (1024 * 1024)).arg(free / (1024 * 1024));
+        return false;
+    }
+    QDir(beside).removeRecursively(); // the rest of a copy that stopped
+    if (!CopyVerify::copyTree(from, QDir(beside).filePath(QStringLiteral("cache")), {}, progress, cancel, error)) {
+        QDir(beside).removeRecursively();
+        return false;
+    }
+    // whole: it takes the place of an earlier copy of the same version, and the oldest ones go
+    QDir(made).removeRecursively();
+    if (!QDir().rename(beside, made)) {
+        QDir(beside).removeRecursively();
+        if (error)
+            *error = QStringLiteral("could not put the copy in place");
+        return false;
+    }
+    const QFileInfoList all = QDir(root).entryInfoList({QStringLiteral("v*")}, QDir::Dirs | QDir::NoDotAndDotDot, QDir::Time);
+    int kept = 0;
+    for (const QFileInfo& d : all) {
+        if (d.fileName().endsWith(QStringLiteral(".new")) || d.absoluteFilePath() == QFileInfo(made).absoluteFilePath() || ++kept < 2)
+            continue;
+        QDir(d.absoluteFilePath()).removeRecursively();
+    }
+    return true;
 }
 
 }

@@ -9,6 +9,9 @@
 
 #include <QList>
 #include <QString>
+
+#include <atomic>
+#include <functional>
 #include <QStringList>
 
 #include <optional>
@@ -42,5 +45,16 @@ struct Key {
     QStringList values;
 };
 const QList<Key>& keys();
+
+// Before a version that builds the shader cache again: a copy of <runner dir>/cache in
+// <launcher data>/cache-backups/vodka-epochs/<version>/cache, made beside it, checked file by file, and put in place
+// only when whole. The two newest copies are kept, the older go. False with *error (nothing left over) when
+// it did not fit on the disk, a file did not match or cancel was set; true, with nothing made, when there is no
+// cache to copy. The cache itself is never touched.
+bool keepCache(const QString& runnerDir, const QString& launcherData, const QString& version,
+               const std::function<void(qint64 done, qint64 total)>& progress, const std::atomic_bool* cancel, QString* error,
+               qint64 spareBytes = 512LL * 1024 * 1024);
+// Whether there is a cache with something in it
+bool hasCache(const QString& runnerDir);
 
 }
