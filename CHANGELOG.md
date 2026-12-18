@@ -6,6 +6,8 @@ El mod menu AlicuecanoV6 lleva su propio registro en su paquete (`mods/Alicuecan
 
 ## Sin publicar
 
+- **Importación y copias rápidas (bloque 4)**: la caché de shaders que se trae de XSEmu se copia con la copia del sistema, varios archivos a la vez (4, con prioridad de disco baja), comprobada por tamaño y fecha; las partidas y los ajustes siguen leyéndose de vuelta y comparándose del todo. La fecha de modificación ahora sí se conserva (antes se perdía), así que reimportar salta lo idéntico. Reemplazar un archivo es una sola operación (nunca queda sin archivo). El progreso llega a la interfaz cada ~100 ms, no por archivo. Al mover un runner de unidad, `data` se compara por contenido y la carpeta `data` antigua no se borra: queda como `data (copia antes de mover)`.
+
 - **Copia de la caché de VODKA al cruzar de época (parte 3)**: antes de pasar a una versión que reconstruye la caché de shaders, se copia la caché a la carpeta de datos del launcher (en segundo plano, con progreso, comprobada archivo a archivo, con espacio libre comprobado antes); se conservan las dos últimas copias. Si la copia falla, no se cambia de versión y la caché no se toca.
 - **Página de ajustes de VODKA (parte 2)**: en los ajustes de un juego con VODKA salen las claves de su `settings.ini` que él mismo describe (solo las de imagen llevan nombre; el resto va en una sección plegada «Experimental», sin descripciones). Cada cambio se escribe al archivo al momento, como su menú F10; si el archivo cambia por fuera, la página lo relee. Si el archivo no existe no se crea.
 - **VODKA a fondo (parte 1)**: el límite de FPS de VODKA vive en su `settings.ini` (`frame_rate`), igual que en larp:

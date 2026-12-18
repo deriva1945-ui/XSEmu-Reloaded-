@@ -614,9 +614,11 @@ bool RunnerManager::moveFolder(const QString& from, const QString& to, const QSt
             continue;
         }
         QDir().mkpath(QFileInfo(dst).absolutePath());
-        QFile src(fi.absoluteFilePath());
-        if (!src.copy(dst))
-            return failed(XT("Cannot copy %1: %2. Nothing was moved.").arg(QDir::toNativeSeparators(fi.absoluteFilePath()), src.errorString()));
+        // data\ holds the saves: those are read back and compared by content; the rest, by size and time
+        const bool isData = QDir(from).relativeFilePath(fi.absoluteFilePath()).startsWith(QLatin1String("data/"), Qt::CaseInsensitive);
+        QString copyError;
+        if (!(isData ? CopyVerify::copyFile(fi.absoluteFilePath(), dst, &copyError) : CopyVerify::copyFast(fi.absoluteFilePath(), dst, &copyError)))
+            return failed(XT("Cannot copy %1: %2. Nothing was moved.").arg(QDir::toNativeSeparators(fi.absoluteFilePath()), copyError));
         done += fi.size();
         if (progress && (done - reported > 64LL * 1024 * 1024 || done == source.bytes)) {
             reported = done;
@@ -629,7 +631,24 @@ bool RunnerManager::moveFolder(const QString& from, const QString& to, const QSt
                           .arg(copy.files).arg(copy.bytes).arg(source.files).arg(source.bytes));
     if (!exeRel.isEmpty() && (!QFileInfo::exists(QDir(to).filePath(exeRel)) || QFileInfo(QDir(to).filePath(exeRel)).size() != QFileInfo(QDir(from).filePath(exeRel)).size()))
         return failed(XT("The copied %1 does not match the original, so nothing was moved.").arg(QDir::toNativeSeparators(exeRel)));
-    if (!QDir(from).removeRecursively() && note)
+    // the saves are copied, never moved: the old data folder stays, under another name, until the user deletes it
+    const QString keptName = QStringLiteral("data (copia antes de mover)");
+    const QString oldData = QDir(from).filePath(QStringLiteral("data"));
+    const bool hadData = QFileInfo(oldData).isDir();
+    const bool renamed = hadData && QDir().rename(oldData, QDir(from).filePath(keptName));
+    bool clean = true;
+    const QFileInfoList entries = QDir(from).entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System);
+    for (const QFileInfo& e : entries) {
+        if ((renamed && e.fileName() == keptName) || (hadData && !renamed && e.fileName() == QLatin1String("data")))
+            continue;
+        clean = (e.isDir() && !e.isSymLink() ? QDir(e.filePath()).removeRecursively() : QFile::remove(e.filePath())) && clean;
+    }
+    if (!hadData && clean)
+        QDir().rmdir(from);
+    if (hadData && note)
+        *note = XT("Moved. Your saves from the old place are still in %1; delete that folder when you no longer need it.")
+                    .arg(QDir::toNativeSeparators(renamed ? QDir(from).filePath(keptName) : oldData));
+    else if (!clean && note)
         *note = XT("Moved. Some files in %1 could not be deleted; delete that folder yourself.").arg(QDir::toNativeSeparators(from));
     return true;
 }

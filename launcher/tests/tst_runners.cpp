@@ -147,6 +147,7 @@ private slots:
     void locationPersistsAcrossRestarts();
     void moveKeepsTheInstall();
     void moveCopiesAcrossDrives();
+    void moveFolderKeepsTheOldDataFolder();
     void rebuildThere();
     void closingDuringARebuildKeepsTheOldLocation();
     void closingAfterTheSettingsAreGoneHasNothingToRollBack();
@@ -2806,6 +2807,32 @@ void TestRunners::moveKeepsTheInstall()
     QVERIFY(moved.first().at(1).toBool());
     QCOMPARE(m.status(id).state, RunnerManager::State::Installed);
     resetLocations();
+}
+
+void TestRunners::moveFolderKeepsTheOldDataFolder()
+{
+    QTemporaryDir dir;
+    const QString from = dir.filePath(QStringLiteral("C/runners/r"));
+    const QString to = dir.filePath(QStringLiteral("D/runners/r"));
+    QVERIFY(QDir().mkpath(from + QStringLiteral("/bin")));
+    QVERIFY(QDir().mkpath(from + QStringLiteral("/data/saves")));
+    for (const auto& [path, bytes] : {qMakePair(QStringLiteral("bin/r.exe"), QByteArray(500, 'x')),
+                                      qMakePair(QStringLiteral("data/saves/slot1.bin"), QByteArray(777, 's'))}) {
+        QFile f(QDir(from).filePath(path));
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(bytes);
+    }
+    QString error;
+    QString note;
+    QVERIFY2(RunnerManager::moveFolder(from, to, QStringLiteral("bin/r.exe"), &error, &note, {}, false), qPrintable(error));
+    // the copy has the saves, byte for byte
+    QCOMPARE(QFileInfo(QDir(to).filePath(QStringLiteral("data/saves/slot1.bin"))).size(), qint64(777));
+    // the old saves are still there, under another name; the rest of the old folder is gone
+    const QString kept = QDir(from).filePath(QStringLiteral("data (copia antes de mover)/saves/slot1.bin"));
+    QVERIFY(QFileInfo::exists(kept));
+    QCOMPARE(QFileInfo(kept).size(), qint64(777));
+    QVERIFY(!QFileInfo::exists(QDir(from).filePath(QStringLiteral("bin"))));
+    QVERIFY(!note.isEmpty());
 }
 
 void TestRunners::moveCopiesAcrossDrives()

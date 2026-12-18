@@ -8,6 +8,7 @@
 #include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
@@ -191,11 +192,55 @@ struct Copier {
     qint64 done = 0;
     bool asideUsed = false;
 
+    QElapsedTimer sinceReport;
+
+    // the interface hears of it about every 100 ms (and at the end), not once per file
     void step(qint64 bytes)
     {
         done += bytes;
-        if (progress)
+        if (!progress)
+            return;
+        if (!sinceReport.isValid() || sinceReport.elapsed() >= 100 || done >= total) {
+            sinceReport.restart();
             progress(done, total);
+        }
+    }
+
+    // like files(), for what can be made again: the new ones are copied `threads` at a time, by size and time
+    bool fastFiles(const QString& from, const QString& to, const QStringList& rels, QString* error, int threads = 4)
+    {
+        QList<CopyVerify::Job> jobs;
+        for (const QString& rel : rels) {
+            if (cancelled(error))
+                return false;
+            const QFileInfo src(QDir(from).filePath(rel));
+            const QFileInfo dst(QDir(to).filePath(rel));
+            if (!dst.exists()) {
+                jobs.append({src.filePath(), dst.filePath(), src.size()});
+                continue;
+            }
+            if (sameFile(src, dst)) {
+                ++report.same;
+            } else {
+                ++report.keptHere; // the one here stays; XSEmu's goes aside
+                const QString aside = QDir(asideRoot).filePath(QStringLiteral("XSEmu/") + QDir(root).relativeFilePath(src.filePath()));
+                if (!CopyVerify::copyFast(src.filePath(), aside, error))
+                    return false;
+                asideUsed = true;
+            }
+            step(src.size());
+        }
+        const bool ok = CopyVerify::copyMany(
+            jobs, threads,
+            [this](qint64 bytes) {
+                ++report.copied;
+                report.bytes += bytes;
+                step(bytes);
+            },
+            cancel, error);
+        if (!ok && error && error->isEmpty())
+            cancelled(error);
+        return ok;
     }
 
     bool cancelled(QString* error) const
@@ -497,6 +542,7 @@ Plan plan(const QString& root, const QString& runnersDir, const QString& launche
                 if (!files.isEmpty()) {
                     Item item;
                     item.kind = Item::Kind::Tree;
+                    item.fast = true;
                     item.id = QStringLiteral("cache/%1/%2").arg(id, base);
                     item.group = runnerGroup;
                     item.what = XT("Shader cache%1").arg(where);
@@ -825,7 +871,8 @@ bool run(const Plan& plan, const QString& launcherData, QSettings& settings, con
             ok = copier.files(item.from, item.to, item.files, &why);
             break;
         case Item::Kind::Tree:
-            ok = copier.files(item.from, item.to, filesUnder(item.from, item.skip), &why);
+            ok = item.fast ? copier.fastFiles(item.from, item.to, filesUnder(item.from, item.skip), &why)
+                           : copier.files(item.from, item.to, filesUnder(item.from, item.skip), &why);
             break;
         }
         if (!ok) {

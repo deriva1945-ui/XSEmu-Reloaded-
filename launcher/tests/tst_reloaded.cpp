@@ -21,6 +21,8 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+#include <thread>
+
 namespace {
 
 void put(const QString& path, const QByteArray& bytes, const QDateTime& modified = {})
@@ -144,6 +146,107 @@ private slots:
         QVERIFY(RunnerReports::deleteOldDumps(title, 2, &freed, nullptr));
         QCOMPARE(freed, 0);
         QCOMPARE(RunnerReports::crashes(title).dumps.size(), 2);
+    }
+
+    void copyKeepsTheModifiedTime()
+    {
+        QTemporaryDir dir;
+        const QString a = dir.filePath(QStringLiteral("from/a.txt"));
+        put(a, "alpha");
+        const QDateTime old = QDateTime(QDate(2020, 5, 17), QTime(10, 20, 30));
+        {
+            QFile f(a);
+            QVERIFY(f.open(QIODevice::ReadWrite));
+            QVERIFY(f.setFileTime(old, QFileDevice::FileModificationTime));
+        }
+        QString error;
+        QVERIFY2(CopyVerify::copyTree(dir.filePath(QStringLiteral("from")), dir.filePath(QStringLiteral("to")), {}, {}, nullptr, &error), qPrintable(error));
+        QCOMPARE(QFileInfo(dir.filePath(QStringLiteral("to/a.txt"))).lastModified(), old);
+        QVERIFY2(CopyVerify::copyFile(a, dir.filePath(QStringLiteral("one.txt")), &error), qPrintable(error));
+        QCOMPARE(QFileInfo(dir.filePath(QStringLiteral("one.txt"))).lastModified(), old);
+        QVERIFY2(CopyVerify::copyFast(a, dir.filePath(QStringLiteral("fast/one.txt")), &error), qPrintable(error));
+        QCOMPARE(QFileInfo(dir.filePath(QStringLiteral("fast/one.txt"))).lastModified(), old);
+        QVERIFY(!QFileInfo::exists(dir.filePath(QStringLiteral("fast/one.txt.part"))));
+    }
+
+    void parallelCopyMatchesSerialByteForByte()
+    {
+        QTemporaryDir dir;
+        QList<CopyVerify::Job> serial, parallel;
+        for (int i = 0; i < 300; ++i) {
+            const QString rel = QStringLiteral("d%1/f%2.bin").arg(i % 7).arg(i);
+            put(dir.filePath(QStringLiteral("from/") + rel), QByteArray(i * 37 % 5000 + 1, char('a' + i % 26)));
+            const qint64 size = i * 37 % 5000 + 1;
+            serial.append({dir.filePath(QStringLiteral("from/") + rel), dir.filePath(QStringLiteral("one/") + rel), size});
+            parallel.append({dir.filePath(QStringLiteral("from/") + rel), dir.filePath(QStringLiteral("many/") + rel), size});
+        }
+        qint64 counted = 0;
+        int calls = 0;
+        QString error;
+        QVERIFY2(CopyVerify::copyMany(serial, 1, {}, nullptr, &error), qPrintable(error));
+        QVERIFY2(CopyVerify::copyMany(parallel, 8, [&](qint64 b) { counted += b; ++calls; }, nullptr, &error), qPrintable(error));
+        QCOMPARE(calls, 300);
+        qint64 expected = 0;
+        for (int i = 0; i < serial.size(); ++i) {
+            expected += serial[i].size;
+            const QByteArray want = CopyVerify::sha256(serial[i].from);
+            QCOMPARE(CopyVerify::sha256(serial[i].to), want);
+            QCOMPARE(CopyVerify::sha256(parallel[i].to), want);
+            QVERIFY(!QFileInfo::exists(parallel[i].to + QStringLiteral(".part")));
+        }
+        QCOMPARE(counted, expected);
+    }
+
+    void cancelMidCopyLeavesOnlyWholeFiles()
+    {
+        QTemporaryDir dir;
+        QList<CopyVerify::Job> jobs;
+        for (int i = 0; i < 200; ++i) {
+            put(dir.filePath(QStringLiteral("from/f%1.bin").arg(i)), QByteArray(2000 + i, 'z'));
+            jobs.append({dir.filePath(QStringLiteral("from/f%1.bin").arg(i)), dir.filePath(QStringLiteral("to/f%1.bin").arg(i)), 2000 + i});
+        }
+        std::atomic_bool stop{false};
+        int done = 0;
+        QString error = QStringLiteral("x");
+        QVERIFY(!CopyVerify::copyMany(jobs, 4, [&](qint64) { if (++done == 20) stop = true; }, &stop, &error));
+        QVERIFY(error.isEmpty()); // cancelled, not failed
+        QVERIFY(done < 200);
+        const QStringList left = QDir(dir.filePath(QStringLiteral("to"))).entryList(QDir::Files);
+        int whole = 0;
+        for (const QString& name : left) {
+            QVERIFY2(!name.endsWith(QLatin1String(".part")), qPrintable(name));
+            QCOMPARE(CopyVerify::sha256(dir.filePath(QStringLiteral("to/") + name)), CopyVerify::sha256(dir.filePath(QStringLiteral("from/") + name)));
+            ++whole;
+        }
+        QVERIFY(whole >= 20);
+        // the source is untouched
+        QCOMPARE(QDir(dir.filePath(QStringLiteral("from"))).entryList(QDir::Files).size(), 200);
+    }
+
+    void replaceIsAtomic()
+    {
+        QTemporaryDir dir;
+        const QString src = dir.filePath(QStringLiteral("src.bin"));
+        const QString dst = dir.filePath(QStringLiteral("dst.bin"));
+        put(src, QByteArray(300000, 's'));
+        put(dst, QByteArray(10, 'd'));
+        std::atomic_bool stop{false};
+        std::atomic_int missing{0};
+        std::thread watcher([&] {
+            while (!stop.load()) {
+                if (!QFileInfo::exists(dst))
+                    ++missing;
+            }
+        });
+        QString error;
+        bool allOk = true;
+        for (int i = 0; i < 100 && allOk; ++i)
+            allOk = CopyVerify::copyFile(src, dst, &error);
+        stop = true;
+        watcher.join();
+        QVERIFY2(allOk, qPrintable(error));
+        QCOMPARE(missing.load(), 0);
+        QCOMPARE(CopyVerify::sha256(dst), CopyVerify::sha256(src));
     }
 
     void copyTreeIsAllOrNothing()

@@ -6,6 +6,7 @@
 // read. Used by the save copies before each session, the cache's backup and restore, and the import
 // from XSEmu.
 
+#include <QList>
 #include <QString>
 #include <QStringList>
 
@@ -26,5 +27,19 @@ bool copyTree(const QString& from, const QString& to, const QStringList& skip = 
 bool copyFile(const QString& from, const QString& to, QString* error = nullptr);
 // The SHA-256 of a file, hex; empty when it cannot be read.
 QByteArray sha256(const QString& path);
+
+// Fast path for what can be made again (the shader cache): the system copies the file to <to>.part, size and
+// time are compared, and it is put in place in one step. No hash: a wrong byte on the disk would not show.
+// Never for saves or settings (those use copyFile / copyTree, which read the copy back).
+bool copyFast(const QString& from, const QString& to, QString* error = nullptr);
+struct Job {
+    QString from;
+    QString to;
+    qint64 size = 0;
+};
+// copyFast for each job, `threads` at a time (low disk priority). onFile(bytes) is called once per file done,
+// one call at a time. False with *error (empty when cancelled) at the first failure; what was copied stays, whole.
+bool copyMany(const QList<Job>& jobs, int threads, const std::function<void(qint64 bytes)>& onFile, const std::atomic_bool* cancel,
+              QString* error);
 
 }

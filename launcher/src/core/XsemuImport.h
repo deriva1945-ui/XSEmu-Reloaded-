@@ -56,6 +56,7 @@ struct Item {
     QStringList parts; // Saves: each save, as its path under `from` ("" for the whole folder)
     qint64 bytes = 0;
     int conflicts = 0;    // things here that differ from XSEmu's (kept as they are)
+    bool fast = false;    // Tree: what can be made again (the shader cache): copied several at a time, checked by size and time
     bool checked = true;  // marked at first: it steps on nothing and needs no choice
 };
 struct Plan {
