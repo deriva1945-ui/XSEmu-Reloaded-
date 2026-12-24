@@ -38,6 +38,7 @@ ModsCard::ModsCard(Services& services, bool manage, QWidget* parent)
 {
     m_count->setObjectName(QStringLiteral("modsCount"));
     addHeaderWidget(m_count);
+    setCard(true);
     setObjectName(QStringLiteral("modsCard"));
     setFooter(XT("A later mod wins a file two mods carry. The game's own folder is never changed."));
     connect(&m_s.settings, &AppSettings::changed, this, [this](const QString& key) {
@@ -88,14 +89,14 @@ void ModsCard::refresh()
                                : XT("Pick a runner for this game to play its mods."),
                         Label::Style::Small, runner && !loads && !plan.mods.isEmpty() ? Theme::Role::Warning : Theme::Role::Text2);
     how->setObjectName(QStringLiteral("modsHow"));
-    how->setContentsMargins(16, 12, 16, 12);
+    how->setContentsMargins(22, 12, 22, 12);
     add(how);
     // XSEmu Reloaded: a change while the game plays touches nothing of the run; it is for the next Play
     if (m_s.emulator.isActive() && m_s.emulator.game().titleId() == id) {
         auto* playing = wrapped(XT("The game is playing: what you change here takes effect at the next Play. The files in place for this run stay until it ends."),
                                 Label::Style::Small, Theme::Role::Warning);
         playing->setObjectName(QStringLiteral("modsWhilePlaying"));
-        playing->setContentsMargins(16, 12, 16, 12);
+        playing->setContentsMargins(22, 12, 22, 12);
         add(playing);
     }
     // XSEmu Reloaded: larp's own loader against these mods (name clashes, the global folder, winmm.dll
@@ -115,7 +116,7 @@ void ModsCard::refresh()
         if (!warnings.isEmpty()) {
             auto* warn = wrapped(warnings.join(QLatin1Char('\n')), Label::Style::Small, Theme::Role::Warning);
             warn->setObjectName(QStringLiteral("modsLoaderWarnings"));
-            warn->setContentsMargins(16, 12, 16, 12);
+            warn->setContentsMargins(22, 12, 22, 12);
             add(warn);
         }
     }
@@ -129,7 +130,7 @@ void ModsCard::refresh()
                                        : XT("No mods for this game yet. Add one on the Mods page."),
                               Label::Style::Small, Theme::Role::Text3);
         empty->setObjectName(QStringLiteral("modsEmpty"));
-        empty->setContentsMargins(16, 12, 16, 12);
+        empty->setContentsMargins(22, 12, 22, 12);
         add(empty);
         return;
     }
@@ -161,7 +162,7 @@ void ModsCard::refresh()
         auto* row = new QWidget;
         row->setObjectName(QStringLiteral("mod-") + mod->id);
         auto* h = new QHBoxLayout(row);
-        h->setContentsMargins(16, 10, 12, 10);
+        h->setContentsMargins(22, 10, 22, 10);
         h->setSpacing(12);
         auto* icon = new IconView(mod->plugin ? QStringLiteral("chip") : QStringLiteral("mods"), slot.enabled ? Theme::Role::Text2 : Theme::Role::Text3, 18);
         icon->setFixedSize(18, 18);

@@ -2,6 +2,7 @@
 
 #include "RunnerManager.h"
 
+#include <QThread>
 #include <QCryptographicHash>
 #include <QFile>
 #include <QObject>
@@ -9,6 +10,8 @@
 #include <QProcessEnvironment>
 #include <QSet>
 
+#include <atomic>
+#include <memory>
 #include <functional>
 
 class ProcessTree;
@@ -117,6 +120,10 @@ private:
     void fetchNugetRuntime(const QString& stagingDir);
     void finishInstall(const QString& appDir);
     void log(const QString& line);
+    // Runs work off the UI thread, then `then` here with the error it returned (empty: none). work must
+    // give up when the flag is set: cancel() and the destructor set it and wait.
+    void inBackground(std::function<QString(const std::atomic_bool&)> work, std::function<void(const QString&)> then);
+    void stopBackground();
 
     RunnerSpec m_spec;
     QString m_dir;
@@ -139,4 +146,7 @@ private:
     bool m_cancelled = false;
     bool m_done = false;
     bool m_laidUpdate = false;
+    bool m_triedKept = false; // the kept download (VodkaVersions::keptDownload) was tried
+    QThread* m_worker = nullptr;
+    std::shared_ptr<std::atomic_bool> m_workerStop;
 };

@@ -12,6 +12,8 @@ upstream XSEmu's `THIRD_PARTY.md` at `56518da0`. Merging upstream v0.7.3 (`78213
 choice: the runners upstream added since (Clancy, VODKA, jaxe, larp (Community, AMD), larp GIMZZY
 4.0.0) are not in Reloaded's catalog, and their rows are in upstream's `THIRD_PARTY.md` at `78213461`.
 On 2026-12-11 VODKA came back to Reloaded's catalog, and since 2026-12-15 it is pinned at v0.7.6 (its row below).
+Since 2026-12-24 it is marked withdrawn: GitHub took its repository down (HTTP 451) and its author's own sites are
+offline, so the launcher no longer downloads it; a copy already installed keeps running.
 
 The XCL-based Core (`crates/`) and the VIctory-NVIDIA import (`core/`) were removed on 2026-12-02,
 and their entries with them; `git show 987651c:THIRD_PARTY.md` has the list as it was. The new

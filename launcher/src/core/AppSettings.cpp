@@ -570,6 +570,17 @@ void AppSettings::clearXclDefault(const QString& tomlKey)
     emit changed(key);
 }
 
+QVariant AppSettings::stored(const QString& key) const { return m_settings->value(key); }
+
+void AppSettings::forget(const QString& key)
+{
+    if (!m_settings->contains(key))
+        return;
+    m_settings->remove(key);
+    m_settings->sync();
+    emit changed(key);
+}
+
 QString AppSettings::emulatorPathOverride() const { return read(Key::EmulatorPath).toString(); }
 void AppSettings::setEmulatorPathOverride(const QString& path) { write(Key::EmulatorPath, path); }
 

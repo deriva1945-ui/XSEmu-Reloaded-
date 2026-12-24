@@ -5,6 +5,7 @@
 #include "SaveStore.h"
 #include "SaveWgs.h"
 
+#include <QDateTime>
 #include <QDir>
 #include <QDirIterator>
 #include <QFileInfo>
@@ -163,6 +164,7 @@ std::optional<QList<Saves::Snapshot>> SaveImport::read(const QString& path, cons
     QString shareError;
     if (auto share = SaveArchive::read(path, progress, &shareError))
         return QList<Saves::Snapshot>{std::move(share->snapshot)};
+    const QDateTime started = QDateTime::currentDateTime().addSecs(-2); // some disks count time in steps of 2 s
     QTemporaryDir stage;
     if (!stage.isValid())
         return reject(error, u"Could not create a temporary folder for the save ZIP."_s);
@@ -170,5 +172,14 @@ std::optional<QList<Saves::Snapshot>> SaveImport::read(const QString& path, cons
         return std::nullopt;
     if (QFileInfo::exists(stage.filePath(u"manifest.json"_s)))
         return reject(error, shareError);
-    return readFolder(stage.path(), error);
+    auto saves = readFolder(stage.path(), error);
+    // a slot's date is its folder's, and here that is the moment it was unpacked; an export's own index
+    // (SaveWgs) does say when, always before that
+    if (saves) {
+        for (auto& save : *saves) {
+            if (save.modified >= started)
+                save.modified = {};
+        }
+    }
+    return saves;
 }

@@ -1,0 +1,516 @@
+#1
+es: Ahora mismo
+fr: À l'instant
+de: Gerade eben
+it: Proprio ora
+pt: Agora mesmo
+pl: Przed chwilą
+ru: Только что
+ja: たった今
+ko: 방금
+zh: 刚刚
+tw: 剛剛
+#2
+es: hace %1 min
+fr: il y a %1 min
+de: vor %1 Min.
+it: %1 min fa
+pt: há %1 min
+pl: %1 min temu
+ru: %1 мин назад
+ja: %1 分前
+ko: %1분 전
+zh: %1 分钟前
+tw: %1 分鐘前
+#3
+es: hace %1 h
+fr: il y a %1 h
+de: vor %1 Std.
+it: %1 h fa
+pt: há %1 h
+pl: %1 godz. temu
+ru: %1 ч назад
+ja: %1 時間前
+ko: %1시간 전
+zh: %1 小时前
+tw: %1 小時前
+#4
+es: Ayer
+fr: Hier
+de: Gestern
+it: Ieri
+pt: Ontem
+pl: Wczoraj
+ru: Вчера
+ja: 昨日
+ko: 어제
+zh: 昨天
+tw: 昨天
+#5
+es: hace %1 días
+fr: il y a %1 jours
+de: vor %1 Tagen
+it: %1 giorni fa
+pt: há %1 dias
+pl: %1 dni temu
+ru: %1 дн. назад
+ja: %1 日前
+ko: %1일 전
+zh: %1 天前
+tw: %1 天前
+#6
+es: Se usó la descarga de %1 guardada en este PC.
+fr: Le téléchargement de %1 gardé sur ce PC a été utilisé.
+de: Der auf diesem PC aufbewahrte Download von %1 wurde verwendet.
+it: È stato usato il download di %1 conservato su questo PC.
+pt: Foi usado o download de %1 guardado neste PC.
+pl: Użyto pobranego pliku %1 zachowanego na tym komputerze.
+ru: Использована загрузка %1, сохранённая на этом ПК.
+ja: この PC に残していた %1 のダウンロードを使いました。
+ko: 이 PC에 보관된 %1 다운로드를 사용했습니다.
+zh: 使用了此电脑上保留的 %1 下载文件。
+tw: 使用了這台電腦上保留的 %1 下載檔案。
+#7
+es: La descarga de %1 guardada en este PC no se pudo usar (%2): se descarga otra vez.
+fr: Le téléchargement de %1 gardé sur ce PC n'a pas pu être utilisé (%2) : nouveau téléchargement.
+de: Der auf diesem PC aufbewahrte Download von %1 war nicht verwendbar (%2): Er wird erneut heruntergeladen.
+it: Il download di %1 conservato su questo PC non era utilizzabile (%2): viene scaricato di nuovo.
+pt: O download de %1 guardado neste PC não pôde ser usado (%2): baixando de novo.
+pl: Nie udało się użyć pobranego pliku %1 zachowanego na tym komputerze (%2): pobieranie od nowa.
+ru: Загрузку %1, сохранённую на этом ПК, использовать не удалось (%2): скачивается заново.
+ja: この PC に残していた %1 のダウンロードは使えませんでした（%2）。もう一度ダウンロードします。
+ko: 이 PC에 보관된 %1 다운로드를 사용할 수 없어(%2) 다시 다운로드합니다.
+zh: 此电脑上保留的 %1 下载文件无法使用（%2），正在重新下载。
+tw: 這台電腦上保留的 %1 下載檔案無法使用（%2），正在重新下載。
+#8
+es: Buscar juegos
+fr: Rechercher des jeux
+de: Spiele suchen
+it: Cerca giochi
+pt: Buscar jogos
+pl: Szukaj gier
+ru: Поиск игр
+ja: ゲームを検索
+ko: 게임 검색
+zh: 搜索游戏
+tw: 搜尋遊戲
+#9
+es: La descarga de esta versión sigue en este PC: se comprueba y se vuelve a usar en vez de descargarla.
+fr: Le téléchargement de cette version est encore sur ce PC : il est vérifié et réutilisé au lieu d'être téléchargé de nouveau.
+de: Der Download dieser Version liegt noch auf diesem PC: Er wird geprüft und wiederverwendet, statt neu geladen zu werden.
+it: Il download di questa versione è ancora su questo PC: viene verificato e riusato invece di scaricarlo.
+pt: O download desta versão ainda está neste PC: ele é verificado e reutilizado em vez de baixado de novo.
+pl: Pobrany plik tej wersji nadal jest na tym komputerze: zostanie sprawdzony i użyty ponownie zamiast pobierania.
+ru: Загрузка этой версии ещё есть на этом ПК: она будет проверена и использована снова вместо скачивания.
+ja: このバージョンのダウンロードはまだこの PC にあります。ダウンロードし直さず、確認してから再利用します。
+ko: 이 버전의 다운로드가 아직 이 PC에 있습니다. 다시 받지 않고 확인한 뒤 재사용합니다.
+zh: 此版本的下载文件仍在这台电脑上：将校验后再次使用，无需重新下载。
+tw: 此版本的下載檔案仍在這台電腦上：會先驗證再重複使用，不必重新下載。
+#10
+es: Copias
+fr: Copies
+de: Kopien
+it: Copie
+pt: Cópias
+pl: Kopie
+ru: Копии
+ja: コピー
+ko: 복사본
+zh: 副本
+tw: 副本
+#11
+es: Exportar e importar
+fr: Exporter et importer
+de: Export und Import
+it: Esporta e importa
+pt: Exportar e importar
+pl: Eksport i import
+ru: Экспорт и импорт
+ja: エクスポートとインポート
+ko: 내보내기 및 가져오기
+zh: 导出和导入
+tw: 匯出與匯入
+#12
+es: Dónde están
+fr: Emplacements
+de: Speicherorte
+it: Dove sono
+pt: Onde estão
+pl: Gdzie są
+ru: Где они
+ja: 保存場所
+ko: 저장 위치
+zh: 所在位置
+tw: 所在位置
+#13
+es: Un archivo con las partidas de todos los runners, para guardarlo o llevarlo a otro PC. No se sube nada.
+fr: Un fichier avec les sauvegardes de tous les runners, à garder ou à emporter sur un autre PC. Rien n'est envoyé en ligne.
+de: Eine Datei mit den Spielständen aller Runner, zum Aufbewahren oder für einen anderen PC. Nichts wird hochgeladen.
+it: Un file con i salvataggi di tutti i runner, da conservare o portare su un altro PC. Non viene caricato nulla online.
+pt: Um arquivo com os saves de todos os runners, para guardar ou levar a outro PC. Nada é enviado.
+pl: Jeden plik z zapisami wszystkich runnerów, do zachowania lub przeniesienia na inny komputer. Nic nie jest wysyłane.
+ru: Один файл с сохранениями всех раннеров, чтобы хранить или перенести на другой ПК. Ничего не отправляется.
+ja: すべてのランナーのセーブを 1 つのファイルにまとめます。保管用にも、別の PC への移動用にも使えます。何もアップロードされません。
+ko: 모든 러너의 세이브를 담은 파일 하나로, 보관하거나 다른 PC로 옮길 수 있습니다. 아무것도 업로드되지 않습니다.
+zh: 一个包含所有运行器存档的文件，可保留或带到另一台电脑。不会上传任何内容。
+tw: 一個包含所有執行器存檔的檔案，可保留或帶到另一台電腦。不會上傳任何內容。
+#14
+es: Desde uno de esos archivos, un ZIP de partidas o una carpeta. Antes se copian las partidas de aquí, y eliges qué hacer con cada ranura distinta.
+fr: Depuis un de ces fichiers, un ZIP de sauvegardes ou un dossier. Les sauvegardes d'ici sont d'abord copiées, et vous choisissez quoi faire de chaque emplacement différent.
+de: Aus einer dieser Dateien, einem Spielstand-ZIP oder einem Ordner. Die Spielstände hier werden zuerst kopiert, und du entscheidest bei jedem abweichenden Slot.
+it: Da uno di questi file, da uno ZIP di salvataggi o da una cartella. I salvataggi presenti vengono prima copiati, e scegli cosa fare con ogni slot diverso.
+pt: De um desses arquivos, de um ZIP de saves ou de uma pasta. Os saves daqui são copiados antes, e você escolhe o que fazer com cada slot diferente.
+pl: Z takiego pliku, z ZIP-a z zapisami lub z folderu. Zapisy stąd są najpierw kopiowane, a ty wybierasz, co zrobić z każdym innym slotem.
+ru: Из такого файла, ZIP с сохранениями или папки. Сначала копируются здешние сохранения, и вы решаете, что делать с каждым отличающимся слотом.
+ja: そのファイル、セーブの ZIP、またはフォルダーから取り込みます。先にここのセーブをコピーし、内容が違うスロットごとにどうするかを選べます。
+ko: 그런 파일, 세이브 ZIP 또는 폴더에서 가져옵니다. 먼저 여기 세이브를 복사하고, 내용이 다른 슬롯마다 어떻게 할지 고릅니다.
+zh: 从此类文件、存档 ZIP 或文件夹导入。会先复制这里的存档，并由你决定如何处理每个不同的存档位。
+tw: 從這類檔案、存檔 ZIP 或資料夾匯入。會先複製這裡的存檔，並由你決定如何處理每個不同的存檔位。
+#15
+es: Aún no hay copias. Se hace una antes de cada sesión, antes de sustituir una partida y antes de importar.
+fr: Pas encore de copies. Une copie est faite avant chaque session, avant de remplacer une sauvegarde et avant un import.
+de: Noch keine Kopien. Vor jeder Sitzung, vor dem Ersetzen eines Spielstands und vor einem Import wird eine angelegt.
+it: Ancora nessuna copia. Ne viene fatta una prima di ogni sessione, prima di sostituire un salvataggio e prima di importare.
+pt: Ainda não há cópias. Uma é feita antes de cada sessão, antes de substituir um save e antes de importar.
+pl: Nie ma jeszcze kopii. Powstaje przed każdą sesją, przed zastąpieniem zapisu i przed importem.
+ru: Копий пока нет. Копия делается перед каждой сессией, перед заменой сохранения и перед импортом.
+ja: コピーはまだありません。セッションの前、セーブを置き換える前、インポートの前に作られます。
+ko: 아직 복사본이 없습니다. 세션 전, 세이브를 바꾸기 전, 가져오기 전에 만들어집니다.
+zh: 还没有副本。每次游玩前、替换存档前和导入前都会创建一份。
+tw: 還沒有副本。每次遊玩前、取代存檔前和匯入前都會建立一份。
+#16
+es: Copias de ranuras sueltas
+fr: Copies d'emplacements isolés
+de: Kopien einzelner Slots
+it: Copie di singoli slot
+pt: Cópias de slots avulsos
+pl: Kopie pojedynczych slotów
+ru: Копии отдельных слотов
+ja: スロットごとのコピー
+ko: 개별 슬롯 복사본
+zh: 单个存档位的副本
+tw: 單一存檔位的副本
+#17
+es: Aún sin carpeta
+fr: Pas encore de dossier
+de: Noch kein Ordner
+it: Ancora nessuna cartella
+pt: Ainda sem pasta
+pl: Brak folderu
+ru: Папки пока нет
+ja: フォルダーはまだありません
+ko: 아직 폴더 없음
+zh: 还没有文件夹
+tw: 還沒有資料夾
+#18
+es: Solo se lee
+fr: Lecture seule
+de: Nur gelesen
+it: Solo lettura
+pt: Só leitura
+pl: Tylko odczyt
+ru: Только чтение
+ja: 読み取りのみ
+ko: 읽기만 함
+zh: 仅读取
+tw: 僅讀取
+#19
+es: Se juega y se guarda aquí
+fr: Joué et sauvegardé ici
+de: Hier wird gespielt und gespeichert
+it: Si gioca e si salva qui
+pt: Joga e salva aqui
+pl: Tu się gra i zapisuje
+ru: Здесь играют и сохраняют
+ja: ここでプレイして保存
+ko: 여기서 플레이하고 저장
+zh: 在此游玩并保存
+tw: 在此遊玩並儲存
+#20
+es: Copias del lanzador
+fr: Copies du lanceur
+de: Kopien des Launchers
+it: Copie del launcher
+pt: Cópias do inicializador
+pl: Kopie launchera
+ru: Копии лаунчера
+ja: ランチャーのコピー
+ko: 런처의 복사본
+zh: 启动器的副本
+tw: 啟動器的副本
+#21
+es: Estas ranuras son distintas aquí
+fr: Ces emplacements sont différents ici
+de: Diese Slots sind hier anders
+it: Questi slot qui sono diversi
+pt: Estes slots são diferentes aqui
+pl: Te sloty są tutaj inne
+ru: Эти слоты здесь отличаются
+ja: これらのスロットはここの内容と違います
+ko: 이 슬롯들은 여기와 다릅니다
+zh: 这些存档位与这里的不同
+tw: 這些存檔位與這裡的不同
+#22
+es: Elige con cuál se queda %1 en cada ranura. La más nueva se marca cuando se conocen las dos fechas. Antes se copia lo que hay aquí, y el archivo no se cambia.
+fr: Choisissez ce que %1 garde pour chaque emplacement. Le plus récent est marqué quand les deux dates sont connues. Ce qui est ici est d'abord copié, et le fichier n'est pas modifié.
+de: Wähle, welchen Stand %1 je Slot behält. Der neueste ist markiert, wenn beide Daten bekannt sind. Was hier liegt, wird zuerst kopiert, und die Datei bleibt unverändert.
+it: Scegli quale tiene %1 per ogni slot. Il più recente è segnato quando si conoscono entrambe le date. Ciò che c'è qui viene prima copiato, e il file non viene modificato.
+pt: Escolha qual %1 mantém em cada slot. O mais novo é marcado quando as duas datas são conhecidas. O que está aqui é copiado antes, e o arquivo não é alterado.
+pl: Wybierz, który zapis %1 zachowa w każdym slocie. Najnowszy jest oznaczony, gdy znane są obie daty. To, co jest tutaj, zostanie najpierw skopiowane, a plik się nie zmieni.
+ru: Выберите, что %1 оставит в каждом слоте. Самое новое отмечено, если известны обе даты. То, что есть здесь, сначала копируется, а файл не меняется.
+ja: スロットごとに %1 に残すほうを選んでください。両方の日時が分かる場合は新しいほうに印が付きます。先にここのセーブをコピーし、ファイルは変更しません。
+ko: 슬롯마다 %1에 남길 것을 고르세요. 두 날짜를 모두 알면 최신 항목이 표시됩니다. 여기 있는 것은 먼저 복사되며 파일은 바뀌지 않습니다.
+zh: 为每个存档位选择 %1 保留哪一个。两个日期都已知时会标出最新的。会先复制这里的内容，文件不会改动。
+tw: 為每個存檔位選擇 %1 保留哪一個。兩個日期都已知時會標出最新的。會先複製這裡的內容，檔案不會變更。
+#23
+es: la más nueva
+fr: la plus récente
+de: der neueste
+it: il più recente
+pt: o mais novo
+pl: najnowszy
+ru: самое новое
+ja: 新しいほう
+ko: 최신
+zh: 最新
+tw: 最新
+#24
+es: En el archivo: %1
+fr: Dans le fichier : %1
+de: In der Datei: %1
+it: Nel file: %1
+pt: No arquivo: %1
+pl: W pliku: %1
+ru: В файле: %1
+ja: ファイル内: %1
+ko: 파일: %1
+zh: 文件中：%1
+tw: 檔案中：%1
+#25
+es: En este PC: %1
+fr: Sur ce PC : %1
+de: Auf diesem PC: %1
+it: Su questo PC: %1
+pt: Neste PC: %1
+pl: Na tym komputerze: %1
+ru: На этом ПК: %1
+ja: この PC: %1
+ko: 이 PC: %1
+zh: 此电脑上：%1
+tw: 這台電腦上：%1
+#26
+es: La del archivo
+fr: Celle du fichier
+de: Aus der Datei
+it: Quello del file
+pt: O do arquivo
+pl: Z pliku
+ru: Из файла
+ja: ファイルのもの
+ko: 파일의 것
+zh: 文件中的
+tw: 檔案中的
+#27
+es: La mía
+fr: La mienne
+de: Meiner
+it: Il mio
+pt: O meu
+pl: Mój
+ru: Моё
+ja: 自分のもの
+ko: 내 것
+zh: 我的
+tw: 我的
+#28
+es: No se cambió nada: las partidas de %1 siguen como estaban.
+fr: Rien n'a changé : les sauvegardes de %1 restent telles quelles.
+de: Nichts wurde geändert: Die Spielstände von %1 bleiben, wie sie waren.
+it: Non è cambiato nulla: i salvataggi di %1 restano com'erano.
+pt: Nada mudou: os saves de %1 continuam como estavam.
+pl: Nic się nie zmieniło: zapisy %1 pozostają bez zmian.
+ru: Ничего не изменено: сохранения %1 остались прежними.
+ja: 何も変更していません。%1 のセーブは元のままです。
+ko: 바뀐 것이 없습니다. %1의 세이브는 그대로입니다.
+zh: 没有任何更改：%1 的存档保持原样。
+tw: 沒有任何變更：%1 的存檔保持原樣。
+#29
+es: Importado a %1. Ranuras puestas: %2. Sin tocar: %3.
+fr: Importé dans %1. Emplacements ajoutés : %2. Laissés tels quels : %3.
+de: In %1 importiert. Übernommene Slots: %2. Unverändert: %3.
+it: Importato in %1. Slot inseriti: %2. Lasciati com'erano: %3.
+pt: Importado para %1. Slots colocados: %2. Sem alteração: %3.
+pl: Zaimportowano do %1. Wstawione sloty: %2. Bez zmian: %3.
+ru: Импортировано в %1. Добавлено слотов: %2. Без изменений: %3.
+ja: %1 にインポートしました。入れたスロット: %2。そのままのスロット: %3。
+ko: %1에 가져왔습니다. 넣은 슬롯: %2. 그대로 둔 슬롯: %3.
+zh: 已导入到 %1。放入的存档位：%2。保持原样：%3。
+tw: 已匯入到 %1。放入的存檔位：%2。保持原樣：%3。
+#30
+es: Importando partidas
+fr: Importation des sauvegardes
+de: Spielstände werden importiert
+it: Importazione dei salvataggi
+pt: Importando saves
+pl: Importowanie zapisów
+ru: Импорт сохранений
+ja: セーブをインポート中
+ko: 세이브 가져오는 중
+zh: 正在导入存档
+tw: 正在匯入存檔
+#31
+es: Como viene
+fr: D'origine
+de: Standard
+it: Predefinito
+pt: Padrão
+pl: Domyślne
+ru: По умолчанию
+ja: 初期設定
+ko: 기본값
+zh: 默认
+tw: 預設
+#32
+es: 1 ajuste avanzado oculto
+fr: 1 réglage avancé masqué
+de: 1 erweiterte Einstellung ausgeblendet
+it: 1 impostazione avanzata nascosta
+pt: 1 configuração avançada oculta
+pl: Ukryte ustawienia zaawansowane: 1
+ru: Скрыто расширенных настроек: 1
+ja: 詳細設定 1 件を非表示
+ko: 고급 설정 1개 숨김
+zh: 已隐藏 1 项高级设置
+tw: 已隱藏 1 項進階設定
+#33
+es: %1 ajustes avanzados ocultos
+fr: %1 réglages avancés masqués
+de: %1 erweiterte Einstellungen ausgeblendet
+it: %1 impostazioni avanzate nascoste
+pt: %1 configurações avançadas ocultas
+pl: Ukryte ustawienia zaawansowane: %1
+ru: Скрыто расширенных настроек: %1
+ja: 詳細設定 %1 件を非表示
+ko: 고급 설정 %1개 숨김
+zh: 已隐藏 %1 项高级设置
+tw: 已隱藏 %1 項進階設定
+#34
+es: No cabe: quedan %1 libres. Libera espacio o desmarca algo.
+fr: Pas assez de place : %1 libres. Libérez de l'espace ou décochez un élément.
+de: Es passt nicht: %1 frei. Gib Speicherplatz frei oder wähle etwas ab.
+it: Non ci sta: %1 liberi. Libera spazio o deseleziona qualcosa.
+pt: Não cabe: %1 livres. Libere espaço ou desmarque algo.
+pl: Nie zmieści się: wolne %1. Zwolnij miejsce lub coś odznacz.
+ru: Не помещается: свободно %1. Освободите место или снимите часть отметок.
+ja: 空き容量が足りません（空き %1）。容量を空けるか、選択を減らしてください。
+ko: 공간이 부족합니다. 남은 공간 %1. 공간을 확보하거나 선택을 줄이세요.
+zh: 空间不足：剩余 %1。请释放空间或取消勾选部分内容。
+tw: 空間不足：剩餘 %1。請釋放空間或取消勾選部分內容。
+#35
+es: larp (Community) publica su versión de Windows para GPU NVIDIA
+fr: larp (Community) publie sa version Windows pour les GPU NVIDIA
+de: larp (Community) veröffentlicht seine Windows-Version für NVIDIA-GPUs
+it: larp (Community) pubblica la sua versione Windows per GPU NVIDIA
+pt: larp (Community) publica sua versão de Windows para GPUs NVIDIA
+pl: larp (Community) publikuje wersję na Windows dla kart NVIDIA
+ru: larp (Community) выпускает версию для Windows под видеокарты NVIDIA
+ja: larp (Community) は NVIDIA GPU 向けに Windows 版を公開しています
+ko: larp (Community)는 NVIDIA GPU용 Windows 버전을 배포합니다
+zh: larp (Community) 发布的是面向 NVIDIA 显卡的 Windows 版本
+tw: larp (Community) 發布的是針對 NVIDIA 顯示卡的 Windows 版本
+#36
+es: LarpCity publica esta compilación para tarjetas AMD Radeon
+fr: LarpCity publie cette version pour les cartes AMD Radeon
+de: LarpCity veröffentlicht diesen Build für AMD-Radeon-Karten
+it: LarpCity pubblica questa build per schede AMD Radeon
+pt: LarpCity publica esta compilação para placas AMD Radeon
+pl: LarpCity publikuje tę kompilację dla kart AMD Radeon
+ru: LarpCity выпускает эту сборку для карт AMD Radeon
+ja: LarpCity はこのビルドを AMD Radeon 向けに公開しています
+ko: LarpCity는 이 빌드를 AMD Radeon 카드용으로 배포합니다
+zh: LarpCity 发布的此版本面向 AMD Radeon 显卡
+tw: LarpCity 發布的此版本針對 AMD Radeon 顯示卡
+#37
+es: VODKA se hace y se prueba sobre todo para tarjetas NVIDIA GeForce RTX; la compatibilidad con AMD Radeon es experimental
+fr: VODKA est conçu et testé surtout pour les cartes NVIDIA GeForce RTX ; la prise en charge d'AMD Radeon est expérimentale
+de: VODKA wird vor allem für NVIDIA-GeForce-RTX-Karten gebaut und getestet; die Unterstützung für AMD Radeon ist experimentell
+it: VODKA è sviluppato e testato soprattutto per schede NVIDIA GeForce RTX; il supporto ad AMD Radeon è sperimentale
+pt: VODKA é feito e testado principalmente para placas NVIDIA GeForce RTX; o suporte a AMD Radeon é experimental
+pl: VODKA powstaje i jest testowana głównie dla kart NVIDIA GeForce RTX; obsługa AMD Radeon jest eksperymentalna
+ru: VODKA создаётся и проверяется в основном на картах NVIDIA GeForce RTX; поддержка AMD Radeon экспериментальная
+ja: VODKA は主に NVIDIA GeForce RTX 向けに開発、テストされています。AMD Radeon への対応は試験的です
+ko: VODKA는 주로 NVIDIA GeForce RTX 카드용으로 제작되고 테스트되며, AMD Radeon 지원은 실험적입니다
+zh: VODKA 主要针对 NVIDIA GeForce RTX 显卡开发和测试；对 AMD Radeon 的支持为实验性
+tw: VODKA 主要針對 NVIDIA GeForce RTX 顯示卡開發與測試；對 AMD Radeon 的支援為實驗性質
+#38
+es: la GPU de este PC
+fr: le GPU de ce PC
+de: die GPU dieses PCs
+it: la GPU di questo PC
+pt: a GPU deste PC
+pl: karta graficzna tego komputera
+ru: видеокарта этого ПК
+ja: この PC の GPU
+ko: 이 PC의 GPU
+zh: 此电脑的显卡
+tw: 這台電腦的顯示卡
+#39
+es: Recomendado para GPU con poca VRAM: %1 tiene %2 de VRAM, y %3.
+fr: Recommandé pour les GPU avec peu de VRAM : %1 a %2 de VRAM, et %3.
+de: Empfohlen für GPUs mit wenig VRAM: %1 hat %2 VRAM, und %3.
+it: Consigliato per GPU con poca VRAM: %1 ha %2 di VRAM, e %3.
+pt: Recomendado para GPUs com pouca VRAM: %1 tem %2 de VRAM, e %3.
+pl: Zalecany dla kart z małą ilością VRAM: %1 ma %2 VRAM, a %3.
+ru: Рекомендуется для видеокарт с малым объёмом VRAM: у %1 %2 VRAM, и %3.
+ja: VRAM の少ない GPU におすすめ: %1 の VRAM は %2 です。%3。
+ko: VRAM이 적은 GPU에 추천: %1의 VRAM은 %2입니다. %3.
+zh: 推荐用于显存较小的显卡：%1 有 %2 显存，且 %3。
+tw: 推薦給顯示記憶體較小的顯示卡：%1 有 %2 顯示記憶體，且 %3。
+#40
+es: Recomendado para %1: %2.%3
+fr: Recommandé pour %1 : %2.%3
+de: Empfohlen für %1: %2.%3
+it: Consigliato per %1: %2.%3
+pt: Recomendado para %1: %2.%3
+pl: Zalecany dla %1: %2.%3
+ru: Рекомендуется для %1: %2.%3
+ja: %1 におすすめ: %2。%3
+ko: %1에 추천: %2.%3
+zh: 推荐用于 %1：%2。%3
+tw: 推薦給 %1：%2。%3
+#41
+es: Aún no se puede instalar en este PC ningún runner para GPU %1. Elige uno en la página Runners.%2
+fr: Aucun runner pour GPU %1 ne peut encore être installé sur ce PC. Choisissez-en un sur la page Runners.%2
+de: Auf diesem PC lässt sich noch kein Runner für %1-GPUs installieren. Wähle einen auf der Seite Runner.%2
+it: Nessun runner per GPU %1 è ancora installabile su questo PC. Scegline uno nella pagina Runner.%2
+pt: Ainda não é possível instalar neste PC um runner para GPUs %1. Escolha um na página Runners.%2
+pl: Na tym komputerze nie można jeszcze zainstalować runnera dla kart %1. Wybierz któryś na stronie Runnery.%2
+ru: На этот ПК пока нельзя установить раннер для видеокарт %1. Выберите его на странице «Раннеры».%2
+ja: %1 の GPU 用ランナーは、まだこの PC にインストールできません。「ランナー」ページで選んでください。%2
+ko: 아직 이 PC에 %1 GPU용 러너를 설치할 수 없습니다. 러너 페이지에서 고르세요.%2
+zh: 这台电脑上还无法安装适用于 %1 显卡的运行器。请在“运行器”页面选择一个。%2
+tw: 這台電腦上還無法安裝適用於 %1 顯示卡的執行器。請在「執行器」頁面選擇一個。%2
+#42
+es: No se pudo identificar la GPU, así que no se recomienda ningún runner. Elige uno en la página Runners.
+fr: Le GPU n'a pas pu être identifié, aucun runner n'est donc recommandé. Choisissez-en un sur la page Runners.
+de: Die GPU wurde nicht erkannt, daher wird kein Runner empfohlen. Wähle einen auf der Seite Runner.
+it: Non è stato possibile identificare la GPU, quindi non viene consigliato nessun runner. Scegline uno nella pagina Runner.
+pt: Não foi possível identificar a GPU, então nenhum runner é recomendado. Escolha um na página Runners.
+pl: Nie udało się rozpoznać karty graficznej, więc żaden runner nie jest zalecany. Wybierz któryś na stronie Runnery.
+ru: Видеокарту определить не удалось, поэтому раннер не рекомендуется. Выберите его на странице «Раннеры».
+ja: GPU を識別できなかったため、おすすめのランナーはありません。「ランナー」ページで選んでください。
+ko: GPU를 식별할 수 없어 추천하는 러너가 없습니다. 러너 페이지에서 고르세요.
+zh: 无法识别显卡，因此没有推荐的运行器。请在“运行器”页面选择一个。
+tw: 無法識別顯示卡，因此沒有推薦的執行器。請在「執行器」頁面選擇一個。
+#43
+es: Los runners están ajustados para GPU AMD o NVIDIA, así que no se recomienda ninguno para %1. Elige uno en la página Runners.
+fr: Les runners sont réglés pour les GPU AMD ou NVIDIA, aucun n'est donc recommandé pour %1. Choisissez-en un sur la page Runners.
+de: Die Runner sind auf AMD- oder NVIDIA-GPUs abgestimmt, daher wird für %1 keiner empfohlen. Wähle einen auf der Seite Runner.
+it: I runner sono ottimizzati per GPU AMD o NVIDIA, quindi nessuno è consigliato per %1. Scegline uno nella pagina Runner.
+pt: Os runners são ajustados para GPUs AMD ou NVIDIA, então nenhum é recomendado para %1. Escolha um na página Runners.
+pl: Runnery są dostrojone do kart AMD lub NVIDIA, więc dla %1 żaden nie jest zalecany. Wybierz któryś na stronie Runnery.
+ru: Раннеры настроены под видеокарты AMD или NVIDIA, поэтому для %1 ни один не рекомендуется. Выберите его на странице «Раннеры».
+ja: ランナーは AMD または NVIDIA の GPU 向けに調整されているため、%1 におすすめのものはありません。「ランナー」ページで選んでください。
+ko: 러너는 AMD 또는 NVIDIA GPU에 맞춰져 있어 %1에 추천하는 것이 없습니다. 러너 페이지에서 고르세요.
+zh: 运行器针对 AMD 或 NVIDIA 显卡调校，因此没有推荐给 %1 的。请在“运行器”页面选择一个。
+tw: 執行器針對 AMD 或 NVIDIA 顯示卡調校，因此沒有推薦給 %1 的。請在「執行器」頁面選擇一個。

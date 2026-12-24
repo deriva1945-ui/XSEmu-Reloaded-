@@ -387,10 +387,10 @@ private slots:
         QCOMPARE(RunnerManager::specForEntry(larp(), other).assetSha256, other.sha256);
     }
 
-    // XSEmu Reloaded: VODKA's package is completed with files fetched for its pinned release (the Agility
-    // SDK): a first install stays on the pin even when a newer verified release is known; an update of
-    // an installed copy is still offered. larp, with nothing fetched, takes the newest.
-    void aFreshVodkaInstallStaysOnItsPin()
+    // XSEmu Reloaded: VODKA is withdrawn (its home is gone), so even with a newer release remembered from
+    // before nothing is installed or offered, and a copy already installed stays installed and runs as it
+    // is. larp takes the newest.
+    void aWithdrawnVodkaIsKeptAndNeverInstalled()
     {
         const RunnerSpec* vodka = Runners::find(QStringLiteral("vodka"));
         QVERIFY(vodka && !vodka->fetches.isEmpty());
@@ -411,16 +411,23 @@ private slots:
         {
             RunnerManager m;
             QVERIFY(m.updates().entry(vodka->id).verified());
-            QCOMPARE(m.freshInstallVersion(vodka->id), vodka->pinnedVersion());
+            QVERIFY(vodka->retired());
+            QCOMPARE(m.freshInstallVersion(vodka->id), QString());
+            QCOMPARE(m.status(vodka->id).state, RunnerManager::State::Unavailable);
+            QString why;
+            QVERIFY(!m.install(vodka->id, &why));
+            QVERIFY2(why.contains(vodka->withdrawn), qPrintable(why));
             QCOMPARE(m.freshInstallVersion(kId), QStringLiteral("v1.3.9"));
         }
-        // installed at its pin: the newer release is offered as a deliberate update
+        // installed at its pin: it stays as it is, with no update offered
         put(QDir(vodka->installDir()).filePath(vodka->executable), "vodka");
         put(QDir(Paths::runnerDir(vodka->id)).filePath(QStringLiteral("runner.json")),
             QJsonDocument(QJsonObject{{QStringLiteral("id"), vodka->id}, {QStringLiteral("version"), vodka->pinnedVersion()}, {QStringLiteral("executable"), vodka->executable}}).toJson());
         {
             RunnerManager m;
-            QCOMPARE(m.status(vodka->id).updateVersion, QStringLiteral("v0.9.0"));
+            QCOMPARE(m.status(vodka->id).updateVersion, QString());
+            QCOMPARE(m.status(vodka->id).state, RunnerManager::State::Installed);
+            QVERIFY(m.isRunnable(vodka->id));
         }
         QDir(Paths::runnerDir(vodka->id)).removeRecursively();
         QFile::remove(cache);

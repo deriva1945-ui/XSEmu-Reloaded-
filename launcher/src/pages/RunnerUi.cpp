@@ -185,7 +185,7 @@ void updateStatusBadge(Badge* b, const RunnerManager::Status& st)
         b->setTone(Theme::Tone::Accent);
         break;
     case S::NotInstalled: b->setText(XT("Not installed")); b->setTone(Theme::Tone::Neutral); break;
-    case S::Unavailable: b->setText(XT("Not available on this PC")); b->setTone(Theme::Tone::Neutral); break;
+    case S::Unavailable: b->setText(st.retired ? XT("No longer available") : XT("Not available on this PC")); b->setTone(Theme::Tone::Neutral); break;
     case S::Failed: b->setText(XT("Install failed")); b->setTone(Theme::Tone::Danger); break;
     case S::Missing: b->setText(XT("Not found")); b->setTone(Theme::Tone::Warning); break;
     case S::Uninstalling: b->setText(XT("Uninstalling")); b->setTone(Theme::Tone::Neutral); break;
@@ -254,6 +254,8 @@ QString statusDetail(Services& s, const RunnerSpec& spec, const RunnerManager::S
     case S::Unavailable:
         if (!spec.replacedBy.isEmpty())
             return XT("Replaced by %1, which installs in its place.").arg((Runners::find(spec.replacedBy) ? Runners::find(spec.replacedBy)->name : spec.replacedBy));
+        if (!spec.withdrawn.isEmpty())
+            return spec.withdrawn;
         return !spec.availableHere() ? spec.notHereReason() : XT("No version is pinned yet.");
     case S::Failed: return st.error;
     case S::Missing: return XT("Its folder %1 is gone.").arg(QDir::toNativeSeparators(spec.dataDir()));
@@ -1003,6 +1005,12 @@ void confirmVersion(QWidget* window, Services& s, const QString& runnerId, const
         d->body()->addWidget(new InfoNote(XT("%1 is older than %2, which is installed now. Installing it is allowed, and Roll back on the runner's card returns to %2.")
                                               .arg(label, have),
                                           Theme::Tone::Warning, QStringLiteral("warning")));
+    }
+    if (runnerId == QLatin1String("vodka") && release
+        && !VodkaVersions::keptDownload(Paths::runnerDir(runnerId), version.tag, version.assetName).isEmpty()) {
+        d->body()->addSpacing(10);
+        d->body()->addWidget(new InfoNote(XT("The download of this version is still on this PC: it is checked and used again instead of downloading it."),
+                                          Theme::Tone::Accent, QStringLiteral("info")));
     }
     // XSEmu Reloaded: VODKA's shader cache works across the versions between two rebuild points
     if (runnerId == QLatin1String("vodka") && release && !st.installedVersion.isEmpty()) {

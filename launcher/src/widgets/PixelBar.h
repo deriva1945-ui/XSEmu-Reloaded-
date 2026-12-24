@@ -40,9 +40,3 @@ private:
     QTimer m_frame;
     QElapsedTimer m_clock;
 };
-
-// Cover art as the bar's pixels: the picture reduced to 3 px cells on a 4 px pitch, ordered-dithered
-// on its brightness, fading in from the left of area. Decorative; paint it under the content.
-namespace Dither {
-void paint(QPainter& p, const QRectF& area, const QImage& art, double fadeFraction = 0.35);
-}

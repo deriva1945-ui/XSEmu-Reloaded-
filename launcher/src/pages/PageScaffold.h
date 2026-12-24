@@ -18,7 +18,7 @@ struct PageScaffold {
     QScrollArea* scroll;
 };
 
-PageScaffold makePageScaffold(QWidget* page, const QString& title, int maxWidth = Metrics::PageColumn);
+PageScaffold makePageScaffold(QWidget* page, const QString& title, int maxWidth = Metrics::PageColumnWide);
 
 // "Recent runs"-style section label with an optional trailing widget on the right.
 QWidget* makeSectionLabel(const QString& text, QWidget* trailing = nullptr);

@@ -68,29 +68,6 @@ void paint(QPainter& p, const QRectF& area, const Field& f)
     }
 }
 
-Field coverField(const QString& title)
-{
-    // the mock-up's pairs: the accent on wine, sand on rust, teal on copper, steel on graphite
-    static const QColor pairs[][2] = {
-        {QColor(0xE0, 0x2F, 0x3B), QColor(0x3A, 0x10, 0x16)},
-        {QColor(0xE3, 0xB6, 0x6B), QColor(0x5C, 0x34, 0x18)},
-        {QColor(0x2F, 0xB3, 0xA6), QColor(0x6E, 0x35, 0x19)},
-        {QColor(0x8A, 0x8A, 0x90), QColor(0x2A, 0x2A, 0x2E)},
-        {QColor(0xD9, 0xD3, 0xC4), QColor(0x24, 0x38, 0x4E)},
-    };
-    const uint seed = qHash(title);
-    Field f;
-    const auto& pair = pairs[seed % 5];
-    f.a = pair[0];
-    f.b = pair[1];
-    switch ((seed / 5) % 3) {
-    case 0: f.mode = Mode::Radial; f.cx = 0.25 + 0.5 * ((seed / 15) % 3) / 2.0; f.cy = 0.35; break;
-    case 1: f.mode = Mode::Diagonal; break;
-    default: f.mode = Mode::Radial; f.cx = 0.3; f.cy = 1.0; break;
-    }
-    return f;
-}
-
 }
 
 TramaStrip::TramaStrip(QWidget* parent)
@@ -105,5 +82,5 @@ TramaStrip::TramaStrip(QWidget* parent)
 void TramaStrip::paintEvent(QPaintEvent*)
 {
     QPainter p(this);
-    Trama::paint(p, QRectF(rect()), Trama::Mode::Left, Theme::color(Theme::Role::Accent));
+    Trama::paint(p, QRectF(0, 0, qMin(47, width()), height()), Trama::Mode::Fill, Theme::color(Theme::Role::Accent));
 }

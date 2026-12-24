@@ -54,6 +54,13 @@ const QList<Key>& keys();
 bool keepCache(const QString& runnerDir, const QString& launcherData, const QString& version,
                const std::function<void(qint64 done, qint64 total)>& progress, const std::atomic_bool* cancel, QString* error,
                qint64 spareBytes = 512LL * 1024 * 1024);
+// The downloads kept so going back needs no new one: <runner dir>/saved-downloads/<version>/<asset>, the
+// newest `keep`, none older than minVersion(). keepDownload moves `archive` there (false: left where it
+// is). keptDownload: the file kept for that version, empty when there is none; whoever uses it checks its
+// SHA-256 first.
+bool keepDownload(const QString& runnerDir, const QString& version, const QString& archive, int keep = 3);
+QString keptDownload(const QString& runnerDir, const QString& version, const QString& assetName);
+
 // Whether there is a cache with something in it
 bool hasCache(const QString& runnerDir);
 

@@ -5,6 +5,10 @@
 #include "core/SaveSnapshots.h"
 #include "core/SaveZip.h"
 
+#include <chrono>
+#include <filesystem>
+#include <system_error>
+#include <QDateTime>
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
@@ -18,6 +22,16 @@
 namespace SavePartidas {
 
 namespace {
+
+bool setFolderTime(const QString& folder, const QDateTime& at)
+{
+    std::error_code failed;
+    const auto since = std::chrono::milliseconds(QDateTime::currentDateTimeUtc().msecsTo(at));
+    std::filesystem::last_write_time(QFileInfo(folder).filesystemAbsoluteFilePath(),
+                                     std::filesystem::file_time_type::clock::now()
+                                         + std::chrono::duration_cast<std::filesystem::file_time_type::duration>(since), failed);
+    return !failed;
+}
 
 constexpr qint64 kMaxManifest = 8 * 1024 * 1024;
 const QStringList kSettingsFiles{QStringLiteral("settings.ini"), QStringLiteral("menu_style.ini")};
@@ -84,6 +98,14 @@ bool write(const QString& zipPath, const Game& game, const QString& launcherVers
             files << f;
             return true;
         };
+        // a save's date is its folder's, which a ZIP does not keep
+        QJsonArray folders;
+        QDirIterator dirs(savesDir, QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks, QDirIterator::Subdirectories);
+        while (dirs.hasNext()) {
+            const QFileInfo dir(dirs.next());
+            folders.append(QJsonObject{{QStringLiteral("path"), root + QLatin1Char('/') + QDir(savesDir).relativeFilePath(dir.filePath())},
+                                       {QStringLiteral("modified"), dir.lastModified().toUTC().toString(Qt::ISODateWithMs)}});
+        }
         for (const SaveZip::File& f : own)
             if (!add(f))
                 return fail(error, XT("Could not read %1.").arg(QDir::toNativeSeparators(f.path)));
@@ -96,7 +118,8 @@ bool write(const QString& zipPath, const Game& game, const QString& launcherVers
             }
         }
         runners.append(QJsonObject{{QStringLiteral("runner"), source.runner}, {QStringLiteral("origen"), source.origin},
-                                   {QStringLiteral("format"), source.format}, {QStringLiteral("files"), list}});
+                                   {QStringLiteral("format"), source.format}, {QStringLiteral("files"), list},
+                                   {QStringLiteral("folders"), folders}});
     }
     if (files.isEmpty())
         return fail(error, XT("There are no saves to put in the file."));
@@ -172,6 +195,13 @@ bool open(const QString& zipPath, const QString& emptyDir, Opened* opened, QStri
         runner.saves = QDir(emptyDir).filePath(savesPrefix.chopped(1));
         if (!QFileInfo(runner.saves).isDir())
             return fail(error, bad);
+        for (const QJsonValue& fv : r.value(QLatin1String("folders")).toArray()) {
+            const QString path = fv.toObject().value(QLatin1String("path")).toString();
+            const QDateTime at = QDateTime::fromString(fv.toObject().value(QLatin1String("modified")).toString(), Qt::ISODateWithMs);
+            const QFileInfo dir(QDir(emptyDir).filePath(path));
+            if (safeRelative(path) && path.startsWith(savesPrefix) && at.isValid() && dir.isDir() && !dir.isSymLink())
+                runner.dated = setFolderTime(dir.filePath(), at) || runner.dated;
+        }
         if (anySettings)
             runner.settings = QDir(emptyDir).filePath(settingsPrefix.chopped(1));
         result.runners << runner;

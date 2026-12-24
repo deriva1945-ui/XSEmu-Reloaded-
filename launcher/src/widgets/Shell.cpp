@@ -104,7 +104,7 @@ void Shell::setIcon(const QString& icon, Theme::Role role)
 {
     m_icon->setIcon(icon);
     m_icon->setRole(role);
-    m_icon->setVisible(!icon.isEmpty());
+    m_icon->setVisible(!icon.isEmpty() && !m_card);
 }
 
 QWidget* Shell::iconView() const { return m_icon; }
@@ -150,7 +150,9 @@ void Shell::setCard(bool on)
         m_strip->setVisible(on && !m_header->isHidden());
     m_title->setStyle(on ? Label::Style::CardTitle : Label::Style::BodyMedium);
     m_header->setFixedHeight(on ? 46 : Metrics::ShellStrip);
-    m_headerRow->setContentsMargins(on ? 22 : 15, on ? 12 : 0, 11, 0);
+    m_headerRow->setContentsMargins(on ? 22 : 15, on ? 12 : 0, on ? 22 : 11, 0);
+    if (on)
+        m_icon->hide(); // a card is its title and the red mark
     m_panel->setPlain(on);
     update();
 }

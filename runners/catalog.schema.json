@@ -130,6 +130,7 @@
         "note": {"type": "string"},
         "disclaimer": {"type": "string"},
         "replacedBy": {"type": "string", "description": "Id of the runner that took this one's place."},
+        "withdrawn": {"type": "string", "minLength": 1, "description": "Why the runner can no longer be installed though nothing took its place, as a sentence people read. A copy already installed keeps playing; nothing installs, updates or repairs it and the recommendation passes it over."},
         "consoleOnly": {"enum": ["anaconda", "lockhart"]},
         "linux": {
           "type": "object",

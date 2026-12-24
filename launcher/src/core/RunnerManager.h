@@ -51,6 +51,7 @@ public:
 
     struct Status {
         State state = State::NotInstalled;
+        bool retired = false;     // the catalog replaced or withdrew it: nothing installs it any more
         QString installedVersion; // what runner.json says is installed
         // who served it (RunnerSpec::labelFor): its own forge, or the mirror the install fell back to;
         // empty for a copy installed before the launcher wrote it

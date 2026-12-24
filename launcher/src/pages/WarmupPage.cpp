@@ -380,8 +380,9 @@ WarmupPage::WarmupPage(Services& services, QWidget* parent)
     auto* kept = new Badge(XT("Last 20 kept"), Theme::Tone::Neutral, Badge::Kind::Chip);
     kept->setDotVisible(false);
     m_runsShell->addHeaderWidget(kept);
+    m_runsShell->setCard(true);
     m_runsShell->body()->addWidget(m_runs);
-    m_noRuns->setContentsMargins(20, 18, 20, 18);
+    m_noRuns->setContentsMargins(22, 8, 22, 18);
     m_noRuns->setWordWrap(true);
     m_runsShell->body()->addWidget(m_noRuns);
     page.content->addWidget(m_runsShell);

@@ -2,6 +2,7 @@
 
 #include "core/Language.h"
 
+#include "widgets/Button.h"
 #include "widgets/Icon.h"
 #include "widgets/InfoNote.h"
 #include "widgets/Motion.h"
@@ -16,6 +17,7 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QResizeEvent>
+#include <QTimer>
 #include <QVBoxLayout>
 
 namespace SettingsKit {
@@ -34,7 +36,7 @@ Row::Row(const QString& label, const QString& help, QWidget* parent)
     m_row->setContentsMargins(22, 12, 22, 12);
     m_row->setSpacing(24);
     m_row->addStrut(36); // 60 high at least with the margins, the mock-up's row (fila)
-    auto* text = new QVBoxLayout;
+    auto* text = m_text = new QVBoxLayout;
     text->setSpacing(3);
     // XSEmu Reloaded: every row's words go through the language in use (Language.h)
     m_source = label;
@@ -125,8 +127,42 @@ void Row::setBorder(bool on)
     update();
 }
 
+void Row::setChanged(bool changed)
+{
+    m_mark = changed ? Mark::Changed : Mark::AsItComes;
+    if (changed && !m_reset) {
+        auto* reset = new Button(XT("Reset"), Button::Variant::Link, Button::Size::Tiny, QStringLiteral("refresh"));
+        reset->setObjectName(QStringLiteral("settingReset"));
+        reset->setAccessibleName(XT("Reset") + QStringLiteral(": ") + m_title);
+        connect(reset, &Button::clicked, this, &Row::resetRequested);
+        m_text->addWidget(reset, 0, Qt::AlignLeft);
+        m_reset = reset;
+    }
+    if (m_reset)
+        m_reset->setVisible(changed);
+    update();
+}
+
+void Row::flash()
+{
+    m_flash = true;
+    update();
+    QTimer::singleShot(1000, this, [this] {
+        m_flash = false;
+        update();
+    });
+}
+
 void Row::paintEvent(QPaintEvent*)
 {
+    if (m_flash) {
+        QPainter p(this);
+        p.fillRect(rect(), Theme::withAlpha(Theme::color(Theme::Role::Accent), 0.16));
+    }
+    if (m_mark != Mark::None) {
+        QPainter p(this);
+        paintMark(p, QPointF(11, m_row->contentsMargins().top() + 9), m_mark == Mark::Changed);
+    }
     // a hairline above every row but the first in its panel
     QLayout* l = parentWidget() ? parentWidget()->layout() : nullptr;
     if (!m_border || !l || l->indexOf(this) <= 0)
@@ -252,12 +288,35 @@ private:
 
 }
 
+void paintMark(QPainter& p, QPointF centre, bool changed)
+{
+    const Palette& c = Theme::instance().palette();
+    p.save();
+    p.setRenderHint(QPainter::Antialiasing, false);
+    const QRect r(int(centre.x()) - 3, int(centre.y()) - 3, 7, 7);
+    if (changed) {
+        p.fillRect(r, c.accent);
+    } else {
+        p.setPen(QPen(c.borderStrong, 1));
+        p.setBrush(Qt::NoBrush);
+        p.drawRect(r.adjusted(0, 0, -1, -1));
+    }
+    p.restore();
+}
+
+QVBoxLayout* columnOf(QWidget* sectionPage)
+{
+    auto* column = sectionPage->findChild<QWidget*>(QStringLiteral("settingsColumn"));
+    return column ? static_cast<QVBoxLayout*>(column->layout()) : nullptr;
+}
+
 Section makeSection(const QString& title, const QString& description)
 {
     auto* page = new QWidget;
     auto* centre = new QHBoxLayout(page);
     centre->setContentsMargins(Metrics::PagePadding, Metrics::S12, Metrics::PagePadding, 64);
     auto* column = new QWidget;
+    column->setObjectName(QStringLiteral("settingsColumn"));
     column->setMaximumWidth(760);
     column->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     centre->addStretch(1);

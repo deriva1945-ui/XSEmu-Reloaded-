@@ -26,7 +26,7 @@ QWidget* SettingsSections::console(Services& s)
     h->setSpacing(10);
     auto* seriesS = new ChoiceCard(XT("Series S"), QStringLiteral("lockhart"),
                                    XT("Lower resolution targets and smaller allocations. Fits most PCs."),
-                                   QStringLiteral("DEFAULT"));
+                                   XT("Default"));
     auto* seriesX = new ChoiceCard(XT("Series X"), QStringLiteral("anaconda"),
                                    XT("Higher resolution targets and bigger allocations. The launcher fits larp's resolution and texture memory to this PC."));
     auto* group = new QButtonGroup(cards);

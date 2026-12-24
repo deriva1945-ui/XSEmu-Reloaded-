@@ -238,11 +238,11 @@ def _linux_pin(values: dict) -> Pin | None:
 
 def read_pins(catalog: dict) -> list[Pin]:
     """Every runner the catalog pins to a release or a mirrored archive, and every Linux package a
-    release runner pins in its linux block."""
+    release runner pins in its linux block; a withdrawn runner's pin no longer moves."""
     pins: list[Pin] = []
     for values in _runners(catalog):
         index = mirror_index(values)
-        if not index and (values.get("install") != INSTALL_RELEASE or not values.get("repo") or values.get("replacedBy")):
+        if values.get("withdrawn") or (not index and (values.get("install") != INSTALL_RELEASE or not values.get("repo") or values.get("replacedBy"))):
             continue
         linux = None if index else _linux_pin(values)
         if values.get("releaseTag") and values.get("assetSha256"):
@@ -275,7 +275,7 @@ def unhosted(catalog: dict) -> list[str]:
     look for a newer release of them, so their pin only ever moves by hand."""
     return [str(values.get("id", "")) for values in _runners(catalog)
             if values.get("install") == INSTALL_RELEASE and not values.get("repo") and not values.get("replacedBy")
-            and not mirror_index(values)]
+            and not values.get("withdrawn") and not mirror_index(values)]
 
 
 VERSION = re.compile(r"^[vV]?(\d+(?:\.\d+)*)(?:-([0-9A-Za-z.-]+))?$")

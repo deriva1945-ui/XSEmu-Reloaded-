@@ -1,0 +1,43 @@
+Just now
+%1 min ago
+%1 h ago
+Yesterday
+%1 days ago
+Used the download of %1 kept on this PC.
+The download of %1 kept on this PC could not be used (%2): downloading it again.
+Search games
+The download of this version is still on this PC: it is checked and used again instead of downloading it.
+Copies
+Export and import
+Where they are
+One file with the saves of every runner, to keep or to take to another PC. Nothing is uploaded.
+From one of those files, a save ZIP or a folder. The saves here are copied first, and you choose what to do with each slot that is different.
+No copies yet. One is made before each session, before a save is replaced and before an import.
+Copies of single slots
+No folder yet
+Only read
+Played and saved here
+Copies of the launcher
+These slots are different here
+Choose which one %1 keeps for each slot. The newest is marked when both dates are known. What is here is copied first, and the file is not changed.
+the newest
+In the file: %1
+On this PC: %1
+The file's
+Mine
+Nothing was changed: the saves of %1 stay as they were.
+Imported to %1. Slots put in: %2. Left as they were: %3.
+Importing saves
+As it comes
+1 advanced setting hidden
+%1 advanced settings hidden
+It does not fit: %1 free. Free up some space or unmark something.
+larp (Community) publishes its Windows release for NVIDIA GPUs
+LarpCity publishes this build for AMD Radeon cards
+VODKA is built and tested mainly for NVIDIA GeForce RTX cards; AMD Radeon support is experimental
+this PC's GPU
+Recommended for low-VRAM GPUs: %1 has %2 of VRAM, and %3.
+Recommended for %1: %2.%3
+No runner for %1 GPUs can be installed on this PC yet. Pick one on the Runners page.%2
+The GPU could not be identified, so no runner is recommended. Pick one on the Runners page.
+The runners are tuned for AMD or NVIDIA GPUs, so none is recommended for %1. Pick one on the Runners page.

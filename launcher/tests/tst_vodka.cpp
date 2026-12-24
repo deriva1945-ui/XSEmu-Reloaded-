@@ -68,6 +68,30 @@ private slots:
         QCOMPARE(VodkaVersions::minVersion(), QStringLiteral("0.4.15"));
     }
 
+    void keepsTheLastThreeDownloads()
+    {
+        QTemporaryDir dir;
+        const QString root = dir.path();
+        const QString asset = QStringLiteral("vodka-win64.zip");
+        const auto keep = [&](const char* version) {
+            write(root + "/download/" + asset, version);
+            return VodkaVersions::keepDownload(root, QString::fromLatin1(version), root + "/download/" + asset);
+        };
+        QVERIFY(!keep("v0.4.14")); // older than the oldest VODKA itself offers
+        QVERIFY(!keep("deadbeef"));
+        for (const char* v : {"v0.7.2", "v0.7.10", "v0.7.6", "v0.7.9"})
+            QVERIFY(keep(v));
+        QVERIFY(!QFileInfo::exists(root + "/download/" + asset));
+        QVERIFY(VodkaVersions::keptDownload(root, QStringLiteral("v0.7.2"), asset).isEmpty());
+        for (const char* v : {"v0.7.6", "v0.7.9", "v0.7.10"})
+            QCOMPARE(read(VodkaVersions::keptDownload(root, QString::fromLatin1(v), asset)), QByteArray(v));
+        // going back to an old one keeps it, and the oldest of the rest goes
+        QVERIFY(keep("v0.5.0"));
+        QVERIFY(!VodkaVersions::keptDownload(root, QStringLiteral("0.5.0"), asset).isEmpty());
+        QVERIFY(VodkaVersions::keptDownload(root, QStringLiteral("v0.7.6"), asset).isEmpty());
+        QVERIFY(VodkaVersions::keptDownload(root, QStringLiteral("v0.5.0"), QStringLiteral("../x")).isEmpty());
+    }
+
     void cacheFollowsTheRebuildPoints()
     {
         using C = VodkaVersions::Cache;

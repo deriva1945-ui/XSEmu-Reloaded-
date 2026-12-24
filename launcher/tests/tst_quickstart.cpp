@@ -171,6 +171,7 @@ void TestQuickStart::installOnlyAfterConfirmationAndSaveOnlyToChosenGame()
     QCOMPARE(s.settings.runnerFor(chosen), global);
 
     runner(page, nvidia)->click();
+    QTRY_VERIFY(ready(QStringLiteral("Install runner…")));
     QVERIFY(click(page, QStringLiteral("Install runner…")));
     QVERIFY(click(page, QStringLiteral("Download and install")));
     // while it looks for the newest release the window can still be closed: nothing is installed

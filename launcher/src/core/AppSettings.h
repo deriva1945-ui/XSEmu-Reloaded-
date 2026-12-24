@@ -369,6 +369,10 @@ public:
     QVariant xclDefault(const QString& tomlKey) const;
     void setXclDefault(const QString& tomlKey, const QVariant& value);
     void clearXclDefault(const QString& tomlKey);
+    // XSEmu Reloaded, the Settings page's Reset: what is stored under a key (invalid when nothing is), and
+    // forgetting it, which leaves the setting as it comes. A key of its own only, never a map of games.
+    QVariant stored(const QString& key) const;
+    void forget(const QString& key);
 
     // The user's override of the emulator executable (empty: none).
     QString emulatorPathOverride() const;

@@ -3,11 +3,12 @@
 #include "PlayReadiness.h"
 
 #include <QAbstractButton>
-#include <QImage>
+#include <QPixmap>
 #include <QPixmap>
 #include <QWidget>
 
 class Button;
+class CoverThumb;
 class Label;
 class PlayRail;
 class QBoxLayout;
@@ -46,7 +47,7 @@ private:
     void updateNames();
 
     QString m_titleId;
-    QImage m_art;
+    QPixmap m_art;
     QList<PlayRail::State> m_cells;
     QString m_summary;
     Theme::Tone m_tone = Theme::Tone::Neutral;
@@ -75,6 +76,7 @@ protected:
 private:
     class Band;
     Band* m_band;
+    CoverThumb* m_cover;
     Label* m_title;
     Label* m_meta;
     PlayRail* m_rail;

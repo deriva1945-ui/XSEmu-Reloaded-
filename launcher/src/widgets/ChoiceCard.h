@@ -20,6 +20,7 @@ protected:
     void focusOutEvent(QFocusEvent*) override;
 
 private:
+    bool tagBelow(int w) const;
     QString m_facts;
     QString m_advice;
     QString m_tag;

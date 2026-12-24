@@ -1,6 +1,7 @@
 #pragma once
 
 #include "HardwareInfo.h"
+#include "Language.h"
 
 #include <QHash>
 #include <QList>
@@ -99,6 +100,14 @@ struct RunnerSpec {
     // The id of the runner that took this one's place. A copy already installed keeps running, but
     // nothing installs, repairs or updates this one any more and the recommendation passes it over.
     QString replacedBy;
+    // Why the runner can no longer be installed though nothing took its place (its home is gone), as a
+    // sentence people read. Like replacedBy, a copy already installed keeps running and keeps its saves,
+    // but nothing installs, repairs or updates it any more and the recommendation passes it over.
+    QString withdrawn;
+    // Replaced or withdrawn: nothing installs, repairs or updates it any more.
+    bool retired() const { return !replacedBy.isEmpty() || !withdrawn.isEmpty(); }
+    // Why it can no longer be installed, as a sentence; empty while it can.
+    QString retiredReason() const;
     // The only console preset the runner can use ("anaconda" or "lockhart"); empty when it accepts
     // either. A game that runs with it starts as that console whatever the settings say.
     QString consoleOnly;
@@ -578,7 +587,7 @@ struct Recommendation {
 template <typename Installable>
 Recommendation recommend(quint32 gpuVendorId, const QString& gpuName, quint64 vramBytes, quint64 ramBytes, Installable installable, const PcFeatures& pc = {})
 {
-    const QString gpu = gpuName.isEmpty() ? QStringLiteral("this PC's GPU") : gpuName;
+    const QString gpu = gpuName.isEmpty() ? XT("this PC's GPU") : gpuName;
     const RunnerSpec::Vendor want = gpuVendorId == kVendorAmd      ? RunnerSpec::Vendor::Amd
                                     : gpuVendorId == kVendorNvidia ? RunnerSpec::Vendor::Nvidia
                                                                    : RunnerSpec::Vendor::Any;
@@ -592,7 +601,7 @@ Recommendation recommend(quint32 gpuVendorId, const QString& gpuName, quint64 vr
             || ramBytes < r.recommendMinRamBytes || !installable(r.id))
             continue;
         const double gb = double(vramBytes) / (1024.0 * 1024.0 * 1024.0);
-        return {r.id, QStringLiteral("Recommended for low-VRAM GPUs: %1 has %2 of VRAM, and %3.")
+        return {r.id, XT("Recommended for low-VRAM GPUs: %1 has %2 of VRAM, and %3.")
                             .arg(gpu, QStringLiteral("%1 GB").arg(QString::number(gb, 'g', 2)), r.recommendWhy),
                 true};
     }
@@ -610,14 +619,14 @@ Recommendation recommend(quint32 gpuVendorId, const QString& gpuName, quint64 vr
                     continue;
                 }
             }
-            return {r.id, QStringLiteral("Recommended for %1: %2.%3").arg(gpu, r.recommendWhy, passedOver.isEmpty() ? QString() : QLatin1Char(' ') + passedOver)};
+            return {r.id, XT("Recommended for %1: %2.%3").arg(gpu, r.recommendWhy, passedOver.isEmpty() ? QString() : QLatin1Char(' ') + passedOver)};
         }
-        return {QString(), QStringLiteral("No runner for %1 GPUs can be installed on this PC yet. Pick one on the Runners page.%2")
+        return {QString(), XT("No runner for %1 GPUs can be installed on this PC yet. Pick one on the Runners page.%2")
                                .arg(vendorName(gpuVendorId), passedOver.isEmpty() ? QString() : QLatin1Char(' ') + passedOver)};
     }
     if (gpuVendorId == 0)
-        return {QString(), QStringLiteral("The GPU could not be identified, so no runner is recommended. Pick one on the Runners page.")};
-    return {QString(), QStringLiteral("The runners are tuned for AMD or NVIDIA GPUs, so none is recommended for %1. Pick one on the Runners page.").arg(gpu)};
+        return {QString(), XT("The GPU could not be identified, so no runner is recommended. Pick one on the Runners page.")};
+    return {QString(), XT("The runners are tuned for AMD or NVIDIA GPUs, so none is recommended for %1. Pick one on the Runners page.").arg(gpu)};
 }
 
 }

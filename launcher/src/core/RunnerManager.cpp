@@ -328,7 +328,7 @@ QString RunnerManager::defaultRunner(const AppSettings& settings) const
     const QList<const RunnerSpec*> all = specs();
     for (const bool replaced : {false, true}) {
         for (const RunnerSpec* r : all) {
-            if (r->replacedBy.isEmpty() != replaced && isRunnable(r->id))
+            if (r->retired() == replaced && isRunnable(r->id))
                 return r->id;
         }
     }
@@ -694,6 +694,7 @@ RunnerManager::Status RunnerManager::status(const QString& id) const
         return s;
     }
     s.pinnedVersion = spec->pinnedVersion();
+    s.retired = spec->retired();
     if (spec->shipsWithLauncher()) {
         // nothing to install: the protocol Core is found through the emulator path
         s.state = State::BuiltIn;
@@ -757,11 +758,11 @@ RunnerManager::Status RunnerManager::status(const QString& id) const
         s.updateFromUpstream = want.upstream;
         s.updateVerified = want.verified;
         s.mustUpdate = spec->isBrokenVersion(s.installedVersion);
-        if (want.version.isEmpty() && s.installedVersion.compare(spec->pinnedVersion(), Qt::CaseInsensitive) == 0
+        if (want.version.isEmpty() && !spec->retired() && s.installedVersion.compare(spec->pinnedVersion(), Qt::CaseInsensitive) == 0
             && s.adoptedProgram.isEmpty() && lacksFetchedFile(*spec, rec))
             s.updateVersion = spec->pinnedVersion();
         const RunnerUpdate::Entry entry = m_updates->entry(spec->id);
-        if (want.version.isEmpty() && !s.installedVersion.isEmpty()
+        if (want.version.isEmpty() && !spec->retired() && !s.installedVersion.isEmpty()
             && s.installedVersion.compare(spec->pinnedVersion(), Qt::CaseInsensitive) != 0 && isKnownVersion(*spec, s.installedVersion)) {
             s.repairVersion = s.installedVersion;
             s.repairVerified = entry.version().compare(s.installedVersion, Qt::CaseInsensitive) == 0 ? entry.verified() : true;
@@ -769,14 +770,14 @@ RunnerManager::Status RunnerManager::status(const QString& id) const
     }
     if (!rec.isEmpty() && !QFileInfo::exists(s.executable)) {
         s.state = State::Failed;
-        s.error = !spec->replacedBy.isEmpty()
+        s.error = spec->retired()
             ? XT("Some files of %1 were left in %2. %1 can no longer be installed; uninstall to delete them.")
                   .arg(spec->name, QDir::toNativeSeparators(Paths::runnerDir(id)))
             : m_errors.value(id, QStringLiteral("Some files of %1 were left in %2. Install it again over them, or uninstall to delete them.")
                                      .arg(spec->name, QDir::toNativeSeparators(Paths::runnerDir(id))));
     } else if (!rec.isEmpty()) {
         s.state = s.updateVersion.isEmpty() ? State::Installed : State::UpdateAvailable;
-    } else if (!spec->replacedBy.isEmpty()) {
+    } else if (spec->retired()) {
         s.state = State::Unavailable; // an install of it that failed before is not offered again
         s.error.clear();
     } else if (!s.error.isEmpty())
@@ -797,7 +798,7 @@ QString RunnerManager::freshInstallVersion(const QString& id) const
 RunnerManager::Target RunnerManager::target(const RunnerSpec& spec, const QString& installed) const
 {
     Target want;
-    if (spec.shipsWithLauncher() || !spec.isPinned() || !spec.replacedBy.isEmpty())
+    if (spec.shipsWithLauncher() || !spec.isPinned() || spec.retired())
         return want; // nothing on this PC to install: no update can be offered either
     const QString pin = spec.pinnedVersion();
     if (installed.isEmpty() || spec.isBrokenVersion(installed) || spec.isSupersededVersion(installed)
@@ -1087,6 +1088,8 @@ bool RunnerManager::isRunnable(const QString& id) const
 
 QString RunnerManager::mustUpdateReason(const RunnerSpec& spec, const Status& status)
 {
+    if (spec.retired())
+        return XT("%1 %2 is a broken version that cannot run games as meant. %3 Nothing was started.").arg(spec.name, status.installedVersion, spec.retiredReason());
     return XT("%1 %2 is a broken version that cannot run games as meant. Update it to %3 on the Runners page. Nothing was started.")
         .arg(spec.name, status.installedVersion, status.updateVersion.isEmpty() ? spec.pinnedVersion() : status.updateVersion);
 }
@@ -1096,7 +1099,7 @@ bool RunnerManager::isInstallable(const QString& id) const
     if (isRunnable(id))
         return true;
     const RunnerSpec* spec = this->spec(id);
-    return spec && spec->isPinned() && spec->replacedBy.isEmpty();
+    return spec && spec->isPinned() && !spec->retired();
 }
 
 QString RunnerManager::busyId() const
@@ -1208,10 +1211,8 @@ bool RunnerManager::installVersion(const QString& id, const QString& installedVe
         return refuse(XT("That runner is not in the list any more."));
     if (spec->shipsWithLauncher())
         return refuse(XT("%1 comes with the launcher and has nothing to install.").arg(spec->name));
-    if (!spec->replacedBy.isEmpty()) {
-        const RunnerSpec* successor = this->spec(spec->replacedBy);
-        return refuse(XT("%1 can no longer be installed: %2 replaces it.").arg(spec->name, successor ? successor->name : spec->replacedBy));
-    }
+    if (spec->retired())
+        return refuse(spec->retiredReason());
     // A rebuild installs the folder as it is now, not as it was at import.
     std::optional<StagedCustom> contractStaged;
     if (spec->isLocal()) {
@@ -1258,10 +1259,8 @@ bool RunnerManager::installChosen(const QString& id, const RunnerUpdate::Entry& 
         return refuse(XT("%1 comes with the launcher and has nothing to install.").arg(spec->name));
     if (spec->custom)
         return refuse(XT("%1 is a runner you added, so it stays at the commit you imported.").arg(spec->name));
-    if (!spec->replacedBy.isEmpty()) {
-        const RunnerSpec* successor = this->spec(spec->replacedBy);
-        return refuse(XT("%1 can no longer be installed: %2 replaces it.").arg(spec->name, successor ? successor->name : spec->replacedBy));
-    }
+    if (spec->retired())
+        return refuse(spec->retiredReason());
     if (version.version().isEmpty())
         return refuse(XT("That version of %1 cannot be installed from here.").arg(spec->name));
     if (const QString why = unverifiedRefusal(*spec, version); !why.isEmpty())
@@ -1490,6 +1489,7 @@ QStringList RunnerManager::programEntries(const RunnerSpec& spec)
     // the program and what installing it leaves; everything else in the folder is the player's
     QStringList out{QStringLiteral("app"),         QStringLiteral("app.old"),          QStringLiteral("bin"),
                     QStringLiteral("bin.old"),     QStringLiteral("staging"),          QStringLiteral("download"),
+                    QStringLiteral("saved-downloads"),
                     QStringLiteral("update-unpacked"), QStringLiteral("runner.json"),  QStringLiteral("install-failed.json"), QStringLiteral("install.log"),
                     QStringLiteral("adopted.json")};
     if (spec.install == RunnerSpec::Install::BuildFromSource)

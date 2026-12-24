@@ -657,6 +657,15 @@ QStringList RunnerSpec::downloadUrls() const
     return urls;
 }
 
+QString RunnerSpec::retiredReason() const
+{
+    if (!replacedBy.isEmpty()) {
+        const RunnerSpec* successor = Runners::find(replacedBy);
+        return XT("%1 can no longer be installed: %2 replaces it.").arg(name, successor ? successor->name : replacedBy);
+    }
+    return withdrawn.isEmpty() ? QString() : QStringLiteral("%1: %2").arg(name, withdrawn);
+}
+
 QString RunnerSpec::labelFor(const QString& url) const
 {
     // Only a mirror gets its own label: the runner's own repository, its assetUrl and its remotes all

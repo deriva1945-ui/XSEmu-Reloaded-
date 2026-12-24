@@ -6,6 +6,7 @@
 #include "core/SettingsIndex.h"
 #include "settings/Sections.h"
 #include "settings/SettingsKit.h"
+#include "widgets/Button.h"
 #include "widgets/Icon.h"
 #include "widgets/Motion.h"
 #include "widgets/NavItem.h"
@@ -23,7 +24,9 @@
 #include <QHBoxLayout>
 #include <QPainter>
 #include <QScrollArea>
+#include <QScrollBar>
 #include <QStackedWidget>
+#include <QTimer>
 #include <QVBoxLayout>
 
 namespace {
@@ -46,6 +49,13 @@ public:
     }
     QSize sizeHint() const override { return {180, 32}; }
     QSize minimumSizeHint() const override { return {60, 32}; }
+    // how many of the section's settings are not as they come
+    void setChangedCount(int n)
+    {
+        m_changed = n;
+        setAccessibleName(n > 0 ? text() + QStringLiteral(", ") + XT("%1 changed").arg(n) : text());
+        update();
+    }
 
 protected:
     void paintEvent(QPaintEvent*) override
@@ -70,7 +80,20 @@ protected:
         }
         p.setFont(Theme::font(13, on ? 600 : 400));
         p.setPen(on || hover ? c.text : c.text2);
-        const QRect text = rect().adjusted(LineX + 18, 0, -4, 0);
+        int right = 4;
+        if (m_changed > 0) {
+            const QString n = QString::number(m_changed);
+            const QFont mono = Label::fontFor(Label::Style::Mono);
+            const int w = QFontMetrics(mono).horizontalAdvance(n);
+            p.save();
+            p.setFont(mono);
+            p.setPen(c.text2);
+            p.drawText(QRect(width() - 8 - w, 0, w + 2, height()), Qt::AlignVCenter | Qt::AlignLeft, n);
+            p.restore();
+            SettingsKit::paintMark(p, QPointF(width() - 8 - w - 9, height() / 2.0), true);
+            right = w + 28;
+        }
+        const QRect text = rect().adjusted(LineX + 18, 0, -right, 0);
         p.drawText(text, Qt::AlignVCenter | Qt::AlignLeft, QFontMetrics(p.font()).elidedText(this->text(), Qt::ElideRight, text.width()));
         if (hasFocus() && focusPolicy() != Qt::NoFocus) {
             p.setPen(Theme::focusPen());
@@ -86,6 +109,49 @@ protected:
         }
         QAbstractButton::keyPressEvent(e);
     }
+
+private:
+    int m_changed = 0;
+};
+
+// What the squares at the left of the rows mean, with how many of the section are changed.
+class Legend : public QWidget {
+public:
+    Legend()
+    {
+        setObjectName(QStringLiteral("settingsLegend"));
+        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        connect(&Theme::instance(), &Theme::changed, this, qOverload<>(&QWidget::update));
+    }
+    void setCount(int n)
+    {
+        m_count = n;
+        setAccessibleName(changedText());
+        update();
+    }
+    int count() const { return m_count; }
+    QSize sizeHint() const override { return {200, 18}; }
+
+protected:
+    void paintEvent(QPaintEvent*) override
+    {
+        QPainter p(this);
+        p.setFont(Theme::font(12));
+        const QFontMetrics fm(p.font());
+        int x = 2;
+        const auto one = [&](const QString& text, bool changed) {
+            SettingsKit::paintMark(p, QPointF(x + 4, height() / 2.0), changed);
+            p.setPen(Theme::color(changed && m_count > 0 ? Theme::Role::Text : Theme::Role::Text3));
+            p.drawText(QRect(x + 15, 0, width() - x - 15, height()), Qt::AlignVCenter | Qt::AlignLeft, text);
+            x += 15 + fm.horizontalAdvance(text) + 18;
+        };
+        one(changedText(), true);
+        one(XT("As it comes"), false);
+    }
+
+private:
+    QString changedText() const { return XT("%1 changed").arg(m_count); }
+    int m_count = 0;
 };
 
 // The column the rail runs down: a 2 px line from the first mark to the last.
@@ -161,6 +227,7 @@ SettingsPage::SettingsPage(Services& services, QWidget* parent)
     m_advancedToggle->setObjectName(QStringLiteral("settingsAdvancedToggle"));
     m_advancedToggle->setAccessibleName(XT("Show advanced"));
     m_advancedToggle->setChecked(m_app.settingsAdvanced());
+    advancedRow->setSpacing(10);
     advancedRow->addWidget(m_advancedToggle);
     advancedRow->addWidget(new Label(XT("Show advanced"), Label::Style::SmallMedium, Theme::Role::Text2), 1);
     nv->addLayout(advancedRow);
@@ -244,26 +311,37 @@ SettingsPage::SettingsPage(Services& services, QWidget* parent)
     nv->addWidget(footer);
     row->addWidget(nav);
 
-    QList<QWidget*> pages = {
-        SettingsSections::console(services), SettingsSections::network(services), SettingsSections::shaders(services),
-        SettingsSections::runProfile(services), SettingsSections::overlay(services), SettingsSections::gameFolders(services, [this] { emit addGamesRequested(); }),
-        SettingsSections::input(services), SettingsSections::graphics(services), SettingsSections::logs(services),
-        SettingsSections::updates(services), SettingsSections::about(services), SettingsSections::saves(services),
-        SettingsSections::language(services), SettingsSections::session(services), SettingsSections::accessibility(services),
-    };
+    using Build = QWidget* (*)(Services&);
+    const auto from = [&services](Build build) { return [&services, build] { return build(services); }; };
+    m_build = {from(SettingsSections::console), from(SettingsSections::network), from(SettingsSections::shaders),
+               from(SettingsSections::runProfile), from(SettingsSections::overlay),
+               [this, &services] { return SettingsSections::gameFolders(services, [this] { emit addGamesRequested(); }); },
+               from(SettingsSections::input), from(SettingsSections::graphics), from(SettingsSections::logs),
+               from(SettingsSections::updates), from(SettingsSections::about), from(SettingsSections::saves),
+               from(SettingsSections::language), from(SettingsSections::session), from(SettingsSections::accessibility)};
 #ifdef Q_OS_LINUX
-    pages << SettingsSections::linuxCompat(services);
+    m_build << from(SettingsSections::linuxCompat);
 #endif
-    for (QWidget* page : pages) {
+    for (int i = 0; i < m_build.size(); ++i) {
         auto* scroll = new QScrollArea;
         scroll->setWidgetResizable(true);
         scroll->setFrameShape(QFrame::NoFrame);
         scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-        page->setObjectName(QStringLiteral("scrollContents"));
-        scroll->setWidget(page);
         m_stack->addWidget(scroll);
+        mount(i);
     }
+    connect(&m_app, &AppSettings::changed, this, [this](const QString& key) {
+        for (const SettingsIndex::Entry& entry : SettingsIndex::entries()) {
+            if (entry.key == key)
+                markChanged(int(SettingsIndex::sectionIds().indexOf(entry.section)));
+        }
+    });
     row->addWidget(m_stack, 1);
+
+    m_remember = new QTimer(this);
+    m_remember->setSingleShot(true);
+    m_remember->setInterval(600);
+    connect(m_remember, &QTimer::timeout, this, &SettingsPage::rememberSection);
 
     connect(m_search, &SearchBox::textChanged, this, [this] { rebuildResults(); });
     connect(m_advancedToggle, &Toggle::toggled, this, [this](bool on) {
@@ -313,15 +391,20 @@ void SettingsPage::setSearch(const QString& text)
 
 // The basic view leaves out the advanced rows and the ones XSEmu Core cannot do yet; "Show advanced"
 // brings them back (switched off, as before). Only rows the index names are touched.
-void SettingsPage::applyLevel()
+// Every section, or only the one about to be shown: a row can become available meanwhile.
+void SettingsPage::applyLevel(int only)
 {
+    QHash<int, int> hiddenAdvanced;
     const bool advanced = m_advancedToggle->isChecked();
     const QStringList ids = SettingsIndex::sectionIds();
     for (int i = 0; i < m_stack->count() && i < ids.size(); ++i) {
+        if (only >= 0 && i != only)
+            continue;
         for (auto* row : sectionPage(Section(i))->findChildren<SettingsKit::Row*>()) {
             const SettingsIndex::Entry* entry = SettingsIndex::find(ids[i], row->sourceTitle());
             const bool hide = !advanced && entry && ((entry->advanced && !entry->ownToggle) || (entry->notBuilt && row->isUnavailable()));
             if (hide) {
+                hiddenAdvanced[i] += entry->advanced ? 1 : 0;
                 row->hide();
                 if (!m_levelHidden.contains(row))
                     m_levelHidden << row;
@@ -330,6 +413,93 @@ void SettingsPage::applyLevel()
             }
         }
     }
+    for (auto it = m_extras.cbegin(); it != m_extras.cend(); ++it) {
+        if (only >= 0 && it.key() != only)
+            continue;
+        const int n = hiddenAdvanced.value(it.key());
+        it->hidden->setVisible(n > 0);
+        it->hiddenText->setText(n == 1 ? XT("1 advanced setting hidden") : XT("%1 advanced settings hidden").arg(n));
+    }
+}
+
+void SettingsPage::mount(int section)
+{
+    auto* scroll = static_cast<QScrollArea*>(m_stack->widget(section));
+    if (QWidget* old = scroll->takeWidget()) {
+        for (auto* row : old->findChildren<SettingsKit::Row*>())
+            m_levelHidden.removeOne(row);
+        old->deleteLater();
+    }
+    m_extras.remove(section);
+    QWidget* page = m_build.at(section)();
+    page->setObjectName(QStringLiteral("scrollContents"));
+    const QString id = SettingsIndex::sectionIds().value(section);
+    bool resettable = false;
+    for (auto* row : page->findChildren<SettingsKit::Row*>()) {
+        const SettingsIndex::Entry* entry = SettingsIndex::find(id, row->sourceTitle());
+        if (!entry || !SettingsIndex::defaultOf(entry->key).isValid())
+            continue;
+        resettable = true;
+        // the section is built again around the new value, so wait until the click is over
+        connect(row, &SettingsKit::Row::resetRequested, this, [this, section, key = entry->key] {
+            QTimer::singleShot(0, this, [this, section, key] { resetSetting(section, key); });
+        });
+    }
+    if (QVBoxLayout* column = SettingsKit::columnOf(page)) {
+        Extras extras;
+        if (resettable) {
+            extras.legend = new Legend;
+            column->insertWidget(1, extras.legend); // under the heading
+        }
+        extras.hidden = new QWidget;
+        extras.hidden->setObjectName(QStringLiteral("settingsHiddenNote"));
+        auto* h = new QHBoxLayout(extras.hidden);
+        h->setContentsMargins(2, 4, 0, 0);
+        h->setSpacing(8);
+        extras.hiddenText = new Label({}, Label::Style::Small, Theme::Role::Text3);
+        h->addWidget(extras.hiddenText);
+        auto* show = new Button(XT("Show"), Button::Variant::Link, Button::Size::Tiny);
+        show->setAccessibleName(XT("Show advanced"));
+        connect(show, &Button::clicked, this, [this] { m_advancedToggle->setChecked(true); });
+        h->addWidget(show);
+        h->addStretch(1);
+        extras.hidden->hide();
+        column->insertWidget(column->count() - 1, extras.hidden); // before the stretch below
+        m_extras.insert(section, extras);
+    }
+    scroll->setWidget(page);
+    markChanged(section);
+}
+
+void SettingsPage::markChanged(int section)
+{
+    if (section < 0 || section >= m_stack->count())
+        return;
+    const QString id = SettingsIndex::sectionIds().value(section);
+    int n = 0;
+    for (auto* row : sectionPage(Section(section))->findChildren<SettingsKit::Row*>()) {
+        const SettingsIndex::Entry* entry = SettingsIndex::find(id, row->sourceTitle());
+        if (!entry || !SettingsIndex::defaultOf(entry->key).isValid())
+            continue;
+        const bool changed = SettingsIndex::isChanged(entry->key, m_app.stored(entry->key));
+        n += changed ? 1 : 0;
+        row->setChanged(changed);
+    }
+    if (auto* legend = static_cast<Legend*>(m_extras.value(section).legend))
+        legend->setCount(n);
+    static_cast<RailItem*>(m_nav.at(section))->setChangedCount(n);
+}
+
+void SettingsPage::resetSetting(int section, const QString& key)
+{
+    m_app.forget(key); // the control follows, and writes down the value it goes back to
+    m_app.forget(key);
+    auto* scroll = static_cast<QScrollArea*>(m_stack->widget(section));
+    const int at = scroll->verticalScrollBar()->value();
+    mount(section);
+    applyLevel();
+    scroll->widget()->layout()->activate();
+    scroll->verticalScrollBar()->setValue(at);
 }
 
 QString SettingsPage::sectionTitles(int index) const
@@ -400,20 +570,34 @@ void SettingsPage::openResult(const QString& sectionId, const QString& title)
         m_advancedToggle->setChecked(true);
     showSection(Section(at));
     for (auto* row : sectionPage(Section(at))->findChildren<SettingsKit::Row*>()) {
-        if (row->sourceTitle() == title) {
+        if (row->sourceTitle() == title || row->sourceTitle() == XTs(title)) {
             if (auto* scroll = qobject_cast<QScrollArea*>(m_stack->widget(at)))
                 scroll->ensureWidgetVisible(row);
+            row->flash();
             break;
         }
     }
 }
 
+void SettingsPage::rememberSection()
+{
+    m_remember->stop();
+    m_app.setSettingsSection(SettingsIndex::sectionIds().value(m_current));
+}
+
+void SettingsPage::hideEvent(QHideEvent* event)
+{
+    if (m_remember->isActive())
+        rememberSection();
+    QWidget::hideEvent(event);
+}
+
 void SettingsPage::showSection(Section section)
 {
     m_current = int(section);
-    m_app.setSettingsSection(SettingsIndex::sectionIds().value(m_current));
+    m_remember->start();
     m_nav[int(section)]->setChecked(true);
-    applyLevel();
+    applyLevel(m_current);
     Motion::switchTo(m_stack, m_stack->widget(int(section)));
 }
 

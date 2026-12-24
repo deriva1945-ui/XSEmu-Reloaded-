@@ -1,3 +1,4 @@
+#include "core/SaveSnapshots.h"
 #include "DevLever.h"
 
 #include <QComboBox>
@@ -623,7 +624,8 @@ QStringList DevLever::states()
     QStringList all = {
         QStringLiteral("library"), QStringLiteral("library-empty"), QStringLiteral("library-search"),
         QStringLiteral("library-search-none"), QStringLiteral("library-paused"), QStringLiteral("library-stop-first"),
-        QStringLiteral("saves"), QStringLiteral("saves-exporting"), QStringLiteral("saves-custom-runner"),
+        QStringLiteral("saves"), QStringLiteral("saves-copies"), QStringLiteral("saves-exchange"), QStringLiteral("saves-where"),
+        QStringLiteral("saves-exporting"), QStringLiteral("saves-custom-runner"),
         QStringLiteral("saves-synced"), QStringLiteral("saves-sync-conflict"),
         QStringLiteral("mods"), QStringLiteral("mods-empty"), QStringLiteral("details-mods"), QStringLiteral("details-mods-no-loader"),
         QStringLiteral("cold-cache"), QStringLiteral("details"), QStringLiteral("details-no-art"),
@@ -1220,6 +1222,11 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
             } else if (target.runner == QLatin1String("larp-amd")) {
                 SaveStore::write(target.root, *target.format, seed(QStringLiteral("SARC0000"), QStringLiteral("Autosave"), 384 * 1024), &error);
                 SaveStore::write(target.root, *target.format, seed(QStringLiteral("SARC0001"), QStringLiteral("Manual save"), 256 * 1024), &error);
+                if (st == QLatin1String("saves-copies")) {
+                    SaveTransfer::install(target, seed(QStringLiteral("SARC0001"), QStringLiteral("Manual save"), 272 * 1024), Paths::launcherDataDir(), {}, &error);
+                    SaveSnapshots::take(Paths::launcherDataDir(), SaveTransfer::titles(s.library.games()).first().package, target.runner,
+                                        SaveSnapshots::savesFolder(target.root), QStringLiteral("play"), &error);
+                }
             } else if (target.runner == QLatin1String("larp") && (st == QLatin1String("saves-synced") || st == QLatin1String("saves-sync-conflict"))) {
                 if (st == QLatin1String("saves-sync-conflict"))
                     SaveStore::write(target.root, *target.format, seed(QStringLiteral("SARC0000"), QStringLiteral("Autosave"), 400 * 1024), &error);
@@ -1235,6 +1242,11 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
             LaunchErrors::syncSaves(&w, s, *first, {});
         }
         w.showPage(Page::Saves);
+        if (auto* saves = w.findChild<SavesPage*>()) {
+            using Tab = SavesPage::Tab;
+            const bool exchange = st == QLatin1String("saves-exchange") || st == QLatin1String("saves-exporting");
+            saves->showTab(st == QLatin1String("saves-copies") ? Tab::Copies : exchange ? Tab::Exchange : st == QLatin1String("saves-where") ? Tab::Where : Tab::Now);
+        }
         if (st == QLatin1String("saves-exporting")) {
             if (auto* saves = w.findChild<SavesPage*>())
                 saves->showArchiveProgressForScreenshot();

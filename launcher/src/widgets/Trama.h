@@ -7,9 +7,9 @@
 class QPainter;
 
 // "Trama + Carril": the cells every decorative surface is made of, 3 px on a 4 px pitch with a 4x4
-// Bayer threshold (the PixelBar's and Dither::paint's own grid). The fields are the mock-up's:
+// Bayer threshold (the PixelBar's own grid). The fields are the mock-up's:
 // Fill (a solid block of cells), Left (dense at the left, thinning to nothing: the strip under a
-// title), Diagonal, Radial and Sun (the stand-in art of a game without a cover). The second tone is
+// title), Diagonal, Radial and Sun. The second tone is
 // dithered too, so a field's edge breaks into cells. In high contrast the cells become solid colour.
 //   Trama::paint(p, rect, Trama::Mode::Left, Theme::color(Theme::Role::Accent));
 namespace Trama {
@@ -34,13 +34,9 @@ inline void paint(QPainter& p, const QRectF& area, Mode mode, const QColor& a, c
     paint(p, area, Field{mode, a, b});
 }
 
-// The stand-in art for a game without a cover, the same for the same title: one of the mock-up's
-// fields in two tones picked from the title.
-Field coverField(const QString& title);
-
 }
 
-// The red strip of cells under a section title (the mock-up's "izq" field, 7 px: two rows).
+// The red mark under a section title: a short block of cells, 47x7, like the sidebar's marker.
 class TramaStrip : public QWidget {
     Q_OBJECT
 public:

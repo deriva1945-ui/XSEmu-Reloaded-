@@ -105,6 +105,7 @@ public:
     {
         setObjectName(QStringLiteral("jumpBackIn"));
         addHeaderWidget(m_status);
+        setCard(true);
         body()->addWidget(m_hero);
         m_hero->addAction(m_details);
         m_hero->addAction(m_play);
@@ -257,7 +258,7 @@ protected:
 LibraryPage::LibraryPage(Services& services, QWidget* parent)
     : QWidget(parent)
     , m_s(services)
-    , m_search(new SearchBox)
+    , m_search(new SearchBox(XT("Search games")))
     , m_addGames(new Button(XT("Add games"), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("plus")))
     , m_hero(new JumpBackHero)
     , m_banner(new Shell(XT("Now playing"), QStringLiteral("gamepad")))
@@ -279,7 +280,7 @@ LibraryPage::LibraryPage(Services& services, QWidget* parent)
     , m_list(new QWidget)
     , m_listColumn(new QWidget)
     , m_listRows(new QVBoxLayout(m_listColumn))
-    , m_listCount(new Label({}, Label::Style::Small, Theme::Role::Text2))
+    , m_listCount(new Label({}, Label::Style::RailTitle))
     , m_listSort(new SortButton)
     , m_card(new LibraryCard)
 {
@@ -297,6 +298,7 @@ LibraryPage::LibraryPage(Services& services, QWidget* parent)
 
     // the paused / running banner
     m_banner->setObjectName(QStringLiteral("nowPlaying"));
+    m_banner->setCard(true);
     m_banner->addHeaderWidget(m_bannerHeld);
     m_banner->addHeaderWidget(m_bannerState);
     m_banner->body()->addWidget(m_bannerHero);
@@ -321,7 +323,7 @@ LibraryPage::LibraryPage(Services& services, QWidget* parent)
     lv->setContentsMargins(0, 0, 0, 0);
     lv->setSpacing(0);
     auto* listTop = new QHBoxLayout;
-    listTop->setContentsMargins(4, 0, 0, 6);
+    listTop->setContentsMargins(0, 0, 0, 8);
     listTop->setSpacing(8);
     listTop->addWidget(m_listCount, 1);
     listTop->addWidget(m_listSort);
@@ -338,6 +340,7 @@ LibraryPage::LibraryPage(Services& services, QWidget* parent)
     page.content->addWidget(m_list);
 
     // All games / Results for "...": the grid in a shell, the sort menu in its strip
+    m_games->setCard(true);
     m_games->addHeaderWidget(m_sectionHint);
     m_games->addHeaderWidget(m_sort);
     m_grid->setContentsMargins(0, 0, 0, 0);

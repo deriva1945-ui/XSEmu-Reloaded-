@@ -32,6 +32,15 @@ public:
     // Block 6: the title the row was made with (before translation), and whether it is switched off for lack of the feature.
     const QString& sourceTitle() const { return m_source; }
     bool isUnavailable() const { return m_unavailable; }
+    // The mark at the row's left: a filled square when the setting is not as it comes (with a Reset link
+    // under the words), a hollow one when it is. Rows nobody can reset carry none.
+    void setChanged(bool changed);
+    bool isChanged() const { return m_mark == Mark::Changed; }
+    // Tints the row for a second: where a search result is.
+    void flash();
+
+signals:
+    void resetRequested();
 
 protected:
     void paintEvent(QPaintEvent*) override;
@@ -47,6 +56,11 @@ private:
     Label* m_why;
     bool m_border = true;
     bool m_unavailable = false;
+    enum class Mark { None, AsItComes, Changed };
+    Mark m_mark = Mark::None;
+    bool m_flash = false;
+    QVBoxLayout* m_text;
+    QWidget* m_reset = nullptr;
 };
 
 // A Settings section: a column of shells, one per group. caps() starts a group (a shell titled with
@@ -85,6 +99,12 @@ protected:
 
 // 180×32 drop-down with (label, value) items.
 QComboBox* dropdown(const QList<QPair<QString, QVariant>>& items, const QVariant& current, int width = 180);
+
+// The square of a changed (filled) or untouched (hollow) setting, 7 px wide, centred on the point.
+void paintMark(QPainter& p, QPointF centre, bool changed);
+
+// The column a section page stacks its shells in, between its heading and the stretch below.
+QVBoxLayout* columnOf(QWidget* sectionPage);
 
 // A right-aligned status word ("Succeeds", "Connected").
 Label* status(const QString& text, Theme::Role role = Theme::Role::Text2);

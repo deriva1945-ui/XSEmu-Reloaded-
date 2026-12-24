@@ -2,8 +2,8 @@
 
 #include "core/Language.h"
 #include "widgets/Button.h"
+#include "widgets/CoverThumb.h"
 #include "widgets/Motion.h"
-#include "widgets/PixelBar.h"
 #include "widgets/PlayRail.h"
 #include "widgets/Text.h"
 #include "widgets/Trama.h"
@@ -25,21 +25,6 @@ QColor pendingCell()
 {
     const Palette& c = Theme::instance().palette();
     return Theme::instance().isDark() ? QColor(0x33, 0x33, 0x33) : c.borderStrong;
-}
-
-// a cover as cells: the art dithered on its brightness, or the stand-in field for a game without one
-void paintCover(QPainter& p, const QRectF& r, const QImage& art, const QString& title, int radius)
-{
-    QPainterPath clip;
-    clip.addRoundedRect(r, radius, radius);
-    p.save();
-    p.setClipPath(clip);
-    p.fillPath(clip, Theme::instance().isDark() ? QColor(0x10, 0x10, 0x10) : Theme::color(Theme::Role::Sunken));
-    if (!art.isNull())
-        Dither::paint(p, r, art, 0.0);
-    else
-        Trama::paint(p, r, Trama::coverField(title));
-    p.restore();
 }
 
 }
@@ -68,7 +53,7 @@ void LibraryRow::setTitle(const QString& title)
 
 void LibraryRow::setArt(const QPixmap& art)
 {
-    m_art = art.isNull() ? QImage() : art.toImage();
+    m_art = art;
     update();
 }
 
@@ -158,7 +143,7 @@ void LibraryRow::paintEvent(QPaintEvent*)
     }
     const qreal coverX = m_compact ? (width() - kCoverW) / 2.0 : 12;
     const QRectF cover(coverX, (height() - kCoverH) / 2.0, kCoverW, kCoverH);
-    paintCover(p, cover, m_art, text(), 3);
+    CoverThumb::paint(p, cover, m_art, text(), 4);
     if (m_compact) {
         // the one word as a cell under the cover's corner: the rail's state at a glance
         if (!m_cells.isEmpty()) {
@@ -203,9 +188,8 @@ public:
         setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         setAttribute(Qt::WA_TransparentForMouseEvents);
     }
-    void set(const QString& title, const QImage& art)
+    void set(const QPixmap& art)
     {
-        m_title = title;
         m_art = art;
         update();
     }
@@ -215,29 +199,21 @@ protected:
     {
         QPainter p(this);
         p.setRenderHint(QPainter::Antialiasing);
-        // the card's top corners: radius 12 less its hairline
+        // the card's top corners: its radius less its hairline
         QPainterPath clip;
-        const QRectF r(rect());
-        clip.addRoundedRect(r.adjusted(0, 0, 0, 12), 11, 11);
+        clip.addRoundedRect(QRectF(rect()).adjusted(0, 0, 0, 12), Metrics::RadiusLg - 1, Metrics::RadiusLg - 1);
         p.setClipPath(clip);
-        p.fillRect(r, Theme::instance().isDark() ? QColor(0x0F, 0x0F, 0x0F) : Theme::color(Theme::Role::Sunken));
-        if (!m_art.isNull()) {
-            Dither::paint(p, r, m_art, 0.35);
-        } else {
-            Trama::Field f = Trama::coverField(m_title);
-            f.mode = Trama::Mode::Sun;
-            Trama::paint(p, r, f);
-        }
+        p.drawPixmap(0, 0, CoverThumb::fitted(m_art, size(), devicePixelRatioF(), 0.42));
     }
 
 private:
-    QString m_title;
-    QImage m_art;
+    QPixmap m_art;
 };
 
 LibraryCard::LibraryCard(QWidget* parent)
     : QWidget(parent)
     , m_band(new Band)
+    , m_cover(new CoverThumb(QSize(64, 96)))
     , m_title(new Label({}, Label::Style::Poster))
     , m_meta(new Label({}, Label::Style::Body, Theme::Role::Text2))
     , m_rail(new PlayRail)
@@ -257,12 +233,22 @@ LibraryCard::LibraryCard(QWidget* parent)
     v->setContentsMargins(1, 1, 1, 1);
     v->setSpacing(0);
     v->addWidget(m_band);
+    m_band->hide();
+    m_cover->hide();
     auto* body = new QVBoxLayout;
     body->setContentsMargins(28, 22, 28, 24);
     body->setSpacing(0);
-    body->addWidget(m_title);
-    body->addSpacing(4);
-    body->addWidget(m_meta);
+    auto* head = new QHBoxLayout;
+    head->setSpacing(18);
+    head->addWidget(m_cover, 0, Qt::AlignVCenter);
+    auto* names = new QVBoxLayout;
+    names->setSpacing(4);
+    names->addStretch(1);
+    names->addWidget(m_title);
+    names->addWidget(m_meta);
+    names->addStretch(1);
+    head->addLayout(names, 1);
+    body->addLayout(head);
     body->addSpacing(26);
     auto* before = new Label(XT("Before you play"), Label::Style::RailTitle);
     body->addWidget(before);
@@ -289,8 +275,11 @@ void LibraryCard::setGame(const QString& title, const QString& meta, const QPixm
     m_title->setText(title);
     m_meta->setText(meta);
     m_meta->setVisible(!meta.isEmpty());
-    const QPixmap art = hero.isNull() ? grid : hero;
-    m_band->set(title, art.isNull() ? QImage() : art.toImage());
+    // the banner across the card; a game without one has its cover beside the title instead
+    m_band->set(hero);
+    m_band->setVisible(!hero.isNull());
+    m_cover->setCover(grid, title);
+    m_cover->setVisible(hero.isNull());
 }
 
 void LibraryCard::setReadiness(const PlayReadiness::Result& r)
@@ -302,6 +291,7 @@ void LibraryCard::setReadiness(const PlayReadiness::Result& r)
 void LibraryCard::resizeEvent(QResizeEvent* e)
 {
     QWidget::resizeEvent(e);
+    m_band->setFixedHeight(qBound(120, width() * 31 / 96, 260)); // the banners' own 96:31
     // Play at the rail's end while the five nodes keep 96 px each; under the rail, side by side, when
     // the card is narrower
     const int body = width() - 2 - 56;
@@ -330,5 +320,5 @@ void LibraryCard::paintEvent(QPaintEvent*)
     p.setRenderHint(QPainter::Antialiasing);
     p.setPen(QPen(c.border, 1));
     p.setBrush(c.surface);
-    p.drawRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), 12, 12);
+    p.drawRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), Metrics::RadiusLg, Metrics::RadiusLg);
 }

@@ -244,7 +244,10 @@ void TestRunnerCatalog::theRealCatalogOffersVodkaForNvidiaAfterLarp()
     QVERIFY(vodka.ownsTag(QStringLiteral("v0.7.6")));
     QCOMPARE(vodka.executable, QStringLiteral("vodka.exe")); // the zip has no top folder; vodka-launcher.exe is not run
     QCOMPARE(vodka.launchArgs, (QStringList{QStringLiteral("run"), QStringLiteral("{gameExe}"), QStringLiteral("--execute"), QStringLiteral("--console"), QStringLiteral("{console}")}));
-    QCOMPARE(vodka.recommendFor, RunnerSpec::Vendor::Nvidia);
+    // its home is gone: nothing installs it any more and it is recommended for nothing
+    QVERIFY(vodka.retired() && !vodka.withdrawn.isEmpty());
+    QVERIFY(vodka.retiredReason().contains(vodka.withdrawn));
+    QCOMPARE(vodka.recommendFor, RunnerSpec::Vendor::Any);
 
     // the third-party files the package leaves to its own launcher, each pinned, in the folders vodka.exe reads
     QSet<QString> places;

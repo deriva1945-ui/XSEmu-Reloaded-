@@ -164,7 +164,7 @@ void TestRunnersPage::cardsStartShutAsOneStripWithTheirMainAction()
         chip = chip || (b->isVisibleTo(card(page, kInstalled)->header()) && b->text() == QStringLiteral("Installed"));
     QVERIFY(chip);
     // the strip is one line: far shorter than an open card
-    QVERIFY(card(page, kAvailable)->height() < 60);
+    QVERIFY(card(page, kAvailable)->height() < 72);
 }
 
 void TestRunnersPage::aClickOnTheStripOrTheChevronOpensAndShutsIt()
@@ -806,7 +806,7 @@ void TestRunnersPage::theRunnerStripsAndTheHeaderNeverOverlap()
                 if (!c || !c->isVisible())
                     continue;
                 const QString who = where + QStringLiteral(" ") + spec->id;
-                QVERIFY2(c->header()->height() <= 52, qPrintable(who));
+                QVERIFY2(c->header()->height() <= 64, qPrintable(who));
                 // the name whole
                 ElidedLabel* name = c->titleLabel();
                 QTRY_VERIFY2_WITH_TIMEOUT(QFontMetrics(name->font()).horizontalAdvance(name->fullText()) <= name->width() + 2,

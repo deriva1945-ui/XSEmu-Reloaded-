@@ -26,6 +26,7 @@
 #include "widgets/OfferLine.h"
 #include "widgets/PageHeader.h"
 #include "widgets/ProgressBlock.h"
+#include "widgets/SegmentedControl.h"
 #include "widgets/Text.h"
 #include "widgets/Toggle.h"
 #include <QLineEdit>
@@ -45,6 +46,8 @@
 #include <QUrl>
 #include <QVBoxLayout>
 
+#include <algorithm>
+#include <memory>
 #include <utility>
 
 namespace {
@@ -74,7 +77,7 @@ public:
         , m_row(new QHBoxLayout(this))
     {
         setAttribute(Qt::WA_Hover);
-        m_row->setContentsMargins(16, 12, 16, 12);
+        m_row->setContentsMargins(22, 12, 22, 12);
         m_row->setSpacing(12);
         auto* tile = new IconView(icon, Theme::Role::Text2, 16);
         tile->setFixedSize(16, 16);
@@ -148,7 +151,10 @@ QString installedGameVersion(const Library& library, const SaveTransfer::Title& 
 SavesPage::SavesPage(Services& services, QWidget* parent)
     : QWidget(parent)
     , m_s(services)
+    , m_tabs(new SegmentedControl({XT("Now"), XT("Copies"), XT("Export and import"), XT("Where they are")}))
     , m_rows(new QVBoxLayout)
+    , m_copies(new QVBoxLayout)
+    , m_places(new QVBoxLayout)
     , m_inventory(new QWidget)
     , m_rescan(new Button(XT("Refresh"), Button::Variant::Secondary, Button::Size::Small, QStringLiteral("refresh")))
     , m_import(new Button(XT("Import saves…"), Button::Variant::Primary, Button::Size::Small))
@@ -180,19 +186,55 @@ SavesPage::SavesPage(Services& services, QWidget* parent)
         refresh();
     });
     page.header->addAction(m_rescan);
-    page.header->addAction(m_exportAll);
-    page.header->addAction(m_import);
-    page.content->addWidget(new InfoNote(XT("Saves are grouped by runner. Export a slot to share a ZIP or transfer it to another runner. "
-                                                       "A matching target slot is backed up first. The launcher can’t read mission, completion or playtime from these saves.")));
+    m_tabs->setObjectName(QStringLiteral("savesTabs"));
+    m_tabs->setAccessibleName(XT("Saves"));
+    page.content->addWidget(m_tabs, 0, Qt::AlignLeft);
+    connect(m_tabs, &SegmentedControl::currentChanged, this, [this](int i) { showTab(Tab(i)); });
     page.content->addWidget(m_idleNote);
     page.content->addWidget(m_progress);
     m_idleNote->hide();
     m_progress->hide();
-    m_inventory->setLayout(m_rows);
-    m_rows->setContentsMargins(0, 0, 0, 0);
-    m_rows->setSpacing(16);
     page.content->addWidget(m_inventory);
     page.content->addStretch();
+
+    auto* stack = new QVBoxLayout(m_inventory);
+    stack->setContentsMargins(0, 0, 0, 0);
+    stack->setSpacing(0);
+    const auto addPage = [this, stack](QVBoxLayout* rows) {
+        auto* w = new QWidget;
+        auto* v = new QVBoxLayout(w);
+        v->setContentsMargins(0, 0, 0, 0);
+        v->setSpacing(16);
+        rows->setContentsMargins(0, 0, 0, 0);
+        rows->setSpacing(16);
+        v->addLayout(rows);
+        w->setVisible(m_pages.isEmpty());
+        stack->addWidget(w);
+        m_pages << w;
+        return v;
+    };
+    QVBoxLayout* now = addPage(m_rows);
+    now->insertWidget(0, new InfoNote(XT("Saves are grouped by runner. Export a slot to share a ZIP or transfer it to another runner. "
+                                                       "A matching target slot is backed up first. The launcher can’t read mission, completion or playtime from these saves.")));
+    addPage(m_copies);
+    auto* exchange = new QVBoxLayout;
+    addPage(exchange);
+    addPage(m_places);
+    {
+        auto* card = new Shell(XT("Export and import"), QStringLiteral("external"));
+        card->setObjectName(QStringLiteral("savesExchange"));
+        card->setCard(true);
+        auto* out = new SaveRow(QStringLiteral("external"), XT("Export all saves"),
+                                XT("One file with the saves of every runner, to keep or to take to another PC. Nothing is uploaded."));
+        out->addButton(m_exportAll);
+        auto* in = new SaveRow(QStringLiteral("save"), XT("Import saves"),
+                               XT("From one of those files, a save ZIP or a folder. The saves here are copied first, and you choose what to do with each slot that is different."));
+        in->addButton(m_import);
+        card->body()->addWidget(out);
+        card->body()->addWidget(Panel::rule());
+        card->body()->addWidget(in);
+        exchange->addWidget(card);
+    }
 
     connect(m_rescan, &Button::clicked, this, &SavesPage::refresh);
     connect(m_import, &Button::clicked, this, &SavesPage::chooseImportSource);
@@ -256,6 +298,13 @@ void SavesPage::showGame(const QString& titleId)
     }
 }
 
+void SavesPage::showTab(Tab tab)
+{
+    m_tabs->setCurrentIndex(int(tab));
+    for (int i = 0; i < m_pages.size(); ++i)
+        m_pages.at(i)->setVisible(i == int(tab));
+}
+
 void SavesPage::showEvent(QShowEvent* event)
 {
     QWidget::showEvent(event);
@@ -311,10 +360,13 @@ void SavesPage::refresh()
 
 void SavesPage::render(const QList<Inventory>& inventory)
 {
-    while (QLayoutItem* item = m_rows->takeAt(0)) {
-        delete item->widget();
-        delete item;
+    for (QVBoxLayout* rows : {m_rows, m_copies, m_places}) {
+        while (QLayoutItem* item = rows->takeAt(0)) {
+            delete item->widget();
+            delete item;
+        }
     }
+    renderPlaces(inventory);
     if (!m_title) {
         auto* empty = wrapped(XT("No game in the library names its title id in its MicrosoftGame.config, so there are no save folders to look in. "
                                              "Add a game folder on the Library page."));
@@ -345,6 +397,7 @@ void SavesPage::render(const QList<Inventory>& inventory)
         const qsizetype count = runner.entries.size();
         auto* card = new Shell(runnerName(target.runner), count > 0 ? QStringLiteral("runner-bold") : QStringLiteral("runner"));
         card->setObjectName(QStringLiteral("saveRunner-") + target.runner);
+        card->setCard(true);
         card->addHeaderWidget(new Badge(!target.format ? XT("Unverified") : count == 1 ? XT("1 save")
                                         : XT("%1 saves").arg(count),
                                         !target.format ? Theme::Tone::Warning : count > 0 ? Theme::Tone::Success : Theme::Tone::Neutral, Badge::Kind::Chip));
@@ -363,7 +416,7 @@ void SavesPage::render(const QList<Inventory>& inventory)
         };
         const auto note = [&](const QString& text, Theme::Role role) {
             auto* label = wrapped(text, Label::Style::Small, role);
-            label->setContentsMargins(16, 14, 16, 14);
+            label->setContentsMargins(22, 14, 22, 14);
             add(label);
         };
         const bool retired = !m_s.runners.spec(target.runner) && !SaveTransfer::retiredName(target.runner).isEmpty();
@@ -403,23 +456,6 @@ void SavesPage::render(const QList<Inventory>& inventory)
                 });
             });
         }
-        for (const auto& backup : runner.backups) {
-            auto* row = new SaveRow(QStringLiteral("clock"), backup.slot.isEmpty() ? XT("Backup") : XT("Backup of slot %1").arg(backup.slot),
-                                    XT("Made %1, before a save replaced it").arg(when(backup.modified)));
-            auto* restore = new Button(XT("Restore"), Button::Variant::Secondary, Button::Size::Tiny);
-            restore->setObjectName(QStringLiteral("restoreSave-") + target.runner);
-            row->addButton(restore);
-            add(row);
-            connect(restore, &Button::clicked, this, [this, target, backup] {
-                const QString appData = Paths::launcherDataDir();
-                runJob(XT("Restoring backup"), XT("Restored backup to %1.").arg(this->runnerName(target.runner)),
-                       {target.runner}, [target, backup, appData](const Saves::Progress& progress) {
-                    QString error;
-                    SaveTransfer::restore(target, backup, appData, progress, &error);
-                    return error;
-                });
-            });
-        }
         m_rows->addWidget(card);
     }
     // XSEmu Reloaded: the save history (SaveSnapshots): the copies taken before each session, by hand
@@ -432,6 +468,7 @@ void SavesPage::render(const QList<Inventory>& inventory)
     if (!snapshots.isEmpty()) {
         auto* card = new Shell(XT("Save history"), QStringLiteral("clock"));
         card->setObjectName(QStringLiteral("saveSnapshots"));
+        card->setCard(true);
         card->addHeaderWidget(new Badge(XT("Newest %1 kept").arg(m_s.settings.saveHistoryKeep()), Theme::Tone::Neutral, Badge::Kind::Chip));
         // a copy now, of the folder the newest copy of the whole folder came from
         SaveSnapshots::Snapshot newest = snapshots.first();
@@ -491,7 +528,7 @@ void SavesPage::render(const QList<Inventory>& inventory)
                       .arg(n.host, n.runner, when(n.theirs));
             auto* label = wrapped(text, Label::Style::Small, n.conflict ? Theme::Role::Warning : Theme::Role::Text2);
             label->setObjectName(n.conflict ? QStringLiteral("cloudConflict") : QStringLiteral("cloudNewer"));
-            label->setContentsMargins(16, 14, 16, 14);
+            label->setContentsMargins(22, 14, 22, 14);
             if (!std::exchange(first, false))
                 layout->addWidget(Panel::rule());
             layout->addWidget(label);
@@ -508,7 +545,7 @@ void SavesPage::render(const QList<Inventory>& inventory)
             auto* offer = new OfferLine(XT("OneDrive is on this PC. Keep a copy of each of these there too, so another PC can bring them back?"),
                                         XT("Use OneDrive"));
             offer->setObjectName(QStringLiteral("saveCloudOffer"));
-            offer->setContentsMargins(16, 10, 16, 10);
+            offer->setContentsMargins(22, 10, 22, 10);
             if (!std::exchange(first, false))
                 layout->addWidget(Panel::rule());
             layout->addWidget(offer);
@@ -533,7 +570,7 @@ void SavesPage::render(const QList<Inventory>& inventory)
                                             XT("Use Google Drive"));
                 offer->setObjectName(QStringLiteral("saveCloudGoogleOffer"));
                 offer->setToolTip(QDir::toNativeSeparators(CloudFolders::proposedIn(myDrive)));
-                offer->setContentsMargins(16, 10, 16, 10);
+                offer->setContentsMargins(22, 10, 22, 10);
                 if (!std::exchange(first, false))
                     layout->addWidget(Panel::rule());
                 layout->addWidget(offer);
@@ -543,7 +580,7 @@ void SavesPage::render(const QList<Inventory>& inventory)
                     if (!QDir().mkpath(folder)) {
                         auto* why = wrapped(XT("Could not make %1.").arg(QDir::toNativeSeparators(folder)), Label::Style::Small, Theme::Role::Warning);
                         why->setObjectName(QStringLiteral("saveCloudGoogleError"));
-                        why->setContentsMargins(16, 10, 16, 10);
+                        why->setContentsMargins(22, 10, 22, 10);
                         layout->addWidget(why);
                         return;
                     }
@@ -621,8 +658,90 @@ void SavesPage::render(const QList<Inventory>& inventory)
                 dialog->open();
             });
         }
-        m_rows->addWidget(card);
+        m_copies->addWidget(card);
     }
+    renderSlotCopies(inventory);
+    if (m_copies->count() == 0) // isEmpty() is also true while its page is not on screen
+        m_copies->addWidget(new InfoNote(XT("No copies yet. One is made before each session, before a save is replaced and before an import.")));
+}
+
+// The copy of one slot kept when a transfer, an import or the sync replaced it, newest first
+void SavesPage::renderSlotCopies(const QList<Inventory>& inventory)
+{
+    struct Copy {
+        SaveTransfer::Target target;
+        SaveTransfer::Backup backup;
+    };
+    QList<Copy> copies;
+    for (const Inventory& runner : inventory) {
+        for (const auto& backup : runner.backups)
+            copies.append({runner.target, backup});
+    }
+    if (copies.isEmpty())
+        return;
+    std::stable_sort(copies.begin(), copies.end(), [](const Copy& a, const Copy& b) { return a.backup.modified > b.backup.modified; });
+    auto* card = new Shell(XT("Copies of single slots"), QStringLiteral("save"));
+    card->setObjectName(QStringLiteral("slotCopies"));
+    card->setCard(true);
+    bool first = true;
+    for (const Copy& copy : std::as_const(copies)) {
+        const SaveTransfer::Target target = copy.target;
+        const SaveTransfer::Backup backup = copy.backup;
+        auto* row = new SaveRow(QStringLiteral("clock"),
+                                (backup.slot.isEmpty() ? XT("Backup") : XT("Backup of slot %1").arg(backup.slot)) + QStringLiteral("  ·  ") + runnerName(target.runner),
+                                XT("Made %1, before a save replaced it").arg(when(backup.modified)));
+        auto* restore = new Button(XT("Restore"), Button::Variant::Secondary, Button::Size::Tiny);
+        restore->setObjectName(QStringLiteral("restoreSave-") + target.runner);
+        row->addButton(restore);
+        if (!std::exchange(first, false))
+            card->body()->addWidget(Panel::rule());
+        card->body()->addWidget(row);
+        connect(restore, &Button::clicked, this, [this, target, backup] {
+            const QString appData = Paths::launcherDataDir();
+            runJob(XT("Restoring backup"), XT("Restored backup to %1.").arg(this->runnerName(target.runner)),
+                   {target.runner}, [target, backup, appData](const Saves::Progress& progress) {
+                QString error;
+                SaveTransfer::restore(target, backup, appData, progress, &error);
+                return error;
+            });
+        });
+    }
+    m_copies->addWidget(card);
+}
+
+// Every folder the page reads or writes, with what it is for
+void SavesPage::renderPlaces(const QList<Inventory>& inventory)
+{
+    auto* card = new Shell(XT("Where they are"), QStringLiteral("folder"));
+    card->setObjectName(QStringLiteral("savePlaces"));
+    card->setCard(true);
+    bool first = true;
+    const auto add = [&](const QString& icon, const QString& name, const QString& role, const QString& folder) {
+        const QString path = QDir::toNativeSeparators(QDir::cleanPath(folder));
+        const bool there = QFileInfo(folder).isDir();
+        auto* row = new SaveRow(icon, name + QStringLiteral("  ·  ") + (there ? role : XT("No folder yet")), path);
+        row->setToolTip(path);
+        if (there) {
+            auto* open = new Button(XT("Open folder"), Button::Variant::Ghost, Button::Size::Tiny);
+            row->addButton(open);
+            connect(open, &Button::clicked, this, [folder] { QDesktopServices::openUrl(QUrl::fromLocalFile(folder)); });
+        }
+        if (!std::exchange(first, false))
+            card->body()->addWidget(Panel::rule());
+        card->body()->addWidget(row);
+    };
+    for (const Inventory& runner : inventory) {
+        const QString saves = SaveSnapshots::savesFolder(runner.target.root);
+        const bool source = !m_s.runners.spec(runner.target.runner);
+        add(QStringLiteral("runner"), runnerName(runner.target.runner), source ? XT("Only read") : XT("Played and saved here"),
+            saves.isEmpty() ? runner.target.root : saves);
+    }
+    const QString appData = Paths::launcherDataDir();
+    add(QStringLiteral("clock"), XT("Save history"), XT("Copies of the launcher"), SaveSnapshots::root(appData));
+    add(QStringLiteral("save"), XT("Copies of single slots"), XT("Copies of the launcher"), QDir(appData).filePath(QStringLiteral("save-backups")));
+    if (const QString cloud = m_s.settings.saveCloudFolder(); !cloud.isEmpty())
+        add(QStringLiteral("external"), XT("Cloud folder"), XT("Copies of the launcher"), SaveSnapshots::cloudRoot(cloud));
+    m_places->addWidget(card);
 }
 
 void SavesPage::exportZip(const SaveTransfer::Title& title, const SaveTransfer::Target& source, const SaveStore::Entry& entry)
@@ -722,20 +841,34 @@ void SavesPage::importSaves(bool folder)
 {
     const QString path = folder ? QFileDialog::getExistingDirectory(window(), XT("Choose a save folder"))
                                 : QFileDialog::getOpenFileName(window(), XT("Choose a save ZIP"), {}, QStringLiteral("Saves (*.zip *.xsemu-partidas)"));
-    if (path.isEmpty())
-        return;
+    if (!path.isEmpty())
+        importFrom(path);
+}
+
+struct SavesPage::Incoming {
+    struct Conflict {
+        Saves::Snapshot theirs;
+        QDateTime mine; // invalid: this PC's could not be read
+    };
+    QList<Saves::Snapshot> fresh; // slots this PC does not have
+    QList<Conflict> conflicts;    // slots it has, and different
+    int same = 0;                 // slots it has already
+};
+
+void SavesPage::importFrom(const QString& path)
+{
     if (!m_title)
         return;
     chooseTarget(*m_title, XT("Import saves"), XT("Choose which runner gets the save slots found in this source."), {},
-                 [this, path](SaveTransfer::Target target) {
-        const QString appData = Paths::launcherDataDir();
-        runJob(XT("Reading saves"), XT("Imported to %1.").arg(this->runnerName(target.runner)),
-               {target.runner}, [target, path, appData, title = *m_title](const Saves::Progress& progress) {
+                 [this, path, title = *m_title](SaveTransfer::Target target) {
+        const auto incoming = std::make_shared<Incoming>();
+        runJob(XT("Reading saves"), {}, {target.runner}, [target, path, incoming](const Saves::Progress& progress) {
             QString error;
             // a saves file of this launcher (.xsemu-partidas): checked whole, then the saves of the runner chosen
             // (or the first one in it) are read from the unpacked copy; its settings files are never applied
             QTemporaryDir unpacked;
             QString source = path;
+            bool dated = true;
             if (path.endsWith(QLatin1String(SavePartidas::kExtension), Qt::CaseInsensitive)) {
                 SavePartidas::Opened opened;
                 if (!unpacked.isValid())
@@ -743,26 +876,119 @@ void SavesPage::importSaves(bool folder)
                 if (!SavePartidas::open(path, unpacked.filePath(QStringLiteral("x")), &opened, &error))
                     return error;
                 source = opened.runners.first().saves;
-                for (const auto& r : opened.runners)
-                    if (r.runner == target.runner)
+                dated = opened.runners.first().dated;
+                for (const auto& r : opened.runners) {
+                    if (r.runner == target.runner) {
                         source = r.saves;
+                        dated = r.dated;
+                    }
+                }
             }
-            const auto saves = SaveImport::read(source, progress, &error);
+            auto saves = SaveImport::read(source, progress, &error);
             if (!saves)
                 return error;
-            // the saves as they are now go to the history first; if that fails, nothing is imported
-            const QString folder = SaveSnapshots::savesFolder(target.root);
-            if (!folder.isEmpty() && !SaveSnapshots::take(appData, title.package, target.runner, folder, QStringLiteral("import"), &error,
-                                                          nullptr, SaveSnapshots::kKeep, {}, title.name))
-                return error;
-            qsizetype imported = 0;
-            for (const auto& save : *saves) {
-                if (!SaveTransfer::install(target, save, appData, {}, &error))
-                    return imported == 0 ? error : XT("Import stopped after %1 of %2 slots: %3").arg(imported).arg(saves->size()).arg(error);
-                ++imported;
+            for (auto& save : *saves) {
+                if (!dated)
+                    save.modified = {}; // unpacked just now: that is not when it was saved
+                if (!SaveStore::exists(target.root, *target.format, save.name)) {
+                    incoming->fresh.append(save);
+                    continue;
+                }
+                QString unread;
+                const auto mine = SaveStore::read(target.root, *target.format, save.name, &unread);
+                if (mine && mine->display == save.display && mine->blobs == save.blobs)
+                    ++incoming->same;
+                else
+                    incoming->conflicts.append({save, mine ? mine->modified : QDateTime()});
             }
             return QString();
+        }, [this, title, target, incoming] {
+            if (incoming->conflicts.isEmpty())
+                installSaves(title, target, incoming->fresh, incoming->same);
+            else
+                chooseConflicts(title, target, incoming);
         });
+    });
+}
+
+// The slots this PC has and are different: the newest is marked and chosen, and nothing is written until
+// Continue.
+void SavesPage::chooseConflicts(const SaveTransfer::Title& title, const SaveTransfer::Target& target, const std::shared_ptr<Incoming>& incoming)
+{
+    auto* dialog = new Dialog(window(), 520);
+    dialog->setObjectName(QStringLiteral("saveConflicts"));
+    dialog->setTitle(XT("These slots are different here"));
+    dialog->body()->addWidget(wrapped(XT("Choose which one %1 keeps for each slot. The newest is marked when both dates are known. What is here is copied first, and the file is not changed.")
+                                          .arg(runnerName(target.runner))));
+    auto picks = std::make_shared<QList<SegmentedControl*>>();
+    for (const Incoming::Conflict& c : std::as_const(incoming->conflicts)) {
+        // with a date missing nothing is called newer, and what is here stays unless the player says so
+        const bool both = c.theirs.modified.isValid() && c.mine.isValid();
+        const bool theirsNewer = both && c.theirs.modified > c.mine;
+        const bool mineNewer = both && c.mine > c.theirs.modified;
+        const auto dated = [](const QString& line, bool newest) { return newest ? line + QStringLiteral("  ·  ") + XT("the newest") : line; };
+        dialog->body()->addSpacing(10);
+        auto* row = new QHBoxLayout;
+        row->setSpacing(12);
+        auto* text = new QVBoxLayout;
+        text->setSpacing(2);
+        text->addWidget(wrapped(c.theirs.display.isEmpty() ? c.theirs.name : c.theirs.display, Label::Style::SmallStrong, Theme::Role::Text));
+        text->addWidget(wrapped(dated(XT("In the file: %1").arg(when(c.theirs.modified)), theirsNewer), Label::Style::Caption,
+                                theirsNewer ? Theme::Role::Text : Theme::Role::Text3));
+        text->addWidget(wrapped(dated(XT("On this PC: %1").arg(when(c.mine)), mineNewer), Label::Style::Caption,
+                                mineNewer ? Theme::Role::Text : Theme::Role::Text3));
+        row->addLayout(text, 1);
+        auto* pick = new SegmentedControl({XT("The file's"), XT("Mine")});
+        pick->setObjectName(QStringLiteral("saveConflict-") + c.theirs.name);
+        pick->setAccessibleName(c.theirs.display.isEmpty() ? c.theirs.name : c.theirs.display);
+        pick->setCurrentIndex(theirsNewer ? 0 : 1);
+        row->addWidget(pick, 0, Qt::AlignVCenter);
+        dialog->body()->addLayout(row);
+        *picks << pick;
+    }
+    auto* cancel = new Button(XT("Cancel"), Button::Variant::Secondary);
+    auto* go = new Button(XT("Continue"), Button::Variant::Primary);
+    go->setObjectName(QStringLiteral("importChosenSaves"));
+    dialog->addButton(cancel);
+    dialog->addButton(go);
+    connect(cancel, &Button::clicked, dialog, &Dialog::dismiss);
+    connect(go, &Button::clicked, this, [this, dialog, picks, incoming, title, target] {
+        QList<Saves::Snapshot> chosen = incoming->fresh;
+        qsizetype left = incoming->same;
+        for (qsizetype i = 0; i < picks->size(); ++i) {
+            if (picks->at(i)->currentIndex() == 0)
+                chosen.append(incoming->conflicts.at(i).theirs);
+            else
+                ++left;
+        }
+        dialog->dismiss();
+        installSaves(title, target, chosen, left);
+    });
+    dialog->open();
+}
+
+void SavesPage::installSaves(const SaveTransfer::Title& title, const SaveTransfer::Target& target, const QList<Saves::Snapshot>& saves, qsizetype left)
+{
+    const QString appData = Paths::launcherDataDir();
+    const QString done = saves.isEmpty() ? XT("Nothing was changed: the saves of %1 stay as they were.").arg(runnerName(target.runner))
+                         : left == 0     ? XT("Imported to %1.").arg(runnerName(target.runner))
+                                         : XT("Imported to %1. Slots put in: %2. Left as they were: %3.").arg(runnerName(target.runner)).arg(saves.size()).arg(left);
+    runJob(XT("Importing saves"), done, {target.runner}, [target, saves, appData, title](const Saves::Progress&) {
+        QString error;
+        if (saves.isEmpty())
+            return error;
+        // the saves as they are now go to the history first; if that fails, nothing is imported
+        const QString folder = SaveSnapshots::savesFolder(target.root);
+        if (!folder.isEmpty() && !SaveSnapshots::take(appData, title.package, target.runner, folder, QStringLiteral("import"), &error,
+                                                      nullptr, SaveSnapshots::kKeep, {}, title.name))
+            return error;
+        qsizetype imported = 0;
+        for (const auto& save : saves) {
+            if (!SaveTransfer::install(target, save, appData, {}, &error))
+                return imported == 0 ? error : XT("Import stopped after %1 of %2 slots: %3").arg(imported).arg(saves.size()).arg(error);
+            ++imported;
+        }
+        return QString();
     });
 }
 
@@ -815,7 +1041,7 @@ void SavesPage::chooseTarget(const SaveTransfer::Title& game, const QString& tit
     dialog->open();
 }
 
-void SavesPage::runJob(const QString& title, const QString& success, const QStringList& involved, Job job)
+void SavesPage::runJob(const QString& title, const QString& success, const QStringList& involved, Job job, std::function<void()> then)
 {
     if (m_busy)
         return;
@@ -845,7 +1071,7 @@ void SavesPage::runJob(const QString& title, const QString& success, const QStri
     m_progress->setFraction(-1);
     const QString marker = m_s.gate.busyMarker();
     const QPointer<SavesPage> self = this;
-    QThreadPool::globalInstance()->start([self, marker, success, job = std::move(job)] {
+    QThreadPool::globalInstance()->start([self, marker, success, job = std::move(job), then = std::move(then)] {
         const QString blocked = ProcessGate::externalFor(marker, true).reason();
         const QString error = !blocked.isEmpty() ? blocked : job([self](qint64 done, qint64 total) {
             QMetaObject::invokeMethod(qApp, [self, done, total] {
@@ -853,7 +1079,7 @@ void SavesPage::runJob(const QString& title, const QString& success, const QStri
                     self->showProgress(done, total);
             });
         });
-        QMetaObject::invokeMethod(qApp, [self, success, error] {
+        QMetaObject::invokeMethod(qApp, [self, success, error, then] {
             if (!self)
                 return;
             self->m_busy = false;
@@ -861,6 +1087,11 @@ void SavesPage::runJob(const QString& title, const QString& success, const QStri
             self->m_inventory->setEnabled(true);
             self->m_import->setEnabled(self->m_title.has_value());
             self->m_exportAll->setEnabled(self->m_title.has_value());
+            if (error.isEmpty() && then) {
+                self->m_progress->hide();
+                then();
+                return;
+            }
             self->m_progress->setState(error.isEmpty() ? ProgressBlock::State::Finished : ProgressBlock::State::Failed);
             self->m_progress->setSubtitle(error.isEmpty() ? success : error);
             self->m_progress->setFraction(error.isEmpty() ? 1 : -1);

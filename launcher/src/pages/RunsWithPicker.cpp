@@ -31,7 +31,8 @@
 
 namespace {
 
-const QString kPickRunner = XT("Pick a runner");
+// asked for each time: the language is loaded after this file's globals are made
+QString pickRunner() { return XT("Pick a runner"); }
 
 // How a runner shows on this PC, in the picker's words.
 QString pickerLine(Services& s, const RunnerSpec& spec)
@@ -55,6 +56,7 @@ QString pickerLine(Services& s, const RunnerSpec& spec)
     case S::Missing: line = XT("Not found \u00B7 its folder is gone"); break;
     case S::Unavailable:
         line = !spec.replacedBy.isEmpty() ? XT("Replaced by %1").arg((Runners::find(spec.replacedBy) ? Runners::find(spec.replacedBy)->name : spec.replacedBy))
+               : !spec.withdrawn.isEmpty() ? XT("No longer available")
                : !spec.availableHere()    ? XT("Not available on Linux")
                                           : XT("Not available on this PC");
         break;
@@ -301,7 +303,7 @@ QSize RunsWithSelector::sizeHint() const
 {
     const RunnerSpec* spec = m_s.runners.spec(runnerId());
     const int label = QFontMetrics(Theme::font(13)).horizontalAdvance(XT("Runs with"));
-    const int name = QFontMetrics(Theme::font(14, 600)).horizontalAdvance(spec ? spec->name : kPickRunner);
+    const int name = QFontMetrics(Theme::font(14, 600)).horizontalAdvance(spec ? spec->name : pickRunner());
     const QString tail = trailing();
     const int tailW = tail.isEmpty() ? 0 : 6 + QFontMetrics(Theme::font(12)).horizontalAdvance(tail);
     // the name and the "Default" tail end 8 px before the chevron, so neither runs under it; the
@@ -323,7 +325,7 @@ static QColor vendorColor(const RunnerSpec& spec)
 void RunsWithSelector::paintEvent(QPaintEvent*)
 {
     const RunnerSpec* spec = m_s.runners.spec(runnerId());
-    const QString title = spec ? spec->name : kPickRunner;
+    const QString title = spec ? spec->name : pickRunner();
     const Palette& c = Theme::instance().palette();
     QPainter p(this);
     p.setRenderHint(QPainter::Antialiasing);

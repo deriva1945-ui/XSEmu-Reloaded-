@@ -1,3 +1,11 @@
+#include <chrono>
+#include <filesystem>
+#include <QTimeZone>
+#include "core/SavePartidas.h"
+#include "widgets/SegmentedControl.h"
+#include "core/Paths.h"
+#include "core/SaveSnapshots.h"
+#include "pages/SavesPage.h"
 #include "AppSettings.h"
 #include "CustomRunner.h"
 #include "Paths.h"
@@ -20,6 +28,7 @@
 #include <QJsonObject>
 #include <QLabel>
 #include <QScrollArea>
+#include <QDirIterator>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -84,6 +93,7 @@ class TestSavesPage : public QObject {
 private slots:
     void savesPageTransfersAndRestoresASlot();
     void customRunnerIsASaveSourceAndTarget();
+    void importAsksAboutEachSlotThatIsDifferent();
     void theSavesShownAreThoseOfThePickedGame();
     void anotherPcThatPlayedAfterIsNamed();
     void oneDriveIsOfferedOnceAsTheCloudFolder();
@@ -150,6 +160,7 @@ void TestSavesPage::savesPageTransfersAndRestoresASlot()
     QVERIFY2(copied, qPrintable(error));
     QCOMPARE(copied->blobs, incoming.blobs);
 
+    w.findChild<SavesPage*>()->showTab(SavesPage::Tab::Copies);
     QVERIFY2(clickInView(&w, QStringLiteral("restoreSave-sandbar")), "the backup the transfer made has a Restore button to click");
     QCOMPARE(progress->state(), ProgressBlock::State::Running);
     QTRY_COMPARE(progress->state(), ProgressBlock::State::Finished);
@@ -212,6 +223,101 @@ void TestSavesPage::customRunnerIsASaveSourceAndTarget()
 
 // Without a game whose config names its title id there is nowhere to look; with two, the page shows
 // the saves of the one picked, each title in its own save folders.
+// Importing a file: a slot this PC lacks goes in, one it has the same is left, and each different one is
+// asked about with the newest chosen; what is replaced is in the history and in the copies by slot.
+void TestSavesPage::importAsksAboutEachSlotThatIsDifferent()
+{
+    QTemporaryDir roots;
+    QVERIFY(roots.isValid());
+    qputenv("XSEMU_LAUNCHER_DATA", roots.filePath(QStringLiteral("app")).toUtf8());
+    qputenv("XCL_DATA_ROOT", roots.filePath(QStringLiteral("core")).toUtf8());
+    qputenv("XSEMU_RUNNERS_DIR", roots.filePath(QStringLiteral("runners")).toUtf8());
+    Theme::instance().install(*qApp);
+    Services s;
+    s.settings.setFirstLaunchDone(true);
+    const SaveTransfer::Title title = addGame(s, roots.path(), QStringLiteral("ContosoStudios.ImportFixture"), QStringLiteral("1A2B3C4E"));
+    SaveTransfer::Target here;
+    for (const auto& target : SaveTransfer::targets(title, s.settings, s.runners.specs())) {
+        if (target.runner == QLatin1String("sandbar"))
+            here = target;
+    }
+    QVERIFY(here.format);
+    const QDateTime now = QDateTime::fromSecsSinceEpoch(QDateTime::currentSecsSinceEpoch(), QTimeZone::UTC);
+    const auto save = [](const QString& slot, const QDateTime& at, const QByteArray& data) {
+        return Saves::Snapshot{slot, slot, at, {{QStringLiteral("Save Game Data"), data}}};
+    };
+    SaveTransfer::Target there = here;
+    there.root = QDir(roots.filePath(QStringLiteral("other"))).filePath(title.id + QStringLiteral("/saves/0000000000000001/") + title.scid());
+    QString error;
+    // a slot's date is its folder's
+    const auto put = [&error](const SaveTransfer::Target& t, const Saves::Snapshot& one) {
+        const auto folders = [&t] {
+            QStringList all;
+            QDirIterator it(t.root, QDir::Dirs | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
+            while (it.hasNext())
+                all << it.next();
+            return all;
+        };
+        const QStringList before = folders();
+        if (!SaveStore::write(t.root, *t.format, one, &error))
+            return false;
+        for (const QString& dir : folders()) {
+            if (!before.contains(dir))
+                std::filesystem::last_write_time(QFileInfo(dir).filesystemAbsoluteFilePath(), std::filesystem::file_time_type::clock::now()
+                                                     + std::chrono::seconds(QDateTime::currentDateTimeUtc().secsTo(one.modified)));
+        }
+        return true;
+    };
+    QVERIFY2(put(here, save("SARC0001", now, "same")), qPrintable(error));
+    QVERIFY2(put(here, save("SARC0002", now.addDays(-2), "mine, older")), qPrintable(error));
+    QVERIFY2(put(here, save("SARC0003", now, "mine, newer")), qPrintable(error));
+    QVERIFY2(put(there, save("SARC0001", now, "same")), qPrintable(error));
+    QVERIFY2(put(there, save("SARC0002", now, "file, newer")), qPrintable(error));
+    QVERIFY2(put(there, save("SARC0003", now.addDays(-2), "file, older")), qPrintable(error));
+    QVERIFY2(put(there, save("SARC0004", now, "only in the file")), qPrintable(error));
+
+    MainWindow w(s);
+    w.resize(1280, 720);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    w.showPage(Page::Saves);
+    auto* page = w.findChild<SavesPage*>();
+    QVERIFY(page);
+    QTRY_VERIFY(w.findChild<QWidget*>(QStringLiteral("saveRunner-sandbar")));
+    // through a saves file, which keeps those dates
+    const QString file = roots.filePath(QStringLiteral("other.xsemu-partidas"));
+    QVERIFY2(SavePartidas::write(file, {title.package, title.id, title.name}, QStringLiteral("test"),
+                                 {{here.runner, QStringLiteral("own"), QStringLiteral("victory"), QDir(roots.filePath(QStringLiteral("other"))).filePath(title.id)}}, false, &error),
+             qPrintable(error));
+    page->importFrom(file);
+    auto* destination = w.findChild<QComboBox*>(QStringLiteral("saveDestination"));
+    QVERIFY(destination);
+    destination->setCurrentIndex(destination->findData(here.runner));
+    QVERIFY(clickInView(&w, QStringLiteral("continueSaveOperation")));
+    QTRY_VERIFY2(w.findChild<QWidget*>(QStringLiteral("importChosenSaves")), "the slots that differ are asked about");
+    QVERIFY(!w.findChild<QWidget*>(QStringLiteral("saveConflict-SARC0001")));
+    QVERIFY(!w.findChild<QWidget*>(QStringLiteral("saveConflict-SARC0004")));
+    QCOMPARE(w.findChild<SegmentedControl*>(QStringLiteral("saveConflict-SARC0002"))->currentIndex(), 0);
+    QCOMPARE(w.findChild<SegmentedControl*>(QStringLiteral("saveConflict-SARC0003"))->currentIndex(), 1);
+    // nothing is written before the answer
+    QVERIFY(!SaveStore::exists(here.root, *here.format, QStringLiteral("SARC0004")));
+    QVERIFY(clickInView(&w, QStringLiteral("importChosenSaves")));
+    const auto* progress = w.findChild<ProgressBlock*>(QStringLiteral("saveOperation"));
+    QTRY_VERIFY(progress->isVisible() && progress->state() == ProgressBlock::State::Finished);
+    const auto data = [&](const QString& slot) {
+        const auto got = SaveStore::read(here.root, *here.format, slot, &error);
+        return got ? got->blobs.first() : QByteArray();
+    };
+    QCOMPARE(data("SARC0001"), QByteArray("same"));
+    QCOMPARE(data("SARC0002"), QByteArray("file, newer"));
+    QCOMPARE(data("SARC0003"), QByteArray("mine, newer"));
+    QCOMPARE(data("SARC0004"), QByteArray("only in the file"));
+    const auto backups = SaveTransfer::backups(here, Paths::launcherDataDir());
+    QCOMPARE(backups.size(), 1);
+    QCOMPARE(backups.first().slot, QStringLiteral("SARC0002"));
+    QCOMPARE(SaveSnapshots::list(Paths::launcherDataDir(), title.package).first().reason, QStringLiteral("import"));
+}
+
 void TestSavesPage::theSavesShownAreThoseOfThePickedGame()
 {
     QTemporaryDir roots;

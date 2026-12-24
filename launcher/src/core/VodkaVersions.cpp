@@ -154,6 +154,38 @@ const QList<Key>& keys()
     return parsed;
 }
 
+QString keptDownload(const QString& runnerDir, const QString& version, const QString& assetName)
+{
+    const QString v = tag(version);
+    if (runnerDir.isEmpty() || v.isEmpty() || assetName.isEmpty() || assetName != QFileInfo(assetName).fileName())
+        return {};
+    const QString file = QDir(runnerDir).filePath(QStringLiteral("saved-downloads/%1/%2").arg(v, assetName));
+    return QFileInfo(file).isFile() ? file : QString();
+}
+
+bool keepDownload(const QString& runnerDir, const QString& version, const QString& archive, int keep)
+{
+    const QString v = tag(version);
+    const QString oldest = tag(minVersion());
+    if (runnerDir.isEmpty() || v.isEmpty() || oldest.isEmpty() || !atLeast(v, oldest) || !QFileInfo(archive).isFile())
+        return false;
+    const QDir root(QDir(runnerDir).filePath(QStringLiteral("saved-downloads")));
+    const QString to = root.filePath(v + QLatin1Char('/') + QFileInfo(archive).fileName());
+    if (!QDir().mkpath(QFileInfo(to).absolutePath()))
+        return false;
+    QFile::remove(to);
+    if (!QFile::rename(archive, to))
+        return false;
+    QStringList versions = root.entryList({QStringLiteral("v*")}, QDir::Dirs | QDir::NoDotAndDotDot);
+    std::sort(versions.begin(), versions.end(), [](const QString& a, const QString& b) { return RunnerUpdate::isNewerTag(a, b); });
+    int kept = 1; // the one just kept always stays
+    for (const QString& other : std::as_const(versions)) {
+        if (other != v && ++kept > std::max(1, keep))
+            QDir(root.filePath(other)).removeRecursively();
+    }
+    return true;
+}
+
 bool hasCache(const QString& runnerDir)
 {
     const QDir cache(QDir(runnerDir).filePath(QStringLiteral("cache")));

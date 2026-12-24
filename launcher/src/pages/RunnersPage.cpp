@@ -20,6 +20,7 @@
 #include "core/RunnerCatalog.h"
 #include "core/RunnerUpdate.h"
 #include "core/Toolchains.h"
+#include "settings/SettingsKit.h"
 #include "widgets/Badge.h"
 #include "widgets/FlowLayout.h"
 #include "widgets/Button.h"
@@ -35,7 +36,7 @@
 #include "widgets/Text.h"
 #include "widgets/SegmentedControl.h"
 #include "widgets/Toggle.h"
-#include "widgets/Trama.h"
+#include "widgets/CoverThumb.h"
 
 #include <QDateTime>
 #include <QDesktopServices>
@@ -59,6 +60,33 @@
 #include <QVBoxLayout>
 
 namespace {
+
+// The shut card's version with the page's square before it: filled, the copy on this PC; hollow, what
+// Install gets.
+class VersionLine : public Label {
+public:
+    VersionLine()
+        : Label({}, Label::Style::Mono, Theme::Role::Text3)
+    {
+        setContentsMargins(14, 0, 0, 0);
+    }
+    void setInstalled(bool installed)
+    {
+        m_installed = installed;
+        update();
+    }
+
+protected:
+    void paintEvent(QPaintEvent* event) override
+    {
+        Label::paintEvent(event);
+        QPainter p(this);
+        SettingsKit::paintMark(p, QPointF(4, height() / 2.0), m_installed);
+    }
+
+private:
+    bool m_installed = false;
+};
 
 // One step row of an install: a glyph (done, working, waiting), the step name and what it is doing.
 struct StepRow {
@@ -128,34 +156,34 @@ void setRunnerOpen(Services& s, const QString& id, bool open)
 // the strip alone, which then also carries the version and the main action, and a chip for what needs
 // the player (a setup step that did not take, a build tool that is missing). A click on the strip or its
 // chevron opens or closes it; which cards are open is kept in AppSettings::expandedRunners.
-// "Trama + Carril": a runner's emblem, the mock-up's: its name as a field of cells in two tones on a
-// dark tile with 4 px corners (the launcher's own runner keeps its mark on the tile).
+// A runner's emblem: the flat tile with initials of a game without art (CoverThumb), or the launcher's
+// mark on a plain tile for its own runner.
 class RunnerEmblem : public QWidget {
 public:
     RunnerEmblem(const QString& name, bool brand)
         : m_name(name)
-        , m_brand(brand ? new BrandMark(18, this) : nullptr)
+        , m_brand(brand ? new BrandMark(24, this) : nullptr)
     {
-        setFixedSize(32, 32);
+        setFixedSize(44, 44);
         setAttribute(Qt::WA_TransparentForMouseEvents);
         if (m_brand)
-            m_brand->move(7, 7);
+            m_brand->move(10, 10);
         connect(&Theme::instance(), &Theme::changed, this, qOverload<>(&QWidget::update));
     }
-    QSize sizeHint() const override { return {32, 32}; } // the strip counts it when it makes room for the name
+    QSize sizeHint() const override { return {44, 44}; } // the strip counts it when it makes room for the name
 
 protected:
     void paintEvent(QPaintEvent*) override
     {
         QPainter p(this);
-        p.setRenderHint(QPainter::Antialiasing);
-        QPainterPath tile;
-        tile.addRoundedRect(QRectF(rect()), 4, 4);
-        p.fillPath(tile, Theme::instance().isDark() ? QColor(0x10, 0x10, 0x10) : Theme::color(Theme::Role::Sunken));
-        if (m_brand)
+        if (!m_brand) {
+            CoverThumb::paint(p, QRectF(rect()), {}, m_name, 4);
             return;
-        p.setClipPath(tile);
-        Trama::paint(p, QRectF(rect()).adjusted(2, 2, -2, -2), Trama::coverField(m_name));
+        }
+        p.setRenderHint(QPainter::Antialiasing);
+        p.setPen(Qt::NoPen);
+        p.setBrush(Theme::color(Theme::Role::Sunken));
+        p.drawRoundedRect(QRectF(rect()), 4, 4);
     }
 
 private:
@@ -175,7 +203,7 @@ public:
         setObjectName(QStringLiteral("runner-") + spec.id);
         // the strip: the runner, who makes it and its state
         addHeaderLeading(new RunnerEmblem(spec.name, spec.shipsWithLauncher()));
-        header()->setFixedHeight(52); // the mock-up's runner row: the emblem, the name, the chips
+        header()->setFixedHeight(64); // the mock-up's runner row: the emblem, the name, the chips
         m_chevron = new Button({}, Button::Variant::Ghost, Button::Size::Tiny, QStringLiteral("chevron-right"));
         m_chevron->setObjectName(QStringLiteral("runnerToggle-") + spec.id);
         m_chevron->setFocusPolicy(Qt::StrongFocus);
@@ -202,7 +230,7 @@ public:
         addHeaderWidget(m_attention);
         addHeaderWidget(m_verify);
         addHeaderWidget(m_status);
-        m_version = new Label({}, Label::Style::Mono, Theme::Role::Text3);
+        m_version = new VersionLine;
         m_version->setObjectName(QStringLiteral("runnerVersion-") + spec.id);
         addHeaderWidget(m_version);
         m_rowAction = new Button({}, Button::Variant::Secondary, Button::Size::Tiny);
@@ -901,7 +929,7 @@ public:
         m_remove->setEnabled(busy.isEmpty());
         m_remove->setToolTip(busy.isEmpty() ? XT("Removes it from XSEmu Reloaded only; its files stay on disk.") : busy);
         m_executable->setVisible(m_spec.custom && (st.state == S::Installed || st.state == S::UpdateAvailable));
-        m_versions->setVisible(!m_spec.custom && RunnerUpdate::canAsk(m_spec) && !st.installedVersion.isEmpty()
+        m_versions->setVisible(!m_spec.custom && !st.retired && RunnerUpdate::canAsk(m_spec) && !st.installedVersion.isEmpty()
                                && (st.state == S::Installed || st.state == S::UpdateAvailable || leftOver));
         m_versions->setEnabled(st.state != S::Installing);
         m_rollback->setVisible(!st.previousVersion.isEmpty()
@@ -1015,6 +1043,7 @@ private:
         const QString target = !st.updateVersion.isEmpty() ? st.updateVersion : !st.repairVersion.isEmpty() ? st.repairVersion : m_spec.pinnedVersion();
         const QString version = installed && !st.installedVersion.isEmpty() ? st.installedVersion : target;
         m_version->setText(version.isEmpty() || m_spec.shipsWithLauncher() ? QString() : RunnerUi::versionLabel(m_spec, version));
+        m_version->setInstalled(installed);
         m_version->setToolTip(installed ? XT("The installed version") : XT("The version Install gets"));
         m_version->setVisible(!expanded && !m_version->text().isEmpty());
 
@@ -1099,6 +1128,9 @@ private:
             w->hide();
             m_squeezed << w;
         }
+        // the name takes the width at once, not on a later pass
+        header()->layout()->invalidate();
+        header()->layout()->activate();
     }
 
     void resizeEvent(QResizeEvent* e) override
@@ -1587,7 +1619,7 @@ private:
     QWidget* m_owner = nullptr;
     QList<QWidget*> m_squeezed; // strip parts fitStrip() hid to give the name its width
     bool m_fitting = false;
-    Label* m_version;
+    VersionLine* m_version;
     Button* m_rowAction;
     bool m_expanded = true; // the panel as built; refresh() closes it unless it is kept open
     Badge* m_recommended;
@@ -1781,9 +1813,9 @@ RunnersPage::RunnersPage(Services& services, QWidget* parent)
     const auto head = [](const QString& title, Label** count) {
         auto* w = new QWidget;
         auto* h = new QHBoxLayout(w);
-        h->setContentsMargins(2, 12, 2, 2);
+        h->setContentsMargins(0, 12, 0, 2);
         h->setSpacing(8);
-        h->addWidget(new Label(title, Label::Style::Title));
+        h->addWidget(new Label(title, Label::Style::RailTitle));
         *count = new Label({}, Label::Style::Number, Theme::Role::Text3);
         h->addWidget(*count);
         h->addStretch(1);
@@ -2044,7 +2076,10 @@ void RunnersPage::reorder()
         (m_onPc.contains(r->id) ? here : available) << *card;
     }
     m_installedCount->setText(QString::number(here.size()));
-    m_availableCount->setText(QString::number(available.size()));
+    // one that can no longer be installed keeps its card, which says why, and is not counted as available
+    m_availableCount->setText(QString::number(std::count_if(available.cbegin(), available.cend(), [this](const RunnerCard* c) {
+        return !m_s.runners.status(m_cards.key(const_cast<RunnerCard*>(c))).retired;
+    })));
     m_list->addWidget(m_installedHead);
     for (RunnerCard* c : std::as_const(here)) {
         m_list->addWidget(c);

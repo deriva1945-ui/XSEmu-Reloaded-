@@ -97,9 +97,10 @@ ArtworkCard::ArtworkCard(Services& services, QWidget* parent)
     , m_refresh(new Button(XT("Refresh artwork"), Button::Variant::Ghost, Button::Size::Tiny, QStringLiteral("refresh")))
 {
     addHeaderWidget(m_refresh);
+    setCard(true);
     auto* rows = new QWidget;
     auto* grid = new QGridLayout(rows);
-    grid->setContentsMargins(18, 0, 18, 0);
+    grid->setContentsMargins(22, 0, 22, 6);
     grid->setHorizontalSpacing(12);
     grid->setVerticalSpacing(0);
     grid->setColumnStretch(1, 1);

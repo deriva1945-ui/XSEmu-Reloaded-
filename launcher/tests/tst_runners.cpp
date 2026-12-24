@@ -108,6 +108,7 @@ private slots:
     void runnerRuntimeOnWindows10();
     void meshShaderFamilies();
     void darnerRunner();
+    void aReplacedRunnerInstallsNoMore_data();
     void aReplacedRunnerInstallsNoMore();
     void aRunnerOnAForgeIsFetchedFromIt();
     void darnerNoLongerCarriesVictoryNvidiaSettings();
@@ -301,9 +302,11 @@ void TestRunners::initTestCase()
     };
     QJsonObject replaced = fixture("sandbar", "fixture-replaced", "Replaced fixture");
     replaced.insert(QStringLiteral("replacedBy"), QStringLiteral("darner"));
+    QJsonObject withdrawn = fixture("sandbar", "fixture-withdrawn", "Withdrawn fixture");
+    withdrawn.insert(QStringLiteral("withdrawn"), QStringLiteral("Its home is gone."));
     for (const QJsonObject& o : {release, fixture("larp", "fixture-wrong-hash", "Wrong hash fixture"), source,
                                  fixture("victory-lite", "fixture-remotes", "Remotes fixture"), archive("fixture-archive", "Archive fixture"),
-                                 archive("fixture-archive-wrong-hash", "Archive wrong hash fixture"), replaced})
+                                 archive("fixture-archive-wrong-hash", "Archive wrong hash fixture"), replaced, withdrawn})
         entries.append(o);
     catalog.insert(QStringLiteral("runners"), entries);
     QVERIFY(RunnerCatalog::save(QJsonDocument(catalog).toJson()));
@@ -379,7 +382,8 @@ void TestRunners::curatedList()
                                  QStringLiteral("sandbar"), QStringLiteral("darner"), QStringLiteral("victory-lite")};
     const QStringList fixtureIds{QStringLiteral("fixture-release"), QStringLiteral("fixture-wrong-hash"), QStringLiteral("fixture-source"),
                                  QStringLiteral("fixture-remotes"), QStringLiteral("fixture-archive"), QStringLiteral("fixture-archive-wrong-hash"),
-                                 QStringLiteral("fixture-replaced")};
+                                 QStringLiteral("fixture-replaced"),
+                                 QStringLiteral("fixture-withdrawn")};
     const RunnerCatalog builtIn = RunnerCatalog::parse(RunnerCatalog::builtIn());
     QVERIFY2(builtIn.usable() && builtIn.skipped.isEmpty(), qPrintable(builtIn.error + builtIn.skipped.join(QLatin1Char(' '))));
     QStringList builtInIds;
@@ -1315,15 +1319,23 @@ void TestRunners::darnerRunner()
     QVERIFY(m.isInstallable(dn->id));
 }
 
-// A runner the catalog marks replacedBy another (a fixture entry here, replaced by Darner) installs no
-// more: the replacement does. A failed download of it leaves no Try again, and a copy installed before
+void TestRunners::aReplacedRunnerInstallsNoMore_data()
+{
+    QTest::addColumn<QString>("id");
+    QTest::addColumn<QString>("why");
+    QTest::newRow("replaced") << QStringLiteral("fixture-replaced") << QStringLiteral("Darner replaces it");
+    QTest::newRow("withdrawn") << QStringLiteral("fixture-withdrawn") << QStringLiteral("Its home is gone.");
+}
+
+// A runner the catalog marks replacedBy another (a fixture entry here, replaced by Darner), or withdrawn,
+// installs no more. A failed download of it leaves no Try again, and a copy installed before
 // keeps running as it is, with no update or repair offered and nothing deleted.
 void TestRunners::aReplacedRunnerInstallsNoMore()
 {
-    const RunnerSpec* dn = Runners::find(QStringLiteral("darner"));
-    const RunnerSpec* replaced = Runners::find(QStringLiteral("fixture-replaced"));
-    QVERIFY(dn && replaced);
-    QCOMPARE(replaced->replacedBy, dn->id);
+    QFETCH(QString, id);
+    QFETCH(QString, why);
+    const RunnerSpec* replaced = Runners::find(id);
+    QVERIFY(replaced && replaced->retired());
     QVERIFY(replaced->isPinned());
 
     resetLocations();
@@ -1332,7 +1344,7 @@ void TestRunners::aReplacedRunnerInstallsNoMore()
     QVERIFY(!m.isInstallable(replaced->id));
     QString error;
     QVERIFY(!m.install(replaced->id, &error));
-    QVERIFY2(error.contains(QStringLiteral("Darner replaces it")), qPrintable(error));
+    QVERIFY2(error.contains(why), qPrintable(error));
     QVERIFY(!QFileInfo::exists(replaced->installDir()));
 
     // a download of it that failed before (say its repository answered 451) leaves no Try again behind

@@ -1,18 +1,15 @@
 #pragma once
 
-#include <QImage>
+#include <QPixmap>
 #include <QWidget>
 
 class CoverThumb;
 class Label;
 class QHBoxLayout;
-class Tween;
 
-// A game as the head of a panel (Jump back in, Now playing, the warm-up): its cover, its name in
-// 17 px semibold, a line under it, an optional row under that ("Runs with ..."), actions on the right,
-// and behind the actions the game's banner fading in from the text. Nothing in it is about one game:
-// with only a cover the backdrop is the cover's dither, and with no art the row is plain. A new
-// banner cross-fades over the last one.
+// A game as the head of a panel (Jump back in, Now playing, the warm-up): its banner as a sharp
+// thumbnail (its cover when there is no banner or no room for one), its name in 17 px semibold, a line
+// under it, an optional row under that ("Runs with ..."), and actions on the right.
 class GameHero : public QWidget {
     Q_OBJECT
 public:
@@ -26,19 +23,17 @@ public:
     Label* line() const { return m_line; }
 
 protected:
-    void paintEvent(QPaintEvent*) override;
     void resizeEvent(QResizeEvent*) override;
 
 private:
+    void layoutArt();
+
+    QSize m_coverSize;
     CoverThumb* m_cover;
     Label* m_name;
     Label* m_line;
     QHBoxLayout* m_extra;
     QHBoxLayout* m_actions;
-    QImage m_art;
-    qint64 m_artKey = 0;
+    QPixmap m_art;
     QPixmap m_banner;
-    QPixmap m_backdrop;
-    QPixmap m_previous;
-    Tween* m_fade;
 };

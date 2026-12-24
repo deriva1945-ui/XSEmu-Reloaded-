@@ -34,12 +34,22 @@ QSize ChoiceCard::sizeHint() const
     return {300, heightForWidth(300)};
 }
 
+// the tag goes beside the title, or on a line of its own when the card is too narrow for both
+bool ChoiceCard::tagBelow(int w) const
+{
+    if (m_tag.isEmpty())
+        return false;
+    const int title = QFontMetrics(Theme::font(Metrics::TextLg, 600)).horizontalAdvance(text());
+    const int tag = QFontMetrics(Theme::font(11, 600, 0.06)).horizontalAdvance(m_tag.toUpper());
+    return title + 10 + tag > w - kTextX - kPad;
+}
+
 int ChoiceCard::heightForWidth(int w) const
 {
     const int tw = w - kTextX - kPad;
     const QFontMetrics fm(Theme::font(Metrics::TextSm));
     const QFontMetrics sm(Theme::font(Metrics::TextXs));
-    int h = kPad + 20 + 4 + fm.boundingRect(QRect(0, 0, tw, 1000), Qt::TextWordWrap, m_facts).height();
+    int h = kPad + 20 + (tagBelow(w) ? 18 : 0) + 4 + fm.boundingRect(QRect(0, 0, tw, 1000), Qt::TextWordWrap, m_facts).height();
     if (!m_advice.isEmpty())
         h += 8 + sm.boundingRect(QRect(0, 0, tw, 1000), Qt::TextWordWrap, m_advice).height();
     return h + kPad;
@@ -53,7 +63,7 @@ void ChoiceCard::paintEvent(QPaintEvent*)
     const QRectF r = QRectF(rect()).adjusted(1, 1, -1, -1);
     p.setPen(QPen(isChecked() ? c.accent : c.borderStrong, isChecked() ? 2 : 1));
     p.setBrush(c.surface);
-    p.drawRoundedRect(r.adjusted(0.5, 0.5, -0.5, -0.5), Metrics::RadiusXl, Metrics::RadiusXl);
+    p.drawRoundedRect(r.adjusted(0.5, 0.5, -0.5, -0.5), Metrics::RadiusLg, Metrics::RadiusLg);
 
     const QRectF radio(kPad, kPad + 2, 16, 16);
     p.setPen(QPen(isChecked() ? c.accent : c.borderStrong, 1.5));
@@ -70,12 +80,13 @@ void ChoiceCard::paintEvent(QPaintEvent*)
     p.setPen(c.text);
     p.drawText(QRectF(kTextX, kPad, tw, 20), Qt::AlignLeft | Qt::AlignVCenter, text());
     if (!m_tag.isEmpty()) {
-        const int x = kTextX + p.fontMetrics().horizontalAdvance(text()) + 10;
+        const bool below = tagBelow(width());
+        const int x = below ? kTextX : kTextX + p.fontMetrics().horizontalAdvance(text()) + 10;
         p.setFont(Theme::font(11, 600, 0.06));
         p.setPen(c.accentText);
-        p.drawText(QRectF(x, kPad, tw, 20), Qt::AlignLeft | Qt::AlignVCenter, m_tag.toUpper());
+        p.drawText(QRectF(x, kPad + (below ? 20 : 0), tw, 20), Qt::AlignLeft | Qt::AlignVCenter, m_tag.toUpper());
     }
-    qreal y = kPad + 24;
+    qreal y = kPad + 24 + (tagBelow(width()) ? 18 : 0);
     p.setFont(Theme::font(Metrics::TextSm));
     p.setPen(c.text2);
     const QRect facts = p.fontMetrics().boundingRect(QRect(kTextX, int(y), int(tw), 1000), Qt::TextWordWrap, m_facts);
@@ -89,7 +100,7 @@ void ChoiceCard::paintEvent(QPaintEvent*)
     if (hasFocus() && m_keyboardFocus) {
         p.setPen(Theme::focusPen());
         p.setBrush(Qt::NoBrush);
-        p.drawRoundedRect(QRectF(rect()).adjusted(1.5, 1.5, -1.5, -1.5), Metrics::RadiusXl, Metrics::RadiusXl);
+        p.drawRoundedRect(QRectF(rect()).adjusted(1.5, 1.5, -1.5, -1.5), Metrics::RadiusLg, Metrics::RadiusLg);
     }
 }
 

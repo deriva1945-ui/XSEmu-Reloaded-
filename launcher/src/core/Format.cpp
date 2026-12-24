@@ -1,5 +1,7 @@
 #include "Format.h"
 
+#include "core/Language.h"
+
 #include <QLocale>
 
 namespace Format {
@@ -64,20 +66,20 @@ QString playTime(qint64 s)
 QString ago(const QDateTime& when, const QDateTime& now)
 {
     if (!when.isValid())
-        return QStringLiteral("Never");
+        return XT("Never");
     const qint64 s = when.secsTo(now);
     if (s < 60)
-        return QStringLiteral("Just now");
+        return XT("Just now");
     if (s < 3600)
-        return QStringLiteral("%1 min ago").arg(s / 60);
+        return XT("%1 min ago").arg(s / 60);
     if (s < 24 * 3600 && when.date() == now.date())
-        return QStringLiteral("%1 h ago").arg(s / 3600);
+        return XT("%1 h ago").arg(s / 3600);
     const qint64 days = when.date().daysTo(now.date());
     if (days <= 1)
-        return QStringLiteral("Yesterday");
+        return XT("Yesterday");
     if (days < 30)
-        return QStringLiteral("%1 days ago").arg(days);
-    return QLocale(QLocale::English).toString(when.date(), QStringLiteral("d MMM yyyy"));
+        return XT("%1 days ago").arg(days);
+    return QLocale().toString(when.date(), QStringLiteral("d MMM yyyy"));
 }
 
 QString exitCode(int code)

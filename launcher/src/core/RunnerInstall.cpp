@@ -7,6 +7,7 @@
 
 #include "CustomRunner.h"
 #include "Streamline.h"
+#include "VodkaVersions.h"
 #include "Toolchains.h"
 #include "Paths.h"
 #include "ProcessTree.h"
@@ -37,6 +38,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <utility>
 
 namespace {
 
@@ -291,6 +293,7 @@ RunnerInstall::RunnerInstall(const RunnerSpec& spec, QObject* parent)
 
 RunnerInstall::~RunnerInstall()
 {
+    stopBackground();
     if (m_reply)
         m_reply->abort();
 }
@@ -356,7 +359,37 @@ void RunnerInstall::cancel()
         m_reply->abort();
     if (m_process)
         m_process->killTree();
+    stopBackground(); // it writes in staging, which fail() clears
     fail(QStringLiteral("Cancelled."));
+}
+
+void RunnerInstall::inBackground(std::function<QString(const std::atomic_bool&)> work, std::function<void(const QString&)> then)
+{
+    stopBackground();
+    const auto stop = std::make_shared<std::atomic_bool>(false);
+    const auto error = std::make_shared<QString>();
+    m_workerStop = stop;
+    m_worker = QThread::create([work = std::move(work), stop, error] { *error = work(*stop); });
+    connect(m_worker, &QThread::finished, this, [this, worker = m_worker, stop, error, then = std::move(then)] {
+        if (m_worker != worker)
+            return; // stopped: stopBackground() deletes it
+        m_worker = nullptr;
+        worker->wait();
+        worker->deleteLater();
+        if (!m_cancelled && !m_done && !stop->load())
+            then(*error);
+    });
+    m_worker->start();
+}
+
+void RunnerInstall::stopBackground()
+{
+    if (!m_worker)
+        return;
+    QThread* worker = std::exchange(m_worker, nullptr);
+    m_workerStop->store(true);
+    worker->wait();
+    worker->deleteLater();
 }
 
 void RunnerInstall::next()
@@ -598,34 +631,83 @@ void RunnerInstall::layUpdate(const QString& fullArchive, const QString& staging
                 fallBack(XT("%1 is not in it").arg(QFileInfo(executable).fileName()));
                 return;
             }
-            QDir(staging).removeRecursively();
-            QString error;
-            if (!CopyVerify::copyTree(m_spec.installDir(), staging, {}, {}, nullptr, &error)) {
-                fallBack(error);
-                return;
-            }
-            const QString into = QDir(staging).filePath(target);
-            QDirIterator it(unpacked, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
-            while (it.hasNext()) {
-                const QString from = it.next();
-                const QString to = QDir(into).filePath(QDir(unpacked).relativeFilePath(from));
-                QDir().mkpath(QFileInfo(to).absolutePath());
-                if (!CopyVerify::copyFile(from, to, &error)) {
+            // the installed copy is hundreds of MB, read and checked: off the UI thread
+            m_progress.bytes = true;
+            m_progress.done = 0;
+            m_progress.total = -1;
+            setStep(m_spec.name);
+            const auto copied = [this](qint64 done, qint64 total) {
+                QMetaObject::invokeMethod(this, [this, done, total] {
+                    if (m_done || m_cancelled)
+                        return;
+                    m_progress.done = done;
+                    m_progress.total = total > 0 ? total : -1;
+                    emit progressChanged();
+                }, Qt::QueuedConnection);
+            };
+            inBackground([installed = m_spec.installDir(), unpacked, staging, target, copied](const std::atomic_bool& stop) {
+                QString error;
+                QDir(staging).removeRecursively();
+                if (!CopyVerify::copyTree(installed, staging, {}, copied, &stop, &error))
+                    return error.isEmpty() ? QStringLiteral("copy") : error;
+                const QString into = QDir(staging).filePath(target);
+                QDirIterator it(unpacked, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+                while (it.hasNext()) {
+                    if (stop.load())
+                        return QStringLiteral("stopped");
+                    const QString from = it.next();
+                    const QString to = QDir(into).filePath(QDir(unpacked).relativeFilePath(from));
+                    QDir().mkpath(QFileInfo(to).absolutePath());
+                    if (!CopyVerify::copyFile(from, to, &error))
+                        return error.isEmpty() ? QStringLiteral("copy") : error;
+                }
+                QDir(unpacked).removeRecursively();
+                return QString();
+            }, [this, fallBack](const QString& error) {
+                if (!error.isEmpty()) {
                     fallBack(error);
                     return;
                 }
-            }
-            QDir(unpacked).removeRecursively();
-            m_laidUpdate = true;
-            m_source = m_spec.labelFor(m_spec.updateAssetUrl);
-            log(XT("Laid %1 over a copy of the installed %2.").arg(m_spec.updateAssetName, m_spec.name));
-            next();
+                m_laidUpdate = true;
+                m_source = m_spec.labelFor(m_spec.updateAssetUrl);
+                log(XT("Laid %1 over a copy of the installed %2.").arg(m_spec.updateAssetName, m_spec.name));
+                next();
+            });
         });
     });
 }
 
 void RunnerInstall::downloadPinned(const QString& to, int home, QStringList refused)
 {
+    // VODKA: the download kept from when this version was installed before, if it still matches its pin
+    if (home == 0 && !m_triedKept && m_spec.id == QLatin1String("vodka") && m_spec.assetSha256.size() == 64) {
+        m_triedKept = true;
+        const QString kept = VodkaVersions::keptDownload(m_dir, m_spec.pinnedVersion(), m_spec.assetName);
+        if (!kept.isEmpty()) {
+            setStep(m_spec.assetName);
+            inBackground([kept, to, sha = m_spec.assetSha256.toLower()](const std::atomic_bool&) {
+                QString error;
+                QDir().mkpath(QFileInfo(to).absolutePath());
+                if (!CopyVerify::copyFile(kept, to, &error))
+                    return error.isEmpty() ? QStringLiteral("copy") : error;
+                if (QString::fromLatin1(CopyVerify::sha256(to)) != sha) {
+                    QFile::remove(to);
+                    QFile::remove(kept);
+                    return QStringLiteral("SHA-256");
+                }
+                return QString();
+            }, [this, to, refused](const QString& error) {
+                if (error.isEmpty()) {
+                    log(XT("Used the download of %1 kept on this PC.").arg(m_spec.pinnedVersion()));
+                    next();
+                    return;
+                }
+                log(XT("The download of %1 kept on this PC could not be used (%2): downloading it again.").arg(m_spec.pinnedVersion(), error));
+                downloadPinned(to, 0, refused);
+            });
+            return;
+        }
+    }
     const QStringList urls = m_spec.downloadUrls();
     if (home >= urls.size()) {
         fail(refused.size() == 1 ? refused.first()
@@ -1221,6 +1303,9 @@ void RunnerInstall::finishInstall(const QString& stagingDir)
         return;
     }
     QFile::remove(failurePath(m_spec.id));
+    // VODKA's last downloads stay, so going back to one of those versions needs no new download
+    if (m_spec.id == QLatin1String("vodka") && !m_laidUpdate && m_spec.assetSha256.size() == 64)
+        VodkaVersions::keepDownload(m_dir, m_spec.pinnedVersion(), QDir(m_dir).filePath(QStringLiteral("download/") + m_spec.assetName));
     QDir(QDir(m_dir).filePath(QStringLiteral("download"))).removeRecursively();
     next();
 }

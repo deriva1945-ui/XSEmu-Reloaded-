@@ -8,6 +8,8 @@ schema cannot say:
   * every id is used once (settings, install folders and Runs with choices name runners by id),
   * replacedBy names a runner in the list (carrySettings' fromRunner may name one that left it: its
     install folder outlives its entry on the PCs that have it),
+  * a withdrawn runner is not also replaced and is recommended for nothing (launchers older than the
+    field would still recommend it, and its download is gone),
   * a release runner that is not replaced names a repo, or an assetUrl holding {tag} (an index.json
     beside the {tag} folders lists its versions): otherwise nothing (the launcher's update check,
     scripts/pin_runners.py) can look for a newer release of it,
@@ -167,6 +169,12 @@ def problems(path: Path, validator) -> list[str]:
         replaced_by = runner.get("replacedBy")
         if replaced_by is not None and replaced_by not in ids:
             out.append(f"{runner_id}: replacedBy names {replaced_by!r}, which is not in the list")
+        if runner.get("withdrawn") is not None:
+            if replaced_by is not None:
+                out.append(f"{runner_id}: withdrawn is set on a replaced runner, whose replacement says where it went")
+            linux_block = runner.get("linux")
+            if runner.get("recommendFor") is not None or (isinstance(linux_block, dict) and linux_block.get("recommendFor")):
+                out.append(f"{runner_id}: a withdrawn runner is recommended for a GPU, but it can no longer be installed")
         # a wrong type is the schema's finding; here it only must not stop the other checks
         as_text = lambda value: value if isinstance(value, str) else ""  # noqa: E731
         homes = [(as_text(runner.get("forge")).rstrip("/").lower(), as_text(runner.get("repo")).lower())]

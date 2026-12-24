@@ -1,0 +1,36 @@
+#1
+es: Retirado de GitHub tras una reclamación legal, y los sitios de descarga de su autor no están en línea: ya no se puede instalar. Una copia ya instalada sigue funcionando y conserva sus partidas.
+fr: Retiré de GitHub après une demande de retrait, et les sites de téléchargement de son auteur sont hors ligne : il ne peut plus être installé. Une copie déjà installée continue de fonctionner et garde ses sauvegardes.
+de: Nach einer Löschaufforderung von GitHub entfernt, und die Download-Seiten des Autors sind offline: Er lässt sich nicht mehr installieren. Eine bereits installierte Kopie läuft weiter und behält ihre Spielstände.
+it: Rimosso da GitHub dopo una richiesta di rimozione, e i siti di download del suo autore sono offline: non si può più installare. Una copia già installata continua a funzionare e conserva i suoi salvataggi.
+pt: Removido do GitHub após um pedido de remoção, e os sites de download do autor estão fora do ar: não pode mais ser instalado. Uma cópia já instalada continua funcionando e mantém seus saves.
+pl: Usunięty z GitHuba po żądaniu usunięcia, a strony autora z plikami są niedostępne: nie można go już zainstalować. Zainstalowana kopia nadal działa i zachowuje zapisy.
+ru: Удалён с GitHub по требованию правообладателя, а сайты автора для загрузки недоступны: установить его больше нельзя. Уже установленная копия продолжает работать и сохраняет свои сохранения.
+ja: 削除要請により GitHub から削除され、作者のダウンロードサイトも停止しているため、もうインストールできません。インストール済みのものは引き続き動作し、セーブも残ります。
+ko: 삭제 요청으로 GitHub에서 제거되었고 제작자의 다운로드 사이트도 오프라인이라 더 이상 설치할 수 없습니다. 이미 설치된 복사본은 계속 작동하며 세이브도 유지됩니다.
+zh: 因下架通知已从 GitHub 移除，作者自己的下载站点也已离线：无法再安装。已安装的副本可继续使用，并保留其存档。
+tw: 因下架通知已從 GitHub 移除，作者自己的下載網站也已離線：無法再安裝。已安裝的副本可繼續使用，並保留其存檔。
+#2
+es: Ya no está disponible
+fr: N'est plus disponible
+de: Nicht mehr verfügbar
+it: Non più disponibile
+pt: Não está mais disponível
+pl: Już niedostępny
+ru: Больше недоступен
+ja: 提供終了
+ko: 더 이상 제공되지 않음
+zh: 不再提供
+tw: 不再提供
+#3
+es: %1 %2 es una versión rota que no puede ejecutar juegos como debe. %3 No se inició nada.
+fr: %1 %2 est une version défectueuse qui ne peut pas exécuter les jeux correctement. %3 Rien n'a été lancé.
+de: %1 %2 ist eine fehlerhafte Version, die Spiele nicht richtig ausführen kann. %3 Es wurde nichts gestartet.
+it: %1 %2 è una versione difettosa che non può eseguire i giochi come dovrebbe. %3 Non è stato avviato nulla.
+pt: %1 %2 é uma versão com defeito que não executa os jogos como deveria. %3 Nada foi iniciado.
+pl: %1 %2 to wadliwa wersja, która nie uruchamia gier prawidłowo. %3 Niczego nie uruchomiono.
+ru: %1 %2 — неисправная версия, которая не может запускать игры как положено. %3 Ничего не запущено.
+ja: %1 %2 は不具合のあるバージョンで、ゲームを正しく実行できません。%3 何も起動していません。
+ko: %1 %2은(는) 게임을 제대로 실행할 수 없는 손상된 버전입니다. %3 아무것도 시작하지 않았습니다.
+zh: %1 %2 是有问题的版本，无法正常运行游戏。%3 未启动任何内容。
+tw: %1 %2 是有問題的版本，無法正常執行遊戲。%3 未啟動任何內容。

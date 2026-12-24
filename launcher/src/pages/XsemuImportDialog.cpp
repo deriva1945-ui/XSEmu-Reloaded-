@@ -1,6 +1,7 @@
 #include "XsemuImportDialog.h"
 
 #include "app/Services.h"
+#include "core/DiskSpace.h"
 #include "core/Format.h"
 #include "core/Language.h"
 #include "core/Paths.h"
@@ -21,6 +22,7 @@
 #include <QThread>
 #include <QVBoxLayout>
 
+#include <algorithm>
 #include <memory>
 
 bool xsemuImportAvailable()
@@ -55,6 +57,7 @@ void openXsemuImport(QWidget* window, Services& s)
     d->body()->addSpacing(8);
     auto* total = new Label({}, Label::Style::SmallMedium, Theme::Role::Text);
     total->setObjectName(QStringLiteral("xsemuImportTotal"));
+    total->setWordWrap(true);
     d->body()->addWidget(total);
     auto* status = new Label({}, Label::Style::SmallMedium, Theme::Role::Text2);
     status->setObjectName(QStringLiteral("xsemuImportStatus"));
@@ -96,7 +99,13 @@ void openXsemuImport(QWidget* window, Services& s)
             packages.insert(g.xboxTitleId.toUpper(), g.titleId());
         names.insert(g.titleId(), g.title());
     }
-    const auto sum = [plan, toggles, total, go] {
+    const auto leastFree = [] {
+        const qint64 a = DiskSpace::freeBytes(Paths::launcherDataDir());
+        const qint64 b = DiskSpace::freeBytes(Paths::runnersDir());
+        return a < 0 ? b : b < 0 ? a : std::min(a, b);
+    };
+    constexpr qint64 kSpareBytes = 512LL * 1024 * 1024; // Windows and the launcher need some left
+    const auto sum = [plan, toggles, total, go, leastFree] {
         qint64 bytes = 0;
         int marked = 0;
         for (int i = 0; i < toggles->size() && i < plan->items.size(); ++i) {
@@ -105,8 +114,15 @@ void openXsemuImport(QWidget* window, Services& s)
                 ++marked;
             }
         }
-        total->setText(XT("%1 of %2 marked · %3 to copy, on this disk.").arg(marked).arg(plan->items.size()).arg(Format::bytes(bytes)));
-        go->setEnabled(marked > 0);
+        QString line = XT("%1 of %2 marked · %3 to copy, on this disk.").arg(marked).arg(plan->items.size()).arg(Format::bytes(bytes));
+        // the saves here are copied first and the cache lands in the runners folder: both disks are asked
+        const qint64 free = leastFree();
+        const bool fits = free < 0 || bytes + kSpareBytes <= free;
+        if (!fits)
+            line += QLatin1Char('\n') + XT("It does not fit: %1 free. Free up some space or unmark something.").arg(Format::bytes(free));
+        total->setText(line);
+        total->setRole(fits ? Theme::Role::Text : Theme::Role::Danger);
+        go->setEnabled(marked > 0 && fits);
     };
 
     // the plan walks XSEmu's cache to size it: off the UI thread

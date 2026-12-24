@@ -3,6 +3,7 @@
 #include <QList>
 #include <QString>
 #include <QStringList>
+#include <QVariant>
 
 // XSEmu Reloaded, block 6: the index of the launcher's Settings. It says which section every setting
 // lives in, which settings are advanced, and what the search finds. It changes no key: every name
@@ -36,7 +37,16 @@ QList<Entry> entriesOf(const QString& section);
 const Entry* find(const QString& section, const QString& title);
 
 // Whether the query (words, any case) is all found in the entry's English title, its translated
-// title or its section's names. Keys are not searched.
+// title, its section's names or its search words. Keys are not searched.
 bool matches(const Entry& entry, const QString& query, const QString& translatedTitle, const QString& sectionTitles);
+
+// The value a setting comes with, for the ones the page can put back; invalid for a folder, a script or a
+// personal key (the player's own data, cleared where it is chosen) and for a line with no key.
+QVariant defaultOf(const QString& key);
+// Whether what is stored under the key differs from that value (nothing stored: it does not).
+bool isChanged(const QString& key, const QVariant& stored);
+
+// Other words people look a setting up by, in several languages; only the search reads them.
+QString searchWords(const QString& title);
 
 }

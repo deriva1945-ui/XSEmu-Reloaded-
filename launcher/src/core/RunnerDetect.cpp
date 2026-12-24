@@ -104,6 +104,9 @@ QString readSetting(const QString& file, const QString& key)
 // with them (upstream XSEmu's RunnerDetect.cpp at 78213461 has them).
 bool marked(const QString& id, const QString& pkg)
 {
+    // larp-more-better has larp's layout and is another runner (upstream XSEmu v0.7.9 tells it apart so)
+    if (says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("larp-more-better")) || says(pkg, QStringLiteral("bin/BUILD.txt"), QStringLiteral("LarpMoreBetter")))
+        return false;
     if (id == QLatin1String("larp-arc"))
         return says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("Intel Arc"));
     if (id == QLatin1String("larp-amd"))

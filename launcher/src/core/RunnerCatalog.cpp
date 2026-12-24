@@ -431,9 +431,12 @@ QString readRunner(const QJsonObject& o, RunnerSpec* out)
     s.note = XTs(r.str("note"));
     s.disclaimer = r.str("disclaimer");
     s.replacedBy = r.str("replacedBy");
+    s.withdrawn = XTs(r.str("withdrawn"));
+    if (!s.withdrawn.isEmpty() && !s.replacedBy.isEmpty())
+        r.failField(QStringLiteral("withdrawn"), QStringLiteral("is set on a replaced runner, whose replacement says where it went"));
     s.consoleOnly = r.choice<QString>("consoleOnly", {{"anaconda", QStringLiteral("anaconda")}, {"lockhart", QStringLiteral("lockhart")}}, {});
     s.recommendFor = r.choice("recommendFor", {{"amd", RunnerSpec::Vendor::Amd}, {"nvidia", RunnerSpec::Vendor::Nvidia}}, RunnerSpec::Vendor::Any);
-    s.recommendWhy = r.str("recommendWhy");
+    s.recommendWhy = XTs(r.str("recommendWhy"));
     s.recommendMinRamBytes = gib(r.integer("recommendMinRamGiB", 0, 4096));
     s.recommendMinVramBytes = gib(r.integer("recommendMinVramGiB", 0, 4096));
     s.recommendMaxVramBytes = gib(r.integer("recommendMaxVramGiB", 0, 4096));
@@ -900,6 +903,8 @@ QStringList applyFeed(QList<RunnerSpec>& list)
         }
         if (o.value(QLatin1String("keep")).toBool())
             continue; // the curated pin as it is, on any OS: a stand-in program plays the runner
+        // a re-pinned runner installs from the feed's pin, even one the catalog withdrew
+        r.withdrawn.clear();
         // the curated mirrors serve the curated pin, not this one: only the feed's own are tried
         r.mirrors.clear();
         for (const QJsonValue& m : o.value(QLatin1String("mirrors")).toArray()) {

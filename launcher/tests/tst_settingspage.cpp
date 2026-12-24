@@ -12,6 +12,8 @@
 #include "Language.h"
 #include "widgets/Text.h"
 
+#include <QScopeGuard>
+#include <QTranslator>
 #include <QAbstractButton>
 #include <QApplication>
 
@@ -78,6 +80,10 @@ private slots:
     void searchFindsAdvancedRowsAndMarksThem();
     void searchMatchesInEnglishAndTheActiveLanguage();
     void noMatchSaysSo();
+    void aChangedSettingIsMarkedAndResetPutsItBack();
+    void theRowsAreFoundInAnotherLanguage();
+    void theHiddenNoteCountsTheAdvancedRowsAndShowsThem();
+    void searchWordsBelongToARealSetting();
     void lastSectionIsRememberedById();
     void settingsFitsTheSmallestWindow();
     void theRailAndTheCardsNeverOverlap();
@@ -242,13 +248,101 @@ void TestSettingsPage::noMatchSaysSo()
     QVERIFY(page.findChildren<QPushButton*>(QStringLiteral("settingsResult")).isEmpty());
 }
 
+void TestSettingsPage::aChangedSettingIsMarkedAndResetPutsItBack()
+{
+    Services s;
+    // an untouched value written down is still as it comes
+    s.settings.setOffline(true);
+    SettingsPage page(s);
+    page.resize(1000, 700);
+    page.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&page));
+    page.showSection(SettingsPage::Section::Network);
+    const auto row = [&page](const char* title) { return rowTitled(page.sectionPage(SettingsPage::Section::Network), QString::fromLatin1(title)); };
+    QVERIFY(!row("Offline mode")->isChanged());
+    QVERIFY(!row("Offline mode")->findChild<QWidget*>(QStringLiteral("settingReset")));
+    s.settings.setOffline(false);
+    QVERIFY(row("Offline mode")->isChanged());
+    QVERIFY(!row("Store behaviour")->isChanged());
+    auto* legend = page.sectionPage(SettingsPage::Section::Network)->findChild<QWidget*>(QStringLiteral("settingsLegend"));
+    QVERIFY(legend);
+    QCOMPARE(legend->accessibleName(), QStringLiteral("1 changed"));
+    auto* reset = row("Offline mode")->findChild<QAbstractButton*>(QStringLiteral("settingReset"));
+    QVERIFY(reset && reset->isVisible());
+    reset->click();
+    QTRY_VERIFY(!row("Offline mode")->isChanged());
+    QVERIFY(s.settings.offline());
+    QVERIFY(!s.settings.stored(QStringLiteral("network/offline")).isValid()); // nothing left written down
+    QVERIFY(row("Offline mode")->findChild<QAbstractButton*>()->isChecked()); // its control follows
+    // every value the page can put back belongs to a setting it has
+    for (const SettingsIndex::Entry& e : SettingsIndex::entries())
+        QVERIFY2(!SettingsIndex::isChanged(e.key, SettingsIndex::defaultOf(e.key)), qPrintable(e.key));
+    QVERIFY(!SettingsIndex::defaultOf(QStringLiteral("library/folders")).isValid());
+    QVERIFY(!SettingsIndex::defaultOf(QStringLiteral("covers/steamGridDbKey")).isValid());
+}
+
+// The rows carry their titles translated, and the index has them in English: the marks, the advanced rows
+// put away and a search result's row are found all the same.
+void TestSettingsPage::theRowsAreFoundInAnotherLanguage()
+{
+    Language::install(*qApp, QStringLiteral("es"));
+    const auto back = qScopeGuard([] {
+        for (auto* translator : qApp->findChildren<QTranslator*>(Qt::FindDirectChildrenOnly))
+            delete translator; // which also removes it
+        Language::install(*qApp, QStringLiteral("en"));
+    });
+    QVERIFY(XT("Offline mode") != QLatin1String("Offline mode"));
+    Services s;
+    s.settings.setOffline(false);
+    SettingsPage page(s);
+    page.resize(1000, 700);
+    page.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&page));
+    page.showSection(SettingsPage::Section::Network);
+    auto* offline = rowTitled(page.sectionPage(SettingsPage::Section::Network), XT("Offline mode"));
+    QVERIFY(offline && offline->isChanged());
+    page.showSection(SettingsPage::Section::Graphics);
+    auto* note = page.sectionPage(SettingsPage::Section::Graphics)->findChild<QWidget*>(QStringLiteral("settingsHiddenNote"));
+    QVERIFY(note && note->isVisible());
+}
+
+void TestSettingsPage::theHiddenNoteCountsTheAdvancedRowsAndShowsThem()
+{
+    Services s;
+    SettingsPage page(s);
+    page.resize(1000, 700);
+    page.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&page));
+    page.showSection(SettingsPage::Section::Graphics);
+    auto* note = page.sectionPage(SettingsPage::Section::Graphics)->findChild<QWidget*>(QStringLiteral("settingsHiddenNote"));
+    QVERIFY(note && !note->isHidden());
+    QCOMPARE(note->findChild<QLabel*>()->text(), QStringLiteral("3 advanced settings hidden"));
+    note->findChild<QAbstractButton*>()->click();
+    QVERIFY(page.showAdvanced());
+    QVERIFY(note->isHidden());
+    page.setShowAdvanced(false);
+    QVERIFY(!note->isHidden());
+}
+
+void TestSettingsPage::searchWordsBelongToARealSetting()
+{
+    const SettingsIndex::Entry* overlay = SettingsIndex::find(QStringLiteral("overlay"), QStringLiteral("Stall and performance overlay"));
+    QVERIFY(overlay);
+    QVERIFY(SettingsIndex::matches(*overlay, QStringLiteral("fps"), QString(), QString()));
+    int with = 0;
+    for (const SettingsIndex::Entry& e : SettingsIndex::entries())
+        with += SettingsIndex::searchWords(e.title).isEmpty() ? 0 : 1;
+    QCOMPARE(with, 34);
+}
+
 void TestSettingsPage::lastSectionIsRememberedById()
 {
     {
         Services s;
         SettingsPage page(s);
         page.showSection(SettingsPage::Section::About);
-        QCOMPARE(AppSettings(Paths::settingsFile()).settingsSection(), QStringLiteral("about"));
+        // written down a moment later, so the switch does not wait for the disk
+        QTRY_COMPARE(AppSettings(Paths::settingsFile()).settingsSection(), QStringLiteral("about"));
     }
     Services s2;
     SettingsPage again(s2);

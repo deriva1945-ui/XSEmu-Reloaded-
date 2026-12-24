@@ -59,8 +59,8 @@ def collect() -> list[str]:
         if text:
             found.setdefault(text if raw else unescape(text), None)
 
-    for path in sorted(SRC.rglob("*.cpp")):
-        if path.name in ("DevLever.cpp", "DevFixtures.cpp"):
+    for path in sorted(SRC.rglob("*.cpp")) + sorted(SRC.rglob("*.h")):
+        if path.name in ("DevLever.cpp", "DevFixtures.cpp", "Language.h"):
             continue
         source = path.read_text(encoding="utf-8")
         for m in XT_RE.finditer(source):
@@ -82,7 +82,7 @@ def collect() -> list[str]:
 
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
     for runner in catalog.get("runners", []):
-        for key in ("summary", "note"):
+        for key in ("summary", "note", "recommendWhy", "withdrawn"):
             add(runner.get(key, ""), raw=True)
         for group in ("options", "settings", "setup"):
             for item in runner.get(group, []):

@@ -47,6 +47,7 @@ struct Runner {
     QString format;
     QString saves;     // the unpacked saves folder (partidas/<runner>/<titleId>/saves), ready for SaveImport::read
     QString settings;  // the unpacked folder with the settings files; empty: the file has none
+    bool dated = false; // the saves have the dates they had where they were exported (older files carry none)
 };
 
 struct Opened {
