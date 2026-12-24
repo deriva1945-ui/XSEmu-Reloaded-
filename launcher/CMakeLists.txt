@@ -194,6 +194,7 @@ add_library(xsemu_core STATIC
     src/core/ModLibrary.cpp src/core/ModLibrary.h
     src/core/ModMenu.cpp src/core/ModMenu.h
     src/core/ModMenuUpdate.cpp src/core/ModMenuUpdate.h
+    src/core/TranslatedMenu.cpp src/core/TranslatedMenu.h
     src/core/NativeWindow.cpp src/core/NativeWindow.h
     src/core/NvidiaProfile.cpp src/core/NvidiaProfile.h
     src/core/Language.cpp src/core/Language.h i18n/i18n.qrc
@@ -321,6 +322,18 @@ elseif(WIN32)
     message(STATUS "AlicuecanoV6 package not found at ${XSEMU_MODMENU_DIR}: the launcher is built without it")
 endif()
 
+# ---- the programs with the translated F10 menu (XSEmu Reloaded) ----
+# <folder>/<runner id>/ with vodka-f10.exe, paquete.json, the licence and the full source of each build
+# (TranslatedMenu.h). They are not in the repository (each program is over 40 MB): a build without the
+# folder does not offer the option.
+set(XSEMU_F10_DIR "" CACHE PATH "The folder with the programs with a translated F10 menu to carry beside the launcher")
+if(WIN32 AND XSEMU_F10_DIR AND IS_DIRECTORY "${XSEMU_F10_DIR}")
+    add_custom_command(TARGET ${XSEMU_EXECUTABLE_NAME} POST_BUILD
+        COMMAND "${CMAKE_COMMAND}" -E remove_directory "$<TARGET_FILE_DIR:${XSEMU_EXECUTABLE_NAME}>/f10"
+        COMMAND "${CMAKE_COMMAND}" -E copy_directory "${XSEMU_F10_DIR}" "$<TARGET_FILE_DIR:${XSEMU_EXECUTABLE_NAME}>/f10"
+        COMMENT "Programs with a translated F10 menu")
+endif()
+
 # ---- fake-xsemu ----
 if(XSEMU_FAKE_EMULATOR)
     add_subdirectory(tools/fake-xsemu)
@@ -332,6 +345,9 @@ include(GNUInstallDirs)
 install(TARGETS ${XSEMU_EXECUTABLE_NAME} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} BUNDLE DESTINATION .)
 if(WIN32 AND EXISTS "${XSEMU_MODMENU_DIR}/paquete.json")
     install(DIRECTORY "${XSEMU_MODMENU_DIR}/" DESTINATION "${CMAKE_INSTALL_BINDIR}/mods/AlicuecanoV6")
+endif()
+if(WIN32 AND XSEMU_F10_DIR AND IS_DIRECTORY "${XSEMU_F10_DIR}")
+    install(DIRECTORY "${XSEMU_F10_DIR}/" DESTINATION "${CMAKE_INSTALL_BINDIR}/f10")
 endif()
 if(WIN32 AND XSEMU_DEPLOY_QT)
     get_target_property(_qmake Qt6::qmake IMPORTED_LOCATION)

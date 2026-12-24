@@ -20,6 +20,7 @@
 #include "core/RunnerCatalog.h"
 #include "core/RunnerUpdate.h"
 #include "core/Toolchains.h"
+#include "core/TranslatedMenu.h"
 #include "settings/SettingsKit.h"
 #include "widgets/Badge.h"
 #include "widgets/FlowLayout.h"
@@ -421,6 +422,8 @@ public:
         // its own switches, one row each
         const QHash<QString, bool> choices = m_s.settings.runnerOptions(spec.id);
         for (const RunnerSpec::Option& option : spec.options) {
+            if (TranslatedMenu::hides(spec.id, option.key))
+                continue;
             body()->addWidget(Panel::rule());
             auto* row = new QWidget;
             auto* rh = new QHBoxLayout(row);
@@ -438,6 +441,15 @@ public:
                 warn->setObjectName(QStringLiteral("optionRisk-%1-%2").arg(spec.id, option.key));
                 warn->setWordWrap(true);
                 text->addWidget(warn);
+            }
+            // XSEmu Reloaded: the translated F10 menu is of one version; with another it changes nothing
+            if (option.key == QLatin1String(TranslatedMenu::kOption)) {
+                if (const QString why = TranslatedMenu::unavailable(spec.id, m_s.runners.status(spec.id).installedVersion); !why.isEmpty()) {
+                    auto* only = new Label(why, Label::Style::Small, Theme::Role::Warning);
+                    only->setObjectName(QStringLiteral("optionOnly-%1-%2").arg(spec.id, option.key));
+                    only->setWordWrap(true);
+                    text->addWidget(only);
+                }
             }
             rh->addLayout(text, 1);
             auto* toggle = new Toggle;

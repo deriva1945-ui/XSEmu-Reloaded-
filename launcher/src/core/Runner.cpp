@@ -233,11 +233,14 @@ QString RunnerSpec::forgeName() const
         return QStringLiteral("GitHub");
     const QString host = QUrl(forge).host();
     const QString alias = forgeAlias(host);
-    return alias.isEmpty() ? host : XT("the %1").arg(alias);
+    return alias.isEmpty() ? host : XT("the community mirror");
 }
 
 QString RunnerSpec::fromLabel() const
 {
+    // said whole: "From" and the name join in many languages
+    if (source.label == QLatin1String("the community mirror") || source.label == XT("the community mirror"))
+        return XT("From the community mirror");
     return source.label.isEmpty() ? QString() : XT("From %1").arg(source.label);
 }
 

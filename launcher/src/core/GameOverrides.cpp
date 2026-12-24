@@ -8,6 +8,7 @@
 #include "Protocol.h"
 #include "Runner.h"
 #include "TitleConfig.h"
+#include "TranslatedMenu.h"
 
 #include <QJsonObject>
 #include <QLocale>
@@ -184,6 +185,8 @@ QList<Row> rows(const AppSettings& settings, const QString& titleId, const Runne
         // XSEmu Reloaded: the runner's advanced variables are rows like the others, marked advanced
         // (Game settings lists them once Show advanced is on), in the catalog's order
         for (const RunnerSpec::Option& option : runner->options) {
+            if (TranslatedMenu::hides(runner->id, option.key))
+                continue;
             // XSEmu Reloaded: a switch that can close the game at its start says so (GameTuning)
             const QString risk = GameTuning::riskyOptionWhy(runner->id, option.key);
             Row row = onOffRow(Kind::RunnerOption, AppSettings::gameOptionKey(runner->id, option.key), option.label,

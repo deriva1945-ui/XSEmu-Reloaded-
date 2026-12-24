@@ -9,6 +9,7 @@
 #include "core/ProcessGate.h"
 #include "core/SaveSync.h"
 #include "core/ShaderCacheInfo.h"
+#include "core/TranslatedMenu.h"
 #include "pages/RunnerUi.h"
 #include "widgets/Button.h"
 #include "widgets/Card.h"
@@ -863,6 +864,9 @@ void LaunchErrors::setupThenPlay(QWidget* window, Services& s, const Game& game,
         return;
     }
     const RunnerSpec spec = *runner;
+    // XSEmu Reloaded: in its place before the NVIDIA profile step looks for it
+    const RunnerManager::Status installed = s.runners.status(spec.id);
+    TranslatedMenu::choose(spec, installed.executable, installed.installedVersion, s.settings.runnerOptions(spec.id, game.titleId()));
     setupSteps(window, s, spec, s.runnerSetup.due(spec, s.hardware.info().gpuVendorId), 0, std::move(play));
 }
 

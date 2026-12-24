@@ -1,7 +1,7 @@
 {
   "$schema": "./catalog.schema.json",
   "schemaVersion": 1,
-  "revision": 2,
+  "revision": 3,
   "runners": [
     {
       "id": "larp",
@@ -2418,6 +2418,7 @@
         "LARP_OPUS",
         "LARP_OPUS_AVX2_SILK",
         "LARP_OPUS_SRC",
+        "LARP_OVERLAY_LANG",
         "LARP_OVERLAY_OPACITY",
         "LARP_OVERLAY_THEME",
         "LARP_OWNED",
@@ -2790,6 +2791,13 @@
         "LARP_XMA_SIMD"
       ],
       "options": [
+        {
+          "key": "translatedMenu",
+          "label": "Translated F10 menu",
+          "category": "display",
+          "description": "Plays with an unofficial build of this same version whose only change is the F10 menu, shown in the launcher's language. The original program stays as it is and runs whenever this is off. The first start with it can prepare the shaders again.",
+          "on": false
+        },
         {
           "key": "skipIntro",
           "label": "Skip the intro movies",
@@ -4960,6 +4968,13 @@
         "LARP_DLSS_INT8_DIR={installDir}\\dlss-int8"
       ],
       "options": [
+        {
+          "key": "translatedMenu",
+          "label": "Translated F10 menu",
+          "category": "display",
+          "description": "Plays with an unofficial build of this same version whose only change is the F10 menu, shown in the launcher's language. The original program stays as it is and runs whenever this is off. The first start with it can prepare the shaders again.",
+          "on": false
+        },
         {
           "key": "skipIntro",
           "label": "Skip the intro movies",

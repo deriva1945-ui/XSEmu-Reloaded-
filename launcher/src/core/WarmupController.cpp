@@ -10,6 +10,7 @@
 #include "Runner.h"
 #include "RunnerInstall.h"
 #include "RunnerManager.h"
+#include "TranslatedMenu.h"
 #include "LaunchConfig.h"
 #include "WineLauncher.h"
 
@@ -470,7 +471,11 @@ void WarmupController::startRunnerStep()
     // the pre-cache command line is the runner's own
     QProcessEnvironment environment = m_spec->processEnvironment(tokens, m_settings.runnerOptions(m_spec->id, m_game.titleId()), true,
                                                                  m_settings.gameOverrides(m_game.titleId()));
-    QString start = program;
+    // XSEmu Reloaded: the program the game will run with (TranslatedMenu)
+    const TranslatedMenu::Choice menu = TranslatedMenu::choose(*m_spec, program, m_runners->status(m_spec->id).installedVersion,
+                                                               m_settings.runnerOptions(m_spec->id, m_game.titleId()));
+    TranslatedMenu::addEnvironment(menu, &environment);
+    QString start = menu.program;
     // A full pass runs the rebuild arguments where the spec names them, so a runner whose
     // incremental steps only cover what earlier runs drew warms every known pipeline instead.
     QStringList arguments = RunnerSpec::expand(step.argsFor(m_progress.full), tokens);
@@ -486,7 +491,7 @@ void WarmupController::startRunnerStep()
         const WineLauncher::RunnerCall call = WineLauncher::windowsCall(*m_spec, tokens, step.argsFor(m_progress.full),
                                                                         m_settings.runnerOptions(m_spec->id, m_game.titleId()),
                                                                         m_settings.gameOverrides(m_game.titleId()));
-        const WineLauncher::Wrapped w = WineLauncher::wrap(wine.choice, *m_spec, wine.prefix, program, call.arguments, call.environment, wine.gpuVendorId,
+        const WineLauncher::Wrapped w = WineLauncher::wrap(wine.choice, *m_spec, wine.prefix, start, call.arguments, call.environment, wine.gpuVendorId,
                                                            WineLauncher::sharedFolders(*m_spec, m_game.folder), tokens, wine.found);
         environment = w.environment;
         start = w.program;

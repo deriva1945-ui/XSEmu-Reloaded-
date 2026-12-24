@@ -1,4 +1,5 @@
 #include "NvidiaProfile.h"
+#include "TranslatedMenu.h"
 
 // XSEmu Reloaded (2026-12-07). See NvidiaProfile.h. NVAPI's headers (MIT, NVIDIA) are vendored in
 // launcher/third_party/nvapi; no NVIDIA library is linked: nvapi64.dll comes with the driver.
@@ -17,7 +18,8 @@ namespace NvidiaProfile {
 
 QStringList executables()
 {
-    return {QStringLiteral("game_scarlett_master.exe"), QStringLiteral("larp.exe"), QStringLiteral("vodka.exe")};
+    return {QStringLiteral("game_scarlett_master.exe"), QStringLiteral("larp.exe"), QStringLiteral("vodka.exe"),
+            QString::fromLatin1(TranslatedMenu::kProgram)};
 }
 
 int exitCode(Outcome outcome)
@@ -295,6 +297,9 @@ Status query()
     bool all = true;
     QStringList missing;
     for (const QString& exe : executables()) {
+        // written with the others, but asked for only while a runner has it (TranslatedMenu.h)
+        if (exe == QLatin1String(TranslatedMenu::kProgram) && !TranslatedMenu::placed())
+            continue;
         AppState app;
         app.exe = exe;
         if (NvDRSProfileHandle p = drs.profileOf(exe, &s)) {

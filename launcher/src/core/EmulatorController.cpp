@@ -24,6 +24,7 @@
 #include "SaveSnapshots.h"
 #include "RunnerInstall.h"
 #include "RunnerManager.h"
+#include "TranslatedMenu.h"
 #include "TitleConfig.h"
 #include "WineLauncher.h"
 
@@ -538,7 +539,14 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
     // the mod menu keeps the player's settings, saved cars and places outside the runner (ModMenu)
     ModMenu::addEnvironment(spec.id, modsRoot, &environment);
 #endif
-    QString start = program;
+    // XSEmu Reloaded: the same program with its F10 menu in the player's language, when that option is on
+    const TranslatedMenu::Choice menu = TranslatedMenu::choose(spec, program, m_runners->status(spec.id).installedVersion, choices);
+    TranslatedMenu::addEnvironment(menu, &environment);
+    if (menu.translated)
+        note(XT("%1 runs with its F10 menu translated: %2.").arg(spec.name, QDir::toNativeSeparators(menu.program)));
+    else if (!menu.note.isEmpty())
+        note(menu.note);
+    QString start = menu.program;
     QStringList arguments = spec.runArguments(tokens, choices, overrides);
 #ifdef Q_OS_LINUX
     if (WineLauncher::isWindowsProgram(program)) {
@@ -553,7 +561,7 @@ bool EmulatorController::startRunner(const RunnerSpec& spec, const Game& game, Q
         note(XT("%1 runs through %2, in the prefix %3.").arg(spec.name, wine.choice.why, wine.prefix));
         // the runner is a Windows program: every path it is given is on Wine's Z: drive
         const WineLauncher::RunnerCall call = WineLauncher::windowsCall(spec, tokens, choices, overrides);
-        const WineLauncher::Wrapped w = WineLauncher::wrap(wine.choice, spec, wine.prefix, program, call.arguments, call.environment, wine.gpuVendorId,
+        const WineLauncher::Wrapped w = WineLauncher::wrap(wine.choice, spec, wine.prefix, start, call.arguments, call.environment, wine.gpuVendorId,
                                                            WineLauncher::sharedFolders(spec, folder), tokens, wine.found);
         environment = w.environment;
         start = w.program;
