@@ -73,6 +73,7 @@ QString termsStatus(Services& s, const RunnerSpec& spec);
 // A runner card's Terms row, collapsed to one line: "9 parts · 1 licence unknown · Accepted on this PC"
 // and Show terms, which opens termsList and termsStatus below it. refresh() follows the acceptance.
 class TermsRow : public QWidget {
+    Q_OBJECT
 public:
     TermsRow(Services& s, const RunnerSpec& spec);
     void refresh();
