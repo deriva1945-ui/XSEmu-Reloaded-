@@ -6,6 +6,7 @@ El mod menu AlicuecanoV6 lleva su propio registro en su paquete (`mods/Alicuecan
 
 ## Sin publicar
 
+- **Mod menu 1.3.0**: eliges cuánto efectivo o cuánto dinero en BuckMe quieres tener y se queda en esa cantidad exacta; al transformarte, el personaje nuevo lleva el dinero, las armas y la munición de tu protagonista, y al volver conservas lo ganado y lo gastado.
 - **VODKA, conectado otra vez, en la v0.9.1**: GitHub cerró su repositorio por una reclamación (HTTP 451) y los sitios de su autor no responden, así que se descarga del espejo de la comunidad: primero la dirección que su autor nombra como nueva casa (aún vacía) y, mientras tanto, la copia de solo lectura que tiene la v0.9.1. Solo se instala la versión fijada, comprobada con su SHA-256. Novedades: generación de fotogramas INT8, sin bandas negras, sonido más estable, preset de DLSS, 120 fps, y los ajustes nuevos del F10. Al pasar de la v0.7.6 o anterior, los shaders se traducen de nuevo una vez.
 - **Una lista de runners antigua ya no tapa a la del lanzador**: el catálogo lleva un número de revisión (`revision`), y si la lista publicada en GitHub es anterior a la incorporada, se queda la incorporada. Antes, una versión más nueva que lo publicado volvía a la lista vieja nada más abrirse.
 - **Lo nuevo del XSEmu original hasta v0.7.9** (24-12-2026): el estado «retirado» del catálogo (`withdrawn`, con su esquema y comprobaciones), y un paquete de larp-more-better ya no se toma por larp al buscar instalaciones. El resto de esa versión son versiones fijadas y ajustes de runners que Reloaded no lleva.

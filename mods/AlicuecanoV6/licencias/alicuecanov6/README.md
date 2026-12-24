@@ -8,7 +8,7 @@ trainer de ejemplo: mismos cimientos, menú nuevo. Ver [CREDITOS.md](CREDITOS.md
 
 - **Jugador:** vida, modo dios, policía y estrellas, habilidades, movimiento, cambiar de protagonista.
 - **Armas:** todas o por tipo, munición infinita, no perderlas al morir.
-- **Dinero:** Efectivo y Banco, con *Poner* y *Quitar*.
+- **Dinero:** deja el efectivo o el saldo de BuckMe en la cantidad exacta que escribas.
 - **Mi vehículo:** tuneo al máximo, nitro, velocímetro, se da la vuelta solo, traer tu último coche, luces,
   puertas y *Guardar en el garaje*.
 - **Talleres del juego:** te lleva con el coche al taller de tuneo o al Pay 'n' Spray más cercano, que abren su
@@ -70,8 +70,9 @@ No dejes a la vez el `trainer.asi` original en `plugins\`: los dos se abren con 
 
 GTA VI no tiene ninguna función para dar dinero. El menú lee el efectivo en el inventario del jugador, igual que lo
 hace el juego, y cambia esa cantidad. Antes comprueba que cuadra con lo que dice el juego, y si al final no cuadra, lo
-deja todo como estaba. Elige la cantidad y pulsa Intro en *Poner* o *Quitar*. Necesitas llevar algo de efectivo,
-aunque sea 1 $. Si no funciona, *Soltar una cartera con dinero* hace aparecer delante a alguien con el dinero; se
+deja todo como estaba. Escribe la cantidad en *Dejar el efectivo en* o *Dejar BuckMe en* y pulsa Intro: te quedas con
+esa cantidad. Necesitas llevar algo de efectivo, aunque sea 1 $, y tener algo ingresado en BuckMe. Los ahorros de
+BuckMe cuentan en la historia del juego. Si el efectivo no funciona, *Soltar una cartera con dinero* hace aparecer delante a alguien con el dinero; se
 cae al suelo y lo recoges como en el juego.
 
 ## Personalizar
