@@ -1077,7 +1077,10 @@ bool RunnerManager::refreshCatalog(bool thenCheckUpdates)
         return false;
     }
     m_checkAfterCatalog = thenCheckUpdates;
-    return m_catalog->fetch(urls);
+    // XSEmu Reloaded: the published list may be older than the one built into this launcher (a build ahead of
+    // main), and never replaces it then; a list from an address the player chose is used whatever it says
+    const int least = urls == RunnerCatalog::defaultUrls() ? RunnerCatalog::parse(RunnerCatalog::builtIn()).revision : 0;
+    return m_catalog->fetch(urls, least);
 }
 
 bool RunnerManager::isRunnable(const QString& id) const

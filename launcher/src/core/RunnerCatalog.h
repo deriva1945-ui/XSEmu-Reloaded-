@@ -50,6 +50,7 @@ struct RunnerCatalog {
     QStringList skipped;    // one line per entry left out: "<id>: <why>"
     QStringList skippedIds; // the ids of those entries, when they had one
     QStringList order;      // every entry's id in the document's order, left-out ones included
+    int revision = 0;    // XSEmu Reloaded: raised with each change to the list; 0: a document without one
     QString error;       // why none of the document can be used; empty when it can
     bool usable() const { return error.isEmpty(); }
 
@@ -94,7 +95,9 @@ class RunnerCatalogFetch : public QObject {
 public:
     explicit RunnerCatalogFetch(QObject* parent = nullptr);
     // False when a fetch is running, or every address is refused (error() says why, and finished follows).
-    bool fetch(const QList<QUrl>& urls);
+    // XSEmu Reloaded: a usable document of a revision under `leastRevision` is neither saved nor used, and the
+    // fetch ends well with the list as it was: a build newer than the published list keeps its own.
+    bool fetch(const QList<QUrl>& urls, int leastRevision = 0);
     bool fetching() const { return m_reply != nullptr; }
     QString error() const { return m_error; } // the last fetch's problem; empty after a clean one
     // The last fetch got a document it would not use (not JSON, a schemaVersion it does not read) from
@@ -115,6 +118,7 @@ private:
     QNetworkAccessManager* m_net = nullptr;
     QTimer* m_deadline = nullptr;
     QList<QUrl> m_urls;
+    int m_leastRevision = 0;
     int m_index = -1;      // the address being asked
     QStringList m_refused; // each failed address's reason, in order
     bool m_anyRejected = false;

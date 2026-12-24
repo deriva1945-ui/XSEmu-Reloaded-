@@ -48,6 +48,7 @@ def upstream() -> dict:
 def edited(change) -> str:
     """Upstream XSEmu's catalog with `change` applied to it, in canonical form."""
     catalog = upstream()
+    catalog["revision"] = 1  # XSEmu Reloaded's own field, which upstream's list does not have
     change(catalog)
     return runner_catalog.dumps(catalog)
 
@@ -58,6 +59,12 @@ def runner(catalog: dict, runner_id: str) -> dict:
 
 @unittest.skipUnless(HAVE_JSONSCHEMA, NEEDS_JSONSCHEMA)
 class Check(unittest.TestCase):
+    def test_the_list_needs_its_revision(self):
+        for change in (lambda c: c.pop("revision"), lambda c: c.update(revision=0), lambda c: c.update(revision="1")):
+            code, out = run(edited(change))
+            self.assertEqual(code, 1, out)
+            self.assertIn("revision", out)
+
     def assertRefused(self, text: str, runner_id: str, words: str):
         code, out = run(text)
         self.assertEqual(code, 1, out)

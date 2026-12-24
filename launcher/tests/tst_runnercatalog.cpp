@@ -122,6 +122,7 @@ private slots:
     void onlyHttpsOrThisPcIsFetched();
     void aFetchReplacesTheListSavesItAndPointersStayValid();
     void aRefusedOrFailedFetchKeepsTheList();
+    void aPublishedListOlderThanTheBuiltInOneIsNotUsed();
     void aPinMovedInTheCatalogIsOfferedWithoutALauncherRelease();
     void aBrokenInstalledVersionIsOfferedThePinAndNeverRepaired();
     void aSupersededInstalledVersionIsOfferedThePinAndStillPlays();
@@ -549,6 +550,44 @@ void TestRunnerCatalog::aFetchReplacesTheListSavesItAndPointersStayValid()
     QVERIFY(done.wait(10000));
     QVERIFY(done.first().at(0).toBool());
     QVERIFY(changed.isEmpty());
+}
+
+void TestRunnerCatalog::aPublishedListOlderThanTheBuiltInOneIsNotUsed()
+{
+    // the launcher's own list has one (the tests build in upstream's, which has none)
+    QVERIFY(RunnerCatalog::parse(readFile(QStringLiteral(XSEMU_REAL_RUNNER_CATALOG_FILE))).revision >= 1);
+    const auto revised = [](const QString& id, int revision) {
+        QJsonObject root = QJsonDocument::fromJson(document({releaseRunner(id)})).object();
+        if (revision > 0)
+            root.insert(QStringLiteral("revision"), revision);
+        return QJsonDocument(root).toJson();
+    };
+    QFile::remove(RunnerCatalog::cachePath());
+    RunnerCatalogFetch fetch;
+    QSignalSpy done(&fetch, &RunnerCatalogFetch::finished);
+    // no revision (every list published before the field), then a lower one: the list stays, nothing is saved
+    for (const int revision : {0, 6}) {
+        m_server.body = revised(QStringLiteral("from-an-old-list"), revision);
+        done.clear();
+        QVERIFY(fetch.fetch({m_server.url()}, 7));
+        QVERIFY(done.wait(10000));
+        QVERIFY(done.first().at(0).toBool());
+        QVERIFY(done.first().at(1).toStringList().isEmpty());
+        QVERIFY(fetch.error().isEmpty());
+        QVERIFY(!fetch.rejected());
+        QVERIFY(!Runners::find(QStringLiteral("from-an-old-list")));
+        QVERIFY(!QFile::exists(RunnerCatalog::cachePath()));
+    }
+    // the same revision with other pins (the scheduled updates keep the number), and a higher one, are used
+    for (const int revision : {7, 8}) {
+        const QString id = QStringLiteral("revision-%1").arg(revision);
+        m_server.body = revised(id, revision);
+        done.clear();
+        QVERIFY(fetch.fetch({m_server.url()}, 7));
+        QVERIFY(done.wait(10000));
+        QVERIFY(Runners::find(id));
+        QCOMPARE(readFile(RunnerCatalog::cachePath()), m_server.body);
+    }
 }
 
 void TestRunnerCatalog::aRefusedOrFailedFetchKeepsTheList()

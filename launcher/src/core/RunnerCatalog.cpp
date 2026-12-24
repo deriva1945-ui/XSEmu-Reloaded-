@@ -1037,6 +1037,7 @@ RunnerCatalog RunnerCatalog::parse(const QByteArray& json)
         out.error = QStringLiteral("it has no runners list");
         return out;
     }
+    out.revision = root.value(QLatin1String("revision")).toInt();
     const QJsonArray runners = root.value(QLatin1String("runners")).toArray();
     QSet<QString> ids;
     for (int i = 0; i < runners.size(); ++i) {
@@ -1220,11 +1221,12 @@ RunnerCatalogFetch::RunnerCatalogFetch(QObject* parent)
     });
 }
 
-bool RunnerCatalogFetch::fetch(const QList<QUrl>& urls)
+bool RunnerCatalogFetch::fetch(const QList<QUrl>& urls, int leastRevision)
 {
     if (m_reply)
         return false;
     m_urls = urls;
+    m_leastRevision = leastRevision;
     m_index = -1;
     m_refused.clear();
     m_anyRejected = false;
@@ -1324,6 +1326,13 @@ void RunnerCatalogFetch::answer()
     const RunnerCatalog catalog = RunnerCatalog::parse(body);
     if (!catalog.usable()) {
         refuse(QStringLiteral("The runner list from %1 was not used: %2.").arg(host, catalog.error), true);
+        return;
+    }
+    if (catalog.revision < m_leastRevision) {
+        m_deadline->stop();
+        m_rejected = false;
+        m_error.clear();
+        emit finished(true, {});
         return;
     }
     // The cache is what the next start uses before it can fetch: write it before using the list, and
