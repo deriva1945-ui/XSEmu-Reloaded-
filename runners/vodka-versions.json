@@ -1675,10 +1675,10 @@
     }
   ],
   "versions": {
-    "v0.9.1": {
+    "v0.9.2": {
       "asset": {
         "name": "vodka-win64.zip",
-        "sha256": "4d03d6493c246b33a69490f38fe852b56cd525ea1ff137b9d4b28b870410e068"
+        "sha256": "8661734d7297ecf32f295c882f81f193d0ed5b208aa2a840608133d46a92fb3c"
       },
       "fetchLists": {
         "scripts/get-runtimes.ps1": "ba11ad8e0df025809f53a8430f3a46ba0d16d83bb72892432857b888b22389d2"

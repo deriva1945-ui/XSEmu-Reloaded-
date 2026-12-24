@@ -61,6 +61,8 @@ int main(int argc, char** argv)
         QTextStream(stdout) << DevLever::states().join(QLatin1Char('\n')) << Qt::endl;
         return 0;
     }
+    if (useLever)
+        Language::install(app, {}); // the lever reads the runner list, which is translated as it is read
     if (useLever && !DevLever::prepare(lever, &leverError)) {
         QTextStream(stderr) << leverError << Qt::endl;
         return 2;

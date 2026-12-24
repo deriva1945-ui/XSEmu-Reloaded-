@@ -118,9 +118,9 @@ QString linkedFolder(const Game& game)
 }
 
 #ifdef Q_OS_WIN
-const QString kLinkingDrive = QStringLiteral("an NTFS drive");
+QString linkingDrive() { return XT("an NTFS drive"); }
 #else
-const QString kLinkingDrive = QStringLiteral("a file system that keeps hard links (such as ext4, Btrfs or XFS; not FAT or exFAT)");
+QString linkingDrive() { return XT("a file system that keeps hard links (such as ext4, Btrfs or XFS; not FAT or exFAT)"); }
 #endif
 
 bool hardLink(const QString& existing, const QString& link)
@@ -271,7 +271,7 @@ Applied apply(const RunnerSpec& spec, const Plan& plan, const QString& modsRoot,
             QDir().mkpath(QFileInfo(to).absolutePath());
             if (!hardLink(info.isSymLink() ? info.canonicalFilePath() : info.filePath(), to))
                 return failed(XT("Could not link %1 into %2: mods that replace game files need the game on %3 whose folder holding it can be written to.")
-                                  .arg(QDir::toNativeSeparators(rel), QDir::toNativeSeparators(linked), kLinkingDrive));
+                                  .arg(QDir::toNativeSeparators(rel), QDir::toNativeSeparators(linked), linkingDrive()));
         }
         for (const auto& file : plan.files) {
             const QString to = QDir(linked).filePath(replaced.value(file.first.toLower()));
@@ -329,7 +329,7 @@ bool undo(const QString& modsRoot, const QString& game, QString* error, bool* me
         return true;
     if (ownerRunning(modsRoot, game)) {
         if (error)
-            *error = QStringLiteral("another XSEmu Reloaded that is still running put them in place.");
+            *error = XT("another XSEmu Reloaded that is still running put them in place.");
         return false;
     }
     QFile f(record);
@@ -353,11 +353,11 @@ bool undo(const QString& modsRoot, const QString& game, QString* error, bool* me
             // XSEmu Reloaded: the runner's folder may be gone since (an uninstall, a reinstall); the
             // player's file still goes back, into the folder made again
             if (QFileInfo::exists(target) && !QFile::remove(target))
-                problems << QStringLiteral("could not remove %1").arg(QDir::toNativeSeparators(target));
+                problems << XT("could not remove %1").arg(QDir::toNativeSeparators(target));
             else if (!QDir().mkpath(into) || !QFile::rename(kept, target))
-                problems << QStringLiteral("could not put %1 back").arg(QDir::toNativeSeparators(target));
+                problems << XT("could not put %1 back").arg(QDir::toNativeSeparators(target));
         } else if (!v.toObject().value(QLatin1String("original")).toBool() && QFileInfo::exists(target) && !QFile::remove(target)) {
-            problems << QStringLiteral("could not remove %1").arg(QDir::toNativeSeparators(target));
+            problems << XT("could not remove %1").arg(QDir::toNativeSeparators(target));
         }
     }
     if (o.value(QLatin1String("createdInto")).toBool() && !into.isEmpty())
@@ -377,7 +377,7 @@ bool undo(const QString& modsRoot, const QString& game, QString* error, bool* me
         if (!isLinkedFolder(linked, game))
             problems << XT("%1 is not a linked folder the launcher makes").arg(QDir::toNativeSeparators(linked));
         else if (QFileInfo::exists(linked) && !QDir(linked).removeRecursively())
-            problems << QStringLiteral("could not remove %1").arg(QDir::toNativeSeparators(linked));
+            problems << XT("could not remove %1").arg(QDir::toNativeSeparators(linked));
         else
             QDir().rmdir(QFileInfo(linked).path());
     }

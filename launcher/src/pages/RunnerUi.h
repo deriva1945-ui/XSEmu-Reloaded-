@@ -62,6 +62,8 @@ QList<const RunnerSpec*> displayOrder(Services& s, const QString& first = {});
 // files come from their authors and vendors under their own terms and not from XSEmu, and offers
 // "Accept and <verb>": accepting records it (RunnerManager::acceptTerms) and runs accepted(); Cancel
 // runs nothing.
+// An install's step, as people read it (RunnerInstall names them in English and compares them).
+QString stepText(const QString& step);
 void withTerms(QWidget* window, Services& s, const QString& runnerId, const QString& verb, std::function<void()> accepted);
 // The dialog withTerms opens, whether or not they are accepted already (the screenshot lever).
 void openTerms(QWidget* window, Services& s, const QString& runnerId, const QString& verb, std::function<void()> accepted);

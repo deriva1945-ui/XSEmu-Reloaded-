@@ -72,7 +72,7 @@ Lo que XSEmu Reloaded añade o cambia respecto a XSEmu (lista completa en
 - Runner principal, bien cuidado: **larp de LarpCity** para NVIDIA, AMD Radeon e Intel Arc (esta última,
   solo tarjetas de la serie B), con versión fijada, SHA-256 comprobado, actualizar, volver atrás y desinstalar.
 - Alternativa sobre todo para NVIDIA GeForce RTX (AMD Radeon, en modo experimental): **[VODKA](https://git.gtahub.st/github/git.vodka.build--skuza--vodka)**
-  de skuza (un fork de larp), fijado a v0.9.1. GitHub cerró su repositorio en diciembre de 2026, así que
+  de skuza (un fork de larp), fijado a v0.9.2. GitHub cerró su repositorio en diciembre de 2026, así que
   se descarga del espejo de la comunidad, siempre con el SHA-256 comprobado. larp sigue siendo el recomendado.
 - **Perfil del driver de NVIDIA** que larp necesita, aplicado con tu confirmación y quitado al
   desinstalar.

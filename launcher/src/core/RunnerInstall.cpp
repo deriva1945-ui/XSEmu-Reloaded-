@@ -96,7 +96,9 @@ QString extractZipMember(const QString& archive, const QString& member, const QS
     if (!mz_zip_reader_init(&zip, mz_uint64(in.size()), 0))
         return QStringLiteral("it is not a zip archive");
     const auto end = qScopeGuard([&zip] { mz_zip_reader_end(&zip); });
-    const int index = mz_zip_reader_locate_file(&zip, member.toUtf8().constData(), nullptr, 0);
+    int index = mz_zip_reader_locate_file(&zip, member.toUtf8().constData(), nullptr, 0);
+    if (index < 0) // a zip made on Windows may separate its folders with backslashes (VODKA before v0.9.0)
+        index = mz_zip_reader_locate_file(&zip, QString(member).replace(QLatin1Char('/'), QLatin1Char('\\')).toUtf8().constData(), nullptr, 0);
     if (index < 0)
         return QStringLiteral("it has no %1").arg(member);
     QFile out(to);
@@ -680,7 +682,7 @@ void RunnerInstall::layUpdate(const QString& fullArchive, const QString& staging
 void RunnerInstall::downloadPinned(const QString& to, int home, QStringList refused)
 {
     // VODKA: the download kept from when this version was installed before, if it still matches its pin
-    if (home == 0 && !m_triedKept && m_spec.id == QLatin1String("vodka") && m_spec.assetSha256.size() == 64) {
+    if (home == 0 && !m_triedKept && m_spec.id.startsWith(QLatin1String("vodka")) && m_spec.assetSha256.size() == 64) {
         m_triedKept = true;
         const QString kept = VodkaVersions::keptDownload(m_dir, m_spec.pinnedVersion(), m_spec.assetName);
         if (!kept.isEmpty()) {
@@ -845,7 +847,7 @@ void RunnerInstall::runProcess(const QStringList& command, const QString& workDi
         if (!ok) {
             // a missing toolchain reaches the card as what to install, not as the line cargo printed
             const QString plain = explainBuildFailure(m_tail);
-            fail(QStringLiteral("%1 stopped with exit code %2%3").arg(QFileInfo(command.value(0)).fileName()).arg(code)
+            fail(XT("%1 stopped with exit code %2%3").arg(QFileInfo(command.value(0)).fileName()).arg(code)
                      .arg(m_lastLine.isEmpty() ? QStringLiteral(".") : QStringLiteral(": ") + m_lastLine.left(200))
                  + (plain.isEmpty() ? QString() : QLatin1Char(' ') + plain));
             return;
@@ -912,7 +914,7 @@ void RunnerInstall::ensureMsvc()
     }
     const QString winget = QStandardPaths::findExecutable(QStringLiteral("winget"));
     if (winget.isEmpty()) {
-        fail(QStringLiteral("%1 needs the Visual Studio C++ build tools. Install \"Desktop development with C++\" from Visual Studio Build Tools, then try again.").arg(m_spec.name));
+        fail(XT("%1 needs the Visual Studio C++ build tools. Install \"Desktop development with C++\" from Visual Studio Build Tools, then try again.").arg(m_spec.name));
         return;
     }
     // Windows may ask once for permission to install them
@@ -1222,7 +1224,10 @@ void RunnerInstall::finishInstall(const QString& stagingDir)
     for (const auto& [file, sha] : m_spec.fileSha256) {
         QFile f(QDir(root).filePath(file));
         QCryptographicHash h(QCryptographicHash::Sha256);
-        if (!f.open(QIODevice::ReadOnly) || !h.addData(&f) || QString::fromLatin1(h.result().toHex()) != sha) {
+        const QString got = f.open(QIODevice::ReadOnly) && h.addData(&f) ? QString::fromLatin1(h.result().toHex()) : QString();
+        // XSEmu Reloaded: another version's list of runtimes that is known to name the same ones is taken too
+        const bool known = m_spec.fetchLists.contains(file) && m_spec.history.fetchListSha256.value(file).contains(got);
+        if (got.isEmpty() || (got != sha && !known)) {
             fail(XT("%1 in the download does not match the pinned SHA-256, so it was not installed.").arg(file));
             return;
         }
@@ -1304,7 +1309,7 @@ void RunnerInstall::finishInstall(const QString& stagingDir)
     }
     QFile::remove(failurePath(m_spec.id));
     // VODKA's last downloads stay, so going back to one of those versions needs no new download
-    if (m_spec.id == QLatin1String("vodka") && !m_laidUpdate && m_spec.assetSha256.size() == 64)
+    if (m_spec.id.startsWith(QLatin1String("vodka")) && !m_laidUpdate && m_spec.assetSha256.size() == 64)
         VodkaVersions::keepDownload(m_dir, m_spec.pinnedVersion(), QDir(m_dir).filePath(QStringLiteral("download/") + m_spec.assetName));
     QDir(QDir(m_dir).filePath(QStringLiteral("download"))).removeRecursively();
     next();

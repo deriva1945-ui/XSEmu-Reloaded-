@@ -392,9 +392,15 @@ void SavesPage::render(const QList<Inventory>& inventory)
             m_rows->addWidget(note);
         }
     }
+    // XSEmu Reloaded: the runners with nothing to show share one card below, rather than a card each that says so
+    QStringList without;
     for (const Inventory& runner : inventory) {
         const auto& target = runner.target;
         const qsizetype count = runner.entries.size();
+        if (count == 0 && target.format && runner.warning.isEmpty() && m_s.runners.spec(target.runner)) {
+            without << runnerName(target.runner);
+            continue;
+        }
         auto* card = new Shell(runnerName(target.runner), count > 0 ? QStringLiteral("runner-bold") : QStringLiteral("runner"));
         card->setObjectName(QStringLiteral("saveRunner-") + target.runner);
         card->setCard(true);
@@ -426,8 +432,6 @@ void SavesPage::render(const QList<Inventory>& inventory)
             note(XT("This launcher no longer runs this runner. Its saves stay where they are; transfer them to a runner to keep playing."), Theme::Role::Text2);
         if (!target.format)
             note(XT("Saves and transfers for %1 aren’t verified for this runner yet.").arg(game.isEmpty() ? XT("this game") : game), Theme::Role::Text2);
-        else if (count == 0 && runner.warning.isEmpty())
-            note(XT("No saves in this runner’s save folder yet. They show up here after you play with it."), Theme::Role::Text3);
         if (!runner.warning.isEmpty())
             note(runner.warning, Theme::Role::Warning);
         for (const SaveStore::Entry& entry : runner.entries) {
@@ -456,6 +460,18 @@ void SavesPage::render(const QList<Inventory>& inventory)
                 });
             });
         }
+        m_rows->addWidget(card);
+    }
+    if (!without.isEmpty()) {
+        auto* card = new Shell(XT("No saves yet"), QStringLiteral("runner"));
+        card->setObjectName(QStringLiteral("savesNoneYet"));
+        card->setCard(true);
+        auto* names = wrapped(without.join(QStringLiteral(", ")), Label::Style::Small, Theme::Role::Text2);
+        names->setContentsMargins(22, 14, 22, 0);
+        card->body()->addWidget(names);
+        auto* how = wrapped(XT("Their saves show up here after you play with them."), Label::Style::Small, Theme::Role::Text3);
+        how->setContentsMargins(22, 4, 22, 14);
+        card->body()->addWidget(how);
         m_rows->addWidget(card);
     }
     // XSEmu Reloaded: the save history (SaveSnapshots): the copies taken before each session, by hand

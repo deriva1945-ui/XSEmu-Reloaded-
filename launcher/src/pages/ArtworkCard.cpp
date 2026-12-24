@@ -144,7 +144,7 @@ ArtworkCard::ArtworkCard(Services& services, QWidget* parent)
         h->addWidget(slot.reset);
         addRow(kindLabel(kind), box, 56);
         connect(choose, &Button::clicked, this, [this, kind] {
-            const QString file = QFileDialog::getOpenFileName(window(), QStringLiteral("Choose the %1 image").arg(kindLabel(kind).toLower()), {},
+            const QString file = QFileDialog::getOpenFileName(window(), XT("Choose the %1 image").arg(kindLabel(kind).toLower()), {},
                                                               QStringLiteral("Images (*.png *.jpg *.jpeg *.webp *.bmp *.gif)"));
             if (!file.isEmpty() && !m_s.covers.setCustomImage(m_game.titleId(), kind, file))
                 m_slots[size_t(kind)].source->setText(XT("That file can't be used: pick a PNG, JPEG, WebP, BMP or GIF under 20 MB."));

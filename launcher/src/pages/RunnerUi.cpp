@@ -19,6 +19,8 @@
 #include "widgets/Motion.h"
 #include "widgets/InfoNote.h"
 #include "widgets/ReleaseNotes.h"
+#include "widgets/SearchBox.h"
+#include "widgets/SegmentedControl.h"
 #include "widgets/Text.h"
 
 #include <QButtonGroup>
@@ -196,7 +198,7 @@ void updateStatusBadge(Badge* b, const RunnerManager::Status& st)
         break;
     }
     case S::Installing: {
-        const QString verb = st.progress.phase == 1 && st.progress.step == QLatin1String("Building") ? QStringLiteral("Building") : QStringLiteral("Installing");
+        const QString verb = st.progress.phase == 1 && st.progress.step == QLatin1String("Building") ? XT("Building") : XT("Installing");
         const bool known = st.progress.total > 0 && st.progress.done >= 0;
         b->setText(known ? XT("%1 \u00B7 %2%").arg(verb).arg(qRound(100.0 * double(st.progress.done) / double(st.progress.total))) : verb);
         b->setTone(Theme::Tone::Accent);
@@ -354,6 +356,24 @@ void openInstallConfirm(QWidget* window, Services& s, const QString& runnerId, s
 
 }
 
+QString stepText(const QString& step)
+{
+    // the steps RunnerInstall and RunnerManager name; they compare the English, people read this
+    static const QHash<QString, QString> texts{
+        {QStringLiteral("Downloading"), XT("Downloading")},
+        {QStringLiteral("Unpacking"), XT("Unpacking")},
+        {QStringLiteral("Fetching the runner's files"), XT("Fetching the runner's files")},
+        {QStringLiteral("Finishing"), XT("Finishing")},
+        {QStringLiteral("Building"), XT("Building")},
+        {QStringLiteral("Compiling"), XT("Compiling")},
+        {QStringLiteral("Checking Git"), XT("Checking Git")},
+        {QStringLiteral("Setting up Rust"), XT("Setting up Rust")},
+        {QStringLiteral("Copying"), XT("Copying")},
+        {QStringLiteral("Moving"), XT("Moving")},
+    };
+    return texts.value(step, step);
+}
+
 void withTerms(QWidget* window, Services& s, const QString& runnerId, const QString& verb, std::function<void()> accepted)
 {
     if (s.runners.termsAccepted(runnerId)) {
@@ -374,7 +394,7 @@ void openTerms(QWidget* window, Services& s, const QString& runnerId, const QStr
     d->setObjectName(QStringLiteral("termsDialog"));
     d->setIcon(QStringLiteral("file"), int(Theme::Tone::Accent));
     d->setTitle(XT("Terms for %1").arg(spec->name));
-    auto* lead = new Label(QStringLiteral("%1 and the files that come with it are made by their authors and vendors, and each comes under its own licence "
+    auto* lead = new Label(XT("%1 and the files that come with it are made by their authors and vendors, and each comes under its own licence "
                                           "and terms, not from XSEmu. XSEmu Launcher only downloads and installs them for you. Read them, then accept "
                                           "them all to continue.")
                                .arg(spec->name),
@@ -422,7 +442,7 @@ void openTerms(QWidget* window, Services& s, const QString& runnerId, const QStr
     }
     d->body()->addWidget(table);
     d->body()->addSpacing(10);
-    const QString unknownLine = unknown ? QStringLiteral(" Nobody knows the licence of %1 of them, so its terms cannot be read before you accept.").arg(unknown == 1 ? QStringLiteral("one") : QString::number(unknown))
+    const QString unknownLine = unknown ? XT(" Nobody knows the licence of %1 of them, so its terms cannot be read before you accept.").arg(unknown == 1 ? XT("one") : QString::number(unknown))
                                         : QString();
     auto* foot = new Label(XT("Accepting is remembered for %1 on this PC; the launcher asks again only when these terms change.%2").arg(spec->name, unknownLine),
                            Label::Style::Caption, Theme::Role::Text3);
@@ -492,14 +512,14 @@ TermsRow::TermsRow(Services& s, const RunnerSpec& spec)
     const auto dot = [line] { line->addWidget(new Label(QStringLiteral("\u00B7"), Label::Style::Small, Theme::Role::Text3), 0, Qt::AlignVCenter); };
     const qsizetype parts = spec.terms.size();
     const qsizetype unknown = std::count_if(spec.terms.begin(), spec.terms.end(), [](const RunnerSpec::Term& t) { return t.unknown(); });
-    auto* count = new Label(parts == 1 ? QStringLiteral("1 part") : QStringLiteral("%1 parts").arg(parts), Label::Style::Small, Theme::Role::Text2);
+    auto* count = new Label(parts == 1 ? XT("1 part") : XT("%1 parts").arg(parts), Label::Style::Small, Theme::Role::Text2);
     count->setObjectName(QStringLiteral("runnerTermsParts-") + spec.id);
     line->addWidget(count, 0, Qt::AlignVCenter);
     if (unknown) {
         dot();
-        auto* u = new Label(unknown == 1 ? QStringLiteral("1 licence unknown") : QStringLiteral("%1 licences unknown").arg(unknown), Label::Style::Small, Theme::Role::Warning);
+        auto* u = new Label(unknown == 1 ? XT("1 licence unknown") : XT("%1 licences unknown").arg(unknown), Label::Style::Small, Theme::Role::Warning);
         u->setObjectName(QStringLiteral("runnerTermsUnknown-") + spec.id);
-        u->setToolTip(XT("Nobody knows the licence of %1: it comes with none of its own.").arg(unknown == 1 ? QStringLiteral("one part") : QStringLiteral("these parts")));
+        u->setToolTip(XT("Nobody knows the licence of %1: it comes with none of its own.").arg(unknown == 1 ? XT("one part") : XT("these parts")));
         line->addWidget(u, 0, Qt::AlignVCenter);
     }
     dot();
@@ -569,7 +589,7 @@ std::function<void()> installWithRefresh(Services& s, const QString& runnerId, B
 void confirmInstall(QWidget* window, Services& s, const QString& runnerId, std::function<void()> confirmed)
 {
     QPointer<QWidget> win = window;
-    withTerms(window, s, runnerId, QStringLiteral("continue"), [win, &s, runnerId, confirmed = std::move(confirmed)]() mutable {
+    withTerms(window, s, runnerId, XT("continue"), [win, &s, runnerId, confirmed = std::move(confirmed)]() mutable {
         if (win)
             openInstallConfirm(win, s, runnerId, std::move(confirmed));
     });
@@ -632,7 +652,7 @@ void openInstallConfirm(QWidget* window, Services& s, const QString& runnerId, s
         QStringList mirrors;
         for (const RunnerSpec& home : spec->homes().mid(1))
             mirrors << home.sourceLabel();
-        rows.insert(1, qMakePair(QStringLiteral("Mirrors"), mirrors.join(QLatin1Char('\n'))));
+        rows.insert(1, qMakePair(XT("Mirrors"), mirrors.join(QLatin1Char('\n'))));
     }
     if (build)
         rows << qMakePair(XT("Build time"), XT("Not measured yet"));
@@ -652,7 +672,7 @@ void openInstallConfirm(QWidget* window, Services& s, const QString& runnerId, s
             g->addWidget(link, i, 1, Qt::AlignRight);
             continue;
         }
-        const bool code = rows[i].first != QLatin1String("Licence") && rows[i].first != QLatin1String("Build time") && rows[i].first != QLatin1String("Integrity");
+        const bool code = rows[i].first != XT("Licence") && rows[i].first != XT("Build time") && rows[i].first != XT("Integrity");
         auto* v = new Label(rows[i].second, code ? Label::Style::Mono : Label::Style::Small, Theme::Role::Text);
         v->setTextInteractionFlags(Qt::TextSelectableByMouse);
         if (i == 0)
@@ -790,20 +810,24 @@ QString unverifiedWhy(const RunnerUpdate::Entry& version)
 }
 
 QWidget* versionRow(Services& s, const RunnerSpec& spec, const RunnerUpdate::Entry& version,
-                    const RunnerManager::Status& st, QWidget* window, std::function<void()> starting)
+                    const RunnerManager::Status& st, bool latest, QWidget* window, std::function<void()> starting)
 {
     const QString label = version.version();
     auto* row = new Card(Card::Kind::Sunken, Metrics::RadiusLg);
     row->setObjectName(QStringLiteral("version-%1-%2").arg(spec.id, label));
     auto* h = new QHBoxLayout(row);
-    h->setContentsMargins(14, 10, 12, 10);
+    h->setContentsMargins(14, 7, 8, 7);
     h->setSpacing(12);
+    row->setMinimumHeight(46);
 
-    auto* text = new QVBoxLayout;
-    text->setSpacing(3);
     auto* title = new QHBoxLayout;
     title->setSpacing(8);
     title->addWidget(new Label(label, Label::Style::SmallStrong));
+    if (latest) {
+        auto* b = new Badge(XT("Latest"), Theme::Tone::Accent);
+        b->setDotVisible(false);
+        title->addWidget(b);
+    }
     // a source entry is "commit 1a2b3c4" while the record holds the bare sha: compare what is shown
     const bool installed = label == versionLabel(spec, st.installedVersion);
     const bool pinned = !spec.custom && label == versionLabel(spec, spec.pinnedVersion());
@@ -819,7 +843,7 @@ QWidget* versionRow(Services& s, const RunnerSpec& spec, const RunnerUpdate::Ent
         title->addWidget(b);
     }
     if (version.prerelease) {
-        auto* b = new Badge(XT("Pre-release"), Theme::Tone::Neutral, Badge::Kind::Outline);
+        auto* b = new Badge(XT("Test version"), Theme::Tone::Neutral, Badge::Kind::Outline);
         title->addWidget(b);
     }
     if (!pinned && !version.verified() && !RunnerManager::isPinnedRelease(spec, version)) {
@@ -828,17 +852,16 @@ QWidget* versionRow(Services& s, const RunnerSpec& spec, const RunnerUpdate::Ent
         title->addWidget(b);
     }
     title->addStretch(1);
-    text->addLayout(title);
+    h->addLayout(title, 1);
     QStringList meta;
     if (!version.tag.isEmpty() && version.kind == RunnerUpdate::Kind::Commit)
         meta << version.tag;
     if (version.publishedAt.isValid())
         meta << QLocale().toString(version.publishedAt.toLocalTime().date(), QStringLiteral("d MMM yyyy"));
     if (version.kind == RunnerUpdate::Kind::Release)
-        meta << version.assetName;
+        row->setToolTip(version.assetName); // which file it downloads
     if (!meta.isEmpty())
-        text->addWidget(new Label(meta.join(QStringLiteral(" \u00B7 ")), Label::Style::Caption, Theme::Role::Text3));
-    h->addLayout(text, 1);
+        h->addWidget(new Label(meta.join(QStringLiteral(" \u00B7 ")), Label::Style::Caption, Theme::Role::Text3), 0, Qt::AlignVCenter);
 
     auto* go = new Button(installed ? XT("Reinstall") : XT("Install"), Button::Variant::Secondary, Button::Size::Small);
     go->setObjectName(QStringLiteral("versionInstall-%1-%2").arg(spec.id, label));
@@ -853,7 +876,7 @@ QWidget* versionRow(Services& s, const RunnerSpec& spec, const RunnerUpdate::Ent
         go->setToolTip(XT("Wait for the install that is running."));
     }
     QObject::connect(go, &Button::clicked, row, [&s, window, id = spec.id, version, starting] {
-        withTerms(window, s, id, QStringLiteral("continue"), [&s, window, id, version, starting] { confirmVersion(window, s, id, version, starting); });
+        withTerms(window, s, id, XT("continue"), [&s, window, id, version, starting] { confirmVersion(window, s, id, version, starting); });
     });
     h->addWidget(go, 0, Qt::AlignVCenter);
     return row;
@@ -875,24 +898,42 @@ void openVersionPicker(QWidget* window, Services& s, const QString& runnerId)
     const bool build = spec.install == RunnerSpec::Install::BuildFromSource;
     RunnerUpdate& updates = s.runners.updates();
 
-    auto* d = new Dialog(window, 620);
+    auto* d = new Dialog(window, 660);
     d->setObjectName(QStringLiteral("versionPicker"));
     d->setIcon(QStringLiteral("refresh"), int(Theme::Tone::Accent));
     d->setTitle(XT("Versions of %1").arg(spec.name));
     auto* lead = new Label(build ? XT("%1 lists these commits of %2, newest first. Building one takes as long as a first install, and the copy you have keeps working until it finishes.").arg(forge, spec.sourceLabel())
-                                 : XT("%1 lists these releases of %2, newest first. The one you pick is downloaded and checked before it replaces the copy you have, which is kept for rollback.").arg(forge, spec.sourceLabel()),
+                                 : XT("Every published version, newest first. The one you pick is downloaded and checked before it replaces the copy you have, which is kept in case you want to go back."),
                            Label::Style::Small, Theme::Role::Text2);
     lead->setWordWrap(true);
-    d->body()->addWidget(lead);
-    d->body()->addSpacing(6);
+    // XSEmu Reloaded: the list is long, so what finds a version stays above what scrolls
+    d->top()->addSpacing(8);
+    d->top()->addWidget(lead);
+    auto* tools = new QWidget;
+    tools->setObjectName(QStringLiteral("versionPickerTools"));
+    auto* toolsRow = new QHBoxLayout(tools);
+    toolsRow->setContentsMargins(0, 12, 0, 0);
+    toolsRow->setSpacing(12);
+    auto* search = new SearchBox(XT("Search versions"));
+    search->setHint(QStringLiteral(" ")); // no key leads here: the main window's Ctrl+K is not this field's
+    toolsRow->addWidget(search);
+    toolsRow->addStretch(1);
+    auto* kind = new SegmentedControl({XT("All"), XT("Stable"), XT("Test versions")});
+    kind->setObjectName(QStringLiteral("versionPickerKind"));
+    toolsRow->addWidget(kind);
+    d->top()->addWidget(tools);
+    d->top()->addSpacing(8);
     auto* note = new Label({}, Label::Style::Caption, Theme::Role::Text3);
     note->setObjectName(QStringLiteral("versionPickerNote"));
     note->setWordWrap(true);
-    d->body()->addWidget(note);
-    d->body()->addSpacing(12);
-    auto* list = new QVBoxLayout;
-    list->setSpacing(8);
-    d->body()->addLayout(list);
+    d->top()->addWidget(note);
+    d->top()->addSpacing(8);
+    auto* holder = new QWidget;
+    auto* list = new QVBoxLayout(holder);
+    list->setContentsMargins(0, 0, 0, 0);
+    list->setSpacing(6);
+    list->setAlignment(Qt::AlignTop);
+    d->body()->addWidget(holder);
 
     auto* close = new Button(XT("Close"), Button::Variant::Secondary, Button::Size::Small);
     QObject::connect(close, &Button::clicked, d, &Dialog::dismiss);
@@ -902,7 +943,7 @@ void openVersionPicker(QWidget* window, Services& s, const QString& runnerId)
     QObject::connect(refresh, &Button::clicked, d, [&updates, spec] { updates.fetchVersions(spec); });
     d->addButton(refresh, true);
 
-    auto rebuild = [&s, d, list, note, refresh, window, runnerId, spec, forge] {
+    auto rebuild = [&s, d, holder, list, tools, search, kind, note, refresh, window, runnerId, spec, forge] {
         while (QLayoutItem* item = list->takeAt(0)) {
             if (QWidget* w = item->widget())
                 w->deleteLater();
@@ -922,11 +963,33 @@ void openVersionPicker(QWidget* window, Services& s, const QString& runnerId)
             empty->setWordWrap(true);
             list->addWidget(empty);
         }
-        for (const RunnerUpdate::Entry& version : versions) {
-            if (!version.version().isEmpty())
-                list->addWidget(versionRow(s, spec, version, st, window, [d] { d->dismiss(); }));
+        const bool longList = versions.size() > 8;
+        const bool mixed = std::any_of(versions.begin(), versions.end(), [](const auto& v) { return v.prerelease; })
+            && std::any_of(versions.begin(), versions.end(), [](const auto& v) { return !v.prerelease; });
+        search->setVisible(longList);
+        kind->setVisible(mixed);
+        tools->setVisible(longList || mixed);
+        const QString wanted = longList ? search->text().trimmed() : QString();
+        const auto newest = std::find_if(versions.begin(), versions.end(), [](const auto& v) { return v.kind == RunnerUpdate::Kind::Release && !v.prerelease; });
+        int shown = 0;
+        for (auto it = versions.begin(); it != versions.end(); ++it) {
+            const QString label = it->version();
+            if (label.isEmpty() || (mixed && kind->currentIndex() != 0 && it->prerelease != (kind->currentIndex() == 2))
+                || (!wanted.isEmpty() && !label.contains(wanted, Qt::CaseInsensitive) && !it->tag.contains(wanted, Qt::CaseInsensitive)))
+                continue;
+            list->addWidget(versionRow(s, spec, *it, st, it == newest, window, [d] { d->dismiss(); }));
+            ++shown;
         }
+        if (!versions.isEmpty() && shown == 0) {
+            auto* none = new Label(XT("No version matches."), Label::Style::Small, Theme::Role::Text3);
+            none->setObjectName(QStringLiteral("versionPickerNone"));
+            list->addWidget(none);
+        }
+        // the dialog keeps its size while the list is narrowed; never less than its rows, which would squash them
+        holder->setMinimumHeight(qMax(longList ? 340 : 0, list->minimumSize().height()));
         QStringList parts;
+        if (!versions.isEmpty())
+            parts << (shown == versions.size() ? XT("%1 versions").arg(shown) : XT("%1 of %2 versions").arg(shown).arg(versions.size()));
         if (answers.versionsFetched(runnerId))
             parts << XT("Asked %1 %2").arg(spec.forgeName(), Format::ago(answers.versionsFetchedAt(runnerId)));
         if (fetching)
@@ -945,6 +1008,8 @@ void openVersionPicker(QWidget* window, Services& s, const QString& runnerId)
         if (id == runnerId)
             rebuild();
     });
+    QObject::connect(search, &SearchBox::textChanged, d, rebuild);
+    QObject::connect(kind, &SegmentedControl::currentChanged, d, rebuild);
     rebuild();
     d->open();
     // a deliberate look asks its forge again unless the list is fresh; the cached one shows meanwhile
@@ -970,7 +1035,8 @@ void confirmVersion(QWidget* window, Services& s, const QString& runnerId, const
     d->setObjectName(QStringLiteral("confirmVersion"));
     d->setIcon(QStringLiteral("download"), int(Theme::Tone::Accent));
     d->setTitle(XT("Install %1 of %2?").arg(label, spec.name));
-    auto* lead = new Label(build ? XT("XSEmu Reloaded fetches this commit and builds it on this PC. The copy you have keeps working until the build finishes, and is kept for rollback.")
+    auto* lead = new Label(have.isEmpty() && !build ? XT("XSEmu Reloaded downloads this version and checks it before it installs it.")
+                           : build ? XT("XSEmu Reloaded fetches this commit and builds it on this PC. The copy you have keeps working until the build finishes, and is kept for rollback.")
                                  : XT("XSEmu Reloaded downloads this release and checks it before it replaces the copy you have. That copy is kept, so you can roll back if it does not work."),
                            Label::Style::Small, Theme::Role::Text2);
     lead->setWordWrap(true);
@@ -994,7 +1060,7 @@ void confirmVersion(QWidget* window, Services& s, const QString& runnerId, const
             g->addWidget(sourceLink(spec, rows[i].second), i, 1, Qt::AlignRight);
             continue;
         }
-        const bool code = rows[i].first == QLatin1String("Version") || rows[i].first == QLatin1String("Source") || rows[i].first == QLatin1String("Installed now");
+        const bool code = rows[i].first == XT("Version") || rows[i].first == XT("Source") || rows[i].first == XT("Installed now");
         auto* v = new Label(rows[i].second, code ? Label::Style::Mono : Label::Style::Small, Theme::Role::Text);
         v->setTextInteractionFlags(Qt::TextSelectableByMouse);
         g->addWidget(v, i, 1, Qt::AlignRight);
@@ -1006,7 +1072,7 @@ void confirmVersion(QWidget* window, Services& s, const QString& runnerId, const
                                               .arg(label, have),
                                           Theme::Tone::Warning, QStringLiteral("warning")));
     }
-    if (runnerId == QLatin1String("vodka") && release
+    if (runnerId.startsWith(QLatin1String("vodka")) && release
         && !VodkaVersions::keptDownload(Paths::runnerDir(runnerId), version.tag, version.assetName).isEmpty()) {
         d->body()->addSpacing(10);
         d->body()->addWidget(new InfoNote(XT("The download of this version is still on this PC: it is checked and used again instead of downloading it."),

@@ -300,6 +300,7 @@ private slots:
     void aForgeVersionListIsCheckedByEachReleasesSums();
     void aRefusingForgeHandsTheCheckToItsMirrors();
     void aRefusingForgeHandsTheVersionListToItsMirrors();
+    void theVersionListHoldsEveryPageOfEveryHome();
     void theCardNamesTheMirrorACopyCameFrom();
     void aMirrorNeverSetsAPin();
 
@@ -1297,7 +1298,7 @@ void TestRunnerUpdate::theCardPicksAVersionAndRollsBack()
     QVERIFY(rollback && !rollback->isVisibleTo(card));
     QVERIFY2(anyContains(shown(card), QStringLiteral("v0.2.0")), "the card names the installed version");
 
-    m_github.routes.insert(QStringLiteral("/repos/iceboerg00/larp-amd/releases?per_page=20"),
+    m_github.routes.insert(QStringLiteral("/repos/iceboerg00/larp-amd/releases?per_page=50"),
                            {200, releasesBody({releaseJson(QStringLiteral("v0.2.1"), QStringLiteral("larp-amd-engine.exe"),
                                                            QUrl::fromLocalFile(m_engineNew).toString(), sha256(m_engineNew)),
                                                releaseJson(QStringLiteral("v0.2.0"), QStringLiteral("larp-amd-engine.exe"),
@@ -1554,7 +1555,7 @@ void TestRunnerUpdate::thePickerListsTheNewestReleasesFirst()
     auto manager = freshManager();
     const RunnerSpec* spec = Runners::find(installId());
     installedRecord(*spec, QStringLiteral("v0.2.0"));
-    const QString route = QStringLiteral("/repos/iceboerg00/larp-amd/releases?per_page=20");
+    const QString route = QStringLiteral("/repos/iceboerg00/larp-amd/releases?per_page=50");
     m_github.routes.insert(route, {200, releasesBody({releaseJson(QStringLiteral("v0.2.1"), QStringLiteral("larp-amd-engine.exe"),
                                                               QUrl::fromLocalFile(m_engineNew).toString(), sha256(m_engineNew)),
                                                      releaseJson(QStringLiteral("v0.2.0-beta.2"), QStringLiteral("larp-amd-engine.exe"),
@@ -1658,8 +1659,8 @@ void TestRunnerUpdate::aSourcePickerListsTagsAndCommits()
         QSKIP("git is not installed");
     auto manager = freshManager();
     const RunnerSpec* spec = Runners::find(sourceId());
-    m_github.routes.insert(QStringLiteral("/repos/Mars/VIctory/commits?per_page=20"), {200, commitsBody({m_tip, m_pin})});
-    m_github.routes.insert(QStringLiteral("/repos/Mars/VIctory/tags?per_page=20"), {200, tagsBody({{QStringLiteral("v0.9.0"), m_tip}})});
+    m_github.routes.insert(QStringLiteral("/repos/Mars/VIctory/commits?per_page=50"), {200, commitsBody({m_tip, m_pin})});
+    m_github.routes.insert(QStringLiteral("/repos/Mars/VIctory/tags?per_page=50"), {200, tagsBody({{QStringLiteral("v0.9.0"), m_tip}})});
     QSignalSpy listed(&manager->updates(), &RunnerUpdate::versionsChanged);
     QVERIFY(manager->updates().fetchVersions(*spec));
     QVERIFY(listed.wait(15000));
@@ -2001,7 +2002,7 @@ void TestRunnerUpdate::aGiteaForgeListsVersions()
     release.releaseTag = QStringLiteral("v1.0.0");
     release.assetName = QStringLiteral("fork-1.0.0-win64.zip");
     const QString download = m_github.base() + QStringLiteral("/github/owner--fork/releases/download/%1/fork-%2-win64.zip");
-    m_github.routes.insert(QStringLiteral("/api/v1/repos/github/owner--fork/releases?limit=20"),
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/github/owner--fork/releases?limit=50"),
                            {200, releasesBody({giteaRelease(QStringLiteral("v1.1.0"), QStringLiteral("fork-1.1.0-win64.zip"), download.arg(QStringLiteral("v1.1.0"), QStringLiteral("1.1.0"))),
                                                giteaRelease(QStringLiteral("v1.0.0"), QStringLiteral("fork-1.0.0-win64.zip"), download.arg(QStringLiteral("v1.0.0"), QStringLiteral("1.0.0")))})});
     RunnerSpec source;
@@ -2011,12 +2012,12 @@ void TestRunnerUpdate::aGiteaForgeListsVersions()
     source.install = RunnerSpec::Install::BuildFromSource;
     source.commit = QString(40, QLatin1Char('a'));
     const QString tip = QString(40, QLatin1Char('b'));
-    m_github.routes.insert(QStringLiteral("/api/v1/repos/github/owner--source/commits?limit=20&stat=false&verification=false&files=false"),
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/github/owner--source/commits?limit=50&stat=false&verification=false&files=false"),
                            {200, giteaCommits({tip, source.commit})});
     const QJsonObject tag{{QStringLiteral("name"), QStringLiteral("v2.0.0")},
                           {QStringLiteral("id"), tip},
                           {QStringLiteral("commit"), QJsonObject{{QStringLiteral("url"), m_github.base()}, {QStringLiteral("sha"), tip}, {QStringLiteral("created"), QStringLiteral("2026-11-30T22:33:09-06:00")}}}};
-    m_github.routes.insert(QStringLiteral("/api/v1/repos/github/owner--source/tags?limit=20"), {200, QJsonDocument(QJsonArray{tag}).toJson()});
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/github/owner--source/tags?limit=50"), {200, QJsonDocument(QJsonArray{tag}).toJson()});
 
     RunnerUpdate updates;
     QVERIFY(updates.fetchVersions(release));
@@ -2053,7 +2054,7 @@ void TestRunnerUpdate::aForgeVersionListIsCheckedByEachReleasesSums()
     const auto sums = [&dl](const QString& tag) { return dl + tag + QStringLiteral("/SHA256SUMS.txt"); };
     const QString fullHex = QString(64, QLatin1Char('a'));
     const QString updateHex = QString(64, QLatin1Char('b'));
-    m_github.routes.insert(QStringLiteral("/api/v1/repos/org/larp/releases?limit=20"),
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/org/larp/releases?limit=50"),
                            {200, releasesBody({giteaReleaseWith(QStringLiteral("v1.3.2"), {{full(QStringLiteral("v1.3.2")), dl + full(QStringLiteral("v1.3.2"))},
                                                                                            {update(QStringLiteral("v1.3.2")), dl + update(QStringLiteral("v1.3.2"))},
                                                                                            {QStringLiteral("SHA256SUMS.txt"), sums(QStringLiteral("v1.3.2"))}}),
@@ -2092,8 +2093,8 @@ void TestRunnerUpdate::aForgeVersionListIsCheckedByEachReleasesSums()
     RunnerSpec mirrored = spec;
     mirrored.id = QStringLiteral("forge-sums-mirrored");
     mirrored.mirrors = {RunnerSpec::Mirror{m_github.base(), QStringLiteral("org/copy"), {}}};
-    m_github.routes.insert(QStringLiteral("/api/v1/repos/org/larp/releases?limit=20"), {503, "{}"});
-    m_github.routes.insert(QStringLiteral("/api/v1/repos/org/copy/releases?limit=20"),
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/org/larp/releases?limit=50"), {503, "{}"});
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/org/copy/releases?limit=50"),
                            {200, releasesBody({giteaReleaseWith(QStringLiteral("v1.3.2"), {{full(QStringLiteral("v1.3.2")), dl + full(QStringLiteral("v1.3.2"))},
                                                                                            {update(QStringLiteral("v1.3.2")), dl + update(QStringLiteral("v1.3.2"))},
                                                                                            {QStringLiteral("SHA256SUMS.txt"), dl + QStringLiteral("copy/SHA256SUMS.txt")}})})});
@@ -2191,6 +2192,104 @@ void TestRunnerUpdate::aRefusingForgeHandsTheCheckToItsMirrors()
     QFile::remove(updates.cachePath());
 }
 
+// XSEmu Reloaded: the picker lists every version there is: all pages, and with known digests every home.
+// A mirror's version is verified by the runner list's digest only, a zip with no bytes is no version, and
+// another build's zip is never taken.
+void TestRunnerUpdate::theVersionListHoldsEveryPageOfEveryHome()
+{
+    freshManager();
+    const QString asset = QStringLiteral("fork-win64.zip");
+    RunnerSpec spec;
+    spec.id = QStringLiteral("whole-history");
+    spec.name = QStringLiteral("Fork");
+    spec.forge = m_github.base();
+    spec.repo = QStringLiteral("org/fork");
+    spec.install = RunnerSpec::Install::ReleaseAsset;
+    spec.releaseTag = QStringLiteral("v2.0.0");
+    spec.assetName = asset;
+    spec.assetSha256 = QString(64, QLatin1Char('a'));
+    spec.requireSha256 = true;
+    spec.tagPattern = QStringLiteral("v\\d+\\.\\d+\\.\\d+");
+    spec.history.tagPattern = QStringLiteral("v\\d+\\.\\d+\\.\\d+(?:-rc\\.\\d+)?");
+    spec.history.assetPattern = QStringLiteral("fork-win64\\.zip");
+    spec.mirrors = {RunnerSpec::Mirror{m_github.base(), QStringLiteral("copy/fork"), {}}};
+    const auto release = [this, &asset](const QString& repo, const QString& tag, const QString& name = {}) {
+        const QString file = name.isEmpty() ? asset : name;
+        return giteaRelease(tag, file, m_github.base() + QStringLiteral("/%1/releases/download/%2/%3").arg(repo, tag, file));
+    };
+    QJsonArray first;
+    for (int i = 0; i < 50; ++i)
+        first << release(QStringLiteral("org/fork"), QStringLiteral("v1.%1.0").arg(60 - i));
+    QJsonArray second{release(QStringLiteral("org/fork"), QStringLiteral("v1.10.0")), release(QStringLiteral("org/fork"), QStringLiteral("v1.9.0-rc.2")),
+                      release(QStringLiteral("org/fork"), QStringLiteral("v1.8.0"), QStringLiteral("fork-nr-win64.zip"))};
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/org/fork/releases?limit=50"), {200, QJsonDocument(first).toJson()});
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/org/fork/releases?limit=50&page=2"), {200, QJsonDocument(second).toJson()});
+    RunnerUpdate updates;
+    QVERIFY(updates.fetchVersions(spec));
+    QTRY_VERIFY_WITH_TIMEOUT(!updates.versionsFetching(spec.id), 15000);
+    QVERIFY2(updates.versionsError(spec.id).isEmpty(), qPrintable(updates.versionsError(spec.id)));
+    QList<RunnerUpdate::Entry> list = updates.versions(spec.id);
+    QCOMPARE(list.size(), 52); // not the one that has only another build's zip
+    QCOMPARE(list.last().tag, QStringLiteral("v1.9.0-rc.2"));
+    QVERIFY(list.last().prerelease); // by its tag, whatever its forge marks
+    QVERIFY(!list.first().prerelease);
+    // no digest from its own home: refused, unless the runner list allows its old versions by hand
+    QVERIFY(!RunnerManager::unverifiedRefusal(spec, list.first()).isEmpty());
+    RunnerSpec old = spec;
+    old.history.unverified = true;
+    QVERIFY(RunnerManager::unverifiedRefusal(old, list.first()).isEmpty());
+    old.history.unavailable = QStringList{list.first().tag};
+    QVERIFY(!RunnerManager::unverifiedRefusal(old, list.first()).isEmpty());
+
+    // with known digests the homes are joined, newest first, and a failing one does not hide the other
+    spec.history.assetSha256.insert(QStringLiteral("v2.1.0"), QString(64, QLatin1Char('b')));
+    QJsonObject lost = release(QStringLiteral("copy/fork"), QStringLiteral("v1.7.0"));
+    QJsonArray none = lost.value(QStringLiteral("assets")).toArray();
+    QJsonObject empty = none.first().toObject();
+    empty.insert(QStringLiteral("size"), 0);
+    none.replace(0, empty);
+    lost.insert(QStringLiteral("assets"), none);
+    // 0 bytes too, but the file is a link to another place (type "external"): that one is offered
+    QJsonObject linked = release(QStringLiteral("copy/fork"), QStringLiteral("v1.6.1"));
+    QJsonArray links = linked.value(QStringLiteral("assets")).toArray();
+    QJsonObject link = links.first().toObject();
+    link.insert(QStringLiteral("size"), 0);
+    link.insert(QStringLiteral("type"), QStringLiteral("external"));
+    links.replace(0, link);
+    linked.insert(QStringLiteral("assets"), links);
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/copy/fork/releases?limit=50"),
+                           {200, QJsonDocument(QJsonArray{release(QStringLiteral("copy/fork"), QStringLiteral("v2.1.0")),
+                                                          release(QStringLiteral("copy/fork"), QStringLiteral("v1.60.0")),
+                                                          release(QStringLiteral("copy/fork"), QStringLiteral("v1.6.0")), lost, linked}).toJson()});
+    QVERIFY(updates.fetchVersions(spec));
+    QTRY_VERIFY_WITH_TIMEOUT(!updates.versionsFetching(spec.id), 15000);
+    list = updates.versions(spec.id);
+    QCOMPARE(list.size(), 55);
+    QCOMPARE(list.first().tag, QStringLiteral("v2.1.0"));
+    QVERIFY(std::any_of(list.cbegin(), list.cend(), [](const RunnerUpdate::Entry& e) { return e.tag == QLatin1String("v1.6.1"); }));
+    QVERIFY(std::none_of(list.cbegin(), list.cend(), [](const RunnerUpdate::Entry& e) { return e.tag == QLatin1String("v1.7.0"); }));
+    QVERIFY(list.first().verified());
+    QVERIFY(!list.first().from.isEmpty());
+    QVERIFY(RunnerManager::unverifiedRefusal(spec, list.first()).isEmpty());
+    QCOMPARE(RunnerManager::specForEntry(spec, list.first()).assetSha256, QString(64, QLatin1Char('b')));
+    QVERIFY(list.at(1).from.isEmpty()); // both homes have it: its own comes first
+    QCOMPARE(list.last().tag, QStringLiteral("v1.6.0"));
+    QVERIFY(!list.last().verified()); // a mirror's own word is not enough
+    old = spec;
+    old.history.unverified = true;
+    QVERIFY(!RunnerManager::unverifiedRefusal(old, list.last()).isEmpty());
+    // the runner list no longer knows the digest: a remembered entry is not trusted for having had one
+    old.history.assetSha256.clear();
+    QVERIFY(!RunnerManager::unverifiedRefusal(old, list.first()).isEmpty());
+
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/org/fork/releases?limit=50"), {503, "{}"});
+    QVERIFY(updates.fetchVersions(spec));
+    QTRY_VERIFY_WITH_TIMEOUT(!updates.versionsFetching(spec.id), 15000);
+    QVERIFY2(updates.versionsError(spec.id).isEmpty(), qPrintable(updates.versionsError(spec.id)));
+    QCOMPARE(updates.versions(spec.id).size(), 4); // the mirror's own, the linked one among them
+    QFile::remove(updates.cachePath());
+}
+
 void TestRunnerUpdate::aRefusingForgeHandsTheVersionListToItsMirrors()
 {
     freshManager();
@@ -2203,10 +2302,10 @@ void TestRunnerUpdate::aRefusingForgeHandsTheVersionListToItsMirrors()
     source.mirrors = {RunnerSpec::Mirror{m_github.base(), QStringLiteral("github/owner--copy"), {}}};
     const QString tip = QString(40, QLatin1Char('b'));
     // the forge lists its tags but refuses its commits: both lists come from the mirror
-    m_github.routes.insert(QStringLiteral("/api/v1/repos/github/owner--blocked/tags?limit=20"), {200, "[]"});
-    m_github.routes.insert(QStringLiteral("/api/v1/repos/github/owner--blocked/commits?limit=20&stat=false&verification=false&files=false"), {451, "{}"});
-    m_github.routes.insert(QStringLiteral("/api/v1/repos/github/owner--copy/tags?limit=20"), {200, "[]"});
-    m_github.routes.insert(QStringLiteral("/api/v1/repos/github/owner--copy/commits?limit=20&stat=false&verification=false&files=false"),
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/github/owner--blocked/tags?limit=50"), {200, "[]"});
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/github/owner--blocked/commits?limit=50&stat=false&verification=false&files=false"), {451, "{}"});
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/github/owner--copy/tags?limit=50"), {200, "[]"});
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/github/owner--copy/commits?limit=50&stat=false&verification=false&files=false"),
                            {200, giteaCommits({tip, source.commit})});
     RunnerUpdate updates;
     QVERIFY(updates.fetchVersions(source));
@@ -2219,7 +2318,7 @@ void TestRunnerUpdate::aRefusingForgeHandsTheVersionListToItsMirrors()
     QVERIFY(!commits.at(0).verified()); // a mirror could list a commit its source never had
 
     // no home lists them: the forge's refusal is the reason
-    m_github.routes.insert(QStringLiteral("/api/v1/repos/github/owner--copy/commits?limit=20&stat=false&verification=false&files=false"), {503, "{}"});
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/github/owner--copy/commits?limit=50&stat=false&verification=false&files=false"), {503, "{}"});
     QVERIFY(updates.fetchVersions(source));
     QTRY_VERIFY_WITH_TIMEOUT(!updates.versionsFetching(source.id), 15000);
     QCOMPARE(updates.versionsError(source.id), QStringLiteral("127.0.0.1 answered 451"));
@@ -2259,8 +2358,8 @@ void TestRunnerUpdate::aMirrorNeverSetsAPin()
     QVERIFY(!updates.entry(release.id).verified());
 
     // the version list moves on past a home with no releases yet, and the copy's entries are unverified too
-    m_github.routes.insert(QStringLiteral("/api/v1/repos/github/owner--fresh/releases?limit=20"), {200, "[]"});
-    m_github.routes.insert(QStringLiteral("/api/v1/repos/github/owner--copy/releases?limit=20"), {200, QJsonDocument(QJsonArray{signed_}).toJson()});
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/github/owner--fresh/releases?limit=50"), {200, "[]"});
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/github/owner--copy/releases?limit=50"), {200, QJsonDocument(QJsonArray{signed_}).toJson()});
     QVERIFY(updates.fetchVersions(release));
     QTRY_VERIFY_WITH_TIMEOUT(!updates.versionsFetching(release.id), 15000);
     QVERIFY2(updates.versionsError(release.id).isEmpty(), qPrintable(updates.versionsError(release.id)));
@@ -2268,7 +2367,7 @@ void TestRunnerUpdate::aMirrorNeverSetsAPin()
     QCOMPARE(updates.versions(release.id).first().from, release.homes().at(1).sourceLabel());
     QVERIFY(!updates.versions(release.id).first().verified());
     // no home with releases, one failing: an empty list, not the failure
-    m_github.routes.insert(QStringLiteral("/api/v1/repos/github/owner--copy/releases?limit=20"), {503, "{}"});
+    m_github.routes.insert(QStringLiteral("/api/v1/repos/github/owner--copy/releases?limit=50"), {503, "{}"});
     QVERIFY(updates.fetchVersions(release));
     QTRY_VERIFY_WITH_TIMEOUT(!updates.versionsFetching(release.id), 15000);
     QVERIFY2(updates.versionsError(release.id).isEmpty(), qPrintable(updates.versionsError(release.id)));

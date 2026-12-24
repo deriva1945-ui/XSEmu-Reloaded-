@@ -184,6 +184,23 @@ struct RunnerSpec {
     RunnerSpec forChannel(const QString& key) const;
     // XSEmu Reloaded: an upstream version without a published SHA-256 is never offered.
     bool requireSha256 = false;
+    // XSEmu Reloaded: what the version picker lists besides the update check's own rules: every version
+    // this build ever had, whatever its tag or zip was called then. Never used by the update check.
+    struct History {
+        QString tagPattern;   // the tags of every version; empty: the runner's and its channels'
+        QString assetPattern; // every name its zip has had; set, no other zip of a release is taken for it
+        // tag -> SHA-256 of that version's asset, for the ones only a mirror still serves: a mirror's own
+        // word is not taken, the catalog's is. With any, the lists of every home are read and joined.
+        QHash<QString, QString> assetSha256;
+        // a fetchLists file -> the SHA-256s it had in other versions whose fetches are the pin's
+        QHash<QString, QStringList> fetchListSha256;
+        QStringList unavailable; // versions that need other files than fetches brings: listed, not installed
+        // its own home's versions from before it published SHA-256s can be installed, after a warning
+        bool unverified = false;
+    };
+    History history;
+    // the spec the version picker lists with: every tag and asset name of its history, on every channel
+    RunnerSpec forHistory() const;
     // XSEmu Reloaded: the release's small update archive (larp's *-UPDATE.zip, the program only), tried
     // before the full asset when an install is there to lay it over; set from an update entry, never
     // from the catalog. A failure of any kind falls back to the full asset.

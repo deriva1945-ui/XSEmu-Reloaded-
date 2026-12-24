@@ -110,7 +110,7 @@ public:
             QString error;
             if (!ShellExecuteExW(&info)) {
                 const DWORD e = GetLastError();
-                error = e == ERROR_CANCELLED ? QStringLiteral("The administrator prompt was declined, so nothing changed.")
+                error = e == ERROR_CANCELLED ? XT("The administrator prompt was declined, so nothing changed.")
                                              : XT("Windows could not start it as administrator (error %1).").arg(e);
             } else if (!info.hProcess) {
                 error = XT("Windows started it as administrator but gave no way to see how it ended.");
@@ -236,13 +236,13 @@ QString RunnerSetup::describe(const Step& step, const State& state)
     Q_UNUSED(step);
     if (!state.outcome)
         return XT("Not checked on this PC yet");
-    const QString when = state.at.isValid() ? QStringLiteral(" \u00B7 checked %1").arg(QLocale().toString(state.at.toLocalTime(), QLocale::ShortFormat)) : QString();
+    const QString when = state.at.isValid() ? XT(" \u00B7 checked %1").arg(QLocale().toString(state.at.toLocalTime(), QLocale::ShortFormat)) : QString();
     switch (*state.outcome) {
-    case Outcome::Done: return QStringLiteral("Set") + when;
+    case Outcome::Done: return XT("Set") + when;
     case Outcome::NotApplicable: return XT("Not needed on this PC") + when;
     case Outcome::NotDone: return XT("Not set") + when;
     case Outcome::NeedsAdmin: return XT("Not set: writing it needs administrator rights") + when;
-    case Outcome::Failed: return QStringLiteral("Failed") + when;
+    case Outcome::Failed: return XT("Failed") + when;
     }
     return {};
 }
@@ -277,7 +277,7 @@ void RunnerSetup::runAsPlayer(const RunnerSpec& spec, const QString& program, co
             end(-1, late);
     });
     connect(p, &QProcess::finished, p, [end, timedOut, late](int code, QProcess::ExitStatus status) {
-        end(*timedOut ? -1 : code, *timedOut ? late : status == QProcess::CrashExit ? QStringLiteral("It crashed (exit code %1).").arg(code) : QString());
+        end(*timedOut ? -1 : code, *timedOut ? late : status == QProcess::CrashExit ? XT("It crashed (exit code %1).").arg(code) : QString());
     });
     connect(p, &QProcess::errorOccurred, p, [p, end](QProcess::ProcessError e) {
         if (e == QProcess::FailedToStart)
@@ -297,7 +297,7 @@ bool RunnerSetup::run(const RunnerSpec& spec, const Step& step, Mode mode, bool 
     if (mode == Mode::Quiet && !step.check && step.elevate == Step::Elevate::Always) {
         Result r;
         r.outcome = state(spec.id, step.key).settled() ? *state(spec.id, step.key).outcome : Outcome::NotDone;
-        r.line = r.outcome == Outcome::NotDone ? QStringLiteral("Not set by the launcher yet; it has no check of its own.") : state(spec.id, step.key).line;
+        r.line = r.outcome == Outcome::NotDone ? XT("Not set by the launcher yet; it has no check of its own.") : state(spec.id, step.key).line;
         m_running.insert(spec.id);
         QMetaObject::invokeMethod(this, [this, runnerId = spec.id, step, mode, r, done] { finish(runnerId, step, mode, r, done); }, Qt::QueuedConnection);
         return true;

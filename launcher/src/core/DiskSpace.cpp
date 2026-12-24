@@ -1,4 +1,5 @@
 #include "DiskSpace.h"
+#include "Language.h"
 
 #include "Format.h"
 
@@ -47,13 +48,13 @@ Check checkRunnerFolder(const QString& dir)
     const QStorageInfo info(existingAncestor(dir));
     c.drive = QDir::toNativeSeparators(info.isValid() ? info.rootPath() : QDir::rootPath());
     if (c.freeBytes < 0) {
-        c.text = QStringLiteral("Free space on %1 is unknown.").arg(c.drive);
+        c.text = XT("Free space on %1 is unknown.").arg(c.drive);
         return c;
     }
     c.low = c.freeBytes < kRunnerLowBytes;
-    c.text = c.low ? QStringLiteral("Only %1 free on %2. Source builds keep Rust, the source and the build output here; with less than %3 free a build can run out of room part way.")
+    c.text = c.low ? XT("Only %1 free on %2. Source builds keep Rust, the source and the build output here; with less than %3 free a build can run out of room part way.")
                          .arg(Format::bytes(c.freeBytes), c.drive, Format::bytes(kRunnerLowBytes))
-                   : QStringLiteral("%1 free on %2").arg(Format::bytes(c.freeBytes), c.drive);
+                   : XT("%1 free on %2").arg(Format::bytes(c.freeBytes), c.drive);
     return c;
 }
 

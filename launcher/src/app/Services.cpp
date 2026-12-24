@@ -1,4 +1,5 @@
 #include "Services.h"
+#include "core/Language.h"
 
 #include "core/LaunchConfig.h"
 #include "core/ModDeploy.h"
@@ -19,13 +20,13 @@ Services::Services(QObject* parent)
     runners.setSettings(&settings);
     runners.setInUseCheck([this](const QString& id) -> QString {
         if (gate.owner() == ProcessGate::Owner::Saves)
-            return QStringLiteral("Wait for the save operation to finish.");
+            return XT("Wait for the save operation to finish.");
         const RunnerSpec* spec = runners.spec(id);
         const QString name = spec ? spec->name : id;
         if (emulator.isActive() && emulator.runnerId() == id)
-            return QStringLiteral("%1 is running %2; stop the game first.").arg(name, emulator.game().title());
+            return XT("%1 is running %2; stop the game first.").arg(name, emulator.game().title());
         if (warmup.isActive() && warmup.progress().runnerId == id)
-            return QStringLiteral("%1 is pre-caching %2; cancel the pre-cache first.").arg(name, warmup.game().title());
+            return XT("%1 is pre-caching %2; cancel the pre-cache first.").arg(name, warmup.game().title());
         return {};
     });
     // XSEmu Reloaded: an uninstall that deletes the data files its save copies under the game's own name

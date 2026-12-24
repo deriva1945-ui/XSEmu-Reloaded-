@@ -207,6 +207,27 @@ def problems(path: Path, validator) -> list[str]:
             else:
                 if isinstance(asset, str) and asset and not compiled.fullmatch(asset):
                     out.append(f"{runner_id}: assetPattern does not match the pinned assetName {asset!r}")
+        history = runner.get("history") if isinstance(runner.get("history"), dict) else {}
+        for field, pinned in (("tagPattern", runner.get("releaseTag")), ("assetPattern", asset)):
+            if not isinstance(history.get(field), str):
+                continue
+            try:
+                compiled = re.compile(history[field])
+            except re.error as error:
+                out.append(f"{runner_id}: history.{field} is not a valid regular expression ({error})")
+                continue
+            if isinstance(pinned, str) and pinned and not compiled.fullmatch(pinned):
+                out.append(f"{runner_id}: history.{field} does not match the pinned {pinned!r}")
+            known = history.get("assetSha256") if isinstance(history.get("assetSha256"), dict) else {}
+            for tag in known if field == "tagPattern" else ():
+                if not compiled.fullmatch(tag):
+                    out.append(f"{runner_id}: history.assetSha256 names {tag!r}, which history.tagPattern does not match")
+        known = history.get("assetSha256") if isinstance(history.get("assetSha256"), dict) else {}
+        if runner.get("releaseTag") in known and known[runner["releaseTag"]] != runner.get("assetSha256"):
+            out.append(f"{runner_id}: history.assetSha256 gives the pinned {runner['releaseTag']} another SHA-256 than assetSha256")
+        for path in history.get("fetchListSha256") if isinstance(history.get("fetchListSha256"), dict) else ():
+            if path not in as_list(runner.get("fetchLists")):
+                out.append(f"{runner_id}: history.fetchListSha256 names {path!r}, which is not in fetchLists")
         listed = lambda value: [item for item in as_list(value) if isinstance(item, dict)]  # noqa: E731
         passing = [(o.get("key"), as_list(o.get("arguments")) + as_list(o.get("offArguments"))) for o in listed(runner.get("options"))]
         passing += [(s.get("key"), as_list(s.get("arguments"))) for s in listed(runner.get("settings"))]

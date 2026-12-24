@@ -468,6 +468,33 @@ QString readRunner(const QJsonObject& o, RunnerSpec* out)
         r.failField(QStringLiteral("tagPattern"), QStringLiteral("is not a valid regular expression"));
     if (!s.assetPattern.isEmpty() && !QRegularExpression(s.assetPattern).isValid())
         r.failField(QStringLiteral("assetPattern"), QStringLiteral("is not a valid regular expression"));
+    // XSEmu Reloaded: what the version picker lists (RunnerSpec::History)
+    if (r.has("history")) {
+        Reader h(r.object("history"), QStringLiteral("history."));
+        s.history.tagPattern = h.str("tagPattern");
+        s.history.assetPattern = h.str("assetPattern");
+        s.history.unverified = h.flag("unverified");
+        for (const QString& pattern : {s.history.tagPattern, s.history.assetPattern}) {
+            if (!pattern.isEmpty() && !QRegularExpression(pattern).isValid())
+                h.fail(QStringLiteral("history holds a pattern that is not a valid regular expression"));
+        }
+        for (const auto& [tag, sha] : h.map("assetSha256")) {
+            if (!matches(kTag, tag) || !matches(kSha256, sha))
+                h.failField(QStringLiteral("assetSha256"), QStringLiteral("must map version tags to lowercase SHA-256s"));
+            s.history.assetSha256.insert(tag, sha);
+        }
+        s.history.unavailable = h.list("unavailable");
+        const QJsonObject lists = h.object("fetchListSha256");
+        for (auto it = lists.begin(); it != lists.end(); ++it) {
+            const QStringList known = h.strings(it.value(), QStringLiteral("fetchListSha256"));
+            for (const QString& sha : known) {
+                if (!matches(kSha256, sha))
+                    h.failField(QStringLiteral("fetchListSha256"), QStringLiteral("must map fetchLists files to lowercase SHA-256s"));
+            }
+            s.history.fetchListSha256.insert(it.key(), known);
+        }
+        r.fail(h.problem());
+    }
     s.prereleaseVersions = r.flag("prereleases");
     if (!s.assetUrl.isEmpty() && !isHttps(QString(s.assetUrl).replace(QLatin1String("{tag}"), QStringLiteral("t"))))
         r.failField(QStringLiteral("assetUrl"), QStringLiteral("is not an https URL"));
@@ -581,7 +608,8 @@ QString readRunner(const QJsonObject& o, RunnerSpec* out)
             Reader ch(c.toObject(), QStringLiteral("settings[].choices[]."));
             // a label that is words is translated (i18n_sync.py collects those); a value such as "512" is not
             const QString label = ch.str("label", true);
-            setting.labels << (label.contains(QLatin1Char(' ')) ? XTs(label) : label);
+            static const QStringList oneWord{QStringLiteral("Default"), QStringLiteral("On"), QStringLiteral("Off"), QStringLiteral("Auto")};
+            setting.labels << (label.contains(QLatin1Char(' ')) || oneWord.contains(label) ? XTs(label) : label);
             if (!ch.has("value"))
                 ch.failField(QStringLiteral("value"), QStringLiteral("is missing"));
             setting.values << ch.str("value");
@@ -658,7 +686,7 @@ QString readRunner(const QJsonObject& o, RunnerSpec* out)
     }
     for (const QJsonValue& v : r.array("keys")) {
         Reader k(v.toObject(), QStringLiteral("keys[]."));
-        s.keys << RunnerSpec::GameKey{k.str("keys", true), k.str("action", true)};
+        s.keys << RunnerSpec::GameKey{k.str("keys", true), XTs(k.str("action", true))};
         r.fail(k.problem());
     }
     for (const QJsonValue& v : r.array("precache")) {
@@ -933,6 +961,7 @@ QStringList applyFeed(QList<RunnerSpec>& list)
             r.launchArgs = strings(o.value(QLatin1String("launchArgs")));
         r.cacheDir = o.value(QLatin1String("cacheDir")).toString(r.cacheDir);
         r.fileSha256.clear();
+        r.history = {}; // it describes the curated runner's versions
         if (o.contains(QLatin1String("brokenVersions")))
             r.brokenVersions = strings(o.value(QLatin1String("brokenVersions")));
         r.copyFiles.clear();

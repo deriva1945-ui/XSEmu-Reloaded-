@@ -31,13 +31,13 @@ const QStringList& WarmupController::phases()
 
 QString WarmupController::phaseLabel(const QString& phase)
 {
-    if (phase == QLatin1String("starting")) return QStringLiteral("Starting");
-    if (phase == QLatin1String("giants")) return QStringLiteral("Giant shaders");
-    if (phase == QLatin1String("bound")) return QStringLiteral("Bound pipelines");
-    if (phase == QLatin1String("compute")) return QStringLiteral("Compute programs");
-    if (phase == QLatin1String("compute_blobs")) return QStringLiteral("Compute blobs");
-    if (phase == QLatin1String("rest")) return QStringLiteral("Other pipelines");
-    return phase.isEmpty() ? QStringLiteral("Starting") : phase;
+    if (phase == QLatin1String("starting")) return XT("Starting");
+    if (phase == QLatin1String("giants")) return XT("Giant shaders");
+    if (phase == QLatin1String("bound")) return XT("Bound pipelines");
+    if (phase == QLatin1String("compute")) return XT("Compute programs");
+    if (phase == QLatin1String("compute_blobs")) return XT("Compute blobs");
+    if (phase == QLatin1String("rest")) return XT("Other pipelines");
+    return phase.isEmpty() ? XT("Starting") : phase;
 }
 
 int WarmupController::phaseIndex(const QString& phase)

@@ -1,4 +1,5 @@
 #include "Toolchains.h"
+#include "Language.h"
 
 #include "Paths.h"
 
@@ -23,7 +24,7 @@ QString toolName(const QString& tool)
     if (tool == QLatin1String("rust"))
         return QStringLiteral("Rust");
     if (tool == QLatin1String("msvc"))
-        return QStringLiteral("the Visual Studio C++ build tools");
+        return XT("the Visual Studio C++ build tools");
     if (tool == QLatin1String("git"))
         return QStringLiteral("Git");
     if (tool == QLatin1String("cmake"))
@@ -197,7 +198,7 @@ ToolchainNotice noticeFor(const ToolchainReport& report, const QList<RunnerTools
             // the build tools themselves are fine: the page that fixes this adds the SDK component
             if (!url.isEmpty() && !installLinks.contains(QStringLiteral("the Windows SDK|%1").arg(url)))
                 installLinks << QStringLiteral("the Windows SDK|%1").arg(url);
-            sentences << sentenceCase(QStringLiteral("%1 are installed, but their Windows SDK isn't, so %2 can't be built on this PC until it is added.")
+            sentences << sentenceCase(XT("%1 are installed, but their Windows SDK isn't, so %2 can't be built on this PC until it is added.")
                                           .arg(t->name, list));
             continue;
         }
@@ -207,10 +208,10 @@ ToolchainNotice noticeFor(const ToolchainReport& report, const QList<RunnerTools
             // The launcher builds with its own Rust (RunnerInstall::ensureRust downloads rustup when
             // its copy is not there), so this never stops a build; it explains what the build will do.
             sentences << (t->state == ToolCheck::State::NoDefaultToolchain
-                              ? QStringLiteral("%1 is installed but no Rust toolchain is set as the default — run \"rustup default stable\" if you want to use it "
+                              ? XT("%1 is installed but no Rust toolchain is set as the default — run \"rustup default stable\" if you want to use it "
                                                "yourself. XSEmu Reloaded sets up its own copy of Rust for these builds, so %2 can still be installed.")
                                     .arg(t->name, list)
-                              : QStringLiteral("%1 isn't installed. XSEmu Reloaded downloads its own copy of Rust the first time it builds a runner, so %2 can "
+                              : XT("%1 isn't installed. XSEmu Reloaded downloads its own copy of Rust the first time it builds a runner, so %2 can "
                                                "still be installed; it takes a few minutes longer.")
                                     .arg(t->name, list));
             continue;
@@ -220,10 +221,10 @@ ToolchainNotice noticeFor(const ToolchainReport& report, const QList<RunnerTools
                                   ? QStringLiteral("has no default toolchain")
                                   : plural ? QStringLiteral("aren't installed") : QStringLiteral("isn't installed");
         if (blocked) {
-            sentences << sentenceCase(QStringLiteral("%1 %2, so %3 can't be built on this PC until %4.")
-                                          .arg(t->name, state, list, plural ? QStringLiteral("they are installed") : QStringLiteral("it is installed")));
+            sentences << sentenceCase(XT("%1 %2, so %3 can't be built on this PC until %4.")
+                                          .arg(t->name, state, list, plural ? XT("they are installed") : XT("it is installed")));
         } else {
-            sentences << sentenceCase(QStringLiteral("%1 %2. XSEmu Reloaded installs %3 with winget on the first build of %4 (Windows asks once).")
+            sentences << sentenceCase(XT("%1 %2. XSEmu Reloaded installs %3 with winget on the first build of %4 (Windows asks once).")
                                           .arg(t->name, state, plural ? QStringLiteral("them") : QStringLiteral("it"), list));
         }
     }
@@ -235,7 +236,7 @@ ToolchainNotice noticeFor(const ToolchainReport& report, const QList<RunnerTools
                 fixes << label;
         }
         if (!fixes.isEmpty())
-            sentences << QStringLiteral("Install %1, then Check again.").arg(fixes.join(QStringLiteral(", ")));
+            sentences << XT("Install %1, then Check again.").arg(fixes.join(QStringLiteral(", ")));
     }
     n.text = sentences.join(QLatin1Char(' '));
     n.actions = installLinks;
@@ -247,15 +248,15 @@ QString explainBuildFailure(const QString& output)
     const QString o = output.toLower();
     if (o.contains(QLatin1String("rustup default stable")) || o.contains(QLatin1String("no default toolchain"))
         || o.contains(QLatin1String("could not choose a version of cargo")))
-        return QStringLiteral("Rust is installed but no toolchain is set as its default (run \"rustup default stable\"), so the build stopped before it compiled anything.");
+        return XT("Rust is installed but no toolchain is set as its default (run \"rustup default stable\"), so the build stopped before it compiled anything.");
     if (o.contains(QLatin1String("link.exe")) || o.contains(QLatin1String("lnk1181")) || o.contains(QLatin1String("windows sdk")))
-        return QStringLiteral("The build stopped because the Visual Studio C++ build tools (or their Windows SDK) are missing. Install \"Desktop development with C++\", then try again.");
+        return XT("The build stopped because the Visual Studio C++ build tools (or their Windows SDK) are missing. Install \"Desktop development with C++\", then try again.");
     if (o.contains(QLatin1String("'cargo' is not recognized")) || o.contains(QLatin1String("cargo: command not found")))
-        return QStringLiteral("The build stopped because Rust isn't installed. Install Rust from rustup.rs, then try again.");
+        return XT("The build stopped because Rust isn't installed. Install Rust from rustup.rs, then try again.");
     if (o.contains(QLatin1String("'cmake' is not recognized")) || o.contains(QLatin1String("cmake: command not found")))
-        return QStringLiteral("The build stopped because CMake isn't installed. Install CMake, then try again.");
+        return XT("The build stopped because CMake isn't installed. Install CMake, then try again.");
     if (o.contains(QLatin1String("'ninja' is not recognized")) || o.contains(QLatin1String("ninja: command not found")))
-        return QStringLiteral("The build stopped because Ninja isn't installed. Install Ninja, then try again.");
+        return XT("The build stopped because Ninja isn't installed. Install Ninja, then try again.");
     return {};
 }
 

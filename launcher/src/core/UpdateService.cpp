@@ -524,7 +524,7 @@ void UpdateService::runCheck(const CheckInputs& in)
             if (!releasedBuild())
                 m_status.message = builtFromSourceNote();
             if (unreadable)
-                m_status.message += QStringLiteral(" Some newer releases could not be read, so one may still be there.");
+                m_status.message += XT(" Some newer releases could not be read, so one may still be there.");
         }
         emit changed();
     });
@@ -589,7 +589,7 @@ void UpdateService::runInstall(const ReleasePart& releasePart)
         },
         &error);
     if (!downloaded) {
-        fail(error == QLatin1String("cancelled") ? QStringLiteral("Stopped.") : QStringLiteral("Could not download %1: %2").arg(releasePart.asset, error));
+        fail(error == QLatin1String("cancelled") ? XT("Stopped.") : XT("Could not download %1: %2").arg(releasePart.asset, error));
         return;
     }
     post([this] { setState(State::Applying, XT("Checking the download...")); });

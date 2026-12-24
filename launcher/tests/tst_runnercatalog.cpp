@@ -148,7 +148,8 @@ private slots:
     void everyBuiltInSwitchAndChoiceNamesAKnownCategory();
     void categoryLabelsAreTheEnglishKeys();
     void termsKeyIgnoresTheNote();
-    void theRealVodkaCarriesItsV091Switches();
+    void theRealVodkaCarriesItsV092Switches();
+    void theRealCatalogOffersVodkaForAmdAndEveryVersion();
     void everyRealSwitchAndChoiceHasACategory();
 
 private:
@@ -189,6 +190,33 @@ void TestRunnerCatalog::theBuiltInCatalogIsTheRepositoryFileWhole()
 }
 
 // XSEmu Reloaded: the tests build in upstream XSEmu's list (above); the launcher builds in
+// XSEmu Reloaded (2026-12-24): VODKA's AMD fork is the player's to pick, and every runner lists its past
+// versions: what its history names has to match what it pins.
+void TestRunnerCatalog::theRealCatalogOffersVodkaForAmdAndEveryVersion()
+{
+    const RunnerCatalog real = RunnerCatalog::parse(readFile(QStringLiteral(XSEMU_REAL_RUNNER_CATALOG_FILE)));
+    const auto it = std::find_if(real.runners.begin(), real.runners.end(), [](const RunnerSpec& r) { return r.id == QLatin1String("vodka-rdna"); });
+    QVERIFY(it != real.runners.end());
+    QCOMPARE(it->repo, QStringLiteral("VGLALALA/vodka-rdna"));
+    QVERIFY(it->requireSha256 && !it->retired());
+    QCOMPARE(it->executable, QStringLiteral("vodka.exe"));
+    QCOMPARE(it->recommendFor, RunnerSpec::Vendor::Any); // larp-amd stays the recommendation
+    QVERIFY(it->ownsTag(QStringLiteral("v1.4.2")));
+    QVERIFY(!it->ownsTag(QStringLiteral("v1.5.0-pre.4")));
+    QCOMPARE(it->history.assetSha256.value(it->releaseTag), it->assetSha256);
+    QVERIFY(it->history.unavailable.contains(QStringLiteral("v1.1.1")));
+    for (const RunnerSpec& r : real.runners) {
+        QVERIFY2(!r.history.tagPattern.isEmpty() && !r.history.assetPattern.isEmpty(), qPrintable(r.id));
+        const RunnerSpec all = r.forHistory();
+        QVERIFY2(all.ownsTag(r.releaseTag), qPrintable(r.id));
+        QVERIFY2(QRegularExpression(QRegularExpression::anchoredPattern(all.assetPattern)).match(r.assetName).hasMatch(), qPrintable(r.id));
+        // a version without a published digest is only ever larp's own old one, never a mirror's
+        QCOMPARE(r.history.unverified, r.id.startsWith(QLatin1String("larp")));
+        for (auto known = r.history.fetchListSha256.begin(); known != r.history.fetchListSha256.end(); ++known)
+            QVERIFY2(r.fetchLists.contains(known.key()), qPrintable(known.key()));
+    }
+}
+
 // runners/catalog.json, which has to parse whole and hold LarpCity's two builds first, then VODKA
 void TestRunnerCatalog::theRealCatalogHasLarpForNvidiaAmdAndArcOnly()
 {
@@ -200,7 +228,7 @@ void TestRunnerCatalog::theRealCatalogHasLarpForNvidiaAmdAndArcOnly()
     QStringList ids;
     for (const RunnerSpec& r : real.runners)
         ids << r.id;
-    QCOMPARE(ids, (QStringList{QStringLiteral("larp"), QStringLiteral("larp-amd"), QStringLiteral("larp-arc"), QStringLiteral("vodka")}));
+    QCOMPARE(ids, (QStringList{QStringLiteral("larp"), QStringLiteral("larp-amd"), QStringLiteral("larp-arc"), QStringLiteral("vodka"), QStringLiteral("vodka-rdna")}));
     const RunnerSpec& nvidia = real.runners.at(0);
     const RunnerSpec& amd = real.runners.at(1);
     const RunnerSpec& arc = real.runners.at(2);
@@ -222,7 +250,7 @@ void TestRunnerCatalog::theRealCatalogHasLarpForNvidiaAmdAndArcOnly()
     QVERIFY(amd.setup.isEmpty());
 }
 
-// XSEmu Reloaded (2026-12-11): VODKA, skuza's larp fork for NVIDIA RTX cards, pinned to its v0.9.1
+// XSEmu Reloaded (2026-12-11): VODKA, skuza's larp fork for NVIDIA RTX cards, pinned to its v0.9.2
 // release (read from the mirror's copy while the author's new home is empty) with the third-party files its own launcher fetches; marked for NVIDIA after larp, so larp
 // stays the pick, and its driver profile is the launcher's own step, whose list holds vodka.exe.
 void TestRunnerCatalog::theRealCatalogOffersVodkaForNvidiaAfterLarp()
@@ -238,14 +266,15 @@ void TestRunnerCatalog::theRealCatalogOffersVodkaForNvidiaAfterLarp()
     // its author's new home first, then the copy that holds the pinned release today
     QCOMPARE(vodka.repo, QStringLiteral("skuza/vodka"));
     QVERIFY(!vodka.fromGitHub() && vodka.assetUrl.isEmpty());
-    QCOMPARE(vodka.downloadUrls(), (QStringList{QStringLiteral("https://git.gtahub.st/skuza/vodka/releases/download/v0.9.1/vodka-win64.zip"),
-                                                QStringLiteral("https://git.gtahub.st/github/git.vodka.build--skuza--vodka/releases/download/v0.9.1/vodka-win64.zip")}));
+    QCOMPARE(vodka.downloadUrls(), (QStringList{QStringLiteral("https://git.gtahub.st/skuza/vodka/releases/download/v0.9.2/vodka-win64.zip"),
+                                                QStringLiteral("https://git.gtahub.st/github/git.vodka.build--skuza--vodka/releases/download/v0.9.2/vodka-win64.zip"),
+                                                QStringLiteral("https://git.gtahub.st/github/skuza-oss--vodka/releases/download/v0.9.2/vodka-win64.zip")}));
     QCOMPARE(vodka.licence, QStringLiteral("GPL-3.0-or-later"));
-    QCOMPARE(vodka.releaseTag, QStringLiteral("v0.9.1"));
+    QCOMPARE(vodka.releaseTag, QStringLiteral("v0.9.2"));
     QCOMPARE(vodka.assetName, QStringLiteral("vodka-win64.zip"));
-    QCOMPARE(vodka.assetSha256, QStringLiteral("4d03d6493c246b33a69490f38fe852b56cd525ea1ff137b9d4b28b870410e068"));
+    QCOMPARE(vodka.assetSha256, QStringLiteral("8661734d7297ecf32f295c882f81f193d0ed5b208aa2a840608133d46a92fb3c"));
     QVERIFY(vodka.requireSha256);
-    QVERIFY(vodka.ownsTag(QStringLiteral("v0.9.1")));
+    QVERIFY(vodka.ownsTag(QStringLiteral("v0.9.2")));
     QCOMPARE(vodka.executable, QStringLiteral("vodka.exe")); // the zip has no top folder; vodka-launcher.exe is not run
     QCOMPARE(vodka.launchArgs, (QStringList{QStringLiteral("run"), QStringLiteral("{gameExe}"), QStringLiteral("--execute"), QStringLiteral("--console"), QStringLiteral("{console}")}));
     QVERIFY(!vodka.retired());
@@ -1852,10 +1881,10 @@ void TestRunnerCatalog::termsKeyIgnoresTheNote()
     QVERIFY(a.termsKey() != b.termsKey());
 }
 
-// Our VODKA entry carries every switch and choice of v0.9.1, keeps rtOff (v0.9.1 still reads LARP_RT),
+// Our VODKA entry carries every switch and choice of v0.9.2, keeps rtOff (v0.9.2 still reads LARP_RT),
 // never sets LARP_SHADER_REPLACE and clears every LARP_* name upstream's does. The rain fix is a choice
 // since v0.9.x, and the performance overlay a setting of the F10 file.
-void TestRunnerCatalog::theRealVodkaCarriesItsV091Switches()
+void TestRunnerCatalog::theRealVodkaCarriesItsV092Switches()
 {
     const RunnerCatalog real = RunnerCatalog::parse(readFile(QStringLiteral(XSEMU_REAL_RUNNER_CATALOG_FILE)));
     QVERIFY2(real.usable(), qPrintable(real.error));
@@ -1879,7 +1908,7 @@ void TestRunnerCatalog::theRealVodkaCarriesItsV091Switches()
         QVERIFY2(options.contains(QLatin1String(key)), key);
     for (const char* key : {"rainFix", "perfOverlay"})
         QVERIFY2(!options.contains(QLatin1String(key)), key);
-    for (const char* key : {"tearing", "asyncCompute", "gameLanguage", "rainFixMode", "dlssPreset"})
+    for (const char* key : {"tearing", "asyncCompute", "gameLanguage", "rainFixMode", "dlssPreset", "rrPreset"})
         QVERIFY2(settings.contains(QLatin1String(key)), key);
     const auto setting = [vodka](const char* key) {
         for (const RunnerSpec::Setting& s : vodka->settings)
@@ -1895,7 +1924,7 @@ void TestRunnerCatalog::theRealVodkaCarriesItsV091Switches()
         if (o.key == QLatin1String("rtOff"))
             QCOMPARE(o.category, SettingCategory::Graphics);
     }
-    // get-runtimes.ps1 is the same file from v0.7.5 to v0.9.1, so its pin holds across the pin move
+    // get-runtimes.ps1 is the same file from v0.7.5 to v0.9.2, so its pin holds across the pin move
     bool runtimesScript = false;
     for (const auto& [file, sha] : vodka->fileSha256) {
         if (file == QLatin1String("scripts/get-runtimes.ps1"))
@@ -1917,7 +1946,7 @@ void TestRunnerCatalog::everyRealSwitchAndChoiceHasACategory()
     QVERIFY2(real.usable(), qPrintable(real.error));
     for (const RunnerSpec& r : real.runners) {
         for (const RunnerSpec::Option& o : r.options)
-            QVERIFY2(o.category != SettingCategory::Other || o.key == QLatin1String("gpuDebug"), qPrintable(r.id + QLatin1Char('/') + o.key));
+            QVERIFY2(o.category != SettingCategory::Other || o.key == QLatin1String("gpuDebug") || o.key == QLatin1String("diagnosticMode"), qPrintable(r.id + QLatin1Char('/') + o.key));
         for (const RunnerSpec::Setting& s : r.settings)
             QVERIFY2(s.category != SettingCategory::Other, qPrintable(r.id + QLatin1Char('/') + s.key));
     }

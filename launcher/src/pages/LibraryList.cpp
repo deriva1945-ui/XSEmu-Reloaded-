@@ -266,7 +266,11 @@ LibraryCard::LibraryCard(QWidget* parent)
     v->addLayout(body);
     v->addStretch(1);
     m_play->setFixedHeight(48);
-    m_details->setFixedHeight(36);
+    m_details->setFixedHeight(48);
+    // one pair of buttons, one width: the longer word's
+    const int wide = qMax(m_play->sizeHint().width(), m_details->sizeHint().width());
+    m_play->setMinimumWidth(wide);
+    m_details->setMinimumWidth(wide);
     connect(&Theme::instance(), &Theme::changed, this, qOverload<>(&QWidget::update));
 }
 

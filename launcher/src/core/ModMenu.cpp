@@ -192,12 +192,12 @@ bool verifyPackage(const Package& package, QString* error)
 bool appliesTo(const QString& runnerId)
 {
     return runnerId == QLatin1String("larp") || runnerId == QLatin1String("larp-amd") || runnerId == QLatin1String("larp-arc")
-        || runnerId == QLatin1String("vodka");
+        || runnerId == QLatin1String("vodka") || runnerId == QLatin1String("vodka-rdna");
 }
 
 bool untestedOn(const QString& runnerId)
 {
-    return runnerId == QLatin1String("larp-arc"); // VODKA: confirmed by the player, it behaves as larp
+    return runnerId == QLatin1String("larp-arc") || runnerId == QLatin1String("vodka-rdna"); // VODKA: confirmed by the player, it behaves as larp
 }
 
 QString untestedNotice(const QString& runnerName)

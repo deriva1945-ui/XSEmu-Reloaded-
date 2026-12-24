@@ -1,4 +1,5 @@
 #include "ProcessGate.h"
+#include "Language.h"
 
 #include "ProcessTree.h"
 
@@ -57,10 +58,10 @@ void ProcessGate::poll()
 QString ProcessGate::External::reason() const
 {
     if (!processes.isEmpty())
-        return QStringLiteral("Emulator busy: %1 is running. Only one emulator runs at a time.").arg(processes.join(QStringLiteral(", ")));
+        return XT("Emulator busy: %1 is running. Only one emulator runs at a time.").arg(processes.join(QStringLiteral(", ")));
 #ifdef XSEMU_DEV_BUSY_MARKER
     if (!marker.isEmpty())
-        return QStringLiteral("Emulator busy: %1 exists, so another job holds the emulator.").arg(QDir::toNativeSeparators(marker));
+        return XT("Emulator busy: %1 exists, so another job holds the emulator.").arg(QDir::toNativeSeparators(marker));
 #endif
     return {};
 }
@@ -124,19 +125,19 @@ QString ProcessGate::blockedReason(Action action) const
     case Owner::None:
         return {};
     case Owner::Game: {
-        const QString state = m_paused ? QStringLiteral("is paused") : QStringLiteral("is running");
+        const QString state = m_paused ? XT("is paused") : XT("is running");
         if (action == Action::StartWarmup)
-            return QStringLiteral("%1 %2. Stop it to warm up shaders, because only one XSEmu Core process runs at a time.").arg(what, state);
-        return QStringLiteral("%1 %2. Stop it to play another game, because only one XSEmu Core process runs at a time.").arg(what, state);
+            return XT("%1 %2. Stop it to warm up shaders, because only one XSEmu Core process runs at a time.").arg(what, state);
+        return XT("%1 %2. Stop it to play another game, because only one XSEmu Core process runs at a time.").arg(what, state);
     }
     case Owner::Warmup:
         if (action == Action::StartWarmup)
-            return QStringLiteral("A warm-up is already running.");
-        return QStringLiteral("A shader warm-up is running. Cancel it or wait for it to finish, because only one XSEmu Core process runs at a time.");
+            return XT("A warm-up is already running.");
+        return XT("A shader warm-up is running. Cancel it or wait for it to finish, because only one XSEmu Core process runs at a time.");
     case Owner::Update:
-        return QStringLiteral("%1 is running. Wait for it to finish or stop it, because it replaces the files a game would start from.").arg(what);
+        return XT("%1 is running. Wait for it to finish or stop it, because it replaces the files a game would start from.").arg(what);
     case Owner::Saves:
-        return QStringLiteral("The launcher is working with saves. Wait for it to finish.");
+        return XT("The launcher is working with saves. Wait for it to finish.");
     }
     return {};
 }
@@ -144,9 +145,9 @@ QString ProcessGate::blockedReason(Action action) const
 QString ProcessGate::stopActionLabel() const
 {
     switch (m_owner) {
-    case Owner::Game: return QStringLiteral("Stop game");
-    case Owner::Warmup: return QStringLiteral("Cancel warm-up");
-    case Owner::Update: return QStringLiteral("Stop update");
+    case Owner::Game: return XT("Stop game");
+    case Owner::Warmup: return XT("Cancel warm-up");
+    case Owner::Update: return XT("Stop update");
     case Owner::Saves:
     case Owner::None: break;
     }

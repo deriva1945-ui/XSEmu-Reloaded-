@@ -419,7 +419,8 @@ private:
             m_grid->addWidget(caption, e.gridRow, 0, 1, 2, Qt::AlignBottom);
             caption->setContentsMargins(0, 12, 0, 4);
         } else {
-            caption->setFixedWidth(112);
+            // as wide as its text up to 176 px, so "Last warm-up" stays on one line in every language
+            caption->setFixedWidth(qBound(112, QFontMetrics(Label::fontFor(Label::Style::Small)).horizontalAdvance(e.label) + 4, 176));
             m_grid->addWidget(caption, e.gridRow, 0, Qt::AlignVCenter);
             m_grid->addWidget(e.value, e.gridRow, 1, align | Qt::AlignVCenter);
         }
@@ -685,7 +686,7 @@ GameDetailsPage::GameDetailsPage(Services& services, QWidget* parent)
     connect(m_more, &Button::clicked, this, [this] {
         QMenu menu(this);
         const QString toml = Paths::xclToml(m_game.titleId());
-        QAction* openToml = menu.addAction(QStringLiteral("Open xcl.toml"));
+        QAction* openToml = menu.addAction(XT("Open xcl.toml"));
         openToml->setEnabled(QFileInfo::exists(toml));
         QAction* openLogs = menu.addAction(XT("Open logs folder"));
         openLogs->setEnabled(QFileInfo(LaunchErrors::logsFolder(m_game)).isDir());
@@ -1113,7 +1114,7 @@ void GameDetailsPage::refresh()
     if (run.isEmpty()) {
         m_runCard->addText(XT("Result"), played > 0 ? XT("Not recorded") : XT("Not played yet"), Theme::Role::Text3);
     } else {
-        m_runCard->addText(QStringLiteral("Result"), run.value(QStringLiteral("result")).toString());
+        m_runCard->addText(XT("Result"), run.value(QStringLiteral("result")).toString());
         const QDateTime at = QDateTime::fromString(run.value(QStringLiteral("at")).toString(), Qt::ISODate);
         const qint64 secs = run.value(QStringLiteral("seconds")).toLongLong();
         m_runCard->addText(XT("When"), secs > 0 ? XT("%1 · ran %2").arg(when(at), minutes(secs)) : when(at));
@@ -1136,9 +1137,9 @@ void GameDetailsPage::refresh()
         }
         QStringList ram;
         if (run.contains(QStringLiteral("heldPeakBytes")))
-            ram << QStringLiteral("%1 held").arg(Format::gigabytes(run.value(QStringLiteral("heldPeakBytes")).toLongLong()));
+            ram << XT("%1 held").arg(Format::gigabytes(run.value(QStringLiteral("heldPeakBytes")).toLongLong()));
         if (run.contains(QStringLiteral("freeMinMb")))
-            ram << QStringLiteral("%1 free at lowest").arg(Format::gigabytesFromMb(run.value(QStringLiteral("freeMinMb")).toLongLong()));
+            ram << XT("%1 free at lowest").arg(Format::gigabytesFromMb(run.value(QStringLiteral("freeMinMb")).toLongLong()));
         if (!ram.isEmpty())
             m_runCard->addText(XT("Peak RAM"), ram.join(QStringLiteral(" · ")));
     }
@@ -1222,7 +1223,7 @@ void GameDetailsPage::refreshSettingsSummary()
         if (row.overridden())
             changed << row.label;
     }
-    const QString count = changed.isEmpty() ? XT("No changes") : XT("%1 changed").arg(changed.size());
+    const QString count = changed.isEmpty() ? XT("No changes") : (changed.size() == 1 ? XT("1 changed") : XT("%1 changed").arg(changed.size()));
     m_settingsSummary->setText(runner ? XT("%1 \u00B7 Runs with %2").arg(count, runner->name) : XT("%1 \u00B7 No runner picked").arg(count));
     // the names, in a list that reads in the player's language: past four, the first three and how many more
     const QStringList names = changed.size() > 4 ? QStringList{changed.at(0), changed.at(1), changed.at(2), XT("%1 more").arg(changed.size() - 3)}

@@ -1459,7 +1459,10 @@ void DevLever::apply(const Options& o, Services& s, MainWindow& w)
                           release(QStringLiteral("v1.2.3"), 3, QString(64, QLatin1Char('2'))),
                           release(QStringLiteral("v1.2.2"), 5, QString(64, QLatin1Char('2'))),
                           release(QStringLiteral("v1.2.2-rc1"), 6, QString(64, QLatin1Char('7')), true),
-                          release(QStringLiteral("v1.2.1"), 8, {})});
+                          release(QStringLiteral("v1.2.1"), 8, {}), release(QStringLiteral("v1.2.0"), 9, {}),
+                          release(QStringLiteral("v1.2.0-rc.3"), 10, {}, true), release(QStringLiteral("v1.2.0-rc.2"), 11, {}, true),
+                          release(QStringLiteral("v1.1.4"), 12, {}), release(QStringLiteral("v1.1.3"), 14, {}), release(QStringLiteral("v1.1.2"), 15, {}),
+                          release(QStringLiteral("v1.1.0"), 17, {}), release(QStringLiteral("v1.0.1"), 20, {}), release(QStringLiteral("v1.0.0"), 22, {})});
             s.runners.updates().simulateForScreenshot({}, QDateTime::currentDateTime().addSecs(-7 * 60), {}, lists);
         } else if (st == QLatin1String("runners-rollback")) {
             // a copy that went back to the pinned release: the one it kept is one click away

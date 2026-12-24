@@ -1,4 +1,5 @@
 #include "ProgressParsers.h"
+#include "Language.h"
 
 #include <QRegularExpression>
 
@@ -45,10 +46,10 @@ std::optional<Update> victoryShaders(const QString& line)
     static const QRegularExpression done(QStringLiteral("^(\\d+) shaders in the cache, (\\d+) do not translate, (\\d+) s$"));
     const QString t = line.trimmed();
     if (const auto m = tick.match(t); m.hasMatch())
-        return Update{m.captured(1).toLongLong(), -1, QStringLiteral("Translating shaders"), {}};
+        return Update{m.captured(1).toLongLong(), -1, XT("Translating shaders"), {}};
     if (const auto m = done.match(t); m.hasMatch())
-        return Update{m.captured(1).toLongLong(), m.captured(1).toLongLong(), QStringLiteral("Translating shaders"),
-                      m.captured(2).toLongLong() > 0 ? QStringLiteral("%1 do not translate").arg(m.captured(2)) : QString()};
+        return Update{m.captured(1).toLongLong(), m.captured(1).toLongLong(), XT("Translating shaders"),
+                      m.captured(2).toLongLong() > 0 ? XT("%1 do not translate").arg(m.captured(2)) : QString()};
     return std::nullopt;
 }
 
@@ -63,7 +64,7 @@ std::optional<Update> coolfoxShaders(const QString& line)
         return u;
     }
     if (const auto m = cause.match(line); m.hasMatch())
-        return Update{-1, -1, {}, QStringLiteral("%1 do not translate: %2").arg(m.captured(1), m.captured(2).trimmed())};
+        return Update{-1, -1, {}, XT("%1 do not translate: %2").arg(m.captured(1), m.captured(2).trimmed())};
     return std::nullopt;
 }
 
@@ -78,13 +79,13 @@ std::optional<Update> victoryWarm(const QString& line)
     static const QRegularExpression made(QStringLiteral("^(\\d+) made in (\\d+) s \\((\\d+) have no host pipeline, (\\d+) ended their process\\); ms each: .*$"));
     const QString t = line.trimmed();
     if (const auto m = made.match(t); m.hasMatch())
-        return Update{m.captured(1).toLongLong(), -1, QStringLiteral("Building pipelines"), {}, m.captured(3).toLongLong() + m.captured(4).toLongLong()};
+        return Update{m.captured(1).toLongLong(), -1, XT("Building pipelines"), {}, m.captured(3).toLongLong() + m.captured(4).toLongLong()};
     if (const auto m = header.match(t); m.hasMatch())
-        return Update{0, m.captured(5).toLongLong(), QStringLiteral("Building pipelines"), QStringLiteral("%1 made before").arg(m.captured(2))};
+        return Update{0, m.captured(5).toLongLong(), XT("Building pipelines"), XT("%1 made before").arg(m.captured(2))};
     if (const auto m = tick.match(t); m.hasMatch())
-        return Update{m.captured(1).toLongLong(), m.captured(2).toLongLong(), QStringLiteral("Building pipelines"), {}};
+        return Update{m.captured(1).toLongLong(), m.captured(2).toLongLong(), XT("Building pipelines"), {}};
     if (const auto m = failed.match(t); m.hasMatch())
-        return Update{-1, -1, QStringLiteral("Building pipelines"), QStringLiteral("Pipeline %1 failed: %2").arg(m.captured(1), m.captured(3))};
+        return Update{-1, -1, XT("Building pipelines"), QStringLiteral("Pipeline %1 failed: %2").arg(m.captured(1), m.captured(3))};
     return std::nullopt;
 }
 
@@ -94,10 +95,10 @@ std::optional<Update> victoryDexnom(const QString& line)
     static const QRegularExpression tick(QStringLiteral("^ *(\\d+) s  (\\d+) shaders$"));
     static const QRegularExpression summary(QStringLiteral("^warm {9}(\\d+) translated, (\\d+) refused; (\\d+) compute pipelines, (\\d+) refused; (\\d+) omitted by ray-tracing mode; (\\d+) s$"));
     if (const auto m = tick.match(line); m.hasMatch())
-        return Update{m.captured(2).toLongLong(), -1, QStringLiteral("Translating shaders"), {}};
+        return Update{m.captured(2).toLongLong(), -1, XT("Translating shaders"), {}};
     if (const auto m = summary.match(line); m.hasMatch())
-        return Update{m.captured(1).toLongLong(), m.captured(1).toLongLong(), QStringLiteral("Translating shaders"),
-                      QStringLiteral("%1 translated, %2 compute pipelines").arg(m.captured(1), m.captured(3))};
+        return Update{m.captured(1).toLongLong(), m.captured(1).toLongLong(), XT("Translating shaders"),
+                      XT("%1 translated, %2 compute pipelines").arg(m.captured(1), m.captured(3))};
     return std::nullopt;
 }
 
@@ -118,15 +119,15 @@ std::optional<Update> darnerPreload(const QString& line)
     static const QRegularExpression stored(QStringLiteral("^(\\d+) of (\\d+) in the library, \\d+ s$"));
     static const QRegularExpression tick(QStringLiteral("^(\\d+) of (\\d+), \\d+ s$"));
     const QString t = line.trimmed();
-    const QString translate = QStringLiteral("Translating shaders");
-    const QString build = QStringLiteral("Building pipelines");
-    const QString store = QStringLiteral("Storing pipelines for loading");
+    const QString translate = XT("Translating shaders");
+    const QString build = XT("Building pipelines");
+    const QString store = XT("Storing pipelines for loading");
     if (const auto m = step.match(t); m.hasMatch())
         return Update{m.captured(2).toLongLong(), m.captured(3).toLongLong(), m.captured(1) == QLatin1String("translating shaders") ? translate : build, {}};
     if (const auto m = translating.match(t); m.hasMatch())
-        return Update{m.captured(2).toLongLong(), m.captured(3).toLongLong(), translate, QStringLiteral("%1 shaders").arg(m.captured(1))};
+        return Update{m.captured(2).toLongLong(), m.captured(3).toLongLong(), translate, XT("%1 shaders").arg(m.captured(1))};
     if (const auto m = translated.match(t); m.hasMatch())
-        return Update{-1, -1, translate, m.captured(2).toLongLong() > 0 ? QStringLiteral("%1 do not translate").arg(m.captured(2)) : QString()};
+        return Update{-1, -1, translate, m.captured(2).toLongLong() > 0 ? XT("%1 do not translate").arg(m.captured(2)) : QString()};
     if (const auto m = building.match(t); m.hasMatch())
         return Update{0, m.captured(1).toLongLong(), build, {}};
     if (const auto m = storing.match(t); m.hasMatch())
@@ -147,8 +148,8 @@ std::optional<Update> kelvaroq(const QString& line)
         return Update{0, m.captured(1).toLongLong(), QStringLiteral("check"), {}};
     if (const auto m = step.match(t); m.hasMatch()) {
         const qint64 failed = m.captured(3).toLongLong();
-        return Update{m.captured(1).toLongLong(), m.captured(2).toLongLong(), QStringLiteral("Compiling pipelines"),
-                      failed > 0 ? QStringLiteral("%1 failed").arg(failed) : QString(), failed};
+        return Update{m.captured(1).toLongLong(), m.captured(2).toLongLong(), XT("Compiling pipelines"),
+                      failed > 0 ? XT("%1 failed").arg(failed) : QString(), failed};
     }
     return std::nullopt;
 }

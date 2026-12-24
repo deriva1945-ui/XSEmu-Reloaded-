@@ -1,4 +1,5 @@
 #include "SaveSync.h"
+#include "Language.h"
 
 #include <QCryptographicHash>
 #include <QDir>
@@ -34,12 +35,12 @@ QJsonObject loadRecord(const QString& path, QString* warning)
     if (!file.exists())
         return {};
     if (!file.open(QIODevice::ReadOnly)) {
-        *warning = QStringLiteral("The save sync record couldn't be read; every runner's saves count as changed.");
+        *warning = XT("The save sync record couldn't be read; every runner's saves count as changed.");
         return {};
     }
     const QJsonDocument doc = QJsonDocument::fromJson(file.readAll());
     if (!doc.isObject() || doc.object().value(QStringLiteral("version")).toInt() != kRecordVersion) {
-        *warning = QStringLiteral("The save sync record is damaged; every runner's saves count as changed.");
+        *warning = XT("The save sync record is damaged; every runner's saves count as changed.");
         return {};
     }
     return doc.object();
@@ -215,7 +216,7 @@ SaveSync::Plan SaveSync::plan(const SaveTransfer::Title& title, const SaveTransf
     // a slot the target holds but couldn't list (damaged, or a layout the launcher won't overwrite)
     for (auto it = copies.cbegin(); it != copies.cend(); ++it) {
         if (it.value().front().runner != target.runner && SaveStore::exists(target.root, *target.format, it.key())) {
-            plan.warnings << QStringLiteral("%1: %2: the slot there can't be read, so nothing replaces it").arg(target.runner, it.key());
+            plan.warnings << XT("%1: %2: the slot there can't be read, so nothing replaces it").arg(target.runner, it.key());
             blocked.insert(it.key());
         }
     }
@@ -284,7 +285,7 @@ SaveSync::Result SaveSync::apply(const Plan& plan, Resolve conflicts, const QStr
         QString error;
         const auto snapshot = source == plan.sources.cend() ? std::nullopt : SaveStore::read(source->root, *source->format, name, &error);
         if (!snapshot || hash(*snapshot) != step->source.hash) {
-            result.errors << QStringLiteral("%1: the copy in %2 changed or couldn't be read since it was checked%3")
+            result.errors << XT("%1: the copy in %2 changed or couldn't be read since it was checked%3")
                                  .arg(name, step->source.runner, error.isEmpty() ? QString() : QStringLiteral(" (%1)").arg(error));
             continue;
         }
@@ -295,7 +296,7 @@ SaveSync::Result SaveSync::apply(const Plan& plan, Resolve conflicts, const QStr
         const auto written = SaveStore::read(plan.target.root, *plan.target.format, name, &error);
         const QString writtenHash = written ? hash(*written) : QString();
         if (writtenHash != step->source.hash) {
-            result.errors << QStringLiteral("%1: the converted copy in %2 doesn't match its source; the slot it replaced is in the backups")
+            result.errors << XT("%1: the converted copy in %2 doesn't match its source; the slot it replaced is in the backups")
                                  .arg(name, plan.target.runner);
             continue;
         }
@@ -317,7 +318,7 @@ SaveSync::Result SaveSync::apply(const Plan& plan, Resolve conflicts, const QStr
                                                           {QStringLiteral("deferred"), outcomesJson(result.deferred)},
                                                           {QStringLiteral("errors"), QJsonArray::fromStringList(result.errors)}});
     if (!saveRecord(path, record))
-        result.errors << QStringLiteral("The save sync record couldn't be written; the next sync compares every runner again.");
+        result.errors << XT("The save sync record couldn't be written; the next sync compares every runner again.");
     return result;
 }
 

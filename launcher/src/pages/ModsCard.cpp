@@ -196,12 +196,12 @@ void ModsCard::refresh()
             line << XT("Off");
         } else {
             if (wins.value(mod->id) > 0)
-                line << QStringLiteral("wins %1 over earlier mods").arg(files(wins.value(mod->id)));
+                line << XT("wins %1 over earlier mods").arg(files(wins.value(mod->id)));
             if (lost.value(mod->id) > 0) {
                 QStringList to;
                 for (const QString& w : losesTo.value(mod->id))
                     to << names.value(w, w);
-                line << QStringLiteral("loses %1 to %2").arg(files(lost.value(mod->id)), to.join(QStringLiteral(", ")));
+                line << XT("loses %1 to %2").arg(files(lost.value(mod->id)), to.join(QStringLiteral(", ")));
             }
         }
         auto* detail = wrapped(line.join(QStringLiteral("  ·  ")), Label::Style::Caption, Theme::Role::Text3);

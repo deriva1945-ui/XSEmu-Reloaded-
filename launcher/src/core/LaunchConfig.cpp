@@ -1,4 +1,5 @@
 #include "LaunchConfig.h"
+#include "Language.h"
 
 #include "AppSettings.h"
 #include "Paths.h"
@@ -205,16 +206,16 @@ ProfileParse parseProfile(const QString& text)
         const int n = i + 1;
         const qsizetype eq = line.indexOf(QLatin1Char('='));
         if (eq < 0) {
-            out.errors << QStringLiteral("Line %1: write it as KEY=VALUE.").arg(n);
+            out.errors << XT("Line %1: write it as KEY=VALUE.").arg(n);
             continue;
         }
         const QString key = line.left(eq).trimmed();
         if (!keyRe.match(key).hasMatch()) {
-            out.errors << QStringLiteral("Line %1: \"%2\" isn't a variable name. Use A-Z, 0-9 and _, not starting with a digit.").arg(n).arg(key);
+            out.errors << XT("Line %1: \"%2\" isn't a variable name. Use A-Z, 0-9 and _, not starting with a digit.").arg(n).arg(key);
             continue;
         }
         if (seen.contains(key)) {
-            out.errors << QStringLiteral("Line %1: %2 is already set on line %3.").arg(n).arg(key).arg(seen.value(key));
+            out.errors << XT("Line %1: %2 is already set on line %3.").arg(n).arg(key).arg(seen.value(key));
             continue;
         }
         seen.insert(key, n);
@@ -299,10 +300,10 @@ QString environmentOverride(const AppSettings& settings, const QString& variable
 {
     for (const auto& [key, value] : parseProfile(settings.runProfile().join(QLatin1Char('\n'))).entries) {
         if (key == variable)
-            return QStringLiteral("%1=%2 in the run profile overrides this (Settings, Run profile).").arg(key, value);
+            return XT("%1=%2 in the run profile overrides this (Settings, Run profile).").arg(key, value);
     }
     const QString v = qEnvironmentVariable(variable.toLatin1().constData()).trimmed();
-    return v.isEmpty() ? QString() : QStringLiteral("%1=%2 in the environment overrides this.").arg(variable, v);
+    return v.isEmpty() ? QString() : XT("%1=%2 in the environment overrides this.").arg(variable, v);
 }
 
 QString crashDumpDir(const QString& titleId)

@@ -19,7 +19,7 @@ QString gigabytesFromMb(qint64 mb, int decimals)
 QString bytes(qint64 b)
 {
     if (b < 0)
-        return QStringLiteral("Unknown");
+        return XT("Unknown");
     const double kb = double(b) / 1024.0;
     if (kb < 1024.0)
         return QStringLiteral("%1 KB").arg(QString::number(kb, 'f', 0));
@@ -38,7 +38,7 @@ QString count(qint64 n)
 QString duration(qint64 s)
 {
     if (s < 0)
-        return QStringLiteral("Unknown");
+        return XT("Unknown");
     if (s < 60)
         return QStringLiteral("%1 s").arg(s);
     if (s < 3600)
@@ -93,17 +93,17 @@ QString exitCode(int code)
 QString exitCodeName(int code)
 {
     switch (static_cast<quint32>(code)) {
-    case 0xC0000005u: return QStringLiteral("access violation");
-    case 0xC000001Du: return QStringLiteral("illegal instruction");
-    case 0xC0000094u: return QStringLiteral("integer divide by zero");
-    case 0xC00000FDu: return QStringLiteral("stack overflow");
-    case 0xC0000409u: return QStringLiteral("stack buffer overrun");
-    case 0xC0000374u: return QStringLiteral("heap corruption");
-    case 0xC0000017u: return QStringLiteral("out of memory");
-    case 0x887A0005u: return QStringLiteral("GPU device removed");
-    case 0x887A0006u: return QStringLiteral("GPU device hung");
-    case 0x887A0007u: return QStringLiteral("GPU device reset");
-    case 0x887A0020u: return QStringLiteral("GPU driver internal error");
+    case 0xC0000005u: return XT("access violation");
+    case 0xC000001Du: return XT("illegal instruction");
+    case 0xC0000094u: return XT("integer divide by zero");
+    case 0xC00000FDu: return XT("stack overflow");
+    case 0xC0000409u: return XT("stack buffer overrun");
+    case 0xC0000374u: return XT("heap corruption");
+    case 0xC0000017u: return XT("out of memory");
+    case 0x887A0005u: return XT("GPU device removed");
+    case 0x887A0006u: return XT("GPU device hung");
+    case 0x887A0007u: return XT("GPU device reset");
+    case 0x887A0020u: return XT("GPU driver internal error");
     default: return {};
     }
 }

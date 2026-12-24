@@ -53,7 +53,7 @@ public:
     void setChangedCount(int n)
     {
         m_changed = n;
-        setAccessibleName(n > 0 ? text() + QStringLiteral(", ") + XT("%1 changed").arg(n) : text());
+        setAccessibleName(n > 0 ? text() + QStringLiteral(", ") + (n == 1 ? XT("1 changed") : XT("%1 changed").arg(n)) : text());
         update();
     }
 
@@ -150,7 +150,7 @@ protected:
     }
 
 private:
-    QString changedText() const { return XT("%1 changed").arg(m_count); }
+    QString changedText() const { return m_count == 1 ? XT("1 changed") : XT("%1 changed").arg(m_count); }
     int m_count = 0;
 };
 

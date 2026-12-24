@@ -216,7 +216,7 @@ public:
         m_attention = new Badge({}, Theme::Tone::Warning, Badge::Kind::Pill);
         m_attention->setObjectName(QStringLiteral("runnerAttention-") + spec.id);
         m_attention->setIcon(QStringLiteral("warning"));
-        m_recommended = new Badge(XT("Recommended for your GPU"), Theme::Tone::Success, Badge::Kind::Pill);
+        m_recommended = new Badge(XT("Recommended for your GPU"), Theme::Tone::Accent, Badge::Kind::Pill);
         m_recommended->setIcon(QStringLiteral("tick-circle-bold"));
         m_status = new Badge({}, Theme::Tone::Neutral, Badge::Kind::Chip);
         m_status->setObjectName(QStringLiteral("runnerStatus-") + spec.id);
@@ -338,7 +338,7 @@ public:
         const auto fact = [fg](const QString& name, QWidget* value) {
             const int r = fg->rowCount();
             auto* caption = new Label(name, Label::Style::Small, Theme::Role::Text3);
-            caption->setFixedWidth(72);
+            caption->setMinimumWidth(72); // wider in the languages that need it: the column fits its longest
             fg->addWidget(caption, r, 0, Qt::AlignTop);
             fg->addWidget(value, r, 1);
             return caption;
@@ -680,7 +680,7 @@ public:
         connect(m_rebuild, &Button::clicked, this, [this] {
             // Play runs what is installed; this builds it again from the pinned source
             // (a local folder as it is now) without moving anything.
-            RunnerUi::withTerms(window(), m_s, m_spec.id, QStringLiteral("rebuild"), [this] {
+            RunnerUi::withTerms(window(), m_s, m_spec.id, XT("rebuild"), [this] {
                 QString error;
                 if (!m_s.runners.install(m_spec.id, &error))
                     showNote(false, error);
@@ -929,8 +929,8 @@ public:
         m_remove->setEnabled(busy.isEmpty());
         m_remove->setToolTip(busy.isEmpty() ? XT("Removes it from XSEmu Reloaded only; its files stay on disk.") : busy);
         m_executable->setVisible(m_spec.custom && (st.state == S::Installed || st.state == S::UpdateAvailable));
-        m_versions->setVisible(!m_spec.custom && !st.retired && RunnerUpdate::canAsk(m_spec) && !st.installedVersion.isEmpty()
-                               && (st.state == S::Installed || st.state == S::UpdateAvailable || leftOver));
+        // XSEmu Reloaded: also before a first install, so any version can be the first
+        m_versions->setVisible(!m_spec.custom && !m_spec.shipsWithLauncher() && !st.retired && !missing && RunnerUpdate::canAsk(m_spec));
         m_versions->setEnabled(st.state != S::Installing);
         m_rollback->setVisible(!st.previousVersion.isEmpty()
                                && (st.state == S::Installed || st.state == S::UpdateAvailable || leftOver));
@@ -987,13 +987,13 @@ public:
                 continue;
             }
             const RunnerManager::Progress& p = st.progress;
-            QString text = p.step;
+            QString text = RunnerUi::stepText(p.step);
             if (p.bytes && p.done >= 0)
                 text = p.total > 0 ? XT("%1 of %2").arg(Format::bytes(p.done), Format::bytes(p.total)) : Format::bytes(p.done);
             else if (p.step == QLatin1String("Building") && p.done >= 0)
                 text = XT("Compiled %1 crates").arg(p.done);
             else if (p.total > 0)
-                text = XT("%1 \u00B7 %2 of %3").arg(p.step).arg(p.done).arg(p.total);
+                text = XT("%1 \u00B7 %2 of %3").arg(RunnerUi::stepText(p.step)).arg(p.done).arg(p.total);
             if (!p.detail.isEmpty())
                 text += QStringLiteral(" \u00B7 ") + p.detail;
             m_rows[i].detail->setText(text.left(110));
@@ -1823,6 +1823,9 @@ RunnersPage::RunnersPage(Services& services, QWidget* parent)
     };
     m_installedHead = head(XT("On this PC"), &m_installedCount);
     m_availableHead = head(XT("Available to install"), &m_availableCount);
+    m_noneHere = new Label(XT("None yet. Install one from the list below and it moves up here."), Label::Style::Small, Theme::Role::Text3);
+    m_noneHere->setObjectName(QStringLiteral("noRunnersHere"));
+    m_noneHere->setWordWrap(true);
     // every card open or every card shut, for both lists: open while any card is open, it shuts them
     m_expandAll = new Button({}, Button::Variant::Ghost, Button::Size::Tiny);
     m_expandAll->setObjectName(QStringLiteral("expandAllRunners"));
@@ -1878,7 +1881,7 @@ RunnersPage::RunnersPage(Services& services, QWidget* parent)
             checked->setText(XT("Asking the runners' repositories for their newest releases and commits..."));
         } else if (at.isValid()) {
             const QString ago = Format::ago(at);
-            checked->setText(ago == QLatin1String("Just now") ? QStringLiteral("Runner updates checked just now")
+            checked->setText(ago == XT("Just now") ? XT("Runner updates checked just now")
                                                               : XT("Runner updates checked %1").arg(ago));
         } else {
             checked->setText(installed ? XT("Runner updates not checked yet") : XT("No runners installed yet"));
@@ -2023,7 +2026,7 @@ void RunnersPage::refreshToolchains()
                         // short enough to sit under the card's actions without wrapping across the panel
                         const QString shortName = check->state == ToolCheck::State::MissingWindowsSdk
                                                       ? XT("the Windows SDK")
-                                                      : tool == QLatin1String("msvc") ? QStringLiteral("the C++ build tools") : check->name;
+                                                      : tool == QLatin1String("msvc") ? XT("the C++ build tools") : check->name;
                         why = shortName;
                         break;
                     }
@@ -2063,6 +2066,7 @@ void RunnersPage::reorder()
     for (RunnerCard* c : std::as_const(m_cards))
         m_list->removeWidget(c);
     m_list->removeWidget(m_installedHead);
+    m_list->removeWidget(m_noneHere);
     m_list->removeWidget(m_availableHead);
     QList<RunnerCard*> here;
     QList<RunnerCard*> available;
@@ -2081,6 +2085,9 @@ void RunnersPage::reorder()
         return !m_s.runners.status(m_cards.key(const_cast<RunnerCard*>(c))).retired;
     })));
     m_list->addWidget(m_installedHead);
+    m_list->addWidget(m_noneHere);
+    m_noneHere->setVisible(here.isEmpty());
+    m_installedCount->setVisible(!here.isEmpty());
     for (RunnerCard* c : std::as_const(here)) {
         m_list->addWidget(c);
         // adding a widget reparents (and hides) it: a card (re)built after the page was

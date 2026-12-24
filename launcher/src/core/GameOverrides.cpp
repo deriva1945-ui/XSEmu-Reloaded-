@@ -58,7 +58,7 @@ void pick(Row& row, const QVariant& stored)
 Row onOffRow(Kind kind, const QString& key, const QString& label, const QString& help, bool byDefault)
 {
     Row row{kind, key, {}, label, help};
-    row.labels = {XT("Default (%1)").arg(onOffText(byDefault)), QStringLiteral("On"), QStringLiteral("Off")};
+    row.labels = {XT("Default (%1)").arg(onOffText(byDefault)), XT("On"), XT("Off")};
     row.values = {QVariant(), true, false};
     row.switchDefault = byDefault;
     row.defaultText = onOffText(byDefault);
@@ -123,7 +123,7 @@ std::optional<Row> coreRow(const Protocol::SettingDef& def, const QVariant& stor
     row.defaultFrom = DefaultFrom::Core;
     switch (def.type) {
     case T::Bool:
-        row.labels = {XT("Default (%1)").arg(onOffText(def.defaultValue.toBool())), QStringLiteral("On"), QStringLiteral("Off")};
+        row.labels = {XT("Default (%1)").arg(onOffText(def.defaultValue.toBool())), XT("On"), XT("Off")};
         row.values = {QVariant(), true, false};
         row.switchDefault = def.defaultValue.toBool();
         row.defaultText = onOffText(row.switchDefault);
@@ -166,8 +166,8 @@ QList<Row> rows(const AppSettings& settings, const QString& titleId, const Runne
     QList<Row> out;
 
     const QString deviceDefault = settings.defaultDeviceType();
-    Row console{Kind::Console, QStringLiteral("device_type"), {}, QStringLiteral("Console"), XT("The console the game is told it runs on")};
-    console.labels = {deviceDefault == QLatin1String("anaconda") ? QStringLiteral("Default (X)") : QStringLiteral("Default (S)"), QStringLiteral("Series S"),
+    Row console{Kind::Console, QStringLiteral("device_type"), {}, XT("Console"), XT("The console the game is told it runs on")};
+    console.labels = {deviceDefault == QLatin1String("anaconda") ? XT("Default (%1)").arg(QLatin1String("X")) : XT("Default (%1)").arg(QLatin1String("S")), QStringLiteral("Series S"),
                       XT("Series X")};
     console.values = {QVariant(), QStringLiteral("lockhart"), QStringLiteral("anaconda")};
     console.category = SettingCategory::Console;

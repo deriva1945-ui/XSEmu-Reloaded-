@@ -715,7 +715,7 @@ void LaunchErrors::showLaunchProblem(QWidget* window, Services& s, const Game& g
                 main->showPage(Page::Runners);
         }, Button::Variant::Secondary));
         d->addButton(actionButton(d, XT("Install %1").arg(runner.name), [&s, window, id = runner.id] {
-            RunnerUi::withTerms(window, s, id, QStringLiteral("install"), [&s, id] { RunnerUi::installWithRefresh(s, id, nullptr); }); // XSEmu Reloaded: the newest verified release first
+            RunnerUi::withTerms(window, s, id, XT("install"), [&s, id] { RunnerUi::installWithRefresh(s, id, nullptr); }); // XSEmu Reloaded: the newest verified release first
         }, Button::Variant::Primary, QStringLiteral("download")));
         d->open();
         return;
@@ -732,7 +732,7 @@ void LaunchErrors::showLaunchProblem(QWidget* window, Services& s, const Game& g
         }, Button::Variant::Secondary));
         d->addButton(actionButton(d, XT("Update to %1").arg(st.updateVersion.isEmpty() ? runner.pinnedVersion() : st.updateVersion),
                                   [&s, window, id = runner.id, st] {
-                                      RunnerUi::withTerms(window, s, id, QStringLiteral("update"), [&s, window, id, st] {
+                                      RunnerUi::withTerms(window, s, id, XT("update"), [&s, window, id, st] {
                                           // exactly the update shown; if the list moved meanwhile, the Runners page shows what it is now
                                           if (!s.runners.installConfirmed(id, st))
                                               if (auto* main = qobject_cast<MainWindow*>(window))

@@ -95,6 +95,12 @@ QString readSetting(const QString& file, const QString& key)
     return value;
 }
 
+// vodka-rdna's package is VODKA's layout (vodka.exe beside VODKA's launcher) with its own play.ps1
+bool vodkaRdnaPackage(const QString& pkg)
+{
+    return has(pkg, QStringLiteral("vodka-launcher.exe")) && (has(pkg, QStringLiteral("play.ps1")) || says(pkg, QStringLiteral("README.md"), QStringLiteral("vodka-rdna")));
+}
+
 // What a runner's package carries beside its program, by catalog id: how two builds with the same
 // program name (bin\larp.exe) are told apart when the program is not the pinned one.
 // XSEmu Reloaded: "larp", "larp-amd" and "larp-arc" are LarpCity's NVIDIA, AMD and Intel Arc packages
@@ -115,6 +121,10 @@ bool marked(const QString& id, const QString& pkg)
         return !says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("AMD")) && !says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("Intel Arc"))
             && (has(pkg, QStringLiteral("controls.example.ini")) || says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("Community"))
                 || says(pkg, QStringLiteral("BUILD.txt"), QStringLiteral("NVIDIA")));
+    if (id == QLatin1String("vodka"))
+        return has(pkg, QStringLiteral("vodka-launcher.exe")) && !vodkaRdnaPackage(pkg);
+    if (id == QLatin1String("vodka-rdna"))
+        return vodkaRdnaPackage(pkg);
     return false;
 }
 
@@ -131,6 +141,15 @@ void placeHome(Install& found, const Places& places)
         found.home = places.larpLinuxHome;
         if (isDir(places.larpLinuxCache) && pathKey(places.larpLinuxCache) != pathKey(QDir(found.home).filePath(QStringLiteral("cache"))))
             found.cache = clean(places.larpLinuxCache);
+    } else if (found.runnerId == QLatin1String("vodka") || found.runnerId == QLatin1String("vodka-rdna")) {
+        // its launcher's LARP_DATA_DIR (and vodka-rdna's play.ps1's): data\ beside it when its
+        // launcher-config.json is there (portable), else data\ in its app data folder
+        const auto prefix = places.prefixOf(found.folder);
+        const QString appData = prefix ? prefix->appData : places.appData;
+        const QString app = found.runnerId == QLatin1String("vodka") ? QStringLiteral("app.skuza.vodka") : QStringLiteral("app.vglalala.vodka-rdna");
+        const QString vodka = appData.isEmpty() ? QString() : QDir(appData).filePath(app);
+        if (!has(found.folder, QStringLiteral("launcher-config.json")) && isDir(QDir(vodka).filePath(QStringLiteral("data"))))
+            found.home = vodka;
     }
     found.home = clean(found.home);
 }
@@ -153,6 +172,18 @@ QString readJsonGameDir(const QString& file)
     if (!f.open(QIODevice::ReadOnly))
         return {};
     return clean(QJsonDocument::fromJson(f.read(1 << 20)).object().value(QStringLiteral("paths")).toObject().value(QStringLiteral("gameDir")).toString());
+}
+
+// vodka-rdna's play.txt: the game's program, on its first line
+QString readFirstLine(const QString& file)
+{
+    QFile f(file);
+    if (!f.open(QIODevice::ReadOnly))
+        return {};
+    QString line = QString::fromUtf8(f.read(4096)).section(QLatin1Char('\n'), 0, 0).trimmed();
+    if (line.startsWith(QChar(0xFEFF)))
+        line.remove(0, 1);
+    return clean(line);
 }
 
 // game_dir in larp's options.ini and Clancy's launcher.ini; GameDir in jaxe's jaxe.ini
@@ -356,13 +387,14 @@ int RunnerDetect::saveCount(const QString& data)
 QString RunnerDetect::configuredGame(const QString& folder)
 {
     // options.ini: larp's scripts; launcher.ini: Clancy's own launcher; jaxe.ini: jaxe's;
-    // launcher-config.json: VODKA's
+    // launcher-config.json: VODKA's and vodka-rdna's; play.txt: vodka-rdna's play.ps1
     for (const QString& file : {QStringLiteral("options.ini"), QStringLiteral("launcher.ini"), QStringLiteral("jaxe.ini"), QStringLiteral("data/victory.toml"), QStringLiteral("victory.toml")}) {
         const QString root = gameRoot(readGameDir(QDir(folder).filePath(file)));
         if (!root.isEmpty())
             return root;
     }
-    return gameRoot(readJsonGameDir(QDir(folder).filePath(QStringLiteral("launcher-config.json"))));
+    const QString root = gameRoot(readJsonGameDir(QDir(folder).filePath(QStringLiteral("launcher-config.json"))));
+    return root.isEmpty() ? gameRoot(readFirstLine(QDir(folder).filePath(QStringLiteral("play.txt")))) : root;
 }
 
 std::optional<RunnerDetect::Install> RunnerDetect::identify(const QString& exe, const Places& places, const QList<const RunnerSpec*>& specs)
@@ -527,7 +559,6 @@ RunnerDetect::Result RunnerDetect::scan(const Places& places, const QList<const 
                  QDir(places.appData).filePath(QStringLiteral("GimzzyLarp/data")));
         addSaves(r, seenSaves, QStringLiteral("VODKA in %1").arg(QDir::toNativeSeparators(QDir(places.appData).filePath(QStringLiteral("app.skuza.vodka")))),
                  QDir(places.appData).filePath(QStringLiteral("app.skuza.vodka/data")));
-        // vodka-rdna (VODKA's AMD build, from upstream 7199faa6): only its saves, to import
         addSaves(r, seenSaves, QStringLiteral("vodka-rdna in %1").arg(QDir::toNativeSeparators(QDir(places.appData).filePath(QStringLiteral("app.vglalala.vodka-rdna")))),
                  QDir(places.appData).filePath(QStringLiteral("app.vglalala.vodka-rdna/data")));
     }

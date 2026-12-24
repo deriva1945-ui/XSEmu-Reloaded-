@@ -54,6 +54,9 @@ public:
         // XSEmu Reloaded: the release's SHA256SUMS.txt (Gitea and Forgejo publish no per-asset digest);
         // read after the release when the asset has none. Empty: the release has no such file.
         QString sumsUrl;
+        // XSEmu Reloaded: sha256 is the runner list's own (RunnerSpec::History), so it holds wherever the
+        // download was found
+        bool pinned = false;
         // the mirror that answered (RunnerSpec::sourceLabel of that home) when the runner's own forge
         // did not; empty: its own forge
         QString from;
@@ -102,15 +105,15 @@ public:
     QString quietError() const { return m_quietError; }
     Entry entry(const QString& id) const { return m_entries.value(id); }
 
-    // The version picker's list, newest first: the recent releases of a release runner, or the recent
-    // tags and commits of a source build. Empty until fetchVersions() ran for it.
+    // The version picker's list, newest first: every release of a release runner, or the
+    // tags and recent commits of a source build. Empty until fetchVersions() ran for it.
     QList<Entry> versions(const QString& id) const { return m_versions.value(id); }
     bool versionsFetched(const QString& id) const { return m_versionsAt.contains(id); }
     QDateTime versionsFetchedAt(const QString& id) const { return m_versionsAt.value(id); }
     QString versionsError(const QString& id) const { return m_versionsError.value(id); }
     bool versionsFetching(const QString& id) const { return m_fetches.contains(id); }
-    // Ask its forge for that list: one request for a release runner, two for a source build (tags and
-    // commits). False when one for this runner is running, it has no repository on a forge, or a
+    // Ask its forge for that list: every page of a release runner's releases (RunnerSpec::forHistory), or
+    // the tags and recent commits of a source build. False when one for this runner is running, it has no repository on a forge, or a
     // screenshot fixture is showing instead. versionsChanged(id) follows.
     bool fetchVersions(const RunnerSpec& spec);
 
@@ -147,6 +150,9 @@ private:
         QList<Entry> releases;
         QList<Entry> tags;
         QList<Entry> commits;
+        QList<int> sumsTodo;  // XSEmu Reloaded: the releases whose sums file is still to be asked for
+        QList<Entry> joined;  // XSEmu Reloaded: what the homes read so far list (RunnerSpec::History::assetSha256)
+        bool answered = false; // one of them answered
     };
     void ask(const Pending& pending);
     QHash<QString, QString> m_channels;
@@ -157,12 +163,13 @@ private:
     void answerSums(QNetworkReply* reply, const Pending& pending, Entry entry);
     void finishPass();
     void askLists(const QString& id);
-    void askList(const RunnerSpec& at, const QString& id, ListKind kind);
-    void answerList(QNetworkReply* reply, const QString& id, ListKind kind);
+    void askList(const RunnerSpec& at, const QString& id, ListKind kind, int page = 1);
+    void answerList(QNetworkReply* reply, const QString& id, ListKind kind, int page);
     void finishList(const QString& id);
     // XSEmu Reloaded: a forge release publishes no digest, its SHA256SUMS.txt does: asked for each listed
     // release from the runner's own home; false when none needs it.
     bool askListSums(const QString& id);
+    void askNextSums(const QString& id);
     void answerListSums(QNetworkReply* reply, const QString& id, int index);
     void save() const;
 

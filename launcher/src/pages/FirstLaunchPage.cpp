@@ -111,9 +111,22 @@ QWidget* stepPage(int index, const QString& question, const QString& body, QVBox
     v->addSpacing(runner ? 14 : 28);
     auto* c = new QVBoxLayout;
     c->setSpacing(12);
-    v->addLayout(c, runner ? 1 : 0);
-    if (!runner)
-        v->addStretch(1);
+    if (runner) {
+        v->addLayout(c, 1);
+    } else {
+        // XSEmu Reloaded: a step longer than the window scrolls instead of squeezing its lines
+        auto* scroll = new QScrollArea;
+        scroll->setWidgetResizable(true);
+        scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        auto* body = new QWidget;
+        body->setObjectName(QStringLiteral("scrollContents"));
+        auto* outer = new QVBoxLayout(body);
+        outer->setContentsMargins(0, 0, 0, 0);
+        outer->addLayout(c);
+        outer->addStretch(1);
+        scroll->setWidget(body);
+        v->addWidget(scroll, 1);
+    }
     *content = c;
     return page;
 }
@@ -860,7 +873,7 @@ void FirstLaunchPage::refreshRunnerAction()
     QString notice = m_runnerMessage;
     if (pending)
         notice = status.progress.step.isEmpty() ? XT("Starting the install…")
-                                               : QStringLiteral("%1 %2…").arg(status.progress.step, spec->name);
+                                               : QStringLiteral("%1 %2…").arg(RunnerUi::stepText(status.progress.step), spec->name);
     else if (notice.isEmpty() && hasGame) {
         if (!runnable && !m_s.runners.busyId().isEmpty())
             notice = XT("Wait for the current install, or choose an installed runner.");

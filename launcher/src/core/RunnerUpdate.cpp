@@ -1,5 +1,7 @@
 #include "RunnerUpdate.h"
 
+#include "Language.h"
+
 #include "Paths.h"
 #include "Release.h"
 
@@ -17,12 +19,19 @@
 #include <QSaveFile>
 #include <QUrl>
 
+#include <algorithm>
 #include <utility>
 
 namespace {
 
 // A check that hangs must not leave the page saying "Checking" forever.
 constexpr int kTimeoutMs = 15000;
+// XSEmu Reloaded: a list of versions is read page by page: the most a Gitea serves in one, and a stop
+// for a forge whose pages never end.
+constexpr int kListPage = 50;
+constexpr int kListPages = 20;
+// how many SHA256SUMS.txt are asked for at once: a forge refuses a burst
+constexpr int kSumsAtOnce = 4;
 
 QString hexDigest(const QJsonValue& value)
 {
@@ -62,7 +71,7 @@ QNetworkRequest requestFor(const QUrl& url, bool github)
 // One GET of the repository's REST API. GitHub and Gitea/Forgejo name the same resources under
 // /repos/{owner}/{repo}/ and answer in the same shapes as far as a check reads them; they differ in
 // where the API lives (RunnerUpdate::apiBase) and how a page size is asked for.
-QNetworkRequest apiRequest(const RunnerSpec& spec, const QString& endpoint, int count)
+QNetworkRequest apiRequest(const RunnerSpec& spec, const QString& endpoint, int count, int page = 1)
 {
     QUrl url = RunnerUpdate::apiBase(spec);
     QString path = url.path();
@@ -74,6 +83,8 @@ QNetworkRequest apiRequest(const RunnerSpec& spec, const QString& endpoint, int 
         QString query = (github ? QStringLiteral("per_page=%1") : QStringLiteral("limit=%1")).arg(count);
         if (!github && endpoint == QLatin1String("commits"))
             query += QStringLiteral("&stat=false&verification=false&files=false"); // the ids and dates only
+        if (page > 1)
+            query += QStringLiteral("&page=%1").arg(page);
         url.setQuery(query);
     }
     return requestFor(url, github);
@@ -83,9 +94,9 @@ QNetworkRequest apiRequest(const RunnerSpec& spec, const QString& endpoint, int 
 QString refusal(const RunnerSpec& spec, int status, const QString& errorString)
 {
     if (status == 403 || status == 429)
-        return QStringLiteral("%1's rate limit was reached").arg(spec.forgeName());
+        return XT("%1's rate limit was reached").arg(spec.forgeName());
     if (status > 0)
-        return QStringLiteral("%1 answered %2").arg(spec.forgeName()).arg(status);
+        return XT("%1 answered %2").arg(spec.forgeName()).arg(status);
     return RunnerSpec::forPeople(errorString);
 }
 
@@ -123,6 +134,14 @@ QRegularExpression assetShape(const QString& pinned, const QString& pinnedTag, c
     return QRegularExpression(QRegularExpression::anchoredPattern(shaped.join(QRegularExpression::escape(plain(tag)))));
 }
 
+// XSEmu Reloaded: a copy that lost its file lists it with no bytes. One that links to the file
+// elsewhere (Gitea and Forgejo: type "external") says 0 bytes too, and it does have it.
+bool lostItsFile(const QJsonObject& asset)
+{
+    return asset.contains(QLatin1String("size")) && asset.value(QLatin1String("size")).toInteger(-1) == 0
+        && asset.value(QLatin1String("type")).toString() != QLatin1String("external");
+}
+
 // The asset of a release that stands in for the pinned one: the same name, else the pinned name with
 // its version replaced by the new tag, else the one name of the pinned name's shape (assetShape), else
 // the one asset with the pinned asset's kind of file.
@@ -150,6 +169,8 @@ QJsonObject pickAsset(const QJsonArray& assets, const RunnerSpec& spec, const QS
         if (o.value(QLatin1String("name")).toString().isEmpty())
             continue;
         if (o.value(QLatin1String("state")).toString(QLatin1String("uploaded")) != QLatin1String("uploaded"))
+            continue;
+        if (lostItsFile(o))
             continue;
         usable << o;
     }
@@ -182,6 +203,9 @@ QJsonObject pickAsset(const QJsonArray& assets, const RunnerSpec& spec, const QS
                 return matching.first();
         }
     }
+    // the version picker knows every name this build's zip has had: another build's is never taken for it
+    if (!spec.history.assetPattern.isEmpty() && spec.assetPattern == spec.history.assetPattern)
+        return {};
     if (!spec.assetName.isEmpty() && !spec.releaseTag.isEmpty()) {
         const QRegularExpression shape = assetShape(spec.assetName, spec.releaseTag, tag);
         QList<QJsonObject> shaped;
@@ -211,7 +235,9 @@ QString sumsUrlOf(const QJsonArray& assets)
 {
     for (const QJsonValue& value : assets) {
         const QJsonObject o = value.toObject();
-        if (o.value(QLatin1String("name")).toString() == QLatin1String("SHA256SUMS.txt")
+        const QString name = o.value(QLatin1String("name")).toString();
+        if ((name == QLatin1String("SHA256SUMS.txt") || name == QLatin1String("sha256.txt"))
+            && !lostItsFile(o)
             && o.value(QLatin1String("state")).toString(QLatin1String("uploaded")) == QLatin1String("uploaded"))
             return downloadable(o.value(QLatin1String("browser_download_url")));
     }
@@ -250,11 +276,11 @@ QString readRelease(const QByteArray& body, const RunnerSpec& spec, RunnerUpdate
     QJsonParseError error{};
     const QJsonDocument doc = QJsonDocument::fromJson(body, &error);
     if (error.error != QJsonParseError::NoError || !doc.isObject())
-        return QStringLiteral("%1's answer was not a release").arg(spec.forgeName());
+        return XT("%1's answer was not a release").arg(spec.forgeName());
     const QJsonObject release = doc.object();
     const QString tag = release.value(QLatin1String("tag_name")).toString().trimmed();
     if (tag.isEmpty())
-        return QStringLiteral("the release has no tag");
+        return XT("the release has no tag");
     entry->kind = RunnerUpdate::Kind::Release;
     entry->tag = tag;
     entry->prerelease = release.value(QLatin1String("prerelease")).toBool();
@@ -295,13 +321,13 @@ QString readCommit(const QByteArray& body, const RunnerSpec& spec, RunnerUpdate:
 {
     const QJsonDocument doc = QJsonDocument::fromJson(body);
     if (!doc.isArray())
-        return QStringLiteral("%1's answer was not a list of commits").arg(spec.forgeName());
+        return XT("%1's answer was not a list of commits").arg(spec.forgeName());
     entry->kind = RunnerUpdate::Kind::Commit;
     const QJsonArray commits = doc.array();
     if (commits.isEmpty())
         return {};
     if (!readCommitObject(commits.first().toObject(), entry))
-        return QStringLiteral("the newest commit has no id");
+        return XT("the newest commit has no id");
     return {};
 }
 
@@ -330,6 +356,8 @@ QJsonObject entryToJson(const RunnerUpdate::Entry& entry)
         o.insert(QStringLiteral("publishedAt"), entry.publishedAt.toUTC().toString(Qt::ISODate));
     if (!entry.from.isEmpty())
         o.insert(QStringLiteral("from"), entry.from);
+    if (entry.pinned)
+        o.insert(QStringLiteral("pinned"), true);
     return o;
 }
 
@@ -351,6 +379,7 @@ RunnerUpdate::Entry entryFromJson(const QJsonObject& o)
         entry.updateAssetUrl = update.value(QLatin1String("url")).toString();
         entry.updateSha256 = update.value(QLatin1String("sha256")).toString();
         entry.sumsUrl = o.value(QLatin1String("sums")).toString();
+        entry.pinned = o.value(QLatin1String("pinned")).toBool();
     } else if (kind == QLatin1String("commit")) {
         entry.kind = RunnerUpdate::Kind::Commit;
         entry.commit = o.value(QLatin1String("commit")).toString();
@@ -367,7 +396,7 @@ QList<RunnerUpdate::Entry> readReleaseList(const QByteArray& body, const RunnerS
 {
     const QJsonDocument doc = QJsonDocument::fromJson(body);
     if (!doc.isArray()) {
-        *why = QStringLiteral("%1's answer was not a list of releases").arg(spec.forgeName());
+        *why = XT("%1's answer was not a list of releases").arg(spec.forgeName());
         return {};
     }
     QList<RunnerUpdate::Entry> out;
@@ -427,7 +456,7 @@ QList<RunnerUpdate::Entry> readTagList(const QByteArray& body, const RunnerSpec&
 {
     const QJsonDocument doc = QJsonDocument::fromJson(body);
     if (!doc.isArray()) {
-        *why = QStringLiteral("%1's answer was not a list of tags").arg(spec.forgeName());
+        *why = XT("%1's answer was not a list of tags").arg(spec.forgeName());
         return {};
     }
     QList<RunnerUpdate::Entry> out;
@@ -447,7 +476,7 @@ QList<RunnerUpdate::Entry> readCommitList(const QByteArray& body, const RunnerSp
 {
     const QJsonDocument doc = QJsonDocument::fromJson(body);
     if (!doc.isArray()) {
-        *why = QStringLiteral("%1's answer was not a list of commits").arg(spec.forgeName());
+        *why = XT("%1's answer was not a list of commits").arg(spec.forgeName());
         return {};
     }
     QList<RunnerUpdate::Entry> out;
@@ -457,6 +486,19 @@ QList<RunnerUpdate::Entry> readCommitList(const QByteArray& body, const RunnerSp
             out << entry;
     }
     return out;
+}
+
+// What a mirror listed: its digest, its sums file and its update archive's digest are the mirror's own
+// word, so only a version the runner list pins keeps one.
+void fromMirror(RunnerUpdate::Entry* entry, const QString& label)
+{
+    entry->from = label;
+    if (!entry->pinned)
+        entry->sha256.clear();
+    entry->sumsUrl.clear();
+    entry->updateSha256.clear();
+    entry->updateAssetName.clear();
+    entry->updateAssetUrl.clear();
 }
 
 QList<qint64> numericParts(const QString& tag)
@@ -504,7 +546,8 @@ bool RunnerUpdate::Entry::verified() const
     if (kind == Kind::Commit)
         return commit.size() == 40 && from.isEmpty(); // a mirror could list a commit its source never had
     // XSEmu Reloaded: a digest a mirror published is the mirror's word, never the project's
-    return kind == Kind::Release && sha256.size() == 64 && from.isEmpty();
+    // (one the runner list pins is the list's, not the mirror's)
+    return kind == Kind::Release && sha256.size() == 64 && (from.isEmpty() || pinned);
 }
 
 bool RunnerUpdate::Entry::isNewerThan(const QString& installed) const
@@ -690,7 +733,7 @@ void RunnerUpdate::answer(QNetworkReply* reply, Pending pending)
         why = refusal(at, status, reply->errorString());
     // a copy with nothing to install says nothing about the home that failed before it
     if (answered && why.isEmpty() && entry.version().isEmpty() && pending.home > 0 && !pending.firstError.isEmpty())
-        why = QStringLiteral("%1 has no release this launcher can install").arg(at.sourceLabel());
+        why = XT("%1 has no release this launcher can install").arg(at.sourceLabel());
     if (answered && why.isEmpty()) {
         if (pending.home > 0) {
             // A mirror's digest is the mirror's word, not the project's: what it offers is unverified.
@@ -797,7 +840,7 @@ bool RunnerUpdate::fetchVersions(const RunnerSpec& spec)
     if (repoPath(spec).isEmpty())
         return false;
     ListFetch fetch;
-    fetch.spec = spec.forChannel(m_channels.value(spec.id));
+    fetch.spec = spec.forHistory();
     m_fetches.insert(spec.id, fetch);
     m_versionsError.remove(spec.id);
     askLists(spec.id);
@@ -824,17 +867,17 @@ void RunnerUpdate::askLists(const QString& id)
     }
 }
 
-void RunnerUpdate::askList(const RunnerSpec& at, const QString& id, ListKind kind)
+void RunnerUpdate::askList(const RunnerSpec& at, const QString& id, ListKind kind, int page)
 {
     const QString endpoint = kind == ListKind::Releases ? QStringLiteral("releases")
                              : kind == ListKind::Tags   ? QStringLiteral("tags")
                                                         : QStringLiteral("commits");
-    const QNetworkRequest request = apiRequest(at, endpoint, 20);
+    const QNetworkRequest request = apiRequest(at, endpoint, kListPage, page);
     QNetworkReply* reply = m_net->get(request);
-    connect(reply, &QNetworkReply::finished, this, [this, reply, id, kind] { answerList(reply, id, kind); });
+    connect(reply, &QNetworkReply::finished, this, [this, reply, id, kind, page] { answerList(reply, id, kind, page); });
 }
 
-void RunnerUpdate::answerList(QNetworkReply* reply, const QString& id, ListKind kind)
+void RunnerUpdate::answerList(QNetworkReply* reply, const QString& id, ListKind kind, int page)
 {
     reply->deleteLater();
     auto it = m_fetches.find(id);
@@ -846,7 +889,7 @@ void RunnerUpdate::answerList(QNetworkReply* reply, const QString& id, ListKind 
     if (reply->error() != QNetworkReply::NoError || status < 200 || status >= 300) {
         it->failed = true;
         if (it->error.isEmpty())
-            it->error = status == 404 ? QStringLiteral("the repository was not found") : refusal(at, status, reply->errorString());
+            it->error = status == 404 ? XT("the repository was not found") : refusal(at, status, reply->errorString());
     } else {
         QString why;
         QList<Entry> parsed;
@@ -860,12 +903,15 @@ void RunnerUpdate::answerList(QNetworkReply* reply, const QString& id, ListKind 
             it->failed = true;
             if (it->error.isEmpty())
                 it->error = why;
-        } else if (kind == ListKind::Releases) {
-            it->releases = parsed;
-        } else if (kind == ListKind::Tags) {
-            it->tags = parsed;
         } else {
-            it->commits = parsed;
+            (kind == ListKind::Releases ? it->releases : kind == ListKind::Tags ? it->tags : it->commits) += parsed;
+            // XSEmu Reloaded: every version, so every page; a build's commits stay the recent ones
+            const QByteArray link = reply->rawHeader("Link");
+            const bool more = link.isEmpty() ? QJsonDocument::fromJson(body).array().size() >= kListPage : link.contains("rel=\"next\"");
+            if (more && kind != ListKind::Commits && page < kListPages) {
+                askList(at, id, kind, page + 1);
+                return;
+            }
         }
     }
     --it->outstanding;
@@ -882,16 +928,37 @@ bool RunnerUpdate::askListSums(const QString& id)
     // a mirror's sums file is the mirror's word, not the project's: only the runner's own home is asked
     if (fetch.home != 0 || fetch.failed || fetch.spec.install != RunnerSpec::Install::ReleaseAsset)
         return false;
-    const RunnerSpec at = fetch.spec.homes().at(fetch.home);
+    const QList<Entry> before = m_versions.value(id);
     for (int i = 0; i < fetch.releases.size(); ++i) {
-        const Entry& entry = fetch.releases.at(i);
-        if (entry.sumsUrl.isEmpty() || !(entry.sha256.isEmpty() || (!entry.updateAssetName.isEmpty() && entry.updateSha256.isEmpty())))
+        Entry& entry = fetch.releases[i];
+        const auto lacks = [&entry] { return entry.sha256.isEmpty() || (!entry.updateAssetName.isEmpty() && entry.updateSha256.isEmpty()); };
+        if (entry.sumsUrl.isEmpty() || entry.pinned || !lacks())
             continue;
-        QNetworkReply* reply = m_net->get(requestFor(QUrl(entry.sumsUrl), at.forge.isEmpty()));
-        ++fetch.outstanding;
-        connect(reply, &QNetworkReply::finished, this, [this, reply, id, i] { answerListSums(reply, id, i); });
+        // what the same file said last time is not asked for again
+        for (const Entry& old : before) {
+            if (old.sumsUrl != entry.sumsUrl || old.assetName != entry.assetName || !old.verified() || old.publishedAt != entry.publishedAt)
+                continue;
+            entry.sha256 = old.sha256;
+            if (old.updateAssetName == entry.updateAssetName)
+                entry.updateSha256 = old.updateSha256;
+        }
+        if (lacks())
+            fetch.sumsTodo << i;
     }
+    for (int i = 0; i < kSumsAtOnce; ++i)
+        askNextSums(id);
     return fetch.outstanding > 0;
+}
+
+void RunnerUpdate::askNextSums(const QString& id)
+{
+    ListFetch& fetch = m_fetches[id];
+    if (fetch.sumsTodo.isEmpty())
+        return;
+    const int i = fetch.sumsTodo.takeFirst();
+    QNetworkReply* reply = m_net->get(requestFor(QUrl(fetch.releases.at(i).sumsUrl), fetch.spec.homes().at(fetch.home).forge.isEmpty()));
+    ++fetch.outstanding;
+    connect(reply, &QNetworkReply::finished, this, [this, reply, id, i] { answerListSums(reply, id, i); });
 }
 
 void RunnerUpdate::answerListSums(QNetworkReply* reply, const QString& id, int index)
@@ -918,7 +985,9 @@ void RunnerUpdate::answerListSums(QNetworkReply* reply, const QString& id, int i
             entry.updateAssetUrl.clear();
         }
     }
-    if (--it->outstanding == 0)
+    --it->outstanding;
+    askNextSums(id);
+    if (it->outstanding == 0)
         finishList(id);
     else
         emit versionsChanged(id);
@@ -926,6 +995,15 @@ void RunnerUpdate::answerListSums(QNetworkReply* reply, const QString& id, int i
 
 void RunnerUpdate::finishList(const QString& id)
 {
+    // XSEmu Reloaded: a version the runner list pins is known, whoever serves it
+    for (Entry& entry : m_fetches[id].releases) {
+        static const QRegularExpression early(QStringLiteral("-(rc|pre|beta|alpha|test)"), QRegularExpression::CaseInsensitiveOption);
+        entry.prerelease = entry.prerelease || early.match(entry.tag).hasMatch();
+        if (const QString known = m_fetches[id].spec.history.assetSha256.value(entry.tag); !known.isEmpty()) {
+            entry.sha256 = known;
+            entry.pinned = true;
+        }
+    }
     if (!m_fetches[id].sumsAsked && askListSums(id)) {
         emit versionsChanged(id);
         return;
@@ -933,7 +1011,21 @@ void RunnerUpdate::finishList(const QString& id)
     ListFetch& asking = m_fetches[id];
     const bool empty = !asking.failed && asking.spec.install == RunnerSpec::Install::ReleaseAsset && asking.releases.isEmpty();
     asking.answeredEmpty = asking.answeredEmpty || empty;
-    if (asking.failed || empty) {
+    const bool join = !asking.spec.history.assetSha256.isEmpty();
+    if (join && !asking.failed) {
+        // the first home that lists a version is the one it comes from
+        asking.answered = true;
+        for (Entry entry : std::as_const(asking.releases)) {
+            if (asking.home > 0)
+                fromMirror(&entry, asking.spec.homes().at(asking.home).sourceLabel());
+            const auto same = std::find_if(asking.joined.begin(), asking.joined.end(), [&entry](const Entry& e) { return e.tag == entry.tag; });
+            if (same == asking.joined.end())
+                asking.joined << entry;
+            else if (same->publishedAt.date().year() <= 1970) // a copy that lost the date
+                same->publishedAt = entry.publishedAt;
+        }
+    }
+    if (asking.failed || empty || join) {
         // the next home with a repository on a forge is asked for the whole list again, and so is it
         // when this one has no releases (a new home before its first release, as the update check's 404)
         if (asking.firstError.isEmpty())
@@ -949,28 +1041,27 @@ void RunnerUpdate::finishList(const QString& id)
         }
     }
     ListFetch fetch = m_fetches.take(id);
+    if (join && fetch.answered) {
+        fetch.failed = false;
+        fetch.home = 0; // each entry already says where it was found
+        fetch.releases = fetch.joined;
+        std::stable_sort(fetch.releases.begin(), fetch.releases.end(), [](const Entry& a, const Entry& b) { return isNewerTag(a.tag, b.tag); });
+    }
     if (fetch.failed && fetch.answeredEmpty) {
         fetch.failed = false;
         fetch.releases.clear();
     }
     if (fetch.failed) {
         const QString why = fetch.firstError.isEmpty() ? fetch.error : fetch.firstError;
-        m_versionsError.insert(id, why.isEmpty() ? QStringLiteral("the list could not be fetched") : why);
+        m_versionsError.insert(id, why.isEmpty() ? XT("the list could not be fetched") : why);
         emit versionsChanged(id);
         return;
     }
     if (fetch.home > 0) {
         const QString from = fetch.spec.homes().at(fetch.home).sourceLabel();
         for (QList<Entry>* list : {&fetch.releases, &fetch.tags, &fetch.commits}) {
-            for (Entry& entry : *list) {
-                entry.from = from;
-                entry.sha256.clear();
-                // XSEmu Reloaded: its sums file and its update archive's digest are the mirror's word too
-                entry.sumsUrl.clear();
-                entry.updateSha256.clear();
-                entry.updateAssetName.clear();
-                entry.updateAssetUrl.clear();
-            }
+            for (Entry& entry : *list)
+                fromMirror(&entry, from);
         }
     }
     QList<Entry> list;
@@ -1007,7 +1098,7 @@ void RunnerUpdate::finishList(const QString& id)
 
 void RunnerUpdate::finishPass()
 {
-    m_quietError = m_anyFailed ? (m_firstError.isEmpty() ? QStringLiteral("the check did not finish") : m_firstError) : QString();
+    m_quietError = m_anyFailed ? (m_firstError.isEmpty() ? XT("the check did not finish") : m_firstError) : QString();
     // The time on the page is the last time every answer came back: a failed pass keeps the previous
     // one so "checked 2 h ago" never reads as if this pass had found nothing new.
     // A pass over one runner (an install asking for itself) says nothing about the others, so it leaves
@@ -1021,7 +1112,7 @@ void RunnerUpdate::finishPass()
     }
     save();
     emit changed();
-    emit finished(!m_anyFailed, m_anyFailed ? QStringLiteral("Couldn't check for updates: %1.").arg(m_quietError) : QString());
+    emit finished(!m_anyFailed, m_anyFailed ? XT("Couldn't check for updates: %1.").arg(m_quietError) : QString());
 }
 
 void RunnerUpdate::save() const

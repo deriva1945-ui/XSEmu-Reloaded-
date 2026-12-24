@@ -304,13 +304,13 @@ std::optional<RunnerSpec> victoryLocal(const QString& name, const QString& dir, 
     const auto localContract = readLocalContract(dir);
     if (localContract && localContract->getD3d12) {
         spec.runtimeFetchArgs = {QStringLiteral("get-d3d12")};
-        spec.runtimeHint = QStringLiteral("Run %1 get-d3d12 in the D3D12 folder named above, or put Microsoft's D3D12Core.dll there. "
+        spec.runtimeHint = XT("Run %1 get-d3d12 in the D3D12 folder named above, or put Microsoft's D3D12Core.dll there. "
                                           "The fork's getter fetches the Agility SDK version it was tested with.").arg(spec.executable);
     } else {
         // Whiplash and older forks only document manual placement; the launcher fetches the same
         // SDK itself instead of telling the user to do it by hand.
         spec.runtimeFetchFromNuget = true;
-        spec.runtimeHint = QStringLiteral("The launcher fetches Microsoft's D3D12 Agility SDK into the D3D12 folder named above on Windows 10. "
+        spec.runtimeHint = XT("The launcher fetches Microsoft's D3D12 Agility SDK into the D3D12 folder named above on Windows 10. "
                                           "If that fails, put Microsoft's D3D12Core.dll there by hand.");
     }
     spec.cacheDir = QStringLiteral("{runnerDir}/cache");

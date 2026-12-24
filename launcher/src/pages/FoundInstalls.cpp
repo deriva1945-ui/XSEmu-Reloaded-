@@ -160,7 +160,7 @@ void FoundInstalls::keep(const RunnerDetect::Result& result)
 void FoundInstalls::take(const RunnerDetect::Install& found, bool inPlace)
 {
     const QPointer<FoundInstalls> self = this;
-    RunnerUi::withTerms(window(), m_s, found.runnerId, inPlace ? QStringLiteral("use it") : QStringLiteral("copy it"), [self, found, inPlace] {
+    RunnerUi::withTerms(window(), m_s, found.runnerId, inPlace ? XT("use it") : XT("copy it"), [self, found, inPlace] {
         if (!self)
             return;
         QString error;

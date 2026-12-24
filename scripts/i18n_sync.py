@@ -91,7 +91,7 @@ def collect() -> list[str]:
                 # XSEmu Reloaded: a setting's choices that are words (not values such as 512 or auto)
                 for choice in item.get("choices", []):
                     label = choice.get("label", "")
-                    if " " in label:
+                    if " " in label or label in ("Default", "On", "Off", "Auto"):
                         add(label, raw=True)
                 # XSEmu Reloaded: what Default comes to, as Game settings shows it (RunnerCatalog's
                 # defaultChoiceText): "Default (off)" gives "off" when it is words
@@ -100,6 +100,9 @@ def collect() -> list[str]:
                     first = first[len("Default ("):-1]
                 if first != "Default" and re.search(r"[A-Za-z]{2}|'", first):
                     add(first, raw=True)
+        # XSEmu Reloaded: what each of the runner's own keys does (its page lists them)
+        for key in runner.get("keys", []):
+            add(key.get("action", ""), raw=True)
         for channel in runner.get("channels", []):
             add(channel.get("label", ""), raw=True)
     # XSEmu Reloaded, plan 5: what Analyze my PC proposes, and why
@@ -145,6 +148,13 @@ def main(argv: list[str]) -> int:
         stale.append(code)
         if not check and not report:
             path.write_text(new, encoding="utf-8", newline="\n")
+    # a text that ends in a space is followed by another one: the translation keeps it (Japanese and Chinese
+    # write none)
+    glued = [f"{code}: {t!r}" for code in CODES if code not in ("en", "ja", "zh-hans", "zh-hant") for t in texts
+             if t.endswith(" ") and load(code).get(t, " ")[-1:] not in ("", " ")] if check else []
+    if glued:
+        print("the space at the end is missing in " + "; ".join(glued))
+        return 1
     if check and stale:
         print("out of step: " + ", ".join(stale) + " (run scripts/i18n_sync.py)")
         return 1

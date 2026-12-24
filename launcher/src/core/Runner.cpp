@@ -42,6 +42,25 @@ RunnerSpec RunnerSpec::forChannel(const QString& key) const
     return out;
 }
 
+RunnerSpec RunnerSpec::forHistory() const
+{
+    RunnerSpec out = *this;
+    out.prereleaseVersions = true;
+    if (!history.assetPattern.isEmpty())
+        out.assetPattern = history.assetPattern;
+    if (!history.tagPattern.isEmpty()) {
+        out.tagPattern = history.tagPattern;
+    } else if (!tagPattern.isEmpty()) {
+        QStringList all{QStringLiteral("(?:%1)").arg(tagPattern)};
+        for (const Channel& c : channels) {
+            if (!c.tagPattern.isEmpty())
+                all << QStringLiteral("(?:%1)").arg(c.tagPattern);
+        }
+        out.tagPattern = all.join(QLatin1Char('|'));
+    }
+    return out;
+}
+
 QString RunnerSpec::pinnedVersion() const
 {
     if (isLocal())
@@ -88,7 +107,7 @@ QStringList RunnerSpec::requiredTools() const
 
 QString RunnerSpec::precacheUnsupportedReason() const
 {
-    return QStringLiteral("%1 has no shader pre-cache; it builds what it needs while the game runs.").arg(name);
+    return XT("%1 has no shader pre-cache; it builds what it needs while the game runs.").arg(name);
 }
 
 QString RunnerSpec::runtimeProblem() const
@@ -98,7 +117,7 @@ QString RunnerSpec::runtimeProblem() const
     const QString path = QDir(installDir()).filePath(runtimeFile);
     if (QFileInfo::exists(path))
         return {};
-    return QStringLiteral("%1 cannot start on Windows 10 without %2 beside it, and that file is not there. %3")
+    return XT("%1 cannot start on Windows 10 without %2 beside it, and that file is not there. %3")
         .arg(name, QDir::toNativeSeparators(path), runtimeHint);
 }
 
@@ -115,7 +134,7 @@ QString RunnerSpec::notHereReason() const
 {
     if (availableHere())
         return {};
-    return linuxBuild.note.isEmpty() ? QStringLiteral("Runs on Windows only.") : linuxBuild.note;
+    return linuxBuild.note.isEmpty() ? XT("Runs on Windows only.") : linuxBuild.note;
 }
 
 RunnerSpec RunnerSpec::forLinux() const
@@ -214,12 +233,12 @@ QString RunnerSpec::forgeName() const
         return QStringLiteral("GitHub");
     const QString host = QUrl(forge).host();
     const QString alias = forgeAlias(host);
-    return alias.isEmpty() ? host : QStringLiteral("the %1").arg(alias);
+    return alias.isEmpty() ? host : XT("the %1").arg(alias);
 }
 
 QString RunnerSpec::fromLabel() const
 {
-    return source.label.isEmpty() ? QString() : QStringLiteral("From %1").arg(source.label);
+    return source.label.isEmpty() ? QString() : XT("From %1").arg(source.label);
 }
 
 QString RunnerSpec::termsKey() const
@@ -487,7 +506,7 @@ QString RunnerSpec::writeConfig(const QList<QPair<QString, QString>>& values) co
         QDir().mkpath(QFileInfo(to).absolutePath());
         QSaveFile out(to);
         if (!out.open(QIODevice::WriteOnly) || out.write(text.toUtf8()) < 0 || !out.commit())
-            return QStringLiteral("XSEmu Reloaded could not write %1: %2").arg(QDir::toNativeSeparators(to), out.errorString());
+            return XT("XSEmu Reloaded could not write %1: %2").arg(QDir::toNativeSeparators(to), out.errorString());
     }
     if (configFile.isEmpty())
         return {};
@@ -502,14 +521,14 @@ QString RunnerSpec::writeConfig(const QList<QPair<QString, QString>>& values) co
             continue;
         const QString path = QDir::toNativeSeparators(QDir::cleanPath(value));
         if (p.create && !QDir().mkpath(path))
-            return QStringLiteral("XSEmu Reloaded could not create %1.").arg(path);
+            return XT("XSEmu Reloaded could not create %1.").arg(path);
         text += p.key + QStringLiteral(" = ") + quoted(path) + QLatin1Char('\n');
     }
     const QString file = QDir::cleanPath(QDir::fromNativeSeparators(expand(adoptedValue(configFile), values)));
     QDir().mkpath(QFileInfo(file).absolutePath());
     QSaveFile f(file);
     if (!f.open(QIODevice::WriteOnly) || f.write(text.toUtf8()) < 0 || !f.commit())
-        return QStringLiteral("XSEmu Reloaded could not write %1: %2").arg(QDir::toNativeSeparators(file), f.errorString());
+        return XT("XSEmu Reloaded could not write %1: %2").arg(QDir::toNativeSeparators(file), f.errorString());
     return {};
 }
 
@@ -603,12 +622,12 @@ QString RunnerSpec::clearCachesOfOtherVersions() const
         if (throughLink || (!fi.exists() && !fi.isSymLink()))
             continue;
         if (!removeTree(path))
-            return QStringLiteral("XSEmu Reloaded could not empty %1 before the first run of %2 %3. Close anything that has files open in it and try again.")
+            return XT("XSEmu Reloaded could not empty %1 before the first run of %2 %3. Close anything that has files open in it and try again.")
                 .arg(QDir::toNativeSeparators(path), name, version);
     }
     QSaveFile out(marker);
     if (!out.open(QIODevice::WriteOnly) || out.write(version.toUtf8() + '\n') < 0 || !out.commit())
-        return QStringLiteral("XSEmu Reloaded could not write %1: %2").arg(QDir::toNativeSeparators(marker), out.errorString());
+        return XT("XSEmu Reloaded could not write %1: %2").arg(QDir::toNativeSeparators(marker), out.errorString());
     return {};
 }
 
@@ -770,22 +789,22 @@ bool gpuRunsMeshShaders(quint32 vendorId, const QString& gpuName)
 
 QString gpuUploadHeapsProblem(int windowsBuild, quint32 vendorId, const QString& gpuName, GpuUploadHeaps reported)
 {
-    const QString gpu = gpuName.isEmpty() ? QStringLiteral("this PC's GPU") : gpuName;
+    const QString gpu = gpuName.isEmpty() ? XT("this PC's GPU") : gpuName;
     if (reported == GpuUploadHeaps::Supported)
         return {};
     if (reported == GpuUploadHeaps::Unsupported)
-        return QStringLiteral("Direct3D 12 on this PC offers no GPU upload heaps for %1 (resizable BAR is off, or not all of the card's memory is visible through it).").arg(gpu);
+        return XT("Direct3D 12 on this PC offers no GPU upload heaps for %1 (resizable BAR is off, or not all of the card's memory is visible through it).").arg(gpu);
     if (windowsBuild < kUploadHeapsBuild)
-        return windowsBuild > 0 ? QStringLiteral("this PC runs Windows build %1, and GPU upload heaps need Windows 11 24H2 (build %2) or newer.").arg(windowsBuild).arg(kUploadHeapsBuild)
-                                : QStringLiteral("GPU upload heaps need Windows 11 24H2 (build %1) or newer, and this PC's Windows version could not be read.").arg(kUploadHeapsBuild);
+        return windowsBuild > 0 ? XT("this PC runs Windows build %1, and GPU upload heaps need Windows 11 24H2 (build %2) or newer.").arg(windowsBuild).arg(kUploadHeapsBuild)
+                                : XT("GPU upload heaps need Windows 11 24H2 (build %1) or newer, and this PC's Windows version could not be read.").arg(kUploadHeapsBuild);
     if (vendorId != kVendorNvidia)
-        return QStringLiteral("%1 is not a GeForce RTX card.").arg(gpu);
+        return XT("%1 is not a GeForce RTX card.").arg(gpu);
     static const QRegularExpression turing(QStringLiteral("\\bRTX\\s*20\\d\\d\\b|\\bGTX\\s*16\\d\\d\\b|\\bTITAN RTX\\b|\\bQuadro RTX\\b"),
                                            QRegularExpression::CaseInsensitiveOption);
     if (turing.match(gpuName).hasMatch())
-        return QStringLiteral("%1 is an RTX 20 or GTX 16 card, which NVIDIA gives no resizable BAR support.").arg(gpu);
+        return XT("%1 is an RTX 20 or GTX 16 card, which NVIDIA gives no resizable BAR support.").arg(gpu);
     if (!gpuRunsMeshShaders(vendorId, gpuName) || gpuName.contains(QLatin1String("GTX"), Qt::CaseInsensitive))
-        return QStringLiteral("%1 is not a GeForce RTX 30 or newer card.").arg(gpu);
+        return XT("%1 is not a GeForce RTX 30 or newer card.").arg(gpu);
     return {};
 }
 

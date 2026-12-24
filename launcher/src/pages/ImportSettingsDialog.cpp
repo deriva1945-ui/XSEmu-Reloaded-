@@ -237,7 +237,7 @@ void showPreview(QWidget* window, Services& s, const SettingsProfile::Parsed& pa
                         install->setObjectName(QStringLiteral("installRunner"));
                         QObject::connect(install, &Button::clicked, install, [&s, id, install] {
                             const QPointer<Button> button = install;
-                            RunnerUi::withTerms(install->window(), s, id, QStringLiteral("install"), [&s, id, button] {
+                            RunnerUi::withTerms(install->window(), s, id, XT("install"), [&s, id, button] {
                                 // XSEmu Reloaded: a fresh install looks for the newest verified release first
                                 RunnerUi::installWithRefresh(s, id, button, [button](bool ok, const QString& error) {
                                     if (!ok && button)

@@ -25,6 +25,8 @@ public:
     void setTitle(const QString& title);
     void setHeaderSpacing(int iconToTitle, int titleToBody);
     QVBoxLayout* body() const { return m_body; }
+    // under the title and above what scrolls: a search field over a long list
+    QVBoxLayout* top() const { return m_header; }
     void addButton(Button* button, bool left = false);
     void open();
 

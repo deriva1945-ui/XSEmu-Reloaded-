@@ -367,7 +367,8 @@ void TestSavesPage::theSavesShownAreThoseOfThePickedGame()
     QTRY_VERIFY(w.findChild<QWidget*>(slot));
     picker->setCurrentIndex(picker->findData(first.package));
     QTRY_VERIFY(!w.findChild<QWidget*>(slot));
-    QTRY_VERIFY(w.findChild<QWidget*>(QStringLiteral("saveRunner-sandbar")));
+    QTRY_VERIFY(w.findChild<QWidget*>(QStringLiteral("savesNoneYet"))); // the runners without saves share one card
+    QVERIFY(!w.findChild<QWidget*>(QStringLiteral("saveRunner-sandbar")));
 }
 
 // The save history names another PC whose copies, brought back from the cloud folder, are newer than

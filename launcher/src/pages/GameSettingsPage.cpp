@@ -27,6 +27,7 @@
 #include "widgets/Text.h"
 #include "widgets/Toggle.h"
 
+#include <memory>
 #include <QAbstractButton>
 #include <QButtonGroup>
 #include <QDir>
@@ -51,7 +52,6 @@ namespace {
 constexpr int kRowHeight = 72;
 constexpr int kTableRowHeight = 80;
 constexpr int kControlWidth = 160;
-constexpr int kResetWidth = 84;
 
 QString categoryIcon(SettingCategory category)
 {
@@ -276,6 +276,19 @@ enum class TableColumn { Setting, Default, Value, Reset };
 constexpr int kSettingStretch = 3;
 constexpr int kDefaultStretch = 2;
 
+Button* resetButton();
+
+// XSEmu Reloaded: the column of the Reset links, as wide as the word is in the language in use (the
+// link has no frame, so its side padding may be taken in, as the 68 px of the English one do)
+int resetWidth()
+{
+    static const int width = [] {
+        const std::unique_ptr<Button> b(resetButton());
+        return qMax(68, b->sizeHint().width() - 12);
+    }();
+    return width;
+}
+
 QWidget* tableColumn(TableColumn column)
 {
     auto* w = new QWidget;
@@ -288,14 +301,14 @@ QWidget* tableColumn(TableColumn column)
             w->setMaximumWidth(249);
         break;
     case TableColumn::Value: w->setFixedWidth(kControlWidth + 20); break;
-    case TableColumn::Reset: w->setFixedWidth(80); break;
+    case TableColumn::Reset: w->setFixedWidth(resetWidth() + 12); break;
     }
     return w;
 }
 
 Button* resetButton()
 {
-    return new Button(XT("Reset"), Button::Variant::Link, Button::Size::Tiny, QStringLiteral("refresh"));
+    return new Button(XT("Reset"), Button::Variant::Link, Button::Size::Tiny); // XSEmu Reloaded: the word alone, so it fits in every language
 }
 
 // A row with a hairline under it unless it is the last one shown
@@ -348,7 +361,9 @@ public:
         text->setSpacing(3);
         auto* title = new QHBoxLayout;
         title->setSpacing(8);
-        title->addWidget(m_name);
+        // XSEmu Reloaded: the name takes the room there is before it wraps, and the dot stays beside it
+        m_name->setMaximumWidth(m_name->fontMetrics().horizontalAdvance(row.label) + 4);
+        title->addWidget(m_name, 1);
         title->addWidget(m_dot);
         title->addWidget(m_advanced);
         title->addStretch(1);
@@ -361,7 +376,7 @@ public:
         h->addLayout(text, 1);
         h->addWidget(m_control, 0, Qt::AlignVCenter);
         auto* resetBox = new QWidget;
-        resetBox->setFixedWidth(kResetWidth - 16);
+        resetBox->setFixedWidth(resetWidth());
         auto* rh = new QHBoxLayout(resetBox);
         rh->setContentsMargins(0, 0, 0, 0);
         rh->addStretch(1);
@@ -477,7 +492,8 @@ public:
         setCursor(Qt::PointingHandCursor);
         setObjectName(QStringLiteral("modifiedOnly"));
         setText(XT("Modified only"));
-        setFixedSize(196, 40);
+        // XSEmu Reloaded: as wide as its words and the count need, in any language
+        setFixedSize(39 + QFontMetrics(Theme::font(14, 500)).horizontalAdvance(text()) + 10 + 30 + 14, 40);
     }
     void setCount(int count)
     {
@@ -649,6 +665,7 @@ GameSettingsPage::GameSettingsPage(Services& services, QWidget* parent)
     m_search->setHint(XT("Ctrl F"));
     m_search->setFixedHeight(40);
     m_search->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    m_search->setMinimumWidth(140); // XSEmu Reloaded: the smallest window holds Show advanced too
     tools->addWidget(m_search, 1);
     // XSEmu Reloaded: Show advanced, beside Modified only
     auto* ah = new QHBoxLayout(m_advancedBox);

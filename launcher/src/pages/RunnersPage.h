@@ -43,6 +43,7 @@ private:
     QVBoxLayout* m_list;
     QHash<QString, RunnerCard*> m_cards;
     QWidget* m_installedHead;
+    Label* m_noneHere = nullptr; // under it while no runner is installed
     QWidget* m_availableHead;
     Label* m_installedCount;
     Label* m_availableCount;

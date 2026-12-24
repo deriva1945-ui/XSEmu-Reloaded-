@@ -111,7 +111,7 @@ bool unpack(const QString& archive, const QString& into, QString* error)
     p.setProcessChannelMode(QProcess::MergedChannels);
     p.start(cmd.value(0), cmd.mid(1));
     if (!p.waitForStarted(30000))
-        return fail(error, QStringLiteral("Could not start %1 to unpack the mod: %2").arg(cmd.value(0), p.errorString()));
+        return fail(error, XT("Could not start %1 to unpack the mod: %2").arg(cmd.value(0), p.errorString()));
     p.waitForFinished(-1);
     const QString output = QString::fromLocal8Bit(p.readAll());
     if (p.exitStatus() != QProcess::NormalExit || !RunnerInstall::finishedCleanly(cmd, p.exitCode(), output)) {
@@ -253,7 +253,7 @@ std::optional<Mod> ModLibrary::add(const QString& source, const Game& game, cons
     const QFileInfo src(source);
     const bool zip = src.isFile() && src.suffix().compare(QLatin1String("zip"), Qt::CaseInsensitive) == 0;
     if (!src.isDir() && !zip) {
-        fail(error, QStringLiteral("Choose a .zip file or a folder."));
+        fail(error, XT("Choose a .zip file or a folder."));
         return std::nullopt;
     }
     if (!game.isValid()) {

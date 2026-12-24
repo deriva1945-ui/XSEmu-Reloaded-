@@ -773,7 +773,7 @@ RunnerManager::Status RunnerManager::status(const QString& id) const
         s.error = spec->retired()
             ? XT("Some files of %1 were left in %2. %1 can no longer be installed; uninstall to delete them.")
                   .arg(spec->name, QDir::toNativeSeparators(Paths::runnerDir(id)))
-            : m_errors.value(id, QStringLiteral("Some files of %1 were left in %2. Install it again over them, or uninstall to delete them.")
+            : m_errors.value(id, XT("Some files of %1 were left in %2. Install it again over them, or uninstall to delete them.")
                                      .arg(spec->name, QDir::toNativeSeparators(Paths::runnerDir(id))));
     } else if (!rec.isEmpty()) {
         s.state = s.updateVersion.isEmpty() ? State::Installed : State::UpdateAvailable;
@@ -1279,7 +1279,13 @@ bool RunnerManager::isPinnedRelease(const RunnerSpec& spec, const RunnerUpdate::
 
 QString RunnerManager::unverifiedRefusal(const RunnerSpec& spec, const RunnerUpdate::Entry& version)
 {
-    if (!spec.requireSha256 || version.kind != RunnerUpdate::Kind::Release || version.verified() || isPinnedRelease(spec, version))
+    if (version.kind == RunnerUpdate::Kind::Release && spec.history.unavailable.contains(version.tag))
+        return XT("%1 %2 needs other files than the ones this launcher downloads for it, so it cannot be installed from here.").arg(spec.name, version.tag);
+    if (!spec.requireSha256 || version.kind != RunnerUpdate::Kind::Release || isPinnedRelease(spec, version)
+        || (version.verified() && (!version.pinned || spec.history.assetSha256.contains(version.tag))))
+        return {};
+    // XSEmu Reloaded: its own home's versions from before it published SHA-256s, picked by hand after a warning
+    if (spec.history.unverified && !version.pinned && version.from.isEmpty() && version.sumsUrl.isEmpty())
         return {};
     return XT("%1 %2 publishes no SHA-256 from %1's own home to check its download against, so it is not installed: %1 is only installed from releases that can be checked.")
         .arg(spec.name, version.tag);
@@ -1310,7 +1316,8 @@ RunnerSpec RunnerManager::specForEntry(const RunnerSpec& spec, const RunnerUpdat
     chosen.assetUrl = version.assetUrl;
     // empty when the release published no digest: the dialog says Unverified and the install unpacks
     // and checks the program before it replaces anything
-    chosen.assetSha256 = version.sha256;
+    // (XSEmu Reloaded: a version the catalog knows is held to the catalog's, wherever it was found)
+    chosen.assetSha256 = spec.history.assetSha256.value(version.tag, version.pinned ? QString() : version.sha256);
     // with nothing to check a copy against, the release comes only from where it was found
     if (chosen.assetSha256.isEmpty())
         chosen.mirrors.clear();
@@ -1410,6 +1417,11 @@ bool RunnerManager::startInstall(const QString& id, const RunnerSpec& chosen, QS
             }
             VodkaVersions::keepSettings(Paths::runnerDir(id), was);
         }
+    } else if (id == QLatin1String("vodka-rdna")) {
+        // the same files; its versions' shader caches are not in the list, so none is copied
+        const QString was = status(id).installedVersion;
+        if (!was.isEmpty() && was.compare(chosen.releaseTag, Qt::CaseInsensitive) != 0)
+            VodkaVersions::keepSettings(Paths::runnerDir(id), was);
     }
     m_errors.remove(id);
     m_taskId = id;
@@ -1463,7 +1475,7 @@ bool RunnerManager::startInstall(const QString& id, const RunnerSpec& chosen, QS
                 // the old copy still works: keep running it from where it was
                 m_settings->setRunnerLocation(id, rebuild.previous);
                 if (!cancelled)
-                    m_errors.insert(id, QStringLiteral("%1 It still runs from %2.").arg(why, QDir::toNativeSeparators(rebuild.oldDir)));
+                    m_errors.insert(id, XT("%1 It still runs from %2.").arg(why, QDir::toNativeSeparators(rebuild.oldDir)));
             }
             emit relocated(id, ok, ok || cancelled ? QString() : m_errors.value(id));
         }
@@ -1842,7 +1854,7 @@ bool RunnerManager::adopt(const RunnerDetect::Install& found, Adoption how, QStr
                     }
                 }
                 if (!cancelled)
-                    self->m_errors.insert(id, QStringLiteral("Could not copy %1 into XSEmu: %2").arg(QDir::toNativeSeparators(folder), reason));
+                    self->m_errors.insert(id, XT("Could not copy %1 into XSEmu: %2").arg(QDir::toNativeSeparators(folder), reason));
             }
             self->m_copy.reset();
             self->m_sizes.remove(id);
