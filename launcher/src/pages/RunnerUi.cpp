@@ -933,7 +933,13 @@ void openVersionPicker(QWidget* window, Services& s, const QString& runnerId)
     list->setContentsMargins(0, 0, 0, 0);
     list->setSpacing(6);
     list->setAlignment(Qt::AlignTop);
-    d->body()->addWidget(holder);
+    // the dialog keeps its size while a long list is narrowed: the frame's row has a least height of its own.
+    // The rows' own height is the layout's to know: a row added while the dialog is open is not shown yet, and
+    // measured then it counts for nothing, which left them all on top of each other.
+    auto* frame = new QGridLayout;
+    frame->setContentsMargins(0, 0, 0, 0);
+    frame->addWidget(holder, 0, 0);
+    d->body()->addLayout(frame);
 
     auto* close = new Button(XT("Close"), Button::Variant::Secondary, Button::Size::Small);
     QObject::connect(close, &Button::clicked, d, &Dialog::dismiss);
@@ -943,7 +949,7 @@ void openVersionPicker(QWidget* window, Services& s, const QString& runnerId)
     QObject::connect(refresh, &Button::clicked, d, [&updates, spec] { updates.fetchVersions(spec); });
     d->addButton(refresh, true);
 
-    auto rebuild = [&s, d, holder, list, tools, search, kind, note, refresh, window, runnerId, spec, forge] {
+    auto rebuild = [&s, d, frame, list, tools, search, kind, note, refresh, window, runnerId, spec, forge] {
         while (QLayoutItem* item = list->takeAt(0)) {
             if (QWidget* w = item->widget())
                 w->deleteLater();
@@ -985,8 +991,7 @@ void openVersionPicker(QWidget* window, Services& s, const QString& runnerId)
             none->setObjectName(QStringLiteral("versionPickerNone"));
             list->addWidget(none);
         }
-        // the dialog keeps its size while the list is narrowed; never less than its rows, which would squash them
-        holder->setMinimumHeight(qMax(longList ? 340 : 0, list->minimumSize().height()));
+        frame->setRowMinimumHeight(0, longList ? 340 : 0);
         QStringList parts;
         if (!versions.isEmpty())
             parts << (shown == versions.size() ? XT("%1 versions").arg(shown) : XT("%1 of %2 versions").arg(shown).arg(versions.size()));

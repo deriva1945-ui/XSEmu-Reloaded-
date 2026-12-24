@@ -29,6 +29,9 @@
 #include <QLabel>
 #include <QPointer>
 #include <QProcess>
+#include <QRegularExpression>
+#include <QScrollArea>
+#include <QScrollBar>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTcpServer>
@@ -37,6 +40,7 @@
 #include <QTest>
 #include <QUrl>
 
+#include <algorithm>
 #include <memory>
 
 namespace {
@@ -278,6 +282,7 @@ private slots:
     void eachCardSaysWhereItsRunnerComesFromAndOnlyAForgeIsAskedForVersions();
     void theCheckButtonFollowsTheFirstInstall();
     void theCardPicksAVersionAndRollsBack();
+    void aLongVersionListKeepsItsRowsWhole();
     void theConfirmationInstallsOnlyTheVersionItShowed();
     void aReinstallShowsTheTargetItWillInstall();
     void aRepairKeepsTheInstalledRelease();
@@ -1347,6 +1352,59 @@ void TestRunnerUpdate::theCardPicksAVersionAndRollsBack()
     QVERIFY(rollback->isVisibleTo(card));
     QTRY_COMPARE(rollback->text(), QStringLiteral("Roll back to v0.2.1"));
     QVERIFY(anyContains(shown(card), QStringLiteral("Put v0.2.0 back.")));
+}
+
+void TestRunnerUpdate::aLongVersionListKeepsItsRowsWhole()
+{
+    m_github.routes.clear();
+    m_github.asked.clear();
+    Services s;
+    s.settings.setFirstLaunchDone(true);
+    MainWindow w(s);
+    w.resize(1280, 800);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+
+    QList<RunnerUpdate::Entry> versions;
+    for (int i = 39; i > 0; --i) {
+        RunnerUpdate::Entry e;
+        e.kind = RunnerUpdate::Kind::Release;
+        e.tag = QStringLiteral("v0.3.%1").arg(i);
+        e.assetName = QStringLiteral("larp-amd-engine.exe");
+        e.assetUrl = QUrl::fromLocalFile(m_engineNew).toString();
+        e.sha256 = QString(64, QLatin1Char('4'));
+        e.publishedAt = QDateTime::currentDateTimeUtc().addDays(i - 40);
+        versions << e;
+    }
+    RunnerUpdate& updates = s.runners.updates();
+    const auto squashed = [&w] {
+        const auto* picker = w.findChild<Dialog*>(QStringLiteral("versionPicker"));
+        QList<QWidget*> rows = picker ? picker->findChildren<QWidget*>(QRegularExpression(QStringLiteral("^version-"))) : QList<QWidget*>();
+        rows.removeIf([picker](const QWidget* row) { return !row->isVisibleTo(picker); });
+        if (rows.size() != 39)
+            return QStringLiteral("%1 rows").arg(rows.size());
+        std::sort(rows.begin(), rows.end(), [](const QWidget* a, const QWidget* b) { return a->y() < b->y(); });
+        for (int i = 1; i < rows.size(); ++i) {
+            if (rows.at(i)->y() <= rows.at(i - 1)->geometry().bottom())
+                return QStringLiteral("%1 lies over %2").arg(rows.at(i)->objectName(), rows.at(i - 1)->objectName());
+        }
+        return QString();
+    };
+
+    // the list arrives while the picker is open, as it does the first time a forge answers
+    updates.simulateForScreenshot({}, QDateTime::currentDateTimeUtc(), {}, {{installId(), {}}});
+    RunnerUi::openVersionPicker(&w, s, installId());
+    QTest::qWait(50);
+    updates.simulateForScreenshot({}, QDateTime::currentDateTimeUtc(), {}, {{installId(), versions}});
+    emit updates.versionsChanged(installId());
+    QTRY_VERIFY2(squashed().isEmpty(), qPrintable(squashed()));
+    // and again when a refresh ends
+    emit updates.versionsChanged(installId());
+    QTRY_VERIFY2(squashed().isEmpty(), qPrintable(squashed()));
+    // what does not fit scrolls
+    auto* body = w.findChild<Dialog*>(QStringLiteral("versionPicker"))->findChild<QScrollArea*>(QStringLiteral("dialogBody"));
+    QVERIFY(body);
+    QTRY_VERIFY(body->verticalScrollBar()->maximum() > 0);
 }
 
 void TestRunnerUpdate::theCheckButtonFollowsTheFirstInstall()
