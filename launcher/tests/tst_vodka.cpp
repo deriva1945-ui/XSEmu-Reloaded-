@@ -99,6 +99,8 @@ private slots:
         QCOMPARE(VodkaVersions::cache(QStringLiteral("v0.7.6"), QStringLiteral("0.7.3")), C::Same);
         QCOMPARE(VodkaVersions::cache(QStringLiteral("v0.7.6"), QStringLiteral("v0.7.6")), C::Same);
         QCOMPARE(VodkaVersions::cache(QStringLiteral("v0.7.1"), QStringLiteral("v0.7.2")), C::Rebuilds);
+        QCOMPARE(VodkaVersions::cache(QStringLiteral("v0.7.6"), QStringLiteral("v0.9.1")), C::Rebuilds); // v0.7.7 translates everything
+        QCOMPARE(VodkaVersions::cache(QStringLiteral("v0.7.7"), QStringLiteral("v0.9.1")), C::Same);
         QCOMPARE(VodkaVersions::cache(QStringLiteral("v0.7.6"), QStringLiteral("v0.7.0")), C::Rebuilds); // going back too
         QCOMPARE(VodkaVersions::cache(QStringLiteral("v0.5.5"), QStringLiteral("v0.6.9")), C::Same);
         QCOMPARE(VodkaVersions::cache(QStringLiteral("v0.5.4"), QStringLiteral("v0.5.5")), C::Rebuilds);

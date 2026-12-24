@@ -71,8 +71,9 @@ Lo que XSEmu Reloaded añade o cambia respecto a XSEmu (lista completa en
 
 - Runner principal, bien cuidado: **larp de LarpCity** para NVIDIA, AMD Radeon e Intel Arc (esta última,
   solo tarjetas de la serie B), con versión fijada, SHA-256 comprobado, actualizar, volver atrás y desinstalar.
-- **VODKA** de skuza (un fork de larp) ya no se puede instalar: GitHub lo retiró en diciembre de 2026 y
-  los sitios de su autor no responden. Si ya lo tienes instalado sigue funcionando, con sus partidas.
+- Alternativa sobre todo para NVIDIA GeForce RTX (AMD Radeon, en modo experimental): **[VODKA](https://git.gtahub.st/github/git.vodka.build--skuza--vodka)**
+  de skuza (un fork de larp), fijado a v0.9.1. GitHub cerró su repositorio en diciembre de 2026, así que
+  se descarga del espejo de la comunidad, siempre con el SHA-256 comprobado. larp sigue siendo el recomendado.
 - **Perfil del driver de NVIDIA** que larp necesita, aplicado con tu confirmación y quitado al
   desinstalar.
 - **NVIDIA Streamline** opcional (generación de fotogramas), descargado del GitHub oficial de NVIDIA
@@ -193,11 +194,11 @@ quieres, Ajustes → **Importar desde XSEmu** copia tus ajustes y partidas.
 </details>
 
 <details>
-<summary><b>¿Por qué solo larp?</b></summary>
+<summary><b>¿Por qué solo larp (y VODKA)?</b></summary>
 
 Para hacer una cosa bien: un runner con versión fijada, comprobado y con todo el diagnóstico pensado
-para él. VODKA, un fork de larp, se queda en la lista para quien ya lo tiene, pero no se puede instalar
-desde que lo retiraron de GitHub. Los demás runners siguen en el XSEmu original.
+para él. VODKA, fork de larp pensado sobre todo para NVIDIA RTX (AMD Radeon, en modo experimental), se
+ofrece como alternativa. Los demás runners siguen en el XSEmu original.
 </details>
 
 <details>
@@ -241,7 +242,7 @@ XSEmu Reloaded existe gracias al trabajo de otras personas. Detalle completo en
 |---|---|---|
 | [XSEmu](https://github.com/zortos293/XSEmu) de **zortos293** y colaboradores | La base: el lanzador completo, su diseño y su código | GPL-3.0-or-later |
 | [larp de LarpCity](https://git.larpcity.xyz/larpcity/larp) | El runner que ejecuta los juegos (no se incluye; se descarga de su propio servidor) | GPL-3.0-or-later |
-| [VODKA](https://github.com/skuza-oss/vodka) de **skuza** | Runner, fork de larp (no se incluye; retirado de GitHub en diciembre de 2026, ya no se puede instalar) | GPL-3.0-or-later |
+| [VODKA](https://git.gtahub.st/github/git.vodka.build--skuza--vodka) de **skuza** | Runner alternativo, sobre todo para NVIDIA RTX (AMD Radeon experimental), fork de larp (no se incluye; se descarga del espejo de la comunidad) | GPL-3.0-or-later |
 | [VIctory](https://github.com/Marvisak/VIctory) de **Marvisak**, [Darner](https://github.com/tyr0nsur/Darner) y [XCL](https://github.com/xcl-dev/xcl) | Los proyectos de los que parten larp y XSEmu | Ver cada proyecto |
 | [ScriptHook VI](https://github.com/modpapi/scripthook-vi) de **modpapi** y su NativeDB | El cargador del mod menu | GPL-3.0-or-later; NativeDB CC BY 4.0 |
 | AlicuecanoV6 de **Alicuecano** | El mod menu opcional ([código](mods/fuentes)) | GPL-3.0-or-later |

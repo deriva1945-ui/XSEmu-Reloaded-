@@ -9,10 +9,11 @@ repository already holds. Nothing is downloaded and no network is used.
     launcher can say whether going from one version to another keeps the cache;
   - minVersion: the oldest version VODKA's own launcher offers;
   - settings: the keys of the game's settings.ini that have a LARP_* variable the launcher sets,
-    from VODKA 0.7.x's own settings.ini (its comments name the variable and the values);
+    from VODKA 0.9.1's own settings.ini (its comments name the variable and the values);
   - keys: every key of that settings.ini with the values its comment lists, and for the [picture] ones
     its label (the comment's first words). The text is scripts/data/vodka-settings-template.ini, a copy of
-    the file VODKA writes with every value at `default`. A key with no comment is left out; descriptions
+    the file VODKA 0.9.1 writes with every value at `default`, made from its source (game_settings.rs and
+    panels.rs). A key with no comment is left out, and so are the ones in NOT_INSTALLED; descriptions
     are not kept, so the launcher shows nothing VODKA did not say.
 
 Versions other than the pinned one are not listed: their sha256 lists are not in the repository, so
@@ -33,12 +34,15 @@ OUT = os.path.join(HERE, "..", "runners", "vodka-versions.json")
 TEMPLATE = os.path.join(HERE, "data", "vodka-settings-template.ini")
 
 MIN_VERSION = "0.4.15"
-CACHE_EPOCHS = ["0.5.0", "0.5.5", "0.7.0", "0.7.1", "0.7.2"]
+CACHE_EPOCHS = ["0.5.0", "0.5.5", "0.7.0", "0.7.1", "0.7.2", "0.7.7"]  # 0.9.0 translates again only what changed: the cache is kept
 SETTINGS_SINCE = "0.7.2"
 SETTINGS = [
     {"variable": "LARP_FRAME_RATE", "file": "settings.ini", "section": "picture", "key": "frame_rate",
-     "values": ["20", "30", "40", "60"]},
+     "values": ["20", "30", "40", "60", "120"]},
 ]
+# Settings that do nothing without files the launcher does not fetch (the DLSS neural rendering models and
+# nvngx_latewarp.dll): not shown until the catalog's fetches bring them in
+NOT_INSTALLED = ("neural_rendering", "frame_warp")
 
 
 def parse_template(text):
@@ -51,7 +55,9 @@ def parse_template(text):
             comment.append(line[1:].strip())
         elif re.match(r"\w+\s*=", line):
             key = re.match(r"(\w+)", line).group(1)
-            if len(comment) >= 2 and comment[1].startswith("Values:"):
+            if key.startswith(NOT_INSTALLED):
+                pass
+            elif len(comment) >= 2 and comment[1].startswith("Values:"):
                 listed = re.split(r"\.\s", comment[1][len("Values:"):].strip(), maxsplit=1)[0]
                 values = [v.strip() for v in listed.rstrip(".").split(",") if v.strip()]
                 if any(" to " in v for v in values):

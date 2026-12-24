@@ -332,7 +332,7 @@ class Check(unittest.TestCase):
         self.assertFalse(ours["releaseTag"].startswith("amd-"), ours["releaseTag"])
 
     def test_our_vodka_lists_its_runtimes_script(self):
-        # XSEmu Reloaded: get-runtimes.ps1 is pinned (the same file at v0.7.5 and v0.7.6); vodka.exe is
+        # XSEmu Reloaded: get-runtimes.ps1 is pinned (the same file from v0.7.5 to v0.9.1); vodka.exe is
         # not, so the pin can move to another release without a hash of the old one left behind
         vodka = runner(runner_catalog.load(), "vodka")
         self.assertEqual(vodka.get("fetchLists"), ["scripts/get-runtimes.ps1"])

@@ -147,7 +147,7 @@ private slots:
     void everyBuiltInSwitchAndChoiceNamesAKnownCategory();
     void categoryLabelsAreTheEnglishKeys();
     void termsKeyIgnoresTheNote();
-    void theRealVodkaCarriesItsV075Switches();
+    void theRealVodkaCarriesItsV091Switches();
     void everyRealSwitchAndChoiceHasACategory();
 
 private:
@@ -221,8 +221,8 @@ void TestRunnerCatalog::theRealCatalogHasLarpForNvidiaAmdAndArcOnly()
     QVERIFY(amd.setup.isEmpty());
 }
 
-// XSEmu Reloaded (2026-12-11): VODKA, skuza's larp fork for NVIDIA RTX cards, pinned to its v0.7.6
-// release with the third-party files its own launcher fetches; marked for NVIDIA after larp, so larp
+// XSEmu Reloaded (2026-12-11): VODKA, skuza's larp fork for NVIDIA RTX cards, pinned to its v0.9.1
+// release (read from the mirror's copy while the author's new home is empty) with the third-party files its own launcher fetches; marked for NVIDIA after larp, so larp
 // stays the pick, and its driver profile is the launcher's own step, whose list holds vodka.exe.
 void TestRunnerCatalog::theRealCatalogOffersVodkaForNvidiaAfterLarp()
 {
@@ -234,20 +234,21 @@ void TestRunnerCatalog::theRealCatalogOffersVodkaForNvidiaAfterLarp()
     QVERIFY(at("vodka") != real.runners.end());
     QVERIFY(at("larp") < at("vodka")); // the first NVIDIA runner is the recommended one
     const RunnerSpec& vodka = *at("vodka");
-    QCOMPARE(vodka.repo, QStringLiteral("skuza-oss/vodka"));
-    QVERIFY(vodka.fromGitHub() && vodka.assetUrl.isEmpty());
+    // its author's new home first, then the copy that holds the pinned release today
+    QCOMPARE(vodka.repo, QStringLiteral("skuza/vodka"));
+    QVERIFY(!vodka.fromGitHub() && vodka.assetUrl.isEmpty());
+    QCOMPARE(vodka.downloadUrls(), (QStringList{QStringLiteral("https://git.gtahub.st/skuza/vodka/releases/download/v0.9.1/vodka-win64.zip"),
+                                                QStringLiteral("https://git.gtahub.st/github/git.vodka.build--skuza--vodka/releases/download/v0.9.1/vodka-win64.zip")}));
     QCOMPARE(vodka.licence, QStringLiteral("GPL-3.0-or-later"));
-    QCOMPARE(vodka.releaseTag, QStringLiteral("v0.7.6"));
+    QCOMPARE(vodka.releaseTag, QStringLiteral("v0.9.1"));
     QCOMPARE(vodka.assetName, QStringLiteral("vodka-win64.zip"));
-    QCOMPARE(vodka.assetSha256, QStringLiteral("7424562edf1573cb1d5254295c37c36cba9babbf3b1a753a00c5515a9a706b72"));
+    QCOMPARE(vodka.assetSha256, QStringLiteral("4d03d6493c246b33a69490f38fe852b56cd525ea1ff137b9d4b28b870410e068"));
     QVERIFY(vodka.requireSha256);
-    QVERIFY(vodka.ownsTag(QStringLiteral("v0.7.6")));
+    QVERIFY(vodka.ownsTag(QStringLiteral("v0.9.1")));
     QCOMPARE(vodka.executable, QStringLiteral("vodka.exe")); // the zip has no top folder; vodka-launcher.exe is not run
     QCOMPARE(vodka.launchArgs, (QStringList{QStringLiteral("run"), QStringLiteral("{gameExe}"), QStringLiteral("--execute"), QStringLiteral("--console"), QStringLiteral("{console}")}));
-    // its home is gone: nothing installs it any more and it is recommended for nothing
-    QVERIFY(vodka.retired() && !vodka.withdrawn.isEmpty());
-    QVERIFY(vodka.retiredReason().contains(vodka.withdrawn));
-    QCOMPARE(vodka.recommendFor, RunnerSpec::Vendor::Any);
+    QVERIFY(!vodka.retired());
+    QCOMPARE(vodka.recommendFor, RunnerSpec::Vendor::Nvidia);
 
     // the third-party files the package leaves to its own launcher, each pinned, in the folders vodka.exe reads
     QSet<QString> places;
@@ -1812,10 +1813,10 @@ void TestRunnerCatalog::termsKeyIgnoresTheNote()
     QVERIFY(a.termsKey() != b.termsKey());
 }
 
-// Our VODKA entry carries every switch and choice of upstream's (catalog v0.7.8, VODKA v0.7.5, all read
-// by v0.7.6 too), keeps rtOff (v0.7.6 still reads LARP_RT), no longer sets LARP_SHADER_REPLACE and
-// clears every LARP_* name upstream's does
-void TestRunnerCatalog::theRealVodkaCarriesItsV075Switches()
+// Our VODKA entry carries every switch and choice of v0.9.1, keeps rtOff (v0.9.1 still reads LARP_RT),
+// never sets LARP_SHADER_REPLACE and clears every LARP_* name upstream's does. The rain fix is a choice
+// since v0.9.x, and the performance overlay a setting of the F10 file.
+void TestRunnerCatalog::theRealVodkaCarriesItsV091Switches()
 {
     const RunnerCatalog real = RunnerCatalog::parse(readFile(QStringLiteral(XSEMU_REAL_RUNNER_CATALOG_FILE)));
     QVERIFY2(real.usable(), qPrintable(real.error));
@@ -1835,9 +1836,11 @@ void TestRunnerCatalog::theRealVodkaCarriesItsV075Switches()
         options << o.key;
     for (const RunnerSpec::Setting& s : vodka->settings)
         settings << s.key;
-    for (const char* key : {"hidePipelineBanner", "vsync", "weatherFix", "rainFix", "dsSdl", "rtOff"})
+    for (const char* key : {"hidePipelineBanner", "vsync", "weatherFix", "dsSdl", "rtOff", "int8FrameGen", "noLetterbox", "steadierSound"})
         QVERIFY2(options.contains(QLatin1String(key)), key);
-    for (const char* key : {"tearing", "asyncCompute", "gameLanguage"})
+    for (const char* key : {"rainFix", "perfOverlay"})
+        QVERIFY2(!options.contains(QLatin1String(key)), key);
+    for (const char* key : {"tearing", "asyncCompute", "gameLanguage", "rainFixMode", "dlssPreset"})
         QVERIFY2(settings.contains(QLatin1String(key)), key);
     const auto setting = [vodka](const char* key) {
         for (const RunnerSpec::Setting& s : vodka->settings)
@@ -1847,12 +1850,13 @@ void TestRunnerCatalog::theRealVodkaCarriesItsV075Switches()
     };
     for (const char* size : {"3840x2400", "3440x1440", "2560x1600", "1920x1200", "1680x1050", "1280x800"})
         QVERIFY2(setting("resolution").values.contains(QLatin1String(size)), size);
-    QVERIFY(setting("frameRate").values.contains(QStringLiteral("20")));
+    for (const char* rate : {"20", "120"})
+        QVERIFY2(setting("frameRate").values.contains(QLatin1String(rate)), rate);
     for (const RunnerSpec::Option& o : vodka->options) {
         if (o.key == QLatin1String("rtOff"))
             QCOMPARE(o.category, SettingCategory::Graphics);
     }
-    // get-runtimes.ps1 is the same file at v0.7.5 and v0.7.6, so its pin holds across the pin move
+    // get-runtimes.ps1 is the same file from v0.7.5 to v0.9.1, so its pin holds across the pin move
     bool runtimesScript = false;
     for (const auto& [file, sha] : vodka->fileSha256) {
         if (file == QLatin1String("scripts/get-runtimes.ps1"))

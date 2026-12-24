@@ -6,7 +6,8 @@
     "0.5.5",
     "0.7.0",
     "0.7.1",
-    "0.7.2"
+    "0.7.2",
+    "0.7.7"
   ],
   "settingsSince": "0.7.2",
   "settings": [
@@ -19,7 +20,8 @@
         "20",
         "30",
         "40",
-        "60"
+        "60",
+        "120"
       ]
     }
   ],
@@ -45,6 +47,110 @@
       "label": "HDR10"
     },
     {
+      "key": "hdr_peak_brightness",
+      "section": "picture",
+      "values": [
+        "default",
+        "400",
+        "500",
+        "600",
+        "700",
+        "800",
+        "900",
+        "1000",
+        "1100",
+        "1200",
+        "1300",
+        "1400",
+        "1500",
+        "1600",
+        "1700",
+        "1800",
+        "1900",
+        "2000",
+        "2500",
+        "3000",
+        "4000"
+      ],
+      "label": "HDR peak brightness"
+    },
+    {
+      "key": "hdr_black_level",
+      "section": "picture",
+      "values": [
+        "default",
+        "0",
+        "5",
+        "10",
+        "15",
+        "20",
+        "25",
+        "30",
+        "35",
+        "40",
+        "45",
+        "50",
+        "55",
+        "60",
+        "65",
+        "70",
+        "75",
+        "80",
+        "85",
+        "90",
+        "95",
+        "100"
+      ],
+      "label": "HDR black level"
+    },
+    {
+      "key": "hdr_brightness",
+      "section": "picture",
+      "values": [
+        "default",
+        "0",
+        "5",
+        "10",
+        "15",
+        "20",
+        "25",
+        "30",
+        "35",
+        "40",
+        "45",
+        "50",
+        "55",
+        "60",
+        "65",
+        "70",
+        "75",
+        "80",
+        "85",
+        "90",
+        "95",
+        "100"
+      ],
+      "label": "HDR brightness"
+    },
+    {
+      "key": "hdr_paper_white",
+      "section": "picture",
+      "values": [
+        "default",
+        "80",
+        "100",
+        "120",
+        "150",
+        "180",
+        "203",
+        "250",
+        "300",
+        "400",
+        "500"
+      ],
+      "label": "HDR HUD brightness"
+    },
+    {
       "key": "frame_rate",
       "section": "picture",
       "values": [
@@ -52,9 +158,20 @@
         "20",
         "30",
         "40",
-        "60"
+        "60",
+        "120"
       ],
       "label": "Frame-rate cap"
+    },
+    {
+      "key": "frame_pacing",
+      "section": "picture",
+      "values": [
+        "default",
+        "off",
+        "on"
+      ],
+      "label": "Smooth frame pacing"
     },
     {
       "key": "upscaler",
@@ -107,9 +224,10 @@
       "values": [
         "default",
         "rcas",
-        "cas"
+        "cas",
+        "nis"
       ],
-      "label": "DLSS sharpener"
+      "label": "Sharpening filter"
     },
     {
       "key": "ray_reconstruction",
@@ -120,6 +238,16 @@
         "on"
       ],
       "label": "Ray Reconstruction"
+    },
+    {
+      "key": "raw_reflections",
+      "section": "picture",
+      "values": [
+        "default",
+        "off",
+        "on"
+      ],
+      "label": "Raw reflections"
     },
     {
       "key": "frame_generation",
@@ -167,6 +295,37 @@
       "label": "Texture detail"
     },
     {
+      "key": "texture_sharpness",
+      "section": "picture",
+      "values": [
+        "default",
+        "sharp",
+        "soft",
+        "off"
+      ],
+      "label": "Texture sharpness"
+    },
+    {
+      "key": "anisotropic_filtering",
+      "section": "picture",
+      "values": [
+        "default",
+        "off",
+        "on"
+      ],
+      "label": "16x anisotropic filtering"
+    },
+    {
+      "key": "full_reflections",
+      "section": "picture",
+      "values": [
+        "default",
+        "off",
+        "on"
+      ],
+      "label": "Full-detail reflections"
+    },
+    {
       "key": "depth_of_field",
       "section": "picture",
       "values": [
@@ -185,6 +344,25 @@
         "on"
       ],
       "label": "First-person view"
+    },
+    {
+      "key": "first_person_fov",
+      "section": "picture",
+      "values": [],
+      "label": "First-person FOV"
+    },
+    {
+      "key": "color_filter",
+      "section": "picture",
+      "values": [
+        "default",
+        "0%",
+        "25%",
+        "50%",
+        "75%",
+        "100%"
+      ],
+      "label": "Colour filter"
     },
     {
       "key": "vignette",
@@ -368,6 +546,216 @@
         "4"
       ],
       "label": "Sync interval"
+    },
+    {
+      "key": "rain_fix",
+      "section": "picture",
+      "values": [
+        "default",
+        "off",
+        "on"
+      ],
+      "label": "Rain Fix override (F10)"
+    },
+    {
+      "key": "menu_key",
+      "section": "picture",
+      "values": [
+        "default",
+        "f1",
+        "f2",
+        "f3",
+        "f4",
+        "f10"
+      ],
+      "label": "Settings menu key"
+    },
+    {
+      "key": "first_person_key",
+      "section": "picture",
+      "values": [
+        "default",
+        "f7",
+        "off"
+      ],
+      "label": "First-person key"
+    },
+    {
+      "key": "perf_overlay",
+      "section": "picture",
+      "values": [
+        "default",
+        "off",
+        "simple",
+        "full"
+      ],
+      "label": "Performance overlay"
+    },
+    {
+      "key": "panel_scale",
+      "section": "picture",
+      "values": [
+        "default",
+        "75%",
+        "100%",
+        "125%",
+        "150%",
+        "200%"
+      ],
+      "label": "Performance overlay size"
+    },
+    {
+      "key": "panel_key",
+      "section": "picture",
+      "values": [
+        "default",
+        "f1",
+        "f2",
+        "f3",
+        "f4",
+        "f5",
+        "f6",
+        "f7",
+        "f8",
+        "f9",
+        "f11",
+        "f12",
+        "insert",
+        "home",
+        "end",
+        "pageup",
+        "pagedown",
+        "pause",
+        "scrolllock",
+        "printscreen",
+        "off"
+      ],
+      "label": "Performance overlay key"
+    },
+    {
+      "key": "perf_alerts",
+      "section": "picture",
+      "values": [
+        "default",
+        "auto",
+        "always",
+        "off"
+      ],
+      "label": "Perf Alerts"
+    },
+    {
+      "key": "left_stick_sensitivity",
+      "section": "picture",
+      "values": [
+        "default",
+        "25%",
+        "50%",
+        "60%",
+        "70%",
+        "80%",
+        "90%",
+        "100%",
+        "110%",
+        "120%",
+        "130%",
+        "140%",
+        "150%",
+        "175%",
+        "200%"
+      ],
+      "label": "Left stick sensitivity"
+    },
+    {
+      "key": "left_stick_curve",
+      "section": "picture",
+      "values": [
+        "default",
+        "linear",
+        "quadratic"
+      ],
+      "label": "Left stick curve"
+    },
+    {
+      "key": "right_stick_sensitivity",
+      "section": "picture",
+      "values": [
+        "default",
+        "25%",
+        "50%",
+        "60%",
+        "70%",
+        "80%",
+        "90%",
+        "100%",
+        "110%",
+        "120%",
+        "130%",
+        "140%",
+        "150%",
+        "175%",
+        "200%"
+      ],
+      "label": "Right stick sensitivity"
+    },
+    {
+      "key": "right_stick_curve",
+      "section": "picture",
+      "values": [
+        "default",
+        "linear",
+        "quadratic"
+      ],
+      "label": "Right stick curve"
+    },
+    {
+      "key": "panel_position",
+      "section": "picture",
+      "values": [
+        "default",
+        "top-left",
+        "top-right",
+        "bottom-left",
+        "bottom-right"
+      ],
+      "label": "Performance overlay position"
+    },
+    {
+      "key": "menu_scale",
+      "section": "picture",
+      "values": [
+        "default",
+        "75%",
+        "80%",
+        "85%",
+        "90%",
+        "95%",
+        "100%",
+        "105%",
+        "110%",
+        "115%"
+      ],
+      "label": "Settings menu size"
+    },
+    {
+      "key": "overlay_opacity",
+      "section": "picture",
+      "values": [
+        "default",
+        "40%",
+        "45%",
+        "50%",
+        "55%",
+        "60%",
+        "65%",
+        "70%",
+        "75%",
+        "80%",
+        "85%",
+        "90%",
+        "95%",
+        "100%"
+      ],
+      "label": "Overlay opacity"
     },
     {
       "key": "desired_fps",
@@ -1287,10 +1675,10 @@
     }
   ],
   "versions": {
-    "v0.7.6": {
+    "v0.9.1": {
       "asset": {
         "name": "vodka-win64.zip",
-        "sha256": "7424562edf1573cb1d5254295c37c36cba9babbf3b1a753a00c5515a9a706b72"
+        "sha256": "4d03d6493c246b33a69490f38fe852b56cd525ea1ff137b9d4b28b870410e068"
       },
       "fetchLists": {
         "scripts/get-runtimes.ps1": "ba11ad8e0df025809f53a8430f3a46ba0d16d83bb72892432857b888b22389d2"

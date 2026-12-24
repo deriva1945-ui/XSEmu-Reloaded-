@@ -1,0 +1,519 @@
+#1
+es: El paquete de versión de su autor, sin modificar y comprobado con su SHA-256. GitHub cerró su repositorio en diciembre de 2026, así que se descarga del espejo de la comunidad. Lo que el paquete no trae (el Agility SDK de Microsoft, SDL3, DLSS, Streamline, el acelerador DLSS INT8, MFG Unlocker, FSR y XeSS) viene de cada editor, con los SHA-256 que fija su autor y con su propia licencia: unos 735 MB la primera vez. Incluye shaders de reemplazo compilados a partir de archivos del juego. Necesita una tarjeta NVIDIA RTX o AMD Radeon RX 6000 o posterior con 8 GB de memoria de vídeo o más; el soporte de AMD es experimental. En una tarjeta NVIDIA necesita un heap de shaders mayor en el controlador: XSEmu Reloaded lo comprueba antes de cada Jugar y lo aplica cuando lo aceptas.
+fr: Le paquet publié par son auteur, inchangé et vérifié par son SHA-256. GitHub a fermé son dépôt en décembre 2026 : il est donc téléchargé depuis le miroir de la communauté. Ce que le paquet ne contient pas (l'Agility SDK de Microsoft, SDL3, DLSS, Streamline, l'accélérateur DLSS INT8, MFG Unlocker, FSR et XeSS) vient de chaque éditeur, avec les SHA-256 fixés par son auteur et sous sa propre licence : environ 735 Mo la première fois. Il contient des shaders de remplacement compilés à partir de fichiers du jeu. Il faut une carte NVIDIA RTX ou AMD Radeon RX 6000 ou plus récente avec au moins 8 Go de mémoire vidéo ; la prise en charge d'AMD est expérimentale. Sur une carte NVIDIA, il lui faut un tas de shaders plus grand dans le pilote : XSEmu Reloaded le vérifie avant chaque lancement et l'applique une fois que vous acceptez.
+de: Das Veröffentlichungspaket des Autors, unverändert und per SHA-256 geprüft. GitHub hat sein Repository im Dezember 2026 geschlossen, daher wird es vom Community-Spiegel geladen. Was im Paket fehlt (Microsofts Agility SDK, SDL3, DLSS, Streamline, der DLSS-INT8-Beschleuniger, MFG Unlocker, FSR und XeSS), kommt vom jeweiligen Herausgeber, mit den vom Autor festgelegten SHA-256-Werten und unter eigener Lizenz: beim ersten Mal etwa 735 MB. Es enthält kompilierte Ersatz-Shader, die aus Spieldateien erstellt wurden. Nötig ist eine NVIDIA RTX oder AMD Radeon RX 6000 oder neuer mit mindestens 8 GB Videospeicher; die AMD-Unterstützung ist experimentell. Auf einer NVIDIA-Karte braucht es einen größeren Shader-Heap im Treiber: XSEmu Reloaded prüft ihn vor jedem Spielstart und setzt ihn, sobald du zustimmst.
+it: Il pacchetto pubblicato dal suo autore, non modificato e verificato con il suo SHA-256. GitHub ha chiuso il suo repository a dicembre 2026, quindi viene scaricato dal mirror della comunità. Ciò che il pacchetto non contiene (l'Agility SDK di Microsoft, SDL3, DLSS, Streamline, l'acceleratore DLSS INT8, MFG Unlocker, FSR e XeSS) arriva da ciascun editore, con gli SHA-256 fissati dal suo autore e con la propria licenza: circa 735 MB la prima volta. Include shader sostitutivi compilati a partire da file del gioco. Serve una scheda NVIDIA RTX o AMD Radeon RX 6000 o successiva con almeno 8 GB di memoria video; il supporto AMD è sperimentale. Su una scheda NVIDIA serve un heap degli shader più grande nel driver: XSEmu Reloaded lo controlla prima di ogni avvio e lo imposta quando accetti.
+pt: O pacote de lançamento do autor, sem modificações e conferido pelo SHA-256. O GitHub fechou o repositório dele em dezembro de 2026, então o download vem do espelho da comunidade. O que o pacote não traz (o Agility SDK da Microsoft, SDL3, DLSS, Streamline, o acelerador DLSS INT8, MFG Unlocker, FSR e XeSS) vem de cada editor, com os SHA-256 fixados pelo autor e sob sua própria licença: cerca de 735 MB na primeira vez. Inclui shaders substitutos compilados a partir de arquivos do jogo. Precisa de uma placa NVIDIA RTX ou AMD Radeon RX 6000 ou mais nova com 8 GB de memória de vídeo ou mais; o suporte a AMD é experimental. Em uma placa NVIDIA, precisa de um heap de shaders maior no driver: o XSEmu Reloaded verifica isso antes de cada Jogar e aplica quando você concorda.
+pl: Pakiet wydania od autora, niezmieniony i sprawdzony sumą SHA-256. GitHub zamknął jego repozytorium w grudniu 2026, więc jest pobierany z serwera lustrzanego społeczności. To, czego pakiet nie zawiera (Agility SDK Microsoftu, SDL3, DLSS, Streamline, akcelerator DLSS INT8, MFG Unlocker, FSR i XeSS), pochodzi od poszczególnych wydawców, z sumami SHA-256 ustalonymi przez autora i na własnych licencjach: około 735 MB za pierwszym razem. Zawiera skompilowane shadery zastępcze utworzone z plików gry. Wymaga karty NVIDIA RTX albo AMD Radeon RX 6000 lub nowszej z co najmniej 8 GB pamięci wideo; obsługa AMD jest eksperymentalna. Na karcie NVIDIA potrzebuje większej sterty shaderów w sterowniku: XSEmu Reloaded sprawdza ją przed każdym uruchomieniem gry i ustawia, gdy się zgodzisz.
+ru: Пакет выпуска от автора, без изменений, проверенный по SHA-256. GitHub закрыл его репозиторий в декабре 2026 года, поэтому он загружается с зеркала сообщества. То, чего в пакете нет (Agility SDK от Microsoft, SDL3, DLSS, Streamline, ускоритель DLSS INT8, MFG Unlocker, FSR и XeSS), берётся у каждого издателя, с SHA-256, которые закрепил автор, и под собственной лицензией: в первый раз около 735 МБ. Содержит скомпилированные шейдеры замены, созданные из файлов игры. Нужна видеокарта NVIDIA RTX или AMD Radeon RX 6000 либо новее с 8 ГБ видеопамяти или больше; поддержка AMD экспериментальная. На видеокарте NVIDIA нужна увеличенная куча шейдеров в драйвере: XSEmu Reloaded проверяет её перед каждым запуском игры и задаёт с вашего согласия.
+ja: 作者のリリースパッケージを変更せずに使い、SHA-256 で確認します。GitHub が 2026 年 12 月にリポジトリを閉鎖したため、コミュニティのミラーからダウンロードします。パッケージに含まれないもの（Microsoft の Agility SDK、SDL3、DLSS、Streamline、DLSS INT8 アクセラレーター、MFG Unlocker、FSR、XeSS）は、作者が固定した SHA-256 で、それぞれの提供元からそれぞれのライセンスのもとで取得します。初回は約 735 MB です。ゲームのファイルから作られたコンパイル済みの置き換えシェーダーを含みます。ビデオメモリ 8 GB 以上の NVIDIA RTX または AMD Radeon RX 6000 以降のカードが必要です。AMD への対応は実験的です。NVIDIA カードではドライバーに大きめのシェーダーヒープが必要です。XSEmu Reloaded はプレイのたびに確認し、同意を得てから設定します。
+ko: 제작자의 릴리스 패키지를 수정 없이 사용하며 SHA-256으로 확인합니다. GitHub가 2026년 12월에 저장소를 닫아 커뮤니티 미러에서 내려받습니다. 패키지에 없는 것(Microsoft의 Agility SDK, SDL3, DLSS, Streamline, DLSS INT8 가속기, MFG Unlocker, FSR, XeSS)은 제작자가 고정한 SHA-256으로 각 배포처에서 각자의 라이선스에 따라 가져옵니다. 처음에는 약 735MB입니다. 게임 파일로 만든 컴파일된 대체 셰이더가 들어 있습니다. 비디오 메모리가 8GB 이상인 NVIDIA RTX 또는 AMD Radeon RX 6000 이상의 카드가 필요하며, AMD 지원은 실험적입니다. NVIDIA 카드에서는 드라이버에 더 큰 셰이더 힙이 필요합니다. XSEmu Reloaded는 플레이할 때마다 이를 확인하고, 동의하면 설정합니다.
+zh: 作者发布的原始安装包，未经修改，并用 SHA-256 校验。GitHub 于 2026 年 12 月关闭了它的仓库，因此从社区镜像下载。安装包中没有的内容（微软的 Agility SDK、SDL3、DLSS、Streamline、DLSS INT8 加速器、MFG Unlocker、FSR 和 XeSS）来自各自的发布方，使用作者固定的 SHA-256，并遵循各自的许可证：首次约 735 MB。其中包含由游戏文件制作并编译的替换着色器。需要 NVIDIA RTX 或 AMD Radeon RX 6000 及更新的显卡，显存 8 GB 或以上；AMD 支持为实验性。在 NVIDIA 显卡上，驱动需要更大的着色器堆：XSEmu Reloaded 会在每次开始游戏前检查，并在你同意后设置。
+tw: 作者發布的原始套件，未經修改，並以 SHA-256 驗證。GitHub 於 2026 年 12 月關閉了它的儲存庫，因此改從社群鏡像下載。套件中沒有的內容（微軟的 Agility SDK、SDL3、DLSS、Streamline、DLSS INT8 加速器、MFG Unlocker、FSR 和 XeSS）來自各自的發布者，使用作者固定的 SHA-256，並依各自的授權條款：首次約 735 MB。其中包含以遊戲檔案製作並編譯的替換著色器。需要 NVIDIA RTX 或 AMD Radeon RX 6000 以上的顯示卡，視訊記憶體 8 GB 以上；AMD 支援為實驗性。在 NVIDIA 顯示卡上，驅動程式需要更大的著色器堆積：XSEmu Reloaded 會在每次開始遊戲前檢查，並在你同意後設定。
+
+#2
+es: VODKA se hace y se prueba sobre todo para tarjetas NVIDIA GeForce RTX; el soporte de AMD Radeon es experimental
+fr: VODKA est conçu et testé surtout pour les cartes NVIDIA GeForce RTX ; la prise en charge d'AMD Radeon est expérimentale
+de: VODKA wird vor allem für NVIDIA-GeForce-RTX-Karten entwickelt und getestet; die Unterstützung für AMD Radeon ist experimentell
+it: VODKA è sviluppato e provato soprattutto per le schede NVIDIA GeForce RTX; il supporto AMD Radeon è sperimentale
+pt: O VODKA é feito e testado principalmente para placas NVIDIA GeForce RTX; o suporte a AMD Radeon é experimental
+pl: VODKA jest tworzony i testowany głównie dla kart NVIDIA GeForce RTX; obsługa AMD Radeon jest eksperymentalna
+ru: VODKA создаётся и проверяется в основном для видеокарт NVIDIA GeForce RTX; поддержка AMD Radeon экспериментальная
+ja: VODKA は主に NVIDIA GeForce RTX カード向けに作られ、テストされています。AMD Radeon への対応は実験的です
+ko: VODKA는 주로 NVIDIA GeForce RTX 카드용으로 만들고 테스트합니다. AMD Radeon 지원은 실험적입니다
+zh: VODKA 主要针对 NVIDIA GeForce RTX 显卡开发和测试；AMD Radeon 支持为实验性
+tw: VODKA 主要針對 NVIDIA GeForce RTX 顯示卡開發與測試；AMD Radeon 支援為實驗性
+
+#3
+es: Generación de fotogramas INT8
+fr: Génération d'images INT8
+de: INT8-Frame-Generierung
+it: Generazione di fotogrammi INT8
+pt: Geração de quadros INT8
+pl: Generowanie klatek INT8
+ru: Генерация кадров INT8
+ja: INT8 フレーム生成
+ko: INT8 프레임 생성
+zh: INT8 帧生成
+tw: INT8 影格生成
+
+#4
+es: LARP_DLSS_INT8_FG=1: con DLSS INT8 activado, el paquete INT8 también crea los fotogramas generados de DLSS y MFG Unlocker no se carga. Para tarjetas GeForce RTX 20 y 30; no hace nada con DLSS INT8 desactivado. Activado por defecto.
+fr: LARP_DLSS_INT8_FG=1 : avec DLSS INT8 activé, le paquet INT8 crée aussi les images générées de DLSS et MFG Unlocker n'est pas chargé. Pour les cartes GeForce RTX 20 et 30 ; sans effet si DLSS INT8 est désactivé. Activé par défaut.
+de: LARP_DLSS_INT8_FG=1: Ist DLSS INT8 an, erzeugt das INT8-Paket auch die zusätzlichen DLSS-Bilder und MFG Unlocker wird nicht geladen. Für GeForce RTX 20 und 30; ohne DLSS INT8 wirkungslos. Standardmäßig an.
+it: LARP_DLSS_INT8_FG=1: con DLSS INT8 attivo, il pacchetto INT8 crea anche i fotogrammi generati di DLSS e MFG Unlocker non viene caricato. Per schede GeForce RTX 20 e 30; senza DLSS INT8 non fa nulla. Attivo per impostazione predefinita.
+pt: LARP_DLSS_INT8_FG=1: com o DLSS INT8 ligado, o pacote INT8 também cria os quadros gerados do DLSS e o MFG Unlocker não é carregado. Para placas GeForce RTX 20 e 30; não faz nada com o DLSS INT8 desligado. Ligado por padrão.
+pl: LARP_DLSS_INT8_FG=1: przy włączonym DLSS INT8 pakiet INT8 tworzy też generowane klatki DLSS, a MFG Unlocker nie jest ładowany. Dla kart GeForce RTX 20 i 30; bez DLSS INT8 nic nie robi. Domyślnie włączone.
+ru: LARP_DLSS_INT8_FG=1: при включённом DLSS INT8 пакет INT8 создаёт и генерируемые кадры DLSS, а MFG Unlocker не загружается. Для видеокарт GeForce RTX 20 и 30; без DLSS INT8 ничего не делает. По умолчанию включено.
+ja: LARP_DLSS_INT8_FG=1：DLSS INT8 がオンのとき、DLSS の生成フレームも INT8 パッケージが作り、MFG Unlocker は読み込まれません。GeForce RTX 20 と 30 のカード向けで、DLSS INT8 がオフなら何もしません。既定でオンです。
+ko: LARP_DLSS_INT8_FG=1: DLSS INT8이 켜져 있으면 INT8 패키지가 DLSS의 생성 프레임도 만들고 MFG Unlocker는 로드되지 않습니다. GeForce RTX 20 및 30 카드용이며, DLSS INT8이 꺼져 있으면 아무 일도 하지 않습니다. 기본으로 켜져 있습니다.
+zh: LARP_DLSS_INT8_FG=1：开启 DLSS INT8 时，INT8 组件还会生成 DLSS 的插入帧，且不加载 MFG Unlocker。适用于 GeForce RTX 20 和 30 显卡；DLSS INT8 关闭时不起作用。默认开启。
+tw: LARP_DLSS_INT8_FG=1：開啟 DLSS INT8 時，INT8 元件也會產生 DLSS 的插入影格，且不載入 MFG Unlocker。適用於 GeForce RTX 20 和 30 顯示卡；DLSS INT8 關閉時沒有作用。預設開啟。
+
+#5
+es: LARP_ULTRAWIDE=1: el mod ultraancho de outcome integrado en vodka.exe, para monitores 21:9 y 32:9, con el HUD y los menús ajustados. Solo con Resolución en Predeterminado: si eliges un tamaño, manda ese tamaño. Desactivado por defecto.
+fr: LARP_ULTRAWIDE=1 : le mod ultra-large d'outcome intégré à vodka.exe, pour les écrans 21:9 et 32:9, avec l'interface et les menus adaptés. Seulement si Résolution est sur Par défaut : une taille choisie l'emporte. Désactivé par défaut.
+de: LARP_ULTRAWIDE=1: der in vodka.exe eingebaute Ultrabreit-Mod von outcome für 21:9- und 32:9-Monitore, mit angepasstem HUD und Menüs. Nur wenn Auflösung auf Standard steht: Eine gewählte Größe hat Vorrang. Standardmäßig aus.
+it: LARP_ULTRAWIDE=1: la mod ultrawide di outcome integrata in vodka.exe, per monitor 21:9 e 32:9, con HUD e menu adattati. Solo con Risoluzione su Predefinito: una dimensione scelta ha la precedenza. Disattivato per impostazione predefinita.
+pt: LARP_ULTRAWIDE=1: o mod ultrawide de outcome embutido no vodka.exe, para monitores 21:9 e 32:9, com o HUD e os menus ajustados. Só com Resolução em Padrão: um tamanho escolhido prevalece. Desligado por padrão.
+pl: LARP_ULTRAWIDE=1: wbudowany w vodka.exe mod ultrapanoramiczny autora outcome, dla monitorów 21:9 i 32:9, z dopasowanym HUD-em i menu. Tylko gdy Rozdzielczość jest ustawiona na Domyślny: wybrany rozmiar ma pierwszeństwo. Domyślnie wyłączone.
+ru: LARP_ULTRAWIDE=1: встроенный в vodka.exe ультраширокий мод от outcome для мониторов 21:9 и 32:9, с подогнанными HUD и меню. Работает, только если «Разрешение» стоит на «По умолчанию»: выбранный размер важнее. По умолчанию выключено.
+ja: LARP_ULTRAWIDE=1：vodka.exe に組み込まれた outcome のウルトラワイド MOD。21:9 と 32:9 のモニター向けで、HUD とメニューも合わせます。解像度が既定のときだけ有効で、サイズを選ぶとそちらが優先されます。既定でオフです。
+ko: LARP_ULTRAWIDE=1: vodka.exe에 내장된 outcome의 울트라와이드 모드로, 21:9와 32:9 모니터에 HUD와 메뉴까지 맞춥니다. 해상도가 기본값일 때만 작동하며, 크기를 고르면 그 크기가 우선합니다. 기본으로 꺼져 있습니다.
+zh: LARP_ULTRAWIDE=1：vodka.exe 内置的 outcome 超宽屏模组，适用于 21:9 和 32:9 显示器，HUD 和菜单也会适配。仅在分辨率为默认时有效：选定的尺寸优先。默认关闭。
+tw: LARP_ULTRAWIDE=1：vodka.exe 內建的 outcome 超寬螢幕模組，適用於 21:9 和 32:9 螢幕，HUD 和選單也會配合調整。僅在解析度為預設時有效：選定的尺寸優先。預設關閉。
+
+#6
+es: Quitar las bandas negras
+fr: Supprimer les bandes noires
+de: Schwarze Balken entfernen
+it: Rimuovi le bande nere
+pt: Remover as faixas pretas
+pl: Usuń czarne pasy
+ru: Убрать чёрные полосы
+ja: 黒帯をなくす
+ko: 검은 띠 제거
+zh: 去除黑边
+tw: 移除黑邊
+
+#7
+es: LARP_NO_LETTERBOX=1: sin bandas negras arriba y abajo en las escenas cinematográficas, en la versión del juego que admite VODKA. Desactivado por defecto.
+fr: LARP_NO_LETTERBOX=1 : pas de bandes noires en haut et en bas des scènes cinématiques, sur la version du jeu prise en charge par VODKA. Désactivé par défaut.
+de: LARP_NO_LETTERBOX=1: keine schwarzen Balken oben und unten in den Filmszenen, in der von VODKA unterstützten Spielversion. Standardmäßig aus.
+it: LARP_NO_LETTERBOX=1: niente bande nere sopra e sotto le scene cinematografiche, sulla versione del gioco supportata da VODKA. Disattivato per impostazione predefinita.
+pt: LARP_NO_LETTERBOX=1: sem faixas pretas em cima e embaixo nas cenas cinematográficas, na versão do jogo que o VODKA suporta. Desligado por padrão.
+pl: LARP_NO_LETTERBOX=1: bez czarnych pasów u góry i u dołu scen filmowych, w wersji gry obsługiwanej przez VODKA. Domyślnie wyłączone.
+ru: LARP_NO_LETTERBOX=1: без чёрных полос сверху и снизу в кинематографических сценах, в той сборке игры, которую поддерживает VODKA. По умолчанию выключено.
+ja: LARP_NO_LETTERBOX=1：VODKA が対応するゲームビルドで、シネマティックシーンの上下の黒帯をなくします。既定でオフです。
+ko: LARP_NO_LETTERBOX=1: VODKA가 지원하는 게임 빌드에서 시네마틱 장면 위아래의 검은 띠를 없앱니다. 기본으로 꺼져 있습니다.
+zh: LARP_NO_LETTERBOX=1：在 VODKA 支持的游戏版本上，过场画面的上下不再有黑边。默认关闭。
+tw: LARP_NO_LETTERBOX=1：在 VODKA 支援的遊戲版本上，過場畫面的上下不再有黑邊。預設關閉。
+
+#8
+es: Sonido más estable
+fr: Son plus stable
+de: Stabilerer Ton
+it: Audio più stabile
+pt: Som mais estável
+pl: Stabilniejszy dźwięk
+ru: Более стабильный звук
+ja: より安定した音声
+ko: 더 안정적인 소리
+zh: 更稳定的声音
+tw: 更穩定的聲音
+
+#9
+es: LARP_AUDIO_BUFFER_MS=150 y LARP_AUDIO_MMCSS=1: el sonido se prepara hasta con 150 ms de adelanto (60 ms por defecto), contra chasquidos y cortes. Desactivado por defecto.
+fr: LARP_AUDIO_BUFFER_MS=150 et LARP_AUDIO_MMCSS=1 : le son est préparé jusqu'à 150 ms à l'avance (60 ms par défaut), contre les craquements et les coupures. Désactivé par défaut.
+de: LARP_AUDIO_BUFFER_MS=150 und LARP_AUDIO_MMCSS=1: Der Ton wird bis zu 150 ms im Voraus vorbereitet (sonst 60 ms), gegen Knacken und Aussetzer. Standardmäßig aus.
+it: LARP_AUDIO_BUFFER_MS=150 e LARP_AUDIO_MMCSS=1: l'audio viene preparato fino a 150 ms in anticipo (60 ms di norma), contro scricchiolii e interruzioni. Disattivato per impostazione predefinita.
+pt: LARP_AUDIO_BUFFER_MS=150 e LARP_AUDIO_MMCSS=1: o som é preparado com até 150 ms de antecedência (60 ms por padrão), contra estalos e cortes. Desligado por padrão.
+pl: LARP_AUDIO_BUFFER_MS=150 i LARP_AUDIO_MMCSS=1: dźwięk jest przygotowywany do 150 ms naprzód (domyślnie 60 ms), przeciw trzaskom i przerwom. Domyślnie wyłączone.
+ru: LARP_AUDIO_BUFFER_MS=150 и LARP_AUDIO_MMCSS=1: звук готовится с запасом до 150 мс (обычно 60 мс), против треска и пропаданий. По умолчанию выключено.
+ja: LARP_AUDIO_BUFFER_MS=150 と LARP_AUDIO_MMCSS=1：音声を最大 150 ms 先まで用意し（既定は 60 ms）、ノイズや音切れを防ぎます。既定でオフです。
+ko: LARP_AUDIO_BUFFER_MS=150 및 LARP_AUDIO_MMCSS=1: 소리를 최대 150ms 앞서 준비해(기본 60ms) 잡음과 끊김을 막습니다. 기본으로 꺼져 있습니다.
+zh: LARP_AUDIO_BUFFER_MS=150 和 LARP_AUDIO_MMCSS=1：最多提前 150 毫秒准备声音（默认 60 毫秒），防止爆音和断音。默认关闭。
+tw: LARP_AUDIO_BUFFER_MS=150 和 LARP_AUDIO_MMCSS=1：最多提前 150 毫秒準備聲音（預設 60 毫秒），防止爆音和斷音。預設關閉。
+
+#10
+es: LARP_WEATHER_FIX=1: el arreglo de sov87 para el clima que se queda atascado y las estaciones que no avanzan. Experimental y desactivado por defecto: con él, una misión con tormenta puede dejar de avanzar.
+fr: LARP_WEATHER_FIX=1 : la correction de sov87 pour la météo qui reste bloquée et les saisons qui n'avancent pas. Expérimental et désactivé par défaut : une mission avec tempête peut ne plus avancer.
+de: LARP_WEATHER_FIX=1: sov87s Korrektur für Wetter, das hängen bleibt, und Jahreszeiten, die nicht weitergehen. Experimentell und standardmäßig aus: Eine Sturmmission kann damit stehen bleiben.
+it: LARP_WEATHER_FIX=1: la correzione di sov87 per il meteo che resta bloccato e le stagioni che non avanzano. Sperimentale e disattivato per impostazione predefinita: una missione con tempesta potrebbe non proseguire.
+pt: LARP_WEATHER_FIX=1: a correção de sov87 para o clima que fica travado e as estações que não avançam. Experimental e desligado por padrão: uma missão com tempestade pode parar de avançar.
+pl: LARP_WEATHER_FIX=1: poprawka sov87 na zacinającą się pogodę i pory roku, które się nie zmieniają. Eksperymentalne i domyślnie wyłączone: jedna misja z burzą może przestać się posuwać.
+ru: LARP_WEATHER_FIX=1: исправление от sov87 для застревающей погоды и времён года, которые не сменяются. Экспериментально и по умолчанию выключено: одно задание со штормом может перестать продвигаться.
+ja: LARP_WEATHER_FIX=1：止まったままの天気や進まない季節を直す sov87 の修正です。実験的で、既定でオフです。オンにすると、嵐のミッションが 1 つ進まなくなることがあります。
+ko: LARP_WEATHER_FIX=1: 멈춰 있는 날씨와 넘어가지 않는 계절을 고치는 sov87의 수정입니다. 실험적이며 기본으로 꺼져 있습니다. 켜면 폭풍 임무 하나가 진행되지 않을 수 있습니다.
+zh: LARP_WEATHER_FIX=1：sov87 的修复，解决天气卡住和季节不推进的问题。实验性，默认关闭：开启后，有一个风暴任务可能无法继续。
+tw: LARP_WEATHER_FIX=1：sov87 的修正，解決天氣卡住和季節不推進的問題。實驗性，預設關閉：開啟後，有一個風暴任務可能無法繼續。
+
+#11
+es: LARP_RESOLUTION: el tamaño de la ventana y de la imagen del juego, que se fija al iniciar. Un tamaño que el juego no ofrece usa el mod ultraancho integrado, y cualquier tamaño elegido manda sobre Pantalla ultraancha. Por defecto: el archivo de ajustes del juego (F10).
+fr: LARP_RESOLUTION : la taille de la fenêtre et de l'image du jeu, fixée au démarrage. Une taille que le jeu ne propose pas utilise le mod ultra-large intégré, et toute taille choisie l'emporte sur Ultra-large. Par défaut : le fichier de réglages du jeu (F10).
+de: LARP_RESOLUTION: die Größe von Spielfenster und Bild, beim Start festgelegt. Eine Größe, die das Spiel nicht anbietet, nutzt den eingebauten Ultrabreit-Mod, und jede gewählte Größe hat Vorrang vor Ultrabreit. Standard: die Einstellungsdatei des Spiels (F10).
+it: LARP_RESOLUTION: la dimensione della finestra e dell'immagine del gioco, fissata all'avvio. Una dimensione che il gioco non offre usa la mod ultrawide integrata, e qualsiasi dimensione scelta prevale su Ultrawide. Predefinito: il file di impostazioni del gioco (F10).
+pt: LARP_RESOLUTION: o tamanho da janela e da imagem do jogo, definido ao iniciar. Um tamanho que o jogo não oferece usa o mod ultrawide embutido, e qualquer tamanho escolhido prevalece sobre Ultrawide. Padrão: o arquivo de configurações do jogo (F10).
+pl: LARP_RESOLUTION: rozmiar okna i obrazu gry, ustalany przy starcie. Rozmiar, którego gra nie oferuje, korzysta z wbudowanego moda ultrapanoramicznego, a każdy wybrany rozmiar ma pierwszeństwo przed opcją Ultrapanoramiczny. Domyślnie: plik ustawień gry (F10).
+ru: LARP_RESOLUTION: размер окна и изображения игры, задаётся при запуске. Размер, которого нет в самой игре, использует встроенный ультраширокий мод, а любой выбранный размер важнее переключателя «Ультраширокий экран». По умолчанию: файл настроек игры (F10).
+ja: LARP_RESOLUTION：起動時に決まる、ゲームのウィンドウと画像のサイズです。ゲームにないサイズは内蔵のウルトラワイド MOD を使い、選んだサイズは「ウルトラワイド」より優先されます。既定：ゲームの設定ファイル（F10）。
+ko: LARP_RESOLUTION: 시작할 때 정해지는 게임 창과 화면의 크기입니다. 게임에 없는 크기는 내장 울트라와이드 모드를 사용하며, 고른 크기는 울트라와이드 스위치보다 우선합니다. 기본값: 게임의 설정 파일(F10).
+zh: LARP_RESOLUTION：游戏窗口和画面的尺寸，在启动时确定。游戏本身没有的尺寸会使用内置的超宽屏模组，任何选定的尺寸都优先于“超宽屏”开关。默认：游戏的设置文件（F10）。
+tw: LARP_RESOLUTION：遊戲視窗和畫面的尺寸，在啟動時決定。遊戲本身沒有的尺寸會使用內建的超寬螢幕模組，任何選定的尺寸都優先於「超寬螢幕」開關。預設：遊戲的設定檔（F10）。
+
+#12
+es: LARP_DLSS_PRESET: el preset de renderizado de DLSS para todos los modos de calidad (transformer M, L, K o J; CNN E y anteriores). Por defecto: el que NVIDIA recomienda para cada modo y tarjeta.
+fr: LARP_DLSS_PRESET : le préréglage de rendu de DLSS pour tous les modes de qualité (transformer M, L, K ou J ; CNN E et plus anciens). Par défaut : celui que NVIDIA recommande pour chaque mode et chaque carte.
+de: LARP_DLSS_PRESET: das DLSS-Render-Preset für alle Qualitätsmodi (Transformer M, L, K oder J; CNN E und älter). Standard: das von NVIDIA für jeden Modus und jede Karte empfohlene.
+it: LARP_DLSS_PRESET: il preset di rendering di DLSS per tutte le modalità di qualità (transformer M, L, K o J; CNN E e precedenti). Predefinito: quello consigliato da NVIDIA per ogni modalità e scheda.
+pt: LARP_DLSS_PRESET: o preset de renderização do DLSS para todos os modos de qualidade (transformer M, L, K ou J; CNN E e anteriores). Padrão: o que a NVIDIA recomenda para cada modo e placa.
+pl: LARP_DLSS_PRESET: ustawienie renderowania DLSS dla wszystkich trybów jakości (transformer M, L, K lub J; CNN E i starsze). Domyślnie: zalecane przez NVIDIA dla każdego trybu i karty.
+ru: LARP_DLSS_PRESET: пресет рендеринга DLSS для всех режимов качества (transformer M, L, K или J; CNN E и старше). По умолчанию: тот, что NVIDIA рекомендует для каждого режима и видеокарты.
+ja: LARP_DLSS_PRESET：すべての品質モードで使う DLSS のレンダープリセット（transformer は M、L、K、J、CNN は E 以前）。既定：NVIDIA がモードとカードごとに推奨するものです。
+ko: LARP_DLSS_PRESET: 모든 품질 모드에 쓰는 DLSS 렌더 프리셋(transformer M, L, K, J, CNN E 및 이전). 기본값: NVIDIA가 모드와 카드별로 권장하는 프리셋입니다.
+zh: LARP_DLSS_PRESET：用于所有质量模式的 DLSS 渲染预设（transformer 为 M、L、K 或 J；CNN 为 E 及更早）。默认：NVIDIA 针对每种模式和显卡推荐的预设。
+tw: LARP_DLSS_PRESET：用於所有品質模式的 DLSS 算繪預設集（transformer 為 M、L、K 或 J；CNN 為 E 及更早）。預設：NVIDIA 針對每種模式和顯示卡推薦的預設集。
+
+#13
+es: Predeterminado (según el modo)
+fr: Par défaut (selon le mode)
+de: Standard (je nach Modus)
+it: Predefinito (in base alla modalità)
+pt: Padrão (conforme o modo)
+pl: Domyślnie (zależnie od trybu)
+ru: По умолчанию (по режиму)
+ja: 既定（モードごと）
+ko: 기본값(모드별)
+zh: 默认（按模式）
+tw: 預設（依模式）
+
+#14
+es: según el modo
+fr: selon le mode
+de: je nach Modus
+it: in base alla modalità
+pt: conforme o modo
+pl: zależnie od trybu
+ru: по режиму
+ja: モードごと
+ko: 모드별
+zh: 按模式
+tw: 依模式
+
+#15
+es: LARP_RAIN_FIX: recupera la lluvia que falta en el modo libre, en la versión del juego que admite VODKA; las misiones y las cinemáticas mantienen su propio clima, y el ajuste del F10 manda mientras juegas. Activado por defecto.
+fr: LARP_RAIN_FIX : ramène la pluie qui manque en mode libre, sur la version du jeu prise en charge par VODKA ; les missions et les cinématiques gardent leur propre météo, et le réglage du F10 l'emporte en jeu. Activé par défaut.
+de: LARP_RAIN_FIX: bringt den Regen zurück, der im freien Spiel fehlt, in der von VODKA unterstützten Spielversion; Missionen und Zwischensequenzen behalten ihr eigenes Wetter, und beim Spielen gilt die F10-Einstellung. Standardmäßig an.
+it: LARP_RAIN_FIX: riporta la pioggia che manca nel gioco libero, sulla versione del gioco supportata da VODKA; missioni e filmati mantengono il proprio meteo, e durante il gioco vale l'impostazione di F10. Attivo per impostazione predefinita.
+pt: LARP_RAIN_FIX: traz de volta a chuva que falta no modo livre, na versão do jogo que o VODKA suporta; missões e cenas mantêm o próprio clima, e o ajuste do F10 vale enquanto você joga. Ligado por padrão.
+pl: LARP_RAIN_FIX: przywraca deszcz, którego brakuje w swobodnej grze, w wersji gry obsługiwanej przez VODKA; misje i przerywniki zachowują własną pogodę, a w trakcie gry decyduje ustawienie w F10. Domyślnie włączone.
+ru: LARP_RAIN_FIX: возвращает дождь, которого не хватает в свободной игре, в той сборке игры, которую поддерживает VODKA; у заданий и сцен остаётся своя погода, а во время игры действует настройка в F10. По умолчанию включено.
+ja: LARP_RAIN_FIX：VODKA が対応するゲームビルドで、自由行動中に降らない雨を元に戻します。ミッションとカットシーンの天気はそのままで、プレイ中は F10 の設定が優先されます。既定でオンです。
+ko: LARP_RAIN_FIX: VODKA가 지원하는 게임 빌드에서 자유 플레이 중 사라진 비를 되살립니다. 임무와 컷신은 고유한 날씨를 유지하며, 플레이 중에는 F10의 설정이 우선합니다. 기본으로 켜져 있습니다.
+zh: LARP_RAIN_FIX：在 VODKA 支持的游戏版本上，恢复自由活动时缺失的雨；任务和过场动画保留自己的天气，游戏中以 F10 的设置为准。默认开启。
+tw: LARP_RAIN_FIX：在 VODKA 支援的遊戲版本上，恢復自由活動時缺少的雨；任務和過場動畫保留自己的天氣，遊戲中以 F10 的設定為準。預設開啟。
+
+#16
+es: Brillo máximo HDR
+fr: Luminosité maximale HDR
+de: HDR-Spitzenhelligkeit
+it: Luminosità di picco HDR
+pt: Brilho máximo do HDR
+pl: Szczytowa jasność HDR
+ru: Пиковая яркость HDR
+ja: HDR の最大輝度
+ko: HDR 최대 밝기
+zh: HDR 峰值亮度
+tw: HDR 峰值亮度
+
+#17
+es: Nivel de negro HDR
+fr: Niveau de noir HDR
+de: HDR-Schwarzwert
+it: Livello del nero HDR
+pt: Nível de preto do HDR
+pl: Poziom czerni HDR
+ru: Уровень чёрного HDR
+ja: HDR の黒レベル
+ko: HDR 블랙 레벨
+zh: HDR 黑位
+tw: HDR 黑位
+
+#18
+es: Brillo HDR
+fr: Luminosité HDR
+de: HDR-Helligkeit
+it: Luminosità HDR
+pt: Brilho do HDR
+pl: Jasność HDR
+ru: Яркость HDR
+ja: HDR の明るさ
+ko: HDR 밝기
+zh: HDR 亮度
+tw: HDR 亮度
+
+#19
+es: Brillo del HUD en HDR
+fr: Luminosité de l'interface en HDR
+de: HUD-Helligkeit in HDR
+it: Luminosità dell'HUD in HDR
+pt: Brilho do HUD em HDR
+pl: Jasność HUD-u w HDR
+ru: Яркость HUD в HDR
+ja: HDR 時の HUD の明るさ
+ko: HDR에서 HUD 밝기
+zh: HDR 下的 HUD 亮度
+tw: HDR 下的 HUD 亮度
+
+#20
+es: Ritmo de fotogramas uniforme
+fr: Cadence d'images régulière
+de: Gleichmäßige Bildabstände
+it: Ritmo dei fotogrammi regolare
+pt: Ritmo de quadros uniforme
+pl: Równe odstępy klatek
+ru: Ровный темп кадров
+ja: なめらかなフレーム間隔
+ko: 고른 프레임 간격
+zh: 平稳的帧间隔
+tw: 平穩的影格間隔
+
+#21
+es: Filtro de nitidez
+fr: Filtre de netteté
+de: Schärfefilter
+it: Filtro di nitidezza
+pt: Filtro de nitidez
+pl: Filtr wyostrzania
+ru: Фильтр резкости
+ja: シャープ化フィルター
+ko: 선명도 필터
+zh: 锐化滤镜
+tw: 銳化濾鏡
+
+#22
+es: Reflejos sin filtrar
+fr: Reflets non filtrés
+de: Ungefilterte Reflexionen
+it: Riflessi non filtrati
+pt: Reflexos sem filtro
+pl: Niefiltrowane odbicia
+ru: Отражения без фильтрации
+ja: フィルターなしの反射
+ko: 필터링하지 않은 반사
+zh: 未过滤的反射
+tw: 未過濾的反射
+
+#23
+es: Nitidez de las texturas
+fr: Netteté des textures
+de: Texturschärfe
+it: Nitidezza delle texture
+pt: Nitidez das texturas
+pl: Ostrość tekstur
+ru: Резкость текстур
+ja: テクスチャの鮮明さ
+ko: 텍스처 선명도
+zh: 纹理清晰度
+tw: 材質清晰度
+
+#24
+es: Filtrado anisótropo 16x
+fr: Filtrage anisotrope 16x
+de: 16x anisotrope Filterung
+it: Filtro anisotropico 16x
+pt: Filtragem anisotrópica 16x
+pl: Filtrowanie anizotropowe 16x
+ru: Анизотропная фильтрация 16x
+ja: 16x 異方性フィルタリング
+ko: 16배 비등방성 필터링
+zh: 16 倍各向异性过滤
+tw: 16 倍各向異性過濾
+
+#25
+es: Reflejos con todo el detalle
+fr: Reflets en plein détail
+de: Reflexionen mit vollen Details
+it: Riflessi a pieno dettaglio
+pt: Reflexos com todos os detalhes
+pl: Odbicia z pełnymi szczegółami
+ru: Отражения с полной детализацией
+ja: 細部まで描く反射
+ko: 최대 디테일 반사
+zh: 全细节反射
+tw: 全細節反射
+
+#26
+es: Campo de visión en primera persona
+fr: Champ de vision à la première personne
+de: Sichtfeld in der Ego-Perspektive
+it: Campo visivo in prima persona
+pt: Campo de visão em primeira pessoa
+pl: Pole widzenia z pierwszej osoby
+ru: Поле зрения от первого лица
+ja: 一人称の視野角
+ko: 1인칭 시야각
+zh: 第一人称视野
+tw: 第一人稱視野
+
+#27
+es: Filtro de color
+fr: Filtre de couleur
+de: Farbfilter
+it: Filtro colore
+pt: Filtro de cor
+pl: Filtr kolorów
+ru: Цветовой фильтр
+ja: カラーフィルター
+ko: 색상 필터
+zh: 颜色滤镜
+tw: 色彩濾鏡
+
+#28
+es: Arreglo de la lluvia (F10)
+fr: Correction de la pluie (F10)
+de: Regenkorrektur (F10)
+it: Correzione della pioggia (F10)
+pt: Correção da chuva (F10)
+pl: Poprawka deszczu (F10)
+ru: Исправление дождя (F10)
+ja: 雨の修正（F10）
+ko: 비 수정(F10)
+zh: 雨水修复（F10）
+tw: 雨水修正（F10）
+
+#29
+es: Tecla del menú de ajustes
+fr: Touche du menu des réglages
+de: Taste für das Einstellungsmenü
+it: Tasto del menu impostazioni
+pt: Tecla do menu de configurações
+pl: Klawisz menu ustawień
+ru: Клавиша меню настроек
+ja: 設定メニューのキー
+ko: 설정 메뉴 키
+zh: 设置菜单按键
+tw: 設定選單按鍵
+
+#30
+es: Tecla de primera persona
+fr: Touche de la vue à la première personne
+de: Taste für die Ego-Perspektive
+it: Tasto della prima persona
+pt: Tecla da primeira pessoa
+pl: Klawisz widoku z pierwszej osoby
+ru: Клавиша вида от первого лица
+ja: 一人称視点のキー
+ko: 1인칭 키
+zh: 第一人称按键
+tw: 第一人稱按鍵
+
+#31
+es: Tamaño del panel de rendimiento
+fr: Taille de la superposition de performances
+de: Größe des Leistungs-Overlays
+it: Dimensione dell'overlay delle prestazioni
+pt: Tamanho da sobreposição de desempenho
+pl: Rozmiar nakładki wydajności
+ru: Размер оверлея производительности
+ja: パフォーマンスオーバーレイのサイズ
+ko: 성능 오버레이 크기
+zh: 性能叠加层大小
+tw: 效能覆疊大小
+
+#32
+es: Tecla del panel de rendimiento
+fr: Touche de la superposition de performances
+de: Taste für das Leistungs-Overlay
+it: Tasto dell'overlay delle prestazioni
+pt: Tecla da sobreposição de desempenho
+pl: Klawisz nakładki wydajności
+ru: Клавиша оверлея производительности
+ja: パフォーマンスオーバーレイのキー
+ko: 성능 오버레이 키
+zh: 性能叠加层按键
+tw: 效能覆疊按鍵
+
+#33
+es: Avisos de rendimiento
+fr: Alertes de performances
+de: Leistungswarnungen
+it: Avvisi sulle prestazioni
+pt: Alertas de desempenho
+pl: Alerty wydajności
+ru: Предупреждения о производительности
+ja: パフォーマンス警告
+ko: 성능 알림
+zh: 性能提醒
+tw: 效能提醒
+
+#34
+es: Sensibilidad del stick izquierdo
+fr: Sensibilité du stick gauche
+de: Empfindlichkeit des linken Sticks
+it: Sensibilità della levetta sinistra
+pt: Sensibilidade do analógico esquerdo
+pl: Czułość lewej gałki
+ru: Чувствительность левого стика
+ja: 左スティックの感度
+ko: 왼쪽 스틱 감도
+zh: 左摇杆灵敏度
+tw: 左搖桿靈敏度
+
+#35
+es: Curva del stick izquierdo
+fr: Courbe du stick gauche
+de: Kurve des linken Sticks
+it: Curva della levetta sinistra
+pt: Curva do analógico esquerdo
+pl: Krzywa lewej gałki
+ru: Кривая левого стика
+ja: 左スティックのカーブ
+ko: 왼쪽 스틱 곡선
+zh: 左摇杆曲线
+tw: 左搖桿曲線
+
+#36
+es: Sensibilidad del stick derecho
+fr: Sensibilité du stick droit
+de: Empfindlichkeit des rechten Sticks
+it: Sensibilità della levetta destra
+pt: Sensibilidade do analógico direito
+pl: Czułość prawej gałki
+ru: Чувствительность правого стика
+ja: 右スティックの感度
+ko: 오른쪽 스틱 감도
+zh: 右摇杆灵敏度
+tw: 右搖桿靈敏度
+
+#37
+es: Curva del stick derecho
+fr: Courbe du stick droit
+de: Kurve des rechten Sticks
+it: Curva della levetta destra
+pt: Curva do analógico direito
+pl: Krzywa prawej gałki
+ru: Кривая правого стика
+ja: 右スティックのカーブ
+ko: 오른쪽 스틱 곡선
+zh: 右摇杆曲线
+tw: 右搖桿曲線
+
+#38
+es: Posición del panel de rendimiento
+fr: Position de la superposition de performances
+de: Position des Leistungs-Overlays
+it: Posizione dell'overlay delle prestazioni
+pt: Posição da sobreposição de desempenho
+pl: Położenie nakładki wydajności
+ru: Положение оверлея производительности
+ja: パフォーマンスオーバーレイの位置
+ko: 성능 오버레이 위치
+zh: 性能叠加层位置
+tw: 效能覆疊位置
+
+#39
+es: Tamaño del menú de ajustes
+fr: Taille du menu des réglages
+de: Größe des Einstellungsmenüs
+it: Dimensione del menu impostazioni
+pt: Tamanho do menu de configurações
+pl: Rozmiar menu ustawień
+ru: Размер меню настроек
+ja: 設定メニューのサイズ
+ko: 설정 메뉴 크기
+zh: 设置菜单大小
+tw: 設定選單大小
+
+#40
+es: Opacidad de los paneles
+fr: Opacité des superpositions
+de: Deckkraft der Overlays
+it: Opacità degli overlay
+pt: Opacidade das sobreposições
+pl: Krycie nakładek
+ru: Непрозрачность оверлеев
+ja: オーバーレイの不透明度
+ko: 오버레이 불투명도
+zh: 叠加层不透明度
+tw: 覆疊不透明度

@@ -34,12 +34,13 @@ class VodkaVersions(unittest.TestCase):
 
     def test_template_keys(self):
         text = ("[picture]\n\n; Frame-rate cap. Frames a second.\n; Values: default, 20, 30. Takes effect at once.\n"
-                "frame_rate = default\nframe_warp = default\n\n[untested]\n\n; Range. Something.\n"
+                "frame_rate = default\nno_comment = default\n\n; Neural Rendering. Off.\n; Values: default, on. Takes effect at once.\n"
+                "neural_rendering_x = default\n\n[untested]\n\n; Range. Something.\n"
                 "; Values: default, 1 to 9. Takes effect at once.\nr = default\n"
                 "; Q. Quality.\n; Values: default, low, high. Takes effect at once.\nq = default\n")
         keys = g.parse_template(text)
         self.assertEqual(keys[0], {"key": "frame_rate", "section": "picture", "values": ["default", "20", "30"], "label": "Frame-rate cap"})
-        self.assertEqual([k["key"] for k in keys], ["frame_rate", "r", "q"])  # a key with no comment is left out
+        self.assertEqual([k["key"] for k in keys], ["frame_rate", "r", "q"])  # no comment, or not installed: left out
         self.assertEqual(keys[1]["values"], [])  # a range is not a list
         self.assertNotIn("label", keys[2])  # only [picture] keys carry a label
 

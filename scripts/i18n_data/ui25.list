@@ -1,0 +1,40 @@
+Its author's release package, unchanged, checked against its SHA-256. GitHub closed its repository in December 2026, so it is downloaded from the community mirror. What the package leaves out (Microsoft's Agility SDK, SDL3, DLSS, Streamline, the DLSS INT8 accelerator, MFG Unlocker, FSR and XeSS) comes from each publisher, at the SHA-256s its author pins and under its own licence: about 735 MB the first time. It includes compiled replacement shaders made from game files. It needs an NVIDIA RTX or AMD Radeon RX 6000 or newer card with 8 GB of video memory or more; AMD support is experimental. On an NVIDIA card it needs a larger shader heap in the driver: XSEmu Reloaded checks it before every Play and sets it once you agree.
+VODKA is built and tested mainly for NVIDIA GeForce RTX cards; AMD Radeon support is experimental
+INT8 frame generation
+LARP_DLSS_INT8_FG=1: with DLSS INT8 on, the INT8 package also makes DLSS's generated frames and MFG Unlocker is not loaded. For GeForce RTX 20 and 30 cards; does nothing with DLSS INT8 off. On by default.
+LARP_ULTRAWIDE=1: the ultrawide mod by outcome built into vodka.exe, for 21:9 and 32:9 monitors, with the HUD and menus fitted. Only with Resolution on Default: a chosen size wins. Off by default.
+Remove letterboxing
+LARP_NO_LETTERBOX=1: no black bars above and below the game's cinematic scenes, on the game build VODKA supports. Off by default.
+Steadier sound
+LARP_AUDIO_BUFFER_MS=150 and LARP_AUDIO_MMCSS=1: sound is prepared up to 150 ms ahead (60 ms by default), against crackling and dropouts. Off by default.
+LARP_WEATHER_FIX=1: sov87's fix for weather that stays stuck and seasons that do not move on. Experimental and off by default: one storm mission may stop progressing with it on.
+LARP_RESOLUTION: the size of the game's window and picture, set at the start. A size the game does not list uses the built-in ultrawide mod, and any chosen size wins over the Ultrawide switch. Default: the game's settings file (F10).
+LARP_DLSS_PRESET: DLSS's render preset for every quality mode (transformer M, L, K or J; CNN E and older). Default: the one NVIDIA recommends for each mode and card.
+Default (by mode)
+by mode
+LARP_RAIN_FIX: brings back rain that is missing in free roam, on the game build VODKA supports; missions and cutscenes keep their own weather, and F10's setting takes over while playing. On by default.
+HDR peak brightness
+HDR black level
+HDR brightness
+HDR HUD brightness
+Smooth frame pacing
+Sharpening filter
+Raw reflections
+Texture sharpness
+16x anisotropic filtering
+Full-detail reflections
+First-person FOV
+Colour filter
+Rain Fix override (F10)
+Settings menu key
+First-person key
+Performance overlay size
+Performance overlay key
+Perf Alerts
+Left stick sensitivity
+Left stick curve
+Right stick sensitivity
+Right stick curve
+Performance overlay position
+Settings menu size
+Overlay opacity

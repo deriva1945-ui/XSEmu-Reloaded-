@@ -2179,6 +2179,15 @@ void TestRunnerUpdate::aRefusingForgeHandsTheCheckToItsMirrors()
     QVERIFY(none.wait(15000));
     QVERIFY(none.first().at(0).toBool());
     QVERIFY(updates.entry(release.id).version().isEmpty());
+
+    // a mirror that lists a newer release whose files were never uploaded (VODKA v0.9.2) offers nothing
+    QJsonObject empty = giteaRelease(QStringLiteral("v1.3.0"), QStringLiteral("fork-1.3.0-win64.zip"), url);
+    empty.insert(QStringLiteral("assets"), QJsonArray());
+    m_github.routes.insert(copy, {200, QJsonDocument(empty).toJson()});
+    QSignalSpy without(&updates, &RunnerUpdate::finished);
+    QVERIFY(updates.check({&release}));
+    QVERIFY(without.wait(15000));
+    QVERIFY(updates.entry(release.id).assetUrl.isEmpty());
     QFile::remove(updates.cachePath());
 }
 
