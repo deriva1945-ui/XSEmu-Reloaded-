@@ -16,6 +16,9 @@ trainer de ejemplo: mismos cimientos, menú nuevo. Ver [CREDITOS.md](CREDITOS.md
 - **Garaje:** tus coches guardados con su tuneo, para sacarlos cuando quieras.
 - **Crear vehículo**, **Crear personas y animales** y **Transformarse** (en animales que atacan, el botón de
   atacar muerde o embiste).
+- **Siendo un animal** (dentro de Transformarse): tus armas con clic derecho e izquierdo, y F para subir y bajar de
+  vehículos, que se conducen con W, S, A y D. Sin manos ni postura de conducir se ve raro a propósito.
+- **Al cargar, empezar con** (Ajustes > Partida): Jason, Lucía o el de la partida.
 - **Teletransporte**, **Hora y clima**, **Ciudad** y **Cámara y pantalla**.
 - **Ajustes:** 13 idiomas, temas y color propio, tamaño, ancho, posición, filas, opacidad, imágenes y tecla para abrir.
 
@@ -62,7 +65,7 @@ No dejes a la vez el `trainer.asi` original en `plugins\`: los dos se abren con 
 - En los números con `$` puedes escribir con **0-9**; **Supr** borra la última cifra.
 - Solo teclado y ratón: el menú no lee nunca el mando, así que no interfiere con él.
 - **Re Pág / Av Pág** saltan una página, **Inicio / Fin** van al principio y al final de la lista.
-- **Tab** abre la búsqueda en la página: escribe (sin tildes ni mayúsculas) y salta a la primera opción que coincide;
+- **Tab** abre la búsqueda en todo el menú: escribe (sin tildes ni mayúsculas) y salta a la primera opción que coincide;
   **↑ / ↓** pasan entre resultados, **Retroceso** borra una letra, **Intro** cierra la búsqueda.
 - El menú recuerda por dónde ibas y se abre en el mismo sitio la próxima vez (`posicion` en `ajustes.ini`).
 
