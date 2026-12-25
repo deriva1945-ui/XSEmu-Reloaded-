@@ -36,7 +36,7 @@
       <rect x="238" y="226" width="150" height="34" rx="17" fill="#FFFFFF" fill-opacity="0.07" stroke="#FFFFFF" stroke-opacity="0.12"/>
       <text x="313" y="249" text-anchor="middle">13 idiomas</text>
       <rect x="400" y="226" width="196" height="34" rx="17" fill="#FFFFFF" fill-opacity="0.07" stroke="#FFFFFF" stroke-opacity="0.12"/>
-      <text x="498" y="249" text-anchor="middle">NVIDIA y AMD</text>
+      <text x="498" y="249" text-anchor="middle">NVIDIA, AMD e Intel</text>
       <rect x="608" y="226" width="226" height="34" rx="17" fill="#FFFFFF" fill-opacity="0.07" stroke="#FFFFFF" stroke-opacity="0.12"/>
       <text x="721" y="249" text-anchor="middle">Partidas con copia</text>
       <rect x="846" y="226" width="150" height="34" rx="17" fill="#E02F3B" fill-opacity="0.18" stroke="#E02F3B" stroke-opacity="0.6"/>

@@ -22,7 +22,7 @@ El resto se porta a mano, hunk a hunk. Las pruebas de upstream corren contra el 
 
 ## Global Constraints
 
-- Compilar y probar a baja prioridad: `cmd //c start //low //wait //b "" "C:\Users\deriv\AppData\Local\Temp\claude\s\014147828452\scratchpad\build\build-release.cmd"`; filtrar con `CTEST_ARGS="-R one_name"`.
+- Compilar y probar a baja prioridad: `cmd //c start //low //wait //b "" "<carpeta temporal>\build-release.cmd"`; filtrar con `CTEST_ARGS="-R one_name"`.
 - Comprobaciones Python:
   - `python -m unittest discover -s scripts -p "test_*.py"`;
   - `python scripts/i18n_sync.py --check`;

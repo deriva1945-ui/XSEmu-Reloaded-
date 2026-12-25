@@ -1,5 +1,5 @@
 name: Compatibilidad de un juego
-description: Cuenta cómo va un juego con el lanzador y larp en tu PC.
+description: Cuenta cómo va un juego con el lanzador y su runner en tu PC.
 title: "[Compatibilidad] "
 labels: ["compatibilidad"]
 body:
@@ -16,8 +16,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: Versión del lanzador y de larp
-      placeholder: "0.1.0 / larp NVIDIA v1.2.3"
+      label: Versión del lanzador, runner y su versión
+      placeholder: "1.2.0 / larp NVIDIA 1.3.1"
     validations:
       required: true
   - type: input

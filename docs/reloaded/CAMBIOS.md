@@ -47,6 +47,13 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
   lanzador Tauri) y, al instalarlo, se descargan los runtimes que su paquete no trae (Agility SDK,
   SDL3, DLSS, Streamline, DLSS INT8, MFG Unlocker, FSR y XeSS) con los SHA-256 que fija su autor. El
   perfil de NVIDIA es el mismo paso del lanzador, que ahora también incluye `vodka.exe`.
+- **Runners de la 1.2.0** (2026-12-26): larp v1.3.1 (NVIDIA, AMD e Intel Arc), VODKA v0.9.2 y
+  VODKA · AMD (`vodka-rdna`) v1.4.2. Su autor retiró las descargas de VODKA el 2026-12-25 y XSEmu dejó
+  de ofrecer los dos; Reloaded los sigue instalando desde el espejo de la comunidad, con el SHA-256 de
+  siempre, mientras esas copias existan.
+- **Vodka Continued** (2026-12-26): runner nuevo de XSEmu, `vodka-continued`, fijado a la 1.0.2. Es la
+  continuación de VODKA que hace ClemEsBot1, para NVIDIA RTX. Reloaded añade sus versiones anteriores, el
+  perfil de NVIDIA con el programa del propio runner y los textos en los 13 idiomas. No se recomienda solo.
 
 ## Arreglo de NVIDIA
 
@@ -74,7 +81,7 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
 ## Mod menu AlicuecanoV6
 
 - El lanzador lleva el paquete del menú (ScriptHook VI + AlicuecanoV6, GPL-3.0) en
-  `mods\AlicuecanoV6\`, copiado al compilar desde `XSEMU_MODMENU_DIR` (no se guarda en el repositorio).
+  `mods\AlicuecanoV6\`, copiado al compilar desde `XSEMU_MODMENU_DIR` (por defecto, `mods/AlicuecanoV6` del repositorio).
 - Es un **mod preinstalado** de la página Mods (insignia «Preinstalado», sin botón de quitar), activado
   por defecto, con su interruptor y su orden de carga. Cada Jugar con larp o larp-amd lo pone junto a
   `larp.exe` y al cerrar el juego se retira (registro en `mods\applied\<juego>.json`), así que
@@ -549,7 +556,7 @@ aviso de modificaciones del §5a de la GPL-3.0; los créditos completos están e
   workflows), y la autoactualización busca `XSEmuReloaded.exe` dentro del zip.
 - El zip lleva `mods\AlicuecanoV6` (desde `mods/AlicuecanoV6` del repositorio, sin imágenes de
   terceros), comprobado contra su `paquete.json`, y el manifiesto lo anota (`modMenu`). Cada release
-  adjunta además el código fuente del menú (`mods/fuentes/*.zip`).
+  adjunta además el código fuente del menú y el de ScriptHook VI con sus cambios (`mods/fuentes/*.zip`).
 
 ## Limpieza
 

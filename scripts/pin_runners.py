@@ -286,9 +286,14 @@ VERSION = re.compile(r"^[vV]?(\d+(?:\.\d+)*)(?:-([0-9A-Za-z.-]+))?$")
 PRERELEASE_WORD = re.compile(r"(?:rc|alpha|beta|pre|preview|test|dev|nightly|snapshot)\d*", re.IGNORECASE)
 
 
+# The project's name before the version in a tag such as vodka-continued-1.0.2 or amd-4.7.3.
+NAMED_TAG = re.compile(r"^[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z][A-Za-z0-9]*)*-(?=\d)")
+
+
 def prerelease_word(tag: str) -> str:
     """The word that makes `tag` read as a pre-release, else empty."""
-    match = VERSION.fullmatch(tag.strip())
+    tag = tag.strip()
+    match = VERSION.fullmatch(tag) or VERSION.fullmatch(NAMED_TAG.sub("", tag, count=1))
     if not match or not match.group(2):
         return ""
     return next((word for word in re.split(r"[.-]", match.group(2)) if PRERELEASE_WORD.fullmatch(word)), "")

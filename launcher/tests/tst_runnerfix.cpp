@@ -192,6 +192,8 @@ private slots:
         QVERIFY2(md.contains(QStringLiteral("LARP_MFG_UNLOCKER=1")), qPrintable(md));
         QVERIFY2(md.contains(QStringLiteral("LARP_PRELOAD=1")), qPrintable(md));
         QVERIFY2(md.contains(QStringLiteral("ended by itself after 17 s")), qPrintable(md));
+        // the page it opens is the tracker of larp's own forge, wherever the catalog says that is
+        QVERIFY2(QString::fromLatin1(BugReport::kIssuePage).startsWith(spec.repoUrl() + QStringLiteral("/issues")), qPrintable(spec.repoUrl()));
     }
 
     void uninstallKeepsThePlayersData()

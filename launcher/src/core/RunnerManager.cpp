@@ -1417,8 +1417,8 @@ bool RunnerManager::startInstall(const QString& id, const RunnerSpec& chosen, QS
             }
             VodkaVersions::keepSettings(Paths::runnerDir(id), was);
         }
-    } else if (id == QLatin1String("vodka-rdna")) {
-        // the same files; its versions' shader caches are not in the list, so none is copied
+    } else if (id == QLatin1String("vodka-rdna") || id == QLatin1String("vodka-continued")) {
+        // the same files; their versions' shader caches are not in the list, so none is copied
         const QString was = status(id).installedVersion;
         if (!was.isEmpty() && was.compare(chosen.releaseTag, Qt::CaseInsensitive) != 0)
             VodkaVersions::keepSettings(Paths::runnerDir(id), was);

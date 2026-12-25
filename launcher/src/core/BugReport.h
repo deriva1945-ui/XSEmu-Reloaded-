@@ -17,7 +17,7 @@
 // Nothing is sent: the player opens the issue page (no data in its address) and attaches the files.
 namespace BugReport {
 
-constexpr const char* kIssuePage = "https://github.com/larpcity/larp/issues/new/choose";
+constexpr const char* kIssuePage = "https://git.larpcity.xyz/larpcity/larp/issues/new/choose";
 constexpr qint64 kMaxFileBytes = 512 * 1024; // each log's last 512 KB
 
 struct Info {

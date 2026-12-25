@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="t d">
   <title id="t">Cómo funciona XSEmu Reloaded</title>
-  <desc id="d">Tu copia del juego, el lanzador, el runner larp de LarpCity y tu PC. El lanzador no incluye juegos ni el runner: descarga el runner de su GitHub oficial y comprueba su SHA-256.</desc>
+  <desc id="d">Tu copia del juego, el lanzador, el runner y tu PC. El lanzador no incluye juegos ni el runner: lo descarga del servidor de sus autores o del espejo de la comunidad y comprueba su SHA-256.</desc>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0 0L10 5L0 10z" fill="#8A8A94"/>
@@ -40,9 +40,9 @@
     <rect x="690" y="110" width="230" height="200" rx="16" fill="#FFFFFF" stroke="#D9D9DE"/>
     <rect x="714" y="134" width="44" height="44" rx="10" fill="#FBE7E9"/>
     <path d="M728 146l18 10-18 10z" fill="#C81E2B"/>
-    <text x="714" y="210" font-size="18" font-weight="600" fill="#1B1B1F">Runner larp</text>
-    <text x="714" y="236" font-size="14" fill="#5B5B66">De LarpCity (GPL-3.0).</text>
-    <text x="714" y="256" font-size="14" fill="#5B5B66">Se descarga de su GitHub</text>
+    <text x="714" y="210" font-size="18" font-weight="600" fill="#1B1B1F">Runner</text>
+    <text x="714" y="236" font-size="14" fill="#5B5B66">larp, VODKA y otros.</text>
+    <text x="714" y="256" font-size="14" fill="#5B5B66">Se descarga al pedirlo</text>
     <text x="714" y="276" font-size="14" fill="#5B5B66">y se comprueba su SHA-256.</text>
 
     <!-- 4 PC -->
@@ -51,7 +51,7 @@
     <path d="M1016 174h20" stroke="#5B5B66" stroke-width="3" stroke-linecap="round"/>
     <text x="1004" y="210" font-size="18" font-weight="600" fill="#1B1B1F">Tu PC</text>
     <text x="1004" y="236" font-size="14" fill="#5B5B66">Windows 10/11 x64</text>
-    <text x="1004" y="256" font-size="14" fill="#5B5B66">GPU NVIDIA o AMD</text>
+    <text x="1004" y="256" font-size="14" fill="#5B5B66">NVIDIA, AMD o Intel Arc</text>
     <text x="1004" y="276" font-size="14" fill="#5B5B66">con DirectX 12</text>
 
     <g stroke="#8A8A94" stroke-width="2.5" fill="none" marker-end="url(#a)">

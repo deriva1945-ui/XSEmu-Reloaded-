@@ -259,6 +259,8 @@ private slots:
     {
         QVERIFY(ModMenu::appliesTo(QStringLiteral("vodka")));
         QVERIFY(ModMenu::appliesTo(QStringLiteral("larp-arc")));
+        QVERIFY(ModMenu::appliesTo(QStringLiteral("vodka-continued")));
+        QVERIFY(ModMenu::untestedOn(QStringLiteral("vodka-continued")));
         QVERIFY(!ModMenu::appliesTo(QStringLiteral("victory")));
         // only larp for Intel Arc has not been tried with the menu and says so; VODKA, confirmed by the
         // player, behaves as larp does

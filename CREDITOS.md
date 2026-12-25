@@ -38,16 +38,34 @@ su código es trabajo de otras personas, que se reconoce aquí. Las licencias de
 ## VODKA (skuza), runner alternativo, sobre todo para NVIDIA RTX
 
 - Proyecto: copia en el espejo de la comunidad, <https://git.gtahub.st/github/git.vodka.build--skuza--vodka>
-  (GitHub cerró su repositorio original, `skuza-oss/vodka`, en diciembre de 2026). Licencia:
+  (GitHub cerró su repositorio original, `skuza-oss/vodka`, en diciembre de 2026, y el 25-12-2026 su
+  autor retiró el resto de sus descargas). Licencia:
   GPL-3.0-or-later. Autor: **skuza**.
 - Fork de larp (de VIctory a través de la build de CNF) para Windows x64, hecho sobre todo para
   tarjetas NVIDIA GeForce RTX (AMD Radeon es experimental). Su README da las gracias a larp (Community), la build de GIMZZY, Darner y otros.
-- **XSEmu Reloaded no incluye VODKA.** El lanzador descarga `vodka-win64.zip` de la release v0.9.1 del
+- **XSEmu Reloaded no incluye VODKA.** El lanzador descarga `vodka-win64.zip` de la release v0.9.2 del
   espejo de la comunidad, comprueba su SHA-256 y ejecuta `vodka.exe` como programa aparte (no su lanzador
   `vodka-launcher.exe`). Los componentes que el paquete deja a su propio lanzador (Agility SDK de
   Microsoft, SDL3, DLSS y Streamline de NVIDIA, acelerador DLSS INT8 de sdli1995, MFG Unlocker de
   dashdogy, FidelityFX de AMD y XeSS de Intel) se descargan de sus editores con los mismos SHA-256
   que fija ese lanzador, cada uno con su licencia al lado, y solo al instalar VODKA.
+
+## VODKA · AMD (vodka-rdna), runner alternativo para AMD Radeon
+
+- Proyecto: copia en el espejo de la comunidad, <https://git.gtahub.st/VGLALALA/vodka-rdna>. Licencia:
+  GPL-3.0-or-later. Autor: **VGLALALA**, a partir de VODKA de **skuza**.
+- **XSEmu Reloaded no lo incluye.** El lanzador descarga `vodka-rdna-win64.zip` de la release v1.4.2,
+  comprueba su SHA-256 y ejecuta `vodka.exe` como programa aparte. El resto de componentes se descarga
+  igual que con VODKA, cada uno con su licencia y solo al instalarlo.
+
+## Vodka Continued, runner alternativo para NVIDIA RTX
+
+- Proyecto: <https://git.gtahub.st/ClemEsBot1/vodka-continued>, su única casa. Licencia: GPL-3.0-or-later.
+  Autor: **ClemEsBot1**, que sigue VODKA de **skuza** desde su última versión, la 0.9.2.
+- **XSEmu Reloaded no lo incluye.** El lanzador descarga `vodka-continued-win64.zip` de la release
+  `vodka-continued-1.0.2`, comprueba su SHA-256 y ejecuta `vodka-continued.exe` como programa aparte. El
+  resto de componentes se descarga igual que con VODKA, cada uno con su licencia y solo al instalarlo.
+- La entrada del catálogo parte de la que hizo XSEmu (cambio 142628a2 de **zortos293**).
 
 ## NVIDIA Streamline (descarga opcional para larp)
 
@@ -70,8 +88,8 @@ su código es trabajo de otras personas, que se reconoce aquí. Las licencias de
   línea.
 - **Código fuente (GPL-3.0, sección 6).** El del menú va en el propio repositorio
   ([`mods/fuentes/`](mods/fuentes)) y como archivo adjunto de cada release del lanzador. El de
-  ScriptHook VI está en <https://github.com/modpapi/scripthook-vi>; los cambios usados por el menú, en
-  el fork `https://github.com/deriva1945-ui/scripthook-vi`.
+  ScriptHook VI, con los cambios que usa el menú, va al lado (`scripthook-vi-reloaded-fuentes.zip`); el
+  proyecto original está en <https://github.com/modpapi/scripthook-vi> (base: commit `ef2041e`).
 - Construido sobre (detalle en el `CREDITOS.md` del propio menú, que se instala con él):
   - [ScriptHook VI](https://github.com/modpapi/scripthook-vi) de **modpapi** (GPL-3.0-or-later) y su
     NativeDB (CC BY 4.0).
