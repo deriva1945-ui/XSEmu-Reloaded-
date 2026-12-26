@@ -65,7 +65,7 @@ public:
     }
 };
 
-void writeFile(const QString& path, const QByteArray& text)
+[[maybe_unused]] void writeFile(const QString& path, const QByteArray& text)
 {
     QDir().mkpath(QFileInfo(path).absolutePath());
     QFile f(path);

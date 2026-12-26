@@ -318,7 +318,7 @@ RamSpeed readRam()
 #endif
 }
 
-Display readDisplay(bool withHdr)
+Display readDisplay([[maybe_unused]] bool withHdr)
 {
     Display d;
 #ifdef Q_OS_WIN

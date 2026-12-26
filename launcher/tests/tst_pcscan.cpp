@@ -88,7 +88,7 @@ void TestPcScan::smbiosBrokenTable()
 void TestPcScan::jsonRoundTrip()
 {
     PcScan::Result r;
-    r.scannedAt = QDateTime(QDate(2026, 12, 9), QTime(12, 0), QTimeZone::UTC);
+    r.scannedAt = QDateTime(QDate(2026, 12, 9), QTime(12, 0), QTimeZone::utc());
     r.gpuName = QStringLiteral("NVIDIA GeForce RTX 4070");
     r.gpuVendorId = 0x10DE;
     r.driverVersion = QStringLiteral("566.36");

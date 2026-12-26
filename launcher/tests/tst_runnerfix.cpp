@@ -59,7 +59,7 @@ bool zip(const QString& folder, const QStringList& names, const QString& out)
 #ifdef Q_OS_WIN
     p.start(QStringLiteral("tar"), QStringList{QStringLiteral("-a"), QStringLiteral("-c"), QStringLiteral("-f"), out} + names);
 #else
-    p.start(QStringLiteral("python3"), {QStringLiteral("-c"),
+    p.start(QStringLiteral("python3"), QStringList{QStringLiteral("-c"),
                                         QStringLiteral("import sys,zipfile,os\n"
                                                        "z=zipfile.ZipFile(sys.argv[1],'w')\n"
                                                        "for n in sys.argv[2:]:\n"

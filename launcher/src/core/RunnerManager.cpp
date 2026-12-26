@@ -1167,7 +1167,7 @@ std::function<void()> RunnerManager::refreshThenInstall(const QString& id, int t
     QPointer<RunnerManager> self(this);
     // the one place that ends the wait: done runs here, once, whichever of the answer, the time-out or
     // the caller's cancel gets here first
-    auto finish = [wait](bool install, RunnerManager* manager, const QString& id) {
+    auto finish = [wait](bool install, RunnerManager* manager, const QString& runnerId) {
         if (wait->called)
             return;
         wait->called = true;
@@ -1175,7 +1175,7 @@ std::function<void()> RunnerManager::refreshThenInstall(const QString& id, int t
         bool ok = false;
         QString error;
         if (install && manager)
-            ok = manager->install(id, &error, std::move(wait->starting));
+            ok = manager->install(runnerId, &error, std::move(wait->starting));
         if (wait->done)
             wait->done(ok, error);
     };

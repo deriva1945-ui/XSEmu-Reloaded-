@@ -242,7 +242,7 @@ void TestSavesPage::importAsksAboutEachSlotThatIsDifferent()
             here = target;
     }
     QVERIFY(here.format);
-    const QDateTime now = QDateTime::fromSecsSinceEpoch(QDateTime::currentSecsSinceEpoch(), QTimeZone::UTC);
+    const QDateTime now = QDateTime::fromSecsSinceEpoch(QDateTime::currentSecsSinceEpoch(), QTimeZone::utc());
     const auto save = [](const QString& slot, const QDateTime& at, const QByteArray& data) {
         return Saves::Snapshot{slot, slot, at, {{QStringLiteral("Save Game Data"), data}}};
     };

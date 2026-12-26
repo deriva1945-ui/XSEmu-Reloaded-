@@ -6,6 +6,7 @@ El mod menu AlicuecanoV6 lleva su propio registro en su paquete (`mods/Alicuecan
 
 ## Sin publicar
 
+- **El lanzador vuelve a compilar en Linux**: el mando usaba una convención de llamada que solo existe en Windows; corregido junto a otros avisos que GCC trata como error.
 - **Compilaciones en GitHub**: cuando una falla, sus errores salen como anotaciones del flujo, que se leen sin iniciar sesión (`scripts/build_report.sh`).
 
 ## 1.2.0 (26 de diciembre de 2026)

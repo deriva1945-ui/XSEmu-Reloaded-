@@ -165,7 +165,7 @@ std::optional<Mod> ModLibrary::modMenu()
         m.bytes += qMax<qint64>(0, f.bytes);
     }
     m.files.sort();
-    m.added = QDateTime::fromSecsSinceEpoch(0, QTimeZone::UTC); // first in a new order
+    m.added = QDateTime::fromSecsSinceEpoch(0, QTimeZone::utc()); // first in a new order
     return m;
 }
 

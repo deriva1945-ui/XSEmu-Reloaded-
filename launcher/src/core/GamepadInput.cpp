@@ -14,7 +14,12 @@ struct XState {
     quint8 lt, rt;
     qint16 lx, ly, rx, ry;
 };
+// XInput's calling convention; GCC on Linux has no __stdcall, and there is no XInput to call there
+#ifdef Q_OS_WIN
 using GetState = unsigned long(__stdcall*)(unsigned long, XState*);
+#else
+using GetState = unsigned long (*)(unsigned long, XState*);
+#endif
 
 constexpr quint32 kRepeats = GamepadInput::Up | GamepadInput::Down | GamepadInput::Left | GamepadInput::Right;
 
