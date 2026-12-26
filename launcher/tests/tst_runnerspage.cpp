@@ -391,7 +391,7 @@ void TestRunnersPage::everyCatalogRunnerHasAVisibleCardOnAnyGpu()
     QTest::qWait(50);
     for (const char* gpu : {"10de:NVIDIA fixture", "1002:AMD fixture", "8086:Intel fixture"}) {
         qputenv("XSEMU_GPU", gpu);
-        for (const QString id : {QStringLiteral("larp"), QStringLiteral("larp-amd"), QStringLiteral("larp-arc"), QStringLiteral("vodka")}) {
+        for (const QString& id : {QStringLiteral("larp"), QStringLiteral("larp-amd"), QStringLiteral("larp-arc"), QStringLiteral("vodka")}) {
             QVERIFY2(card(page, id), qPrintable(id + QStringLiteral(" has no card with ") + QString::fromLatin1(gpu)));
             QVERIFY2(card(page, id)->isVisible(), qPrintable(id + QStringLiteral(" is hidden")));
             QVERIFY2(card(page, id)->height() > 20, qPrintable(id + QStringLiteral(" has no height")));

@@ -2575,7 +2575,7 @@ void TestRunnerUpdate::aSharedTagPicksEachBuildsOwnZip()
     const QString hexDigits = QStringLiteral("0123456789abcdef");
     int digit = 0;
     for (const QString& middle : middles) {
-        for (const QString kind : {QStringLiteral("FULL"), QStringLiteral("UPDATE")}) {
+        for (const QString& kind : {QStringLiteral("FULL"), QStringLiteral("UPDATE")}) {
             const QString n = name(QStringLiteral("v1.3.2"), middle, kind);
             assets << qMakePair(n, dl + n);
             sums += (QString(64, hexDigits.at(digit++)) + QStringLiteral("  ") + n + QStringLiteral("\n")).toUtf8();

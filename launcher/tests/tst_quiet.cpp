@@ -127,7 +127,7 @@ struct ThreadCycles {
 #endif
 
 // waits without a busy loop (QTest::qWait polls every few ms, which would be measured as the launcher's)
-void idleFor(int ms)
+[[maybe_unused]] void idleFor(int ms)
 {
     QEventLoop loop;
     QTimer::singleShot(ms, &loop, &QEventLoop::quit);

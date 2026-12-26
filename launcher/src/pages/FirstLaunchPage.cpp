@@ -118,13 +118,13 @@ QWidget* stepPage(int index, const QString& question, const QString& body, QVBox
         auto* scroll = new QScrollArea;
         scroll->setWidgetResizable(true);
         scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-        auto* body = new QWidget;
-        body->setObjectName(QStringLiteral("scrollContents"));
-        auto* outer = new QVBoxLayout(body);
+        auto* contents = new QWidget;
+        contents->setObjectName(QStringLiteral("scrollContents"));
+        auto* outer = new QVBoxLayout(contents);
         outer->setContentsMargins(0, 0, 0, 0);
         outer->addLayout(c);
         outer->addStretch(1);
-        scroll->setWidget(body);
+        scroll->setWidget(contents);
         v->addWidget(scroll, 1);
     }
     *content = c;

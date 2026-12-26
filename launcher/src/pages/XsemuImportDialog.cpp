@@ -208,10 +208,10 @@ void openXsemuImport(QWidget* window, Services& s)
         const QString ini = s.settings.fileName();
         struct Result { bool ok = false; QString error; XsemuImport::Report report; };
         auto result = std::make_shared<Result>();
-        const CopyVerify::Progress progress = [self, status](qint64 done, qint64 total) {
-            QMetaObject::invokeMethod(qApp, [self, status, done, total] {
+        const CopyVerify::Progress progress = [self, status](qint64 done, qint64 size) {
+            QMetaObject::invokeMethod(qApp, [self, status, done, size] {
                 if (self)
-                    status->setText(XT("Copying, each file checked: %1 of %2…").arg(Format::bytes(done), Format::bytes(total)));
+                    status->setText(XT("Copying, each file checked: %1 of %2…").arg(Format::bytes(done), Format::bytes(size)));
             });
         };
         QThread* worker = QThread::create([=] {

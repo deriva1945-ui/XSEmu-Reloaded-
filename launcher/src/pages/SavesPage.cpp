@@ -542,12 +542,12 @@ void SavesPage::render(const QList<Inventory>& inventory)
                       .arg(n.host, n.runner, when(n.theirs))
                 : XT("%1 played with %2 after this PC: its newest copy is from %3. Restore it to carry on where you left off there.")
                       .arg(n.host, n.runner, when(n.theirs));
-            auto* label = wrapped(text, Label::Style::Small, n.conflict ? Theme::Role::Warning : Theme::Role::Text2);
-            label->setObjectName(n.conflict ? QStringLiteral("cloudConflict") : QStringLiteral("cloudNewer"));
-            label->setContentsMargins(22, 14, 22, 14);
+            auto* notice = wrapped(text, Label::Style::Small, n.conflict ? Theme::Role::Warning : Theme::Role::Text2);
+            notice->setObjectName(n.conflict ? QStringLiteral("cloudConflict") : QStringLiteral("cloudNewer"));
+            notice->setContentsMargins(22, 14, 22, 14);
             if (!std::exchange(first, false))
                 layout->addWidget(Panel::rule());
-            layout->addWidget(label);
+            layout->addWidget(notice);
         }
         // XSEmu Reloaded: OneDrive offered once as the cloud folder, while none is chosen; until it is
         // answered it stays through this run's refreshes
@@ -592,15 +592,15 @@ void SavesPage::render(const QList<Inventory>& inventory)
                 layout->addWidget(offer);
                 connect(offer, &OfferLine::accepted, this, [this, myDrive, layout] {
                     m_googleOfferLive = false;
-                    const QString folder = CloudFolders::proposedIn(myDrive);
-                    if (!QDir().mkpath(folder)) {
-                        auto* why = wrapped(XT("Could not make %1.").arg(QDir::toNativeSeparators(folder)), Label::Style::Small, Theme::Role::Warning);
+                    const QString proposed = CloudFolders::proposedIn(myDrive);
+                    if (!QDir().mkpath(proposed)) {
+                        auto* why = wrapped(XT("Could not make %1.").arg(QDir::toNativeSeparators(proposed)), Label::Style::Small, Theme::Role::Warning);
                         why->setObjectName(QStringLiteral("saveCloudGoogleError"));
                         why->setContentsMargins(22, 10, 22, 10);
                         layout->addWidget(why);
                         return;
                     }
-                    m_s.settings.setSaveCloudFolder(folder);
+                    m_s.settings.setSaveCloudFolder(proposed);
                     QTimer::singleShot(0, this, &SavesPage::refresh);
                 });
                 connect(offer, &OfferLine::declined, this, [this] { m_googleOfferLive = false; });
@@ -655,12 +655,12 @@ void SavesPage::render(const QList<Inventory>& inventory)
                 auto* dialog = new Dialog(window(), 440);
                 dialog->setTitle(XT("Restore the saves"));
                 dialog->body()->addWidget(wrapped(XT("Only the saves go back. What is there now is copied first, so the restore can be undone.")));
-                auto* row = new QHBoxLayout;
+                auto* settingsRow = new QHBoxLayout;
                 auto* alsoSettings = new Toggle;
                 alsoSettings->setObjectName(QStringLiteral("restoreWithSettings"));
-                row->addWidget(alsoSettings);
-                row->addWidget(wrapped(XT("Also restore the runner's settings from that day")), 1);
-                dialog->body()->addLayout(row);
+                settingsRow->addWidget(alsoSettings);
+                settingsRow->addWidget(wrapped(XT("Also restore the runner's settings from that day")), 1);
+                dialog->body()->addLayout(settingsRow);
                 auto* cancel = new Button(XT("Cancel"), Button::Variant::Secondary);
                 auto* ok = new Button(XT("Restore"), Button::Variant::Primary);
                 dialog->addButton(cancel);
