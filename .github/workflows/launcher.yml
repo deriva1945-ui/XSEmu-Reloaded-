@@ -10,6 +10,7 @@ on:
       - scripts/test_package_release.py
       - scripts/configure-launcher-release.ps1
       - scripts/build-linux-appimage.sh
+      - scripts/build_report.sh
       - runners/**
       - scripts/runner_catalog.py
       - scripts/check_runner_catalog.py
@@ -28,6 +29,7 @@ on:
       - scripts/test_package_release.py
       - scripts/configure-launcher-release.ps1
       - scripts/build-linux-appimage.sh
+      - scripts/build_report.sh
       - runners/**
       - scripts/runner_catalog.py
       - scripts/check_runner_catalog.py
@@ -142,8 +144,8 @@ jobs:
           exit $code
       - name: Test
         id: test
-        working-directory: build
-        run: ctest --output-on-failure --timeout 120
+        shell: bash
+        run: bash scripts/build_report.sh ctest --test-dir build --output-on-failure --timeout 120
       - name: Show the failed tests' own logs
         if: failure() && steps.test.outcome == 'failure'
         working-directory: build/tests
@@ -219,7 +221,7 @@ jobs:
         shell: pwsh
         run: ./scripts/configure-launcher-release.ps1 -Version 0.0.0-ci
       - name: Build the launcher
-        run: cmake --build build --target XSEmuReloaded
+        run: bash scripts/build_report.sh cmake --build build --target XSEmuReloaded -- -k 0
       - name: Package the AppImage
         run: QMAKE="$QT_ROOT_DIR/bin/qmake" scripts/build-linux-appimage.sh build out/XSEmuReloaded-linux-x86_64.AppImage
       - name: Check the AppImage starts
@@ -250,12 +252,11 @@ jobs:
       - name: Test the scripts (release packaging, runner pins, runner catalog)
         run: .venv/bin/python -m unittest discover -s scripts -p 'test_*.py' -v
       - name: Configure
-        run: cmake -S launcher -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+        run: cmake -S launcher -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DCMAKE_AUTOGEN_ORIGIN_DEPENDS=OFF
       - name: Build
-        run: cmake --build build
+        run: bash scripts/build_report.sh cmake --build build -- -k 0
       - name: Test
-        working-directory: build
-        run: ctest --output-on-failure --timeout 120
+        run: bash scripts/build_report.sh ctest --test-dir build --output-on-failure --timeout 120
       - name: In-game view on Xvfb (fake-xsemu embedded as a real child window)
         working-directory: build
         env:

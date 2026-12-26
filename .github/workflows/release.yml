@@ -62,7 +62,7 @@ jobs:
           UPDATE_REPOSITORY: ${{ github.repository }}
         run: ./scripts/configure-launcher-release.ps1 -Version $env:LAUNCHER_VERSION -UpdateRepository $env:UPDATE_REPOSITORY
       - name: Build the launcher
-        run: cmake --build build --target XSEmuReloaded
+        run: bash scripts/build_report.sh cmake --build build --target XSEmuReloaded -- -k 0
       - name: Package the AppImage
         run: QMAKE="$QT_ROOT_DIR/bin/qmake" scripts/build-linux-appimage.sh build out/XSEmuReloaded-linux-x86_64.AppImage
       - name: Check the AppImage starts

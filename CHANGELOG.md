@@ -6,6 +6,8 @@ El mod menu AlicuecanoV6 lleva su propio registro en su paquete (`mods/Alicuecan
 
 ## Sin publicar
 
+- **Compilaciones en GitHub**: cuando una falla, sus errores salen como anotaciones del flujo, que se leen sin iniciar sesión (`scripts/build_report.sh`).
+
 ## 1.2.0 (26 de diciembre de 2026)
 
 Notas para el jugador: [docs/releases/v1.2.0.md](docs/releases/v1.2.0.md).
